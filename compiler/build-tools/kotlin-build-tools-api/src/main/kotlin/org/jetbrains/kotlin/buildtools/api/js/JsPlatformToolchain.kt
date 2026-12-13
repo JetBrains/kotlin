@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.buildtools.api.getToolchain
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsDtsGenerationOperation
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import java.nio.file.Path
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
@@ -53,6 +54,19 @@ public interface JsPlatformToolchain : KotlinToolchains.Toolchain {
      * @since 2.5.0
      */
     public fun jsDtsGenerationOperationBuilder(klibs: List<Path>, outputDirectory: Path): JsDtsGenerationOperation.Builder
+
+    /**
+     * Creates a build operation for calculating klib snapshots used for detecting changes in incremental compilation.
+     *
+     * Creating klib snapshots is only required in multi-module projects.
+     * Using klib snapshots allows skipping unnecessary recompilation when ABI
+     * changes in dependent modules have no effect on the current module.
+     *
+     * @param klib path to an existing klib
+     * @see org.jetbrains.kotlin.buildtools.api.KotlinToolchains.BuildSession.executeOperation
+     * @since 2.5.20
+     */
+    public fun jsKlibSnapshottingOperationBuilder(klib: Path): KlibSnapshottingOperation.Builder
 
     public companion object {
         /**
@@ -122,4 +136,23 @@ public inline fun JsPlatformToolchain.jsDtsGenerationOperation(
         callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
     }
     return jsDtsGenerationOperationBuilder(klibs, outputDirectory).apply(builderAction).build()
+}
+
+/**
+ * Convenience function for creating a [KlibSnapshottingOperation] with options configured by [builderAction].
+ *
+ * @return an immutable `KlibSnapshottingOperation`.
+ * @see JsPlatformToolchain.jsKlibSnapshottingOperationBuilder
+ * @since 2.5.20
+ */
+@OptIn(ExperimentalContracts::class)
+@ExperimentalBuildToolsApi
+public inline fun JsPlatformToolchain.jsKlibSnapshottingOperation(
+    klib: Path,
+    builderAction: KlibSnapshottingOperation.Builder.() -> Unit = {},
+): KlibSnapshottingOperation {
+    contract {
+        callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
+    }
+    return jsKlibSnapshottingOperationBuilder(klib).apply(builderAction).build()
 }

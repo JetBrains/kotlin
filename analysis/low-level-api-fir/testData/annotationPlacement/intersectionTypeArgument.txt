@@ -1,0 +1,3 @@
+Box<it(J & @R|A|()  I)>
+
+SmallStack[0, 1, -1] for A

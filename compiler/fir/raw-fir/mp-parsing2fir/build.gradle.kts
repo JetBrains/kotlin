@@ -14,10 +14,6 @@ dependencies {
     implementation(project(":compiler:multiplatform-parsing"))
     implementation(project(":core:language.syntax"))
 
-    // Currently, KMP parse trees are wrapped into the platform `FlyweightCapableTreeStructure`, which leads to using `KtLightSourceElement`.
-    // TODO: Remove the dependency in the scope of KT-91322 (when `KmpSourceElement` is introduced)
-    implementation(project(":compiler:frontend.common-psi"))
-
     implementation(libs.org.jetbrains.syntax.api)
 
     compileOnly(intellijCore())

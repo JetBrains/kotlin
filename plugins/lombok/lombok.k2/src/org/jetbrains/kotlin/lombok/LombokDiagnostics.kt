@@ -25,10 +25,12 @@ import org.jetbrains.kotlin.diagnostics.warning0
 import org.jetbrains.kotlin.diagnostics.warning1
 import org.jetbrains.kotlin.diagnostics.warning2
 import org.jetbrains.kotlin.diagnostics.warningWithoutSource
+import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.KOTLIN_TARGETS
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.RENDER_TYPE
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.SYMBOLS_ON_NEXT_LINES
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.lombok.LombokCliDiagnostics.LOMBOK_CONFIG_IS_MISSING
 import org.jetbrains.kotlin.lombok.LombokCliDiagnostics.LOMBOK_PLUGIN_IS_EXPERIMENTAL
@@ -71,7 +73,10 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_EXPLICIT_NAME
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.CANNOT_SINGULARIZE_NAME
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.COMPANION_OBJECT_SERIALIZABLE_CONFLICT
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_GENERATED_DECLARATION_CLASH
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.NOT_INCLUDED_REASON
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA
@@ -91,6 +96,8 @@ object LombokCliDiagnostics : KtDiagnosticsContainer() {
 object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val ANNOTATION_IS_NOT_SUPPORTED by strongWarning1<Name>()
     val ANNOTATION_ARGUMENT_IS_NOT_SUPPORTED by strongWarning1<Name>()
+    val LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL by error1<String>()
+    val LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER by error1<String>()
     val ANNOTATION_HAS_NO_EFFECT by strongWarning2<String, Collection<KotlinTarget>>()
     val LOG_PROPERTY_ALREADY_EXISTS by strongWarning1<Name>()
 
@@ -133,6 +140,7 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
     val BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY by strongWarning1<String>()
     val BUILDER_PROPERTY_NOT_INCLUDED by strongWarning2<Name, NotIncludedReason>(PositioningStrategyKinds.DECLARATION_NAME)
     val BUILDER_PROPERTY_NOT_INCLUDED_ERROR by strongWarning2<Name, NotIncludedReason>(PositioningStrategyKinds.DECLARATION_NAME)
+    val LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER by error1<FirPropertySymbol>()
     val BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE by error0()
     val BUILDER_REQUIRES_PRIMARY_CONSTRUCTOR by error1<Name>()
     val BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS by error0()
@@ -159,6 +167,9 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
         ),
         HAS_IMPLICIT_RETURN_TYPE(
             "its type must not be implicit. Specify a type explicitly to include property in builder"
+        ),
+        HAS_NO_BACKING_FIELD(
+            "properties without backing fields cannot be initialized in builder and thus are not included into it"
         ),
 
         /**
@@ -191,6 +202,16 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
             ANNOTATION_ARGUMENT_IS_NOT_SUPPORTED,
             "Lombok annotation argument ''{0}'' is not supported in Kotlin.",
             CommonRenderers.NAME
+        )
+        map.put(
+            LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_STRING_LITERAL,
+            "Lombok annotation argument must be a string literal. Consider replacing it with ''{0}''.",
+            CommonRenderers.STRING,
+        )
+        map.put(
+            LOMBOK_ANNOTATION_ARGUMENT_IS_NOT_JAVA_IDENTIFIER,
+            "Lombok annotation argument ''{0}'' is not a valid Java identifier.",
+            CommonRenderers.STRING,
         )
         map.put(
             UNSUPPORTED_ACCESS_LEVEL,
@@ -328,6 +349,11 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
             "Property ''{0}'' is not included in the builder: {1}.",
             CommonRenderers.NAME,
             NOT_INCLUDED_REASON,
+        )
+        map.put(
+            LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER,
+            "This call resolves to the builder setter of property ''{0}'', which is not included in the builder.",
+            FirDiagnosticRenderers.SYMBOL,
         )
         map.put(
             BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE,

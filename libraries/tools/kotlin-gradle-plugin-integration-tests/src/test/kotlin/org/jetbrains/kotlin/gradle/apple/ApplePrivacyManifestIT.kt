@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.condition.OS
@@ -397,7 +397,7 @@ class ApplePrivacyManifestIT : KGPBaseTest() {
         afterMutatingPrivacyManifest: (File) -> (Unit),
     ) {
         val project = project("empty", gradleVersion, buildOptions) {
-            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(":").map {
+            val applePrivacyManifestClasspath = System.getProperty("applePrivacyManifestPluginClasspath").split(File.pathSeparator).map {
                 File(it)
             }
             addKgpToBuildScriptCompilationClasspath()

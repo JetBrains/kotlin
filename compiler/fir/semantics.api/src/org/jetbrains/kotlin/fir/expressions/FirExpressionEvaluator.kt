@@ -583,7 +583,8 @@ object FirExpressionEvaluator {
                     }.wrap()
                 }
                 type.isUnsignedType -> {
-                    val argument = (evaluateOr<FirLiteralExpression>(constructorCall.argument) { return it }).value
+                    val valueArg = constructorCall.arguments.singleOrNull() ?: return NotConst(constructorCall.source)
+                    val argument = (evaluateOr<FirLiteralExpression>(valueArg) { return it }).value
                     return argument.adjustTypeAndConvertToResult(constructorCall)
                 }
                 else -> return NotConst(constructorCall.source)

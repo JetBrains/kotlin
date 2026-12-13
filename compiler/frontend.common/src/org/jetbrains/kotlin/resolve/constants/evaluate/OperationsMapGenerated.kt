@@ -700,16 +700,6 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "rem" -> return (left as UInt).rem(right as UByte)
                 "times" -> return (left as UInt).times(right as UByte)
             }
-            USHORT -> when (name) {
-                "compareTo" -> return (left as UInt).compareTo(right as UShort)
-                "div" -> return (left as UInt).div(right as UShort)
-                "floorDiv" -> return (left as UInt).floorDiv(right as UShort)
-                "minus" -> return (left as UInt).minus(right as UShort)
-                "mod" -> return (left as UInt).mod(right as UShort)
-                "plus" -> return (left as UInt).plus(right as UShort)
-                "rem" -> return (left as UInt).rem(right as UShort)
-                "times" -> return (left as UInt).times(right as UShort)
-            }
             ULONG -> when (name) {
                 "compareTo" -> return (left as UInt).compareTo(right as ULong)
                 "div" -> return (left as UInt).div(right as ULong)
@@ -719,6 +709,16 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "plus" -> return (left as UInt).plus(right as ULong)
                 "rem" -> return (left as UInt).rem(right as ULong)
                 "times" -> return (left as UInt).times(right as ULong)
+            }
+            USHORT -> when (name) {
+                "compareTo" -> return (left as UInt).compareTo(right as UShort)
+                "div" -> return (left as UInt).div(right as UShort)
+                "floorDiv" -> return (left as UInt).floorDiv(right as UShort)
+                "minus" -> return (left as UInt).minus(right as UShort)
+                "mod" -> return (left as UInt).mod(right as UShort)
+                "plus" -> return (left as UInt).plus(right as UShort)
+                "rem" -> return (left as UInt).rem(right as UShort)
+                "times" -> return (left as UInt).times(right as UShort)
             }
             ANY -> when (name) {
                 "equals" -> return (left as UInt).equals(right)
@@ -753,16 +753,6 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "rem" -> return (left as ULong).rem(right as UByte)
                 "times" -> return (left as ULong).times(right as UByte)
             }
-            USHORT -> when (name) {
-                "compareTo" -> return (left as ULong).compareTo(right as UShort)
-                "div" -> return (left as ULong).div(right as UShort)
-                "floorDiv" -> return (left as ULong).floorDiv(right as UShort)
-                "minus" -> return (left as ULong).minus(right as UShort)
-                "mod" -> return (left as ULong).mod(right as UShort)
-                "plus" -> return (left as ULong).plus(right as UShort)
-                "rem" -> return (left as ULong).rem(right as UShort)
-                "times" -> return (left as ULong).times(right as UShort)
-            }
             UINT -> when (name) {
                 "compareTo" -> return (left as ULong).compareTo(right as UInt)
                 "div" -> return (left as ULong).div(right as UInt)
@@ -772,6 +762,16 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "plus" -> return (left as ULong).plus(right as UInt)
                 "rem" -> return (left as ULong).rem(right as UInt)
                 "times" -> return (left as ULong).times(right as UInt)
+            }
+            USHORT -> when (name) {
+                "compareTo" -> return (left as ULong).compareTo(right as UShort)
+                "div" -> return (left as ULong).div(right as UShort)
+                "floorDiv" -> return (left as ULong).floorDiv(right as UShort)
+                "minus" -> return (left as ULong).minus(right as UShort)
+                "mod" -> return (left as ULong).mod(right as UShort)
+                "plus" -> return (left as ULong).plus(right as UShort)
+                "rem" -> return (left as ULong).rem(right as UShort)
+                "times" -> return (left as ULong).times(right as UShort)
             }
             ANY -> when (name) {
                 "equals" -> return (left as ULong).equals(right)
@@ -796,16 +796,6 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "times" -> return (left as UByte).times(right as UByte)
                 "xor" -> return (left as UByte).xor(right as UByte)
             }
-            USHORT -> when (name) {
-                "compareTo" -> return (left as UByte).compareTo(right as UShort)
-                "div" -> return (left as UByte).div(right as UShort)
-                "floorDiv" -> return (left as UByte).floorDiv(right as UShort)
-                "minus" -> return (left as UByte).minus(right as UShort)
-                "mod" -> return (left as UByte).mod(right as UShort)
-                "plus" -> return (left as UByte).plus(right as UShort)
-                "rem" -> return (left as UByte).rem(right as UShort)
-                "times" -> return (left as UByte).times(right as UShort)
-            }
             UINT -> when (name) {
                 "compareTo" -> return (left as UByte).compareTo(right as UInt)
                 "div" -> return (left as UByte).div(right as UInt)
@@ -825,6 +815,16 @@ fun evalBinaryOp(name: String, leftType: CompileTimeType, left: Any, rightType: 
                 "plus" -> return (left as UByte).plus(right as ULong)
                 "rem" -> return (left as UByte).rem(right as ULong)
                 "times" -> return (left as UByte).times(right as ULong)
+            }
+            USHORT -> when (name) {
+                "compareTo" -> return (left as UByte).compareTo(right as UShort)
+                "div" -> return (left as UByte).div(right as UShort)
+                "floorDiv" -> return (left as UByte).floorDiv(right as UShort)
+                "minus" -> return (left as UByte).minus(right as UShort)
+                "mod" -> return (left as UByte).mod(right as UShort)
+                "plus" -> return (left as UByte).plus(right as UShort)
+                "rem" -> return (left as UByte).rem(right as UShort)
+                "times" -> return (left as UByte).times(right as UShort)
             }
             ANY -> when (name) {
                 "equals" -> return (left as UByte).equals(right)
@@ -1503,151 +1503,151 @@ private val knownOps = setOf(
     "kotlin/mod(FLOAT, FLOAT)",
     "kotlin/UInt.and(UINT, UINT)",
     "kotlin/UInt.compareTo(UINT, UBYTE)",
-    "kotlin/UInt.compareTo(UINT, USHORT)",
     "kotlin/UInt.compareTo(UINT, UINT)",
     "kotlin/UInt.compareTo(UINT, ULONG)",
+    "kotlin/UInt.compareTo(UINT, USHORT)",
     "kotlin/UInt.div(UINT, UBYTE)",
-    "kotlin/UInt.div(UINT, USHORT)",
     "kotlin/UInt.div(UINT, UINT)",
     "kotlin/UInt.div(UINT, ULONG)",
+    "kotlin/UInt.div(UINT, USHORT)",
     "kotlin/UInt.equals(UINT, ANY)",
     "kotlin/UInt.floorDiv(UINT, UBYTE)",
-    "kotlin/UInt.floorDiv(UINT, USHORT)",
     "kotlin/UInt.floorDiv(UINT, UINT)",
     "kotlin/UInt.floorDiv(UINT, ULONG)",
+    "kotlin/UInt.floorDiv(UINT, USHORT)",
     "kotlin/UInt.minus(UINT, UBYTE)",
-    "kotlin/UInt.minus(UINT, USHORT)",
     "kotlin/UInt.minus(UINT, UINT)",
     "kotlin/UInt.minus(UINT, ULONG)",
+    "kotlin/UInt.minus(UINT, USHORT)",
     "kotlin/UInt.mod(UINT, UBYTE)",
-    "kotlin/UInt.mod(UINT, USHORT)",
     "kotlin/UInt.mod(UINT, UINT)",
     "kotlin/UInt.mod(UINT, ULONG)",
+    "kotlin/UInt.mod(UINT, USHORT)",
     "kotlin/UInt.or(UINT, UINT)",
     "kotlin/UInt.plus(UINT, UBYTE)",
-    "kotlin/UInt.plus(UINT, USHORT)",
     "kotlin/UInt.plus(UINT, UINT)",
     "kotlin/UInt.plus(UINT, ULONG)",
+    "kotlin/UInt.plus(UINT, USHORT)",
     "kotlin/UInt.rem(UINT, UBYTE)",
-    "kotlin/UInt.rem(UINT, USHORT)",
     "kotlin/UInt.rem(UINT, UINT)",
     "kotlin/UInt.rem(UINT, ULONG)",
+    "kotlin/UInt.rem(UINT, USHORT)",
     "kotlin/UInt.shl(UINT, INT)",
     "kotlin/UInt.shr(UINT, INT)",
     "kotlin/UInt.times(UINT, UBYTE)",
-    "kotlin/UInt.times(UINT, USHORT)",
     "kotlin/UInt.times(UINT, UINT)",
     "kotlin/UInt.times(UINT, ULONG)",
+    "kotlin/UInt.times(UINT, USHORT)",
     "kotlin/UInt.xor(UINT, UINT)",
     "kotlin/ULong.and(ULONG, ULONG)",
     "kotlin/ULong.compareTo(ULONG, UBYTE)",
-    "kotlin/ULong.compareTo(ULONG, USHORT)",
     "kotlin/ULong.compareTo(ULONG, UINT)",
     "kotlin/ULong.compareTo(ULONG, ULONG)",
+    "kotlin/ULong.compareTo(ULONG, USHORT)",
     "kotlin/ULong.div(ULONG, UBYTE)",
-    "kotlin/ULong.div(ULONG, USHORT)",
     "kotlin/ULong.div(ULONG, UINT)",
     "kotlin/ULong.div(ULONG, ULONG)",
+    "kotlin/ULong.div(ULONG, USHORT)",
     "kotlin/ULong.equals(ULONG, ANY)",
     "kotlin/ULong.floorDiv(ULONG, UBYTE)",
-    "kotlin/ULong.floorDiv(ULONG, USHORT)",
     "kotlin/ULong.floorDiv(ULONG, UINT)",
     "kotlin/ULong.floorDiv(ULONG, ULONG)",
+    "kotlin/ULong.floorDiv(ULONG, USHORT)",
     "kotlin/ULong.minus(ULONG, UBYTE)",
-    "kotlin/ULong.minus(ULONG, USHORT)",
     "kotlin/ULong.minus(ULONG, UINT)",
     "kotlin/ULong.minus(ULONG, ULONG)",
+    "kotlin/ULong.minus(ULONG, USHORT)",
     "kotlin/ULong.mod(ULONG, UBYTE)",
-    "kotlin/ULong.mod(ULONG, USHORT)",
     "kotlin/ULong.mod(ULONG, UINT)",
     "kotlin/ULong.mod(ULONG, ULONG)",
+    "kotlin/ULong.mod(ULONG, USHORT)",
     "kotlin/ULong.or(ULONG, ULONG)",
     "kotlin/ULong.plus(ULONG, UBYTE)",
-    "kotlin/ULong.plus(ULONG, USHORT)",
     "kotlin/ULong.plus(ULONG, UINT)",
     "kotlin/ULong.plus(ULONG, ULONG)",
+    "kotlin/ULong.plus(ULONG, USHORT)",
     "kotlin/ULong.rem(ULONG, UBYTE)",
-    "kotlin/ULong.rem(ULONG, USHORT)",
     "kotlin/ULong.rem(ULONG, UINT)",
     "kotlin/ULong.rem(ULONG, ULONG)",
+    "kotlin/ULong.rem(ULONG, USHORT)",
     "kotlin/ULong.shl(ULONG, INT)",
     "kotlin/ULong.shr(ULONG, INT)",
     "kotlin/ULong.times(ULONG, UBYTE)",
-    "kotlin/ULong.times(ULONG, USHORT)",
     "kotlin/ULong.times(ULONG, UINT)",
     "kotlin/ULong.times(ULONG, ULONG)",
+    "kotlin/ULong.times(ULONG, USHORT)",
     "kotlin/ULong.xor(ULONG, ULONG)",
     "kotlin/UByte.and(UBYTE, UBYTE)",
     "kotlin/UByte.compareTo(UBYTE, UBYTE)",
-    "kotlin/UByte.compareTo(UBYTE, USHORT)",
     "kotlin/UByte.compareTo(UBYTE, UINT)",
     "kotlin/UByte.compareTo(UBYTE, ULONG)",
+    "kotlin/UByte.compareTo(UBYTE, USHORT)",
     "kotlin/UByte.div(UBYTE, UBYTE)",
-    "kotlin/UByte.div(UBYTE, USHORT)",
     "kotlin/UByte.div(UBYTE, UINT)",
     "kotlin/UByte.div(UBYTE, ULONG)",
+    "kotlin/UByte.div(UBYTE, USHORT)",
     "kotlin/UByte.equals(UBYTE, ANY)",
     "kotlin/UByte.floorDiv(UBYTE, UBYTE)",
-    "kotlin/UByte.floorDiv(UBYTE, USHORT)",
     "kotlin/UByte.floorDiv(UBYTE, UINT)",
     "kotlin/UByte.floorDiv(UBYTE, ULONG)",
+    "kotlin/UByte.floorDiv(UBYTE, USHORT)",
     "kotlin/UByte.minus(UBYTE, UBYTE)",
-    "kotlin/UByte.minus(UBYTE, USHORT)",
     "kotlin/UByte.minus(UBYTE, UINT)",
     "kotlin/UByte.minus(UBYTE, ULONG)",
+    "kotlin/UByte.minus(UBYTE, USHORT)",
     "kotlin/UByte.mod(UBYTE, UBYTE)",
-    "kotlin/UByte.mod(UBYTE, USHORT)",
     "kotlin/UByte.mod(UBYTE, UINT)",
     "kotlin/UByte.mod(UBYTE, ULONG)",
+    "kotlin/UByte.mod(UBYTE, USHORT)",
     "kotlin/UByte.or(UBYTE, UBYTE)",
     "kotlin/UByte.plus(UBYTE, UBYTE)",
-    "kotlin/UByte.plus(UBYTE, USHORT)",
     "kotlin/UByte.plus(UBYTE, UINT)",
     "kotlin/UByte.plus(UBYTE, ULONG)",
+    "kotlin/UByte.plus(UBYTE, USHORT)",
     "kotlin/UByte.rem(UBYTE, UBYTE)",
-    "kotlin/UByte.rem(UBYTE, USHORT)",
     "kotlin/UByte.rem(UBYTE, UINT)",
     "kotlin/UByte.rem(UBYTE, ULONG)",
+    "kotlin/UByte.rem(UBYTE, USHORT)",
     "kotlin/UByte.times(UBYTE, UBYTE)",
-    "kotlin/UByte.times(UBYTE, USHORT)",
     "kotlin/UByte.times(UBYTE, UINT)",
     "kotlin/UByte.times(UBYTE, ULONG)",
+    "kotlin/UByte.times(UBYTE, USHORT)",
     "kotlin/UByte.xor(UBYTE, UBYTE)",
     "kotlin/UShort.and(USHORT, USHORT)",
     "kotlin/UShort.compareTo(USHORT, UBYTE)",
-    "kotlin/UShort.compareTo(USHORT, USHORT)",
     "kotlin/UShort.compareTo(USHORT, UINT)",
     "kotlin/UShort.compareTo(USHORT, ULONG)",
+    "kotlin/UShort.compareTo(USHORT, USHORT)",
     "kotlin/UShort.div(USHORT, UBYTE)",
-    "kotlin/UShort.div(USHORT, USHORT)",
     "kotlin/UShort.div(USHORT, UINT)",
     "kotlin/UShort.div(USHORT, ULONG)",
+    "kotlin/UShort.div(USHORT, USHORT)",
     "kotlin/UShort.equals(USHORT, ANY)",
     "kotlin/UShort.floorDiv(USHORT, UBYTE)",
-    "kotlin/UShort.floorDiv(USHORT, USHORT)",
     "kotlin/UShort.floorDiv(USHORT, UINT)",
     "kotlin/UShort.floorDiv(USHORT, ULONG)",
+    "kotlin/UShort.floorDiv(USHORT, USHORT)",
     "kotlin/UShort.minus(USHORT, UBYTE)",
-    "kotlin/UShort.minus(USHORT, USHORT)",
     "kotlin/UShort.minus(USHORT, UINT)",
     "kotlin/UShort.minus(USHORT, ULONG)",
+    "kotlin/UShort.minus(USHORT, USHORT)",
     "kotlin/UShort.mod(USHORT, UBYTE)",
-    "kotlin/UShort.mod(USHORT, USHORT)",
     "kotlin/UShort.mod(USHORT, UINT)",
     "kotlin/UShort.mod(USHORT, ULONG)",
+    "kotlin/UShort.mod(USHORT, USHORT)",
     "kotlin/UShort.or(USHORT, USHORT)",
     "kotlin/UShort.plus(USHORT, UBYTE)",
-    "kotlin/UShort.plus(USHORT, USHORT)",
     "kotlin/UShort.plus(USHORT, UINT)",
     "kotlin/UShort.plus(USHORT, ULONG)",
+    "kotlin/UShort.plus(USHORT, USHORT)",
     "kotlin/UShort.rem(USHORT, UBYTE)",
-    "kotlin/UShort.rem(USHORT, USHORT)",
     "kotlin/UShort.rem(USHORT, UINT)",
     "kotlin/UShort.rem(USHORT, ULONG)",
+    "kotlin/UShort.rem(USHORT, USHORT)",
     "kotlin/UShort.times(USHORT, UBYTE)",
-    "kotlin/UShort.times(USHORT, USHORT)",
     "kotlin/UShort.times(USHORT, UINT)",
     "kotlin/UShort.times(USHORT, ULONG)",
+    "kotlin/UShort.times(USHORT, USHORT)",
     "kotlin/UShort.xor(USHORT, USHORT)",
     "kotlin/internal/ir/less(CHAR, CHAR)",
     "kotlin/internal/ir/less(BYTE, BYTE)",

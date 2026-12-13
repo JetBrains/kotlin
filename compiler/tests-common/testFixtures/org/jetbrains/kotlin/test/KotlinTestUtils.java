@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.test;
 
 import com.google.common.collect.Lists;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.util.lang.JavaVersion;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,6 +23,7 @@ import org.jetbrains.kotlin.config.JVMConfigurationKeys;
 import org.jetbrains.kotlin.psi.KtFile;
 import org.jetbrains.kotlin.psi.KtPsiFactory;
 import org.jetbrains.kotlin.test.util.KtTestUtil;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.junit.jupiter.api.TestInfo;
 
 import java.io.File;
@@ -157,7 +157,7 @@ public class KotlinTestUtils {
 
     @NotNull
     private static KtFile loadKtFile(@NotNull Project project, @NotNull File ioFile) throws IOException {
-        String text = FileUtil.loadFile(ioFile, true);
+        String text = FileUtilKt.loadFile(ioFile, true);
         return new KtPsiFactory(project).createPhysicalFile(ioFile.getName(), text);
     }
 

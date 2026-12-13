@@ -2290,6 +2290,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("danglingContextInFunctionTypeNamedContextParameter.kt")
+    public void testDanglingContextInFunctionTypeNamedContextParameter() {
+      run("danglingContextInFunctionTypeNamedContextParameter.kt");
+    }
+
+    @Test
     @TestMetadata("danglingContextInFunctionTypeNullable.kt")
     public void testDanglingContextInFunctionTypeNullable() {
       run("danglingContextInFunctionTypeNullable.kt");
@@ -2311,6 +2317,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("danglingContextInFunctionTypeNullableLambdaParameter.kt")
     public void testDanglingContextInFunctionTypeNullableLambdaParameter() {
       run("danglingContextInFunctionTypeNullableLambdaParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("danglingContextInFunctionTypeNullableNamedContextParameter.kt")
+    public void testDanglingContextInFunctionTypeNullableNamedContextParameter() {
+      run("danglingContextInFunctionTypeNullableNamedContextParameter.kt");
     }
 
     @Test
@@ -2650,6 +2662,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     }
 
     @Test
+    @TestMetadata("namedContextParameterInFunctionType.kt")
+    public void testNamedContextParameterInFunctionType() {
+      run("namedContextParameterInFunctionType.kt");
+    }
+
+    @Test
     @TestMetadata("secondaryConstructor.kt")
     public void testSecondaryConstructor() {
       run("secondaryConstructor.kt");
@@ -2923,6 +2941,12 @@ public class OutOfContentRootGetOrBuildFirTestGenerated extends AbstractOutOfCon
     @TestMetadata("functionalTypeArgument.kt")
     public void testFunctionalTypeArgument() {
       run("functionalTypeArgument.kt");
+    }
+
+    @Test
+    @TestMetadata("functionalTypeContextParameter.kt")
+    public void testFunctionalTypeContextParameter() {
+      run("functionalTypeContextParameter.kt");
     }
 
     @Test

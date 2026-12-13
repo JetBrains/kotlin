@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.psi.psiUtil.endOffset
 import org.jetbrains.kotlin.psi.psiUtil.startOffset
 
-open class PsiPositioningStrategy<in E : PsiElement> : PositioningStrategy() {
+abstract class PsiPositioningStrategy<in E : PsiElement> : PositioningStrategy() {
     override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
         @Suppress("UNCHECKED_CAST")
         return mark(diagnostic.element.unwrapPsi() as E)

@@ -10,7 +10,7 @@ sourceSets["main"].kotlin {
 
 dependencies {
     val kotlinVersion = project.bootstrapKotlinVersion
-    val kotlinxBenchmarkVersion = "0.5.0"
+    val kotlinxBenchmarkVersion = "0.6.0-rc2"
 
     compileOnly(gradleApi())
 

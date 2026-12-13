@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilt
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostic.compiler.based.facades.LLFirAnalyzerFacadeFactory
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.base.FirLowLevelCompilerBasedTestConfigurator
+import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTest
 import org.jetbrains.kotlin.analysis.test.framework.base.registerAnalysisApiBaseTestServices
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtModuleByCompilerConfiguration
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
@@ -101,7 +102,7 @@ abstract class AbstractLLCompilerBasedTest : AbstractKotlinCompilerTest() {
         }
 
         FirLowLevelCompilerBasedTestConfigurator.configureTest(this, disposable)
-        // Should run before `PsiLightTreeMetaInfoProcessor` from `configure`, which re-adds unreported diagnostics with the `LT`/`PSI` tags
+        // Should run before `ParseTreeMetaInfoProcessor` from `configure`, which re-adds unreported diagnostics with the parse tree tags
         useMetaInfoProcessors(::LLKmpMetaInfoProcessor)
         configure(this)
         defaultConfiguration(this)
@@ -114,7 +115,10 @@ abstract class AbstractLLCompilerBasedTest : AbstractKotlinCompilerTest() {
             useHandlers(::LLFirPhaseVerifier)
         }
 
-        useMetaTestConfigurators(::LLFirMetaTestConfigurator)
+        if (this@AbstractLLCompilerBasedTest !is ManagedTest) {
+            useMetaTestConfigurators(::LLFirMetaTestConfigurator)
+        }
+
         useAfterAnalysisCheckers(::LLFirIdenticalChecker)
 
         // For multiplatform tests it's expected that LL and FIR diverge,

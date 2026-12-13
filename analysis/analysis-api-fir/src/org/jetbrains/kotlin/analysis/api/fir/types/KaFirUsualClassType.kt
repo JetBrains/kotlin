@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.api.fir.types.qualifiers.UsualClassTypeQual
 import org.jetbrains.kotlin.analysis.api.fir.utils.ConeTypeRecursionGuard
 import org.jetbrains.kotlin.analysis.api.fir.utils.buildAbbreviatedType
 import org.jetbrains.kotlin.analysis.api.fir.utils.createPointer
+import org.jetbrains.kotlin.analysis.api.fir.utils.hasFunctionalClassId
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaResolvedClassTypeQualifier
@@ -25,7 +26,6 @@ import org.jetbrains.kotlin.analysis.api.types.KaTypeProjection
 import org.jetbrains.kotlin.analysis.api.types.KaUsualClassType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
 import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
-import org.jetbrains.kotlin.fir.types.isSomeFunctionType
 import org.jetbrains.kotlin.fir.types.renderForDebugging
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.utils.addToStdlib.requireIsInstance
@@ -81,7 +81,7 @@ private class KaFirUsualClassTypePointer(
         requireIsInstance<KaFirSession>(session)
 
         val coneType = coneTypePointer.restore(analysisSession = session, guard = ConeTypeRecursionGuard()) ?: return null
-        if (coneType.isSomeFunctionType(session.resolutionFacade.useSiteFirSession)) {
+        if (coneType.hasFunctionalClassId(analysisSession = session)) {
             return null
         }
 

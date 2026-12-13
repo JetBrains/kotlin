@@ -213,6 +213,12 @@ internal class AbiRendererImpl(
                             }
                         }
                     }
+                    is AbiType.Union -> {
+                        type.types.forEachIndexed { index, type ->
+                            if (index != 0) append(" | ")
+                            appendType(type)
+                        }
+                    }
                     is AbiType.Dynamic -> append("dynamic")
                     is AbiType.Error -> append("error")
                 }

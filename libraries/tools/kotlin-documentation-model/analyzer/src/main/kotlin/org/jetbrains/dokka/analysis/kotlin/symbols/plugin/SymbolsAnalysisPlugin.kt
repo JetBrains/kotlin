@@ -43,7 +43,7 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
         CoreExtensions.cleanUpActions providing { context ->
             CleanUpAction {
                 querySingle { kotlinAnalysis }.close()
-                if (context.configuration.finalizeCoroutines) {
+                if (context.configuration.disposeGlobalAnalysisServices) {
                     /**
                      * Disposes global resources which would persist after unloading Analysis API (Symbols analysis) and IJ platform classes.
                      *
@@ -108,10 +108,6 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
         plugin<InternalKotlinAnalysisPlugin>().documentableSourceLanguageParser providing { KotlinDocumentableSourceLanguageParser() }
     }
 
-    internal val symbolFullClassHierarchyBuilder by extending {
-        plugin<InternalKotlinAnalysisPlugin>().fullClassHierarchyBuilder providing ::SymbolFullClassHierarchyBuilder
-    }
-
     internal val symbolSyntheticDocumentableDetector by extending {
         plugin<InternalKotlinAnalysisPlugin>().syntheticDocumentableDetector providing { SymbolSyntheticDocumentableDetector() }
     }
@@ -121,18 +117,14 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
     }
 
     internal val kotlinToJavaMapper by extending {
-         plugin<InternalKotlinAnalysisPlugin>().kotlinToJavaService providing { SymbolKotlinToJavaMapper() }
-     }
-
-    internal val symbolInheritanceBuilder by extending {
-         plugin<InternalKotlinAnalysisPlugin>().inheritanceBuilder providing ::SymbolInheritanceBuilder
-     }
+        plugin<InternalKotlinAnalysisPlugin>().kotlinToJavaService providing { SymbolKotlinToJavaMapper() }
+    }
 
     internal val symbolExternalDocumentableProvider by extending {
         plugin<KotlinAnalysisPlugin>().externalDocumentableProvider providing ::SymbolExternalDocumentablesProvider
     }
 
-    internal val symbolSampleAnalysisEnvironmentCreator  by extending {
+    internal val symbolSampleAnalysisEnvironmentCreator by extending {
         plugin<KotlinAnalysisPlugin>().sampleAnalysisEnvironmentCreator providing ::SymbolSampleAnalysisEnvironmentCreator
     }
 

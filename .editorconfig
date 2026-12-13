@@ -2,3 +2,7 @@ root = true
 
 [*]
 insert_final_newline = true
+
+[init_v2.gradle]
+indent_style = space
+indent_size = 2

@@ -18,7 +18,7 @@ public final class AnonymousDelegateKt {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.Object getDelegate() {
-        return null;
+        throw null;
     }
 
     public static final void setDelegate(@org.jetbrains.annotations.NotNull()
@@ -55,7 +55,7 @@ public final class ConcreteDelegate {
     public final int getValue(@org.jetbrains.annotations.Nullable()
     java.lang.Object t, @org.jetbrains.annotations.NotNull()
     kotlin.reflect.KProperty<?> p) {
-        return 0;
+        throw null;
     }
 }
 
@@ -106,7 +106,7 @@ public final class Test {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Object getBroken() {
-        return null;
+        throw null;
     }
 
     public final void setBroken(@org.jetbrains.annotations.NotNull()
@@ -117,7 +117,7 @@ public final class Test {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Object getOverridden() {
-        return null;
+        throw null;
     }
 
     public final void setOverridden(@org.jetbrains.annotations.NotNull()
@@ -127,13 +127,13 @@ public final class Test {
     private final java.io.Serializable overridden$delegate = null;
 
     private final java.lang.Runnable getLazyProp() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy lazyProp$delegate = null;
 
     public final int getConcreteDelegate() {
-        return 0;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final ConcreteDelegate concreteDelegate$delegate = null;

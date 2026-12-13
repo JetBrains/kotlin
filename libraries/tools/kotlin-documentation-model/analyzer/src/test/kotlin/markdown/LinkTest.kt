@@ -17,7 +17,6 @@ import utils.text
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 
 @MustRunOnChangesInAnalysisApi
 class LinkTest : BaseAbstractTest() {
@@ -1625,10 +1624,7 @@ class LinkTest : BaseAbstractTest() {
 
     @Test
     fun `should resolve KDoc links from classpath`() {
-        val coroutines = ClassLoader.getSystemResource("kotlinx/coroutines/MainCoroutineDispatcher.class")
-            ?.file
-            ?.replace("file:", "")
-            ?.replaceAfter(".jar", "") ?: throw IllegalStateException("Coroutines jar not found")
+        val stdlib = jvmStdlibPath ?: throw IllegalStateException("Kotlin stdlib jar not found")
 
         val configuration = dokkaConfiguration {
             sourceSets {
@@ -1636,7 +1632,7 @@ class LinkTest : BaseAbstractTest() {
                     sourceRoots = listOf("src/jvmMain/kotlin")
                     analysisPlatform = "jvm"
                     name = "jvm-example"
-                    classpath = listOf(coroutines)
+                    classpath = listOf(stdlib)
                 }
 
             }
@@ -1645,24 +1641,19 @@ class LinkTest : BaseAbstractTest() {
             """
                 |/src/jvmMain/kotlin/main.kt
                 |package example
-                |import kotlinx.coroutines.MainCoroutineDispatcher
                 |/**
-                | * Links [MainCoroutineDispatcher.immediate] and [kotlinx.coroutines.MainCoroutineDispatcher.immediate]
+                | * Links [List] and [kotlin.collections.List]
                 |*/
                 |class TestClass
             """,
             configuration = configuration
         ) {
             documentablesMergingStage = { module ->
-                val dri = DRI(
-                    "kotlinx.coroutines",
-                    "MainCoroutineDispatcher",
-                    Callable("immediate", null, emptyList(), isProperty = true)
-                )
+                val dri = DRI("kotlin.collections", "List")
                 assertEquals(
                     listOf(
-                        "MainCoroutineDispatcher.immediate" to dri,
-                        "kotlinx.coroutines.MainCoroutineDispatcher.immediate" to dri,
+                        "List" to dri,
+                        "kotlin.collections.List" to dri,
                     ),
                     module.getAllLinkDRIFrom("TestClass")
                 )

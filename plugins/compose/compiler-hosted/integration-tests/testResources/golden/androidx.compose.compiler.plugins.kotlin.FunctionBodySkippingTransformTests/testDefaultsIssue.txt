@@ -40,7 +40,7 @@ fun Box2(modifier: Modifier?, paddingStart: Dp, content: Function2<Composer, Int
   if (%default and 0b0010 != 0) {
     %dirty = %dirty or 0b00110000
   } else if (%changed and 0b00110000 == 0) {
-    %dirty = %dirty or %composer.changed(<unsafe-coerce>(paddingStart)) as Int + 1 shl 4
+    %dirty = %dirty or %composer.changed(<unsafe-coerce-to-unboxed>(paddingStart)) as Int + 1 shl 4
   }
   if (%default and 0b0100 != 0) {
     %dirty = %dirty or 0b000110000000

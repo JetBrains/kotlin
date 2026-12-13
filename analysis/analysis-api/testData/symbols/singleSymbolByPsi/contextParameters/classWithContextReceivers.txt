@@ -6,13 +6,13 @@ KaNamedClassSymbol:
   companionObject: null
   contextReceivers: [
     KaContextReceiver:
-      label: String
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
         type: kotlin/String
     KaContextReceiver:
-      label: List
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: [

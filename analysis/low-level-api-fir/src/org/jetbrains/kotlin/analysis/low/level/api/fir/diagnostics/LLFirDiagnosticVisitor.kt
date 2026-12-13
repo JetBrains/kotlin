@@ -6,12 +6,11 @@
 package org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostics
 
 import com.intellij.openapi.diagnostic.thisLogger
-import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getResolutionFacade
-import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.checkCanceled
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.forEachDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.resolveContainingDeclarations
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.script
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContextForProvider
@@ -20,7 +19,6 @@ import org.jetbrains.kotlin.fir.analysis.collectors.DiagnosticCollectorComponent
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.psi.KtCodeFragment
-import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
 
 internal open class LLFirDiagnosticVisitor(
@@ -76,9 +74,7 @@ internal open class LLFirDiagnosticVisitor(
             val resolutionFacade = module.getResolutionFacade(project)
 
             // Register containing declarations of a context element
-            contextElement.parentsOfType<KtDeclaration>().toList().asReversed()
-                .map { it.resolveToFirSymbol(resolutionFacade).fir }
-                .run(::process)
+            process(contextElement.resolveContainingDeclarations(resolutionFacade))
 
             return
         }

@@ -9,7 +9,6 @@ import org.gradle.api.logging.Logger
 import org.gradle.api.logging.Logging
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.problems.*
-import org.gradle.internal.cc.base.logger
 import org.jetbrains.kotlin.gradle.plugin.VariantImplementationFactories
 import org.jetbrains.kotlin.gradle.utils.decamelize
 import org.jetbrains.kotlin.gradle.utils.newInstance
@@ -26,14 +25,14 @@ internal interface ProblemsReporter {
 
 internal fun ToolingDiagnostic.reportProblem(
     reporter: ProblemsReporter,
-    options: ToolingDiagnosticRenderingOptions
+    options: ToolingDiagnosticRenderingOptions,
 ) {
     reporter.reportProblemDiagnostic(this, options)
 }
 
 internal fun Collection<ToolingDiagnostic>.reportProblems(
     reporter: ProblemsReporter,
-    options: ToolingDiagnosticRenderingOptions
+    options: ToolingDiagnosticRenderingOptions,
 ) {
     for (diagnostic in this) {
         diagnostic.reportProblem(reporter, options)
@@ -43,7 +42,7 @@ internal fun Collection<ToolingDiagnostic>.reportProblems(
 internal fun ProblemReporter.report(
     renderedDiagnostic: ReportedDiagnostic,
     diagnostic: ToolingDiagnostic,
-    fillSpec: (ProblemSpec, KotlinDiagnosticsException?) -> Unit
+    fillSpec: (ProblemSpec, KotlinDiagnosticsException?) -> Unit,
 ) {
     try {
         when (renderedDiagnostic) {
@@ -56,15 +55,13 @@ internal fun ProblemReporter.report(
             ) { fillSpec(it, renderedDiagnostic.throwable) }
         }
     } catch (e: NoSuchMethodError) {
-        logger.error("Can't invoke reporter method:", e)
+        DefaultProblemsReporter.logger.error("Can't invoke reporter method:", e)
     }
 }
 
 internal abstract class DefaultProblemsReporter @Inject constructor(
-    private val problems: Problems
+    private val problems: Problems,
 ) : ProblemsReporter {
-    private val logger: Logger by lazy { Logging.getLogger(this.javaClass) }
-
     override fun reportProblemDiagnostic(diagnostic: ToolingDiagnostic, options: ToolingDiagnosticRenderingOptions) {
         val renderedDiagnostic = diagnostic.renderReportedDiagnostic(logger, options) ?: return
         problems.reporter.report(renderedDiagnostic, diagnostic) { spec, throwable ->
@@ -76,7 +73,7 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
         spec: ProblemSpec,
         diagnostic: ToolingDiagnostic,
         severity: KotlinToolingDiagnosticsSeverity,
-        throwable: KotlinDiagnosticsException?
+        throwable: KotlinDiagnosticsException?,
     ) {
         spec
             .contextualLabel(diagnostic.identifier.displayName)
@@ -88,6 +85,10 @@ internal abstract class DefaultProblemsReporter @Inject constructor(
 
     class Factory : ProblemsReporter.Factory {
         override fun getInstance(objects: ObjectFactory): ProblemsReporter = objects.newInstance<DefaultProblemsReporter>()
+    }
+
+    internal companion object {
+        val logger: Logger by lazy { Logging.getLogger(DefaultProblemsReporter::class.java) }
     }
 }
 

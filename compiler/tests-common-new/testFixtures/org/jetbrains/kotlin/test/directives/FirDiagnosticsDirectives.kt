@@ -62,8 +62,8 @@ object FirDiagnosticsDirectives : SimpleDirectivesContainer() {
 
     val LATEST_LV_DIFFERENCE by directive(
         description = """
-            Diagnostics differs between latest stable and latest language version
-            Separate file for latest LV should be checked
+            Diagnostics differ between the latest stable and the latest language version: the test data has a `.latestLV.kt` variant.
+            Required in the test data and all its variants exactly when `.latestLV.kt` exists
         """.trimIndent()
     )
 
@@ -86,8 +86,11 @@ object FirDiagnosticsDirectives : SimpleDirectivesContainer() {
         description = "Temporary disables lazy resolve checks until the lazy resolve contract violation is fixed"
     )
 
-    val COMPARE_WITH_LIGHT_TREE by directive(
-        description = "Enable comparing diagnostics between PSI and light tree modes",
+    val COMPARE_PARSE_TREES by directive(
+        description = """
+            Enables comparing diagnostics between the parse trees (PSI, LightTree, KMP).
+            A diagnostic that is reported not for all of them gets the attributes of the parse trees it's reported for.
+        """.trimIndent(),
         applicability = Global
     )
 

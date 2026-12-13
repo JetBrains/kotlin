@@ -23,7 +23,7 @@ public final class B implements NonExisting {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE_WRONG_RECEIVER"})
@@ -131,6 +131,6 @@ public final class UnresolvedDelegateExpressionKt {
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String flaf(@org.jetbrains.annotations.NotNull()
     C $this$flaf) {
-        return null;
+        throw null;
     }
 }

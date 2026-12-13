@@ -263,6 +263,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
   }
 
   @Test
+  @TestMetadata("ContractInModifierPosition.kt")
+  public void testContractInModifierPosition() {
+    run("ContractInModifierPosition.kt");
+  }
+
+  @Test
   @TestMetadata("ControlStructures.kt")
   public void testControlStructures() {
     run("ControlStructures.kt");
@@ -2360,9 +2366,21 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     }
 
     @Test
+    @TestMetadata("annotationClassConst.kt")
+    public void testAnnotationClassConst() {
+      run("annotationClassConst.kt");
+    }
+
+    @Test
     @TestMetadata("errors.kt")
     public void testErrors() {
       run("errors.kt");
+    }
+
+    @Test
+    @TestMetadata("interfaceAnnotationsMethodNameClash.kt")
+    public void testInterfaceAnnotationsMethodNameClash() {
+      run("interfaceAnnotationsMethodNameClash.kt");
     }
 
     @Test
@@ -2407,6 +2425,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     @TestMetadata("anonymousFunction.kt")
     public void testAnonymousFunction() {
       run("anonymousFunction.kt");
+    }
+
+    @Test
+    @TestMetadata("contextFunctions.kt")
+    public void testContextFunctions() {
+      run("contextFunctions.kt");
     }
 
     @Test
@@ -2479,6 +2503,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
     @TestMetadata("functions.kt")
     public void testFunctions() {
       run("functions.kt");
+    }
+
+    @Test
+    @TestMetadata("labelInDeclarationContext.kt")
+    public void testLabelInDeclarationContext() {
+      run("labelInDeclarationContext.kt");
     }
 
     @Test
@@ -2638,6 +2668,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
       @Test
       public void testAllFilesPresentInGood() {
         KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("compiler/psi/psi-impl/testData/psi/contracts/good"), Pattern.compile("^(.+)\\.(kt)$"), null, true);
+      }
+
+      @Test
+      @TestMetadata("booleanParameterArguments.kt")
+      public void testBooleanParameterArguments() {
+        run("booleanParameterArguments.kt");
       }
 
       @Test

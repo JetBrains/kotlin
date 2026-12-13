@@ -19,7 +19,7 @@ FILE: annotationOnContextParameters.kt
     }
     public? final? fun functionTypeWithConstructor(f: context(@AnnotationWithConstructor(String()) String)( () -> Unit )): R|kotlin/Unit| {
     }
-    public? final? fun functionTypeNamed(f: context(@Ann() String)( () -> Unit )): R|kotlin/Unit| {
+    public? final? fun functionTypeNamed(f: context(c: @Ann() String)( () -> Unit )): R|kotlin/Unit| {
     }
-    public? final? fun functionTypeNamedWithConstructor(f: context(@AnnotationWithConstructor(String()) String)( () -> Unit )): R|kotlin/Unit| {
+    public? final? fun functionTypeNamedWithConstructor(f: context(c: @AnnotationWithConstructor(String()) String)( () -> Unit )): R|kotlin/Unit| {
     }

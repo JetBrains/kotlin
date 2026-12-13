@@ -165,7 +165,12 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         } ?: 246U // doesn't seem to be used in the wild.
     }
     val packFields: Boolean by lazy {
-        configuration.get(BinaryOptions.packFields) ?: true
+        configuration.get(BinaryOptions.packFields)?.let {
+            if (!it) {
+                configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "Disabling field packing optimization is deprecated.")
+            }
+            it
+        } ?: true
     }
 
     val runtimeLogsEnabled: Boolean by lazy {

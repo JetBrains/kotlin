@@ -6,9 +6,15 @@
 package org.jetbrains.kotlin.syntax
 
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 
-/** The `Any` most likely should be replaced with `LightSyntaxTree.rootIndex` */
-class KmpSourcesToPathsMapper : NonPsiSourcesToPathsMapper<Any>() {
-    override val KtSourceElement.fileKey: Any
-        get() = TODO("KT-91322")
+/**
+ * A file is identified by its tree: a [LightSyntaxTree] is built for a single file and is compared by identity.
+ *
+ * The mapping relies on a file having exactly one tree, which holds as long as files are parsed eagerly. The elements of any
+ * other tree of the same file wouldn't be recognized as belonging to a registered file.
+ */
+class KmpSourcesToPathsMapper : NonPsiSourcesToPathsMapper<LightSyntaxTree>() {
+    override val KtSourceElement.fileKey: LightSyntaxTree
+        get() = (this as KmpSourceElement).tree
 }

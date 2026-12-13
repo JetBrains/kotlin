@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.incremental.parsing
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -17,7 +17,7 @@ class ClassesFqNamesTest {
 
     @BeforeEach
     fun setUp() {
-        workingDir = FileUtil.createTempDirectory("ClassesFqNamesTest", null)
+        workingDir = FileUtilKt.createTempDirectory("ClassesFqNamesTest", suffix = null)
     }
 
     @AfterEach

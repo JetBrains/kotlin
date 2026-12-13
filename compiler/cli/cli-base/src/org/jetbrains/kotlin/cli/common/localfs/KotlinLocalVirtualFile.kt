@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.cli.common.localfs
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 import java.io.*
 
@@ -17,6 +17,11 @@ class KotlinLocalVirtualFile(
     private val _fileSystem: KotlinLocalFileSystem,
     parent: KotlinLocalVirtualFile? = null,
 ) : VirtualFile() {
+    companion object {
+        // Safeguard against reading too large files into memory. Threshold is 20 MB.
+        private val MAX_FILE_SIZE: Long = 20L * 1024 * 1024
+    }
+
     // File system operations can be slow, so we're caching high-impact properties.
     private var _name: String? = null
     private var _parent: KotlinLocalVirtualFile? = parent
@@ -35,7 +40,7 @@ class KotlinLocalVirtualFile(
     }
 
     override fun getPath(): String {
-        return FileUtil.toSystemIndependentName(file.absolutePath)
+        return FileUtilKt.toSystemIndependentName(file.absolutePath)
     }
 
     override fun isWritable(): Boolean {
@@ -105,7 +110,10 @@ class KotlinLocalVirtualFile(
     }
 
     override fun contentsToByteArray(): ByteArray {
-        return FileUtil.loadFileBytes(file)
+        if (file.length() >= MAX_FILE_SIZE) {
+            throw IOException("File $file from classpath is too large to read into memory: ${file.length()} bytes")
+        }
+        return file.readBytes()
     }
 
     override fun getTimeStamp(): Long {

@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 abstract class AbstractKdmKotlinSourceRoundTripTest {
     fun runTest(testDataFilePath: String) {
         val file = ForTestCompileRuntime.transformTestDataPath(testDataFilePath)
-        val modules = parseTestDataModules(file)
+        val modules = parseTestData(file).testDataModules
         val bundle = generateDocumentationBundleFromTestData(file).withExpandedRefinedMembers()
         val fragments = bundle.fragments.associateBy { it.name }
         fun dependencies(name: String): Set<String> =

@@ -25,11 +25,11 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.PackageResolvedS
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMDependency
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMImportExtension
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.uklibs.addPublishedProjectToRepositories
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
-import org.jetbrains.kotlin.gradle.uklibs.publish
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
+import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.util.ProcessRunResult
 import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
 import org.jetbrains.kotlin.gradle.util.runProcess

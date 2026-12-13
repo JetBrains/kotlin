@@ -90,6 +90,18 @@ interface JvmDependenciesIndex {
     )
 
     /**
+     * Like [traverseFilesInPackage], but passes only the [BinaryClassFileHandle.nameWithoutExtension] of each file to [continueSearch],
+     * so that an index can skip creating the handles.
+     */
+    fun traverseFileNamesInPackage(
+        packageFqName: FqName,
+        acceptedExtensions: JavaFileExtensions,
+        continueSearch: (String) -> Boolean,
+    ) {
+        traverseFilesInPackage(packageFqName, acceptedExtensions) { continueSearch(it.nameWithoutExtension) }
+    }
+
+    /**
      * Returns true if a root of one of the [acceptedRootTypes] has a directory corresponding to [packageFqName]. A directory next to a
      * file of the same name which declares a class, and which holds no such files itself, does not count as a package.
      */
@@ -113,15 +125,17 @@ fun interface ClassFileFilter {
 }
 
 /**
- * @param id The identity of this root for class-file attribution and Java module membership. It is derived from [file] unless
- *  several roots share one virtual file path, as the `ct.sym` roots of `-Xjdk-release` do, in which case the creator passes a unique
- *  synthetic id.
+ * A classpath root: its identity, type and package prefix. What the root points to is registered in the [JavaRootRegistry] of the
+ * environment by the code creating the root.
+ *
+ * @param id The identity of this root for class-file attribution and Java module membership. It is derived from the path of the root
+ *  (see [JvmClasspathRootId]) unless several roots share one path, as the `ct.sym` roots of `-Xjdk-release` do, in which case the
+ *  creator passes a unique synthetic id.
  */
 data class JavaRoot(
-    val file: VirtualFile,
+    val id: JvmClasspathRootId,
     val type: RootType,
     val prefixFqName: FqName? = null,
-    val id: JvmClasspathRootId = file.asJvmClasspathRootId(),
 ) {
     /**
      * The library this root belongs to, as a local path: the `.jar` file, the directory, the JDK home for a `jrt://` root, or

@@ -46,7 +46,7 @@ public enum Enum1 {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Enum1> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -105,7 +105,7 @@ public enum Enum2 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getCol() {
-        return null;
+        throw null;
     }
 
     @Anno1(value = "first")
@@ -115,7 +115,7 @@ public enum Enum2 {
     private final int col2 = 0;
 
     public final int getCol2() {
-        return 0;
+        throw null;
     }
 
     @Anno1(value = "second")
@@ -125,7 +125,7 @@ public enum Enum2 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String color() {
-        return null;
+        throw null;
     }
 
     private final void privateEnumFun() {
@@ -136,7 +136,7 @@ public enum Enum2 {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Enum2> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -180,7 +180,7 @@ public abstract interface I {
 
         @org.jetbrains.annotations.NotNull()
         public static kotlin.enums.EnumEntries<I.Nested> getEntries() {
-            return null;
+            throw null;
         }
     }
 }
@@ -210,6 +210,6 @@ public enum Nested1 {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Nested1> getEntries() {
-        return null;
+        throw null;
     }
 }

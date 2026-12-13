@@ -4,7 +4,6 @@
  */
 package org.jetbrains.kotlin.jps.targets
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.containers.FileCollectionFactory
 import com.intellij.util.io.URLUtil
 import org.jetbrains.jps.ModuleChunk
@@ -47,6 +46,7 @@ import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCompilationComponents
 import org.jetbrains.kotlin.modules.KotlinModuleXmlBuilder
 import org.jetbrains.kotlin.modules.TargetId
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.StringUtilsKt
 import org.jetbrains.kotlin.utils.keysToMap
 import org.jetbrains.org.objectweb.asm.ClassReader
@@ -306,7 +306,7 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
         if (!hasDirtySources) return null
 
         val scriptFile = createTempFileForChunkModuleDesc()
-        FileUtil.writeToFile(scriptFile, builder.asText().toString())
+        FileUtilKt.writeToFile(scriptFile, builder.asText().toString())
         return scriptFile
     }
 
@@ -502,8 +502,8 @@ class KotlinJvmModuleBuildTarget(kotlinContext: KotlinCompileContext, jpsModuleB
                 }
 
                 callback.associate(
-                    FileUtil.toSystemIndependentName(output.outputFile.normalize().absolutePath),
-                    sourceFiles.map { FileUtil.toSystemIndependentName(it.normalize().absolutePath) },
+                    FileUtilKt.toSystemIndependentName(output.outputFile.normalize().absolutePath),
+                    sourceFiles.map { FileUtilKt.toSystemIndependentName(it.normalize().absolutePath) },
                     ClassReader(output.outputClass.fileContents)
                 )
             }

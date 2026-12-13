@@ -2165,11 +2165,11 @@ internal object KotlinToolingDiagnostics {
         ) = build {
             title("FIR based incremental compilation Kotlin version 1.x compatibility")
                 .description {
-                    "FIR based incremental compilation is enabled for '$taskPath'" +
-                            " alongside with '${languageVersion.version}' Kotlin language version."
+                    "FIR based incremental compilation is enabled for '$taskPath'," +
+                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.version}'."
                 }
                 .solution {
-                    "Please update Kotlin language version in your build scripts at least to 2.0"
+                    "Set 'compilerOptions.languageVersion' to 2.0 or higher."
                 }
         }
     }
@@ -2443,29 +2443,38 @@ internal object KotlinToolingDiagnostics {
             val languageVersionUnsupportedLevel: KotlinToolingDiagnosticsSeverity,
         )
 
-        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion): ToolingDiagnostic {
+        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion?): ToolingDiagnostic {
             val level = versionMetadata.maxOfOrNull { it.languageVersionUnsupportedLevel }
+            val accessors = versionMetadata.joinToString(" and ") { "`compilerOptions.${it.accessor}`" }
             return build(severity = level) {
                 title("Unsupported Kotlin plugin version")
                     .description {
                         val isPlural = versionMetadata.size > 1
                         val entries = versionMetadata.joinToString("\n") { meta ->
-                            "|- ${meta.type} version: ${meta.version.version}"
+                            "|- ${meta.type} version: ${meta.version.version} (set via `compilerOptions.${meta.accessor}`)"
                         }
 
-                        val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
-                            val nestedLevel = 8
-                            "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$nonDeprecatedVersion)"
-                        }
+                        val overrideHint = nonDeprecatedVersion?.let { version ->
+                            val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
+                                val nestedLevel = 8
+                                "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$version)"
+                            }
 
-                        val configureSnippet =
-                            """
-                            |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-                            |    compilerOptions {
-                                    $accessorsSnippet
-                            |    }
-                            |}
+                            val configureSnippet =
+                                """
+                                |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                                |    compilerOptions {
+                                        $accessorsSnippet
+                                |    }
+                                |}
+                                """.trimMargin()
+
+                            "\n\n" + """
+                                |You can set $accessors to ${version.version} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
+                                |$configureSnippet
+                                |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
                             """.trimMargin()
+                        }.orEmpty()
 
                         """
                             |The Kotlin Gradle plugin detected incompatible Kotlin ${if (isPlural) "versions" else "version"} in the `kotlin-dsl` plugin. This may lead to a compilation failure.
@@ -2478,17 +2487,15 @@ internal object KotlinToolingDiagnostics {
                             |If you are writing a convention plugin (or a precompiled script plugin in general) it’s recommended to only use the `kotlin-dsl` plugin and use the embedded Kotlin version. If you are writing a binary plugin it’s recommended to not use the `kotlin-dsl` plugin and use the Kotlin Gradle plugin (`kotlin(jvm)`).
                             |To upgrade the embedded Kotlin Language version a Gradle update is required. Please find the required Gradle version in the following table:
                             |https://docs.gradle.org/current/userguide/compatibility.html#kotlin
-                            |
-                            |You can configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior using a following snippet:
-                            |$configureSnippet
-                            |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
-                            """.trimMargin()
+                            """.trimMargin() + overrideHint
                     }
-                    .solutions(
-                        "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
-                        "Do not use `kotlin-dsl` in this module.",
-                        "Configure your module to use ${nonDeprecatedVersion.version} or higher overriding `kotlin-dsl` behavior (unrecommended).",
-                    )
+                    .solutions {
+                        listOfNotNull(
+                            "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
+                            "Do not use `kotlin-dsl` in this module.",
+                            nonDeprecatedVersion?.let { "Set $accessors to ${it.version} or higher to override `kotlin-dsl` behavior (not recommended)." },
+                        )
+                    }
                     .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
             }
         }
@@ -2989,7 +2996,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    // TODO KT-91654 The RFC asks the remedy to name the exact settings change, e.g. a `plugins { id("org.jetbrains.kotlin.ecosystem") }` snippet. Say "settings script", not settings.gradle.kts, to include Groovy users. The message names the class 'KotlinSharedNpmProjectPlugin', which users never see; consider a user-facing term.
     internal object SharedNpmProjectEcosystemPluginMissing : ToolingDiagnosticFactory(
         WARNING,
         DiagnosticGroup.Kgp.Misconfiguration,
@@ -3002,13 +3008,24 @@ internal object KotlinToolingDiagnostics {
                                 "Without it, projects with JS or WasmJS targets cannot be added to the shared npm project."
                     } else {
                         "The shared npm project requires the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' settings plugin. " +
-                                "Without it, the Kotlin Gradle plugin applies 'KotlinSharedNpmProjectPlugin' to the root project " +
+                                "Without it, the Kotlin Gradle plugin sets up the shared npm project in the root project " +
                                 "from other projects, which is incompatible with Isolated Projects."
                     }
                 }
                 .solution {
-                    "Apply the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' plugin in settings.gradle.kts."
+                    "Apply the '$KOTLIN_ECOSYSTEM_PLUGIN_ID' plugin in the settings script: plugins { id(\"$KOTLIN_ECOSYSTEM_PLUGIN_ID\") }"
                 }
+        }
+    }
+
+    internal object SharedNpmProjectNodeJsToolchainDisabled : ToolingDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+    ) {
+        operator fun invoke(taskPath: String) = build {
+            title { "Node.js toolchain is disabled" }
+                .description { "Task '$taskPath' cannot install the npm dependencies. It requires Node.js provided by the Node.js toolchain service." }
+                .solution { "Set the Gradle property 'kotlin.js.nodeJsToolchainMode' to 'download' or 'preinstalled'." }
         }
     }
 

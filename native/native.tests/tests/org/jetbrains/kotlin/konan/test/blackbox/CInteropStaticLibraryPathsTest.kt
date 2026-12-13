@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilat
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.Companion.assertSuccess
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestExecutable
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestRunChecks
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.util.compileWithClangToStaticLibrary
 import org.jetbrains.kotlin.test.TestMetadata
@@ -60,6 +61,9 @@ class CInteropStaticLibraryPathsTest : AbstractNativeSimpleTest() {
     @Test
     @TestMetadata(TEST_DATA_DIR)
     fun testPathWithBackslashQuoteAndSpace() {
+        // KT-92299: static cache build fails with "No such file or directory" when the cinterop klib path contains `\`
+        Assumptions.assumeFalse(testRunSettings.get<CacheMode>().useIncrementalCompilation)
+
         Assumptions.assumeTrue(targets.testTarget.family == Family.LINUX)
         Assumptions.assumeFalse(HostManager.hostIsMingw, "Backslashes and double quotes are not allowed in Windows file names")
         linkWithStaticLibraryIn(buildDir.resolve("a\\\"b c'd"))

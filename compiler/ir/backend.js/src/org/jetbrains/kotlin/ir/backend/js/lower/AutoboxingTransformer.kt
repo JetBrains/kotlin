@@ -56,9 +56,9 @@ abstract class AbstractValueUsageLowering(
     }
 
 
-    abstract fun IrExpression.useExpressionAsType(actualType: IrType, expectedType: IrType): IrExpression
+    abstract fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression
 
-    override fun IrExpression.useAs(type: IrType): IrExpression = useExpressionAsType(getActualType(context), type)
+    override fun IrExpression.useAs(type: IrType): IrExpression = useExpressionAsType(this, getActualType(context), type)
 
     private val IrFunctionAccessExpression.target: IrFunction
         get() = when (this) {
@@ -129,7 +129,7 @@ open class AutoboxingTransformer(context: JsCommonBackendContext, replaceTypesIn
         if (expressionType.isUnit() && expectedType.isUnit()) {
             return this
         }
-        return useExpressionAsType(expressionType, expectedType)
+        return useExpressionAsType(this, expressionType, expectedType)
     }
 
     override fun visitReturn(expression: IrReturn): IrExpression {
@@ -152,21 +152,21 @@ open class AutoboxingTransformer(context: JsCommonBackendContext, replaceTypesIn
         is IrReturnableBlockSymbol -> useReturnableExpressionAsType(returnTarget.owner.type)
     }
 
-    override fun IrExpression.useExpressionAsType(actualType: IrType, expectedType: IrType): IrExpression {
+    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression {
         // // TODO: Default parameters are passed as nulls and they need not to be unboxed. Fix this
 
         if (actualType.makeNotNull().isNothing())
-            return this
+            return expression
 
-        if (actualType.isUnit() && (!expectedType.isUnit() || this is IrCall)) {
+        if (actualType.isUnit() && (!expectedType.isUnit() || expression is IrCall)) {
             // Don't materialize Unit if value is known to be proper Unit on runtime
-            if (!this.isGetUnit(irBuiltIns)) {
+            if (!expression.isGetUnit(irBuiltIns)) {
                 val unitValue = JsIrBuilder.buildGetObjectValue(actualType, context.irBuiltIns.unitClass)
-                return JsIrBuilder.buildComposite(actualType, listOf(this, unitValue))
+                return JsIrBuilder.buildComposite(actualType, listOf(expression, unitValue))
             }
         }
 
-        if (expectedType.isUnit()) return this
+        if (expectedType.isUnit()) return expression
 
         val actualInlinedClass = icUtils.getInlinedClass(actualType)
         val expectedInlinedClass = icUtils.getInlinedClass(expectedType)
@@ -176,16 +176,16 @@ open class AutoboxingTransformer(context: JsCommonBackendContext, replaceTypesIn
         if (
             (actualType is IrDynamicType && expectedType.makeNotNull().isChar()) ||
             (actualType.makeNotNull().isChar() && expectedType is IrDynamicType)
-        ) return this
+        ) return expression
 
         val function = when {
-            actualInlinedClass == null && expectedInlinedClass == null -> return this
+            actualInlinedClass == null && expectedInlinedClass == null -> return expression
             actualInlinedClass != null && expectedInlinedClass == null -> icUtils.boxIntrinsic
             actualInlinedClass == null && expectedInlinedClass != null -> icUtils.unboxIntrinsic
-            else -> return this
+            else -> return expression
         }
 
-        return buildSafeCall(this, actualType, expectedType) { arg ->
+        return buildSafeCall(expression, actualType, expectedType) { arg ->
             JsIrBuilder.buildCall(
                 function,
                 expectedType,

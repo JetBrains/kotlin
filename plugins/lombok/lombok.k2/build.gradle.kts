@@ -19,6 +19,8 @@ dependencies {
     // TODO(KT-90146): Required to access various utility functions.
     // Required to access FirError.
     compileOnly(project(":compiler:fir:checkers:checkers.common"))
+    // Required to access FirMetadataSource
+    compileOnly(project(":compiler:fir:fir2ir"))
 
     compileOnly(project(":compiler:ir.tree"))
     compileOnly(project(":compiler:ir.backend.common"))

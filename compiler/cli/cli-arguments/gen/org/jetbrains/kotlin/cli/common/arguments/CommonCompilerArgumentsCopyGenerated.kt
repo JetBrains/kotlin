@@ -107,6 +107,7 @@ fun copyCommonCompilerArguments(from: CommonCompilerArguments, to: CommonCompile
     to.suppressVersionWarnings = from.suppressVersionWarnings
     @Suppress("DEPRECATION")
     to.useFirIC = from.useFirIC
+    to.useKmpParser = from.useKmpParser
     to.verbosePhases = from.verbosePhases.copyOf()
     to.verifyIr = from.verifyIr
     to.warningLevels = from.warningLevels.copyOf()

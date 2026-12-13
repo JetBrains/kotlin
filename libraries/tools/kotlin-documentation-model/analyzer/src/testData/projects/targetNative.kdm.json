@@ -28,6 +28,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "pointer",
@@ -38,7 +39,7 @@
                     "name": "CPointer",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -50,7 +51,8 @@
                           "classLikeId": "kotlinx.cinterop/IntVar///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }
@@ -63,10 +65,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -100,8 +102,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -138,7 +140,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -208,8 +210,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -246,7 +248,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",

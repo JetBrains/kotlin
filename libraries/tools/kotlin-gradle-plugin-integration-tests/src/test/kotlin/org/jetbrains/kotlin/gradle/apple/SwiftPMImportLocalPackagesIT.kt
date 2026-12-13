@@ -12,7 +12,7 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -116,6 +116,11 @@ class SwiftPMImportLocalPackagesIT : KGPBaseTest() {
                     }
                 """.trimIndent()
             )
+
+            // KT-92174: a source change keeps the manifest, so validation stays up-to-date
+            build(":validateLocalSwiftPMDependencies") {
+                assertTasksUpToDate(":validateLocalSwiftPMDependencies")
+            }
 
             assertEquals(
                 """

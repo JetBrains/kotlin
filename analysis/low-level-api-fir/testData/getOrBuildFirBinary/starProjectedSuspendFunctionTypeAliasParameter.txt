@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val starProjectedParameterType: kotlin.coroutines.SuspendFunction1<*, kotlin.Unit> /* from: test.MySuspendConsumer<*> */ /* compiled code */
+    public final get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val starProjectedParameterType: R|{test/MySuspendConsumer<*>=} suspend (*) -> kotlin/Unit|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|{test/MySuspendConsumer<*>=} suspend (*) -> kotlin/Unit|

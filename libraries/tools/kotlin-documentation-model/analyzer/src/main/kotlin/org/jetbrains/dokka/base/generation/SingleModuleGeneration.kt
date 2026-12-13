@@ -4,7 +4,6 @@
 
 package org.jetbrains.dokka.base.generation
 
-import kotlinx.coroutines.*
 import org.jetbrains.dokka.CoreExtensions
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.DokkaException
@@ -16,8 +15,6 @@ import org.jetbrains.dokka.model.DModule
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.plugability.plugin
 import org.jetbrains.dokka.plugability.query
-import org.jetbrains.dokka.transformers.sources.AsyncSourceToDocumentableTranslator
-import org.jetbrains.dokka.utilities.parallelMap
 import org.jetbrains.dokka.utilities.report
 
 internal class SingleModuleGeneration(private val context: DokkaContext) : Generation {
@@ -51,16 +48,9 @@ internal class SingleModuleGeneration(private val context: DokkaContext) : Gener
 
     override val generationName: String = "documentation for ${context.configuration.moduleName}"
 
-    /**
-     * Implementation note: it runs in a separated single thread due to existing support of coroutines (see #2936)
-     */
-    @OptIn(DelicateCoroutinesApi::class, ExperimentalCoroutinesApi::class)
-    fun createDocumentationModels(): List<DModule> = newSingleThreadContext("Generating documentable model").use { coroutineContext -> // see https://github.com/Kotlin/dokka/issues/3151
-        runBlocking(coroutineContext) {
-            context.configuration.sourceSets.parallelMap { sourceSet -> translateSources(sourceSet, context) }.flatten()
-                .also { modules -> if (modules.isEmpty()) exitGenerationGracefully("Nothing to document") }
-        }
-    }
+    fun createDocumentationModels(): List<DModule> =
+        context.configuration.sourceSets.flatMap { sourceSet -> translateSources(sourceSet, context) }
+            .also { modules -> if (modules.isEmpty()) exitGenerationGracefully("Nothing to document") }
 
 
     fun transformDocumentationModelBeforeMerge(modulesFromPlatforms: List<DModule>): List<DModule> {
@@ -113,11 +103,8 @@ internal class SingleModuleGeneration(private val context: DokkaContext) : Gener
         }
     }
 
-    private suspend fun translateSources(sourceSet: DokkaConfiguration.DokkaSourceSet, context: DokkaContext) =
-        context[CoreExtensions.sourceToDocumentableTranslator].parallelMap { translator ->
-            when (translator) {
-                is AsyncSourceToDocumentableTranslator -> translator.invokeSuspending(sourceSet, context)
-                else -> translator.invoke(sourceSet, context)
-            }
+    private fun translateSources(sourceSet: DokkaConfiguration.DokkaSourceSet, context: DokkaContext) =
+        context[CoreExtensions.sourceToDocumentableTranslator].map { translator ->
+            translator.invoke(sourceSet, context)
         }
 }

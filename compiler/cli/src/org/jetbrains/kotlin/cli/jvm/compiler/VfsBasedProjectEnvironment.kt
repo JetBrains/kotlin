@@ -62,18 +62,17 @@ open class VfsBasedProjectEnvironment(
         getPackagePartProviderFn: (JvmClasspath) -> PackagePartProvider
     ) : this(project, listOf(fileSystem), getPackagePartProviderFn)
 
-    private val indexedClasspathRoots = HashMap<JvmClasspathRootId, VirtualFile>()
+    private val indexedClasspathRoots = HashMap<JvmClasspathRootId, () -> VirtualFile?>()
 
-    /**
-     * Records the classpath roots of this compilation, so that a [JvmClasspathRootId] can be resolved among them
-     * instead of being looked for in a file system. Every root is already handed to the project by the same loops
-     * (`KotlinCoreEnvironment.updateClasspathFromRootsIndex` and its counterpart in `JvmFrontendPipelinePhase`),
-     * so this costs nothing — and it is what lets a build system name a root of its own file system, which no
-     * amount of probing could find.
-     */
     fun registerIndexedClasspathRoots(roots: Iterable<VirtualFile>) {
         for (root in roots) {
-            indexedClasspathRoots[root.asJvmClasspathRootId()] = root
+            indexedClasspathRoots[root.asJvmClasspathRootId()] = { root }
+        }
+    }
+
+    fun registerIndexedClasspathRoots(rootIds: Iterable<JvmClasspathRootId>, findRoot: (JvmClasspathRootId) -> VirtualFile?) {
+        for (rootId in rootIds) {
+            indexedClasspathRoots[rootId] = { findRoot(rootId) }
         }
     }
 
@@ -95,20 +94,28 @@ open class VfsBasedProjectEnvironment(
 
     /** Search scope for the PSI Java view; K2 Kotlin lookups use [JvmClasspath] directly. */
     @K1Deprecation
-    fun psiSearchScope(classpath: JvmClasspath): GlobalSearchScope = when (classpath) {
-        is JvmClasspath.Roots -> classPathScope(classpath.roots)
-        is JvmClasspath.ProjectLibraries -> {
-            val libraries = ProjectScope.getLibrariesScope(project)
-            when {
-                classpath.excludedRoots.isEmpty() -> libraries
-                else -> libraries.intersectWith(GlobalSearchScope.notScope(classPathScope(classpath.excludedRoots)))
+    fun psiSearchScope(classpath: JvmClasspath): GlobalSearchScope {
+        ensurePsiClasspathRootsRegistered()
+        return when (classpath) {
+            is JvmClasspath.Roots -> classPathScope(classpath.roots)
+            is JvmClasspath.ProjectLibraries -> {
+                val libraries = ProjectScope.getLibrariesScope(project)
+                when {
+                    classpath.excludedRoots.isEmpty() -> libraries
+                    else -> libraries.intersectWith(GlobalSearchScope.notScope(classPathScope(classpath.excludedRoots)))
+                }
             }
         }
     }
 
+    /**
+     * Adds the classpath roots to the PSI Java view if the environment deferred that (see `JvmClasspathIndexes.defersPsiClasspath`.
+     */
+    open fun ensurePsiClasspathRootsRegistered() {}
+
     private fun classPathScope(roots: List<JvmClasspathRootId>): GlobalSearchScope =
         roots
-            .mapNotNull { indexedClasspathRoots[it] ?: findRootInFileSystems(it) }
+            .mapNotNull { rootId -> indexedClasspathRoots[rootId].let { if (it != null) it() else findRootInFileSystems(rootId) } }
             .takeIf { it.isNotEmpty() }
             ?.let { ClassPathScope(project, it) }
             ?: GlobalSearchScope.EMPTY_SCOPE
@@ -256,13 +263,17 @@ fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnviron
         ),
         { createPackagePartProvider(it) },
     ) {
+        override fun ensurePsiClasspathRootsRegistered() {
+            coreEnvironment.ensurePsiClasspathRootsRegistered()
+        }
+
         override fun updateClasspath(classpath: List<File>) {
             if (coreEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot)) != null) {
-                registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRoots)
+                registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
             }
         }
     }.also {
-        it.registerIndexedClasspathRoots(indexedClasspathRoots)
+        it.registerIndexedClasspathRoots(indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
     }
 }
 

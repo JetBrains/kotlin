@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.parcelize
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
+import org.jetbrains.kotlin.backend.jvm.JvmSymbols
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
@@ -536,9 +537,14 @@ class AndroidSymbols(
         findKotlinxImmutableCollectionExtensionFunction(kotlinMap, "toPersistentMap")
     }
 
-    val unsafeCoerceIntrinsic: IrSimpleFunctionSymbol =
+    val unsafeCoerceToUnboxedIntrinsic: IrSimpleFunctionSymbol = createUnsafeCoerceIntrinsic(JvmSymbols.UNSAFE_COERCE_TO_UNBOXED_NAME)
+
+    val unsafeCoerceFromUnboxedIntrinsic: IrSimpleFunctionSymbol = createUnsafeCoerceIntrinsic(JvmSymbols.UNSAFE_COERCE_FROM_UNBOXED_NAME)
+
+    // Should be kept in sync with the declarations in JvmSymbols.kt.
+    private fun createUnsafeCoerceIntrinsic(intrinsicName: Name): IrSimpleFunctionSymbol =
         irFactory.buildFun {
-            name = Name.special("<unsafe-coerce>")
+            name = intrinsicName
             origin = IrDeclarationOrigin.IR_BUILTINS_STUB
         }.apply {
             parent = kotlinJvmInternalPackage

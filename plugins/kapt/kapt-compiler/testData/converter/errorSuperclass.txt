@@ -45,11 +45,11 @@ public final class ClassWithParent implements java.lang.CharSequence {
 
     @java.lang.Override()
     public final char charAt(int index) {
-        return '\u0000';
+        throw null;
     }
 
     @java.lang.Override()
     public final int length() {
-        return 0;
+        throw null;
     }
 }

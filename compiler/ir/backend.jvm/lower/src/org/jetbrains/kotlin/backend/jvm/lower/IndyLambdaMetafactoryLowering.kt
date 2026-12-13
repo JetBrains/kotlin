@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.backend.jvm.JvmSymbols
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.backend.jvm.isIndyImplementationMethod
 import org.jetbrains.kotlin.backend.jvm.lower.indy.*
-import org.jetbrains.kotlin.backend.jvm.unboxInlineClass
+import org.jetbrains.kotlin.codegen.state.unboxInlineClass
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -287,7 +287,7 @@ class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : Fil
                 if (expectedType.isInlineClassType()) {
                     // Inline class type arguments are stored as their underlying representation.
                     val unboxedType = expectedType.unboxInlineClass()
-                    irCall(backendContext.symbols.unsafeCoerceIntrinsic).also { coercion ->
+                    irCall(backendContext.symbols.unsafeCoerceFromUnboxedIntrinsic).also { coercion ->
                         coercion.typeArguments[0] = unboxedType
                         coercion.typeArguments[1] = expectedType
                         coercion.arguments[0] = capturedArg

@@ -31,3 +31,11 @@ fun myRequireNot(b: Boolean) {
     }
     if (b) throw IllegalStateException()
 }
+
+@OptIn(ExperimentalContracts::class)
+fun myRequireNotAnd(b1: Boolean, b2: Boolean) {
+    contract {
+        returns() implies (!(b1 && b2))
+    }
+    if (b1 && b2) throw IllegalStateException()
+}

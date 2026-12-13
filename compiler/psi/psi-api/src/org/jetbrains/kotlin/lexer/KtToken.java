@@ -23,8 +23,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.idea.KotlinLanguage;
 
 public class KtToken extends IElementType {
-    private static final int INVALID_ID = -1;
-
     public final int tokenId;
 
     @kotlin.Deprecated(
@@ -33,7 +31,7 @@ public class KtToken extends IElementType {
     )
     @Deprecated
     public KtToken(@NotNull @NonNls String debugName) {
-        this(debugName, INVALID_ID);
+        this(debugName, KtTokens.INVALID_Id);
     }
 
     public KtToken(@NotNull @NonNls String debugName, int tokenId) {

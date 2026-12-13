@@ -102,12 +102,14 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
     private fun loadPropertyAnnotations(container: ProtoContainer, proto: ProtoBuf.Property, element: PropertyRelatedElement): List<A> {
         val isConst = Flags.IS_CONST.get(proto.flags)
         val isMovedFromInterfaceCompanion = JvmProtoBufUtil.isMovedFromInterfaceCompanion(proto)
+        val isStaticProperty = Flags.IS_STATIC_PROPERTY.get(proto.flags)
         if (element == PropertyRelatedElement.PROPERTY) {
             val syntheticFunctionSignature =
                 getPropertySignature(proto, container.nameResolver, container.typeTable, synthetic = true) ?: return emptyList()
             return findClassAndLoadMemberAnnotations(
                 container, syntheticFunctionSignature, property = true, isConst = isConst,
-                isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion
+                isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion,
+                isStaticProperty = isStaticProperty,
             )
         }
 
@@ -120,7 +122,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
 
         return findClassAndLoadMemberAnnotations(
             container, fieldSignature, property = true, field = true, isConst = isConst,
-            isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion
+            isMovedFromInterfaceCompanion = isMovedFromInterfaceCompanion,
+            isStaticProperty = isStaticProperty,
         )
     }
 
@@ -138,7 +141,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
         property: Boolean = false,
         field: Boolean = false,
         isConst: Boolean? = null,
-        isMovedFromInterfaceCompanion: Boolean = false
+        isMovedFromInterfaceCompanion: Boolean = false,
+        isStaticProperty: Boolean = false,
     ): List<A> {
         val specialCase = getSpecialCaseContainerClass(
             container,
@@ -146,7 +150,8 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
             field,
             isConst,
             isMovedFromInterfaceCompanion,
-            kotlinClassFinder, metadataVersion
+            kotlinClassFinder, metadataVersion,
+            isStaticProperty,
         )
         return specialCase
             ?.let { getAnnotationsContainer(it).memberAnnotations[signature] }
@@ -294,6 +299,46 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
     }
 
     companion object {
+        /**
+         * Rules for `$annotations` methods are as follows:
+         *  - For annotation classes, both companion consts and annotation parameters go to `$DefaultImpls`.
+         *  - For interfaces, companion properties always go to the interface itself.
+         *  - For interfaces, instance properties go to `$DefaultImpls` if `-jvm-default=enable|disable`.
+         *  - For interfaces, instance properties go to the interface itself if `-jvm-default=no-compatibility`.
+         *
+         *  Note, however, that this function returns `false` for annotation parameters. This is intentional:
+         *  the compiler does not load annotations on annotation parameters by default (it only does it under
+         *  `LanguageFeature.JvmLoadAnnotationsOnAnnotationProperties`), so for consistency we do the same
+         *  here.
+         *
+         *  This function does not consider compatibility mode of the interface so it can return `true` when in fact
+         *  the method is not moved there. It is safe: if compatibility is off, there are no `$annotations` methods
+         *  in the `$DefaultImpls` so the subsequent lookup will return `null` anyway.
+         *
+         *  Vice versa, [isStaticProperty] is important. Consider
+         *  ```kotlin
+         * annotation class MarkInstance
+         * annotation class MarkCompanion
+         *
+         * interface I {
+         *     @MarkInstance
+         *     val x: Int
+         *
+         *     companion {
+         *         @MarkCompanion
+         *         const val X = 42
+         *     }
+         * }
+         * ```
+         *
+         * Here, `$DefaultImpls` _does_ contain "conflicting" `getX$annotations` which confuses the reader of `I.X`.
+         */
+        private fun ProtoContainer.Class.isInDefaultImpls(isStaticProperty: Boolean, field: Boolean): Boolean = when (kind) {
+            INTERFACE -> !isStaticProperty
+            ANNOTATION_CLASS -> isStaticProperty && !field
+            else -> false
+        }
+
         fun getSpecialCaseContainerClass(
             container: ProtoContainer,
             property: Boolean,
@@ -301,11 +346,12 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
             isConst: Boolean?,
             isMovedFromInterfaceCompanion: Boolean,
             kotlinClassFinder: KotlinClassFinder,
-            metadataVersion: MetadataVersion
+            metadataVersion: MetadataVersion,
+            isStaticProperty: Boolean,
         ): KotlinJvmBinaryClass? {
             if (property) {
                 checkNotNull(isConst) { "isConst should not be null for property (container=$container)" }
-                if (container is ProtoContainer.Class && container.kind == ProtoBuf.Class.Kind.INTERFACE) {
+                if (container is ProtoContainer.Class && container.isInDefaultImpls(isStaticProperty, field)) {
                     return kotlinClassFinder.findKotlinClass(
                         container.classId.createNestedClassId(Name.identifier(JvmAbi.DEFAULT_IMPLS_CLASS_NAME)),
                         metadataVersion

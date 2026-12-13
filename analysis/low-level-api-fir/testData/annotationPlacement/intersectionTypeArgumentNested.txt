@@ -1,0 +1,3 @@
+Box<it(J & kotlin/collections/List<@R|A|()  kotlin/String>)>
+
+SmallStack[0, 1, 0] for A

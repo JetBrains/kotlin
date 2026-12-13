@@ -6,9 +6,11 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.types.typeCreation
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.scopes.scope
 import org.jetbrains.kotlin.analysis.api.types.KaFlexibleType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 
 @Suppress("UNUSED")
 class FlexibleTypeProjectionCreatorDslTestCases(session: KaSession, caretToType: Map<String, KaType>) :
@@ -134,5 +136,47 @@ class FlexibleTypeProjectionCreatorDslTestCases(session: KaSession, caretToType:
             this.upperBound = upperBound
             annotations(ATTRIBUTE_ANNOTATION_CLASS_IDS)
         }
+    }
+
+    /**
+     * Returns the return type of `Box.get()` from the scope of `Box<(String..String?)>`,
+     * built after the scope of `Box<(String..@Anno String?)>`.
+     */
+    fun testMemberScopeAfterAnnotatedUpperBound(): KaType? {
+        val boxSymbol = getClassLikeSymbolByCaret("box")
+        val stringSymbol = getClassLikeSymbolByCaret("string")
+        val annotationClassId = ClassId.fromString("Anno")
+
+        fun boxOf(upperBound: KaType): KaType? {
+            val typeArgument = typeCreator.flexibleType(
+                lowerBound = typeCreator.classType(stringSymbol),
+                upperBound = upperBound,
+            ) ?: return null
+
+            return typeCreator.classType(boxSymbol) {
+                invariantTypeArgument(typeArgument)
+            }
+        }
+
+        fun KaType.getReturnType(): KaType? {
+            val scope = context(session) { scope } ?: return null
+            return scope.getCallableSignatures(Name.identifier("get")).single().returnType
+        }
+
+        val annotatedUpperBound = typeCreator.classType(stringSymbol) {
+            isMarkedNullable = true
+            annotation(annotationClassId)
+        }
+
+        val annotatedReturnType = boxOf(annotatedUpperBound)?.getReturnType() ?: return null
+        check(annotationClassId in (annotatedReturnType as KaFlexibleType).upperBound.annotations) {
+            "The upper bound annotation is lost in the first scope"
+        }
+
+        val plainUpperBound = typeCreator.classType(stringSymbol) {
+            isMarkedNullable = true
+        }
+
+        return boxOf(plainUpperBound)?.getReturnType()
     }
 }

@@ -7,11 +7,11 @@
 
 package org.jetbrains.kotlin.commonizer
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.commonizer.PerformanceTest.DefaultCommonizationParameters.COMMONIZED_TARGETS
 import org.jetbrains.kotlin.commonizer.PerformanceTest.DefaultCommonizationParameters.NATIVE_DISTRIBUTION_PATH
 import org.jetbrains.kotlin.commonizer.utils.CommonizerMemoryTracker
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.*
 import java.io.File
 import org.jetbrains.kotlin.commonizer.cli.main as entryPoint
@@ -36,7 +36,7 @@ class PerformanceTest {
 
     @BeforeEach
     fun setUp(info: TestInfo) {
-        outputDir = KtTestUtil.tmpDir(FileUtil.sanitizeFileName(info.testMethod.get().name))
+        outputDir = KtTestUtil.tmpDir(FileUtilKt.sanitizeFileName(info.testMethod.get().name))
     }
 
     @AfterEach

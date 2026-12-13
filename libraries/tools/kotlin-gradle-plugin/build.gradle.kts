@@ -641,9 +641,11 @@ testing {
 
                     /* Provide a temp kotlin native distribution for the tests */
                     useProvidedNativeBootstrapDistribution { distribution ->
-                        doFirst {
-                            systemProperty("kotlin.native.home", distribution.get().root)
-                        }
+                        addClasspathDirectoryProperty(
+                            directory = distribution.map { it.root },
+                            classpath = project.files(distribution.map { it.distributionFingerprint }),
+                            property = "kotlin.native.home",
+                        )
                     }
 
                     // Publish Kotlin build artifacts to <root>/build/repo and pass its path to the test JVM.

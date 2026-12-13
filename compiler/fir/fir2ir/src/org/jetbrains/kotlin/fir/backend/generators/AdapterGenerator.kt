@@ -60,7 +60,6 @@ import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 class AdapterGenerator(
     private val c: Fir2IrComponents,
     private val visitor: Fir2IrVisitor,
-    private val conversionScope: Fir2IrConversionScope
 ) : Fir2IrComponents by c {
 
     private val samResolver = FirSamResolver(session, scopeSession)

@@ -649,8 +649,9 @@ fun extractArgumentsTypeRefAndSource(typeRef: FirTypeRef?): List<FirTypeRefSourc
         is FirFunctionTypeRef -> {
             val parameters = delegatedTypeRef.parameters
 
-            for (contextParameter in delegatedTypeRef.contextParameterTypeRefs) {
-                result.add(FirTypeRefSource(contextParameter, contextParameter.source))
+            for (contextParameter in delegatedTypeRef.contextParameters) {
+                val contextParameterTypeRef = contextParameter.returnTypeRef
+                result.add(FirTypeRefSource(contextParameterTypeRef, contextParameterTypeRef.source))
             }
             delegatedTypeRef.receiverTypeRef?.let { result.add(FirTypeRefSource(it, it.source)) }
             for (valueParameter in parameters) {
@@ -720,9 +721,10 @@ fun getActualTargetList(container: FirAnnotationContainer): AnnotationTargetList
 fun getActualTargetList(container: FirAnnotationContainer, session: FirSession): AnnotationTargetList {
     val annotated =
         if (container is FirBackingField) {
+            val property = container.propertySymbol
             when {
-                !container.propertySymbol.hasAnnotatableBackingField -> container.propertyIfBackingField
-                container.propertySymbol.getContainingClassSymbol()?.classKind == ClassKind.ANNOTATION_CLASS -> {
+                !property.hasAnnotatableBackingField -> container.propertyIfBackingField
+                !property.isStatic && property.getContainingClassSymbol()?.classKind == ANNOTATION_CLASS -> {
                     @OptIn(AnnotationTargetListForDeprecation::class)
                     return TargetLists.T_MEMBER_PROPERTY_IN_ANNOTATION
                 }

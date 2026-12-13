@@ -1,0 +1,3 @@
+Type text mismatch: PSI: Foo!.Bar, stub-based: Foo.Bar
+Type text mismatch: PSI: Foo<Bar>!.Baz, stub-based: Foo<Bar>.Baz
+Type text mismatch: PSI: Foo!.() -> Unit, stub-based: Foo.() -> Unit

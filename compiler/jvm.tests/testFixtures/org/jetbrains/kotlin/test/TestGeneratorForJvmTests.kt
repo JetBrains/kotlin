@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.generators.util.TestGeneratorUtil.canFreezeIDE
 import org.jetbrains.kotlin.test.runners.*
 import org.jetbrains.kotlin.test.runners.codegen.*
 import org.jetbrains.kotlin.test.runners.codegen.inlineScopes.*
+import org.jetbrains.kotlin.test.runners.ir.AbstractFirKmpTreeJvmIrSourceRangesTest
+import org.jetbrains.kotlin.test.runners.ir.AbstractFirKmpTreeJvmIrTextTest
 import org.jetbrains.kotlin.test.runners.ir.AbstractFirLightTreeJvmIrSourceRangesTest
 import org.jetbrains.kotlin.test.runners.ir.AbstractFirLightTreeJvmIrTextTest
 
@@ -111,10 +113,9 @@ fun main(args: Array<String>) {
                     )
                 }
             }
-            // TODO: uncomment after OSIP-1363 is done
-            //testClass<AbstractPhasedJvmDiagnosticMultiplatformParsingTest> {
-            //    phasedModel(allowKts = false)
-            //}
+            testClass<AbstractPhasedJvmDiagnosticKmpTreeTest> {
+                phasedModel(allowKts = false)
+            }
             testClass<AbstractPhasedJvmDiagnosticLightTreeTest> {
                 phasedModel(allowKts = false)
             }
@@ -127,6 +128,10 @@ fun main(args: Array<String>) {
 
             testClass<AbstractPhasedPipelineCheckerWithLanguageFeatureDisabledTest> {
                 model("phasedPipelineChecker")
+            }
+
+            testClass<AbstractFirKmpTreeDiagnosticTestSpec> {
+                model("specTests", excludeDirs = listOf("helpers"))
             }
 
             testClass<AbstractFirLightTreeDiagnosticTestSpec> {
@@ -146,7 +151,7 @@ fun main(args: Array<String>) {
                 model("boxJvm")
             }
 
-            testClass<AbstractFirLightTreeBlackBoxCodegenWithNioIndexTest> {
+            testClass<AbstractFirLightTreeBlackBoxCodegenWithVfsIndexTest> {
                 model("box")
                 model("boxJvm")
             }
@@ -162,6 +167,11 @@ fun main(args: Array<String>) {
             }
 
             testClass<AbstractFirPsiBlackBoxCodegenTest> {
+                model("box")
+                model("boxJvm")
+            }
+
+            testClass<AbstractFirKmpTreeBlackBoxCodegenTest> {
                 model("box")
                 model("boxJvm")
             }
@@ -192,8 +202,16 @@ fun main(args: Array<String>) {
                 model("klib/syntheticAccessors")
             }
 
+            testClass<AbstractFirKmpTreeSteppingTest> {
+                model("debug/stepping")
+            }
+
             testClass<AbstractFirLightTreeSteppingTest> {
                 model("debug/stepping")
+            }
+
+            testClass<AbstractFirKmpTreeLocalVariableTest> {
+                model("debug/localVariables")
             }
 
             testClass<AbstractFirLightTreeLocalVariableTest> {
@@ -222,11 +240,22 @@ fun main(args: Array<String>) {
         }
 
         testGroup(testRoot, testDataRoot = "compiler/testData") {
+            testClass<AbstractFirKmpTreeJvmIrTextTest> {
+                model(
+                    "ir/irText",
+                    excludeDirs = listOf("declarations/multiplatform/k1")
+                )
+            }
+
             testClass<AbstractFirLightTreeJvmIrTextTest> {
                 model(
                     "ir/irText",
                     excludeDirs = listOf("declarations/multiplatform/k1")
                 )
+            }
+
+            testClass<AbstractFirKmpTreeJvmIrSourceRangesTest> {
+                model("ir/sourceRanges")
             }
 
             testClass<AbstractFirLightTreeJvmIrSourceRangesTest> {

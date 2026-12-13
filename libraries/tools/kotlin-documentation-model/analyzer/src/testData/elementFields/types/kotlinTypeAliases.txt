@@ -21,7 +21,7 @@ typealias Names = List<String?> [example/Names///PointingToDeclaration/].underly
       "name": "List",
       "typeArguments": [
         {
-          "kind": "invariant",
+          "kind": "type",
           "type": {
             "kind": "classLike",
             "qualifiers": [
@@ -33,7 +33,8 @@ typealias Names = List<String?> [example/Names///PointingToDeclaration/].underly
             "classLikeId": "kotlin/String///PointingToDeclaration/",
             "isMarkedNullable": true,
             "annotations": []
-          }
+          },
+          "variance": "INVARIANT"
         }
       ]
     }

@@ -56,7 +56,6 @@ import org.jetbrains.kotlin.utils.addToStdlib.runIf
 class CallAndReferenceGenerator(
     private val c: Fir2IrComponents,
     private val visitor: Fir2IrVisitor,
-    private val conversionScope: Fir2IrConversionScope,
 ) : Fir2IrComponents by c {
 
     private fun FirTypeRef.toIrType(): IrType = toIrType(conversionScope.defaultConversionTypeOrigin())
@@ -605,7 +604,7 @@ class CallAndReferenceGenerator(
                             // that's why we unwrap the intersection override and use the type of the value class property.
                             // See compiler/testData/codegen/box/inlineClasses/kt70461.kt
                             val finalIrType =
-                                if (firSymbol.isPotentialInlineClassProperty(session) &&
+                                if (firSymbol.isInlineClassProperty &&
                                     property.isIntersectionOverride &&
                                     property.dispatchReceiverType is ConeIntersectionType
                                 ) {

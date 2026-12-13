@@ -1,0 +1,36 @@
+Type text mismatch: PSI: (,) -> Unit, stub-based: () -> Unit
+Type text mismatch: PSI: (normal: Type,) -> Unit, stub-based: (normal: Type) -> Unit
+Type text mismatch: PSI: (normal: Type, ,) -> Unit, stub-based: (normal: Type, ) -> Unit
+Type text mismatch: PSI: (normal: Type, , normal: Type,) -> Unit, stub-based: (normal: Type, , normal: Type) -> Unit
+Type text mismatch: PSI: (justName,) -> Unit, stub-based: (justName) -> Unit
+Type text mismatch: PSI: (justName, ,) -> Unit, stub-based: (justName, ) -> Unit
+Type text mismatch: PSI: (, justName,) -> Unit, stub-based: (, justName) -> Unit
+Type text mismatch: PSI: ( ,val property: Type,) -> Unit, stub-based: (, property: Type) -> Unit
+Type text mismatch: PSI: (var property, stub-based: () -> property
+Type text mismatch: PSI: (vararg , vararg justName, vararg normal: Type,) -> Unit, stub-based: (vararg, justName, normal: Type) -> Unit
+Type text mismatch: PSI: (vararg , ,) -> Unit, stub-based: (vararg, ) -> Unit
+Type text mismatch: PSI: (, vararg justName) -> Unit, stub-based: (, justName) -> Unit
+Type text mismatch: PSI: (: JustType) -> Unit, stub-based: (JustType) -> Unit
+Type text mismatch: PSI: (: JustType normal: Type) -> Unit, stub-based: (JustType, normal: Type) -> Unit
+Type text mismatch: PSI: (, : JustType) -> Unit, stub-based: (, JustType) -> Unit
+Type text mismatch: PSI: (: JustType, , justName: ) -> Unit, stub-based: (JustType, , justName: ) -> Unit
+Type text mismatch: PSI: (normal: Type =, ) -> Unit, stub-based: (normal: Type) -> Unit
+Type text mismatch: PSI: (normal: Type = default, ,) -> Unit, stub-based: (normal: Type, ) -> Unit
+Type text mismatch: PSI: (,=, , stub-based: (, ) ->
+Type text mismatch: PSI: (= default, stub-based: () -> default
+Type text mismatch: PSI: (, : JustType = default, ,) -> Unit, stub-based: (, JustType, ) -> Unit
+Type text mismatch: PSI: (=) ->, stub-based: () ->
+Type text mismatch: PSI: (:) -> Unit, stub-based: () -> Unit
+Type text mismatch: PSI: (,:) -> Unit, stub-based: (, ) -> Unit
+Type text mismatch: PSI: (:,) -> Unit, stub-based: () -> Unit
+Type text mismatch: PSI: (=,, stub-based: () ->
+Type text mismatch: PSI: (,=) ->, stub-based: (, ) ->
+Type text mismatch: PSI: (:=) -> Unit, stub-based: () -> Unit
+Type text mismatch: PSI: (=:, stub-based: () ->
+Type text mismatch: PSI: (:,=) ->, stub-based: (, ) ->
+Type text mismatch: PSI: (=,:, stub-based: () ->
+Type text mismatch: PSI: (=, , stub-based: () ->
+Type text mismatch: PSI: (, :, =,, stub-based: (, , ) ->
+Type text mismatch: PSI: (val) ->, stub-based: () ->
+Type text mismatch: PSI: (val ,, stub-based: () ->
+Type text mismatch: PSI: (var , , stub-based: () ->

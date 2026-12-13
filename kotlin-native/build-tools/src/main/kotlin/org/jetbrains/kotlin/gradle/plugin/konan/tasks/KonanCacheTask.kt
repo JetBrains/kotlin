@@ -153,6 +153,9 @@ open class KonanCacheTask @Inject constructor(
                 addAll(platform(targetByName(target.get())).additionalCacheFlags)
             }
             add("-Xdebug-prefix-map=${cacheDirectory.get().asFile.absolutePath}=out")
+            // Without this Xcode's ld emits an N_AST debug map entry instead of N_SO/N_OSO.
+            // dsymutil then treats the entry as a Swift module, fails to open it and reports a warning.
+            add("-Xbinary=debugCompilationDir=/kotlin-native-cache") // any fixed non-empty value
             if (makePerFileCache.get()) {
                 add("-Xmake-per-file-cache")
             }

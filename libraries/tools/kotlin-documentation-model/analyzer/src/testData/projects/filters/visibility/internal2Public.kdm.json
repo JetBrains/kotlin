@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "/Parent/Parent/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "/Parent///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Parent",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "/Parent/Parent/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "/Child/Child/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "/Child/internalFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "internalFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "/Child/internalProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "internalProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "/Child///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Child",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Parent",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "/Parent///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "/Child/Child/#/PointingToDeclaration/",
+            "/Child/internalFun/#/PointingToDeclaration/",
+            "/Child/internalProperty/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "package:////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "",
+          "declarations": [
+            "/Parent///PointingToDeclaration/",
+            "/Child///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "internal2Public",
+          "packages": [
+            "package:////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

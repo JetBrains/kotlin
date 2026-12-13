@@ -1,6 +1,3 @@
-// IGNORE_STANDALONE
-// KT-91917
-// `LLStandaloneFirElementByPsiElementChooser` doesn't support union types
 // LANGUAGE: +RichErrors
 // DECLARATION_TYPE: org.jetbrains.kotlin.psi.KtClass
 // MAIN_FILE_NAME: TypeReferences

@@ -110,7 +110,16 @@ abstract class BackendSymbols(irBuiltIns: IrBuiltIns) : PreSerializationSymbols.
 
     abstract val defaultConstructorMarker: IrClassSymbol
 
-    open val unsafeCoerceIntrinsic: IrSimpleFunctionSymbol?
+    /**
+     * `<T, R> (v: T): R` reinterpreting a value of inline class type `T` as its unboxed representation `R`.
+     */
+    open val unsafeCoerceToUnboxedIntrinsic: IrSimpleFunctionSymbol?
+        get() = null
+
+    /**
+     * `<T, R> (v: T): R` reinterpreting the unboxed representation `T` of inline class type `R` as a value of `R`.
+     */
+    open val unsafeCoerceFromUnboxedIntrinsic: IrSimpleFunctionSymbol?
         get() = null
 
     open val getWithoutBoundCheckName: Name?

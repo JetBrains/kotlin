@@ -27,7 +27,7 @@ public abstract class Positions<T : kotlin.CharSequence | test.Foo> public const
 
     public abstract fun <S : kotlin.Any? | test.Foo> nullableAnyPrimaryBound(): kotlin.Unit
 
-    public abstract fun <S : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit where S : kotlin.Comparable<S>
+    public abstract fun <S : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit
 
     public abstract fun typeArguments(p: kotlin.collections.List<kotlin.String | test.Foo>): kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar>
 
@@ -68,7 +68,7 @@ public abstract [ResolvedTo(BODY_RESOLVE)] class Positions<[ResolvedTo(BODY_RESO
 
     public abstract [ResolvedTo(BODY_RESOLVE)] fun varargParameter([ResolvedTo(BODY_RESOLVE)] vararg p: R|kotlin/Array<out union(primary=kotlin/String, errors=test/Foo)>|): R|kotlin/Unit|
 
-    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|, R|kotlin/Comparable<S>|> whereBound(): R|kotlin/Unit|
+    public abstract [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] S : R|union(primary=kotlin/CharSequence, errors=test/Foo)|> whereBound(): R|kotlin/Unit|
 
     public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] val constructorProperty: R|union(primary=kotlin/String, errors=test/Foo)|
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] get(): R|union(primary=kotlin/String, errors=test/Foo)|
@@ -90,3 +90,96 @@ public abstract [ResolvedTo(BODY_RESOLVE)] class Positions<[ResolvedTo(BODY_RESO
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Positions] constructor<[ResolvedTo(BODY_RESOLVE)] T : R|union(primary=kotlin/CharSequence, errors=test/Foo)|>([ResolvedTo(BODY_RESOLVE)] constructorProperty: R|union(primary=kotlin/String, errors=test/Foo)|, [ResolvedTo(BODY_RESOLVE)] constructorParameter: R|union(primary=kotlin/Int, errors=test/Foo)|): R|test/Positions<T>|
 
 }
+
+TYPE REFERENCES:
+kotlin.CharSequence | test.Foo -> R|union(primary=kotlin/CharSequence, errors=test/Foo)|
+kotlin.CharSequence -> R|kotlin/CharSequence|
+test.Foo -> R|test/Foo|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Int | test.Foo -> R|union(primary=kotlin/Int, errors=test/Foo)|
+kotlin.Int -> R|kotlin/Int|
+test.Foo -> R|test/Foo|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Int | test.Foo -> R|union(primary=kotlin/Int, errors=test/Foo)|
+kotlin.Int -> R|kotlin/Int|
+test.Foo -> R|test/Foo|
+(kotlin.String | test.Foo) -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Int -> R|kotlin/Int|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Int -> R|kotlin/Int|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.String | test.Foo -> R|kotlin/Array<out union(primary=kotlin/String, errors=test/Foo)>|
+kotlin.String -> null
+test.Foo -> null
+kotlin.Unit -> R|kotlin/Unit|
+(kotlin.String | test.Foo) -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.CharSequence | test.Foo -> R|union(primary=kotlin/CharSequence, errors=test/Foo)|
+kotlin.CharSequence -> R|kotlin/CharSequence|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Any? | test.Foo -> R|union(primary=kotlin/Any?, errors=test/Foo)|
+kotlin.Any? -> R|kotlin/Any?|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.CharSequence | test.Foo -> R|union(primary=kotlin/CharSequence, errors=test/Foo)|
+kotlin.CharSequence -> R|kotlin/CharSequence|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.collections.List<kotlin.String | test.Foo> -> R|kotlin/collections/List<union(primary=kotlin/String, errors=test/Foo)>|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar> -> R|kotlin/collections/Map<in union(primary=kotlin/String, errors=test/Foo), out union(primary=kotlin/Int, errors=test/Bar)>|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Int | test.Bar -> R|union(primary=kotlin/Int, errors=test/Bar)|
+kotlin.Int -> R|kotlin/Int|
+test.Bar -> R|test/Bar|
+(kotlin.String | test.Foo) -> kotlin.Unit -> R|(union(primary=kotlin/String, errors=test/Foo)) -> kotlin/Unit|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Unit -> R|kotlin/Unit|
+(kotlin.String | test.Foo) -> kotlin.Unit -> R|(@R|kotlin/ParameterName|(name = String(value))  union(primary=kotlin/String, errors=test/Foo)) -> kotlin/Unit|
+kotlin.String | test.Foo -> R|@R|kotlin/ParameterName|(name = String(value))  union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Unit -> R|kotlin/Unit|
+() -> kotlin.String | test.Foo -> R|() -> union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String | test.Foo -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+(kotlin.String | test.Foo).() -> kotlin.Unit -> R|union(primary=kotlin/String, errors=test/Foo).() -> kotlin/Unit|
+(kotlin.String | test.Foo) -> R|union(primary=kotlin/String, errors=test/Foo)|
+kotlin.String -> R|kotlin/String|
+test.Foo -> R|test/Foo|
+kotlin.Unit -> R|kotlin/Unit|
+kotlin.Unit -> R|kotlin/Unit|

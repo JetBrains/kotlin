@@ -1,0 +1,20 @@
+STEP 0:
+    arguments: -Xcompanion-blocks
+    modifications:
+        U : log.kt -> log.kt
+        U : base.kt -> base.kt
+        U : middle.kt -> middle.kt
+        U : derived.kt -> derived.kt
+    added cache: log.kt, base.kt, middle.kt, derived.kt
+
+STEP 1:
+    arguments: -Xcompanion-blocks
+    modifications:
+        U : base.1.kt -> base.kt
+    modified cache: base.kt, middle.kt, derived.kt
+
+STEP 2:
+    arguments: -Xcompanion-blocks
+    modifications:
+        U : base.kt -> base.kt
+    modified cache: base.kt, middle.kt, derived.kt

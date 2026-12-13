@@ -538,6 +538,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompilerFacilityTestGenerated e
     }
 
     @Test
+    @TestMetadata("javaModuleDoesNotReadSourceModule.kt")
+    public void testJavaModuleDoesNotReadSourceModule() {
+      run("javaModuleDoesNotReadSourceModule.kt");
+    }
+
+    @Test
+    @TestMetadata("javaModuleReadsSourceModule.kt")
+    public void testJavaModuleReadsSourceModule() {
+      run("javaModuleReadsSourceModule.kt");
+    }
+
+    @Test
     @TestMetadata("jvmName.kt")
     public void testJvmName() {
       run("jvmName.kt");
@@ -601,6 +613,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompilerFacilityTestGenerated e
     @TestMetadata("originalIfFakeOverride.kt")
     public void testOriginalIfFakeOverride() {
       run("originalIfFakeOverride.kt");
+    }
+
+    @Test
+    @TestMetadata("privateMemberAccessWithArguments.kt")
+    public void testPrivateMemberAccessWithArguments() {
+      run("privateMemberAccessWithArguments.kt");
     }
 
     @Test

@@ -1,0 +1,37 @@
+@kotlin.Metadata
+public final class Anno$Companion {
+    // source: 'jvmStaticInObject.kt'
+    synthetic final static field $$INSTANCE: Anno$Companion
+    private final static @Field field property: int
+    static method <clinit>(): void
+    private method <init>(): void
+    public synthetic deprecated static @Property @kotlin.jvm.JvmStatic method getProperty$annotations(): void
+    public final method getProperty(): int
+    public final inner class Anno$Companion
+}
+
+@java.lang.annotation.Retention(value=RUNTIME)
+@kotlin.Metadata
+public annotation class Anno {
+    // source: 'jvmStaticInObject.kt'
+    public final static @org.jetbrains.annotations.NotNull field Companion: Anno$Companion
+    static method <clinit>(): void
+    public static method getProperty(): int
+    public final inner class Anno$Companion
+}
+
+@kotlin.annotation.Target(allowedTargets=[FIELD])
+@java.lang.annotation.Retention(value=RUNTIME)
+@java.lang.annotation.Target(value=[FIELD])
+@kotlin.Metadata
+public annotation class Field {
+    // source: 'jvmStaticInObject.kt'
+}
+
+@kotlin.annotation.Target(allowedTargets=[PROPERTY])
+@java.lang.annotation.Retention(value=RUNTIME)
+@java.lang.annotation.Target(value=[])
+@kotlin.Metadata
+public annotation class Property {
+    // source: 'jvmStaticInObject.kt'
+}

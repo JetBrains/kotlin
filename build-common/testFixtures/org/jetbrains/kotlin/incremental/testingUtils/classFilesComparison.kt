@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.incremental.testingUtils
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.incremental.LocalFileKotlinClass
 import org.jetbrains.kotlin.js.parser.sourcemaps.SourceMapError
 import org.jetbrains.kotlin.js.parser.sourcemaps.SourceMapParser
@@ -16,6 +15,7 @@ import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.metadata.jvm.DebugJvmProtoBuf
 import org.jetbrains.kotlin.metadata.jvm.deserialization.BitEncoding
 import org.jetbrains.kotlin.protobuf.ExtensionRegistry
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.Printer
 import org.jetbrains.org.objectweb.asm.ClassReader
 import org.jetbrains.org.objectweb.asm.util.TraceClassVisitor
@@ -139,9 +139,9 @@ private fun getDirectoryString(
 
 private fun getAllRelativePaths(dir: File): Set<String> {
     val result = HashSet<String>()
-    FileUtil.processFilesRecursively(dir) {
-        if (it!!.isFile) {
-            result.add(FileUtil.getRelativePath(dir, it)!!)
+    FileUtilKt.processFilesRecursively(dir) {
+        if (it.isFile) {
+            result.add(FileUtilKt.getRelativePath(dir, it)!!)
         }
 
         true

@@ -1,0 +1,1153 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "common",
+      "elements": {
+        "sample/A/A/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/privateFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "privateFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PRIVATE",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/protectedFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "protectedFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/internalFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "internalFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "INTERNAL",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/publicFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "publicFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/funToOverride/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "funToOverride",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/privateProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "privateProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PRIVATE",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/protectedProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "protectedProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/internalProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "internalProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "INTERNAL",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/publicProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "publicProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/propertyToOverride/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "propertyToOverride",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "A",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "sample/A/A/#/PointingToDeclaration/",
+            "sample/A/privateFun/#/PointingToDeclaration/",
+            "sample/A/protectedFun/#/PointingToDeclaration/",
+            "sample/A/internalFun/#/PointingToDeclaration/",
+            "sample/A/publicFun/#/PointingToDeclaration/",
+            "sample/A/funToOverride/#/PointingToDeclaration/",
+            "sample/A/privateProperty/#/PointingToDeclaration/",
+            "sample/A/protectedProperty/#/PointingToDeclaration/",
+            "sample/A/internalProperty/#/PointingToDeclaration/",
+            "sample/A/publicProperty/#/PointingToDeclaration/",
+            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "sample////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "sample",
+          "declarations": [
+            "sample/A///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "multiModuleSameFragmentAllVisibilities",
+          "packages": [
+            "sample////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    },
+    {
+      "name": "main",
+      "elements": {
+        "sample/A/A/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/privateFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "privateFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PRIVATE",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/protectedFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "protectedFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/internalFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "internalFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "INTERNAL",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/publicFun/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "publicFun",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/funToOverride/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "funToOverride",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/privateProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "privateProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PRIVATE",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/protectedProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "protectedProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/internalProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "internalProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "INTERNAL",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/publicProperty/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "publicProperty",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A/propertyToOverride/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "propertyToOverride",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/A///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "A",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "sample/A/A/#/PointingToDeclaration/",
+            "sample/A/privateFun/#/PointingToDeclaration/",
+            "sample/A/protectedFun/#/PointingToDeclaration/",
+            "sample/A/internalFun/#/PointingToDeclaration/",
+            "sample/A/publicFun/#/PointingToDeclaration/",
+            "sample/A/funToOverride/#/PointingToDeclaration/",
+            "sample/A/privateProperty/#/PointingToDeclaration/",
+            "sample/A/protectedProperty/#/PointingToDeclaration/",
+            "sample/A/internalProperty/#/PointingToDeclaration/",
+            "sample/A/publicProperty/#/PointingToDeclaration/",
+            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "sample/B/B/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/B/funToOverride/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "funToOverride",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [
+            "sample/A/funToOverride/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/B/protectedFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/protectedFun/#/PointingToDeclaration/"
+        },
+        "sample/B/internalFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/internalFun/#/PointingToDeclaration/"
+        },
+        "sample/B/publicFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/publicFun/#/PointingToDeclaration/"
+        },
+        "sample/B/propertyToOverride/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "propertyToOverride",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [
+            "sample/A/propertyToOverride/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/B/internalPropertyInTheSameModule/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "internalPropertyInTheSameModule",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "INTERNAL",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/B/protectedProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/protectedProperty/#/PointingToDeclaration/"
+        },
+        "sample/B/internalProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/internalProperty/#/PointingToDeclaration/"
+        },
+        "sample/B/publicProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/publicProperty/#/PointingToDeclaration/"
+        },
+        "sample/B///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "B",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "A",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "sample/A///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "sample/B/B/#/PointingToDeclaration/",
+            "sample/B/funToOverride/#/PointingToDeclaration/",
+            "sample/B/protectedFun/#/PointingToDeclaration/",
+            "sample/B/internalFun/#/PointingToDeclaration/",
+            "sample/B/publicFun/#/PointingToDeclaration/",
+            "sample/B/propertyToOverride/#/PointingToDeclaration/",
+            "sample/B/internalPropertyInTheSameModule/#/PointingToDeclaration/",
+            "sample/B/protectedProperty/#/PointingToDeclaration/",
+            "sample/B/internalProperty/#/PointingToDeclaration/",
+            "sample/B/publicProperty/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "sample/C/C/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "sample/C/funToOverride/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/B/funToOverride/#/PointingToDeclaration/"
+        },
+        "sample/C/protectedFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/protectedFun/#/PointingToDeclaration/"
+        },
+        "sample/C/internalFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/internalFun/#/PointingToDeclaration/"
+        },
+        "sample/C/publicFun/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/publicFun/#/PointingToDeclaration/"
+        },
+        "sample/C/propertyToOverride/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/B/propertyToOverride/#/PointingToDeclaration/"
+        },
+        "sample/C/internalPropertyInTheSameModule/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/B/internalPropertyInTheSameModule/#/PointingToDeclaration/"
+        },
+        "sample/C/protectedProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/protectedProperty/#/PointingToDeclaration/"
+        },
+        "sample/C/internalProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/internalProperty/#/PointingToDeclaration/"
+        },
+        "sample/C/publicProperty/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "sample/A/publicProperty/#/PointingToDeclaration/"
+        },
+        "sample/C///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "C",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "B",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "sample/B///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "sample/C/C/#/PointingToDeclaration/",
+            "sample/C/funToOverride/#/PointingToDeclaration/",
+            "sample/C/protectedFun/#/PointingToDeclaration/",
+            "sample/C/internalFun/#/PointingToDeclaration/",
+            "sample/C/publicFun/#/PointingToDeclaration/",
+            "sample/C/propertyToOverride/#/PointingToDeclaration/",
+            "sample/C/internalPropertyInTheSameModule/#/PointingToDeclaration/",
+            "sample/C/protectedProperty/#/PointingToDeclaration/",
+            "sample/C/internalProperty/#/PointingToDeclaration/",
+            "sample/C/publicProperty/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "sample////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "sample",
+          "declarations": [
+            "sample/A///PointingToDeclaration/",
+            "sample/B///PointingToDeclaration/",
+            "sample/C///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "multiModuleSameFragmentAllVisibilities",
+          "packages": [
+            "sample////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

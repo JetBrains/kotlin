@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.jps.build
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.RunAll
 import org.jetbrains.jps.model.java.JpsJavaExtensionService
 import org.jetbrains.jps.model.module.JpsModule
@@ -17,6 +16,7 @@ import org.jetbrains.kotlin.config.KotlinFacetSettings
 import org.jetbrains.kotlin.jps.model.JpsKotlinFacetModuleExtension
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.getTestName
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.jetbrains.kotlin.utils.PathUtil
 import org.junit.jupiter.api.AfterEach
@@ -45,8 +45,8 @@ abstract class KotlinJpsBuildTestBase : AbstractKotlinJpsBuildTestCase() {
 
     protected open fun copyTestDataToTmpDir(testDataDir: File): File {
         assert(testDataDir.exists()) { "Cannot find source folder " + testDataDir.absolutePath }
-        val tmpDir = FileUtil.createTempDirectory("kjbtb-jps-build", null)
-        FileUtil.copyDir(testDataDir, tmpDir)
+        val tmpDir = FileUtilKt.createTempDirectory("kjbtb-jps-build", suffix = null)
+        FileUtilKt.copyDir(testDataDir, tmpDir)
         return tmpDir
     }
 

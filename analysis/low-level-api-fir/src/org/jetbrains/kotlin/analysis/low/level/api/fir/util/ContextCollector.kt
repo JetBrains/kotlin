@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector.Context
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector.ContextKind
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector.FilterResponse
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.SessionAndScopeSessionHolder
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.hasExplicitReturnType
@@ -29,6 +30,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isScriptTopLevelDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.memberDeclarationNameOrNull
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.extensions.scriptResolutionHacksComponent
+import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.SessionHolderImpl
@@ -41,6 +43,7 @@ import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CFGNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CfgInternals
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ClassExitNode
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.ControlFlowGraph
+import org.jetbrains.kotlin.fir.resolve.dfa.cfg.FunctionCallEnterNode
 import org.jetbrains.kotlin.fir.resolve.dfa.computeEffectiveStability
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.dfa.smartCastedType
@@ -68,6 +71,18 @@ import org.jetbrains.kotlin.util.PrivateForInline
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 
+/**
+ * Computes the resolution context at a position in resolved code: the [FirTowerDataContext] with its scopes and implicit receivers,
+ * the smart casts available there, and the smart cast stability of the expression at the position.
+ *
+ * Body resolution doesn't keep this context in FIR, so [ContextCollector] walks the resolved FIR of the declaration containing the
+ * position and rebuilds the context as the body resolve transformers do. It takes the smart casts from the control flow graph built by
+ * body resolution, and computes their stability by replaying the calls that body resolution makes to
+ * [FirLocalVariableAssignmentAnalyzer]. The result should match what the compiler sees at the position.
+ *
+ * Use [process] with a target element to get the most precise context available for it, or the overload with a filter to collect the
+ * contexts of several elements in one pass.
+ */
 @KaImplementationDetail
 object ContextCollector {
     @KaImplementationDetail
@@ -307,6 +322,11 @@ private class ContextCollectorVisitor(
 
     private val parents = ArrayList<FirElement>()
 
+    /**
+     * Lambda arguments that [visitArgumentList] visits after the other arguments of their call.
+     */
+    private val lambdaArgumentsToVisitLater = HashSet<FirExpression>()
+
     private val context = BodyResolveContext(
         returnTypeCalculator = ReturnTypeCalculatorForFullBodyResolve.Default,
         dataFlowAnalyzerContext = DataFlowAnalyzerContext(bodyHolder.session),
@@ -476,7 +496,7 @@ private class ContextCollectorVisitor(
                 return map[element]
             }
             is ControlFlowGraphData.Incomplete -> {
-                return data.nodes.firstOrNull { isAcceptedControlFlowNode(it) && it.fir === element }
+                return data.nodes.firstOrNull { isAcceptedControlFlowNode(it) && it.contextElement === element }
             }
         }
     }
@@ -489,9 +509,8 @@ private class ContextCollectorVisitor(
     ): Map<FirElement, CFGNode<*>> = HashMap<FirElement, CFGNode<*>>().apply {
         for (node in flow.nodes) {
             if (isAcceptedControlFlowNode(node)) {
-                val fir = node.fir
                 // We are interested only in the first one
-                putIfAbsent(fir, node)
+                putIfAbsent(node.contextElement, node)
             }
         }
     }.ifEmpty(::emptyMap)
@@ -643,15 +662,17 @@ private class ContextCollectorVisitor(
      */
     override fun visitFunctionCall(functionCall: FirFunctionCall) {
         onActive {
+            val isCallCompletedOnItsOwn = functionCall.isCompletedOnItsOwn(parents.lastIndex)
+
             withParent(functionCall) {
-                withLocalVariableHolder(
-                    onEnter = {
-                        val lambdas = functionCall.arguments.mapNotNull { it.unwrapAnonymousFunctionExpression() }
-                        enterFunctionCall(lambdas)
-                    },
-                    onExit = { exitFunctionCall(true) }
-                ) {
-                    functionCall.acceptChildren(this)
+                withPostponedLambdas(functionCall, isCallCompletedOnItsOwn) {
+                    // The compiler resolves explicit context arguments in the argument list, so visit them only there
+                    val visitor = FilteringVisitor(
+                        delegate = this,
+                        elementsToSkip = functionCall.explicitContextArguments,
+                        checkIsActive = false,
+                    )
+                    functionCall.acceptChildren(visitor)
                 }
             }
         }
@@ -659,6 +680,87 @@ private class ContextCollectorVisitor(
         dumpContext(functionCall, ContextKind.SELF, hasBodyContext = false)
 
         context.addReceiversFromExtensions(functionCall, bodyHolder)
+    }
+
+    /**
+     * Returns `true` if the compiler completes the calls in this element, a child of `parents[parentIndex]`, on their own, and `false`
+     * if it completes them only together with a function call or a delegated constructor call whose argument contains this element.
+     *
+     * Completion is the last step of resolving a call: the compiler infers the type arguments of the call and analyzes its lambda
+     * arguments. The compiler doesn't complete a call in an argument on its own, as the outer call may affect its type, but only
+     * together with the outer call. Until then, the lambdas of the inner call stay postponed in [FirLocalVariableAssignmentAnalyzer],
+     * and their assignments make smart casts in the next arguments unstable.
+     *
+     * The same holds deeper in an argument, in positions such as an `if` branch or an elvis operand, while a call directly under a
+     * cast or in an `if` condition is completed on its own. Positions that the compiler resolves this way outside the arguments of a
+     * call, such as an `if` statement in a lambda, aren't handled yet (KT-92098).
+     */
+    private fun FirElement.isCompletedOnItsOwn(parentIndex: Int): Boolean {
+        val parent = parents.getOrNull(parentIndex) ?: return true
+
+        if (parent is FirArgumentList) {
+            return when (val call = parents.getOrNull(parentIndex - 1)) {
+                is FirFunctionCall, is FirDelegatedConstructorCall -> false
+                is FirCheckNotNullCall -> call.isCompletedOnItsOwn(parentIndex - 2)
+                is FirEqualityOperatorCall if this === call.arguments.last() -> context(bodyHolder) {
+                    LanguageFeature.ResolveEqualsRhsInDependentContextWithCompletion.isDisabled() ||
+                            call.isCompletedOnItsOwn(parentIndex - 2)
+                }
+                else -> true
+            }
+        }
+
+        val isCompletedWithParent = when (parent) {
+            is FirVarargArgumentsExpression, is FirSpreadArgumentExpression, is FirFunctionTypeConversionExpression -> true
+            is FirElvisExpression, is FirWhenExpression, is FirCatch, is FirAnonymousObjectExpression -> true
+            is FirSafeCallExpression -> this === parent.selector
+            is FirWhenBranch -> this === parent.result
+            is FirTryExpression -> this !== parent.finallyBlock
+            is FirBlock -> this === parent.statements.lastOrNull()
+            is FirConstructor -> this === parent.delegatedConstructor
+            is FirRegularClass, is FirAnonymousObject -> this is FirRegularClass || this is FirConstructor
+            else -> false
+        }
+
+        return !isCompletedWithParent || parent.isCompletedOnItsOwn(parentIndex - 1)
+    }
+
+    /**
+     * Visits the lambda arguments of a function call or a delegated constructor call after its other arguments, in their source order.
+     *
+     * The compiler analyzes lambda arguments only when it completes the call, so when it analyzes the other arguments,
+     * [FirLocalVariableAssignmentAnalyzer] doesn't know the lambdas and their assignments yet. Visiting the arguments in source order
+     * would give smart casts in later arguments a different stability.
+     */
+    override fun visitArgumentList(argumentList: FirArgumentList) {
+        val call = parents.lastOrNull()
+        if (call !is FirFunctionCall && call !is FirDelegatedConstructorCall) {
+            // The compiler resolves the operands of other calls, such as `==`, one by one
+            visitElement(argumentList)
+            return
+        }
+
+        val lambdas = argumentList.lambdaArguments
+
+        lambdaArgumentsToVisitLater += lambdas
+        visitElement(argumentList)
+        lambdas.forEach(lambdaArgumentsToVisitLater::remove)
+
+        withProcessor(argumentList) {
+            processList(lambdas)
+        }
+    }
+
+    override fun visitAnonymousFunctionExpression(anonymousFunctionExpression: FirAnonymousFunctionExpression) {
+        if (anonymousFunctionExpression !in lambdaArgumentsToVisitLater) {
+            super.visitAnonymousFunctionExpression(anonymousFunctionExpression)
+        }
+    }
+
+    override fun visitFunctionTypeConversionExpression(functionTypeConversionExpression: FirFunctionTypeConversionExpression) {
+        if (functionTypeConversionExpression !in lambdaArgumentsToVisitLater) {
+            super.visitFunctionTypeConversionExpression(functionTypeConversionExpression)
+        }
     }
 
     /**
@@ -889,8 +991,10 @@ private class ContextCollectorVisitor(
                     processList(constructor.valueParameters)
                 }
 
-                context.forConstructorBody(constructor, holder.session) {
-                    withLocalVariableHolder(onEnter = { enterFunction(constructor) }, onExit = { exitFunction() }) {
+                withLocalVariableHolder(onEnter = { enterFunction(constructor) }, onExit = { exitFunction() }) {
+                    process(constructor.delegatedConstructor)
+
+                    context.forConstructorBody(constructor, holder.session) {
                         processList(constructor.valueParameters)
 
                         dumpContext(constructor, ContextKind.BODY)
@@ -898,10 +1002,7 @@ private class ContextCollectorVisitor(
                     }
                 }
 
-                onActive {
-                    process(constructor.delegatedConstructor)
-                    process(constructor.contractDescription)
-                }
+                process(constructor.contractDescription)
             }
         }
     }
@@ -923,8 +1024,13 @@ private class ContextCollectorVisitor(
             }
 
             onActive {
+                // `parents` ends with the delegated constructor call itself
+                val isCallCompletedOnItsOwn = delegatedConstructorCall.isCompletedOnItsOwn(parents.lastIndex - 1)
+
                 context.forDelegatedConstructorCallChildren(constructor, owningClass = null, holder = getSessionHolder(constructor)) {
-                    processChildren(delegatedConstructorCall)
+                    withPostponedLambdas(delegatedConstructorCall, isCallCompletedOnItsOwn) {
+                        processChildren(delegatedConstructorCall)
+                    }
                 }
             }
         }
@@ -1372,6 +1478,24 @@ private class ContextCollectorVisitor(
         process(declaration.body)
     }
 
+    /**
+     * Runs [block] with the lambda arguments of [call] postponed in [FirLocalVariableAssignmentAnalyzer]. Unless
+     * [isCallCompletedOnItsOwn], the lambdas stay postponed until the enclosing call exits.
+     */
+    private inline fun withPostponedLambdas(call: FirCall, isCallCompletedOnItsOwn: Boolean, block: () -> Unit) {
+        withLocalVariableHolder(
+            onEnter = {
+                // Unlike the compiler, which enters the call before resolving it, `ContextCollector` sees resolved arguments: the
+                // lambdas passed to a `vararg` parameter are grouped, and the converted ones are wrapped. Unwrap them, so that the
+                // analyzer gets the same lambdas as in the compiler
+                val lambdas = call.argumentList.lambdaArguments.mapNotNull { it.unwrapLambdaArgument() }
+                enterFunctionCall(lambdas)
+            },
+            onExit = { exitFunctionCall(callCompleted = isCallCompletedOnItsOwn) },
+            block = block,
+        )
+    }
+
     @OptIn(CfgInternals::class)
     private inline fun withLocalVariableHolder(
         onEnter: FirLocalVariableAssignmentAnalyzer.() -> Unit,
@@ -1421,3 +1545,41 @@ private class ContextCollectorVisitor(
  */
 private val FirPropertyAccessor.providesPropertyType: Boolean
     get() = isGetter && propertySymbol.fir.initializer == null && !propertySymbol.hasExplicitReturnType
+
+/**
+ * The element whose context comes from this node.
+ *
+ * The compiler resolves the callee of a call after its receivers and arguments, so the context of the callee comes from the node that
+ * enters the call. The call itself starts with the node that enters its arguments.
+ */
+private val CFGNode<*>.contextElement: FirElement
+    get() = when (this) {
+        is FunctionCallEnterNode -> (fir as? FirResolvable)?.calleeReference ?: fir
+        else -> fir
+    }
+
+/**
+ * Returns the lambda passed as this argument, also one that the compiler converts to a SAM interface or another function type.
+ */
+private fun FirExpression.unwrapLambdaArgument(): FirAnonymousFunction? =
+    ((this as? FirFunctionTypeConversionExpression)?.expression ?: this).unwrapAnonymousFunctionExpression()
+
+private fun FirExpression.isLambda(): Boolean = unwrapLambdaArgument() != null
+
+/**
+ * The lambda arguments in this list, also the ones passed to a `vararg` parameter, in their source order.
+ */
+private val FirArgumentList.lambdaArguments: List<FirExpression>
+    get() = arguments
+        .flatMap { argument -> (argument as? FirVarargArgumentsExpression)?.arguments ?: listOf(argument) }
+        .filter(FirExpression::isLambda)
+
+/**
+ * The context arguments of this call that are passed explicitly, and so are also in its argument list.
+ */
+private val FirFunctionCall.explicitContextArguments: Set<FirExpression>
+    get() {
+        val argumentMapping = resolvedArgumentMappingIncludingContextArguments
+        if (contextArguments.isEmpty() || argumentMapping == null) return emptySet()
+        return contextArguments.filterTo(HashSet()) { it in argumentMapping }
+    }

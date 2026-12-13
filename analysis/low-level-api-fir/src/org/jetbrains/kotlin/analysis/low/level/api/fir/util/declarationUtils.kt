@@ -11,6 +11,7 @@ import com.intellij.psi.PsiClassOwner
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.impl.base.util.withPsiEntry
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
@@ -18,11 +19,15 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
 import org.jetbrains.kotlin.analysis.api.projectStructure.isTransparentCopyOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.containingDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.isAutonomousElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.builder.LLFirFileBuilder
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirProvider
+import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirResolvableModuleSession
+import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSession
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.*
@@ -31,6 +36,8 @@ import org.jetbrains.kotlin.fir.expressions.FirBlock
 import org.jetbrains.kotlin.fir.psi
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
+import org.jetbrains.kotlin.fir.resolve.providers.firProvider
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
@@ -42,6 +49,7 @@ import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
+import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 
 internal fun KtDeclaration.findSourceNonLocalFirDeclaration(
     firFileBuilder: LLFirFileBuilder,
@@ -106,6 +114,35 @@ internal fun KtDeclaration.findSourceNonLocalFirDeclaration(firFile: FirFile, pr
     )
 }
 
+/**
+ * The non-local container of this declaration which is used to find its FIR declaration, or the declaration itself if it is non-local.
+ * All elements inside a code fragment are local, so their container is the code fragment.
+ */
+internal val KtDeclaration.nonLocalContainerForFirLookup: KtElement?
+    get() = containingKtFile as? KtCodeFragment ?: getNonLocalContainingOrThisElement()
+
+/**
+ * Finds the symbol of the non-local source [declaration] in this session.
+ *
+ * @see nonLocalContainerForFirLookup
+ */
+internal fun LLFirResolvableModuleSession.findSourceNonLocalFirSymbol(declaration: KtDeclaration): FirBasedSymbol<*> =
+    declaration.findSourceNonLocalFirDeclaration(moduleComponents.firFileBuilder, firProvider).symbol
+
+/**
+ * Finds the symbol of the non-local compiled [declaration] in this session.
+ */
+internal fun LLFirSession.findCompiledFirSymbol(declaration: KtDeclaration): FirBasedSymbol<*> {
+    requireWithAttachment(
+        declaration.containingKtFile.isCompiled,
+        { "`findCompiledFirSymbol` only works on compiled declarations, but the given declaration is not compiled." },
+    ) {
+        withPsiEntry("declaration", declaration, ktModule)
+    }
+
+    return FirDeclarationForCompiledElementSearcher(this).findNonLocalDeclaration(declaration).symbol
+}
+
 @KaImplementationDetail
 fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolutionFacade): List<FirDeclaration>? {
     val containingDeclaration = element.getNonLocalContainingOrThisDeclaration {
@@ -116,6 +153,24 @@ fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolution
     val firFile = resolutionFacade.getOrBuildFirFile(containingFile)
     return FirElementFinder.findPathToDeclarationWithTarget(firFile, containingDeclaration)
 }
+
+/**
+ * Returns the declarations around this element, innermost first, except function type parameters, which aren't declarations in FIR.
+ * With [withSelf], the element itself comes first if it is such a declaration.
+ */
+@KaImplementationDetail
+fun PsiElement.parentDeclarationsWithFir(withSelf: Boolean): Sequence<KtDeclaration> =
+    parentsOfType<KtDeclaration>(withSelf).filterNot { it is KtParameter && it.isFunctionTypeParameter }
+
+/**
+ * Returns the FIR declarations that contain this element, outermost first, followed by the FIR declaration of the element
+ * itself if it has one.
+ */
+internal fun PsiElement.resolveContainingDeclarations(resolutionFacade: LLResolutionFacade): List<FirDeclaration> =
+    parentDeclarationsWithFir(withSelf = true)
+        .map { it.resolveToFirSymbol(resolutionFacade).fir }
+        .toList()
+        .asReversed()
 
 internal fun KtElement.findSourceByTraversingWholeTree(
     firFileBuilder: LLFirFileBuilder,

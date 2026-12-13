@@ -264,7 +264,8 @@ internal class KaFirNamedFunctionSymbol private constructor(
             return KaFirDynamicFunctionSymbolPointer(name, this)
         }
 
-        if (origin.isFromJava) {
+        // A Java class can also inherit the accessor as a fake override, which has another origin
+        if (origin.isFromJava || firSymbol.isDeclarationSiteFakeOverride) {
             createJavaSyntheticPropertyAccessorPointerIfApplicable()?.let { return it }
         }
 
@@ -296,6 +297,9 @@ internal class KaFirNamedFunctionSymbol private constructor(
         val containingClassSymbol = firSymbol.containingClassLookupTag()?.toSymbol(analysisSession.firSession)
                 as? FirClassSymbol<*> ?: return null
 
+        // A Kotlin class only inherits synthetic properties, so its own members are never their accessors
+        if (containingClassSymbol.origin !is FirDeclarationOrigin.Java) return null
+
         val scope = containingClassSymbol.unsubstitutedScope(
             useSiteSession = analysisSession.firSession,
             scopeSession = analysisSession.getScopeSessionFor(analysisSession.firSession),
@@ -317,6 +321,7 @@ internal class KaFirNamedFunctionSymbol private constructor(
                         ownerPointer = createOwnerPointer(),
                         propertyName = propertyName,
                         isGetter = accessorKind == KaSyntheticJavaPropertyAccessorKind.GETTER,
+                        isFakeOverride = firSymbol.isDeclarationSiteFakeOverride,
                         originalSymbol = this
                     )
                 }

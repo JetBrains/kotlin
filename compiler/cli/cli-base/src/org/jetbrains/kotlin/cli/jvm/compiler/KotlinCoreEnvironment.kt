@@ -9,15 +9,11 @@ package org.jetbrains.kotlin.cli.jvm.compiler
 
 import com.intellij.core.CoreApplicationEnvironment
 import com.intellij.core.CoreJavaFileManager
-import com.intellij.ide.highlighter.JavaFileType
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.*
 import com.intellij.psi.impl.*
-import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
-import org.jetbrains.kotlin.K1Deprecation
-import org.jetbrains.kotlin.cli.CliDiagnostics.ROOTS_RESOLUTION_WARNING
 import org.jetbrains.kotlin.cli.common.*
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.config.KotlinSourceRoot
@@ -25,15 +21,16 @@ import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.index.*
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleResolver
-import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.*
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.extensions.*
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.kotlin.MetadataFinderFactory
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
 import java.io.File
+import java.nio.file.Paths
 
 @OptIn(CoreEnvironmentDeprecation::class)
 class KotlinCoreEnvironment private constructor(
@@ -41,6 +38,7 @@ class KotlinCoreEnvironment private constructor(
     val configuration: CompilerConfiguration
 ) {
     private val classpathIndexes = JvmClasspathIndexes(configuration, projectEnvironment.jarFileSystem)
+    private val psiClasspathRoots = classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)
 
     val packagePartProviders: List<JvmPackagePartProvider>
         field = mutableListOf<JvmPackagePartProvider>()
@@ -55,7 +53,9 @@ class KotlinCoreEnvironment private constructor(
 
         val jdkHome = configuration.jdkHome
         val releaseTarget = configuration.jdkRelease
-        val javaModuleFinder = CliJavaModuleFinder(jdkHome, configuration, javaFileManager, releaseTarget)
+        val javaModuleFinder = CliJavaModuleFinder(
+            jdkHome, configuration, javaFileManager, releaseTarget, classpathIndexes.rootRegistry, classpathIndexes.rootEntryFactory,
+        )
 
         val outputDirectory = configuration.modules.singleOrNull()?.getOutputDirectory() ?: configuration.outputDirectory?.absolutePath
         val contentRoots = configuration.contentRoots
@@ -63,21 +63,19 @@ class KotlinCoreEnvironment private constructor(
         classpathRootsResolver = ClasspathRootsResolver(
             configuration,
             additionalModules = configuration.additionalJavaModules,
-            this::contentRootToVirtualFile,
+            { it.findVirtualFile(applicationEnvironment.localFileSystem, projectEnvironment.jarFileSystem) },
             javaModuleFinder,
             requireStdlibModule = !configuration.allowKotlinPackage,
-            outputDirectory?.let(this::findLocalFile),
+            outputDirectory?.let { JvmClasspathRootId.of(Paths.get(it)) },
             javaFileManager::findClassOnClasspath,
             jdkRelease = releaseTarget,
             hasKotlinSources = contentRoots.any { it is KotlinSourceRoot },
+            rootRegistry = classpathIndexes.rootRegistry,
+            rootEntries = classpathIndexes.rootEntryFactory,
         )
 
-        (val initialRoots = roots, val javaModules = modules) = classpathRootsResolver.convertClasspathRoots(contentRoots)
-        this.initialRoots.addAll(initialRoots)
-
-        val [roots, singleJavaFileRoots] = initialRoots.partition { (file) ->
-            file.isDirectory || file.extension != JavaFileType.DEFAULT_EXTENSION
-        }
+        (val roots, val javaModules = modules, val singleJavaFileRoots) = classpathRootsResolver.convertClasspathRoots(contentRoots)
+        initialRoots.addAll(roots)
 
         // REPL updates classpath dynamically
         updateClasspathFromRootsIndex(classpathIndexes.addRoots(roots))
@@ -87,10 +85,11 @@ class KotlinCoreEnvironment private constructor(
         javaFileManager.initialize(
             classpathIndexes.javaFileManagerIndex,
             packagePartProviders,
-            SingleJavaFileRootsIndex(singleJavaFileRoots),
+            SingleJavaFileRootsIndex(singleJavaFileRoots, classpathIndexes.rootRegistry),
             configuration.usePsiClassFilesReading,
             javaModuleFinder,
             perfManager,
+            beforePsiAccess = ::ensurePsiClasspathRootsRegistered,
         )
 
         val fileFinderFactory =
@@ -105,6 +104,7 @@ class KotlinCoreEnvironment private constructor(
             CliJavaModuleResolver(
                 classpathRootsResolver.javaModuleGraph, javaModules, javaModuleFinder.systemModules.toList(),
                 fileFinderFactory.create(JvmClasspath.ProjectLibraries()),
+                classpathIndexes.rootRegistry,
                 classpathRootsResolver.javaModuleAccess,
             )
         )
@@ -115,7 +115,7 @@ class KotlinCoreEnvironment private constructor(
     }
 
     fun createPackagePartProvider(classpath: JvmClasspath): JvmPackagePartProvider {
-        return JvmPackagePartProvider(configuration.languageVersionSettings, classpath).apply {
+        return JvmPackagePartProvider(classpathIndexes.moduleMappings, classpath).apply {
             addRoots(initialRoots, configuration)
             packagePartProviders += this
         }
@@ -127,18 +127,16 @@ class KotlinCoreEnvironment private constructor(
     val project: Project
         get() = projectEnvironment.project
 
-    /**
-     * The classpath roots this compilation indexed, in classpath order. A root is named by its identity
-     * (`JvmClasspathRootId`) rather than by a location, so a classpath can be described without accessing a file
-     * system; see `VfsBasedProjectEnvironment.registerIndexedClasspathRoots`.
-     */
-    val indexedClasspathRoots: List<VirtualFile>
-        get() = classpathIndexes.javaFileManagerIndex.indexedRoots.map { it.file }.toList()
+    /** The classpath root identities, in classpath order, without resolving them to VFS files. */
+    val indexedClasspathRootIds: List<JvmClasspathRootId>
+        get() = classpathIndexes.javaFileManagerIndex.indexedRoots.map(JavaRoot::id).toList()
+
+    fun findIndexedClasspathRoot(rootId: JvmClasspathRootId): VirtualFile? = classpathIndexes.rootRegistry.findVirtualFile(rootId)
+
+    fun ensurePsiClasspathRootsRegistered() = psiClasspathRoots.ensureRegistered()
 
     private fun updateClasspathFromRootsIndex(index: JvmDependenciesIndex) {
-        index.indexedRoots.forEach {
-            projectEnvironment.addSourcesToClasspath(it.file)
-        }
+        psiClasspathRoots.addRoots(index.indexedRoots.map(JavaRoot::id).toList())
     }
 
     fun updateClasspath(contentRoots: List<ContentRoot>): List<File>? {
@@ -161,39 +159,17 @@ class KotlinCoreEnvironment private constructor(
 
         configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.contentRoots)
 
-        return newIndex.indexedRoots.map { (file) ->
-            VfsUtilCore.virtualToIoFile(VfsUtilCore.getVirtualFileForJar(file) ?: file)
-        }.toList()
-    }
-
-    private fun contentRootToVirtualFile(root: JvmContentRootBase): VirtualFile? {
-        return when (root) {
-            is JvmClasspathRoot ->
-                if (root.file.isFile) findJarRoot(root.file) else findExistingRoot(root, "Classpath entry")
-            is JvmModulePathRoot ->
-                if (root.file.isFile) findJarRoot(root.file) else findExistingRoot(root, "Java module root")
-            is JavaSourceRoot ->
-                findExistingRoot(root, "Java source root")
-            is VirtualJvmClasspathRoot -> root.file
-            else ->
-                throw IllegalStateException("Unexpected root: $root")
-        }
-    }
-
-    private fun findLocalFile(path: String): VirtualFile? {
-        return applicationEnvironment.localFileSystem.findFileByPath(path)
-    }
-
-    private fun findExistingRoot(root: JvmContentRoot, rootDescription: String): VirtualFile? {
-        return findLocalFile(root.file.absolutePath).also {
-            if (it == null) {
-                configuration.report(ROOTS_RESOLUTION_WARNING, "$rootDescription points to a non-existent location: ${root.file}")
+        val rootRegistry = classpathIndexes.rootRegistry
+        return newIndex.indexedRoots.mapNotNull { root ->
+            when (val location = rootRegistry.location(root.id)) {
+                is JvmRootLocation.LocalDirectory -> location.path.toFile()
+                is JvmRootLocation.LocalFile -> location.path.toFile()
+                is JvmRootLocation.ArchiveDirectory -> location.archive.toFile()
+                else -> rootRegistry.findVirtualFile(root.id)?.let { file ->
+                    VfsUtilCore.virtualToIoFile(VfsUtilCore.getVirtualFileForJar(file) ?: file)
+                }
             }
-        }
-    }
-
-    private fun findJarRoot(file: File): VirtualFile? {
-        return projectEnvironment.jarFileSystem.findFileByPath("$file${URLUtil.JAR_SEPARATOR}")
+        }.toList()
     }
 
     companion object {

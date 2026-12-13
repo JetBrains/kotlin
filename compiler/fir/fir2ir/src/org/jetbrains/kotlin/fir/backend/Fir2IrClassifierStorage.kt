@@ -35,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap
 class Fir2IrClassifierStorage(
     private val c: Fir2IrComponents,
     commonMemberStorage: Fir2IrCommonMemberStorage,
-    private val conversionScope: Fir2IrConversionScope,
 ) : Fir2IrComponents by c {
     private val classCache: MutableMap<FirRegularClass, IrClassSymbol> = commonMemberStorage.classCache
     private val notFoundClassCache: ConcurrentHashMap<ConeClassLikeLookupTag, IrClass> = commonMemberStorage.notFoundClassCache

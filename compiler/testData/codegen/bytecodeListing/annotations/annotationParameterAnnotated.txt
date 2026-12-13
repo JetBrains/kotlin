@@ -1,0 +1,22 @@
+@kotlin.Metadata
+public final class Anno$DefaultImpls {
+    // source: 'annotationParameterAnnotated.kt'
+    public synthetic deprecated static @Property method x$annotations(): void
+    public final inner class Anno$DefaultImpls
+}
+
+@java.lang.annotation.Retention(value=RUNTIME)
+@kotlin.Metadata
+public annotation class Anno {
+    // source: 'annotationParameterAnnotated.kt'
+    public abstract method x(): int
+    public final inner class Anno$DefaultImpls
+}
+
+@kotlin.annotation.Target(allowedTargets=[PROPERTY])
+@java.lang.annotation.Retention(value=RUNTIME)
+@java.lang.annotation.Target(value=[])
+@kotlin.Metadata
+public annotation class Property {
+    // source: 'annotationParameterAnnotated.kt'
+}

@@ -341,6 +341,7 @@ internal class StubBasedFirMemberDeserializer(
                     origin = initialOrigin,
                     propertyTypeRef = propertyTypeRef,
                     propertySymbol = propertySymbol,
+                    symbol = FirPropertyAccessorSymbol(),
                     status = status,
                     resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES,
                 )
@@ -351,6 +352,7 @@ internal class StubBasedFirMemberDeserializer(
                     origin = initialOrigin,
                     propertyTypeRef = propertyTypeRef,
                     propertySymbol = propertySymbol,
+                    propertyAccessorSymbol = FirPropertyAccessorSymbol(),
                     status = status,
                     resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES,
                 )
@@ -409,7 +411,7 @@ internal class StubBasedFirMemberDeserializer(
                 parameter.modality,
                 visibility.toLazyEffectiveVisibility(classSymbol),
             ).apply {
-                setPropertyModifiers(parameter, isStatic)
+                setPropertyModifiers(parameter, isStatic = false)
             }
 
             status = resolvedStatus
@@ -432,8 +434,9 @@ internal class StubBasedFirMemberDeserializer(
                 ).toMutableList(),
                 returnTypeRef.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.BackingField),
                 isVar,
-                symbol,
-                status,
+                symbol = FirBackingFieldSymbol(),
+                propertySymbol = symbol,
+                status = status,
             ).apply {
                 containingClassForStaticMemberAttr = c.dispatchReceiver?.lookupTag
             }
@@ -473,7 +476,7 @@ internal class StubBasedFirMemberDeserializer(
             @OptIn(FirImplementationDetail::class)
             hasBackingFieldAttr = false
 
-            isDeserializedPropertyFromAnnotation = true
+            isDeserializedMemberPropertyFromAnnotation = true
 
             setLazyPublishedVisibility(c.session)
             this.getter?.setLazyPublishedVisibility(annotations, this, c.session)
@@ -538,6 +541,7 @@ internal class StubBasedFirMemberDeserializer(
         val propertyModality = property.modality
         val isVar = property.isVar
         val isStatic = property.hasModifier(KtTokens.COMPANION_KEYWORD) || property.isFromCompanionBlock
+        val isAnnotationPropertyParameter = isFromAnnotation && !isStatic
 
         val propertyStub: KotlinPropertyStubImpl = property.compiledStub
 
@@ -578,8 +582,9 @@ internal class StubBasedFirMemberDeserializer(
                 backingFieldAnnotations.toMutableList(),
                 returnTypeRef.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.BackingField),
                 isVar,
-                symbol,
-                status,
+                symbol = FirBackingFieldSymbol(),
+                propertySymbol = symbol,
+                status = status,
             ).apply {
                 containingClassForStaticMemberAttr = c.dispatchReceiver?.lookupTag
             }
@@ -615,12 +620,8 @@ internal class StubBasedFirMemberDeserializer(
             this.initializer = c.annotationDeserializer.loadConstant(
                 property,
                 type = returnTypeRef.coneType,
-                isFromAnnotation,
+                isAnnotationPropertyParameter,
             )
-
-            property.contextReceivers.mapTo(contextParameters) {
-                local.memberDeserializer.loadContextReceiver(it, symbol)
-            }
 
             property.contextParameters.mapTo(contextParameters) {
                 local.memberDeserializer.loadContextParameter(it, symbol)
@@ -633,8 +634,8 @@ internal class StubBasedFirMemberDeserializer(
                 hasBackingFieldAttr = hasBackingField
             }
 
-            if (isFromAnnotation) {
-                isDeserializedPropertyFromAnnotation = true
+            if (isAnnotationPropertyParameter) {
+                isDeserializedMemberPropertyFromAnnotation = true
             }
 
             if (propertyStub.hasDelegate) {
@@ -672,23 +673,6 @@ internal class StubBasedFirMemberDeserializer(
         setSpecialFlags(modifierListOwner.modifierList)
     }
 
-    private fun loadContextReceiver(contextReceiver: KtContextReceiver, containingDeclarationSymbol: FirBasedSymbol<*>): FirValueParameter {
-        return buildValueParameter {
-            this.source = KtRealPsiSourceElement(contextReceiver)
-            this.moduleData = c.moduleData
-            this.origin = initialOrigin
-            this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
-            this.symbol = FirValueParameterSymbol()
-            this.returnTypeRef = contextReceiver.typeReference()?.toTypeRef(c) ?: errorWithAttachment("KtParameter doesn't have type") {
-                withPsiEntry("contextReceiver", contextReceiver)
-                withFirSymbolEntry("functionSymbol", containingDeclarationSymbol)
-            }
-            this.containingDeclarationSymbol = containingDeclarationSymbol
-            this.valueParameterKind = FirValueParameterKind.LegacyContextReceiver
-            this.resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
-        }
-    }
-
     private fun loadContextParameter(
         parameter: KtParameter,
         containingDeclarationSymbol: FirCallableSymbol<*>,
@@ -702,17 +686,20 @@ internal class StubBasedFirMemberDeserializer(
         classOrObject: KtClassOrObject,
         containingDeclarationSymbol: FirBasedSymbol<*>,
     ): List<FirValueParameter> {
-        return classOrObject.contextReceivers.mapNotNull { it.typeReference() }.map {
-            buildValueParameter {
-                this.source = KtRealPsiSourceElement(it)
-                this.moduleData = c.moduleData
-                this.origin = initialOrigin
-                this.name = SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
-                this.symbol = FirValueParameterSymbol()
-                this.returnTypeRef = it.toTypeRef(c)
-                this.containingDeclarationSymbol = containingDeclarationSymbol
-                this.valueParameterKind = FirValueParameterKind.ContextParameter
-                this.resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
+        val contextParameters = classOrObject.modifierList?.contextParameterList?.contextParameters.orEmpty()
+        return contextParameters.mapNotNull { parameter ->
+            parameter.typeReference?.let { typeReference ->
+                buildValueParameter {
+                    this.source = KtRealPsiSourceElement(parameter)
+                    this.moduleData = c.moduleData
+                    this.origin = initialOrigin
+                    this.name = SpecialNames.NO_NAME_PROVIDED
+                    this.symbol = FirValueParameterSymbol()
+                    this.returnTypeRef = typeReference.toTypeRef(c)
+                    this.containingDeclarationSymbol = containingDeclarationSymbol
+                    this.valueParameterKind = FirValueParameterKind.ContextParameter
+                    this.resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
+                }
             }
         }
     }
@@ -784,10 +771,6 @@ internal class StubBasedFirMemberDeserializer(
             annotations += c.annotationDeserializer.loadAnnotations(function)
             deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
             this.containerSource = c.containerSource
-
-            function.contextReceivers.mapTo(contextParameters) {
-                local.memberDeserializer.loadContextReceiver(it, symbol)
-            }
 
             function.contextParameters.mapTo(contextParameters) {
                 local.memberDeserializer.loadContextParameter(it, symbol)

@@ -34,7 +34,6 @@ import org.jetbrains.kotlin.types.error.ErrorUtils
 
 class Fir2IrTypeConverter(
     private val c: Fir2IrComponents,
-    private val conversionScope: Fir2IrConversionScope,
 ) : Fir2IrComponents by c {
 
     internal val classIdToSymbolMap by lazy {
@@ -387,14 +386,14 @@ fun FirTypeRef.toIrType(
 }
 
 context(c: Fir2IrComponents)
-fun FirTypeRef.toIrType(typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT): IrType {
+fun FirTypeRef.toIrType(typeOrigin: ConversionTypeOrigin = c.conversionScope.defaultConversionTypeOrigin()): IrType {
     return with(c.typeConverter) {
         toIrType(typeOrigin)
     }
 }
 
 context(c: Fir2IrComponents)
-fun ConeKotlinType.toIrType(typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT): IrType {
+fun ConeKotlinType.toIrType(typeOrigin: ConversionTypeOrigin = c.conversionScope.defaultConversionTypeOrigin()): IrType {
     return with(c.typeConverter) {
         toIrType(typeOrigin)
     }

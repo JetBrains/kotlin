@@ -17,15 +17,11 @@ import org.jetbrains.dokka.plugability.PluginApiPreviewAcknowledgement
 @InternalDokkaApi
 internal class InternalKotlinAnalysisPlugin : DokkaPlugin() {
 
-    val fullClassHierarchyBuilder: ExtensionPoint<FullClassHierarchyBuilder> by extensionPoint()
-
     val syntheticDocumentableDetector: ExtensionPoint<SyntheticDocumentableDetector> by extensionPoint()
 
     val moduleAndPackageDocumentationReader: ExtensionPoint<ModuleAndPackageDocumentationReader> by extensionPoint()
 
     val kotlinToJavaService: ExtensionPoint<KotlinToJavaService> by extensionPoint()
-
-    val inheritanceBuilder: ExtensionPoint<InheritanceBuilder> by extensionPoint()
 
     val documentableSourceLanguageParser: ExtensionPoint<DocumentableSourceLanguageParser> by extensionPoint()
 

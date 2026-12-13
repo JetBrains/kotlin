@@ -9,7 +9,6 @@ package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.backend.common.ir.BackendSymbols
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
-import org.jetbrains.kotlin.backend.jvm.ir.getInlineClassUnderlyingType
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.coroutines.INVOKE_SUSPEND_METHOD_NAME
 import org.jetbrains.kotlin.codegen.coroutines.SUSPEND_CALL_RESULT_NAME
@@ -626,9 +625,15 @@ class JvmSymbols(
         javaLangClass.functionByName("desiredAssertionStatus")
     }
 
-    override val unsafeCoerceIntrinsic: IrSimpleFunctionSymbol =
+    override val unsafeCoerceToUnboxedIntrinsic: IrSimpleFunctionSymbol =
+        createUnsafeCoerceIntrinsic(UNSAFE_COERCE_TO_UNBOXED_NAME)
+
+    override val unsafeCoerceFromUnboxedIntrinsic: IrSimpleFunctionSymbol =
+        createUnsafeCoerceIntrinsic(UNSAFE_COERCE_FROM_UNBOXED_NAME)
+
+    private fun createUnsafeCoerceIntrinsic(intrinsicName: Name): IrSimpleFunctionSymbol =
         irFactory.buildFun {
-            name = Name.special("<unsafe-coerce>")
+            name = intrinsicName
             origin = IrDeclarationOrigin.IR_BUILTINS_STUB
         }.apply {
             parent = kotlinJvmInternalPackage
@@ -1213,6 +1218,13 @@ class JvmSymbols(
 
     companion object {
         const val INTRINSICS_CLASS_NAME = "kotlin/jvm/internal/Intrinsics"
+
+        /**
+         * Names of [unsafeCoerceToUnboxedIntrinsic] and [unsafeCoerceFromUnboxedIntrinsic] in `kotlin.jvm.internal`.
+         * Compiler plugins declaring these intrinsics themselves must use the same names and signature.
+         */
+        val UNSAFE_COERCE_TO_UNBOXED_NAME: Name = Name.special("<unsafe-coerce-to-unboxed>")
+        val UNSAFE_COERCE_FROM_UNBOXED_NAME: Name = Name.special("<unsafe-coerce-from-unboxed>")
 
         val CONTEXT_ARGUMENTS_PARAMETER_NAME: Name = Name.identifier("contextArguments")
 

@@ -13,12 +13,10 @@ import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.io.resolvablePropertyList
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.konan.target.KonanTarget
-import org.jetbrains.kotlin.konan.test.blackbox.support.ClassLevelProperty
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.RunnerWithExecutor
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.NoopTestRunner
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.Runner
 import org.jetbrains.kotlin.native.executors.runProcess
-import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertFalse
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertTrue
 import java.io.File
 import java.io.IOException
@@ -218,32 +216,56 @@ class Timeouts(val executionTimeout: Duration) {
 sealed class CacheMode {
     abstract val useStaticCacheForDistributionLibraries: Boolean
     abstract val useStaticCacheForUserLibraries: Boolean
-    abstract val makePerFileCaches: Boolean
+    abstract val useIncrementalCompilation: Boolean
     abstract val useHeaders: Boolean
     abstract val alias: Alias
+
+    /**
+     * The directories with external libraries (the Gradle dependency caches): with [useIncrementalCompilation]
+     * the libraries located there get monolithic caches instead of the per-file incremental ones.
+     */
+    open val externalLibrariesRoots: Set<File> get() = emptySet()
 
     object WithoutCache : CacheMode() {
         override val useStaticCacheForDistributionLibraries: Boolean = false
         override val useStaticCacheForUserLibraries: Boolean = false
-        override val makePerFileCaches: Boolean = false
+        override val useIncrementalCompilation: Boolean = false
         override val useHeaders = false
         override val alias = Alias.NO
     }
 
+    class WithIncrementalCache(override val externalLibrariesRoots: Set<File>) : CacheMode() {
+        override val useStaticCacheForDistributionLibraries: Boolean = true
+        override val useStaticCacheForUserLibraries: Boolean = false
+        override val useIncrementalCompilation: Boolean = true
+        override val useHeaders = false
+        override val alias = Alias.INCREMENTAL_PER_FILE
+    }
+
     class WithStaticCache(
         override val useStaticCacheForUserLibraries: Boolean,
-        override val makePerFileCaches: Boolean,
         override val useHeaders: Boolean,
         override val alias: Alias,
     ) : CacheMode() {
         override val useStaticCacheForDistributionLibraries: Boolean = true
+        override val useIncrementalCompilation: Boolean = false
 
         companion object {
             private const val CACHE_KIND = "STATIC"
         }
     }
 
-    enum class Alias { NO, STATIC_ONLY_DIST, STATIC_EVERYWHERE, STATIC_PER_FILE_EVERYWHERE, STATIC_USE_HEADERS_EVERYWHERE }
+    enum class Alias {
+        NO, STATIC_ONLY_DIST, STATIC_EVERYWHERE, INCREMENTAL_PER_FILE, STATIC_USE_HEADERS_EVERYWHERE,
+
+        /**
+         * Temporary fallback for CI configurations which still pass `cacheMode=STATIC_PER_FILE_EVERYWHERE`
+         * to the test builds;
+         * Behaves exactly as [INCREMENTAL_PER_FILE].
+         * Should be reverted once all STATIC_PER_FILE_EVERYWHERE CI configurations are removed.
+         */
+        STATIC_PER_FILE_EVERYWHERE
+    }
 
     companion object {
         fun defaultForTestTarget(distribution: Distribution, kotlinNativeTargets: KotlinNativeTargets): Alias {

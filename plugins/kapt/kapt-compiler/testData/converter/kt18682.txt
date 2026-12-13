@@ -41,21 +41,21 @@ public final class Kt18682Kt {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.util.List<java.lang.Object> test1() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static final java.util.List<java.lang.Runnable> test2() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static final java.util.List<Foo> test3() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static final java.util.List<Foo> test4() {
-        return null;
+        throw null;
     }
 }

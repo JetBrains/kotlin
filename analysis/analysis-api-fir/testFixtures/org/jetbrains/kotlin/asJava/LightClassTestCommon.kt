@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.asJava
 
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.psi.PsiClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions
 import java.io.File
 import java.util.regex.Pattern
@@ -19,7 +19,7 @@ object LightClassTestCommon {
     fun fqNameInTestDataFile(
         testDataFile: File,
     ): String {
-        val text = FileUtil.loadFile(testDataFile, true)
+        val text = FileUtilKt.loadFile(testDataFile, true)
         val matcher = SUBJECT_FQ_NAME_PATTERN.matcher(text)
         Assertions.assertTrue(matcher.find(), "No FqName specified. First line of the form '// f.q.Name' expected")
         return matcher.group(1)

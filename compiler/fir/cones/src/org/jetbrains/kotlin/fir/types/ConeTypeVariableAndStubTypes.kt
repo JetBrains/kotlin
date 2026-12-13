@@ -124,5 +124,5 @@ open class ConeTypeVariable(name: String, originalTypeParameter: TypeParameterMa
 @Suppress("NOTHING_TO_INLINE")
 inline fun TypeVariableMarker.asCone(): ConeTypeVariable = this as ConeTypeVariable
 
-@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR)
+@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
 fun ConeTypeVariable.asCone(): ConeTypeVariable = this

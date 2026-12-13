@@ -10,6 +10,7 @@ import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.model.properties.WithExtraProperties
+import org.jetbrains.kotlin.documentation.KdVisibility
 
 internal interface AnnotationTarget
 
@@ -44,7 +45,7 @@ internal interface WithScope {
 }
 
 internal interface WithVisibility {
-    val visibility: SourceSetDependent<Visibility>
+    val visibility: SourceSetDependent<KdVisibility>
 }
 
 internal interface WithType {
@@ -159,7 +160,7 @@ internal data class DClass(
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
     override val sources: SourceSetDependent<DocumentableSource>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val companion: DObject?,
     override val generics: List<DTypeParameter>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -182,7 +183,7 @@ internal data class DClass(
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -222,7 +223,7 @@ internal data class DClass(
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -269,7 +270,7 @@ internal data class DEnum(
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val companion: DObject?,
     override val constructors: List<DFunction>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -292,7 +293,7 @@ internal data class DEnum(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         constructors: List<DFunction>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -330,7 +331,7 @@ internal data class DEnum(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         constructors: List<DFunction>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -385,7 +386,7 @@ internal data class DFunction(
     override val documentation: SourceSetDependent<DocumentationNode>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val type: Bound,
     override val generics: List<DTypeParameter>,
     override val receiver: DParameter?,
@@ -406,7 +407,7 @@ internal data class DFunction(
         documentation: SourceSetDependent<DocumentationNode>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         type: Bound,
         generics: List<DTypeParameter>,
         receiver: DParameter?,
@@ -442,7 +443,7 @@ internal data class DFunction(
         documentation: SourceSetDependent<DocumentationNode>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         type: Bound,
         generics: List<DTypeParameter>,
         receiver: DParameter?,
@@ -484,7 +485,7 @@ internal data class DInterface(
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val companion: DObject?,
     override val generics: List<DTypeParameter>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -508,7 +509,7 @@ internal data class DInterface(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -546,7 +547,7 @@ internal data class DInterface(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
@@ -586,7 +587,7 @@ internal data class DObject(
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
     override val sourceSets: Set<DokkaSourceSet>,
     override val isExpectActual: Boolean,
@@ -606,7 +607,7 @@ internal data class DObject(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
         sourceSets: Set<DokkaSourceSet>,
         isExpectActual: Boolean,
@@ -638,7 +639,7 @@ internal data class DObject(
         functions: List<DFunction>,
         properties: List<DProperty>,
         classlikes: List<DClasslike>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
         sourceSets: Set<DokkaSourceSet>,
         isExpectActual: Boolean,
@@ -672,7 +673,7 @@ internal data class DAnnotation(
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val companion: DObject?,
     override val constructors: List<DFunction>,
     override val generics: List<DTypeParameter>,
@@ -692,7 +693,7 @@ internal data class DProperty(
     override val documentation: SourceSetDependent<DocumentationNode>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val type: Bound,
     override val receiver: DParameter?,
     val setter: DFunction?,
@@ -713,7 +714,7 @@ internal data class DProperty(
         documentation: SourceSetDependent<DocumentationNode>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         type: Bound,
         receiver: DParameter?,
         setter: DFunction?,
@@ -749,7 +750,7 @@ internal data class DProperty(
         documentation: SourceSetDependent<DocumentationNode>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
-        visibility: SourceSetDependent<Visibility>,
+        visibility: SourceSetDependent<KdVisibility>,
         type: Bound,
         receiver: DParameter?,
         setter: DFunction?,
@@ -809,24 +810,6 @@ internal data class DTypeParameter(
     override val extra: PropertyContainer<DTypeParameter> = PropertyContainer.empty()
 ) : Documentable(), WithExtraProperties<DTypeParameter> {
 
-    constructor(
-        dri: DRI,
-        name: String,
-        presentableName: String?,
-        documentation: SourceSetDependent<DocumentationNode>,
-        expectPresentInSet: DokkaSourceSet?,
-        bounds: List<Bound>,
-        sourceSets: Set<DokkaSourceSet>,
-        extra: PropertyContainer<DTypeParameter> = PropertyContainer.empty()
-    ) : this(
-        Invariance(TypeParameter(dri, name, presentableName)),
-        documentation,
-        expectPresentInSet,
-        bounds,
-        sourceSets,
-        extra
-    )
-
     override val dri: DRI by variantTypeParameter.inner::dri
     override val name: String by variantTypeParameter.inner::name
 
@@ -841,7 +824,7 @@ internal data class DTypeAlias(
     override val name: String,
     override val type: Bound,
     val underlyingType: SourceSetDependent<Bound>,
-    override val visibility: SourceSetDependent<Visibility>,
+    override val visibility: SourceSetDependent<KdVisibility>,
     override val documentation: SourceSetDependent<DocumentationNode>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sourceSets: Set<DokkaSourceSet>,
@@ -860,7 +843,6 @@ internal sealed class Bound : Projection()
 internal data class TypeParameter(
     val dri: DRI,
     val name: String,
-    val presentableName: String? = null,
     override val extra: PropertyContainer<TypeParameter> = PropertyContainer.empty()
 ) : Bound(), AnnotationTarget, WithExtraProperties<TypeParameter> {
     override fun withNewExtras(newExtras: PropertyContainer<TypeParameter>): TypeParameter =
@@ -870,13 +852,11 @@ internal data class TypeParameter(
 internal sealed class TypeConstructor : Bound(), AnnotationTarget {
     abstract val dri: DRI
     abstract val projections: List<Projection>
-    abstract val presentableName: String?
 }
 
 internal data class GenericTypeConstructor(
     override val dri: DRI,
     override val projections: List<Projection>,
-    override val presentableName: String? = null,
     override val extra: PropertyContainer<GenericTypeConstructor> = PropertyContainer.empty()
 ) : TypeConstructor(), WithExtraProperties<GenericTypeConstructor> {
     override fun withNewExtras(newExtras: PropertyContainer<GenericTypeConstructor>): GenericTypeConstructor =
@@ -888,47 +868,12 @@ internal data class FunctionalTypeConstructor(
     override val projections: List<Projection>,
     val isExtensionFunction: Boolean = false,
     val isSuspendable: Boolean = false,
-    override val presentableName: String? = null,
     override val extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty(),
     @property:ExperimentalDokkaApi
-    val contextParametersCount: Int = 0
+    val contextParametersCount: Int = 0,
+    /** The names of value parameters, e.g. `name` in `(name: String) -> Unit`; `null` for unnamed ones. */
+    val valueParameterNames: List<String?>
 ) : TypeConstructor(), WithExtraProperties<FunctionalTypeConstructor> {
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        dri: DRI,
-        projections: List<Projection>,
-        isExtensionFunction: Boolean = false,
-        isSuspendable: Boolean = false,
-        presentableName: String? = null,
-        extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty()
-    ) : this(
-        dri = dri,
-        projections = projections,
-        isExtensionFunction = isExtensionFunction,
-        isSuspendable = isSuspendable,
-        presentableName = presentableName,
-        extra = extra
-    )
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        dri: DRI,
-        projections: List<Projection>,
-        isExtensionFunction: Boolean = false,
-        isSuspendable: Boolean = false,
-        presentableName: String? = null,
-        extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty()
-    ): FunctionalTypeConstructor = FunctionalTypeConstructor(
-        dri = dri,
-        projections = projections,
-        isExtensionFunction = isExtensionFunction,
-        isSuspendable = isSuspendable,
-        presentableName = presentableName,
-        extra = extra,
-        contextParametersCount = 0
-    )
-
     override fun withNewExtras(newExtras: PropertyContainer<FunctionalTypeConstructor>): FunctionalTypeConstructor =
         copy(extra = newExtras)
 }
@@ -973,6 +918,12 @@ internal data class Nullable(val inner: Bound) : Bound()
  */
 internal data class DefinitelyNonNullable(val inner: Bound) : Bound()
 
+/**
+ * A flexible (platform) type coming from Java, e.g. `String!` (`String..String?`)
+ * or `(Mutable)List<String!>!` (`MutableList<String!>..List<String!>?`).
+ */
+internal data class FlexibleType(val lowerBound: Bound, val upperBound: Bound) : Bound()
+
 internal sealed class Variance<out T : Bound> : Projection() {
     abstract val inner: T
 }
@@ -994,35 +945,12 @@ internal object Star : Projection()
 internal object Void : Bound()
 internal object Dynamic : Bound()
 
-@Suppress("unused")
-internal fun Variance<TypeParameter>.withDri(dri: DRI): Variance<TypeParameter> = when (this) {
-    is Contravariance -> Contravariance(TypeParameter(dri, inner.name, inner.presentableName))
-    is Covariance -> Covariance(TypeParameter(dri, inner.name, inner.presentableName))
-    is Invariance -> Invariance(TypeParameter(dri, inner.name, inner.presentableName))
-}
-
 internal fun Documentable.dfs(predicate: (Documentable) -> Boolean): Documentable? =
     if (predicate(this)) {
         this
     } else {
         this.children.asSequence().mapNotNull { it.dfs(predicate) }.firstOrNull()
     }
-
-internal sealed class Visibility(val name: String)
-
-internal sealed class KotlinVisibility(name: String) : Visibility(name) {
-    object Public : KotlinVisibility("public")
-    object Private : KotlinVisibility("private")
-    object Protected : KotlinVisibility("protected")
-    object Internal : KotlinVisibility("internal")
-}
-
-internal sealed class JavaVisibility(name: String) : Visibility(name) {
-    object Public : JavaVisibility("public")
-    object Private : JavaVisibility("private")
-    object Protected : JavaVisibility("protected")
-    object Default : JavaVisibility("")
-}
 
 internal fun <T> SourceSetDependent<T>?.orEmpty(): SourceSetDependent<T> = this ?: emptyMap()
 

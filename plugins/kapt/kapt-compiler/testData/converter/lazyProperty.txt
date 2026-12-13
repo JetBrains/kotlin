@@ -35,25 +35,25 @@ public final class Foo {
     }
 
     private final java.lang.Runnable getFoo() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy foo$delegate = null;
 
     private final java.lang.Runnable getBar() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy bar$delegate = null;
 
     private final java.lang.Object getBaz() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy baz$delegate = null;
 
     private final GenericIntf<java.lang.CharSequence> getGeneric1() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy generic1$delegate = null;

@@ -1,0 +1,30 @@
+@kotlin.Metadata
+public final class Anno$DefaultImpls {
+    // source: 'constProperty.kt'
+    public synthetic deprecated static @Property method getProperty$annotations(): void
+    public final inner class Anno$DefaultImpls
+}
+
+@java.lang.annotation.Retention(value=RUNTIME)
+@kotlin.Metadata
+public annotation class Anno {
+    // source: 'constProperty.kt'
+    public final static @Field field property: int
+    public final inner class Anno$DefaultImpls
+}
+
+@kotlin.annotation.Target(allowedTargets=[FIELD])
+@java.lang.annotation.Retention(value=RUNTIME)
+@java.lang.annotation.Target(value=[FIELD])
+@kotlin.Metadata
+public annotation class Field {
+    // source: 'constProperty.kt'
+}
+
+@kotlin.annotation.Target(allowedTargets=[PROPERTY])
+@java.lang.annotation.Retention(value=RUNTIME)
+@java.lang.annotation.Target(value=[])
+@kotlin.Metadata
+public annotation class Property {
+    // source: 'constProperty.kt'
+}

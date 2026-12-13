@@ -17,13 +17,16 @@
 package org.jetbrains.kotlin.android.tests
 
 import com.google.common.base.StandardSystemProperty
-import com.intellij.openapi.util.io.FileUtil
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.fail
-import org.junit.jupiter.api.extension.*
+import org.junit.jupiter.api.extension.DynamicTestInvocationContext
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.api.extension.ExtensionContext
+import org.junit.jupiter.api.extension.InvocationInterceptor
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import java.io.File
@@ -50,7 +53,7 @@ class AndroidRunner {
                     runtimeResults?.cancelAndClose()
                 } finally {
                     runtimeResults = null
-                    pathManager?.tmpFolder?.let { FileUtil.delete(File(it)) }
+                    pathManager?.tmpFolder?.let { FileUtilKt.delete(File(it)) }
                 }
             }
         }
@@ -209,7 +212,7 @@ class AndroidRunner {
     }
 
     private fun relativeDirectorySegments(test: AndroidPlannedTest): List<String> {
-        val relativePath = FileUtil.toSystemIndependentName(test.info.file.relativeTo(AndroidPlannedTest.ROOT_PATH).parent ?: "")
+        val relativePath = FileUtilKt.toSystemIndependentName(test.info.file.relativeTo(AndroidPlannedTest.ROOT_PATH).parent ?: "")
         val segments = relativePath.split('/').filter { it.isNotEmpty() }
         return if (segments.firstOrNull() == "codegen") segments.drop(1) else segments
     }

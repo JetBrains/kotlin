@@ -3,7 +3,9 @@ public final class MyClass /* MyClass*/ {
   @Field()
   @ParameterPropertyAndField()
   @PropertyAndField()
-  private int prop;
+  /* deprecated */ private int prop;
+
+  /* deprecated */ public final void setProp(@Everything() @Param() @ParameterPropertyAndField() int);//  setProp(int)
 
   @Everything()
   @Get()
@@ -11,6 +13,4 @@ public final class MyClass /* MyClass*/ {
   public final int getProp();//  getProp()
 
   public  MyClass(@Everything() @Param() @ParameterPropertyAndField() int);//  .ctor(int)
-
-  public final void setProp(@Everything() @Param() @ParameterPropertyAndField() int);//  setProp(int)
 }

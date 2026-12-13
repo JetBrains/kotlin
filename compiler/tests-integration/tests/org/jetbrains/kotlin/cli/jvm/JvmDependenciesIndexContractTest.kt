@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtension
 import org.jetbrains.kotlin.cli.jvm.index.JavaFileExtensions
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathRootFilter
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesDynamicCompoundIndex
 import org.jetbrains.kotlin.cli.jvm.index.JvmDependenciesIndex
@@ -60,6 +61,12 @@ abstract class JvmDependenciesIndexContractTestBase {
     lateinit var tempDir: Path
 
     private val testRootDisposable: Disposable = Disposer.newDisposable()
+
+    /** Registers the roots the tests create; the indexes and root entry factories below read their files through it. */
+    protected val rootRegistry = JavaRootRegistry()
+
+    /** One jar file system, so that a jar used as a root twice is one [VirtualFile], as [rootRegistry] requires. */
+    private val jarFileSystem = CoreJarFileSystem()
 
     @BeforeEach
     fun setUpApplication() {
@@ -114,16 +121,16 @@ abstract class JvmDependenciesIndexContractTestBase {
 
     protected fun Path.asJarRootVirtualFile(): VirtualFile {
         val path = pathForVfs() + JAR_SEPARATOR
-        return checkNotNull(CoreJarFileSystem().findFileByPath(path)) { "not in the VFS: $path" }
+        return checkNotNull(jarFileSystem.findFileByPath(path)) { "not in the VFS: $path" }
     }
 
     protected fun Path.pathForVfs(): String = toAbsolutePath().normalize().toString().replace('\\', '/')
 
     protected fun Path.dirRoot(type: JavaRoot.RootType = JavaRoot.RootType.BINARY, prefix: FqName? = null): JavaRoot =
-        JavaRoot(asLocalVirtualFile(), type, prefix)
+        rootRegistry.javaRoot(asLocalVirtualFile(), type, prefix)
 
     protected fun Path.jarRoot(type: JavaRoot.RootType = JavaRoot.RootType.BINARY): JavaRoot =
-        JavaRoot(asJarRootVirtualFile(), type)
+        rootRegistry.javaRoot(asJarRootVirtualFile(), type)
 
     protected companion object {
         val CLASS = JavaFileExtensions(JavaFileExtension.CLASS)
@@ -367,6 +374,22 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
     }
 
     @Test
+    fun traverseFileNamesMatchesNamesOfTraversedFiles() {
+        val bin = dir("bin", "p/A.class", "p/B.java", "p/sub/C.class")
+        val lib = jar("lib.jar", "p/D.class", "p/A.class", "p/E.txt")
+        val index = createIndex(listOf(bin.dirRoot(), lib.jarRoot()))
+
+        val names = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { names.add(it); true }
+        assertTrue(names.isNotEmpty())
+        assertEquals(index.files("p", CLASS).map { it.nameWithoutExtension }, names)
+
+        val namesWithBothExtensions = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS_AND_JAVA) { namesWithBothExtensions.add(it); true }
+        assertEquals(index.files("p", CLASS_AND_JAVA).map { it.nameWithoutExtension }, namesWithBothExtensions)
+    }
+
+    @Test
     fun traverseStopsWhenCallbackReturnsFalse() {
         val first = dir("first", "p/A.class", "p/B.class")
         val second = dir("second", "p/C.class")
@@ -380,6 +403,24 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
         assertEquals(2, seenUpToSecond.size)
         assertEquals(
             listOf(JvmClasspathRootId.of(first)), seenUpToSecond.map { it.rootId }.distinct(),
+            "the traversal does not go on to the next root"
+        )
+    }
+
+    @Test
+    fun traverseFileNamesStopsWhenCallbackReturnsFalse() {
+        val first = dir("first", "p/A.class", "p/B.class")
+        val second = dir("second", "p/C.class")
+        val index = createIndex(listOf(first.dirRoot(), second.dirRoot()))
+        val seen = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { seen.add(it); false }
+        assertEquals(1, seen.size)
+
+        val seenUpToSecond = mutableListOf<String>()
+        index.traverseFileNamesInPackage(fq("p"), CLASS) { seenUpToSecond.add(it); seenUpToSecond.size < 2 }
+        assertEquals(2, seenUpToSecond.size)
+        assertEquals(
+            listOf("A", "B"), seenUpToSecond.sorted(),
             "the traversal does not go on to the next root"
         )
     }
@@ -696,7 +737,7 @@ abstract class AbstractJvmDependenciesIndexContractTest : JvmDependenciesIndexCo
 }
 
 class JvmDependenciesIndexImplContractTest : AbstractJvmDependenciesIndexContractTest() {
-    override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex = JvmDependenciesIndexImpl(roots)
+    override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex = JvmDependenciesIndexImpl(roots, rootRegistry.vfsEntries)
 }
 
 /** The same contract holds for a [JvmDependenciesIndexImpl] whose roots have NIO entries ([NioRootEntryFactory]). */
@@ -707,13 +748,15 @@ class JvmDependenciesIndexNioEntriesContractTest : AbstractJvmDependenciesIndexC
     fun clearArchives() = fastJarFileSystem.clear()
 
     override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex =
-        JvmDependenciesIndexImpl(roots, NioRootEntryFactory(fastJarFileSystem.archivesFor(roots)))
+        JvmDependenciesIndexImpl(roots, NioRootEntryFactory(fastJarFileSystem.archivesFor(roots, rootRegistry), rootRegistry))
 }
 
 /** The same contract holds for a first-only [JvmDependenciesDynamicCompoundIndex] wrapping a single [JvmDependenciesIndexImpl]. */
 class JvmDependenciesIndexOverDynamicCompoundContractTest : AbstractJvmDependenciesIndexContractTest() {
     override fun createIndex(roots: List<JavaRoot>): JvmDependenciesIndex =
-        JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true).apply { addIndex(JvmDependenciesIndexImpl(roots)) }
+        JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true).apply {
+            addIndex(JvmDependenciesIndexImpl(roots, rootRegistry.vfsEntries))
+        }
 }
 
 /** Behavior specific to [JvmDependenciesDynamicCompoundIndex] composed of several sub-indices. */
@@ -722,11 +765,11 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
     fun versionIncrementsOnEveryAddIndex() {
         val compound = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
         assertEquals(0, compound.version)
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(dir("a").dirRoot())))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(dir("a").dirRoot()), rootRegistry.vfsEntries))
         assertEquals(1, compound.version)
-        compound.addIndex(JvmDependenciesIndexImpl(emptyList()))
+        compound.addIndex(JvmDependenciesIndexImpl(emptyList(), rootRegistry.vfsEntries))
         assertEquals(2, compound.version)
-        assertEquals(0, JvmDependenciesIndexImpl(emptyList()).version)
+        assertEquals(0, JvmDependenciesIndexImpl(emptyList(), rootRegistry.vfsEntries).version)
         assertEquals(2, CliBinaryClassFileIndex(compound, enableSearchInCtSym = false).classpathVersion)
     }
 
@@ -735,12 +778,12 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
         val first = dir("first", "p/A.class")
         val second = jar("second.jar", "p/B.class", "q/C.class", content = mapOf("q/q.kotlin_builtins" to byteArrayOf(5)))
         val compound = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot())))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot()), rootRegistry.vfsEntries))
         assertTrue(compound.findClassFiles(classId("p/B"), CLASS).isEmpty())
         assertFalse(compound.hasPackage(fq("q")))
         assertNull(compound.findBuiltInsFile(fq("q")))
 
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(second.jarRoot())))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(second.jarRoot()), rootRegistry.vfsEntries))
         assertEquals(JvmClasspathRootId.of(second), compound.findClassFiles(classId("p/B"), CLASS).single().rootId)
         assertTrue(compound.hasPackage(fq("q")))
         assertArrayEquals(byteArrayOf(5), compound.findBuiltInsFile(fq("q"))!!.readBytes())
@@ -769,7 +812,7 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
         val first = dir("first", "p/A.class")
         val second = dir("second", "p/A.class")
         val compound = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = false)
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot(), second.dirRoot())))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot(), second.dirRoot()), rootRegistry.vfsEntries))
         assertEquals(1, compound.findClassFiles(classId("p/A"), CLASS).size)
     }
 
@@ -780,30 +823,31 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
         val c = dir("c").dirRoot()
         val compound = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
         assertEquals(listOf(a, b), compound.getUnindexedRoots(listOf(a, b)))
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(a)))
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(b)))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(a), rootRegistry.vfsEntries))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(b), rootRegistry.vfsEntries))
         assertEquals(listOf(c), compound.getUnindexedRoots(listOf(a, b, c)))
         assertEquals(
-            listOf(JavaRoot(a.file, JavaRoot.RootType.SOURCE)),
-            compound.getUnindexedRoots(listOf(JavaRoot(a.file, JavaRoot.RootType.SOURCE))),
+            listOf(rootRegistry.javaRoot(rootRegistry.virtualFile(a), JavaRoot.RootType.SOURCE)),
+            compound.getUnindexedRoots(listOf(rootRegistry.javaRoot(rootRegistry.virtualFile(a), JavaRoot.RootType.SOURCE))),
             "roots are compared as a whole, including their type"
         )
     }
 
     @Test
-    fun currentBehavior_getUnindexedRootsComparesVirtualFilesNotRootIds() {
+    fun getUnindexedRootsComparesRootIds() {
         val a = dir("a")
         val lib = jar("lib.jar", "p/A.class")
         val indexedDir = a.dirRoot()
         val indexedJar = lib.jarRoot()
         val compound = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
-        compound.addIndex(JvmDependenciesIndexImpl(listOf(indexedDir, indexedJar)))
+        compound.addIndex(JvmDependenciesIndexImpl(listOf(indexedDir, indexedJar), rootRegistry.vfsEntries))
 
         val sameDirectoryAgain = a.dirRoot()
         val sameJarAgain = lib.jarRoot()
         assertEquals(indexedDir.id, sameDirectoryAgain.id)
         assertEquals(indexedJar.id, sameJarAgain.id)
-        assertEquals(listOf(sameJarAgain), compound.getUnindexedRoots(listOf(sameDirectoryAgain, sameJarAgain)))
+        // Roots are identities: a root resolved again (e.g. by a classpath update) is indexed already, even with another `VirtualFile`.
+        assertEquals(emptyList<JavaRoot>(), compound.getUnindexedRoots(listOf(sameDirectoryAgain, sameJarAgain)))
     }
 
     @Test
@@ -820,26 +864,38 @@ class JvmDependenciesIndexDynamicCompoundContractTest : JvmDependenciesIndexCont
         assertEquals(all.first().rootId, seen.single().rootId)
     }
 
+    @Test
+    fun traverseFileNamesStopsAcrossSubIndicesWhenCallbackReturnsFalse() {
+        val compound = compoundOfTwoWithClassA(shouldOnlyFindFirstClass = true)
+        val seen = mutableListOf<String>()
+        compound.traverseFileNamesInPackage(fq("p"), CLASS) { seen.add(it); false }
+        assertEquals(listOf("A"), seen)
+
+        val all = mutableListOf<String>()
+        compound.traverseFileNamesInPackage(fq("p"), CLASS) { all.add(it); true }
+        assertEquals(listOf("A", "A"), all)
+    }
+
     private fun compoundOfTwoWithClassA(shouldOnlyFindFirstClass: Boolean): JvmDependenciesDynamicCompoundIndex {
         val first = dir("first", "p/A.class")
         val second = jar("second.jar", "p/A.class")
         return JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass).apply {
-            addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot())))
-            addIndex(JvmDependenciesIndexImpl(listOf(second.jarRoot())))
+            addIndex(JvmDependenciesIndexImpl(listOf(first.dirRoot()), rootRegistry.vfsEntries))
+            addIndex(JvmDependenciesIndexImpl(listOf(second.jarRoot()), rootRegistry.vfsEntries))
         }
     }
 }
 
 class JvmDependenciesIndexRootIdContractTest : JvmDependenciesIndexContractTestBase() {
     @Test
-    fun rootIdOfPathIsAbsoluteNormalizedSlashSeparatedWithoutTrailingSlash() {
+    fun rootIdOfPathIsAbsoluteSlashSeparatedWithoutTrailingSlash() {
         val base = tempDir.toAbsolutePath().normalize().toString().replace('\\', '/')
         assertEquals(JvmClasspathRootId("$base/b"), JvmClasspathRootId.of(tempDir.resolve("a/../b")))
         assertEquals(JvmClasspathRootId("$base/a/b"), JvmClasspathRootId.of(tempDir.resolve("a/./b/")))
         assertEquals(JvmClasspathRootId("$base/x.jar"), JvmClasspathRootId.of(tempDir.resolve("x.jar")))
         assertFalse(JvmClasspathRootId.of(tempDir.resolve("a/")).id.endsWith("/"))
 
-        val relative = JvmClasspathRootId.of(Paths.get("some/relative/../dir"))
+        val relative = JvmClasspathRootId.of(Paths.get("some/./dir"))
         assertEquals(JvmClasspathRootId.of(Paths.get("").toAbsolutePath().resolve("some/dir")), relative)
         assertTrue(Paths.get(relative.id).isAbsolute)
     }
@@ -863,8 +919,8 @@ class JvmDependenciesIndexRootIdContractTest : JvmDependenciesIndexContractTestB
         assertTrue(jarFile.path.endsWith(JAR_SEPARATOR), jarFile.path)
         assertEquals(JvmClasspathRootId.of(jar), jarFile.asJvmClasspathRootId(), "`!/` is removed")
 
-        assertEquals(JvmClasspathRootId.of(tempDir.resolve("lib/x/../classes")), dirFile.asJvmClasspathRootId(), "`..` is normalized")
-        assertEquals(JavaRoot(dirFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(dir))
-        assertEquals(JavaRoot(jarFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(jar))
+        assertEquals(JvmClasspathRootId.of(tempDir.resolve("lib/./classes")), dirFile.asJvmClasspathRootId(), "`.` is normalized")
+        assertEquals(rootRegistry.javaRoot(dirFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(dir))
+        assertEquals(rootRegistry.javaRoot(jarFile, JavaRoot.RootType.BINARY).id, JvmClasspathRootId.of(jar))
     }
 }

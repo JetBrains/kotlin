@@ -121,14 +121,14 @@ public final class Q extends P {
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     public kotlin.UInt getX() {
-        return null;
+        throw null;
     }
 
     @Anno()
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     public kotlin.UInt getX_annotated() {
-        return null;
+        throw null;
     }
 }
 
@@ -175,27 +175,27 @@ public final class Q extends P {
 public final class VC implements I {
 
     public final int getZ() {
-        return 0;
+        throw null;
     }
     private final int z = 0;
 
     @java.lang.Override()
     public int getY() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public boolean equals(java.lang.Object other) {
-        return false;
+        throw null;
     }
 
     @java.lang.Override()
     public int hashCode() {
-        return 0;
+        throw null;
     }
 
     @java.lang.Override()
     public java.lang.String toString() {
-        return null;
+        throw null;
     }
 }

@@ -28,7 +28,7 @@ public final class Inheritor extends BaseClass {
     @java.lang.Override()
     @org.jetbrains.annotations.NotNull()
     public Result doJob() {
-        return null;
+        throw null;
     }
 }
 
@@ -44,6 +44,6 @@ public enum Result {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Result> getEntries() {
-        return null;
+        throw null;
     }
 }

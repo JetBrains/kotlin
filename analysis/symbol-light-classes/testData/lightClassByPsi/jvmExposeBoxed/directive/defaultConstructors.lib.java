@@ -92,7 +92,7 @@ public final class Regular /* Regular*/ {
 }
 
 public final class ResultHolder /* ResultHolder*/ {
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   private final java.lang.Object result;
 
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
@@ -102,10 +102,10 @@ public final class ResultHolder /* ResultHolder*/ {
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
   public  ResultHolder(@org.jetbrains.annotations.NotNull() kotlin.Result<? extends java.lang.String>);//  .ctor(kotlin.Result<? extends java.lang.String>)
 
-  @org.jetbrains.annotations.NotNull()
+  @org.jetbrains.annotations.Nullable()
   public final java.lang.Object getResult-d1pmJ48();//  getResult-d1pmJ48()
 
   public  ResultHolder();//  .ctor()
 
-  public  ResultHolder(@org.jetbrains.annotations.NotNull() java.lang.Object);//  .ctor(java.lang.Object)
+  public  ResultHolder(@org.jetbrains.annotations.Nullable() java.lang.Object);//  .ctor(java.lang.Object)
 }

@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// COMPARE_WITH_LIGHT_TREE
+// COMPARE_PARSE_TREES
 fun foo(@<!UNRESOLVED_REFERENCE!>varargs<!> f : Int) {}
 
 var bar : Int = 1

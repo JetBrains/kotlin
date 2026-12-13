@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 /**
  * Whether KGP JS and Wasm code avoids configuration that is incompatible with Isolated Projects.
  *
- * Set with the `kotlin.internal.web.isolatedProjectsSupport` property.
+ * Set with the `kotlin.npmIsolatedProjectsSupport` property.
  */
 internal enum class WebIsolatedProjectsSupport {
 

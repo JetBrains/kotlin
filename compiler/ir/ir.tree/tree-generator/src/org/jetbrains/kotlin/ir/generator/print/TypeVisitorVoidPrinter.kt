@@ -48,7 +48,7 @@ internal open class TypeVisitorVoidPrinter(
             printlnMultiLine(
                 """
                 visitType(container, type)
-                type.annotations.forEach { visitAnnotationUsage(it) }
+                type.annotations.forEach { visitAnnotation(it) }
                 if (type is ${irSimpleTypeType.render()}) {
                     type.arguments.forEach {
                         if (it is ${irTypeProjectionType.render()}) {
@@ -63,13 +63,6 @@ internal open class TypeVisitorVoidPrinter(
         printVisitTypeMethod(name = "visitTypeRecursively", hasDataParameter = true, modality = Modality.FINAL, override = true)
         printBlock {
             println("visitTypeRecursively(container, type)")
-        }
-        println()
-        printVisitAnnotationUsage(hasDataParameter = false, modality = Modality.OPEN, override = false)
-        println()
-        printVisitAnnotationUsageDeclaration(hasDataParameter = true, modality = Modality.FINAL, override = true)
-        printBlock {
-            println("visitAnnotationUsage(annotationUsage)")
         }
     }
 
@@ -88,7 +81,7 @@ internal open class TypeVisitorVoidPrinter(
             printVisitVoidMethodDeclaration(element)
             printBlock {
                 if (element in listOf(IrTree.declarationBase, IrTree.file)) {
-                    println("${element.visitorParameterName}.annotations.forEach { visitAnnotationUsage(it) }")
+                    println("${element.visitorParameterName}.annotations.forEach { visitAnnotation(it) }")
                 }
                 printTypeRemappings(
                     element,

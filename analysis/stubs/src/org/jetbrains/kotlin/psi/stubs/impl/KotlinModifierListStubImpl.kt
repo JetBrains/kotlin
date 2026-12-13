@@ -23,7 +23,8 @@ class KotlinModifierListStubImpl(
     @KtImplementationDetail
     override fun hasSpecialFlag(flag: KotlinModifierListStub.SpecialFlag): Boolean = ModifierMaskUtils.maskHasSpecialFlag(mask, flag)
 
-    fun hasAnyModifier(): Boolean = mask != 0L
+    @KtImplementationDetail
+    override fun hasAnyModifier(): Boolean = ModifierMaskUtils.maskHasAnyModifier(mask)
 
     override fun toString(): String = super.toString() + ModifierMaskUtils.maskToString(mask)
 

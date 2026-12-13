@@ -57,7 +57,6 @@ import org.jetbrains.kotlin.utils.listMultiMapOf
 
 class Fir2IrConverter(
     private val c: Fir2IrComponents,
-    private val conversionScope: Fir2IrConversionScope,
 ) : Fir2IrComponents by c {
 
     private val generatorExtensions = session.extensionService.declarationGenerators

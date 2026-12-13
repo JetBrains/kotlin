@@ -1,0 +1,16 @@
+fun <T> elvisLike(x: T, y: T & Any): T & Any
+
+fun <T> T & Any.receiver()
+
+fun <T> typeArgument(list: List<T & Any>): Map<String, T & Any>
+
+fun <T> functionType(function: (T & Any) -> T & Any)
+
+val <T> T.property: T & Any
+  get()
+
+class Container<T>(value: T & Any) {
+  val value: T & Any
+
+  fun member(): T & Any
+}

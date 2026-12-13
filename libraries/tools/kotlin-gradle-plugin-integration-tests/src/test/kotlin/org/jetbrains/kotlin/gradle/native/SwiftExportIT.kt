@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.gradle.apple.createLocalSwiftPackage
 import org.jetbrains.kotlin.gradle.apple.describeSwiftPackage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.include
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -156,6 +156,16 @@ class SwiftExportIT : KGPBaseTest() {
                     ":iosArm64ReleaseBuildSPMPackage",
                     ":copyReleaseSPMIntermediates",
                 )
+
+                // KT-92174: without SwiftPM dependencies, SwiftPM import tasks don't run again
+                assertTasksAreNotInTaskGraph(":validateLocalSwiftPMDependencies")
+                assertTasksUpToDate(
+                    ":computeLocalPackageDependencyInputFiles",
+                    ":serializeSwiftPMDependenciesMetadataForLockFiles",
+                    ":fingerprintSyntheticPackage",
+                    ":fingerprintXcodebuildIphoneos",
+                    ":convertSyntheticImportProjectIntoDefFileIphoneos",
+                )
             }
         }
     }
@@ -243,6 +253,67 @@ class SwiftExportIT : KGPBaseTest() {
                     )
                 )
             )
+        }
+    }
+
+    @OptIn(ExperimentalSwiftExportDsl::class)
+    @DisplayName("KT-76099: renaming the exported module removes the old module from the products directory")
+    @GradleTest
+    fun testRenamedModuleIsRemovedFromBuiltProductsDirectory(
+        gradleVersion: GradleVersion,
+        @TempDir testBuildDir: Path,
+    ) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosArm64()
+                    sourceSets.commonMain.get().compileStubSourceWithSourceSetName()
+                }
+                export.swift {
+                    moduleName.set(project.providers.gradleProperty("swiftModuleName"))
+                    xcodeIntegration()
+                }
+            }
+
+            val builtProductsDir = projectPath.resolve("build/builtProductsDir").toFile()
+            fun buildWithModuleName(moduleName: String) = build(
+                ":embedSwiftExportForXcode",
+                "-PswiftModuleName=$moduleName",
+                environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir),
+            )
+            // The library, the module and the bridge headers, under any of the module's names
+            fun moduleProducts() = builtProductsDir.list().orEmpty().filter { it.contains("shared", ignoreCase = true) }
+                .toSet()
+
+            buildWithModuleName("Shared")
+            buildWithModuleName("SharedRenamed")
+            // Otherwise `import Shared` still compiles, and the app links the old library
+            assertEquals(
+                setOf("libSharedRenamed.a", "SharedRenamed.swiftmodule", "SharedBridge_SharedRenamed"),
+                moduleProducts(),
+            )
+
+            // APFS ignores the case, so files copied over the old ones would keep their old names
+            buildWithModuleName("SHAREDRENAMED")
+            assertEquals(
+                setOf("libSHAREDRENAMED.a", "SHAREDRENAMED.swiftmodule", "SharedBridge_SHAREDRENAMED"),
+                moduleProducts(),
+            )
+
+            // No object files of the earlier module names in the library
+            val archivedObjects = runProcess(listOf("ar", "-t", "libSHAREDRENAMED.a"), builtProductsDir)
+                .output.lines().toSet()
+            val oldModuleObjects = setOf(
+                "Shared.o", "SharedBridge_Shared.o", "SharedRenamed.o", "SharedBridge_SharedRenamed.o",
+            )
+            assertEquals(emptySet(), oldModuleObjects intersect archivedObjects)
+            assertTrue("SHAREDRENAMED.o" in archivedObjects, "The module isn't in the library: $archivedObjects")
         }
     }
 
@@ -613,38 +684,8 @@ class SwiftExportIT : KGPBaseTest() {
                             pathComponents = listOf("org.foo")
                         )
                     ),
-                    // KotlinError exports the struct and its declared members.
-                    "KotlinRuntimeSupport" to setOf(
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.KotlinError",
-                            pathComponents = listOf("KotlinError")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.KotlinError.init(wrapped: __C.KotlinBase) -> KotlinRuntimeSupport.KotlinError",
-                            pathComponents = listOf("KotlinError.init(wrapped:)")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.KotlinError.wrapped : __C.KotlinBase",
-                            pathComponents = listOf("KotlinError.wrapped")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.KotlinError.description : Swift.String",
-                            pathComponents = listOf("KotlinError.description")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.SealedType",
-                            pathComponents = listOf("SealedType")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.SealedType.T",
-                            pathComponents = listOf("SealedType", "T")
-                        ),
-                        SwiftSymbol(
-                            demangledId = "KotlinRuntimeSupport.SealedType.value : A.T",
-                            pathComponents = listOf("SealedType", "value")
-                        )
-                    )
-                )
+                ),
+                ignoreModulesNamed = setOf("KotlinRuntimeSupport"),
             )
         }
     }

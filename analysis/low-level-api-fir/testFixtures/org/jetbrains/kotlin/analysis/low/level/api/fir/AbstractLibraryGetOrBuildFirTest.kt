@@ -130,36 +130,47 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         val expectedType = moduleStructure.allDirectives[Directives.DECLARATION_TYPE].firstOrNull()
             ?: error("Compiled code should have element type specified")
         @Suppress("UNCHECKED_CAST") val expectedClass = Class.forName(expectedType) as Class<out PsiElement>
-        return findFirstDeclaration(ktFile.declarations, expectedClass)
+        val index = moduleStructure.allDirectives[Directives.DECLARATION_INDEX].firstOrNull() ?: 0
+        return findDeclarations(ktFile.declarations, expectedClass).elementAtOrNull(index)
     }
 
-    private fun findFirstDeclaration(
+    /**
+     * Finds the declarations of [expectedClass] among [declarations], and then among the nested declarations of each of them in turn.
+     */
+    private fun findDeclarations(
         declarations: List<KtDeclaration>,
         expectedClass: Class<out PsiElement>,
-    ): KtDeclaration? {
-        declarations.filterIsInstance(expectedClass).firstOrNull()?.let { return it as KtDeclaration }
+    ): Sequence<KtDeclaration> = sequence {
+        declarations.filterIsInstance(expectedClass).forEach { yield(it as KtDeclaration) }
         declarations.forEach { decl ->
             if (decl is KtDeclarationContainer) {
-                findFirstDeclaration(decl.declarations, expectedClass)?.let { return it }
+                yieldAll(findDeclarations(decl.declarations, expectedClass))
+            }
+            if (decl is KtCallableDeclaration) {
+                yieldAll(findDeclarations(decl.contextParameters, expectedClass))
             }
             if (decl is KtFunction) {
-                findFirstDeclaration(decl.valueParameters, expectedClass)?.let { return it }
+                yieldAll(findDeclarations(decl.valueParameters, expectedClass))
             }
             if (decl is KtProperty) {
-                findFirstDeclaration(decl.accessors, expectedClass)?.let { return it }
+                yieldAll(findDeclarations(decl.accessors, expectedClass))
             }
             if (decl is KtTypeParameterListOwner) {
-                findFirstDeclaration(decl.typeParameters, expectedClass)?.let { return it }
+                yieldAll(findDeclarations(decl.typeParameters, expectedClass))
             }
             if (decl is KtClass && KtConstructor::class.java.isAssignableFrom(expectedClass)) {
-                decl.primaryConstructor?.let { return it }
+                decl.primaryConstructor?.let { yield(it) }
             }
         }
-        return null
     }
 
     private object Directives : SimpleDirectivesContainer() {
         val DECLARATION_TYPE by stringDirective("DECLARATION_TYPE")
+
+        val DECLARATION_INDEX by valueDirective(
+            "The zero-based index of the requested declaration among the declarations of DECLARATION_TYPE, in the order of their search",
+            parser = String::toIntOrNull,
+        )
 
         // The cases with this directive should move to the Analysis API `typeReferenceInResolvedDeclaration` tests, and the directive
         // should be dropped, once the Analysis API supports union types

@@ -20,10 +20,10 @@ import kotlin.test.assertTrue
 class IncrementalCompilationOfCommonSourcesTest {
 
     @Test
-    fun enabledByDefaultOnlyForJvm() {
+    fun enabledByDefault() {
         assertEnabledTargets(
             properties = emptyMap(),
-            expectedJvm = true, expectedJs = false, expectedWasm = false,
+            expectedJvm = true, expectedJs = true, expectedWasm = true,
         )
     }
 
@@ -42,16 +42,16 @@ class IncrementalCompilationOfCommonSourcesTest {
     @Test
     fun jsPropertyAffectsOnlyJsTasks() {
         assertEnabledTargets(
-            properties = mapOf(KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES to true),
-            expectedJvm = true, expectedJs = true, expectedWasm = false,
+            properties = mapOf(KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES to false),
+            expectedJvm = true, expectedJs = false, expectedWasm = true,
         )
     }
 
     @Test
     fun wasmPropertyAffectsOnlyWasmTasks() {
         assertEnabledTargets(
-            properties = mapOf(KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES to true),
-            expectedJvm = true, expectedJs = false, expectedWasm = true,
+            properties = mapOf(KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES to false),
+            expectedJvm = true, expectedJs = true, expectedWasm = false,
         )
     }
 

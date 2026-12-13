@@ -29,7 +29,7 @@ public final class Application {
 
     @org.jetbrains.annotations.NotNull()
     public final DataStore<Preferences> get_preferencesDataStore() {
-        return null;
+        throw null;
     }
 
     public final void set_preferencesDataStore(@org.jetbrains.annotations.NotNull()
@@ -63,26 +63,26 @@ public final class Application {
         @kotlin.jvm.JvmStatic()
         @org.jetbrains.annotations.NotNull()
         public final Application get() {
-            return null;
+            throw null;
         }
 
         @kotlin.jvm.JvmStatic()
         @org.jetbrains.annotations.NotNull()
         public final DataStore<Preferences> getPreferencesDataStore() {
-            return null;
+            throw null;
         }
     }
 
     @kotlin.jvm.JvmStatic()
     @org.jetbrains.annotations.NotNull()
     public static final Application get() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmStatic()
     @org.jetbrains.annotations.NotNull()
     public static final DataStore<Preferences> getPreferencesDataStore() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final Application.Companion Companion = null;

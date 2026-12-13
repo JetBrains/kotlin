@@ -208,9 +208,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
 
     /**
      * The modifiers which [symbol] carries in source code, in no particular order (the caller sorts them).
-     *
-     * A declaration only contributes the modifiers which are meaningful for its kind, so a constructor contributes just its visibility,
-     * while a named function also contributes its modality and modifiers such as `suspend` and `operator`.
+     * A declaration only contributes the modifiers which are meaningful for its kind.
      */
     context(session: KaSession)
     private fun defaultModifiers(symbol: KaDeclarationSymbol): List<KtModifierKeywordToken> = buildList {
@@ -222,6 +220,8 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
             }
             is KaConstructorSymbol -> {
                 addIfNotNull(visibilityModifier(symbol))
+                // `expect` is not applicable to a constructor: a constructor is `expect` when its class is.
+                if (hasActualModifier(symbol)) add(KtTokens.ACTUAL_KEYWORD)
             }
             is KaFunctionSymbol -> {
                 addAll(commonModifiers(symbol))
@@ -294,49 +294,74 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
     context(session: KaSession)
     private fun commonModifiers(symbol: KaDeclarationSymbol): List<KtModifierKeywordToken> = buildList {
         addIfNotNull(visibilityModifier(symbol))
-        if (symbol.isExpect) add(KtTokens.EXPECT_KEYWORD)
+        if (symbol.isExpect && symbol.location != KaSymbolLocation.CLASS) add(KtTokens.EXPECT_KEYWORD)
         if (symbol.isActual) add(KtTokens.ACTUAL_KEYWORD)
-        if (symbol.isExternal) add(KtTokens.EXTERNAL_KEYWORD)
+        if (symbol.isExternal) {
+            val owner = symbol.containingDeclaration
+            if (owner !is KaClassSymbol || !owner.isExternal) {
+                add(KtTokens.EXTERNAL_KEYWORD)
+            }
+        }
     }
 
     context(session: KaSession)
     private fun modalityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
         if (!shouldRenderModality(symbol)) return null
 
-        return when (symbol.modality) {
+        val modality = symbol.modality
+        if (modality == implicitModality(symbol)) return null
+
+        return when (modality) {
             KaSymbolModality.ABSTRACT -> KtTokens.ABSTRACT_KEYWORD
             KaSymbolModality.OPEN -> KtTokens.OPEN_KEYWORD
             KaSymbolModality.SEALED -> KtTokens.SEALED_KEYWORD
-            KaSymbolModality.FINAL -> null
+            KaSymbolModality.FINAL -> KtTokens.FINAL_KEYWORD
         }
+    }
+
+    private fun implicitModality(symbol: KaDeclarationSymbol): KaSymbolModality {
+        val isOverride = when (symbol) {
+            is KaNamedFunctionSymbol -> symbol.isOverride
+            is KaPropertySymbol -> symbol.isOverride
+            else -> false
+        }
+
+        return if (isOverride) KaSymbolModality.OPEN else KaSymbolModality.FINAL
     }
 
     /**
      * Whether the modality of [symbol] is meaningful:
-     *  - only plain classes carry an explicit modality; interfaces, objects, enums, and annotation classes have an implicit one;
+     *  - only plain classes carry an explicit modality; objects, enums, and annotation classes have an implicit one;
+     *  - an interface is implicitly `abstract`, so only `sealed` is rendered for it;
      *  - interface members are implicitly `abstract`/`open`, so their modality is never rendered;
-     *  - `open` is redundant when the containing class is `final` (a final class or object cannot be inherited from).
+     *  - `open` and `final` are redundant when the members of the containing class cannot be overridden anyway.
      */
     context(session: KaSession)
     private fun shouldRenderModality(symbol: KaDeclarationSymbol): Boolean {
         if (symbol is KaClassSymbol) {
-            return symbol.classKind == KaClassKind.CLASS
+            return when (symbol.classKind) {
+                KaClassKind.CLASS -> true
+                KaClassKind.INTERFACE -> symbol.modality == KaSymbolModality.SEALED
+                else -> false
+            }
         }
 
         if (symbol !is KaCallableSymbol) {
             return true
         }
 
-        val containingClass = symbol.containingDeclaration as? KaClassSymbol
-        if (containingClass?.classKind == KaClassKind.INTERFACE) {
+        val containingClass = symbol.containingDeclaration as? KaClassSymbol ?: return true
+        if (containingClass.classKind == KaClassKind.INTERFACE) {
             return false
         }
 
-        if (symbol.modality == KaSymbolModality.OPEN && containingClass?.modality == KaSymbolModality.FINAL) {
-            return false
+        return when (symbol.modality) {
+            KaSymbolModality.OPEN, KaSymbolModality.FINAL -> {
+                // Individual enum entries can override methods of the enum class itself
+                containingClass.modality != FINAL || containingClass.classKind == ENUM_CLASS
+            }
+            KaSymbolModality.ABSTRACT, KaSymbolModality.SEALED -> true
         }
-
-        return true
     }
 
     /**
@@ -348,7 +373,7 @@ private object SymbolModifiersRenderer : KaPieceRenderer<KaDeclarationSymbol>(Ka
 }
 
 context(session: KaSession)
-internal fun visibilityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
+private fun visibilityModifier(symbol: KaDeclarationSymbol): KtModifierKeywordToken? {
     val visibility = symbol.visibility
     if (visibility == implicitVisibility(symbol)) return null
 
@@ -382,4 +407,24 @@ private fun implicitVisibility(symbol: KaDeclarationSymbol): KaSymbolVisibility 
     }
 
     return KaSymbolVisibility.PUBLIC
+}
+
+/**
+ * Whether the [constructor] is rendered with the `actual` modifier.
+ *
+ * The primary constructor of an `actual` annotation or value class is `actual` without the modifier being written in source code, so
+ * the modifier is not rendered for it.
+ *
+ * @see org.jetbrains.kotlin.fir.builder.AbstractRawFirBuilder.isImplicitlyActual
+ */
+context(session: KaSession)
+private fun hasActualModifier(constructor: KaConstructorSymbol): Boolean {
+    if (!constructor.isActual) return false
+    if (!constructor.isPrimary) return true
+
+    val containingClass = constructor.containingDeclaration as? KaNamedClassSymbol ?: return true
+    val isImplicitlyActual = containingClass.isActual &&
+            (containingClass.classKind == KaClassKind.ANNOTATION_CLASS || containingClass.isInline || containingClass.isValue)
+
+    return !isImplicitlyActual
 }

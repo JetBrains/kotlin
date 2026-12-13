@@ -1,12 +1,12 @@
 public final class Test /* test.pkg.Test*/ {
   @org.jetbrains.annotations.NotNull()
+  /* deprecated */ private java.lang.String pOld_noAccessor_deprecatedOnProperty;
+
+  @org.jetbrains.annotations.NotNull()
   private java.lang.String pNew_noAccessor;
 
   @org.jetbrains.annotations.NotNull()
   private java.lang.String pOld_noAccessor_deprecatedOnGetter;
-
-  @org.jetbrains.annotations.NotNull()
-  private java.lang.String pOld_noAccessor_deprecatedOnProperty;
 
   @org.jetbrains.annotations.NotNull()
   private java.lang.String pOld_noAccessor_deprecatedOnSetter;

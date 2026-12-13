@@ -29,7 +29,7 @@ fun Test(z: Int, x: Int, y: Result<Int>, %composer: Composer?, %changed: Int) {
     %dirty = %dirty or %composer.changed(x) as Int + 1 shl 4
   }
   if (%changed and 0b000110000000 == 0) {
-    %dirty = %dirty or %composer.changedInstance(<unsafe-coerce>(y)) as Int + 1 shl 7
+    %dirty = %dirty or %composer.changedInstance(<unsafe-coerce-to-unboxed>(y)) as Int + 1 shl 7
   }
   if (%composer.shouldExecute(%dirty and 0b10010011 != 0b10010010, %dirty and 0b0001)) {
     if (isTraceInProgress()) {

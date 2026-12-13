@@ -32,7 +32,7 @@ abstract class IrTypeVisitor<out R, in D> : IrVisitor<R, D>() {
      */
     open fun visitTypeRecursively(container: IrElement, type: IrType, data: D) {
         visitType(container, type, data)
-        type.annotations.forEach { visitAnnotationUsage(it, data) }
+        type.annotations.forEach { visitAnnotation(it, data) }
         if (type is IrSimpleType) {
             type.arguments.forEach {
                 if (it is IrTypeProjection) {
@@ -42,13 +42,8 @@ abstract class IrTypeVisitor<out R, in D> : IrVisitor<R, D>() {
         }
     }
 
-    open fun visitAnnotationUsage(annotationUsage: IrAnnotation, data: D) {
-        visitElement(annotationUsage, data)
-        visitTypeRecursively(annotationUsage, annotationUsage.type, data)
-    }
-
     override fun visitDeclaration(declaration: IrDeclarationBase, data: D): R {
-        declaration.annotations.forEach { visitAnnotationUsage(it, data) }
+        declaration.annotations.forEach { visitAnnotation(it, data) }
         return super.visitDeclaration(declaration, data)
     }
 
@@ -103,7 +98,7 @@ abstract class IrTypeVisitor<out R, in D> : IrVisitor<R, D>() {
     }
 
     override fun visitFile(declaration: IrFile, data: D): R {
-        declaration.annotations.forEach { visitAnnotationUsage(it, data) }
+        declaration.annotations.forEach { visitAnnotation(it, data) }
         return super.visitFile(declaration, data)
     }
 

@@ -6,11 +6,11 @@ public final class StringWrapper /* StringWrapper*/ {
   @kotlin.jvm.JvmExposeBoxed(jvmName = "")
   public  StringWrapper(@org.jetbrains.annotations.Nullable() java.lang.String);//  .ctor(java.lang.String)
 
-  @org.jetbrains.annotations.NotNull()
-  public static java.lang.String constructor-impl(@org.jetbrains.annotations.Nullable() java.lang.String);//  constructor-impl(java.lang.String)
-
   @org.jetbrains.annotations.Nullable()
   public final java.lang.String getS();//  getS()
+
+  @org.jetbrains.annotations.Nullable()
+  public static java.lang.String constructor-impl(@org.jetbrains.annotations.Nullable() java.lang.String);//  constructor-impl(java.lang.String)
 
   public boolean equals(java.lang.Object);//  equals(java.lang.Object)
 

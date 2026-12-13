@@ -50,7 +50,8 @@ private val elementTypesWithSyntaxIds: List<Pair<IElementType, SyntaxId>> = buil
     var id = KotlinSyntaxNodeTypeIds.FILE
     for (field in KtNodeTypes::class.java.declaredFields) {
         if (field.isAnnotationPresent(Deprecated::class.java)) continue
-        add((field.get(null) as IElementType) to id++)
+        val elementType = field.get(null) as? IElementType ?: continue
+        add(elementType to id++)
     }
 
     add(KtTokens.DOC_COMMENT to KotlinSyntaxTokenIds.DOC_COMMENT)

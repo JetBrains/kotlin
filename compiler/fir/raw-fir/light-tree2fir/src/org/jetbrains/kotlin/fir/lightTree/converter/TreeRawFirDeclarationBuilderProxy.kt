@@ -322,11 +322,10 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun ModifierList<Node>.consume(modifierList: Node, isInClass: Boolean = false) {
         modifierList.forEachChildren {
             when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.ANNOTATION -> annotations += it
+                KotlinSyntaxNodeTypeIds.ANNOTATION,
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> annotations += it
                 KotlinSyntaxNodeTypeIds.CONTEXT_PARAMETER_LIST -> contextLists += it
-                KotlinSyntaxTokenIds.IN_MODIFIER, KotlinSyntaxTokenIds.FUN_MODIFIER, KotlinSyntaxTokenIds.ERROR_MODIFIER -> addModifier(it.toTokenId(), isInClass)
-                in KotlinSyntaxTokenIds.ABSTRACT_MODIFIER..KotlinSyntaxTokenIds.ACTUAL_MODIFIER -> addModifier(it.toTokenId(), isInClass)
+                in KotlinSyntaxIdSets.MODIFIERS -> addModifier(it.toTokenId(), isInClass)
             }
         }
     }
@@ -560,7 +559,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
                         val delegationSpecifiers = superTypeList?.let { convertDelegationSpecifiers(it) }
                         var delegatedSuperTypeRef: FirTypeRef? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.delegatedSuperTypeRef
-                        val delegatedConstructorSource: KtLightSourceElement? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.source
+                        val delegatedConstructorSource: KtSourceElement? = delegationSpecifiers?.superTypeCalls?.lastOrNull()?.source
 
                         val superTypeRefs = mutableListOf<FirTypeRef>()
 
@@ -749,7 +748,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     val superTypeRefs = mutableListOf<FirTypeRef>()
                     var delegatedSuperTypeRef: FirTypeRef? = null
                     var classBody: Node? = null
-                    var delegatedConstructorSource: KtLightSourceElement? = null
+                    var delegatedConstructorSource: KtSourceElement? = null
                     var delegatedSuperCalls: List<DelegatedConstructorWrapper>? = null
                     var delegateFields: List<FirField>? = null
 
@@ -908,7 +907,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                     DelegatedConstructorWrapper(
                                         classWrapper.delegatedSelfTypeRef,
                                         enumSuperTypeCallEntry,
-                                        superTypeCallEntry?.toFirSourceElement() as KtLightSourceElement?,
+                                        superTypeCallEntry?.toFirSourceElement(),
                                     )
                                 ),
                                 companionBlockCollector,
@@ -918,7 +917,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                 null,
                                 enumEntry.toFirSourceElement(),
                                 enumClassWrapper,
-                                superTypeCallEntry?.toFirSourceElement() as KtLightSourceElement?,
+                                superTypeCallEntry?.toFirSourceElement(),
                                 isEnumEntry = true,
                                 containingClassIsExpectClass = containingClassIsExpectClass
                             )?.let { declarations += it.firConstructor }
@@ -1008,7 +1007,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     }
 
     private fun addNonLocalDestructuringDeclaration(destination: MutableList<FirDeclaration>, node: Node) {
-        val symbol = createNonLocalDestructuringDeclarationContainerSymbol()
+        val symbol = createNonLocalDestructuringDeclarationContainerSymbol(node.toFirSourceElement())
 
         // The annotations are converted later along with the container, and the entries' ones are copied to the entries
         val destructuringDeclaration = context.withContainerSymbol(symbol) {
@@ -1066,7 +1065,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         primaryConstructor: Node?,
         selfTypeSource: KtSourceElement?,
         classWrapper: ClassWrapper<Node>,
-        delegatedConstructorSource: KtLightSourceElement?,
+        delegatedConstructorSource: KtSourceElement?,
         isEnumEntry: Boolean = false,
         containingClassIsExpectClass: Boolean,
         isImplicitlyActual: Boolean = false,
@@ -1110,7 +1109,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             val generateDelegatedConstructorCall = !headerMode || context.forceKeepingTheBodyInHeaderMode
             val firDelegatedCall = runIf(generateDelegatedSuperCall && generateDelegatedConstructorCall) {
                 fun createDelegatedConstructorCall(
-                    delegatedConstructorSource: KtLightSourceElement?,
+                    delegatedConstructorSource: KtSourceElement?,
                     delegatedSuperTypeRef: FirTypeRef,
                     arguments: List<FirExpression>,
                 ): FirDelegatedConstructorCall {
@@ -1537,6 +1536,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
                 receiverParameter = receiverTypeNode?.let {
                     createReceiverParameter(
+                        FirReceiverParameterSymbol(),
                         { convertType(it) },
                         context,
                         moduleData,
@@ -1625,6 +1625,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                 origin = FirDeclarationOrigin.Source,
                                 propertyTypeRef = returnType.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.Getter),
                                 visibility = propertyVisibility,
+                                symbol = FirPropertyAccessorSymbol(),
                                 propertySymbol = symbol,
                                 modality = calculatedModifiers.getModality(isClassOrObject = false),
                             ).also {
@@ -1642,6 +1643,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                     propertyTypeRef = returnType
                                         .copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.Setter),
                                     visibility = propertyVisibility,
+                                    propertyAccessorSymbol = FirPropertyAccessorSymbol(),
                                     propertySymbol = symbol,
                                     modality = calculatedModifiers.getModality(isClassOrObject = false),
                                     parameterAnnotations = propertyAnnotations.filterUseSiteTarget(SETTER_PARAMETER),
@@ -1949,6 +1951,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 annotations = annotationsFromProperty.toMutableList(),
                 returnTypeRef = propertyReturnType.copyWithNewSourceKind(KtFakeSourceElementKind.DefaultAccessor.BackingField),
                 isVar = isVar,
+                symbol = FirBackingFieldSymbol(),
                 propertySymbol = propertySymbol,
                 status = status,
             )
@@ -2100,7 +2103,9 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             val functionBuilder = if (isAnonymousFunction) {
                 FirAnonymousFunctionBuilder().apply {
                     source = functionSource
-                    receiverParameter = receiverTypeCalculator?.let { createReceiverParameter(it, context, baseModuleData, functionSymbol) }
+                    receiverParameter = receiverTypeCalculator?.let {
+                        createReceiverParameter(FirReceiverParameterSymbol(), it, context, baseModuleData, functionSymbol)
+                    }
                     symbol = functionSymbol as FirAnonymousFunctionSymbol
                     isLambda = false
                     hasExplicitParameterList = true
@@ -2138,7 +2143,9 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 target = FirFunctionTarget(labelName, isLambda = false)
                 FirNamedFunctionBuilder().apply {
                     source = functionSource
-                    receiverParameter = receiverTypeCalculator?.let { createReceiverParameter(it, context, baseModuleData, functionSymbol) }
+                    receiverParameter = receiverTypeCalculator?.let {
+                        createReceiverParameter(FirReceiverParameterSymbol(), it, context, baseModuleData, functionSymbol)
+                    }
                     name = functionName
                     this.isLocal = context.inLocalContext
                     status = FirCallableDeclarationStatusImpl(
@@ -2330,7 +2337,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     index++
                 }
                 KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY -> convertConstructorInvocation(it).apply {
-                    superTypeCalls += DelegatedConstructorWrapper(first, second, it.toFirSourceElement() as KtLightSourceElement)
+                    superTypeCalls += DelegatedConstructorWrapper(first, second, it.toFirSourceElement())
                     superTypeRefs += first
                     index++
                 }
@@ -2709,7 +2716,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             isSuspend = allTypeModifiers.any { it.hasSuspend() }
             receiverTypeRef = receiver?.let(::convertReceiverType)
             this.returnTypeRef = returnTypeRef ?: buildErrorTypeRef { diagnostic = ConeSyntaxDiagnostic("Incomplete code") }
-            contextParameterList.convertContextParameterTypesTo(contextParameterTypeRefs)
+            contextParameters += convertFunctionTypeParameters(contextParameterList)
         }
     }
 
@@ -2848,20 +2855,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             returnTypeRef = returnTypeReference
             this.parameters += parameters
             isSuspend = allTypeModifiers.any { it.hasSuspend() }
-            contextList?.convertContextParameterTypesTo(contextParameterTypeRefs)
-        }
-    }
-
-    private fun Node.convertContextParameterTypesTo(destination: MutableList<FirTypeRef>) {
-        forEachChildren {
-            when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.CONTEXT_RECEIVER, KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> {
-                    val typeReference = it.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.TYPE_REFERENCE)
-
-                    destination += typeReference?.let(::convertType)
-                        ?: buildErrorTypeRef { diagnostic = ConeSimpleDiagnostic("Type missing") }
-                }
-            }
+            contextList?.let { contextParameters += convertFunctionTypeParameters(it) }
         }
     }
 
@@ -3013,40 +3007,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     containingDeclarationSymbol = containingDeclarationSymbol,
                     valueParameterDeclaration = ValueParameterDeclaration.CONTEXT_PARAMETER
                 ).firValueParameter
-            }
-
-            // Legacy context receivers
-            contextList.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.CONTEXT_RECEIVER).mapTo(this) { contextReceiverElement ->
-                buildValueParameter {
-                    this.source = contextReceiverElement.toFirSourceElement()
-                    this.moduleData = baseModuleData
-                    this.origin = FirDeclarationOrigin.Source
-
-                    val customLabelName =
-                        contextReceiverElement
-                            .getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.LABEL_QUALIFIER)
-                            ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.LABEL)
-                            ?.getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)
-                            ?.getReferencedNameAsName()
-
-                    val typeReference = contextReceiverElement.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.TYPE_REFERENCE)
-
-                    val labelNameFromTypeRef = typeReference?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.USER_TYPE)
-                        ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION)
-                        ?.getReferencedNameAsName()
-
-                    // We're abusing the value parameter name for the label/type name of legacy context receivers.
-                    // Luckily, legacy context receivers are getting removed soon.
-                    this.name = customLabelName ?: labelNameFromTypeRef ?: SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
-
-                    this.symbol = FirValueParameterSymbol()
-                    context.withContainerSymbol(this.symbol) {
-                        this.returnTypeRef = typeReference?.let { convertType(it) }
-                            ?: buildErrorTypeRef { diagnostic = ConeSimpleDiagnostic("Type missing") }
-                    }
-                    this.containingDeclarationSymbol = containingDeclarationSymbol
-                    this.valueParameterKind = FirValueParameterKind.LegacyContextReceiver
-                }
             }
         }
     }

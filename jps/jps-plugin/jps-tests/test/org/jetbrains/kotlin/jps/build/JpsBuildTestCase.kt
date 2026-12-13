@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.jps.build
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.util.Disposer
-import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.TimeoutUtil
 import org.jetbrains.jps.api.CanceledStatus
 import org.jetbrains.jps.builders.impl.BuildDataPathsImpl
@@ -41,6 +40,7 @@ import org.jetbrains.jps.model.serialization.JpsProjectLoader
 import org.jetbrains.jps.model.serialization.PathMacroUtil
 import org.jetbrains.jps.util.JpsPathUtil
 import org.jetbrains.kotlin.test.testFramework.disposeRootDisposable
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -69,7 +69,7 @@ abstract class JpsBuildTestCase {
         this.testInfo = testInfo
         myModel = JpsElementFactory.getInstance().createModel()
         myProject = myModel.project
-        myDataStorageRoot = FileUtil.createTempDirectory("compile-server-" + this.projectName, null)
+        myDataStorageRoot = FileUtilKt.createTempDirectory("compile-server-" + this.projectName, suffix = null)
         myLogger = TestProjectBuilderLogger()
         myBuildParams = HashMap()
     }
@@ -82,7 +82,7 @@ abstract class JpsBuildTestCase {
     protected fun addJdk(name: String): JpsSdk<JpsDummyElement> {
         try {
             val pathToRtJar = ClasspathBootstrap.getResourcePath(Any::class.java)
-            val path = if (pathToRtJar == null) null else FileUtil.toSystemIndependentName(File(pathToRtJar).getCanonicalPath())
+            val path = if (pathToRtJar == null) null else FileUtilKt.toSystemIndependentName(File(pathToRtJar).getCanonicalPath())
             return addJdk(name, path)
         } catch (e: IOException) {
             throw RuntimeException(e)
@@ -137,7 +137,7 @@ abstract class JpsBuildTestCase {
         pathVariables: MutableMap<String?, String?>
     ) {
         try {
-            val fullProjectPath = FileUtil.toSystemDependentName(projectPath)
+            val fullProjectPath = FileUtilKt.toSystemDependentName(projectPath)
             val allPathVariables: MutableMap<String?, String?> = HashMap(pathVariables.size + 1)
             allPathVariables.putAll(pathVariables)
             allPathVariables[PathMacroUtil.APPLICATION_HOME_DIR] = PathManager.getHomePath()
@@ -246,8 +246,8 @@ abstract class JpsBuildTestCase {
     fun createFile(relativePath: String, text: String): String {
         try {
             val file = File(this.orCreateProjectDir, relativePath)
-            FileUtil.writeToFile(file, text)
-            return FileUtil.toSystemIndependentName(file.absolutePath)
+            FileUtilKt.writeToFile(file, text)
+            return FileUtilKt.toSystemIndependentName(file.absolutePath)
         } catch (e: IOException) {
             throw RuntimeException(e)
         }
@@ -267,11 +267,11 @@ abstract class JpsBuildTestCase {
 
     @Throws(IOException::class)
     protected open fun doGetProjectDir(): File? {
-        return FileUtil.createTempDirectory("prj", null)
+        return FileUtilKt.createTempDirectory("prj", suffix = null)
     }
 
     fun getAbsolutePath(pathRelativeToProjectRoot: String): String {
-        return FileUtil.toSystemIndependentName(File(this.orCreateProjectDir, pathRelativeToProjectRoot).absolutePath)
+        return FileUtilKt.toSystemIndependentName(File(this.orCreateProjectDir, pathRelativeToProjectRoot).absolutePath)
     }
 
     fun addModule(moduleName: String, vararg srcPaths: String): JpsModule {
@@ -294,13 +294,13 @@ abstract class JpsBuildTestCase {
     companion object {
         fun rename(path: String, newName: String) {
             try {
-                val file = File(FileUtil.toSystemDependentName(path))
+                val file = File(FileUtilKt.toSystemDependentName(path))
                 assertTrue(file.exists(), "File ${file.absolutePath} doesn't exist")
                 val tempFile = File(file.getParentFile(), "__$newName")
-                FileUtil.rename(file, tempFile)
+                FileUtilKt.rename(file, tempFile)
                 val newFile = File(file.getParentFile(), newName)
-                FileUtil.copyContent(tempFile, newFile)
-                FileUtil.delete(tempFile)
+                FileUtilKt.copyContent(tempFile, newFile)
+                FileUtilKt.delete(tempFile)
                 change(newFile.path)
             } catch (e: IOException) {
                 throw RuntimeException(e)
@@ -309,10 +309,10 @@ abstract class JpsBuildTestCase {
 
         fun change(filePath: String, newContent: String? = null) {
             try {
-                val file = File(FileUtil.toSystemDependentName(filePath))
+                val file = File(FileUtilKt.toSystemDependentName(filePath))
                 assertTrue(file.exists(), "File ${file.absolutePath} doesn't exist")
                 if (newContent != null) {
-                    FileUtil.writeToFile(file, newContent)
+                    FileUtilKt.writeToFile(file, newContent)
                 }
                 val oldTimestamp = FSOperations.lastModified(file)
                 val time = System.currentTimeMillis()
@@ -347,9 +347,9 @@ abstract class JpsBuildTestCase {
         }
 
         protected fun delete(filePath: String) {
-            val file = File(FileUtil.toSystemDependentName(filePath))
+            val file = File(FileUtilKt.toSystemDependentName(filePath))
             assertTrue(file.exists(), "File ${file.absolutePath} doesn't exist")
-            val deleted = FileUtil.delete(file)
+            val deleted = FileUtilKt.delete(file)
             assertTrue(deleted, "Cannot delete file ${file.absolutePath}")
         }
 

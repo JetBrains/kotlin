@@ -49,7 +49,7 @@ class ConfigCommentTransformerPreprocessor(testServices: TestServices) : Reversi
     override fun revert(file: TestFile, actualContent: String): String {
         if (!file.checkFileName()) return actualContent
         // Return just the original content because it's not supposed to be changed.
-        return file.originalContent.trim()
+        return file.originalContent.trimStart()
     }
 
     private fun TestFile.checkFileName(): Boolean {

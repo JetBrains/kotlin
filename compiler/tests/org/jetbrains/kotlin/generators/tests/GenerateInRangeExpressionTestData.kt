@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.generators.tests
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.generators.tests.GenerateSteppedRangesCodegenTestData.Function
 import org.jetbrains.kotlin.generators.tests.GenerateSteppedRangesCodegenTestData.Function.*
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -118,7 +118,7 @@ object GenerateInRangeExpressionTestData {
     fun main(args: Array<String>) {
         if (!TEST_DATA_DIR.exists()) throw AssertionError("${TEST_DATA_DIR.path} doesn't exist")
 
-        FileUtil.delete(GENERATED_DIR)
+        FileUtilKt.delete(GENERATED_DIR)
         GENERATED_DIR.mkdirs()
 
         val charLiterals = listOf("'0'", "'1'", "'2'", "'3'", "'4'")

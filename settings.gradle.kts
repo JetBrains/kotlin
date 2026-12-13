@@ -95,6 +95,18 @@ dependencyResolutionManagement {
                 }
             }
         }
+
+        withModule("commons-codec:commons-codec") {
+            allVariants {
+                withDependencies {
+                    add("commons-codec:commons-codec") {
+                        version {
+                            require(buildProperties.versionsProperty("commons-codec").get())
+                        }
+                    }
+                }
+            }
+        }
     }
 
     versionCatalogs {
@@ -735,6 +747,7 @@ include(
     ":analysis:analysis-internal-utils",
     ":analysis:analysis-test-framework",
     ":analysis:test-data-manager",
+    ":analysis:test-data-manager:test-data-manager-cli",
     ":analysis:stubs",
     ":analysis:symbol-light-classes",
     ":analysis:light-classes-base",

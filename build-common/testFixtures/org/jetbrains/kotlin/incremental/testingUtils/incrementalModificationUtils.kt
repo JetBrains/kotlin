@@ -16,7 +16,7 @@
 
 package org.jetbrains.kotlin.incremental.testingUtils
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import kotlin.math.max
 
@@ -62,7 +62,7 @@ fun copyTestSources(
     val mapping = hashMapOf<File, File>()
 
     fun copyDir(fromDir: File, toDir: File) {
-        FileUtil.ensureExists(toDir)
+        FileUtilKt.ensureExists(toDir)
         for (file in fromDir.listFiles().orEmpty()) {
             if (file.isDirectory) {
                 copyDir(file, File(toDir, file.name))
@@ -73,7 +73,7 @@ fun copyTestSources(
                     if (nameWithoutVariant != file.name /* variant-prefixed file replaces the one without a variant prefix */ ||
                         !mapping.containsKey(targetFile)
                     ) {
-                        FileUtil.copy(file, targetFile)
+                        FileUtilKt.copy(file, targetFile)
                         mapping[targetFile] = file
                     }
                 }

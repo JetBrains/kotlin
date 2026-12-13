@@ -223,7 +223,7 @@ internal fun jsArrayLength(a: Any?): Any?
 
 @JsIntrinsic
 @UsedFromCompilerGeneratedCode
-@Effects(EffectsKind.PURE)
+@Effects(EffectsKind.READ)
 internal fun jsArrayGet(a: Any?, b: Any?): Any?
 
 @JsIntrinsic

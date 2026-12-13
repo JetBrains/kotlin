@@ -71,12 +71,12 @@ public final class Regular {
 @kotlin.Metadata
 public final class ResultHolder {
     // source: 'Test.kt'
-    private final @org.jetbrains.annotations.NotNull field result: java.lang.Object
+    private final @org.jetbrains.annotations.Nullable field result: java.lang.Object
     public method <init>(): void
-    public method <init>(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
     public @kotlin.jvm.JvmExposeBoxed(jvmName="") method <init>(@org.jetbrains.annotations.NotNull p0: kotlin.Result): void
+    public method <init>(@org.jetbrains.annotations.Nullable p0: java.lang.Object): void
     public synthetic method <init>(p0: kotlin.Result, p1: int, p2: kotlin.jvm.internal.DefaultConstructorMarker): void
     public final @kotlin.jvm.JvmExposeBoxed(jvmName="") @org.jetbrains.annotations.NotNull method getResult(): kotlin.Result
-    public final @org.jetbrains.annotations.NotNull method getResult-d1pmJ48(): java.lang.Object
+    public final @org.jetbrains.annotations.Nullable method getResult-d1pmJ48(): java.lang.Object
     public final inner class kotlin/Result$Companion
 }

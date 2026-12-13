@@ -45,7 +45,7 @@ public final class Bar {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     @PropertyAnno()
@@ -148,7 +148,7 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     @PropertyAnno()

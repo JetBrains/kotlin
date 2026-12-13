@@ -25,11 +25,11 @@ class UnionTypes {
 
     fun <T : CharSequence> boundWithInterface(t: T) {}
 
-    fun <T> boundWithInterface(t: T) where T : Comparable<T>, T : String | Foo {}
+    fun <T> boundWithInterface(t: T) where T : String | Foo {}
 
     fun <T : Comparable<T>> classAndUnionBound(t: T) {}
 
-    fun <T> classAndUnionBound(t: T) where T : Base, T : Base | Foo {}
+    fun <T> classAndUnionBound(t: T) where T : Base | Foo {}
 
     fun returnType(): String | Foo = ""
 }

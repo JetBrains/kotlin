@@ -1,0 +1,7 @@
+sealed interface Shape {
+  fun area(): kotlin.Double
+
+  interface Round : lib.Shape
+
+  sealed interface Polygon : lib.Shape
+}

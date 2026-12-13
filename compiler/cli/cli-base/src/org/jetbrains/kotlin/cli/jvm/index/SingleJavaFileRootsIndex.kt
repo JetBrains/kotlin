@@ -27,16 +27,22 @@ import com.intellij.psi.PsiPackage
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBackedClassFileHandle
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.VirtualFileBasedApi
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.SmartList
+import java.nio.file.Files
+import java.nio.file.Path
 
-class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
+class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>, private val rootRegistry: JavaRootRegistry) {
     init {
-        for ((file) in roots) {
-            assert(!file.isDirectory) { "Should not be a directory: $file" }
+        for (root in roots) {
+            if (rootRegistry.location(root.id) !is JvmRootLocation.LocalFile) {
+                val file = rootRegistry.virtualFile(root)
+                assert(!file.isDirectory) { "Should not be a directory: $file" }
+            }
         }
     }
 
@@ -77,8 +83,19 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
 
     private fun indexNextRoot() {
         val root = roots[nextRootIndex++]
-        for (classId in JavaSourceClassIdReader(root.file).readClassIds()) {
-            classes.putIfAbsent(classId, VfsClassFileHandle(root.file, root))
+        val [fileName, handle] = when (val location = rootRegistry.location(root.id)) {
+            is JvmRootLocation.LocalFile -> {
+                val path = location.path
+                path.fileName.toString() to PathJavaSourceClassFileHandle(path, root, rootRegistry)
+            }
+            else -> {
+                val file = rootRegistry.virtualFile(root)
+                file.name to VfsClassFileHandle(file, root)
+            }
+        }
+        val bytes = handle.readBytes()
+        for (classId in JavaSourceClassIdReader(fileName, String(bytes, Charsets.UTF_8)).readClassIds()) {
+            classes.putIfAbsent(classId, handle)
             classesByPackage.getOrPut(classId.packageFqName) { SmartList() }.add(classId)
             var pkg = classId.packageFqName
             while (!pkg.isRoot && allPackages.add(pkg)) {
@@ -91,10 +108,10 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
      * Given a .java file, [readClassIds] uses lexer to determine which classes are declared in that file
      */
     @Suppress("UnstableApiUsage")
-    private class JavaSourceClassIdReader(file: VirtualFile) {
-        private val isPackageInfo = (file.nameWithoutExtension == PsiPackage.PACKAGE_INFO_CLASS)
+    private class JavaSourceClassIdReader(fileName: String, content: String) {
+        private val isPackageInfo = (fileName.substringBeforeLast('.', fileName) == PsiPackage.PACKAGE_INFO_CLASS)
         private val lexer = JavaSyntaxDefinition.createLexer(LanguageLevel.HIGHEST).apply {
-            start(String(file.contentsToByteArray()))
+            start(content)
         }
         private var braceBalance = 0
         private var parenthesisBalance = 0
@@ -172,4 +189,40 @@ class SingleJavaFileRootsIndex(private val roots: List<JavaRoot>) {
     companion object {
         internal val PACKAGE_INFO_CLASS_NAME = Name.identifier(PsiPackage.PACKAGE_INFO_CLASS)
     }
+}
+
+private class PathJavaSourceClassFileHandle(
+    private val path: Path,
+    private val root: JavaRoot,
+    private val rootRegistry: JavaRootRegistry,
+) : VirtualFileBackedClassFileHandle {
+    private val fileName = path.fileName.toString()
+
+    @VirtualFileBasedApi
+    override val virtualFile: VirtualFile
+        get() = rootRegistry.virtualFile(root)
+
+    override val nameWithoutExtension: String
+        get() = fileName.substringBeforeLast('.', fileName)
+
+    override val extension: String
+        get() = fileName.substringAfterLast('.', "")
+
+    override val rootId = root.id
+
+    override val rootPath: Path?
+        get() = root.libraryPath()
+
+    override val pathForDiagnostics: String
+        get() = path.toString()
+
+    override fun readBytes(): ByteArray = Files.readAllBytes(path)
+
+    override fun sibling(nameWithExtension: String): BinaryClassFileHandle? = null
+
+    override fun equals(other: Any?): Boolean = this === other || other is PathJavaSourceClassFileHandle && rootId == other.rootId
+
+    override fun hashCode(): Int = rootId.hashCode()
+
+    override fun toString(): String = pathForDiagnostics
 }

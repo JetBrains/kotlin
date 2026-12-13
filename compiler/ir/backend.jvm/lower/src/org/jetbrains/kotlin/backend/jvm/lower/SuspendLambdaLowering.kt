@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.codegen.coroutines.INVOKE_SUSPEND_METHOD_NAME
 import org.jetbrains.kotlin.codegen.coroutines.SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME
 import org.jetbrains.kotlin.codegen.coroutines.normalize
 import org.jetbrains.kotlin.codegen.inline.coroutines.FOR_INLINE_SUFFIX
+import org.jetbrains.kotlin.codegen.state.unboxInlineClass
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
@@ -392,7 +393,7 @@ internal class SuspendLambdaLowering(context: JvmBackendContext) : SuspendLoweri
 
     private fun IrExpression.coerceToUnboxedIfNeeded(field: ParameterInfo): IrExpression =
         if (!field.boxedType.isInlineClassType()) this
-        else IrCallImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, field.fieldType, context.symbols.unsafeCoerceIntrinsic).apply {
+        else IrCallImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, field.fieldType, context.symbols.unsafeCoerceToUnboxedIntrinsic).apply {
             typeArguments[0] = field.boxedType
             typeArguments[1] = field.fieldType
             arguments[0] = this@coerceToUnboxedIfNeeded
@@ -400,7 +401,7 @@ internal class SuspendLambdaLowering(context: JvmBackendContext) : SuspendLoweri
 
     private fun IrExpression.coerceToBoxedIfNeeded(field: ParameterInfo): IrExpression =
         if (!field.boxedType.isInlineClassType()) this
-        else IrCallImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, field.boxedType, context.symbols.unsafeCoerceIntrinsic).apply {
+        else IrCallImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, field.boxedType, context.symbols.unsafeCoerceFromUnboxedIntrinsic).apply {
             typeArguments[0] = field.fieldType
             typeArguments[1] = field.boxedType
             arguments[0] = this@coerceToBoxedIfNeeded
@@ -408,7 +409,7 @@ internal class SuspendLambdaLowering(context: JvmBackendContext) : SuspendLoweri
 
     private fun IrBlockBodyBuilder.callInvokeSuspend(invokeSuspend: IrSimpleFunction, lambda: IrExpression): IrExpression {
         val argument = irCall(
-            this@SuspendLambdaLowering.context.symbols.unsafeCoerceIntrinsic,
+            this@SuspendLambdaLowering.context.symbols.unsafeCoerceFromUnboxedIntrinsic,
             this@SuspendLambdaLowering.context.symbols.resultOfAnyType
         ).apply {
             typeArguments[0] = context.irBuiltIns.anyNType

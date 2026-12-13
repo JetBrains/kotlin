@@ -32,14 +32,14 @@ public enum E {
 
     @org.jetbrains.annotations.NotNull()
     public final I getI() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final I i = null;
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E> getEntries() {
-        return null;
+        throw null;
     }
 }
 

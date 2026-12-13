@@ -44,10 +44,16 @@ abstract class AbstractTypePointerConsistencyTest : AbstractAnalysisApiBasedTest
                 else -> error("Unsupported expression type: $targetExpression")
             }
 
-            val type = if (Directives.DIRECT_SUPERTYPE in mainModule.testModule.directives) {
+            var type = if (Directives.DIRECT_SUPERTYPE in mainModule.testModule.directives) {
                 selectedType.directSupertypes.single()
             } else {
                 selectedType
+            }
+
+            type = if (Directives.POINTER_TO_ABBREVIATION in mainModule.testModule.directives) {
+                type.abbreviation ?: error("$type does not have an abbreviation")
+            } else {
+                type
             }
 
             beforeString = renderer.renderType(type)
@@ -86,5 +92,6 @@ abstract class AbstractTypePointerConsistencyTest : AbstractAnalysisApiBasedTest
 
     object Directives : SimpleDirectivesContainer() {
         val DIRECT_SUPERTYPE by directive("Checks the single direct supertype of the selected type instead of the type itself")
+        val POINTER_TO_ABBREVIATION by directive("Create the pointer from the abbreviation of the target type instead of the type itself")
     }
 }

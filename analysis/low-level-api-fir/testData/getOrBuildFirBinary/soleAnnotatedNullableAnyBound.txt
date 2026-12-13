@@ -1,0 +1,7 @@
+KT element: KtNamedFunction
+KT element text:
+public fun <T : @TypeAnno kotlin.Any?> soleAnnotatedNullableAnyBound(x: T): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> soleAnnotatedNullableAnyBound([ResolvedTo(BODY_RESOLVE)] x: R|T|): R|kotlin/Unit|

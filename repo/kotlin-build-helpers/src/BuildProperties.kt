@@ -114,8 +114,6 @@ class KotlinBuildProperties internal constructor(
      */
     val localBootstrapPath: Provider<String> = stringProperty("bootstrap.local.path")
 
-    val useFir: Provider<Boolean> = booleanProperty("kotlin.build.useFir")
-
     val useFirIdeaPlugin: Provider<Boolean> = booleanProperty("idea.fir.plugin")
 
     /**

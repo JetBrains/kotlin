@@ -137,6 +137,13 @@ class ReflectionIntegrationTest {
         compileAndRunMainWithLibrary(KtTestUtil.getTestDataFileLocatedInCompilerTestData("reflection/differentClassLoaders").path)
     }
 
+    @Test
+    fun testDifferentClassLoaderForKotlinMetadata() {
+        compileAndRunMainWithLibrary(
+            KtTestUtil.getTestDataFileLocatedInCompilerTestData("reflection/differentClassLoaderForKotlinMetadata").path
+        )
+    }
+
     private fun compileAndRunMainWithLibrary(root: String) {
         val tmpdir = KotlinTestUtils.tmpDirForTest(testInfo)
         compileJavaFiles(

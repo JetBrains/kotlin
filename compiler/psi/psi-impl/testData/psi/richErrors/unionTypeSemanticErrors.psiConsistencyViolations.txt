@@ -1,0 +1,1 @@
+Type text mismatch: PSI: Int | Foo.() -> Unit, stub-based: Int | (Foo.() -> Unit)

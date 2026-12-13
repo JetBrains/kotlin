@@ -10,6 +10,7 @@ import com.intellij.psi.impl.ElementBase
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightMethodBase
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.AssertionsService
@@ -19,12 +20,18 @@ internal object SymbolLightClassesParentingCheckDirectives : SimpleDirectivesCon
     val IGNORE_PARENTING_CHECK by directive(description = "Ignore the test")
 }
 
+private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(
+    CommonClassNames.JAVA_LANG_DEPRECATED,
+    StandardClassIds.Annotations.Deprecated.asFqNameString(),
+)
+
 /**
  * Traverses [lightClasses] and checks that every visited light element is properly connected to its parent:
  * the element's `parent`/`context` matches the enclosing element, its `containingFile` is the enclosing element's one,
  * members are reachable from their containing class, annotations are reachable from their owner,
  * and [ElementBase.getElementIcon] is overridden instead of inherited.
- * It also checks that a member annotated with `@java.lang.Deprecated` is [deprecated][PsiDocCommentOwner.isDeprecated].
+ * It also checks that a member annotated with `@kotlin.Deprecated` or `@java.lang.Deprecated` is
+ * [deprecated][PsiDocCommentOwner.isDeprecated].
  *
  * The check renders nothing, so it produces no test output file.
  */
@@ -335,7 +342,7 @@ private fun createLightElementsVisitor(
 
             // Java resolve checks the deprecation of a member with `isDeprecated`, not with its annotations, see
             // `com.intellij.psi.impl.PsiImplUtil.isDeprecated`
-            if (qualifiedName == CommonClassNames.JAVA_LANG_DEPRECATED && psiModifierListOwner is PsiDocCommentOwner) {
+            if (qualifiedName in DEPRECATED_ANNOTATIONS && psiModifierListOwner is PsiDocCommentOwner) {
                 assertions.assertTrue(psiModifierListOwner.isDeprecated) {
                     "$psiModifierListOwner is annotated with $qualifiedName, but is not deprecated"
                 }

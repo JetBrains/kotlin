@@ -37,6 +37,17 @@ Running the root `./gradlew generateTests` separately is only needed for modules
 When adding, changing, or proofreading compiler diagnostic messages (errors and warnings),
 follow the [Diagnostic Message Style Guide](../docs/diagnostic_message_style_guide.md).
 
+## Code Rules
+
+`code-rules.md` files hold rules for the code in their directory and its subdirectories;
+the AI code review (`repo/auto-code-review`) checks changes against them.
+A rule applies to the files that match its `Applies to:` patterns (`.gitignore` syntax, relative to the directory
+of the `code-rules.md`). `@path` lines at the top of a file include the rules from another file
+(`@/path` is relative to the repository root).
+
+Before changing or creating a file, read the `code-rules.md` files in its directory and in every parent directory
+up to the repository root, including the files they include, and follow the rules that apply to the file.
+
 ## Areas
 
 **BEFORE running tests, modifying, or investigating code — identify the area and READ its docs.**
@@ -52,6 +63,7 @@ If you're not sure about the area, ask the user.
 | Backend: WASM            |                        | compiler/ir/backend.wasm/                                 | [AGENTS.md](../compiler/AGENTS.md)                                               |
 | Build Tools API          |                        | compiler/build-tools/                                     | [AGENTS.md](../compiler/build-tools/AGENTS.md)                                   |
 | Build Tools Libraries    |                        | build-tools/libraries/                                    | [AGENTS.md](../build-tools/libraries/AGENTS.md)                                  |
+| Build conventions        |                        | repo/gradle-build-conventions/                            | [AGENTS.md](../repo/gradle-build-conventions/AGENTS.md)                          |
 | Compiler plugins         |                        | plugins/                                                  | —                                                                                |
 | Dependency updates       |                        | gradle/                                                   | [ReadMe.md](../ReadMe.md#updating-a-dependency)                                  |
 | FIR (K2 frontend)        | `Fir*`                 | compiler/fir/                                             | [AGENTS.md](../compiler/fir/AGENTS.md)                                           |
@@ -69,8 +81,9 @@ If you're not sure about the area, ask the user.
 
 **MANDATORY: First check the [Areas](#areas) table above — some areas have specialized test tooling.**
 
-Managed test data (most of `analysis/`, and `compiler/psi/psi-impl`) is checked and updated only with
-`python3 analysis/test-data-manager/test-data-manager.py check|update --path <dir-or-file>`, never with the commands below;
+Managed test data (most of `analysis/`, `compiler/psi/psi-impl`, and the diagnostic test data of the compiler and its
+plugins) is checked and updated only with
+`analysis/test-data-manager/test-data-manager check|update --path <dir-or-file>`, never with the commands below;
 see [Working with Test Data](../analysis/AGENTS.md#working-with-test-data).
 
 Use `-q` (quiet) flag to reduce output noise. Example of commands for areas WITHOUT specialized tooling:
@@ -91,7 +104,7 @@ Use `-q` (quiet) flag to reduce output noise. Example of commands for areas WITH
 
 ## Commit Guidelines
 
-**When creating a commit, you MUST read [`commit-guidelines.md`](commit-guidelines.md) first** — do not author or amend a commit without following it. It holds the mandatory rules for commit messages, formatting, subsystem tag prefixes, and MR structure.
+**When creating a commit, you MUST read [`commit-guidelines.md`](commit-guidelines.md) first** — do not author or amend a commit without following it. It holds the mandatory rules for commit messages, formatting, subsystem tag prefixes, test commit structure, and MR structure.
 
 ## JetBrains IDE MCP - MANDATORY for the project files and operations
 

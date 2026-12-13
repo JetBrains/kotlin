@@ -1,0 +1,6 @@
+Initial from Sources of main:
+@java.lang.Override
+open fun getFoo(): kotlin.String
+
+Restored in Sources of restoreInContextOf:
+<NOT RESTORED>

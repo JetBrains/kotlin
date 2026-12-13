@@ -9,13 +9,13 @@ import org.jetbrains.kotlin.backend.common.serialization.FingerprintHash
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadata
 import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadataSerializer
-import org.jetbrains.kotlin.backend.konan.serialization.ClassFieldsSerializer
+import org.jetbrains.kotlin.backend.konan.serialization.ClassInfoSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassHierarchySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.EagerInitializedPropertySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionBodyReferenceSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ObjCAdapterSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.PartialLinkageIssuesSerializer
-import org.jetbrains.kotlin.backend.konan.serialization.TrivialGettersSerializer
+import org.jetbrains.kotlin.backend.konan.serialization.RawValGettersSerializer
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.runtimeFingerprint
 import org.jetbrains.kotlin.konan.config.cachedLibraryDependenciesFingerprint
@@ -87,9 +87,9 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         }
         saveInlineFunctionBodies()
         saveCacheBitcodeDependencies()
-        saveClassFields()
+        saveClassInfos()
         saveEagerInitializedProperties()
-        saveTrivialGetters()
+        saveRawValGetters()
         saveObjCAdapters()
         savePartialLinkageIssues()
         saveClassHierarchy()
@@ -111,9 +111,9 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
                 InlineFunctionBodyReferenceSerializer.serialize(generationState.inlineFunctionBodies))
     }
 
-    private fun saveClassFields() {
-        outputFiles.classFieldsFile!!.writeBytes(
-                ClassFieldsSerializer.serialize(generationState.classFields))
+    private fun saveClassInfos() {
+        outputFiles.classInfoFile!!.writeBytes(
+                ClassInfoSerializer.serialize(generationState.classInfos))
     }
 
     private fun saveEagerInitializedProperties() {
@@ -121,9 +121,9 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
                 EagerInitializedPropertySerializer.serialize(generationState.eagerInitializedFiles))
     }
 
-    private fun saveTrivialGetters() {
-        outputFiles.trivialGettersFile!!.writeBytes(
-                TrivialGettersSerializer.serialize(generationState.trivialGetters))
+    private fun saveRawValGetters() {
+        outputFiles.rawValGettersFile!!.writeBytes(
+                RawValGettersSerializer.serialize(generationState.rawValGetters))
     }
 
     private fun saveObjCAdapters() {

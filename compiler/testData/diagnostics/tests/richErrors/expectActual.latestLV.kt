@@ -5,9 +5,9 @@
 // MODULE: m1-common
 expect class A
 expect error class B
-expect error class C
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> error class C
 expect error class D
-expect error class E
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> error class E
 // MODULE: m1-jvm()()(m1-common)
 actual error class <!EXPECT_ACTUAL_INCOMPATIBLE_CLASS_MODIFIERS, EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE!>A<!>
 actual error class <!EXPECT_ACTUAL_INCOMPATIBLE_CLASS_SCOPE!>B<!>

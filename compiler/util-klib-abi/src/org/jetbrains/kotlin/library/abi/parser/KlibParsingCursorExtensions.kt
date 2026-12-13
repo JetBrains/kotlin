@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.library.abi.impl.SimpleTypeImpl
 import org.jetbrains.kotlin.library.abi.impl.StarProjectionImpl
 import org.jetbrains.kotlin.library.abi.impl.TypeParameterReferenceImpl
 import org.jetbrains.kotlin.library.abi.impl.TypeProjectionImpl
+import org.jetbrains.kotlin.library.abi.impl.UnionTypeImpl
 
 // This file contains Cursor methods specific to parsing klib dump files
 
@@ -153,7 +154,7 @@ internal fun Cursor.parsePackageName(peek: Boolean = false) = parseSymbol(anythi
 
 internal fun Cursor.parseAbiType(peek: Boolean = false): AbiType? {
     val cursor = subCursor(peek)
-    // A type will either be a qualified name (kotlin/Array) or a type reference (#A)
+    // A type will either be a qualified name (kotlin/Array), or a type reference (#A)
     // try to parse a qualified name and a type reference if it doesn't exist
     cursor.parseTypeReference()?.let {
         return it
@@ -161,11 +162,21 @@ internal fun Cursor.parseAbiType(peek: Boolean = false): AbiType? {
     val abiQualifiedName = cursor.parseAbiQualifiedName() ?: return null
     val typeArgs = cursor.parseTypeArgs() ?: emptyList()
     val nullability = cursor.parseNullability(assumeNotNull = true)
-    return SimpleTypeImpl(
+    val type = SimpleTypeImpl(
         ClassReferenceImpl(abiQualifiedName),
         arguments = typeArgs,
         nullability = nullability,
     )
+    if (cursor.parseSymbol("|") != null) {
+        return UnionTypeImpl(buildList {
+            add(type)
+            while (true) {
+                add(cursor.parseAbiType() ?: return null)
+                if (cursor.parseSymbol("|") == null) break
+            }
+        })
+    }
+    return type
 }
 
 internal fun Cursor.parseTypeArgs(): List<AbiTypeArgument>? {

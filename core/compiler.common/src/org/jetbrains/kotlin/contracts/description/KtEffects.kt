@@ -28,6 +28,14 @@ class KtConditionalEffectDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitConditionalEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtConditionalEffectDeclaration<*, *>) return false
+        return effect == other.effect && condition == other.condition
+    }
+
+    override fun hashCode(): Int = 31 * effect.hashCode() + condition.hashCode()
 }
 
 
@@ -43,6 +51,14 @@ class KtConditionalReturnsDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitConditionalReturnsDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtConditionalReturnsDeclaration<*, *>) return false
+        return argumentsCondition == other.argumentsCondition && returnsEffect == other.returnsEffect
+    }
+
+    override fun hashCode(): Int = 31 * argumentsCondition.hashCode() + returnsEffect.hashCode()
 }
 
 
@@ -56,6 +72,14 @@ class KtReturnsEffectDeclaration<Type, Diagnostic>(val value: KtConstantReferenc
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitReturnsEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtReturnsEffectDeclaration<*, *>) return false
+        return value == other.value
+    }
+
+    override fun hashCode(): Int = value.hashCode()
 }
 
 
@@ -72,6 +96,15 @@ open class KtCallsEffectDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitCallsEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || other.javaClass != javaClass) return false
+        other as KtCallsEffectDeclaration<*, *>
+        return valueParameterReference == other.valueParameterReference && kind == other.kind
+    }
+
+    override fun hashCode(): Int = 31 * valueParameterReference.hashCode() + kind.hashCode()
 }
 
 
@@ -84,6 +117,15 @@ open class KtHoldsInEffectDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitHoldsInEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || other.javaClass != javaClass) return false
+        other as KtHoldsInEffectDeclaration<*, *>
+        return argumentsCondition == other.argumentsCondition && valueParameterReference == other.valueParameterReference
+    }
+
+    override fun hashCode(): Int = 31 * argumentsCondition.hashCode() + valueParameterReference.hashCode()
 }
 
 /**
@@ -97,6 +139,14 @@ class KtReturnsResultOfDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitReturnsResultOfEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtReturnsResultOfDeclaration<*, *>) return false
+        return valueParameterReference == other.valueParameterReference
+    }
+
+    override fun hashCode(): Int = valueParameterReference.hashCode()
 }
 
 /**
@@ -110,6 +160,14 @@ class KtReturnsParameterDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitReturnsParameterEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtReturnsParameterDeclaration<*, *>) return false
+        return valueParameterReference == other.valueParameterReference
+    }
+
+    override fun hashCode(): Int = valueParameterReference.hashCode()
 }
 
 class KtErroneousCallsEffectDeclaration<Type, Diagnostic>(
@@ -121,4 +179,9 @@ class KtErroneousCallsEffectDeclaration<Type, Diagnostic>(
 
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R =
         contractDescriptionVisitor.visitErroneousCallsEffectDeclaration(this, data)
+
+    override fun equals(other: Any?): Boolean =
+        super.equals(other) && diagnostic == (other as KtErroneousCallsEffectDeclaration<*, *>).diagnostic
+
+    override fun hashCode(): Int = 31 * super.hashCode() + diagnostic.hashCode()
 }

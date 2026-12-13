@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilat
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.Companion.assertSuccess
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.Success
 import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestExecutable
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.ForcedNoopTestRunner
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.testProcessExecutor
@@ -93,7 +94,7 @@ class InfrastructureDumpedTestListingTest : AbstractNativeSimpleTest() {
                 GTestListing.parse(listing).toSet()
             }
 
-            assertEquals(extractedTestListing, dumpedTestListing)
+            assertEquals(dumpedTestListing, extractedTestListing)
 
             runExecutableAndVerify(executableTestCase, testExecutable) // <-- run executable and verify
         }

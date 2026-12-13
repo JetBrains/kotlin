@@ -11,3 +11,8 @@ ERROR: Unable to construct the annotation AddTestImport: Error resolving annotat
 status: failure
 ERROR: Unable to construct the annotation AddTestImport: Error resolving annotation argument: Unresolved name: unknownValue
 WARNING: Unable to construct the annotation AddTestImport: Error resolving annotation argument: Unresolved name: unknownValue
+
+-- refinement of a non-PSI source in the script session --
+status: failure
+ERROR: Unable to construct the annotation AddTestImport: Error resolving annotation argument: Unresolved name: unknownValue
+WARNING: Unable to construct the annotation AddTestImport: Error resolving annotation argument: Unresolved name: unknownValue

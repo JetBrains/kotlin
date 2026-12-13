@@ -26,7 +26,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                             true,
                             false,
                             false,
-                            DokkaDefaults.documentedVisibilities
                         )
                     )
                 }
@@ -193,7 +192,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                             reportUndocumented = false,
                             skipDeprecated = true,
                             suppress = false,
-                            documentedVisibilities = DokkaDefaults.documentedVisibilities
                         )
                     )
                 }
@@ -232,7 +230,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                             false,
                             false,
                             false,
-                            DokkaDefaults.documentedVisibilities
                         )
                     )
                 }

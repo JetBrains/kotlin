@@ -25,7 +25,7 @@ sealed class ConeKotlinType : ConeKotlinTypeProjection(), KotlinTypeMarker, Type
      */
     abstract val typeArguments: Array<out ConeTypeProjection>
 
-    @Deprecated("Useless call. Receiver is already a ConeKotlinType.", level = DeprecationLevel.ERROR)
+    @Deprecated("Useless call. Receiver is already a ConeKotlinType.", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
     final override val type: ConeKotlinType
         get() = this
 
@@ -48,7 +48,7 @@ sealed class ConeKotlinType : ConeKotlinTypeProjection(), KotlinTypeMarker, Type
 @Suppress("NOTHING_TO_INLINE")
 inline fun KotlinTypeMarker.asCone(): ConeKotlinType = this as ConeKotlinType
 
-@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR)
+@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
 fun ConeKotlinType.asCone(): ConeKotlinType = this
 
 /**

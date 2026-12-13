@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.name.SpecialNames
 
 internal fun KaRendererBuilder.pushParameterRenderers() {
     push(ValueParameterListRenderer)
@@ -176,7 +177,10 @@ private object ContextParameterRenderer : KaPieceRenderer<KaContextParameterSymb
     override fun render(value: KaContextParameterSymbol, next: () -> Unit): Boolean {
         render(value, KaPiece.ContextParameterAnnotations)
         render(value, KaPiece.SymbolModifiers)
-        render(value, KaPiece.SymbolName)
+        // A context parameter without a name is rendered as its type, as it's written in source code
+        if (value.hasName) {
+            render(value, KaPiece.SymbolName)
+        }
         render(value, KaPiece.ContextParameterType)
 
         return true
@@ -194,11 +198,20 @@ private object ContextParameterAnnotationsRenderer : KaPieceRenderer<KaContextPa
 private object ContextParameterTypeRenderer : KaPieceRenderer<KaContextParameterSymbol>(KaPiece.ContextParameterType) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaContextParameterSymbol, next: () -> Unit): Boolean {
-        output.punctuation(":").space()
+        if (value.hasName) {
+            output.punctuation(":").space()
+        }
         render(value.returnType, KaPiece.Type)
         return true
     }
 }
+
+/**
+ * Whether this context parameter has a name. A context parameter without a name, as in `context(String)`, and a context receiver from
+ * metadata without context parameters are named [SpecialNames.NO_NAME_PROVIDED].
+ */
+private val KaContextParameterSymbol.hasName: Boolean
+    get() = name != SpecialNames.NO_NAME_PROVIDED
 
 private object TypeParameterListRenderer : KaPieceRenderer<KaDeclarationSymbol>(KaPiece.TypeParameterList) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)

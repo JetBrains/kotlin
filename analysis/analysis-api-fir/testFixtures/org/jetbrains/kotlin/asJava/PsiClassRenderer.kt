@@ -10,6 +10,7 @@ import com.intellij.psi.util.MethodSignature
 import org.jetbrains.kotlin.analysis.internal.utils.IndentedTextBuilder
 import org.jetbrains.kotlin.analysis.internal.utils.buildIndentedText
 import org.jetbrains.kotlin.load.java.JvmAbi
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 
 fun PsiClass.renderClass() = PsiClassRenderer.renderClass(this)
@@ -241,10 +242,11 @@ class PsiClassRenderer private constructor(
             .joinToString(separator = " ", postfix = " ")
             .takeIf { it.isNotBlank() }
             ?: ""
+        val prefix = annotations + renderDeprecation()
 
-        val initializingClass = initializingClass ?: return "$annotations$name"
+        val initializingClass = initializingClass ?: return "$prefix$name"
         return buildIndentedText {
-            append(annotations)
+            append(prefix)
             appendLine("$name {")
             renderMembers(initializingClass)
             append("}")
@@ -337,6 +339,7 @@ class PsiClassRenderer private constructor(
         annotationsBuffer.sort()
 
         val resultBuffer = StringBuffer(annotationsBuffer.joinToString(separator = ""))
+        resultBuffer.append(renderDeprecation())
         for (modifier in PsiModifier.MODIFIERS.filter(::hasModifierProperty)) {
             if (modifier != PsiModifier.FINAL || !(this is PsiClass && this.isEnum)) {
                 resultBuffer.append(modifier).append(" ")
@@ -344,4 +347,24 @@ class PsiClassRenderer private constructor(
         }
         return resultBuffer.toString()
     }
+
+    /**
+     * Marks a declaration whose deprecation disagrees with its deprecation annotations: a deprecated declaration without
+     * such an annotation, such as an accessor of a deprecated property, or an annotated declaration that isn't deprecated.
+     */
+    private fun PsiModifierListOwner.renderDeprecation(): String {
+        if (this !is PsiDocCommentOwner) return ""
+
+        val hasDeprecationAnnotation = annotations.any { it.qualifiedName in DEPRECATED_ANNOTATIONS }
+        return when {
+            isDeprecated == hasDeprecationAnnotation -> ""
+            hasDeprecationAnnotation -> "/* not deprecated */ "
+            else -> "/* deprecated */ "
+        }
+    }
 }
+
+private val DEPRECATED_ANNOTATIONS: Set<String> = setOf(
+    CommonClassNames.JAVA_LANG_DEPRECATED,
+    StandardClassIds.Annotations.Deprecated.asFqNameString(),
+)

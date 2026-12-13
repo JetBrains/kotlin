@@ -13,6 +13,8 @@ interface Properties {
     val ctx5Parenthesized: context(Int) (String).
     val named: context(a: Int)
     val severalEntries: context(Int, String)
+    val namedAndUnnamedEntries: context(a: Int, String)
+    val nullableWithType: (context(Int) String)?
     val annotated: context(@Anno("1" + "2") Int)
     val suspendModifier: suspend context(Int)
     val typeArgument: List<context(Int)>

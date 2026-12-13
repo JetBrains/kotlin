@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.incremental.storage.StringExternalizer
 import java.io.DataInput
 import java.io.DataOutput
 
-internal object KlibEntrySnapshotExternalizer : DataExternalizer<KlibEntrySnapshot> {
+object KlibEntrySnapshotExternalizer : DataExternalizer<KlibEntrySnapshot> {
 
     override fun save(output: DataOutput, snapshot: KlibEntrySnapshot) {
         ListExternalizer(KlibSnapshotExternalizer).save(output, snapshot.klibFileSnapshots)

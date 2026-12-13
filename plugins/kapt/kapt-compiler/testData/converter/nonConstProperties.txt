@@ -88,47 +88,47 @@ public final class ConstReferences {
     private static final boolean booleanFalse = false;
 
     public final boolean getBooleanFalse() {
-        return false;
+        throw null;
     }
     private static final boolean booleanTrue = true;
 
     public final boolean getBooleanTrue() {
-        return false;
+        throw null;
     }
 
     public final int getInt11() {
-        return 0;
+        throw null;
     }
     private static final int int11 = 11;
     private static final byte byte12 = (byte)12;
 
     public final byte getByte12() {
-        return 0;
+        throw null;
     }
 
     public final short getShort13() {
-        return 0;
+        throw null;
     }
     private static final short short13 = (short)13;
     private static final char charC = 'C';
 
     public final char getCharC() {
-        return '\u0000';
+        throw null;
     }
 
     public final long getLong14() {
-        return 0L;
+        throw null;
     }
     private static final long long14 = 14L;
     private static final float float15 = 1.5F;
 
     public final float getFloat15() {
-        return 0.0F;
+        throw null;
     }
     private static final double double16 = 1.6;
 
     public final double getDouble16() {
-        return 0.0;
+        throw null;
     }
     private static final int uint21 = 21;
     private static final byte ubyte22 = (byte)22;
@@ -137,7 +137,7 @@ public final class ConstReferences {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getString() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String string = "Hello, world!";
@@ -326,47 +326,47 @@ public final class Literals {
     private static final boolean booleanFalse = false;
 
     public final boolean getBooleanFalse() {
-        return false;
+        throw null;
     }
     private static final boolean booleanTrue = true;
 
     public final boolean getBooleanTrue() {
-        return false;
+        throw null;
     }
 
     public final int getInt11() {
-        return 0;
+        throw null;
     }
     private static final int int11 = 11;
     private static final byte byte12 = (byte)12;
 
     public final byte getByte12() {
-        return 0;
+        throw null;
     }
 
     public final short getShort13() {
-        return 0;
+        throw null;
     }
     private static final short short13 = (short)13;
     private static final char charC = 'C';
 
     public final char getCharC() {
-        return '\u0000';
+        throw null;
     }
 
     public final long getLong14() {
-        return 0L;
+        throw null;
     }
     private static final long long14 = 14L;
     private static final float float15 = 1.5F;
 
     public final float getFloat15() {
-        return 0.0F;
+        throw null;
     }
     private static final double double16 = 1.6;
 
     public final double getDouble16() {
-        return 0.0;
+        throw null;
     }
     private static final int uint21 = 21;
     private static final byte ubyte22 = (byte)22;
@@ -375,7 +375,7 @@ public final class Literals {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getString() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String string = "Hello, world!";
@@ -414,14 +414,14 @@ public final class Other {
 
     @org.jetbrains.annotations.NotNull()
     public final kotlin.reflect.KProperty0<java.lang.String> getReference() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final kotlin.reflect.KProperty0<java.lang.String> reference = null;
 
     @org.jetbrains.annotations.NotNull()
     public final Other getThiz() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final Other thiz = null;

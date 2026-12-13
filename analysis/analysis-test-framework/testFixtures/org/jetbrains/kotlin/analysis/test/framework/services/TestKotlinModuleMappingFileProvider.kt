@@ -15,12 +15,12 @@ import org.jetbrains.kotlin.test.services.TestServices
 
 class TestKotlinModuleMappingFileProvider(private val testServices: TestServices) : KotlinModuleMappingFileProvider {
     private val delegate by lazy {
-        val binaryRoots = StandaloneProjectFactory.getAllBinaryRoots(
+        val binaryRoots = StandaloneProjectFactory.getAllBinaryRootFiles(
             testServices.ktTestModuleStructure.mainAndBinaryKtModules,
             testServices.environmentManager.getApplicationEnvironment(),
         )
 
-        KotlinStandaloneModuleMappingFileProvider(binaryRoots.map { it.file })
+        KotlinStandaloneModuleMappingFileProvider(binaryRoots)
     }
 
     override fun findModuleMappingFiles(scope: GlobalSearchScope): Collection<VirtualFile> = delegate.findModuleMappingFiles(scope)

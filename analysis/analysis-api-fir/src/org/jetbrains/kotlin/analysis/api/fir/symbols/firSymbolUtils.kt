@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.types.ConeDynamicType
 import org.jetbrains.kotlin.fir.types.create
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.SpecialNames
 
 context(analysisSession: KaFirSession)
 internal fun FirFunctionSymbol<*>.createKtValueParameters(): List<KaValueParameterSymbol> {
@@ -81,7 +82,7 @@ private fun createContextReceiver(
     contextParameter: FirValueParameterSymbol
 ) = KaFirContextReceiver(
     firSymbolBuilder.typeBuilder.buildKtType(contextParameter.resolvedReturnType),
-    contextParameter.name,
+    contextParameter.name.takeUnless { it == SpecialNames.NO_NAME_PROVIDED },
     analysisSession.token
 )
 

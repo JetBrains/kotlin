@@ -8,7 +8,7 @@ final class Controller$multipleSuspensions$1 {
     synthetic final field this$0: Controller
     inner (anonymous) class Controller$multipleSuspensions$1
     method <init>(p0: Controller, p1: kotlin.coroutines.Continuation): void
-    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
+    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
 }
 
 @kotlin.coroutines.jvm.internal.DebugMetadata
@@ -21,7 +21,7 @@ final class Controller$nonTailCall$1 {
     synthetic final field this$0: Controller
     inner (anonymous) class Controller$nonTailCall$1
     method <init>(p0: Controller, p1: kotlin.coroutines.Continuation): void
-    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.NotNull p0: java.lang.Object): java.lang.Object
+    public final @org.jetbrains.annotations.Nullable method invokeSuspend(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
 }
 
 @kotlin.Metadata

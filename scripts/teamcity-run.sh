@@ -3,13 +3,18 @@
 # teamcity-run.sh - Trigger a Kotlin Aggregate build on TeamCity.
 #
 # Usage:
-#   scripts/teamcity-run.sh [OPTIONAL BRANCH]
+#   scripts/teamcity-run.sh [--direct] [OPTIONAL BRANCH]
 #   The script can also run on Windows via bash bundled with `Git for Windows`.
 #
 # Description:
-#   Starts the Aggregate build via KotlinDev_AggregateTrigger configuration on TeamCity.
+#   Starts the Aggregate build on TeamCity.
 #   Requires the TeamCity CLI 1.3.0 or newer(see the install hint printed if it is missing) and
 #   authenticates via browser login on first use.
+#
+#   With --direct, the Kotlin_KotlinDev_Aggregate configuration
+#   is started directly, skipping Kotlin_KotlinDev_AggregateTrigger for a faster feedback loop,
+#   but it can result in unrelated failures if the base commit of the Kotlin branch is not compatible
+#   with the latest kt-master in IntelliJ.
 #
 #   If OPTIONAL BRANCH is given, the build is triggered for that branch directly.
 #   Otherwise, the script uses the current Git branch: it pushes any un-pushed
@@ -19,7 +24,12 @@ set -euo pipefail
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$SCRIPT_DIR/.."
 
+CONFIGURATION="Kotlin_KotlinDev_AggregateTrigger"
 BRANCH="${1:-}"
+if [ "$BRANCH" = "--direct" ]; then
+    CONFIGURATION="Kotlin_KotlinDev_Aggregate"
+    BRANCH="${2:-}"
+fi
 
 if ! command -v teamcity >/dev/null 2>&1; then
     cat <<'EOF'
@@ -53,7 +63,7 @@ fi
 
 if [ -n "$BRANCH" ]; then
     echo "Triggering TeamCity run for branch '$BRANCH'..."
-    teamcity run start Kotlin_KotlinDev_AggregateTrigger --branch "$BRANCH"
+    teamcity run start "$CONFIGURATION" --branch "$BRANCH"
     exit 0
 fi
 
@@ -82,4 +92,4 @@ else
     git push -u origin HEAD
 fi
 
-teamcity run start Kotlin_KotlinDev_AggregateTrigger --branch @this
+teamcity run start "$CONFIGURATION" --branch @this

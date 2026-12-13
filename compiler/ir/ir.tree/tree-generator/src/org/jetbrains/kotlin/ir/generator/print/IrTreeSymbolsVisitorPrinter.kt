@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.generator.model.ListField
 import org.jetbrains.kotlin.ir.generator.model.symbol.symbolVisitorMethodName
 import org.jetbrains.kotlin.ir.generator.symbolVisitorType
 import org.jetbrains.kotlin.ir.generator.typeVisitorVoidType
+import org.jetbrains.kotlin.utils.withIndent
 
 internal class IrTreeSymbolsVisitorPrinter(
     printer: ImportCollectingPrinter,
@@ -40,17 +41,6 @@ internal class IrTreeSymbolsVisitorPrinter(
         println()
         printVisitTypeMethod(name = "visitType", hasDataParameter = false, modality = null, override = true)
         printBlock { println("type.classifierOrNull?.let { visitSymbol(container, it) }") }
-        println()
-        printVisitAnnotationUsageDeclaration(hasDataParameter = false, modality = null, override = true)
-        printBlock {
-            printlnMultiLine(
-                """
-                visitReferencedConstructor(annotationUsage, annotationUsage.symbol)
-                visitTypeRecursively(annotationUsage, annotationUsage.type)
-                visitElement(annotationUsage)
-                """.trimIndent()
-            )
-        }
     }
 
     override fun shouldPrintVisitWithDataMethod(): Boolean = false
@@ -66,11 +56,14 @@ internal class IrTreeSymbolsVisitorPrinter(
         hasDataParameter: Boolean,
         transformTypes: Boolean,
     ): Unit = with(printer) {
+        if (element == IrTree.annotation) { // TODO KT-55928 Drop this hack when `symbol` is removed from IrAnnotation
+            print("if (expression.symbol.isBound)")
+            printBlock { println("visitReferencedClass(expression, expression.classSymbol)") }
+            return
+        }
+
         if (element.implementations.isNotEmpty()) {
             val fieldsWithSymbol = element.allFields.filter {
-                if (element == IrTree.annotation) { // TODO KT-55928 Drop this hack when `symbol` is removed from IrAnnotation
-                    return@filter it.symbolClass != null && it.name != "symbol"
-                }
                 it.symbolClass != null
             }
             fieldsWithSymbol.forEach { visitField(element, it) }

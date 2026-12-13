@@ -23,7 +23,7 @@ import org.jetbrains.dokka.utilities.LoggingLevel
  */
 internal fun <T> runDokkaAnalysis(configuration: DokkaConfigurationImpl, convert: (DModule, DokkaContext) -> T): T? {
     val logger = DokkaConsoleLogger(LoggingLevel.WARN)
-    val context: DokkaContext = DokkaContext.create(configuration, logger, pluginOverrides = listOf(KdmDokkaPlugin()))
+    val context: DokkaContext = DokkaContext.create(configuration, logger, pluginOverrides = emptyList())
     val generation = context.single(CoreExtensions.generation) as SingleModuleGeneration
     try {
         generation.validityCheck(context)

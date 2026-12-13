@@ -1,0 +1,76 @@
+FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanParameterArgumentsKt]]
+  facadeFqName: BooleanParameterArgumentsKt
+  partSimpleName: "BooleanParameterArgumentsKt"
+  PACKAGE_DIRECTIVE
+  IMPORT_LIST
+  FUNCTION[fqName=returnsBooleanReceiver, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=returnsBooleanReceiver]
+    contract: [ effect:ReturnsParameter(bparam(-1)) ]
+    origin: Facade(className=BooleanParameterArgumentsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    MODIFIER_LIST[public]
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Boolean]
+          isClassRef: true
+    VALUE_PARAMETER_LIST
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Boolean]
+          isClassRef: true
+  FUNCTION[fqName=returnsBooleanParameter, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=returnsBooleanParameter]
+    contract: [ effect:ReturnsParameter(bparam(0)) ]
+    origin: Facade(className=BooleanParameterArgumentsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    MODIFIER_LIST[public]
+    VALUE_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
+        TYPE_REFERENCE
+          USER_TYPE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=kotlin]
+            REFERENCE_EXPRESSION[referencedName=Boolean]
+              isClassRef: true
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Boolean]
+          isClassRef: true
+  FUNCTION[fqName=booleanIsNotNull, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=booleanIsNotNull]
+    contract: [ effect:Returns(WILDCARD) -> bparam(0) != null ]
+    origin: Facade(className=BooleanParameterArgumentsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    MODIFIER_LIST[public]
+    VALUE_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
+        TYPE_REFERENCE
+          USER_TYPE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=kotlin]
+            REFERENCE_EXPRESSION[referencedName=Boolean]
+              isClassRef: true
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Unit]
+          isClassRef: true
+  FUNCTION[fqName=booleanIsInstance, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=booleanIsInstance]
+    contract: [ effect:Returns(WILDCARD) -> bparam(0) is KotlinClassTypeBean(classId=kotlin/Boolean, arguments=[], nullable=false, abbreviatedType=null) ]
+    origin: Facade(className=BooleanParameterArgumentsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    MODIFIER_LIST[public]
+    VALUE_PARAMETER_LIST
+      VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
+        TYPE_REFERENCE
+          USER_TYPE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=kotlin]
+            REFERENCE_EXPRESSION[referencedName=Boolean]
+              isClassRef: true
+    TYPE_REFERENCE
+      USER_TYPE
+        USER_TYPE
+          REFERENCE_EXPRESSION[referencedName=kotlin]
+        REFERENCE_EXPRESSION[referencedName=Unit]
+          isClassRef: true

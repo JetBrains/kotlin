@@ -309,3 +309,15 @@ internal fun createTypeCheckerContext(errorTypePolicy: KaSubtypingErrorTypePolic
         stubTypesEqualToAnything = true,
     )
 }
+
+/**
+ * Whether [KaSymbolByFirBuilder.TypeBuilder.buildKtType][org.jetbrains.kotlin.analysis.api.fir.KaSymbolByFirBuilder.TypeBuilder.buildKtType]
+ * builds this type as a [KaFunctionType] rather than a [KaUsualClassType]. Type pointers check it as well, so that restoring a type
+ * agrees with building it.
+ *
+ * Type aliases are not expanded. Otherwise, a type alias pointing to a function type would be treated as a function type itself, and
+ * it would be built as a [KaFunctionType] instead of a [KaUsualClassType].
+ */
+context(analysisSession: KaFirSession)
+internal fun ConeClassLikeType.hasFunctionalClassId(): Boolean =
+    functionTypeKind(analysisSession.firSession, expandTypeAliases = false) != null

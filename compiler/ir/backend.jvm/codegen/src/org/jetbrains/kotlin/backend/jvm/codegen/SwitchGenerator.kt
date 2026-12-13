@@ -50,7 +50,7 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
         // subject is the left hand side of the first condition, provided the
         // first condition is a comparison. If the first condition is of the form:
         //
-        //     CALL EQEQ(<unsafe-coerce><UInt, Int>(var),_)
+        //     CALL EQEQ(<unsafe-coerce-to-unboxed><UInt, Int>(var),_)
         //
         // we must be trying to generate an _unsigned_ int switch, and need to
         // account for unsafe-coerce in all comparisons that arise from the
@@ -73,7 +73,7 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
     }
 
     fun IrCall.isCoerceFromUIntToInt(): Boolean =
-        symbol == context.symbols.unsafeCoerceIntrinsic
+        symbol == context.symbols.unsafeCoerceToUnboxedIntrinsic
                 && typeArguments[0]?.isUInt() == true
                 && typeArguments[1]?.isInt() == true
 
@@ -86,8 +86,8 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
     ): Switch? {
         if (subject == null) return null
         // We check that all conditions are of the form
-        //    CALL EQEQ (<unsafe-coerce><UInt,Int>(subject),
-        //               <unsafe-coerce><UInt,Int>( Constant ))
+        //    CALL EQEQ (<unsafe-coerce-to-unboxed><UInt,Int>(subject),
+        //               <unsafe-coerce-to-unboxed><UInt,Int>( Constant ))
         if (!areConstUIntComparisons(conditions)) return null
 
         // Filter repeated cases. Allowed in Kotlin but unreachable.
@@ -155,7 +155,7 @@ class SwitchGenerator(private val expression: IrWhen, private val data: BlockInf
 
     // Check that all conditions are of the form
     //
-    //  CALL EQEQ (<unsafe-coerce><UInt,Int>(subject), <unsafe-coerce><UInt,Int>( Constant ))
+    //  CALL EQEQ (<unsafe-coerce-to-unboxed><UInt,Int>(subject), <unsafe-coerce-to-unboxed><UInt,Int>( Constant ))
     //
     // where subject is taken to be the first variable compared on the left hand side, if any.
     private fun areConstUIntComparisons(conditions: List<IrCall>): Boolean {

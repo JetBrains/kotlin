@@ -44,26 +44,8 @@ internal class DokkaBase : DokkaPlugin() {
         preMergeDocumentableTransformer providing ::SuppressTagDocumentableFilter
     }
 
-    val jvmMappedMethodsFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::JvmMappedMethodsDocumentableFilterTransformer order {
-            before(kotlinArrayDocumentableReplacer)
-        }
-    }
-
-    val documentableVisibilityFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::DocumentableVisibilityFilterTransformer
-    }
-
     val obviousFunctionsVisbilityFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
         preMergeDocumentableTransformer providing ::ObviousFunctionsDocumentableFilterTransformer
-    }
-
-    val inheritedEntriesVisbilityFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::InheritedEntriesDocumentableFilterTransformer
-    }
-
-    val kotlinArrayDocumentableReplacer: Extension<PreMergeDocumentableTransformer, *, *> by extending {
-        preMergeDocumentableTransformer providing ::KotlinArrayDocumentableReplacerTransformer
     }
 
     val emptyPackagesFilter: Extension<PreMergeDocumentableTransformer, *, *> by extending {
@@ -72,10 +54,8 @@ internal class DokkaBase : DokkaPlugin() {
                 deprecatedDocumentableFilter,
                 suppressedDocumentableFilter,
                 suppressedByAnnotationsFilter,
-                documentableVisibilityFilter,
                 suppressedBySuppressTagDocumentableFilter,
                 obviousFunctionsVisbilityFilter,
-                inheritedEntriesVisbilityFilter,
             )
         }
     }
@@ -99,21 +79,11 @@ internal class DokkaBase : DokkaPlugin() {
     val sinceKotlinTransformer: Extension<DocumentableTransformer, *, *> by extending {
         CoreExtensions.documentableTransformer providing ::SinceKotlinTransformer applyIf {
             DokkaBaseInternalConfiguration.sinceKotlinRenderingEnabled
-        } order {
-            before(extensionsExtractor)
         }
-    }
-
-    val inheritorsExtractor: Extension<DocumentableTransformer, *, *> by extending {
-        CoreExtensions.documentableTransformer with InheritorsExtractorTransformer()
     }
 
     val undocumentedCodeReporter: Extension<DocumentableTransformer, *, *> by extending {
         CoreExtensions.documentableTransformer with ReportUndocumentedTransformer()
-    }
-
-    val extensionsExtractor: Extension<DocumentableTransformer, *, *> by extending {
-        CoreExtensions.documentableTransformer with ExtensionExtractorTransformer()
     }
 
     internal val sourceSetIdUniquenessChecker by extending {

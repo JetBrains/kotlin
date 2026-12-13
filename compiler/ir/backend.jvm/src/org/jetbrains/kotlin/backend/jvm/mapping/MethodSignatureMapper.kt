@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.codegen.signature.JvmSignatureWriter
 import org.jetbrains.kotlin.codegen.signature.WritingParameterToGenericSignatureMode
 import org.jetbrains.kotlin.codegen.state.extractTypeMappingModeFromAnnotation
 import org.jetbrains.kotlin.codegen.state.isMethodWithDeclarationSiteWildcardsFqName
+import org.jetbrains.kotlin.codegen.state.unboxInlineClass
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.*
@@ -76,7 +77,7 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
             val propertyName = property.name.asString()
             val propertyParent = property.parentAsClass
 
-            if (propertyParent.isAnnotationClass) return propertyName
+            if (propertyParent.isAnnotationClass && function.dispatchReceiverParameter != null) return propertyName
 
             for (i in propertyParent.superTypes.indices) {
                 if (propertyParent.superTypes[i].isJavaLangRecord()) return propertyName

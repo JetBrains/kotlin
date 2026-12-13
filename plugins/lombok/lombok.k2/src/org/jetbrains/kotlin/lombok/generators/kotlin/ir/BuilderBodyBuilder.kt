@@ -6,16 +6,25 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
+import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.fir.backend.FirMetadataSource
+import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.IrStatement
+import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.GeneratedByPlugin
 import org.jetbrains.kotlin.ir.expressions.IrBranch
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
+import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
+import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
@@ -35,6 +44,8 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.LombokNames
+import org.jetbrains.kotlin.lombok.generators.AbstractBuilderGenerator.Companion.whyNotIncludedInBuilder
+import org.jetbrains.kotlin.lombok.generators.correspondingPropertyForBuilderSetter
 import org.jetbrains.kotlin.lombok.generators.decapitalize
 import org.jetbrains.kotlin.mpp.DeclarationSymbolMarker
 import org.jetbrains.kotlin.name.CallableId
@@ -60,6 +71,8 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
  */
 object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     private val JAVA_COLLECTIONS_ID = ClassId(FqName("java.util"), Name.identifier("Collections"))
+
+    private const val NOT_INCLUDED_SETTER_DEPRECATION_MESSAGE = "Function is not included in builder"
 
     override fun IrBlockBodyBuilder.build(
         key: BuilderGeneratorKey,
@@ -98,6 +111,11 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     private fun IrBlockBodyBuilder.buildSetter(declaration: IrSimpleFunction, parameter: IrValueParameter) {
         val builderClass = declaration.parent as IrClass
         val thisParameter = declaration.dispatchReceiverParameter!!
+        if (declaration.correspondsToForPropertyWhichIsNotIncludedIntoBuilder) {
+            hideSetterForPropertyNotIncludedIntoBuilder(declaration)
+            +irReturn(irGet(thisParameter))
+            return
+        }
         val field = builderClass.findBuilderField(parameter.name) ?: return
 
         +irSetField(irGet(thisParameter), field, irGet(parameter))
@@ -105,6 +123,42 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             +irSetField(irGet(thisParameter), flagField, irTrue())
         }
         +irReturn(irGet(thisParameter))
+    }
+
+    /**
+     * Adds a @kotlin.Deprecated(HIDDEN) annotation to builder setters which are based on properties which are excluded
+     * from the builder (e.g. ones without backing field).
+     */
+    private fun IrBuilderWithScope.hideSetterForPropertyNotIncludedIntoBuilder(declaration: IrSimpleFunction) {
+        val finder = pluginContext.finderForBuiltins()
+        val deprecatedClass = finder.findClass(StandardClassIds.Annotations.Deprecated) ?: return
+        val deprecationLevelClass = finder.findClass(StandardClassIds.DeprecationLevel) ?: return
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
+        val hiddenEntry = deprecationLevelClass.owner
+            .findDeclaration<IrEnumEntry> { it.name == Name.identifier(DeprecationLevel.HIDDEN.name) } ?: return
+
+        @OptIn(UnsafeDuringIrConstructionAPI::class)
+        val deprecatedConstructor = deprecatedClass.owner.primaryConstructor ?: return
+
+        val messageIndex = deprecatedConstructor.parameters.indexOfFirst { it.name == StandardClassIds.Annotations.ParameterNames.deprecatedMessage }
+        val levelIndex = deprecatedConstructor.parameters.indexOfFirst { it.name == StandardClassIds.Annotations.ParameterNames.deprecatedLevel }
+
+        val annotation = IrAnnotationImpl.fromSymbolOwner(
+            type = deprecatedClass.defaultType,
+            constructorSymbol = deprecatedConstructor.symbol,
+        ).apply {
+            arguments[messageIndex] = IrConstImpl.string(
+                UNDEFINED_OFFSET, UNDEFINED_OFFSET,
+                pluginContext.irBuiltIns.stringType,
+                NOT_INCLUDED_SETTER_DEPRECATION_MESSAGE,
+            )
+            arguments[levelIndex] = IrGetEnumValueImpl(
+                UNDEFINED_OFFSET, UNDEFINED_OFFSET,
+                deprecationLevelClass.defaultType,
+                hiddenEntry.symbol,
+            )
+        }
+        pluginContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(declaration, annotation)
     }
 
     /**
@@ -158,6 +212,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         // Code for regular properties: generate values ...
         for (builderProperty in builderProperties) {
             if (builderProperty.name in processedNames) continue
+            if (builderProperty.correspondsToForPropertyWhichIsNotIncludedIntoBuilder) continue
             val entityProperty = entityProperties.firstOrNull { it.name == builderProperty.name } ?: continue
             if (!entityProperty.isVar) continue
             val value = buildSingularOrRegularValue(
@@ -919,4 +974,11 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             arguments[0] = receiver
         }
     }
+
+    private val IrMetadataSourceOwner.correspondsToForPropertyWhichIsNotIncludedIntoBuilder: Boolean
+        get() {
+            val fir = (metadata as? FirMetadataSource)?.fir as? FirCallableDeclaration ?: return false
+            val property = fir.correspondingPropertyForBuilderSetter as? FirPropertySymbol ?: return false
+            return property.whyNotIncludedInBuilder(parameterNames = emptySet(), resolveInProcess = false) != null
+        }
 }

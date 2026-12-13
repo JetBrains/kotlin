@@ -97,7 +97,7 @@ private class IrFileValidator(
         // This is because the children of a given element may have their own properties that need context-specific validation.
         contextUpdaters.runWithContextUpdaters(element) {
             if (element is IrAnnotationContainer) {
-                element.annotations.forEach { visitAnnotationUsage(it) }
+                element.annotations.forEach { visitAnnotation(it) }
             }
             element.acceptChildrenVoid(this)
         }
@@ -108,9 +108,9 @@ private class IrFileValidator(
         }
     }
 
-    override fun visitAnnotationUsage(annotationUsage: IrAnnotation) {
+    override fun visitAnnotation(expression: IrAnnotation) {
         context.withinAnnotationUsageSubTree {
-            super.visitAnnotationUsage(annotationUsage)
+            super.visitAnnotation(expression)
         }
     }
 
@@ -150,7 +150,7 @@ private class IrFileValidator(
         // otherwise the type would be seen as out-of-scope.
         typeContextUpdaters.runWithContextUpdaters(container) {
             super.visitType(container, type)
-            type.annotations.forEach { visitAnnotationUsage(it) }
+            type.annotations.forEach { visitAnnotation(it) }
             for (checker in typeCheckers) {
                 checker.check(type, container, context)
             }

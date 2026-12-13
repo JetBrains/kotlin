@@ -1,0 +1,98 @@
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/test : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: returnsOwnType()Ltest/generation/test;
+ *   public final fun returnsOwnType(): test/generation/test?
+ *
+ *   // field: samePackageType:Ltest/generation/Names;
+ *   // getter: getSamePackageType()Ltest/generation/Names;
+ *   public final val samePackageType: test/generation/Names?
+ *     public final get
+ *
+ *   // nested class: Inner
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class test {
+
+    public test() {
+        super();
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final Names getSamePackageType() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Names samePackageType = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final test returnsOwnType() {
+        throw null;
+    }
+
+    /**
+     * public final inner class test/generation/test.Inner : kotlin/Any {
+     *
+     *   // signature: <init>(Ltest/generation/test;)V
+     *   public constructor()
+     *
+     *   // signature: returnsEnclosingType()Ltest/generation/test;
+     *   public final fun returnsEnclosingType(): test/generation/test?
+     *
+     *   // field: innerSamePackageType:Ltest/generation/Names;
+     *   // getter: getInnerSamePackageType()Ltest/generation/Names;
+     *   public final val innerSamePackageType: test/generation/Names?
+     *     public final get
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public final class Inner {
+
+        public Inner() {
+            super();
+        }
+
+        @org.jetbrains.annotations.Nullable()
+        public final Names getInnerSamePackageType() {
+            throw null;
+        }
+        @org.jetbrains.annotations.Nullable()
+        private final Names innerSamePackageType = null;
+
+        @org.jetbrains.annotations.Nullable()
+        public final test returnsEnclosingType() {
+            throw null;
+        }
+    }
+}

@@ -1,0 +1,50 @@
+@kotlin.Metadata
+public final class BuilderPropertyWithoutBackingFieldKt {
+    // source: 'builderPropertyWithoutBackingField.kt'
+    public final static @org.jetbrains.annotations.NotNull method box(): java.lang.String
+    public final inner class Circle$Companion
+    public inner class Circle$CircleBuilder
+}
+
+@kotlin.Metadata
+public class Circle$CircleBuilder {
+    // source: 'builderPropertyWithoutBackingField.kt'
+    private field diameter: int
+    private field isPoint: boolean
+    private field radius: int
+    public method <init>(): void
+    public @org.jetbrains.annotations.NotNull method build(): Circle
+    public synthetic deprecated @kotlin.Deprecated(message="Function is not included in builder", level=HIDDEN) method diameter(p0: int): Circle$CircleBuilder
+    public synthetic deprecated @kotlin.Deprecated(message="Function is not included in builder", level=HIDDEN) method isPoint(p0: boolean): Circle$CircleBuilder
+    public @org.jetbrains.annotations.NotNull method radius(p0: int): Circle$CircleBuilder
+    public inner class Circle$CircleBuilder
+}
+
+@kotlin.Metadata
+public final class Circle$Companion {
+    // source: 'builderPropertyWithoutBackingField.kt'
+    private method <init>(): void
+    public synthetic method <init>(p0: kotlin.jvm.internal.DefaultConstructorMarker): void
+    public final @kotlin.jvm.JvmStatic @org.jetbrains.annotations.NotNull method builder(): Circle$CircleBuilder
+    public final inner class Circle$Companion
+    public inner class Circle$CircleBuilder
+}
+
+@kotlin.Metadata
+public final class Circle {
+    // source: 'builderPropertyWithoutBackingField.kt'
+    public final static @org.jetbrains.annotations.NotNull field Companion: Circle$Companion
+    private field radius: int
+    static method <clinit>(): void
+    public method <init>(): void
+    public final static @kotlin.jvm.JvmStatic @org.jetbrains.annotations.NotNull method builder(): Circle$CircleBuilder
+    public final @org.jetbrains.annotations.NotNull method describe(): java.lang.String
+    public final method getDiameter(): int
+    public final method getRadius(): int
+    public final method isPoint(): boolean
+    public final method setDiameter(p0: int): void
+    public final method setPoint(p0: boolean): void
+    public final method setRadius(p0: int): void
+    public final inner class Circle$Companion
+    public inner class Circle$CircleBuilder
+}

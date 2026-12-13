@@ -1,0 +1,257 @@
+FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
+  CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Builder(builderMethodName = <null>, buildMethodName = <null>, builderClassName = <null>, toBuilder = <null>, access = <null>, setterPrefix = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Circle
+    PROPERTY name:radius visibility:public modality:FINAL [var]
+      FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private
+        EXPRESSION_BODY
+          CONST Int type=kotlin.Int value=0
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-radius> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        correspondingProperty: PROPERTY name:radius visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-radius> (): kotlin.Int declared in <root>.Circle'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<get-radius>' type=<root>.Circle origin=null
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<set-radius> visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+        correspondingProperty: PROPERTY name:radius visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<set-radius>' type=<root>.Circle origin=null
+            value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Circle.<set-radius>' type=kotlin.Int origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:CircleBuilder modality:OPEN visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Circle.CircleBuilder
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Circle.CircleBuilder [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:CircleBuilder modality:OPEN visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:build visibility:public modality:OPEN returnType:<root>.Circle
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+        BLOCK_BODY
+          VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:<root>.Circle [val]
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Circle' type=<root>.Circle origin=null
+          CALL 'public final fun <set-radius> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Circle' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
+            ARG <set-?>: GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle.CircleBuilder origin=null
+          RETURN type=kotlin.Nothing from='public open fun build (): <root>.Circle declared in <root>.Circle.CircleBuilder'
+            GET_VAR 'val tmp_0: <root>.Circle declared in <root>.Circle.CircleBuilder.build' type=<root>.Circle origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:diameter visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:diameter index:1 type:kotlin.Int
+        annotations:
+          Deprecated(message = "Function is not included in builder", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun diameter (diameter: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder'
+            GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.diameter' type=<root>.Circle.CircleBuilder origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:isPoint visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:isPoint index:1 type:kotlin.Boolean
+        annotations:
+          Deprecated(message = "Function is not included in builder", replaceWith = <null>, level = DeprecationLevel.HIDDEN)
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun isPoint (isPoint: kotlin.Boolean): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder'
+            GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.isPoint' type=<root>.Circle.CircleBuilder origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:radius visibility:public modality:OPEN returnType:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:radius index:1 type:kotlin.Int
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.radius' type=<root>.Circle.CircleBuilder origin=null
+            value: GET_VAR 'radius: kotlin.Int declared in <root>.Circle.CircleBuilder.radius' type=kotlin.Int origin=null
+          RETURN type=kotlin.Nothing from='public open fun radius (radius: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder'
+            GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.radius' type=<root>.Circle.CircleBuilder origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:diameter visibility:private modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:diameter type:kotlin.Int visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-diameter> visibility:private modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:diameter visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='private final fun <get-diameter> (): kotlin.Int declared in <root>.Circle.CircleBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:diameter type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<get-diameter>' type=<root>.Circle.CircleBuilder origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-diameter> visibility:private modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:diameter visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:diameter type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<set-diameter>' type=<root>.Circle.CircleBuilder origin=null
+              value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Circle.CircleBuilder.<set-diameter>' type=kotlin.Int origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:isPoint visibility:private modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:isPoint type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-isPoint> visibility:private modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:isPoint visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='private final fun <get-isPoint> (): kotlin.Boolean declared in <root>.Circle.CircleBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:isPoint type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<get-isPoint>' type=<root>.Circle.CircleBuilder origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-isPoint> visibility:private modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:isPoint visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:isPoint type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<set-isPoint>' type=<root>.Circle.CircleBuilder origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.Circle.CircleBuilder.<set-isPoint>' type=kotlin.Boolean origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:radius visibility:private modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-radius> visibility:private modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:radius visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='private final fun <get-radius> (): kotlin.Int declared in <root>.Circle.CircleBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<get-radius>' type=<root>.Circle.CircleBuilder origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-radius> visibility:private modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.CircleBuilder
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:radius visibility:private modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<set-radius>' type=<root>.Circle.CircleBuilder origin=null
+              value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Circle.CircleBuilder.<set-radius>' type=kotlin.Int origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Circle.Companion
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] visibility:private returnType:<root>.Circle.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.Circle.CircleBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle.Companion
+        annotations:
+          JvmStatic
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Circle.CircleBuilder declared in <root>.Circle.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Circle [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:describe visibility:public modality:FINAL returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun describe (): kotlin.String declared in <root>.Circle'
+          STRING_CONCATENATION type=kotlin.String
+            CALL 'public final fun <get-radius> (): kotlin.Int declared in <root>.Circle' type=kotlin.Int origin=GET_PROPERTY
+              ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.describe' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+            CONST String type=kotlin.String value=" "
+            CALL 'public final fun <get-diameter> (): kotlin.Int declared in <root>.Circle' type=kotlin.Int origin=GET_PROPERTY
+              ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.describe' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+            CONST String type=kotlin.String value=" "
+            CALL 'public final fun <get-isPoint> (): kotlin.Boolean declared in <root>.Circle' type=kotlin.Boolean origin=GET_PROPERTY
+              ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.describe' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+    PROPERTY name:diameter visibility:public modality:FINAL [var]
+      FUN name:<get-diameter> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        correspondingProperty: PROPERTY name:diameter visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-diameter> (): kotlin.Int declared in <root>.Circle'
+            CALL 'public final fun times (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MUL
+              ARG <this>: CALL 'public final fun <get-radius> (): kotlin.Int declared in <root>.Circle' type=kotlin.Int origin=GET_PROPERTY
+                ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<get-diameter>' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+              ARG other: CONST Int type=kotlin.Int value=2
+      FUN name:<set-diameter> visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+        correspondingProperty: PROPERTY name:diameter visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          CALL 'public final fun <set-radius> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Circle' type=kotlin.Unit origin=EQ
+            ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<set-diameter>' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+            ARG <set-?>: CALL 'public final fun div (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=DIV
+              ARG <this>: GET_VAR 'value: kotlin.Int declared in <root>.Circle.<set-diameter>' type=kotlin.Int origin=null
+              ARG other: CONST Int type=kotlin.Int value=2
+    PROPERTY name:isPoint visibility:public modality:FINAL [var]
+      FUN name:<get-isPoint> visibility:public modality:FINAL returnType:kotlin.Boolean
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        correspondingProperty: PROPERTY name:isPoint visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-isPoint> (): kotlin.Boolean declared in <root>.Circle'
+            CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+              ARG arg0: CALL 'public final fun <get-radius> (): kotlin.Int declared in <root>.Circle' type=kotlin.Int origin=GET_PROPERTY
+                ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<get-isPoint>' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+              ARG arg1: CONST Int type=kotlin.Int value=0
+      FUN name:<set-isPoint> visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Circle
+        VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Boolean
+        correspondingProperty: PROPERTY name:isPoint visibility:public modality:FINAL [var]
+        BLOCK_BODY
+          CALL 'public final fun <set-radius> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Circle' type=kotlin.Unit origin=EQ
+            ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<set-isPoint>' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+            ARG <set-?>: WHEN type=kotlin.Int origin=IF
+              BRANCH
+                if: GET_VAR 'value: kotlin.Boolean declared in <root>.Circle.<set-isPoint>' type=kotlin.Boolean origin=null
+                then: CONST Int type=kotlin.Int value=0
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CALL 'public final fun <get-radius> (): kotlin.Int declared in <root>.Circle' type=kotlin.Int origin=GET_PROPERTY
+                  ARG <this>: GET_VAR '<this>: <root>.Circle declared in <root>.Circle.<set-isPoint>' type=<root>.Circle origin=IMPLICIT_ARGUMENT
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:circle type:<root>.Circle [val]
+        CALL 'public open fun build (): <root>.Circle declared in <root>.Circle.CircleBuilder' type=<root>.Circle origin=null
+          ARG <this>: CALL 'public open fun radius (radius: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
+            ARG <this>: CALL 'public final fun builder (): <root>.Circle.CircleBuilder declared in <root>.Circle.Companion' type=<root>.Circle.CircleBuilder origin=null
+              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Circle.Companion
+            ARG radius: CONST Int type=kotlin.Int value=1
+      VAR name:result type:kotlin.String [val]
+        CALL 'public final fun describe (): kotlin.String declared in <root>.Circle' type=kotlin.String origin=null
+          ARG <this>: GET_VAR 'val circle: <root>.Circle declared in <root>.box' type=<root>.Circle origin=null
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        BLOCK type=kotlin.String origin=WHEN
+          VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.String [val]
+            GET_VAR 'val result: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+          WHEN type=kotlin.String origin=WHEN
+            BRANCH
+              if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                ARG arg0: GET_VAR 'val tmp_1: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+                ARG arg1: CONST String type=kotlin.String value="1 2 false"
+              then: CONST String type=kotlin.String value="OK"
+            BRANCH
+              if: CONST Boolean type=kotlin.Boolean value=true
+              then: STRING_CONCATENATION type=kotlin.String
+                CONST String type=kotlin.String value="Fail: "
+                GET_VAR 'val result: kotlin.String declared in <root>.box' type=kotlin.String origin=null

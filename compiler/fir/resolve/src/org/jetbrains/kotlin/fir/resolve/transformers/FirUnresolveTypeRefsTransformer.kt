@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.resolve.transformers
 
 import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.FirFunctionTypeParameter
 import org.jetbrains.kotlin.fir.builder.buildFunctionTypeParameterCopy
 import org.jetbrains.kotlin.fir.resolve.TypeResolutionConfiguration
 import org.jetbrains.kotlin.fir.types.*
@@ -92,13 +93,9 @@ private fun FirUnresolvedTypeRef.copyNode(
         receiverTypeRef = original.receiverTypeRef?.let(copyNested)
         returnTypeRef = copyNested(original.returnTypeRef)
         parameters.clear()
-        original.parameters.mapTo(parameters) { parameter ->
-            buildFunctionTypeParameterCopy(parameter) {
-                returnTypeRef = copyNested(parameter.returnTypeRef)
-            }
-        }
-        contextParameterTypeRefs.clear()
-        original.contextParameterTypeRefs.mapTo(contextParameterTypeRefs) { copyNested(it) }
+        original.parameters.mapTo(parameters) { it.copyWith(copyNested) }
+        contextParameters.clear()
+        original.contextParameters.mapTo(contextParameters) { it.copyWith(copyNested) }
     }
 
     is FirIntersectionTypeRef -> buildIntersectionTypeRefCopy(original) {
@@ -109,6 +106,11 @@ private fun FirUnresolvedTypeRef.copyNode(
     // It has no nested type refs
     is FirDynamicTypeRef -> original
 }
+
+private fun FirFunctionTypeParameter.copyWith(copyNested: (FirTypeRef) -> FirTypeRef): FirFunctionTypeParameter =
+    buildFunctionTypeParameterCopy(this) {
+        returnTypeRef = copyNested(this@copyWith.returnTypeRef)
+    }
 
 private fun FirTypeProjection.copyWith(copyNested: (FirTypeRef) -> FirTypeRef): FirTypeProjection = when (val original = this) {
     is FirTypeProjectionWithVariance -> buildTypeProjectionWithVarianceCopy(original) {

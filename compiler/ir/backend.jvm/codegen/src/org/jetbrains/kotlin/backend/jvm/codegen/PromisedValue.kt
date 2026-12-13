@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.backend.jvm.codegen
 
-import org.jetbrains.kotlin.backend.jvm.InlineClassAbi
 import org.jetbrains.kotlin.backend.jvm.inlineClassField
-import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
+import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.ir.util.eraseIfTypeParameter
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.codegen.AsmUtil
@@ -36,8 +36,10 @@ abstract class PromisedValue(val codegen: ExpressionCodegen, val type: Type, val
         val erasedTargetType = irTarget.eraseIfTypeParameter()
 
         // Coerce inline classes
-        val isFromTypeUnboxed = InlineClassAbi.unboxType(erasedSourceType)?.let(typeMapper::mapType) == type
-        val isToTypeUnboxed = InlineClassAbi.unboxType(erasedTargetType)?.let(typeMapper::mapType) == target
+        val isFromTypeUnboxed =
+            erasedSourceType.unboxInlineClassOrNull(substituteTypeArguments = false)?.let(typeMapper::mapType) == type
+        val isToTypeUnboxed =
+            erasedTargetType.unboxInlineClassOrNull(substituteTypeArguments = false)?.let(typeMapper::mapType) == target
         if (isFromTypeUnboxed && !isToTypeUnboxed) {
             val boxed = typeMapper.mapType(erasedSourceType, TypeMappingMode.CLASS_DECLARATION)
             StackValue.boxInlineClass(type, boxed, erasedSourceType.isNullable(), mv)

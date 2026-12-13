@@ -43,7 +43,7 @@ public final class Test {
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String getTest() {
-            return null;
+            throw null;
         }
 
         @kotlin.jvm.JvmStatic()
@@ -54,7 +54,7 @@ public final class Test {
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getTest() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private static final java.lang.String test = "";

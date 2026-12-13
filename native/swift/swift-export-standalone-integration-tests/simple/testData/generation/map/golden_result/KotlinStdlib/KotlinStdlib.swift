@@ -113,6 +113,9 @@ extension ExportedKotlinPackages.kotlin.collections.Map where Self : ExportedKot
     public func isEmpty() -> Swift.Bool {
         return kotlin_collections_Map_isEmpty(self.__externalRCRef())
     }
+}
+extension ExportedKotlinPackages.kotlin.collections.Map {
+    public typealias Entry = KotlinStdlib._ExportedKotlinPackages_kotlin_collections_Map_Entry
     public subscript(
         key: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
@@ -120,9 +123,6 @@ extension ExportedKotlinPackages.kotlin.collections.Map where Self : ExportedKot
             _get(key: key)
         }
     }
-}
-extension ExportedKotlinPackages.kotlin.collections.Map {
-    public typealias Entry = KotlinStdlib._ExportedKotlinPackages_kotlin_collections_Map_Entry
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : ExportedKotlinPackages.kotlin.collections.__MutableCollection {

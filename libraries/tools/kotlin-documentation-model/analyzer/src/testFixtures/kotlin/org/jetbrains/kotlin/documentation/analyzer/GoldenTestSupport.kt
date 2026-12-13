@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.kotlin.documentation.analyzer.internal.visitElementIds
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import java.io.File
-import kotlin.text.ifEmpty
 
 /** Shared golden-file assertions for the golden test suites. */
 abstract class AbstractKdmGoldenTest {
@@ -191,12 +190,25 @@ internal fun KdType.render(): String = when (this) {
         }
         if (isSuspend) append("suspend ")
         receiverType?.let { append(it.render()).append('.') }
-        append("(${valueParameterTypes.joinToString(", ") { it.render() }}) -> ${returnType.render()}")
+        val valueParameters = valueParameters.joinToString(", ") { (name, type) ->
+            name?.let { "$it: " }.orEmpty() + type.render()
+        }
+        append("($valueParameters) -> ${returnType.render()}")
         if (isMarkedNullable) append(")?")
     }
     is KdTypeParameterType -> name + (if (isMarkedNullable) "?" else "")
     is KdDynamicType -> "dynamic"
-    is KdFlexibleType -> "${lowerBound.render()}..${upperBound.render()}"
+    is KdFlexibleType -> {
+        // Simplify rendering for case with nullability
+        val lower = lowerBound.render()
+        val upper = upperBound.render()
+
+        if ("$lower?" == upper) {
+            "$lower!"
+        } else {
+            "$lower..$upper"
+        }
+    }
     is KdDefinitelyNotNullType -> "${original.render()} & Any"
     is KdErrorUnionType -> primaryType.render()
 }
@@ -208,7 +220,7 @@ internal fun KdAnnotation.renderSource(): String =
 internal fun KdAnnotationArgumentValue.renderSource(): String = when (this) {
     is KdAnnotationArgumentValue.Annotation -> annotation.renderSource()
     is KdAnnotationArgumentValue.Array -> elements.joinToString(", ", "[", "]") { it.renderSource() }
-    is KdAnnotationArgumentValue.Classlike -> classLikeId.value.split('/')[1] + "::class"
+    is KdAnnotationArgumentValue.ClassLike -> classLikeId.value.split('/')[1] + "::class"
     is KdAnnotationArgumentValue.EnumEntry -> enumEntryId.value.split('/').let { parts ->
         parts[1] + parts[2].takeIf(String::isNotEmpty)?.let { name -> ".$name" }.orEmpty()
     }
@@ -225,15 +237,15 @@ internal fun KdAnnotationArgumentValue.renderSource(): String = when (this) {
 
 private fun typeParameters(parameters: List<KdTypeParameter>): String =
     if (parameters.isEmpty()) "" else parameters.joinToString(", ", "<", ">") { parameter ->
-        val variance = parameter.variance?.name?.lowercase()?.plus(" ").orEmpty()
+        val variance = parameter.variance.render()
         val bounds = parameter.upperBounds.filterNot { it.render() == "Any?" }
         require(bounds.size <= 1) { "Multiple bounds need a where clause" }
         (if (parameter.isReified) "reified " else "") + variance + parameter.name +
                 bounds.singleOrNull()?.let { " : ${it.render()}" }.orEmpty()
     }
 
-private fun receiver(parameter: KdExtensionReceiverParameter?): String =
-    parameter?.let { "${it.type.render()}." }.orEmpty()
+private fun receiver(receiver: KdExtensionReceiver?): String =
+    receiver?.let { "${it.type.render()}." }.orEmpty()
 
 private fun valueParameter(parameter: KdValueParameter): String {
     val defaultValue = when (val expression = parameter.defaultValueExpression) {
@@ -324,7 +336,7 @@ internal fun StringBuilder.appendSignature(
             append("fun ")
             val parameters = typeParameters(element.typeParameters)
             if (parameters.isNotEmpty()) append(parameters).append(' ')
-            append(receiver(element.extensionReceiverParameter)).append(element.name)
+            append(receiver(element.extensionReceiver)).append(element.name)
             append(element.valueParameters.joinToString(", ", "(", ")", transform = ::valueParameter))
             append(": ").append(element.returnType.render())
         }
@@ -341,7 +353,7 @@ internal fun StringBuilder.appendSignature(
             append(if (element.isMutable) "var " else "val ")
             val parameters = typeParameters(element.typeParameters)
             if (parameters.isNotEmpty()) append(parameters).append(' ')
-            append(receiver(element.extensionReceiverParameter)).append(element.name)
+            append(receiver(element.extensionReceiver)).append(element.name)
             append(": ").append(element.type.render())
             element.constExpression?.let { append(" = ").append(requireNotNull(it.expression).text) }
         }
@@ -354,9 +366,13 @@ internal fun StringBuilder.appendSignature(
     }
 }
 
+private fun KdTypeVariance.render(): String = when (this) {
+    KdTypeVariance.INVARIANT -> ""
+    KdTypeVariance.IN -> "in "
+    KdTypeVariance.OUT -> "out "
+}
+
 private fun KdTypeProjection.render(): String = when (this) {
-    is KdTypeProjection.Invariant -> type.render()
-    is KdTypeProjection.In -> "in ${type.render()}"
-    is KdTypeProjection.Out -> "out ${type.render()}"
+    is KdTypeProjection.Type -> variance.render() + type.render()
     KdTypeProjection.Star -> "*"
 }

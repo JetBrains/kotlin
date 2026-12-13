@@ -669,7 +669,7 @@ class Fir2IrCallableDeclarationsGenerator(private val c: Fir2IrComponents) : Fir
                 }
             }
 
-            val typeOrigin = if (forSetter) ConversionTypeOrigin.SETTER else ConversionTypeOrigin.DEFAULT
+            val typeOrigin = if (forSetter) ConversionTypeOrigin.SETTER else conversionScope.defaultConversionTypeOrigin()
 
             // context parameters
             function

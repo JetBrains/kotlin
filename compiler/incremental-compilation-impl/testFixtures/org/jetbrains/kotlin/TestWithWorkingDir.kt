@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import java.io.File
@@ -17,7 +17,7 @@ abstract class TestWithWorkingDir {
 
     @BeforeEach
     open fun setUp() {
-        workingDir = FileUtil.createTempDirectory(this::class.java.simpleName, null, /* deleteOnExit = */ true)
+        workingDir = FileUtilKt.createTempDirectory(this::class.java.simpleName, suffix = null, deleteOnExit = true)
     }
 
     @AfterEach

@@ -15,6 +15,7 @@ import org.jetbrains.dokka.links.Nullable
 import org.jetbrains.dokka.links.TypeConstructor
 import org.jetbrains.dokka.links.TypeParam
 import org.jetbrains.dokka.links.TypeReference
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 
 @MustRunOnChangesInAnalysisApi
@@ -92,7 +93,7 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
                 with(getter.assertNotNull("Getter")) {
                     type.name equals "String"
                 }
-                visibility.values allEquals KotlinVisibility.Public
+                visibility.values allEquals KdVisibility.PUBLIC
             }
         }
     }
@@ -115,7 +116,7 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
                 with(getter.assertNotNull("Getter")) {
                     type.name equals "Int"
                 }
-                visibility.values allEquals KotlinVisibility.Public
+                visibility.values allEquals KdVisibility.PUBLIC
             }
         }
     }
@@ -319,7 +320,7 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
                     it.name equals "T"
                     it.bounds.first().name equals "Number"
                 }
-                visibility.values allEquals KotlinVisibility.Public
+                visibility.values allEquals KdVisibility.PUBLIC
             }
         }
     }
@@ -389,7 +390,7 @@ class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "pro
                     )
                 }
                 generics counts 0
-                visibility.values allEquals KotlinVisibility.Public
+                visibility.values allEquals KdVisibility.PUBLIC
             }
         }
     }

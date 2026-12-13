@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.fir
 
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.syntax.KmpParseTreeKind
+import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 
 // This is used for API version configuration for both frontends
 // TODO: Deprecated and only used in old FP tests
@@ -37,10 +39,18 @@ class FullPipelineModularizedTestPure(config: ModularizedTestConfig) : AbstractF
             args.noReflect = true
         }
 
+        // The same as `-Xuse-kmp-parser`: the CLI selects the raw FIR builder and the syntax services by it
+        args.useKmpParser = PARSE_TREE_KIND == KmpParseTreeKind
+
         configureCompatibleApiVersion(args)
     }
 
     override fun testTotalKotlin() {
+        check(PARSE_TREE_KIND == LightTreeParseTreeKind || PARSE_TREE_KIND == KmpParseTreeKind) {
+            "The full pipeline test supports only the `light-tree` and `kmp` values of `$PARSER_PROPERTY`"
+        }
+        printSelectedParser()
+
         pinCurrentThreadToIsolatedCpu()
         for (i in 0 until PASSES) {
             println("Pass $i")

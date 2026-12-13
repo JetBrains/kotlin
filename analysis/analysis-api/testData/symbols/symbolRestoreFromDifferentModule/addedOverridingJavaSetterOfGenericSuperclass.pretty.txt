@@ -1,0 +1,5 @@
+Initial from Sources of main:
+override fun setFoo(value: kotlin.String!)
+
+Restored in Sources of restoreInContextOf:
+override fun setFoo(value: kotlin.String!)

@@ -25,5 +25,5 @@ data class ConeTypeParameterLookupTagImpl(
 @Suppress("NOTHING_TO_INLINE")
 inline fun TypeParameterMarker.asCone(): ConeTypeParameterLookupTag = this as ConeTypeParameterLookupTag
 
-@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR)
+@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
 fun ConeTypeParameterLookupTag.asCone(): ConeTypeParameterLookupTag = this

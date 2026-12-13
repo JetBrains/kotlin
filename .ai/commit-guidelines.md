@@ -17,7 +17,7 @@ IMPORTANT formatting rules:
   new line when the next word would cross 72. Do not wrap early.
 - Use imperative mood.
 - Commit messages must explain not just WHAT but also WHY and HOW.
-- Commit tests together with corresponding code changes.
+- Structure test changes as described in [Test Commit Structure](#test-commit-structure).
 - Non-functional changes (refactorings, reformats) should be in separate commits.
 
 #### Example
@@ -34,6 +34,62 @@ unblocks KT-99999, which can now be revisited.
 Co-Authored-By: Name <name@example.com>
 ```
 
+## Test Commit Structure
+
+Split test changes so that the test data diff of each commit shows exactly how that commit changes behavior.
+Every commit MUST pass all tests that cover the code it changes, not only the tests it adds.
+
+- **New test data must be committed separately, before the production change.**
+  - New test data means new test data files and new test cases added to existing test data files.
+  - Generate the expected output (`.txt` dumps, diagnostic markers, etc.) with the current code. The test must pass in
+    this commit and record the current, possibly incorrect, behavior.
+  - Commit everything the test needs to run in the same commit. In modules that keep generated test runners in the
+    repository (e.g. Analysis API), this includes the `*Generated.java` files regenerated with `./gradlew generateTests`.
+  - The subject tag of a commit that only adds tests or reproducers depends on where the tests are:
+    - Inside `compiler/testData`: `[Tests]`, e.g. `[Tests] Reproduce KT-12345`.
+    - Anywhere else: the tag of the subsystem the tests belong to.
+- **A test that fails without the production change**, because its expected output cannot record the current behavior
+  (e.g. the current behavior is a crash) or its assertions in test code fail, is committed in one of two ways:
+  - Preferably before the production change, muted with the ignore directive of its test runner (e.g. `IGNORE_BACKEND`
+    in codegen box tests, `IGNORE_FIR` in Analysis API tests) and a comment that names the failure. Make sure that the test fails for the expected reason.
+    The production change then removes the directive.
+  - Together with the production change.
+- **A test that needs the production change to compile or run** (e.g. it tests a new API, directive, test runner, or
+  compiler option) is committed together with the production change.
+- **Updated test data MUST be committed with the production change that causes the update.**
+  - This includes output files that the change creates for existing test data, such as new variant files
+    (`.latestLV.kt`, `.disabled.kt`, `.knm.*`, …), and ignore directives that the change adds or removes.
+  - This helps reviewers see how the fix actually changes semantics.
+- **Tests that check results with assertions in test code** (instead of expected output files) and pass without the
+  change can be committed before, with, or after the production change, whichever reads best.
+- **Each functional change MUST be covered by tests**: reverting it must make a test fail.
+  - If a change cannot be tested, the commit message MUST explain why.
+- Non-functional commits can go anywhere in the sequence. They must not change test data expectations.
+
+#### Example
+
+Commit 1, new test data:
+
+```
+[Tests] Add tests for overload resolution of secondary constructors
+
+The expected diagnostics reflect the current incorrect behavior: the
+call is reported as ambiguous.
+
+^KT-12345
+```
+
+Commit 2, the fix with updated test data:
+
+```
+[FIR] Fix overload resolution for secondary constructors
+
+Explain what changed and why. The test data added in the previous commit
+no longer reports the call as ambiguous.
+
+^KT-12345 Fixed
+```
+
 ## Subsystem Tags
 
 This is a list of the most popular subsystem tags to be used in the subject line prefix (see the formatting rules above).
@@ -41,7 +97,8 @@ This is a list of the most popular subsystem tags to be used in the subject line
 Where a tag maps to an [Area](guidelines.md#areas), the area name is given so you can read its docs.
 
 - `FIR` — *FIR (K2 frontend)* area.
-- `Tests` — *Test infrastructure* area.
+- `Tests` — Commits that only add or update tests (see [Test Commit Structure](#test-commit-structure)) in some subsystems; also the
+  *Test infrastructure* area.
 - `Analysis API` — *Analysis API* area.
 - `Gradle` — *Kotlin Gradle Plugin* area; general Gradle build integration.
 - `K/N` — *Backend: Native* area (Kotlin/Native).

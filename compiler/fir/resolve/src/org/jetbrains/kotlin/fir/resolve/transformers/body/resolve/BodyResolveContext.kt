@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.fir.types.FirImplicitTypeRef
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames.NO_NAME_PROVIDED
 import org.jetbrains.kotlin.name.SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
 import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
@@ -318,11 +319,7 @@ class BodyResolveContext(
         type: ConeKotlinType?,
         f: () -> T
     ): T = withTowerDataCleanup {
-        val contextParameters = owner.contextParameters.mapNotNull { receiver ->
-            runIf(!receiver.isLegacyContextReceiver()) {
-                ImplicitContextParameterValue(receiver.symbol, receiver.returnTypeRef.coneType)
-            }
-        }
+        val contextParameters = owner.contextParameters.map { ImplicitContextParameterValue(it.symbol, it.returnTypeRef.coneType) }
 
         replaceTowerDataContext(towerDataContext.addContextGroups(contextParameters))
 
@@ -1008,7 +1005,7 @@ class BodyResolveContext(
     }
 
     fun storeValueParameterIfNeeded(valueParameter: FirValueParameter, session: FirSession) {
-        if (!valueParameter.isLegacyContextReceiver() && valueParameter.name != UNDERSCORE_FOR_UNUSED_VAR) {
+        if (valueParameter.name != NO_NAME_PROVIDED && valueParameter.name != UNDERSCORE_FOR_UNUSED_VAR) {
             storeVariable(valueParameter, session)
         }
     }

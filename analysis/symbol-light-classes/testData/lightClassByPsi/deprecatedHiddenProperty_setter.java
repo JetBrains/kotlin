@@ -1,12 +1,12 @@
 public final class Test /* test.pkg.Test*/ {
   @org.jetbrains.annotations.Nullable()
+  /* deprecated */ private @org.jetbrains.annotations.Nullable() java.lang.String pOld_setter_deprecatedOnProperty = null /* initializer type: null */;
+
+  @org.jetbrains.annotations.Nullable()
   private @org.jetbrains.annotations.Nullable() java.lang.String pNew_setter = null /* initializer type: null */;
 
   @org.jetbrains.annotations.Nullable()
   private @org.jetbrains.annotations.Nullable() java.lang.String pOld_setter_deprecatedOnGetter = null /* initializer type: null */;
-
-  @org.jetbrains.annotations.Nullable()
-  private @org.jetbrains.annotations.Nullable() java.lang.String pOld_setter_deprecatedOnProperty = null /* initializer type: null */;
 
   @org.jetbrains.annotations.Nullable()
   private @org.jetbrains.annotations.Nullable() java.lang.String pOld_setter_deprecatedOnSetter = null /* initializer type: null */;

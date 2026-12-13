@@ -255,8 +255,13 @@ class Fir2IrConversionScope(val configuration: Fir2IrConfiguration) {
 
     fun parent(): IrDeclarationParent? = _parentStack.lastOrNull()
 
-    fun defaultConversionTypeOrigin(): ConversionTypeOrigin =
-        if ((parent() as? IrFunction)?.isSetter == true) ConversionTypeOrigin.SETTER else ConversionTypeOrigin.DEFAULT
+    fun defaultConversionTypeOrigin(): ConversionTypeOrigin {
+        for (parent in _parentStack.asReversed()) {
+            if (parent !is IrSimpleFunction) continue
+            if (parent.isSetter) return ConversionTypeOrigin.SETTER
+        }
+        return ConversionTypeOrigin.DEFAULT
+    }
 
     fun dispatchReceiverParameter(irClass: IrClass): IrValueParameter? {
         for (function in functionStack.asReversed()) {

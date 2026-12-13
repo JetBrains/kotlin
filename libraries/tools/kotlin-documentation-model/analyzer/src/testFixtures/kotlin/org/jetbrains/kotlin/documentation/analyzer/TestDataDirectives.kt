@@ -5,8 +5,16 @@
 
 package org.jetbrains.kotlin.documentation.analyzer
 
+import org.jetbrains.kotlin.analysis.test.framework.services.libraries.CompiledLibraryProvider
+import org.jetbrains.kotlin.analysis.test.framework.services.libraries.DispatchingTestModuleCompiler
+import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModuleCompiler
+import org.jetbrains.kotlin.analysis.test.framework.services.libraries.compiledLibraryProvider
 import org.jetbrains.kotlin.documentation.KdBundle
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.platform.CommonPlatforms
+import org.jetbrains.kotlin.platform.TargetPlatform
+import org.jetbrains.kotlin.platform.js.JsPlatforms
+import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.builders.LanguageVersionSettingsBuilder
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
@@ -15,41 +23,80 @@ import org.jetbrains.kotlin.test.directives.model.ComposedDirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.DirectiveApplicability
 import org.jetbrains.kotlin.test.directives.model.RegisteredDirectives
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
+import org.jetbrains.kotlin.test.directives.model.StringDirective
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.directives.model.singleOrZeroValue
-import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import org.jetbrains.kotlin.test.model.ArtifactKind
 import org.jetbrains.kotlin.test.model.BackendKind
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKind
+import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.AssertionsService
+import org.jetbrains.kotlin.test.services.CompilerConfigurationProvider
+import org.jetbrains.kotlin.test.services.CompilerConfigurationProviderImpl
 import org.jetbrains.kotlin.test.services.DefaultRegisteredDirectivesProvider
 import org.jetbrains.kotlin.test.services.DefaultsProvider
+import org.jetbrains.kotlin.test.services.JUnit5Assertions
+import org.jetbrains.kotlin.test.services.KotlinStandardLibrariesPathProvider
 import org.jetbrains.kotlin.test.services.KotlinTestInfo
+import org.jetbrains.kotlin.test.services.SourceFileProvider
+import org.jetbrains.kotlin.test.services.SourceFileProviderImpl
+import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
+import org.jetbrains.kotlin.test.services.TargetPlatformProvider
+import org.jetbrains.kotlin.test.services.TemporaryDirectoryManager
+import org.jetbrains.kotlin.test.services.TestModuleStructure
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.impl.ModuleStructureExtractorImpl
 import org.jetbrains.kotlin.test.services.impl.RegisteredDirectivesParser
+import org.jetbrains.kotlin.test.services.impl.TemporaryDirectoryManagerImpl
+import org.jetbrains.kotlin.test.services.isJavaFile
+import org.jetbrains.kotlin.test.services.isKtFile
+import org.jetbrains.kotlin.test.services.sourceFileProvider
+import org.jetbrains.kotlin.test.services.temporaryDirectoryManager
+import org.jetbrains.kotlin.test.services.transitiveRegularDependencies
+import org.jetbrains.kotlin.test.utils.TestDisposable
 import java.io.File
+import java.nio.file.Path
+
+/**
+ * Wrapper class for test data parsed from a single test data source file.
+ */
+internal class TestData(
+    val testServices: TestServices,
+    val testDataModules: List<TestDataModule>,
+    val visibilities: Set<KdVisibility>,
+) {
+    /** Names of the modules consumed as binary dependencies; they are compiled, not documented. */
+    val consumedAsBinary: Set<String> = testDataModules.flatMapTo(mutableSetOf()) { it.binaryDependencies }
+}
 
 /**
  * A single parsed `// MODULE:` block of a test data file, corresponding 1:1 to a [KdAnalyzerSourceSet].
  */
 internal data class TestDataModule(
-    val name: String,
+    val testModule: TestModule,
     val platform: KdAnalyzerPlatform,
     val dependsOn: Set<String>,
+    val binaryDependencies: List<String>,
     val files: Map<String, String>,
-)
+) {
+    val name: String get() = testModule.name
+}
 
 private object KdmTestDirectives : SimpleDirectivesContainer() {
     val PLATFORM: ValueDirective<KdAnalyzerPlatform> by enumDirective(
         description = "Platform of the documentation analyzer source set (JVM by default).",
         applicability = DirectiveApplicability.Module,
     )
+
+    val VISIBILITIES: StringDirective by stringDirective(
+        description = "Set of visibilities to include in the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
 }
 
 /** Adapts the shared compiler fixture format to documentation analyzer source sets. */
-internal fun parseTestDataModules(testDataFile: File): List<TestDataModule> {
+internal fun parseTestData(testDataFile: File): TestData {
     // parseModuleStructureWithoutService() omits KotlinTestInfo, but dependency lookup may request it
     // while computing escaped names even when escaping is disabled (e.g. intermediateSourceSet.kt).
     // Create the services locally so we can supply that metadata without changing the shared extractor.
@@ -82,39 +129,118 @@ internal fun parseTestDataModules(testDataFile: File): List<TestDataModule> {
         testDataFile.canonicalPath,
         ComposedDirectivesContainer(ModuleStructureDirectives, LanguageSettingsDirectives, KdmTestDirectives),
     )
-    return structure.modules.map { module ->
-        TestDataModule(
-            name = module.name,
-            platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
-            dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
-            files = module.files.associate { file ->
-                // The shared extractor retains fixture headers and pads files to their original line numbers.
-                // KDM round-trip tests need only the source following those headers.
-                val lines = file.originalContent.lines()
-                val headerEnd = lines.indexOfLast {
-                    RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE")
-                }
-                file.relativePath to lines.drop(headerEnd + 1).joinToString("\n")
-            },
+
+    services.apply {
+        register(TestModuleStructure::class, structure)
+        register(TargetPlatformProvider::class, KdmTargetPlatformProvider())
+        register(KotlinStandardLibrariesPathProvider::class, StandardLibrariesPathProviderForKotlinProject)
+        register(TemporaryDirectoryManager::class, TemporaryDirectoryManagerImpl(this))
+        register(SourceFileProvider::class, SourceFileProviderImpl(this, emptyList()))
+        register(
+            CompilerConfigurationProvider::class,
+            CompilerConfigurationProviderImpl(this, TestDisposable("KDM analyzer test data"), emptyList()),
         )
+        register(TestModuleCompiler::class, DispatchingTestModuleCompiler)
+        register(CompiledLibraryProvider::class, CompiledLibraryProvider(this))
+    }
+
+    val visibilities = when {
+        structure.allDirectives.contains(KdmTestDirectives.VISIBILITIES) -> {
+            structure.allDirectives[KdmTestDirectives.VISIBILITIES].map {
+                KdVisibility.valueOf(it.uppercase())
+            }.toSet()
+        }
+        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
+    }
+    return TestData(
+        testServices = services,
+        testDataModules = structure.modules.map { module ->
+            TestDataModule(
+                testModule = module,
+                platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
+                dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
+                binaryDependencies = module.transitiveRegularDependencies(reverseOrder = true).map { it.name },
+                files = module.files.associate { file ->
+                    // The shared extractor retains fixture headers and pads files to their original line numbers.
+                    // KDM round-trip tests need only the source following those headers.
+                    val lines = file.originalContent.lines()
+                    val headerEnd = lines.indexOfLast {
+                        RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE")
+                    }
+                    file.relativePath to lines.drop(headerEnd + 1).joinToString("\n")
+                },
+            )
+        },
+        visibilities = visibilities
+    )
+}
+
+/**
+ * Materializes the modules parsed from [file] on disk and runs [generateDocumentationBundle] over them.
+ * Modules consumed as binary dependencies are compiled to libraries and are not documented.
+ */
+internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
+    val testData = parseTestData(file)
+    try {
+        val libraries = mutableMapOf<String, List<Path>>()
+        val sourceSets = mutableListOf<KdAnalyzerSourceSet>()
+        for (module in testData.testDataModules) {
+            val classpath = buildList {
+                add(stdlibFor(module.platform).toPath())
+                module.binaryDependencies.forEach { dependency ->
+                    addAll(libraries.getValue(dependency))
+                }
+            }
+
+            if (module.name in testData.consumedAsBinary) {
+                val library = testData.testServices.compiledLibraryProvider.compileToLibrary(
+                    module.testModule,
+                    dependencyBinaryRoots = classpath,
+                )
+                libraries[module.name] = library.roots
+            } else {
+                sourceSets += KdAnalyzerSourceSet(
+                    name = module.name,
+                    platform = module.platform,
+                    sourceRoots = testData.testServices.sourceFileProvider.materializeModuleSources(module.testModule),
+                    classpath = classpath,
+                    dependsOn = module.dependsOn,
+                )
+            }
+        }
+
+        return generateDocumentationBundle(
+            moduleName = file.nameWithoutExtension,
+            sourceSets = sourceSets,
+            filters = KdAnalyzerFilters(visibilities = testData.visibilities),
+        )
+    } finally {
+        testData.testServices.temporaryDirectoryManager.cleanupTemporaryDirectories()
     }
 }
 
+private fun SourceFileProvider.materializeModuleSources(module: TestModule): Set<Path> {
+    module.files.forEach { getOrCreateRealFileForSourceFile(it) }
 
-/** Materializes the modules parsed from [file] on disk and runs [generateDocumentationBundle] over them. */
-internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
-    val sourceSets = parseTestDataModules(file).map { module ->
-        val root = createTempSourceRoot()
-        for ([path, content] in module.files) {
-            File(root, path).apply { parentFile.mkdirs() }.writeText(content)
-        }
-        KdAnalyzerSourceSet(
-            name = module.name,
-            platform = module.platform,
-            sourceRoots = setOf(root.toPath()),
-            classpath = listOf(stdlibFor(module.platform).toPath()),
-            dependsOn = module.dependsOn,
-        )
+    return module.files.mapTo(linkedSetOf()) { file ->
+        when {
+            file.isKtFile -> getKotlinSourceDirectoryForModule(module)
+            file.isJavaFile -> getJavaSourceDirectoryForModule(module)
+            else -> getAdditionalFilesDirectoryForModule(module)
+        }.toPath()
     }
-    return generateDocumentationBundle(moduleName = file.nameWithoutExtension, sourceSets = sourceSets)
+}
+
+private class KdmTargetPlatformProvider : TargetPlatformProvider() {
+    override fun getTargetPlatform(module: TestModule): TargetPlatform {
+        val platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM
+        return when (platform) {
+            KdAnalyzerPlatform.COMMON -> CommonPlatforms.defaultCommonPlatform
+            KdAnalyzerPlatform.JVM -> JvmPlatforms.defaultJvmPlatform
+            KdAnalyzerPlatform.JS -> JsPlatforms.defaultJsPlatform
+            KdAnalyzerPlatform.WASM_JS, KdAnalyzerPlatform.WASM_WASI, KdAnalyzerPlatform.NATIVE -> error(
+                "Module '${module.name}' is consumed as a binary dependency, but compiling $platform libraries is not supported."
+            )
+        }
+    }
 }

@@ -231,43 +231,43 @@ public final class PrimitiveTypes {
     private static final float floatMaxValue = 3.4028235E38F;
 
     public final float getFloatMaxValue() {
-        return 0.0F;
+        throw null;
     }
     private static final float floatNan = 0.0F / 0.0F;
 
     public final float getFloatNan() {
-        return 0.0F;
+        throw null;
     }
     private static final float floatPositiveInfinity = 1.0F / 0.0F;
 
     public final float getFloatPositiveInfinity() {
-        return 0.0F;
+        throw null;
     }
     private static final float floatNegativeInfinity = -1.0F / 0.0F;
 
     public final float getFloatNegativeInfinity() {
-        return 0.0F;
+        throw null;
     }
     public static final double double54 = 5.4;
     private static final double doubleMaxValue = 1.7976931348623157E308;
 
     public final double getDoubleMaxValue() {
-        return 0.0;
+        throw null;
     }
     private static final double doubleNan = 0.0 / 0.0;
 
     public final double getDoubleNan() {
-        return 0.0;
+        throw null;
     }
     private static final double doublePositiveInfinity = 1.0 / 0.0;
 
     public final double getDoublePositiveInfinity() {
-        return 0.0;
+        throw null;
     }
     private static final double doubleNegativeInfinity = -1.0 / 0.0;
 
     public final double getDoubleNegativeInfinity() {
-        return 0.0;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String stringHelloWorld = "Hello, world!";

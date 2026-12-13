@@ -170,12 +170,12 @@ internal class StandaloneAnalysisAPISessionBuilderImpl(
         )
 
         val sourceKtFiles = projectStructureProvider.allSourceFiles.filterIsInstance<KtFile>()
-        val libraryRoots = StandaloneProjectFactory.getAllBinaryRoots(
+        val libraryRoots = StandaloneProjectFactory.getAllBinaryRootFiles(
             projectStructureProvider.allModules,
             kotlinCoreProjectEnvironment.environment,
         )
 
-        registerProjectServices(sourceKtFiles, libraryRoots.map { it.file })
+        registerProjectServices(sourceKtFiles, libraryRoots)
 
         val allModules = projectStructureProvider.allModules
         return StandaloneAnalysisAPISessionImpl(kotlinCoreProjectEnvironment, allModules) {

@@ -8,6 +8,7 @@ import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.*
 import org.jetbrains.dokka.model.doc.P
+import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.collections.orEmpty
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -99,10 +100,15 @@ internal fun <T : Documentable> T?.docs() = this?.documentation.orEmpty().values
 internal val DClass.supers
     get() = supertypes.flatMap { it.component2() }
 
+/** The lower bound of a Java platform type, e.g. `String` for `String!`, or the bound itself otherwise. */
+internal val Bound.lowerBoundIfFlexible: Bound
+    get() = if (this is FlexibleType) lowerBound else this
+
 internal val Bound.name: String?
     get() = when (this) {
         is Nullable -> inner.name
         is DefinitelyNonNullable -> inner.name
+        is FlexibleType -> lowerBound.name
         is TypeParameter -> name
         is PrimitiveJavaType -> name
         is TypeConstructor -> dri.classNames
@@ -112,3 +118,11 @@ internal val Bound.name: String?
         is UnresolvedBound -> "<ERROR CLASS>"
         is TypeAliased -> typeAlias.name
     }
+
+internal val KdVisibility.Companion.javaVisibilities: Set<KdVisibility>
+    get() = setOf(
+        KdVisibility.PUBLIC,
+        KdVisibility.PRIVATE,
+        KdVisibility.PACKAGE_PROTECTED,
+        KdVisibility.PACKAGE_PRIVATE,
+    )

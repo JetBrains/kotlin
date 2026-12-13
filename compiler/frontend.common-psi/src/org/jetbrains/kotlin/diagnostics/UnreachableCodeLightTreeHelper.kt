@@ -11,11 +11,8 @@ import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.util.getChildren
 
-typealias Node = LighterASTNode
-
-class UnreachableCodeLightTreeHelper(val tree: FlyweightCapableTreeStructure<Node>) {
-
-    fun Node.hasChildrenInSet(set: Set<Node>): Boolean {
+class UnreachableCodeLightTreeHelper(val tree: FlyweightCapableTreeStructure<LighterASTNode>) {
+    fun LighterASTNode.hasChildrenInSet(set: Set<LighterASTNode>): Boolean {
         var result = false
         tree.traverseDescendants(this) {
             if (!result && it != this && it in set) {
@@ -26,8 +23,8 @@ class UnreachableCodeLightTreeHelper(val tree: FlyweightCapableTreeStructure<Nod
         return result
     }
 
-    fun Node.getLeavesOrReachableChildren(reachable: Set<Node>, unreachable: Set<Node>): List<Node> {
-        val result = mutableListOf<Node>()
+    fun LighterASTNode.getLeavesOrReachableChildren(reachable: Set<LighterASTNode>, unreachable: Set<LighterASTNode>): List<LighterASTNode> {
+        val result = mutableListOf<LighterASTNode>()
         tree.traverseDescendants(this) { element ->
             val isReachable = element in reachable && !element.hasChildrenInSet(unreachable)
             if (isReachable || element.getChildren(tree).isEmpty()) {
@@ -40,11 +37,11 @@ class UnreachableCodeLightTreeHelper(val tree: FlyweightCapableTreeStructure<Nod
         return result
     }
 
-    fun List<Node>.removeReachableElementsWithMeaninglessSiblings(reachableElements: Set<Node>): List<Node> {
-        val childrenToRemove = mutableSetOf<Node>()
+    fun List<LighterASTNode>.removeReachableElementsWithMeaninglessSiblings(reachableElements: Set<LighterASTNode>): List<LighterASTNode> {
+        val childrenToRemove = mutableSetOf<LighterASTNode>()
         fun collectSiblingsIfMeaningless(elementIndex: Int, direction: Int) {
             val index = elementIndex + direction
-            if (index !in 0 until size) return
+            if (index !in indices) return
 
             val element = this[index]
             if (element.isFiller() || element.tokenType == KtTokens.COMMA) {

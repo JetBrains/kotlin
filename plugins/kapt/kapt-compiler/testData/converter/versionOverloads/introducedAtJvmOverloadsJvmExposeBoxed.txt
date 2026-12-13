@@ -64,13 +64,13 @@ public final class EverythingC {
     private final int a = 0;
 
     public final int getA() {
-        return 0;
+        throw null;
     }
     private final int a1 = 0;
     private final boolean b = false;
 
     public final boolean getB() {
-        return false;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed(jvmName = "exposed_foo")
@@ -79,7 +79,7 @@ public final class EverythingC {
     public final java.lang.String exposed_foo(int a, @kotlin.IntroducedAt(version = "2")
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -89,7 +89,7 @@ public final class EverythingC {
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1, @kotlin.IntroducedAt(version = "3")
     boolean b) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -97,7 +97,7 @@ public final class EverythingC {
     @kotlin.jvm.JvmExposeBoxed(jvmName = "exposed_foo")
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String jvmname_foo() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmName(name = "jvmname_foo")
@@ -105,7 +105,7 @@ public final class EverythingC {
     @org.jetbrains.annotations.NotNull()
     @java.lang.Deprecated()
     public final java.lang.String jvmname_foo(int a) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmName(name = "jvmname_foo")
@@ -113,7 +113,7 @@ public final class EverythingC {
     @java.lang.Deprecated()
     public final java.lang.String jvmname_foo(int a, @kotlin.IntroducedAt(version = "2")
     int a1) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -122,7 +122,7 @@ public final class EverythingC {
     public final java.lang.String jvmname_foo(int a, @kotlin.IntroducedAt(version = "2")
     int a1, @kotlin.IntroducedAt(version = "3")
     boolean b) {
-        return null;
+        throw null;
     }
 
     public EverythingC() {

@@ -101,6 +101,14 @@ val List<Int>.extReverseListIntProp
 
 fun mutableListOf(vararg elements: Int): MutableList<Int> = elements.toMutableList()
 
+interface CustomList<T> : List<T>
+
+private class CustomListImpl<T>(impl: List<T>) : CustomList<T>, List<T> by impl
+
+fun customListOf(vararg elements: Int): CustomList<Int> = CustomListImpl(elements.asList())
+
+fun reverseCustomListInt(l: CustomList<Int>): CustomList<Int> = CustomListImpl(l.reversed())
+
 // FILE: objcInterop.kt
 @file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 
@@ -126,3 +134,15 @@ fun getFooList(provider: FooArrayProviderProtocol): List<FooProtocol> = provider
 fun setFooList(provider: FooArrayProviderProtocol, list: List<FooProtocol>) {
     provider.setFooArray(list)
 }
+
+// FILE: listImpl.kt
+
+open class MyListImpl<T>(impl: List<T>): List<T> by impl
+
+class MyMutableListImpl<T>(impl: MutableList<T>): MyListImpl<T>(impl), MutableList<T> by impl
+
+fun myListImplOf(vararg elements: Int): MyListImpl<Int> = MyListImpl(elements.asList())
+
+fun myMutableListImplOf(vararg elements: Int): MyMutableListImpl<Int> = MyMutableListImpl(elements.toMutableList())
+
+fun reverseMyListImpl(l: MyListImpl<Int>): MyListImpl<Int> = MyListImpl(l.reversed())

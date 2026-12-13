@@ -3,6 +3,10 @@
 // FULL_JDK
 // WITH_STDLIB
 
+// K1-based kotlin-reflect does not render DNN types of parameters of `MutableMap.merge/computeIfPresent`,
+// which are substituted with a type parameter of the subclass.
+// KOTLIN_REFLECT_DUMP_MISMATCH
+
 // FILE: Java1.java
 import kotlin.collections.AbstractMutableMap;
 

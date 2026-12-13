@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.generators.protobuf
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.test.TestDataAssertions
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Test
 import java.io.File
 
@@ -18,6 +18,6 @@ class ProtoBufCompareConsistencyTest {
         val newFile = File(testDir, "ProtoCompareGenerated.kt")
         GenerateProtoBufCompare.generate(newFile, forbidGenerationOnTeamcity = false)
 
-        TestDataAssertions.assertEqualsToFile(newFile, FileUtil.loadFile(GenerateProtoBufCompare.DEST_FILE))
+        TestDataAssertions.assertEqualsToFile(newFile, FileUtilKt.loadFile(GenerateProtoBufCompare.DEST_FILE))
     }
 }

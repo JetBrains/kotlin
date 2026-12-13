@@ -28,7 +28,7 @@ public final class Test {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     /**
@@ -53,7 +53,7 @@ public final class Test {
         }
 
         public final int getA() {
-            return 0;
+            throw null;
         }
     }
     private static final int a = 1;

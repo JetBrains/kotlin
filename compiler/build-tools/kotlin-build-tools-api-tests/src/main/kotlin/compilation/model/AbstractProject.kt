@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfigurati
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.io.path.copyToRecursively
@@ -29,6 +30,15 @@ abstract class AbstractProject<O : BaseCompilationOperation, B : BaseCompilation
 ) : Project, AutoCloseable {
     protected val invalidModuleNameCharactersRegex = """[\\/\r\n\t]""".toRegex()
     protected val kotlinBuild = kotlinToolchain.createBuildSession()
+
+    /**
+     * Whether the modules of this project can be compiled via [Module.compileIncrementally].
+     *
+     * Platform-agnostic tests exercising incremental compilation should skip the platforms that don't support it
+     * via [assumeIncrementalCompilationSupported].
+     */
+    open val supportsIncrementalCompilation: Boolean
+        get() = true
 
     abstract fun module(
         moduleName: String,
@@ -51,4 +61,8 @@ abstract class AbstractProject<O : BaseCompilationOperation, B : BaseCompilation
     override fun close() {
         kotlinBuild.close()
     }
+}
+
+fun AbstractProject<*, *, *>.assumeIncrementalCompilationSupported() {
+    assumeTrue(supportsIncrementalCompilation) { "${this::class.simpleName} doesn't support incremental compilation" }
 }

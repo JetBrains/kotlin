@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.test.backend.handlers
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.fir.SequentialPositionFinder
 import org.jetbrains.kotlin.codeMetaInfo.model.CodeMetaInfo
 import org.jetbrains.kotlin.diagnostics.Severity
@@ -13,6 +12,7 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.test.Assertions
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_DIAGNOSTICS
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_ALL_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.RENDER_DIAGNOSTICS_FULL_TEXT
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.utils.MultiModuleInfoDumper
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosticReporter: BaseDiagnosticsCollector) {
@@ -35,8 +36,7 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
 
     val globalMetadataInfoHandler = testServices.globalMetadataInfoHandler
     val firParser = module.directives.singleOrZeroValue(FirDiagnosticsDirectives.FIR_PARSER)
-    val lightTreeComparingModeEnabled = firParser != null && FirDiagnosticsDirectives.COMPARE_WITH_LIGHT_TREE in module.directives
-    val lightTreeEnabled = firParser == FirParser.LightTree
+    val parseTreesComparingModeEnabled = firParser != null && FirDiagnosticsDirectives.COMPARE_PARSE_TREES in module.directives
 
     val processedModules = mutableSetOf<TestModule>()
     val diagnosticsService = testServices.diagnosticsService
@@ -49,7 +49,13 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
             } ?: continue
             ktDiagnostics.forEach {
                 if (diagnosticsService.shouldRenderDiagnostic(module, it.factoryName, it.severity)) {
-                    val metaInfos = it.toMetaInfos(module, testFile, globalMetadataInfoHandler, lightTreeEnabled, lightTreeComparingModeEnabled)
+                    val metaInfos = it.toMetaInfos(
+                        module,
+                        testFile,
+                        globalMetadataInfoHandler,
+                        firParser ?: FirParser.Default,
+                        parseTreesComparingModeEnabled
+                    )
                     globalMetadataInfoHandler.addMetadataInfosForFile(testFile, metaInfos)
                 }
             }
@@ -65,6 +71,8 @@ fun BinaryArtifactHandler<*>.reportKtDiagnostics(module: TestModule, ktDiagnosti
 fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
     val dumper = MultiModuleInfoDumper()
     val moduleStructure = testServices.moduleStructure
+    // The mode without type alias expansion is a sanity check of the diagnostics, its dumps aren't checked, see `FirDumpHandler`
+    if (ConfigurationDirectives.DISABLE_TYPEALIAS_EXPANSION in moduleStructure.allDirectives) return
     var needToVerifyDiagnostics = false
     for (module in moduleStructure.modules) {
         if (RENDER_ALL_DIAGNOSTICS_FULL_TEXT !in module.directives) continue
@@ -91,17 +99,28 @@ fun BinaryArtifactHandler<*>.checkFullDiagnosticRender() {
         }
     }
 
-    val expectedFile = File(FileUtil.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + ".diag.txt")
+    val extension = ".diag.txt"
+    val expectedFile = File(FileUtilKt.getNameWithoutExtension(moduleStructure.originalTestDataFiles.first().absolutePath) + extension)
+    // A test implementing `ManagedTest` compares its variant of the dump, see `ManagedTestData.assertEqualsToDump`
+    val managedTestData = testServices.managedTestData
     if (needToVerifyDiagnostics) {
-        testServices.assertions.assertEqualsToFile(
-            expectedFile,
-            dumper.generateResultingDump()
-        )
+        if (managedTestData != null) {
+            managedTestData.assertEqualsToDump(extension, dumper.generateResultingDump())
+        } else {
+            testServices.assertions.assertEqualsToFile(
+                expectedFile,
+                dumper.generateResultingDump()
+            )
+        }
     } else {
         val renderAtLeastFrontendDiagnostics = moduleStructure.modules.any { RENDER_DIAGNOSTICS_FULL_TEXT in it.directives }
 
         if (!renderAtLeastFrontendDiagnostics) {
-            testServices.assertions.assertFileDoesntExist(expectedFile, RENDER_ALL_DIAGNOSTICS_FULL_TEXT)
+            if (managedTestData != null) {
+                managedTestData.assertEqualsToDump(extension, actual = null)
+            } else {
+                testServices.assertions.assertFileDoesntExist(expectedFile, RENDER_ALL_DIAGNOSTICS_FULL_TEXT)
+            }
         }
     }
 }
@@ -155,7 +174,7 @@ fun Assertions.assertFileDoesntExist(file: File, directive: Directive) {
 fun <R> TestFile.findByPath(testServices: TestServices, finder: (String) -> R?): R? {
     finder("/${this.name}")?.let { return it }
     val realFile = testServices.sourceFileProvider.getOrCreateRealFileForSourceFile(this)
-    val normalizedPath = FileUtil.toSystemIndependentName(realFile.canonicalPath)
+    val normalizedPath = FileUtilKt.toSystemIndependentName(realFile.canonicalPath)
     return finder(normalizedPath)
 }
 

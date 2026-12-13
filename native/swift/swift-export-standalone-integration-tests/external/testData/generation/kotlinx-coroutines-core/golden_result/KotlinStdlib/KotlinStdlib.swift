@@ -1771,13 +1771,6 @@ extension ExportedKotlinPackages.kotlin.coroutines.ContinuationInterceptor where
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_ContinuationInterceptor_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.coroutines._ContinuationInterceptor {
@@ -1801,6 +1794,13 @@ extension ExportedKotlinPackages.kotlin.coroutines.ContinuationInterceptor {
         key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_ContinuationInterceptor_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -1832,13 +1832,6 @@ extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext where Self :
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.coroutines._CoroutineContext {
@@ -1853,6 +1846,13 @@ extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_plus__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext___direct(self.__externalRCRef(), context.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -1903,13 +1903,6 @@ extension KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContex
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
-    public subscript(
-        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
-    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-        get {
-            _get(key: key)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: KotlinStdlib.__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element {
@@ -1933,6 +1926,13 @@ extension KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContex
         key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
     ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -2089,13 +2089,6 @@ extension ExportedKotlinPackages.kotlin.collections.List where Self : ExportedKo
     ) -> [(any KotlinRuntimeSupport._KotlinBridgeable)?] {
         return kotlin_collections_List_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), fromIndex, toIndex) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
     }
-    public subscript(
-        index: Swift.Int32
-    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-        get {
-            _get(index: index)
-        }
-    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlin.collections._List {
@@ -2104,6 +2097,13 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin.collections.List, ExportedKotlinPackages.kotlin.collections.__List where Wrapped : ExportedKotlinPackages.kotlin.collections._List {
 }
 extension ExportedKotlinPackages.kotlin.collections.List {
+    public subscript(
+        index: Swift.Int32
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            _get(index: index)
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.Set where Self : ExportedKotlinPackages.kotlin.collections.__Set {

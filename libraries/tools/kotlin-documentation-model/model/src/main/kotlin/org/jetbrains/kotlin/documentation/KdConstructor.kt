@@ -19,6 +19,7 @@ data class KdConstructor(
     /** The ID of the equivalent JDK/Kotlin declaration this one is mapped to; only present for some stdlib declarations. */
     val mappedTo: KdElementId?,
 
+    /** The constructor's own type parameters, not those of its class; only Java constructors can declare them. */
     val typeParameters: List<KdTypeParameter>,
     val valueParameters: List<KdValueParameter>,
 

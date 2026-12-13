@@ -75,7 +75,7 @@ UnionTypeSignaturesKt.class:
 
   public fun <T : kotlin.Any? | test.Foo> nullableAnyPrimaryBound(): kotlin.Unit { /* compiled code */ }
 
-  public fun <T : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit where T : kotlin.Comparable<T> { /* compiled code */ }
+  public fun <T : kotlin.CharSequence | test.Foo> whereBound(): kotlin.Unit { /* compiled code */ }
 
   public fun typeArguments(p: kotlin.collections.List<kotlin.String | test.Foo>): kotlin.collections.Map<in kotlin.String | test.Foo, out kotlin.Int | test.Bar>? { /* compiled code */ }
 

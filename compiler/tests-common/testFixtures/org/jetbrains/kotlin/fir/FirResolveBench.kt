@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.diagnostics.ConeUnreportedDuplicateDiagnostic
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
-import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
+import org.jetbrains.kotlin.fir.lightTree.AbstractTree2Fir
 import org.jetbrains.kotlin.fir.references.isError
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.impl.FirProviderImpl
@@ -132,7 +132,7 @@ class FirResolveBench(val withProgress: Boolean, val listener: BenchListener? = 
     }
 
     fun buildFiles(
-        builder: LightTree2Fir,
+        builder: AbstractTree2Fir,
         files: Collection<KtSourceFile>
     ): List<FirFile> {
         listener?.before()

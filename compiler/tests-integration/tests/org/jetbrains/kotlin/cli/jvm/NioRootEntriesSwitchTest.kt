@@ -12,6 +12,7 @@ import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
+import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JvmClasspathIndexes
 import org.jetbrains.kotlin.cli.jvm.index.VfsClassFileHandle
 import org.jetbrains.kotlin.cli.jvm.index.nio.JarClassFileHandle
@@ -30,14 +31,19 @@ import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.File
 import java.nio.file.Path
 import javax.tools.ToolProvider
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.readBytes
+import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 
-/** The `-Xuse-nio-jvm-dependencies-index` switch: which compilations get NIO root entries, and a compilation with them. */
+/**
+ * The `-Xuse-nio-jvm-dependencies-index` switch: which compilations get NIO root entries (java-direct, by default), compilations with
+ * them, and `=false` as the escape hatch to VFS entries.
+ */
 class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
     private fun configuration(nio: Boolean, javaDirect: Boolean = true) =
         KotlinTestUtils.newConfiguration().apply {
@@ -46,9 +52,16 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         }
 
     @Test
-    fun nioEntriesAreOffByDefault() {
+    fun nioEntriesAreOnByDefault() {
         val indexes = JvmClasspathIndexes(KotlinTestUtils.newConfiguration(), jarFileSystem = null)
-        assertSame(indexes.javaFileManagerIndex, indexes.classFinderIndex)
+        assertNotSame(indexes.javaFileManagerIndex, indexes.classFinderIndex)
+    }
+
+    @Test
+    fun switchTurnsNioEntriesOff() {
+        JvmClasspathIndexes(configuration(nio = false), jarFileSystem = null).let {
+            assertSame(it.javaFileManagerIndex, it.classFinderIndex)
+        }
     }
 
     @Test
@@ -65,7 +78,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         }
         val configuration = KotlinTestUtils.newConfiguration().apply { setupJvmSpecificArguments(arguments) }
         val indexes = JvmClasspathIndexes(configuration, jarFileSystem = null)
-        indexes.addRoots(listOf(out.dirRoot()))
+        indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         assertInstanceOf(PathClassFileHandle::class.java, indexes.classFinderIndex.findClassFiles(classId("p/A"), CLASS).single())
     }
 
@@ -75,7 +88,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         val indexes = JvmClasspathIndexes(configuration(nio = true), jarFileSystem = null)
         assertNotSame(indexes.javaFileManagerIndex, indexes.classFinderIndex)
 
-        val vfsIndex = indexes.addRoots(listOf(out.dirRoot()))
+        val vfsIndex = indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         assertInstanceOf(VfsClassFileHandle::class.java, vfsIndex.findClassFiles(classId("p/A"), CLASS).single())
         assertInstanceOf(
             VfsClassFileHandle::class.java, indexes.javaFileManagerIndex.findClassFiles(classId("p/A"), CLASS).single()
@@ -90,7 +103,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         val fastJarFileSystem = newFastJarFileSystem()
         try {
             val withFastJar = JvmClasspathIndexes(configuration(nio = true), fastJarFileSystem)
-            withFastJar.addRoots(listOf(lib.jarRoot()))
+            withFastJar.addRoots(listOf(withFastJar.rootRegistry.javaRoot(lib.asJarRootVirtualFile(), JavaRoot.RootType.BINARY)))
             assertInstanceOf(JarClassFileHandle::class.java, withFastJar.classFinderIndex.findClassFiles(classId("q/B"), CLASS).single())
         } finally {
             fastJarFileSystem.clearHandlersCache()
@@ -99,7 +112,12 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         // E.g. with `-Xuse-fast-jar-file-system=false`: only jars lose their NIO entries.
         val out = dir("out", "p/A.class")
         val withCoreJarFileSystem = JvmClasspathIndexes(configuration(nio = true), CoreJarFileSystem())
-        withCoreJarFileSystem.addRoots(listOf(lib.jarRoot(), out.dirRoot()))
+        withCoreJarFileSystem.addRoots(
+            listOf(
+                withCoreJarFileSystem.rootRegistry.javaRoot(lib.asJarRootVirtualFile(), JavaRoot.RootType.BINARY),
+                withCoreJarFileSystem.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY),
+            )
+        )
         assertInstanceOf(
             VfsClassFileHandle::class.java, withCoreJarFileSystem.classFinderIndex.findClassFiles(classId("q/B"), CLASS).single()
         )
@@ -113,7 +131,7 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
     fun virtualFileLookupsReadVfsEntriesWithTheSwitchOn() {
         val out = dir("out", "p/A.class")
         val indexes = JvmClasspathIndexes(configuration(nio = true), jarFileSystem = null)
-        indexes.addRoots(listOf(out.dirRoot()))
+        indexes.addRoots(listOf(indexes.rootRegistry.javaRoot(out.asLocalVirtualFile(), JavaRoot.RootType.BINARY)))
         val factory = CliVirtualFileFinderFactory(
             indexes.classFinderIndex, enableSearchInCtSym = false, perfManager = null, vfsIndex = indexes.javaFileManagerIndex,
         )
@@ -139,7 +157,12 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
     }
 
     @Test
-    fun compilesAgainstDirectoryClasspathWithNioEntries() {
+    fun compilesAgainstDirectoryClasspathWithNioEntries() = compileAgainstDirectoryClasspath()
+
+    @Test
+    fun compilesAgainstDirectoryClasspathWithVfsEntries() = compileAgainstDirectoryClasspath("-Xuse-nio-jvm-dependencies-index=false")
+
+    private fun compileAgainstDirectoryClasspath(vararg switch: String) {
         val lib = tempDir.resolve("lib").createDirectories()
         val javaSource = tempDir.resolve("javaSrc/p/J.java").apply { parent.createDirectories() }
         javaSource.writeText("package p; public class J { public static int answer() { return 42; } }")
@@ -156,7 +179,31 @@ class NioRootEntriesSwitchTest : JvmDependenciesIndexContractTestBase() {
         val out: Path = tempDir.resolve("out")
         CompilerTestUtil.executeCompilerAssertSuccessful(
             K2JVMCompiler(),
-            listOf(useSource.toString(), "-cp", lib.toString(), "-d", out.toString(), "-Xuse-nio-jvm-dependencies-index")
+            listOf(useSource.toString(), "-cp", lib.toString(), "-d", out.toString(), *switch)
+        )
+        assertTrue(out.resolve("UseKt.class").exists())
+    }
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithNioEntries() = compileWithUnreadableClasspathFiles("-Xuse-nio-jvm-dependencies-index")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithVfsEntries() = compileWithUnreadableClasspathFiles("-Xuse-nio-jvm-dependencies-index=false")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithoutFastJar() = compileWithUnreadableClasspathFiles("-Xuse-fast-jar-file-system=false")
+
+    @Test
+    fun compilesWithUnreadableClasspathFilesWithoutJavaDirect() = compileWithUnreadableClasspathFiles("-Xjava-direct=false")
+
+    private fun compileWithUnreadableClasspathFiles(vararg switch: String) {
+        val broken = tempDir.resolve("broken.jar").apply { writeBytes(byteArrayOf(1, 2, 3)) }
+        val text = tempDir.resolve("notes.txt").apply { writeText("not an archive") }
+        val source = tempDir.resolve("use.kt").apply { writeText("fun use(): Int = 42\n") }
+        val out = tempDir.resolve("out")
+        CompilerTestUtil.executeCompilerAssertSuccessful(
+            K2JVMCompiler(),
+            listOf(source.toString(), "-cp", "$broken${File.pathSeparator}$text", "-d", out.toString(), *switch)
         )
         assertTrue(out.resolve("UseKt.class").exists())
     }

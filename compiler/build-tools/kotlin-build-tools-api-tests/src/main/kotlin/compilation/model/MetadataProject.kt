@@ -23,6 +23,9 @@ class MetadataProject(
     defaultStrategyConfig,
     projectDirectory,
 ) {
+    override val supportsIncrementalCompilation: Boolean
+        get() = false
+
     override fun module(
         moduleName: String,
         dependencies: List<Dependency>,

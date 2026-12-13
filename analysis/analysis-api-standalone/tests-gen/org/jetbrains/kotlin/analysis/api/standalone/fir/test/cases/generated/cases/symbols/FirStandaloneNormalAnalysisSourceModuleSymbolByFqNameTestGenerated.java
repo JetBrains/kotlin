@@ -74,6 +74,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("constInAnnotationFromLibrary.kt")
+  public void testConstInAnnotationFromLibrary() {
+    run("constInAnnotationFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntry.kt")
   public void testEnumEntry() {
     run("enumEntry.kt");
@@ -185,6 +191,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   @TestMetadata("intArray.kt")
   public void testIntArray() {
     run("intArray.kt");
+  }
+
+  @Test
+  @TestMetadata("interfaceAnnotationsMethodNameClashFromLibrary.kt")
+  public void testInterfaceAnnotationsMethodNameClashFromLibrary() {
+    run("interfaceAnnotationsMethodNameClashFromLibrary.kt");
   }
 
   @Test

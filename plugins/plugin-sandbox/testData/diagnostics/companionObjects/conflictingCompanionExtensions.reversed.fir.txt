@@ -1,0 +1,2 @@
+FILE: conflictingCompanionExtensions.kt
+    @R|org/jetbrains/kotlin/plugin/sandbox/ForceCompanion|() @R|org/jetbrains/kotlin/plugin/sandbox/WithCompanion|() public final? class Conflicts : R|kotlin/Any|

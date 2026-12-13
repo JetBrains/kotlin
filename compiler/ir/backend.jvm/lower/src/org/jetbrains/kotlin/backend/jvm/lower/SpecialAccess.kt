@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.backend.jvm.lower.SyntheticAccessorLowering.Companion.isAccessible
 import org.jetbrains.kotlin.backend.jvm.originalForReflectiveCall
-import org.jetbrains.kotlin.backend.jvm.unboxInlineClass
+import org.jetbrains.kotlin.codegen.state.unboxInlineClass
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -319,11 +319,15 @@ internal class SpecialAccessLowering(
         }
     }
 
-    private fun IrBuilderWithScope.coerceToUnboxed(expression: IrExpression): IrCall =
-        irCall(symbols.unsafeCoerceIntrinsic).apply {
-            typeArguments[0] = expression.type
-            typeArguments[1] = expression.type.unboxInlineClass()
-            arguments[0] = expression
+    private fun IrBuilderWithScope.coerceToUnboxed(expression: IrExpression): IrExpression =
+        if (!expression.type.isInlineClassType()) {
+            expression
+        } else {
+            irCall(symbols.unsafeCoerceToUnboxedIntrinsic).apply {
+                typeArguments[0] = expression.type
+                typeArguments[1] = expression.type.unboxInlineClass()
+                arguments[0] = expression
+            }
         }
 
     private fun generateReflectiveMethodInvocation(call: IrCall): IrExpression {

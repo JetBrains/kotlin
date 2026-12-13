@@ -31,8 +31,8 @@ private fun createSharedVariablesLoweringPhase(context: LoweringContext): Shared
     return SharedVariablesLowering(context)
 }
 
-private fun createSpecializeSharedVariableBoxesPhase(context: WasmBackendContext): SharedVariablesPrimitiveBoxSpecializationLowering {
-    return SharedVariablesPrimitiveBoxSpecializationLowering(context, context.symbols)
+private fun createSpecializeSharedVariableBoxesPhase(context: WasmBackendContext): WasmSharedVariablesPrimitiveBoxSpecializationLowering {
+    return WasmSharedVariablesPrimitiveBoxSpecializationLowering(context, context.symbols)
 }
 
 private fun createSyntheticAccessorGenerationPhase(context: LoweringContext): SyntheticAccessorLowering {
@@ -105,8 +105,6 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     // END: Common Native/JS/Wasm prefix.
 
     ::WasmCoroutinesSymbolsResolver,
-
-    ::WasmSafeCallChainFoldingLowering,
 
     ::createConstEvaluationPhase,
     ::createSpecializeSharedVariableBoxesPhase,
@@ -216,6 +214,9 @@ val wasmLowerings: List<NamedCompilerPhase<WasmBackendContext, IrModuleFragment,
     ::WasmBridgesConstruction,
 
     ::GenericReturnTypeLowering,
+
+    ::WasmSafeCallChainFoldingLowering,
+
     ::UnitToVoidLowering,
 
     // Replace builtins before autoboxing

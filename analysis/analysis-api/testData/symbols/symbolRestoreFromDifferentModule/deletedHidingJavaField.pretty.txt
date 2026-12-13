@@ -1,0 +1,5 @@
+Initial from Sources of main:
+var count: kotlin.Int
+
+Restored in Sources of restoreInContextOf:
+<NOT RESTORED>

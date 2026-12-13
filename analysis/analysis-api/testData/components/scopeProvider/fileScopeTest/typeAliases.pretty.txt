@@ -1,0 +1,7 @@
+class C
+
+object O
+
+typealias Alias = C
+
+typealias GenericAlias<T> = kotlin.collections.Map<kotlin.String, T>

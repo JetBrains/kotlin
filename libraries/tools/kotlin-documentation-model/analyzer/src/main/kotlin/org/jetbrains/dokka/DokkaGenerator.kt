@@ -4,8 +4,6 @@
 
 package org.jetbrains.dokka
 
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
 import org.jetbrains.dokka.generation.GracefulGenerationExit
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.plugability.DokkaPlugin
@@ -26,13 +24,9 @@ internal class DokkaGenerator(
             report("Initializing plugins")
             val context = initializePlugins(configuration, logger)
 
-            try {
-                context.single(CoreExtensions.generation).run {
-                    logger.progress("Dokka is performing: $generationName")
-                    generate()
-                }
-            } finally {
-                finalizeCoroutines()
+            context.single(CoreExtensions.generation).run {
+                logger.progress("Dokka is performing: $generationName")
+                generate()
             }
         }.dump("\n\n === TIME MEASUREMENT ===\n")
     }
@@ -43,12 +37,6 @@ internal class DokkaGenerator(
         additionalPlugins: List<DokkaPlugin> = emptyList()
     ): DokkaContext = DokkaContext.create(configuration, logger, additionalPlugins)
 
-    @OptIn(DelicateCoroutinesApi::class)
-    private fun finalizeCoroutines() {
-        if (configuration.finalizeCoroutines) {
-            Dispatchers.shutdown()
-        }
-    }
 }
 
 internal class Timer internal constructor(startTime: Long, private val logger: DokkaLogger?) {

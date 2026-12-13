@@ -17,7 +17,7 @@ public final class X {
     private final @org.jetbrains.annotations.Nullable field x: java.lang.Object
     private synthetic method <init>(p0: java.lang.Object): void
     public synthetic final static method box-impl(p0: java.lang.Object): X
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
+    public static @org.jetbrains.annotations.Nullable method constructor-impl(@org.jetbrains.annotations.Nullable p0: java.lang.Object): java.lang.Object
     public method equals(p0: java.lang.Object): boolean
     public static method equals-impl(p0: java.lang.Object, p1: java.lang.Object): boolean
     public final static method equals-impl0(p0: java.lang.Object, p1: java.lang.Object): boolean

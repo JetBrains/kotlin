@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.fir.lightTree.fir
 
-import org.jetbrains.kotlin.KtLightSourceElement
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
@@ -69,5 +69,5 @@ class ClassWrapper<Node : Any>(
 data class DelegatedConstructorWrapper(
     val delegatedSuperTypeRef: FirTypeRef,
     val arguments: List<FirExpression>,
-    val source: KtLightSourceElement?,
+    val source: KtSourceElement?,
 )

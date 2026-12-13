@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.model.isDynamic
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 
-class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScope: Fir2IrConversionScope) : Fir2IrComponents by c {
+class Fir2IrImplicitCastInserter(c: Fir2IrComponents) : Fir2IrComponents by c {
 
     /**
      * This functions processes the following casts:
@@ -167,7 +167,7 @@ class Fir2IrImplicitCastInserter(c: Fir2IrComponents, private val conversionScop
     }
 
     fun implicitCastOrExpression(
-        original: IrExpression, castType: ConeKotlinType, typeOrigin: ConversionTypeOrigin = ConversionTypeOrigin.DEFAULT
+        original: IrExpression, castType: ConeKotlinType, typeOrigin: ConversionTypeOrigin = conversionScope.defaultConversionTypeOrigin()
     ): IrExpression {
         return implicitCastOrExpression(original, castType.toIrType(typeOrigin))
     }

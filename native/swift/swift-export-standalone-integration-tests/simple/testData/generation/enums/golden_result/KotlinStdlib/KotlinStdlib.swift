@@ -117,6 +117,8 @@ extension ExportedKotlinPackages.kotlin.collections.List where Self : ExportedKo
     ) -> Swift.Bool {
         this.contains(element: element)
     }
+}
+extension ExportedKotlinPackages.kotlin.collections.List {
     public subscript(
         index: Swift.Int32
     ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
@@ -124,8 +126,6 @@ extension ExportedKotlinPackages.kotlin.collections.List where Self : ExportedKo
             _get(index: index)
         }
     }
-}
-extension ExportedKotlinPackages.kotlin.collections.List {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.ListIterator where Self : ExportedKotlinPackages.kotlin.collections.__ListIterator {

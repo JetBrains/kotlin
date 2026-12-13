@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.fir.utils;
 
 import com.intellij.ide.highlighter.ArchiveFileType;
 import com.intellij.openapi.fileTypes.FileTypeRegistry;
-import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.util.registry.Registry;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.openapi.vfs.StandardFileSystems;
@@ -19,6 +18,7 @@ import com.intellij.util.io.URLUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -78,7 +78,7 @@ class JdkClassFinder {
 
     // copy of 'com.intellij.openapi.projectRoots.impl.JavaSdkImpl.vfsPath'
     private static String vfsPath(@NotNull Path path) {
-        return FileUtil.toSystemIndependentName(path.toAbsolutePath().toString());
+        return FileUtilKt.toSystemIndependentName(path.toAbsolutePath().toString());
     }
 
 
@@ -99,7 +99,7 @@ class JdkClassFinder {
 
     // copy of `com.intellij.openapi.vfs.VfsUtil.getUrlForLibraryRoot`
     private static @NotNull String getUrlForLibraryRoot(@NotNull String libraryRootAbsolutePath, @NotNull String libraryRootFileName) {
-        String path = FileUtil.toSystemIndependentName(libraryRootAbsolutePath);
+        String path = FileUtilKt.toSystemIndependentName(libraryRootAbsolutePath);
         return FileTypeRegistry.getInstance().getFileTypeByFileName(libraryRootFileName) == ArchiveFileType.INSTANCE
                ? VirtualFileManager.constructUrl(StandardFileSystems.JAR_PROTOCOL, path + URLUtil.JAR_SEPARATOR)
                : VirtualFileManager.constructUrl(StandardFileSystems.FILE_PROTOCOL, path);

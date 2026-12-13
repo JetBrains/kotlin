@@ -30,7 +30,7 @@ class FirFunctionTypeRefBuilder : FirAnnotationContainerBuilder {
     val parameters: MutableList<FirFunctionTypeParameter> = []
     lateinit var returnTypeRef: FirTypeRef
     var isSuspend: Boolean by kotlin.properties.Delegates.notNull<Boolean>()
-    val contextParameterTypeRefs: MutableList<FirTypeRef> = []
+    val contextParameters: MutableList<FirFunctionTypeParameter> = []
 
     override fun build(): FirFunctionTypeRef {
         return FirFunctionTypeRefImpl(
@@ -41,7 +41,7 @@ class FirFunctionTypeRefBuilder : FirAnnotationContainerBuilder {
             parameters,
             returnTypeRef,
             isSuspend,
-            contextParameterTypeRefs,
+            contextParameters,
         )
     }
 
@@ -68,6 +68,6 @@ inline fun buildFunctionTypeRefCopy(original: FirFunctionTypeRef, init: FirFunct
     copyBuilder.parameters.addAll(original.parameters)
     copyBuilder.returnTypeRef = original.returnTypeRef
     copyBuilder.isSuspend = original.isSuspend
-    copyBuilder.contextParameterTypeRefs.addAll(original.contextParameterTypeRefs)
+    copyBuilder.contextParameters.addAll(original.contextParameters)
     return copyBuilder.apply(init).build()
 }

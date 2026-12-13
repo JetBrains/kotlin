@@ -93,6 +93,19 @@ class SwiftPMImportUnitTests {
         project.assertFingerprintArtifactsCleanupIsRegistered()
     }
 
+    // KT-92174
+    @Test
+    fun `local package validation task is not registered without local packages`() {
+        val project = swiftPMImportProject(
+            swiftPMDependencies = {
+                swiftPackage("foo", "1.0.0", listOf())
+            }
+        )
+        project.evaluate()
+
+        assertNull(project.tasks.findByName(ValidateLocalSwiftPMDependencies.TASK_NAME))
+    }
+
     @Test
     fun `test local package with relative path configures task correctly`() {
         val project = swiftPMImportProject(

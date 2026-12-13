@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.backend.js.ir.JsIrBuilder
 import org.jetbrains.kotlin.ir.backend.js.ir.excludeFromJsExport
 import org.jetbrains.kotlin.ir.backend.js.ir.isExported
-import org.jetbrains.kotlin.ir.backend.js.utils.isInlineClass
+import org.jetbrains.kotlin.ir.declarations.isInlineClass
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
@@ -152,8 +152,8 @@ class AutoboxingForExportedInlineClassesForExternalsLowering(private val jsConte
     private val boxIntrinsic = jsContext.symbols.jsBoxIntrinsic
     private val unboxIntrinsic = jsContext.symbols.jsUnboxIntrinsic
 
-    override fun IrExpression.useExpressionAsType(actualType: IrType, expectedType: IrType): IrExpression =
-        this
+    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression =
+        expression
 
     override fun IrExpression.useAsValueArgument(expression: IrFunctionAccessExpression, parameter: IrValueParameter): IrExpression =
         whenExpectAnExportedInlineClass(parameter.type) {

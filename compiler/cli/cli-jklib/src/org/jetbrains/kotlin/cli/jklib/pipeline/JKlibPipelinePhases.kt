@@ -356,7 +356,11 @@ object JKlibKlibSerializationPhase : PipelinePhase<JKlibFir2IrPipelineArtifact, 
             cleanFiles = emptyList(),
             dependencies = emptyList(),
             createModuleSerializer = { irDiagnosticReporter: IrDiagnosticReporter ->
-                JKlibModuleSerializer(IrSerializationSettings(configuration), irDiagnosticReporter, fir2IrResult.irBuiltIns)
+                JKlibModuleSerializer(
+                    IrSerializationSettings(configuration, publicAbiOnly = true),
+                    irDiagnosticReporter,
+                    fir2IrResult.irBuiltIns,
+                )
             },
             metadataSerializer = Fir2KlibMetadataSerializer(
                 configuration,

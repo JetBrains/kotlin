@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.components
 
 import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.psi.util.parentsOfType
 import org.jetbrains.kotlin.KtFakeSourceElementKind.DesugaredAugmentedAssign
 import org.jetbrains.kotlin.KtFakeSourceElementKind.DesugaredIncrementOrDecrement
 import org.jetbrains.kotlin.analysis.api.dataflow.KaDataFlowExitPointSnapshot
@@ -30,6 +29,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirOfType
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirSafe
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.collectUseSiteContainers
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.parentDeclarationsWithFir
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.isLocalDeclaredInBlock
 import org.jetbrains.kotlin.fir.declarations.*
@@ -381,7 +381,7 @@ internal class KaFirDataFlowProvider(
             firStatements.forEach(::addCandidate)
         }
 
-        val parentDeclarations = anchor.parentsOfType<KtDeclaration>(withSelf = true)
+        val parentDeclarations = anchor.parentDeclarationsWithFir(withSelf = true)
         for (parentDeclaration in parentDeclarations) {
             val parentSymbol = parentDeclaration.resolveToFirSymbol(resolutionFacade)
             val graph = parentSymbol.resolvedControlFlowGraphReference?.controlFlowGraph

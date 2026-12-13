@@ -1,0 +1,195 @@
+package test.generation;
+
+@kotlin.annotation.Target(allowedTargets = {kotlin.annotation.AnnotationTarget.TYPE})
+@kotlin.annotation.Retention(value = kotlin.annotation.AnnotationRetention.RUNTIME)
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+@java.lang.annotation.Target(value = {})
+/**
+ * @kotlin/annotation/Target(allowedTargets = [kotlin/annotation/AnnotationTarget.TYPE])
+ * @kotlin/annotation/Retention(value = kotlin/annotation/AnnotationRetention.RUNTIME)
+ * public final annotation class test/generation/Anno : kotlin/Annotation {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Anno {
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public open class test/generation/GenericBase<T#0 (* T *)> : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public class GenericBase<T extends java.lang.Object> {
+
+    public GenericBase() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/GenericSubclass<T#0 (* test *)> : test/generation/GenericBase<test/generation/Names> {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class GenericSubclass<test extends java.lang.Object> extends GenericBase<Names> {
+
+    public GenericSubclass() {
+        super();
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/Names : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // nested class: Nested
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Names {
+
+    public Names() {
+        super();
+    }
+
+    /**
+     * public final class test/generation/Names.Nested : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class Nested {
+
+        public Nested() {
+            super();
+        }
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+import kotlin.Metadata;
+import kotlin.coroutines.Continuation;
+
+@Metadata(mv = {2, 5, 0}, k = 1, xi = 48, d1 = {"\u0000\u0014\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0003\n\u0002\u0010\u000e\n\u0002\b\u0002\u0018\u00002\u00020\u0001:\u0001\u0007B\u0007\u00a2\u0006\u0004\b\u0002\u0010\u0003J\u000e\u0010\u0004\u001a\u00020\u0005H\u0086@\u00a2\u0006\u0002\u0010\u0006"}, d2 = {"Ltest/generation/WithNestedKotlin;", "", "<init>", "()V", "suspending", "", "(Lkotlin/coroutines/Continuation;)Ljava/lang/Object;", "kotlin"})
+public final class WithNestedKotlin {
+
+    public WithNestedKotlin() {
+        super();
+    }
+
+    @Metadata(mv = {2, 5, 0}, k = 1, xi = 48, d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0002\u0018\u00002\u00020\u0001B\u0007\u00a2\u0006\u0004\b\u0002\u0010\u0003"}, d2 = {"Ltest/generation/WithNestedKotlin$kotlin;", "", "<init>", "()V"})
+    public static final class kotlin {
+
+        public kotlin() {
+            super();
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final java.lang.Object suspending(@org.jetbrains.annotations.NotNull()
+    Continuation<? super java.lang.String> $completion) {
+        throw null;
+    }
+}
+
+////////////////////
+
+package test.generation;
+
+/**
+ * public final class test/generation/test : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: genericParameter(Ljava/util/Map;)V
+ *   public final fun genericParameter(parameter: kotlin/collections/Map<test/generation/Names, test/generation/Names.Nested>?): kotlin/Unit
+ *
+ *   // field: annotatedGenericArgument:Ljava/util/List;
+ *   // getter: getAnnotatedGenericArgument()Ljava/util/List;
+ *   public final val annotatedGenericArgument: kotlin/collections/List<@test/generation/Anno test/generation/Names>?
+ *     public final get
+ *
+ *   // field: annotatedNestedGenericArgument:Ljava/util/List;
+ *   // getter: getAnnotatedNestedGenericArgument()Ljava/util/List;
+ *   public final val annotatedNestedGenericArgument: kotlin/collections/List<@test/generation/Anno test/generation/Names.Nested>?
+ *     public final get
+ *
+ *   // field: genericArgument:Ljava/util/List;
+ *   // getter: getGenericArgument()Ljava/util/List;
+ *   public final val genericArgument: kotlin/collections/List<test/generation/Names>?
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class test {
+
+    public test() {
+        super();
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final java.util.List<Names> genericArgument = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final java.util.List<Names> getGenericArgument() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final java.util.List<@Anno() Names> annotatedGenericArgument = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final java.util.List<@Anno() Names> getAnnotatedGenericArgument() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final java.util.List<Names.@Anno() Nested> annotatedNestedGenericArgument = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final java.util.List<Names.@Anno() Nested> getAnnotatedNestedGenericArgument() {
+        throw null;
+    }
+
+    public final void genericParameter(@org.jetbrains.annotations.Nullable()
+    java.util.Map<Names, Names.Nested> parameter) {
+    }
+}

@@ -16,8 +16,8 @@
 
 package org.jetbrains.kotlin.integration
 
-import com.intellij.openapi.util.io.FileUtilRt
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -76,8 +76,8 @@ class CompilerFileLimitTest : CompilerSmokeTestBase() {
     }
 
     private fun assertIsLargeButNotTooLarge(file: File) {
-        Assertions.assertTrue(file.length() > 15 * FileUtilRt.MEGABYTE)
-        Assertions.assertTrue(file.length() < 20 * FileUtilRt.MEGABYTE)
+        Assertions.assertTrue(file.length() > 15 * FileUtilKt.MEGABYTE)
+        Assertions.assertTrue(file.length() < 20 * FileUtilKt.MEGABYTE)
     }
 
     private fun generateKotlinFileThatUsesLargeJavaFile(size: Int): String {

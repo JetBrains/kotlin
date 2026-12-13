@@ -27,18 +27,12 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
         type.classifierOrNull?.let { visitSymbol(container, it) }
     }
 
-    override fun visitAnnotationUsage(annotationUsage: IrAnnotation) {
-        visitReferencedConstructor(annotationUsage, annotationUsage.symbol)
-        visitTypeRecursively(annotationUsage, annotationUsage.type)
-        visitElement(annotationUsage)
-    }
-
     override fun visitElement(element: IrElement) {
         element.acceptChildrenVoid(this)
     }
 
     override fun visitDeclaration(declaration: IrDeclarationBase) {
-        declaration.annotations.forEach { visitAnnotationUsage(it) }
+        declaration.annotations.forEach { visitAnnotation(it) }
         visitElement(declaration)
     }
 
@@ -157,7 +151,7 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
     }
 
     override fun visitFile(declaration: IrFile) {
-        declaration.annotations.forEach { visitAnnotationUsage(it) }
+        declaration.annotations.forEach { visitAnnotation(it) }
         visitDeclaredFile(declaration, declaration.symbol)
         visitPackageFragment(declaration)
     }
@@ -202,7 +196,9 @@ abstract class IrTreeSymbolsVisitor : IrTypeVisitorVoid(), SymbolVisitor {
     }
 
     override fun visitAnnotation(expression: IrAnnotation) {
-        visitReferencedClass(expression, expression.classSymbol)
+        if (expression.symbol.isBound) {
+            visitReferencedClass(expression, expression.classSymbol)
+        }
         visitConstructorCall(expression)
     }
 

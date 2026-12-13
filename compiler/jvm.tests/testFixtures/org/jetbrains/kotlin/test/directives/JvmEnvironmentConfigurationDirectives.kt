@@ -33,7 +33,9 @@ object JvmEnvironmentConfigurationDirectives : SimpleDirectivesContainer() {
 
     val USE_PSI_CLASS_FILES_READING by directive("Use a slower (PSI-based) class files reading implementation")
 
-    val USE_NIO_JVM_DEPENDENCIES_INDEX by directive("Use NIO-based entries for classpath roots in java-direct class lookups")
+    val USE_VFS_JVM_DEPENDENCIES_INDEX by directive(
+        "Use VFS-based entries for classpath roots in java-direct class lookups (`-Xuse-nio-jvm-dependencies-index=false`)"
+    )
 
     val USE_PSI_JAVA_FACADE by stringDirective("Analyze Java sources with the PSI-based Java facade instead of java-direct.")
 

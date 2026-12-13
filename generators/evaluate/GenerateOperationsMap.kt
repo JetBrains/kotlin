@@ -54,7 +54,7 @@ private fun getOperationMaps(): Pair<ArrayList<Operation>, ArrayList<Operation>>
     val allPrimitiveTypes = (integerTypes + fpTypes + listOf(Boolean::class, Char::class)).sortedBy { it.simpleName }
 
     for (klass in allPrimitiveTypes + String::class) {
-        val functions = klass.members.filter { it.name !in EXCLUDED_FUNCTIONS }
+        val functions = klass.members.sortedBy { it.name }.filter { it.name !in EXCLUDED_FUNCTIONS }
 
         for (function in functions) {
             val parametersTypes = function.parameters.map { (it.type.classifier as KClass<*>).simpleName!! }
@@ -133,12 +133,18 @@ private fun getOperationMaps(): Pair<ArrayList<Operation>, ArrayList<Operation>>
     val unsignedClasses = listOf(UInt::class, ULong::class, UByte::class, UShort::class)
     for (unsignedClass in unsignedClasses) {
         unsignedClass.memberFunctions
-            .filter { !EXCLUDED_FUNCTIONS.contains(it.name) }
-            .forEach { function ->
-                val args = function.parameters.map { it.type.toString().removePrefix("kotlin.") }
-                when (function.parameters.size) {
-                    1 -> unaryOperationsMap.add(Operation(className = unsignedClass.simpleName, name = function.name, parameterTypes = args))
-                    2 -> binaryOperationsMap.add(Operation(className = unsignedClass.simpleName, name = function.name, parameterTypes = args))
+            .filterNot { it.name in EXCLUDED_FUNCTIONS }
+            .map { function ->
+                Operation(
+                    className = unsignedClass.simpleName, name = function.name,
+                    parameterTypes = function.parameters.map { it.type.toString().removePrefix("kotlin.") }
+                )
+            }.sortedBy {
+                listOf(it.name, *it.parameterTypes.toTypedArray()).joinToString()
+            }.forEach { operation ->
+                when (operation.parameterTypes.size) {
+                    1 -> unaryOperationsMap.add(operation)
+                    2 -> binaryOperationsMap.add(operation)
                 }
             }
     }

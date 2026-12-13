@@ -12,7 +12,6 @@ internal fun Project.configureTestCaching() {
     tasks.withType<Test>().configureEach {
         val notCacheableTestProjects: List<String> = listOf(
             ":analysis:analysis-api-standalone:analysis-api-standalone-native",
-            ":analysis:low-level-api-fir:low-level-api-fir-native-compiler-tests",
             ":compiler:build-tools:kotlin-build-tools-api",
             ":compiler:build-tools:kotlin-build-tools-compat",
             ":compiler:build-tools:kotlin-build-tools-generator",
@@ -64,7 +63,6 @@ internal fun Project.configureTestCaching() {
 
             ":plugins:compose-compiler-plugin:compiler-hosted:integration-tests",
             ":plugins:parcelize:parcelize-runtime", // TODO(KTI-3056): 'test-inputs-check' cannot be combined with 'multiplatform' projects
-            ":plugins:scripting:scripting-tests",
             ":plugins:scripting:scripting-tests:runtime",
             ":repo:auto-code-review", // Runs processes, traverses all repo files. Quick.
             ":repo:artifacts-tests",

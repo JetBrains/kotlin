@@ -3,7 +3,7 @@ FILE[kind=File[packageFqName=<root>]]
   IMPORT_LIST
   FUNCTION[fqName=holdsInExactlyOnce, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInExactlyOnce]
     contract: [
-      effect:param(0) HoldsIn(param(1))
+      effect:bparam(0) HoldsIn(param(1))
       effect:CallsInPlace(param(1), EXACTLY_ONCE)
     ]
     MODIFIER_LIST[public inline]
@@ -33,7 +33,7 @@ FILE[kind=File[packageFqName=<root>]]
           isClassRef: true
   FUNCTION[fqName=holdsInAtLeastOnce, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInAtLeastOnce]
     contract: [
-      effect:param(0) HoldsIn(param(1))
+      effect:bparam(0) HoldsIn(param(1))
       effect:CallsInPlace(param(1), AT_LEAST_ONCE)
     ]
     MODIFIER_LIST[public inline]
@@ -63,7 +63,7 @@ FILE[kind=File[packageFqName=<root>]]
           isClassRef: true
   FUNCTION[fqName=holdsInWithTwoCallInPlace, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInWithTwoCallInPlace]
     contract: [
-      effect:param(0) HoldsIn(param(1))
+      effect:bparam(0) HoldsIn(param(1))
       effect:CallsInPlace(param(1), EXACTLY_ONCE)
       effect:CallsInPlace(param(2), AT_LEAST_ONCE)
     ]

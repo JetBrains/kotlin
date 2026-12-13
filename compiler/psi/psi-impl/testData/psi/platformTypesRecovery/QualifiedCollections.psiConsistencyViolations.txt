@@ -1,0 +1,4 @@
+Type text mismatch: PSI: kotlin.(Mutable)List<Foo>!, stub-based: kotlin.List<Foo>
+Type text mismatch: PSI: kotlin.(Mutable)Iterable<Foo>!, stub-based: kotlin.Iterable<Foo>
+Type text mismatch: PSI: Foo<kotlin.(Mutable)List<Foo!>!>, stub-based: Foo<kotlin.List<Foo>>
+Type text mismatch: PSI: kotlin.(Mutable)Set<kotlin.(Mutable)List<Foo!>!>, stub-based: kotlin.Set<kotlin.List<Foo>>

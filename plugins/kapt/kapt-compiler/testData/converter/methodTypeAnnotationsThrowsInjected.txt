@@ -52,7 +52,7 @@ public final class Methods {
 
     @kotlin.jvm.Throws(exceptionClasses = {java.io.IOException.class})
     public final <T extends java.lang.Object>T generic(T value) throws java.io.@SourceAnno() IOException {
-        return null;
+        throw null;
     }
 }
 

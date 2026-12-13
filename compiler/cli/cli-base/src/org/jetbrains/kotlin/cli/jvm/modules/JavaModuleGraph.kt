@@ -18,11 +18,11 @@ package org.jetbrains.kotlin.cli.jvm.modules
 
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleFinder
-import org.jetbrains.kotlin.storage.LockBasedStorageManager
+import org.jetbrains.kotlin.storage.StorageManager
 
-class JavaModuleGraph(finder: JavaModuleFinder) {
+class JavaModuleGraph(finder: JavaModuleFinder, storageManager: StorageManager) {
     private val module: (String) -> JavaModule? =
-        LockBasedStorageManager.NO_LOCKS.createMemoizedFunctionWithNullableValues(finder::findModule)
+        storageManager.createMemoizedFunctionWithNullableValues(finder::findModule)
 
     fun getAllDependencies(moduleNames: List<String>): LinkedHashSet<String> {
         val visited = LinkedHashSet(moduleNames)

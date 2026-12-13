@@ -1,0 +1,26 @@
+// RUN_PIPELINE_TILL: FRONTEND
+// WITH_STDLIB
+
+// FILE: first.kt
+package pack
+
+import org.jetbrains.kotlin.plugin.sandbox.WithCompanion
+
+class First
+
+@WithCompanion(First::class)
+class <!CLASSIFIER_REDECLARATION!>Owner<!>
+
+// FILE: second.kt
+package pack
+
+import org.jetbrains.kotlin.plugin.sandbox.WithCompanion
+
+interface Second
+
+// Onwer redeclaration results in generated companion object recieving 'First' supertype
+// due to FirSymbolProvider lookup of containing class.
+@WithCompanion(Second::class)
+class <!CLASSIFIER_REDECLARATION!>Owner<!>
+
+/* GENERATED_FIR_TAGS: classDeclaration, classReference, interfaceDeclaration */

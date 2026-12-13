@@ -53,6 +53,6 @@ public final class SuspendFunctionWithBigArityKt {
     Flow<T22> flow22, @org.jetbrains.annotations.NotNull()
     Flow<T23> flow23, @org.jetbrains.annotations.NotNull()
     kotlin.jvm.functions.FunctionN<? extends R> transform) {
-        return null;
+        throw null;
     }
 }

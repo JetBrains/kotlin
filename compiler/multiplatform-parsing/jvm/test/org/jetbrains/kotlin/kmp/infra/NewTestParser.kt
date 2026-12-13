@@ -12,9 +12,8 @@ import com.intellij.platform.syntax.parser.SyntaxTreeBuilderFactory
 import com.intellij.platform.syntax.parser.prepareProduction
 import com.intellij.platform.syntax.util.lexer.LexerBase
 import org.jetbrains.kotlin.kmp.lexer.KDocLexer
-import org.jetbrains.kotlin.kmp.lexer.KDocTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.lexer.KotlinLexer
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
 import org.jetbrains.kotlin.kmp.parser.AbstractParser
 import org.jetbrains.kotlin.kmp.parser.KDocLinkParser
 import org.jetbrains.kotlin.kmp.parser.KDocParser
@@ -57,7 +56,7 @@ class NewTestParser(parseMode: ParseMode) : AbstractTestParser<NewParserTestNode
 
                 val node = when (tokenType) {
                     // `MARKDOWN_LINK` only can be encountered inside KDoc
-                    KDocTokens.MARKDOWN_LINK if parseMode == ParseMode.Full -> {
+                    KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK if parseMode == ParseMode.Full -> {
                         parseToTestParseElement(
                             tokens.getTokenText(leafTokenIndex)!!,
                             tokenStart,
@@ -65,7 +64,7 @@ class NewTestParser(parseMode: ParseMode) : AbstractTestParser<NewParserTestNode
                             KDocLinkParser,
                         )
                     }
-                    KtTokens.DOC_COMMENT if parseMode == ParseMode.Full -> {
+                    KotlinSyntaxElementTypes.DOC_COMMENT if parseMode == ParseMode.Full -> {
                         parseToTestParseElement(
                             tokens.getTokenText(leafTokenIndex)!!,
                             tokenStart,

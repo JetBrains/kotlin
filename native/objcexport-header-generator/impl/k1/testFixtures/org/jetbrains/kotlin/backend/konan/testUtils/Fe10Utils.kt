@@ -5,10 +5,10 @@
 
 package org.jetbrains.kotlin.backend.konan.testUtils
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.common.createPerformanceManagerFor
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.config.*
@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.library.nativeTargets
 import org.jetbrains.kotlin.native.pipeline.NativeKlibCliPipeline
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.nio.file.Path
 
@@ -93,7 +94,7 @@ private fun compileTestModuleKlib(
         else -> error("Dependency klibs of the test module have mixed targets: $targets")
     }
 
-    val outputKlib = FileUtil.createTempDirectory("objcExportTestModule", null).resolve("testModule.klib")
+    val outputKlib = FileUtilKt.createTempDirectory("objcExportTestModule", suffix = null).resolve("testModule.klib")
 
     val arguments = K2NativeCompilerArguments().apply {
         disableDefaultScriptingPlugin = true
@@ -113,6 +114,7 @@ private fun compileTestModuleKlib(
         libraries = dependencyKlibs.map { it.toString() }.toTypedArray()
         freeArgs = kotlinFiles.map { it.absolutePath }
     }
+    parseCommandLineArguments(languageFeatureDirectives(kotlinFiles).map { "-XXLanguage:$it" }, arguments)
 
     val messageCollector = MessageCollectorImpl()
     val exitCode = NativeKlibCliPipeline(

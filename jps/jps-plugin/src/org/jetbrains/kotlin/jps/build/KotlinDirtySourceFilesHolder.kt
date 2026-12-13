@@ -16,13 +16,13 @@
 
 package org.jetbrains.kotlin.jps.build
 
-import com.intellij.openapi.util.io.FileUtilRt
 import org.jetbrains.jps.ModuleChunk
 import org.jetbrains.jps.builders.DirtyFilesHolder
 import org.jetbrains.jps.builders.java.JavaSourceRootDescriptor
 import org.jetbrains.jps.incremental.CompileContext
 import org.jetbrains.jps.incremental.ModuleBuildTarget
 import org.jetbrains.kotlin.jps.targets.KotlinModuleBuildTarget
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 /**
@@ -106,4 +106,4 @@ class KotlinDirtySourceFilesHolder(
 }
 
 val File.isKotlinSourceFile: Boolean
-    get() = FileUtilRt.extensionEquals(name, "kt") || FileUtilRt.extensionEquals(name, "kts")
+    get() = FileUtilKt.extensionEquals(name, "kt") || FileUtilKt.extensionEquals(name, "kts")

@@ -16,9 +16,9 @@
 
 package org.jetbrains.kotlin.cli.common.messages;
 
-import com.intellij.openapi.util.io.FileUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.fileUtils.FileUtilsKt;
 
 import java.io.File;
@@ -76,7 +76,7 @@ public interface MessageRenderer {
         @Nullable
         @Override
         protected String getPath(@NotNull CompilerMessageSourceLocation location) {
-            return FileUtil.toSystemIndependentName(
+            return FileUtilKt.toSystemIndependentName(
                     FileUtilsKt.descendantRelativeTo(new File(location.getPath()), cwd).getPath()
             );
         }

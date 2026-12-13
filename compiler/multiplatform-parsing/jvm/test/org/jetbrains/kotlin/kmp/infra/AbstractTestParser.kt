@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.kmp.infra
 
-import com.intellij.openapi.util.io.FileUtilRt
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 enum class ParseMode {
     /**
@@ -28,7 +28,7 @@ enum class ParseMode {
 abstract class AbstractTestParser<T>(val parseMode: ParseMode) {
     abstract fun parse(fileName: String, text: String): TestParseNode<out T>
 
-    protected fun isScript(fileName: String): Boolean = FileUtilRt.getExtension(fileName) == "kts"
+    protected fun isScript(fileName: String): Boolean = FileUtilKt.getExtension(fileName) == "kts"
 
     protected fun List<TestParseNode<out T>>.wrapRootsIfNeeded(end: Int): TestParseNode<out T> {
         return if (size != 1) {

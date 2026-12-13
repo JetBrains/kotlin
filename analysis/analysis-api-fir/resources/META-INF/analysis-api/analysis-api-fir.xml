@@ -1,5 +1,8 @@
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
-  <xi:include href="/META-INF/analysis-api/analysis-api-syntax-implementation.xml"/>
+  <!--
+    'analysis-api-syntax-implementation.xml' isn't attached here to allow IntelliJ IDEA add the Kotlin plugin
+    along other plugins that only use 'analysis-api-syntax'.
+  -->
   <xi:include href="/META-INF/analysis-api/analysis-api-platform-interface.xml"/>
   <xi:include href="/META-INF/analysis-api/low-level-api-fir.xml"/>
   <xi:include href="/META-INF/analysis-api/symbol-light-classes.xml"/>

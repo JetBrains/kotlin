@@ -12,16 +12,24 @@ import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForD
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.KaFirJavaSyntheticPropertySymbolPointer
-import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.createOwnerPointer
+import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.isFakeOverrideIn
+import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.synthetic.FirSyntheticProperty
 import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.resolve.isSubclassOf
+import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SyntheticSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirAnonymousObjectSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirSyntheticPropertySymbol
+import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 internal class KaFirSyntheticJavaPropertySymbol(
     override val firSymbol: FirSyntheticPropertySymbol,
@@ -91,12 +99,61 @@ internal class KaFirSyntheticJavaPropertySymbol(
     override val hasSetter: Boolean get() = entryPointImplementation { firSymbol.setterSymbol != null }
 
     override fun createPointer(): KaSymbolPointer<KaSyntheticJavaPropertySymbol> = entryPointImplementation {
+        val owner = findPointerOwner()
         KaFirJavaSyntheticPropertySymbolPointer(
-            ownerPointer = createOwnerPointer(),
+            ownerPointer = owner.createPointer(),
             propertyName = name,
             isSynthetic = firSymbol is SyntheticSymbol,
+            isFakeOverride = firSymbol.isFakeOverrideIn(owner.firSymbol),
             originalSymbol = this
         )
+    }
+
+    /**
+     * Returns the class to restore this property from.
+     *
+     * A property from the synthetic properties scope is contained in the class of its getter. If its setter comes from a subclass of
+     * that class, the scope of the getter's class has another setter or none, so the property is restored from the class of the setter.
+     *
+     * For example, `foo` has `Derived.setFoo` in the scope of `Derived` and `Base.setFoo` in the scope of `Base`:
+     *
+     * ```java
+     * public class Base {
+     *     public String getFoo() { return ""; }
+     *     public void setFoo(String value) {}
+     * }
+     *
+     * public class Derived extends Base {
+     *     @Override
+     *     public void setFoo(String value) {}
+     * }
+     * ```
+     */
+    context(analysisSession: KaFirSession)
+    private fun findPointerOwner(): KaClassSymbol {
+        val containingClass = containingDeclaration as? KaClassSymbol
+            ?: errorWithAttachment("A containing class is expected for a synthetic Java property") {
+                withFirSymbolEntry("property", firSymbol)
+            }
+
+        // A property from the member scope of a Java class is contained in that class, whose member scope has both accessors
+        if (firSymbol !is SyntheticSymbol) return containingClass
+
+        val firSession = analysisSession.firSession
+        val getterClass = firSymbol.getterSymbol?.delegateFunctionSymbol?.containingClassLookupTag()
+        val setterClass = firSymbol.setterSymbol?.delegateFunctionSymbol?.containingClassLookupTag()?.toClassSymbol(firSession)
+        val isSetterFromSubclass = getterClass != null && setterClass != null &&
+                setterClass.isSubclassOf(getterClass, firSession, isStrict = true, lookupInterfaces = true)
+
+        return if (isSetterFromSubclass) {
+            when (setterClass) {
+                is FirRegularClassSymbol -> firSymbolBuilder.classifierBuilder.buildNamedClassSymbol(setterClass)
+                is FirAnonymousObjectSymbol -> firSymbolBuilder.classifierBuilder.buildAnonymousObjectSymbol(setterClass)
+            }
+        } else {
+            // The class of the getter, which is the containing declaration
+            containingClass
+        }
     }
 
     /**

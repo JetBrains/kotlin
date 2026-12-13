@@ -1,0 +1,18 @@
+FILE: [ResolvedTo(BODY_RESOLVE)] assignmentAfterPosition.kt
+    public final [ResolvedTo(BODY_RESOLVE)] fun takeInt([ResolvedTo(BODY_RESOLVE)] i: R|kotlin/Int|): R|kotlin/Unit| {
+        ^takeInt Q|kotlin/Unit|
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] fun consume([ResolvedTo(BODY_RESOLVE)] f: R|() -> kotlin/Unit|): R|kotlin/Unit| {
+        ^consume Q|kotlin/Unit|
+    }
+    public final [ResolvedTo(BODY_RESOLVE)] [PartialBodyAnalysisStateKey=6(6/6) #2] fun test(): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?|
+        R|<local>/a| = Int(42)
+        R|<local>/a|
+        R|<local>/a| = Int(43)
+        R|/consume|(<L> = [ResolvedTo(BODY_RESOLVE)] consume@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+            R|/takeInt<Inapplicable(UNSTABLE_SMARTCAST): /takeInt>#|(R|<local>/a|)
+        }
+        )
+        R|<local>/a| = String(str)
+    }

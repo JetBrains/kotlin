@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val starProjectedFunctionTypeAlias: kotlin.Function0<*> /* from: test.MyAlias<*> */ /* compiled code */
+    public final get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val starProjectedFunctionTypeAlias: R|{test/MyAlias<*>=} () -> *|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|{test/MyAlias<*>=} () -> *|

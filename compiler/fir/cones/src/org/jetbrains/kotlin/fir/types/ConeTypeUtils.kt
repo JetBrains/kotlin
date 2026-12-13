@@ -26,7 +26,7 @@ val ConeKotlinType.isMarkedOrFlexiblyNullable: Boolean
 
 @Deprecated(
     "`isMarkedOrFlexiblyNullable` on non-flexible types is the same as `isMarkedNullable`. Also consider using `canBeNull()`.",
-    level = DeprecationLevel.ERROR
+    level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("isMarkedNullable")
 )
 val ConeRigidType.isMarkedOrFlexiblyNullable: Boolean get() = isMarkedNullable
 

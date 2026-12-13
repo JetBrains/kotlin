@@ -8,9 +8,8 @@ package org.jetbrains.kotlin.kmp.infra
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.util.lexer.LexerBase
 import org.jetbrains.kotlin.kmp.lexer.KDocLexer
-import org.jetbrains.kotlin.kmp.lexer.KDocTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.lexer.KotlinLexer
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
 
 class NewTestLexer : AbstractTestLexer<SyntaxElementType>() {
     override fun tokenize(text: String): TestToken<SyntaxElementType> {
@@ -26,10 +25,10 @@ class NewTestLexer : AbstractTestLexer<SyntaxElementType>() {
                 val mainTokenEnd = lexer.getTokenEnd() + start
 
                 val children = when (tokenType) {
-                    KtTokens.DOC_COMMENT,
-                    KDocTokens.MARKDOWN_LINK
+                    KotlinSyntaxElementTypes.DOC_COMMENT,
+                    KotlinSyntaxElementTypes.KDOC_MARKDOWN_LINK
                         -> {
-                        val subLexer = if (tokenType == KtTokens.DOC_COMMENT) KDocLexer() else KotlinLexer()
+                        val subLexer = if (tokenType == KotlinSyntaxElementTypes.DOC_COMMENT) KDocLexer() else KotlinLexer()
                         val subSequence = charSequence.subSequence(lexer.getTokenStart(), lexer.getTokenEnd())
                         tokenizeSubsequence(subSequence, mainTokenStart, subLexer)
                     }

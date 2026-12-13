@@ -1,0 +1,86 @@
+package test.generation;
+
+import java.lang.Object;
+import java.lang.String;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * public final class test/generation/WithNestedJava : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: returnsString()Ljava/lang/String;
+ *   public final fun returnsString(): kotlin/String?
+ *
+ *   // field: list:Ljava/util/List;
+ *   // getter: getList()Ljava/util/List;
+ *   public final val list: kotlin/collections/MutableList<kotlin/String>?
+ *     public final get
+ *
+ *   // field: map:Ljava/util/Map;
+ *   // getter: getMap()Ljava/util/Map;
+ *   public final val map: kotlin/collections/Map<kotlin/String, kotlin/String>?
+ *     public final get
+ *
+ *   // field: nestedSelfReference:Ltest/generation/WithNestedJava$java;
+ *   // getter: getNestedSelfReference()Ltest/generation/WithNestedJava$java;
+ *   public final val nestedSelfReference: test/generation/WithNestedJava.java?
+ *     public final get
+ *
+ *   // nested class: java
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class WithNestedJava {
+
+    public WithNestedJava() {
+        super();
+    }
+
+    /**
+     * public final class test/generation/WithNestedJava.java : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   public constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class java {
+
+        public java() {
+            super();
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable()
+    public final List<String> getList() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final List<String> list = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final Map<String, String> getMap() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final Map<String, String> map = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final test.generation.WithNestedJava.java getNestedSelfReference() {
+        throw null;
+    }
+    @org.jetbrains.annotations.Nullable()
+    private final test.generation.WithNestedJava.java nestedSelfReference = null;
+
+    @org.jetbrains.annotations.Nullable()
+    public final String returnsString() {
+        throw null;
+    }
+}

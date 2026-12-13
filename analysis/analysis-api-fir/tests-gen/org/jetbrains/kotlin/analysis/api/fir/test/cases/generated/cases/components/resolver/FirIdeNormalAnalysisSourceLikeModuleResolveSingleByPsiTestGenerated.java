@@ -63,6 +63,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
   }
 
   @Test
+  @TestMetadata("annotationArgumentCallInValueParameterOfFunctionType.kt")
+  public void testAnnotationArgumentCallInValueParameterOfFunctionType() {
+    run("annotationArgumentCallInValueParameterOfFunctionType.kt");
+  }
+
+  @Test
   @TestMetadata("annotationEntry.kt")
   public void testAnnotationEntry() {
     run("annotationEntry.kt");
@@ -3003,6 +3009,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
     @Test
     public void testAllFilesPresentInContextParameters() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/resolver/singleByPsi/contextParameters"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInContextParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInContextParameterOfFunctionType() {
+      run("annotationArgumentCallInContextParameterOfFunctionType.kt");
     }
 
     @Test
@@ -7499,6 +7511,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleResolveSingleByPsiTestGenerated
     @TestMetadata("ambiguousWithInferredTypeParameters.kt")
     public void testAmbiguousWithInferredTypeParameters() {
       run("ambiguousWithInferredTypeParameters.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInDanglingContextParameterList.kt")
+    public void testAnnotationArgumentCallInDanglingContextParameterList() {
+      run("annotationArgumentCallInDanglingContextParameterList.kt");
     }
 
     @Test

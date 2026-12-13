@@ -11,12 +11,12 @@ private const val TAGS_FILE_NAME = "_tags.txt"
 private val PROHIBITED_SYMBOLS = listOf(' ', ',', '(', ')', '&', '|', '!')
 
 fun extractTagsFromDirectory(dir: File): List<String> {
-    if (!dir.exists()) return emptyList()
-    require(dir.isDirectory) {
+    if (!TestDataFileSystemCache.exists(dir)) return emptyList()
+    require(TestDataFileSystemCache.isDirectory(dir)) {
         "${dir.absolutePath} is not a directory"
     }
     val tagsFile = dir.resolve(TAGS_FILE_NAME)
-    if (!tagsFile.exists()) return emptyList()
+    if (!TestDataFileSystemCache.exists(tagsFile)) return emptyList()
     return tagsFile.readLines().filter { it.isNotBlank() }.onEach(::validateTag)
 }
 

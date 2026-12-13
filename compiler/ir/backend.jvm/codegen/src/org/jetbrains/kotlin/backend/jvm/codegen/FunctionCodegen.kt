@@ -97,7 +97,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             val generateNullabilityAnnotations = flags and Opcodes.ACC_PRIVATE == 0 && flags and Opcodes.ACC_SYNTHETIC == 0 &&
                     irFunction.origin != IrDeclarationOrigin.BRIDGE && irFunction.origin != IrDeclarationOrigin.BRIDGE_SPECIAL
             if (!AsmUtil.isPrimitive(signature.asmMethod.returnType) && generateNullabilityAnnotations) {
-                annotationCodegen.generateNullabilityAnnotation(irFunction)
+                annotationCodegen.generateNullabilityAnnotation(irFunction, signature.asmMethod.returnType)
             }
             annotationCodegen.generateTypeAnnotations(irFunction.returnType, TypeAnnotationPosition.FunctionReturnType(irFunction))
 
@@ -354,7 +354,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             }
             annotationCodegen.genAnnotations(parameter)
             if (generateNullabilityAnnotations && !AsmUtil.isPrimitive(parameterType)) {
-                annotationCodegen.generateNullabilityAnnotation(parameter)
+                annotationCodegen.generateNullabilityAnnotation(parameter, parameterType)
             }
             annotationCodegen.generateTypeAnnotations(parameter.type, TypeAnnotationPosition.ValueParameterType(parameter))
         }

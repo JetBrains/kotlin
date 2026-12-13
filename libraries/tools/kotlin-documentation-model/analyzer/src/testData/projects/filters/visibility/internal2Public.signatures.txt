@@ -1,0 +1,7 @@
+main:
+  abstract class Parent (declared)
+    constructor() (declared)
+  class Child : Parent (declared)
+    constructor() (declared)
+    open fun internalFun(): Unit (declared)
+    open val internalProperty: Int (declared)

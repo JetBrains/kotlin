@@ -16,11 +16,21 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "typeParameter",
-            "name": "R",
-            "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "typeParameter",
+              "name": "R",
+              "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "typeParameter",
+              "name": "R",
+              "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [
             {
@@ -28,55 +38,92 @@
               "isReified": false,
               "upperBounds": [
                 {
-                  "kind": "classLike",
-                  "qualifiers": [
-                    {
-                      "name": "Any",
-                      "typeArguments": []
-                    }
-                  ],
-                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-                  "isMarkedNullable": false,
-                  "annotations": []
+                  "kind": "flexible",
+                  "lowerBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": false,
+                    "annotations": []
+                  },
+                  "upperBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": true,
+                    "annotations": []
+                  }
                 }
               ],
-              "variance": null,
+              "variance": "INVARIANT",
               "annotations": []
             }
           ],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "value",
               "type": {
-                "kind": "typeParameter",
-                "name": "T",
-                "containerElementId": "example/Transformer///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
               "name": "fallback",
               "type": {
-                "kind": "typeParameter",
-                "name": "R",
-                "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "typeParameter",
+                  "name": "R",
+                  "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "typeParameter",
+                  "name": "R",
+                  "containerElementId": "example/Transformer/convert/#T#R/PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -98,31 +145,52 @@
           "isTailRec": false,
           "mappedTo": null,
           "returnType": {
-            "kind": "typeParameter",
-            "name": "T",
-            "containerElementId": "example/Transformer///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "typeParameter",
+              "name": "T",
+              "containerElementId": "example/Transformer///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "typeParameter",
+              "name": "T",
+              "containerElementId": "example/Transformer///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "value",
               "type": {
-                "kind": "typeParameter",
-                "name": "T",
-                "containerElementId": "example/Transformer///PointingToDeclaration/",
-                "isMarkedNullable": false,
-                "annotations": []
+                "kind": "flexible",
+                "lowerBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                },
+                "upperBound": {
+                  "kind": "typeParameter",
+                  "name": "T",
+                  "containerElementId": "example/Transformer///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
               },
               "isNoinline": false,
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -150,19 +218,34 @@
               "isReified": false,
               "upperBounds": [
                 {
-                  "kind": "classLike",
-                  "qualifiers": [
-                    {
-                      "name": "Any",
-                      "typeArguments": []
-                    }
-                  ],
-                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-                  "isMarkedNullable": false,
-                  "annotations": []
+                  "kind": "flexible",
+                  "lowerBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": false,
+                    "annotations": []
+                  },
+                  "upperBound": {
+                    "kind": "classLike",
+                    "qualifiers": [
+                      {
+                        "name": "Any",
+                        "typeArguments": []
+                      }
+                    ],
+                    "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                    "isMarkedNullable": true,
+                    "annotations": []
+                  }
                 }
               ],
-              "variance": null,
+              "variance": "INVARIANT",
               "annotations": []
             }
           ],

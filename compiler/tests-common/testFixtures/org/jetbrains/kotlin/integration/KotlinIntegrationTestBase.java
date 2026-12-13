@@ -24,7 +24,6 @@ import com.intellij.execution.process.ProcessListener;
 import com.intellij.execution.process.ProcessOutputTypes;
 import com.intellij.openapi.util.Key;
 import com.intellij.openapi.util.SystemInfo;
-import com.intellij.openapi.util.io.FileUtil;
 import kotlin.text.Regex;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
@@ -35,10 +34,7 @@ import org.jetbrains.kotlin.config.KotlinCompilerVersion;
 import org.jetbrains.kotlin.test.TestCaseWithTmpdir;
 import org.jetbrains.kotlin.test.TestDataAssertions;
 import org.jetbrains.kotlin.test.util.KtTestUtil;
-import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
-import org.jetbrains.kotlin.utils.KotlinPaths;
-import org.jetbrains.kotlin.utils.KotlinPathsFromHomeDir;
-import org.jetbrains.kotlin.utils.StringUtilsKt;
+import org.jetbrains.kotlin.utils.*;
 import org.junit.jupiter.api.Assertions;
 
 import java.io.File;
@@ -81,7 +77,7 @@ public abstract class KotlinIntegrationTestBase extends TestCaseWithTmpdir {
         String RELATIVE_PATH_WITH_MIXED_SEPARATOR = Regex.Companion.escape(pathId) + "[-.\\w/\\\\]*";
 
         return new Regex(RELATIVE_PATH_WITH_MIXED_SEPARATOR).replace(
-                contentWithRelativePaths, mr -> FileUtil.toSystemIndependentName(mr.getValue())
+                contentWithRelativePaths, mr -> FileUtilKt.toSystemIndependentName(mr.getValue())
         );
     }
 

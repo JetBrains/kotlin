@@ -16,14 +16,14 @@ private final java.lang.String field = "";
 
 @org.jetbrains.annotations.NotNull
 public final java.lang.String getField() {
-return null;
+throw null;
 }
 @org.jetbrains.annotations.NotNull
 private final java.lang.String annotationTrigger = "";
 
 @org.jetbrains.annotations.NotNull
 public final java.lang.String getAnnotationTrigger() {
-return null;
+throw null;
 }
 @MyAnnotation
 @java.lang.Deprecated

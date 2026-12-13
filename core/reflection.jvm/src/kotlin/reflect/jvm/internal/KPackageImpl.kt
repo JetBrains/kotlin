@@ -49,7 +49,7 @@ internal class KPackageImpl(
         val kmPackages: List<KmPackage> by lazy(PUBLICATION) {
             if (!useK1Implementation) {
                 // There are four possible cases:
-                return@lazy when (val metadata = jClass.getAnnotation(Metadata::class.java)?.let(KotlinClassMetadata::readLenient)) {
+                return@lazy when (val metadata = jClass.getMetadataAnnotation()?.let(KotlinClassMetadata::readLenient)) {
                     // 1. Single-file facade.
                     is KotlinClassMetadata.FileFacade -> listOf(metadata.kmPackage)
                     // 2. Multi-file class part.

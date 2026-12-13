@@ -138,6 +138,8 @@ class ClasspathRestrictionTest {
         val root = tempDir.resolve("out")
         val rootId = JvmClasspathRootId.of(root)
 
+        assertEquals(rootId, JvmClasspathRootId.of(tempDir.resolve("./out")))
+        assertEquals(rootId, JvmClasspathRootId.of(root.fileSystem.getPath("${tempDir}//out")))
         assertEquals(rootId, JvmClasspathRootId.of(root.resolve("nested/..")))
         assertEquals(rootId, JvmClasspathRootId.of(root.fileSystem.getPath("${root}/")))
         assertNotEquals(JvmClasspathRootId.of(tempDir.resolve("CaseRoot")), JvmClasspathRootId.of(tempDir.resolve("caseroot")))
@@ -214,7 +216,7 @@ class ClasspathRestrictionTest {
         for (classpath in classpaths) {
             val filter = JvmClasspathRootFilter(classpath)
             for (root in roots) {
-                val handle = VfsClassFileHandle(root, JavaRoot(root, JavaRoot.RootType.BINARY))
+                val handle = VfsClassFileHandle(root, JavaRoot(root.asJvmClasspathRootId(), JavaRoot.RootType.BINARY))
                 assertEquals(classpath.containsRoot(root), filter.accepts(handle), "$classpath accepting $root")
             }
         }

@@ -5,11 +5,9 @@
 
 package org.jetbrains.kotlin.incremental.classpathDiff
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.build.report.DoNothingICReporter
 import org.jetbrains.kotlin.build.report.debug
 import org.jetbrains.kotlin.build.report.metrics.*
-import org.jetbrains.kotlin.build.report.metrics.measure
 import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_LEVEL
 import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity.CLASS_MEMBER_LEVEL
 import org.jetbrains.kotlin.incremental.*
@@ -21,6 +19,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.sam.SAM_LOOKUP_NAME
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.util.*
 
 /** Computes changes between two [ClasspathSnapshot]s .*/
@@ -220,7 +219,7 @@ internal object ClasspathChangesComputer {
         previousClassSnapshots: List<KotlinClassSnapshot>,
     ): ProgramSymbolSet {
         val workingDir =
-            FileUtil.createTempDirectory(this::class.java.simpleName, "_WorkingDir_${UUID.randomUUID()}", /* deleteOnExit */ true)
+            FileUtilKt.createTempDirectory(this::class.java.simpleName, "_WorkingDir_${UUID.randomUUID()}", deleteOnExit = true)
         val icContext = IncrementalCompilationContext()
         val incrementalJvmCache = IncrementalJvmCache(workingDir, icContext, null)
 

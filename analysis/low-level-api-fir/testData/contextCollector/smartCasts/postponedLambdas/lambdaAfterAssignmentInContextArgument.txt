@@ -1,0 +1,71 @@
+Tower Data Context:
+    Element 0
+        Scope: FirDefaultStarImportingScope
+    Element 1
+        Scope: FirExplicitStarImportingScope
+    Element 2
+        Scope: FirDefaultSimpleImportingScope
+    Element 3
+        Scope: FirDefaultSimpleImportingScope
+    Element 4
+        Scope: FirPackageMemberScope
+    Element 5
+        Scope: FirExplicitSimpleImportingScope
+    Element 6
+        Scope: FirLocalScope
+            Properties:
+                FirValueParameterSymbol flag: R|kotlin/Boolean|
+    Element 7
+        Scope: FirLocalScope
+            Properties:
+                FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+    Element 8
+        Scope: FirLocalScope
+    Element 9
+        Scope: FirLocalScope
+    Element 10
+        Scope: FirLocalScope
+Expression Stability: STABLE_VALUE
+Smart Casts:
+    FirLocalPropertySymbol lvar a: R|kotlin/Any?|
+    Stability: STABLE_VALUE
+    Types:
+        kotlin.String
+        kotlin.Any
+
+FILE: [ResolvedTo(IMPORTS)] lambdaAfterAssignmentInContextArgument.kt
+    public final [ResolvedTo(STATUS)] class Ctx : R|kotlin/Any| {
+        public [ResolvedTo(STATUS)] constructor(): R|Ctx| {
+            LAZY_super<R|kotlin/Any|>
+        }
+
+    }
+    context([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] ctx: R|Ctx|)
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun consume([ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] value: R|kotlin/Int|): R|kotlin/Unit| {
+        ^consume Q|kotlin/Unit|
+    }
+    public final [ResolvedTo(STATUS)] fun later([ResolvedTo(STATUS)] block: R|() -> kotlin/Unit|): R|kotlin/Int| { LAZY_BLOCK }
+    public final [ResolvedTo(BODY_RESOLVE)] fun test([ResolvedTo(BODY_RESOLVE)] flag: R|kotlin/Boolean|): R|kotlin/Unit| {
+        [ResolvedTo(BODY_RESOLVE)] lvar a: R|kotlin/Any?| = String()
+        context(when () {
+            R|<local>/flag| ->  {
+                R|<local>/a| = Int(1)
+                R|/Ctx.Ctx|()
+            }
+            else ->  {
+                R|/Ctx.Ctx|()
+            }
+        }
+        ) R|/consume|(when () {
+            (R|<local>/a| is R|kotlin/String|) ->  {
+                R|/later|(<L> = [ResolvedTo(BODY_RESOLVE)] later@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {
+                    R|<local>/a|
+                }
+                )
+            }
+            else ->  {
+                Int(0)
+            }
+        }
+        )
+    }

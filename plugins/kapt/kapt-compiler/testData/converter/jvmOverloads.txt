@@ -38,18 +38,18 @@ public final class State {
     }
 
     public final int getSomeInt() {
-        return 0;
+        throw null;
     }
     private final int someInt = 0;
 
     public final long getSomeLong() {
-        return 0L;
+        throw null;
     }
     private final long someLong = 0L;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getSomeString() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String someString = null;
@@ -121,18 +121,18 @@ public final class State2 {
 
     @kotlin.jvm.JvmOverloads()
     public final int test(int someInt) {
-        return 0;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     public final int test(int someInt, long someLong) {
-        return 0;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     public final int test(int someInt, long someLong, @org.jetbrains.annotations.NotNull()
     java.lang.String someString) {
-        return 0;
+        throw null;
     }
 
     public final void someMethod(@org.jetbrains.annotations.NotNull()

@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.fir.visitors.FirVisitor
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.AbstractTypeChecker
+import java.util.IdentityHashMap
 
 /**
  *  Helper that checks if an access to a local variable access is stable.
@@ -64,12 +65,14 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
 
     /**
      * Builds a deep independent copy of this [FirLocalVariableAssignmentAnalyzer].
-     * The copy is not affected by changes in this storage.
+     * The copy is not affected by changes in this storage, and this storage is not affected by changes in the copy.
      *
      * @param [firMapper] A mapper to be applied on all [FirElement]s and [FirBasedSymbol]s referenced in the snapshot.
      */
     @CfgInternals
     internal fun createSnapshot(firMapper: SnapshotFirMapper): FirLocalVariableAssignmentAnalyzer {
+        val copy = assignmentCopier(withTypes = true)
+
         /** Clones the [value] together with applying the [firMapper] on all [FirElement]s inside. */
         fun <T> clone(value: T): T {
             /** This includes values of all typed mentioned in instance properties of [FirLocalVariableAssignmentAnalyzer]. */
@@ -77,15 +80,16 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             return when (value) {
                 is FirBasedSymbol<*> -> firMapper.mapSymbol(value)
                 is FirElement -> firMapper.mapElement(value)
-                is Fork -> value.createSnapshot(firMapper) as T
-                is VariableAssignments -> value.createSnapshot(firMapper) as T
+                is Fork -> value.createSnapshot(firMapper, copy) as T
+                is VariableAssignments -> value.createSnapshot(firMapper, copy) as T
                 is Pair<*, *> -> Pair(clone(value.first), clone(value.second)) as T
                 is List<*> -> value.map { clone(it) } as T
                 is Map<*, *> -> buildMap {
                     value.forEach { [k, v] -> put(clone(k), clone(v)) }
                 } as T
                 is Stack<*> -> value.createSnapshot { clone(it) } as T
-                is Assignment, is Boolean, null -> value
+                is Assignment -> copy(value) as T
+                is Boolean, null -> value
                 else -> error("Unexpected key type: ${value::class.simpleName}")
             }
         }
@@ -97,6 +101,13 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             scopes = clone(scopes),
             postponedLambdas = clone(postponedLambdas)
         )
+    }
+
+    private fun assignmentCopier(withTypes: Boolean): (Assignment) -> Assignment {
+        val copies = IdentityHashMap<Assignment, Assignment>()
+        return { assignment ->
+            copies.getOrPut(assignment) { Assignment(assignment.operatorAssignment, assignment.type.takeIf { withTypes }) }
+        }
     }
 
     fun reset() {
@@ -122,13 +133,24 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
      * if no data is present in the snapshot, no assignments happen in the analyzed part of the body. Properties are assigned `emptyMap()`
      * for bullet-proof reasons ([buildInfoForRoot] must never run for a partially resolved body).
      *
+     * Assignments are copied without their types. `ContextCollector` records the types on its own by calling [visitAssignment], and it
+     * must not change the assignments of the [snapshot], as the body resolution continues with them.
+     *
      * Check the `org.jetbrains.kotlin.analysis.low.level.api.fir.util.ContextCollector` class in the Analysis API.
      */
     @CfgInternals
     fun initializeForContextCollectionOnPartiallyResolvedBody(snapshot: FirLocalVariableAssignmentAnalyzer) {
         require(rootSymbol == snapshot.rootSymbol)
-        assignedLocalVariablesByDeclaration = snapshot.assignedLocalVariablesByDeclaration ?: emptyMap()
-        variableAssignments = snapshot.variableAssignments ?: emptyMap()
+
+        val copy = assignmentCopier(withTypes = false)
+
+        assignedLocalVariablesByDeclaration = snapshot.assignedLocalVariablesByDeclaration
+            ?.mapValues { [_, fork] -> fork.createSnapshot(IdentitySnapshotFirMapper, copy) }
+            .orEmpty()
+
+        variableAssignments = snapshot.variableAssignments
+            ?.mapValues { [_, assignments] -> assignments.map(copy) }
+            .orEmpty()
     }
 
     /** Checks whether the given access is an unstable access to a local variable at this moment. */
@@ -416,8 +438,11 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         val assignedInside: VariableAssignments,
     ) {
         @CfgInternals
-        fun createSnapshot(firMapper: SnapshotFirMapper): Fork {
-            return Fork(assignedLater.createSnapshot(firMapper), assignedInside.createSnapshot(firMapper))
+        fun createSnapshot(firMapper: SnapshotFirMapper, copyAssignment: (Assignment) -> Assignment): Fork {
+            return Fork(
+                assignedLater.createSnapshot(firMapper, copyAssignment),
+                assignedInside.createSnapshot(firMapper, copyAssignment),
+            )
         }
     }
 
@@ -442,10 +467,10 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
         }
 
         @CfgInternals
-        fun createSnapshot(firMapper: SnapshotFirMapper): VariableAssignments {
+        fun createSnapshot(firMapper: SnapshotFirMapper, copyAssignment: (Assignment) -> Assignment): VariableAssignments {
             val copy = VariableAssignments()
             for ([key, value] in assignments) {
-                copy.assignments.put(firMapper.mapElement(key), value)
+                copy.assignments[firMapper.mapElement(key)] = value.mapTo(mutableSetOf(), copyAssignment)
             }
             return copy
         }
@@ -674,4 +699,10 @@ class FirLocalVariableAssignmentAnalyzer private constructor(
             val forks: MutableMap<Any /* FirBasedSymbol<*> | FirLoop */, Fork> = mutableMapOf()
         }
     }
+}
+
+@CfgInternals
+private object IdentitySnapshotFirMapper : SnapshotFirMapper {
+    override fun <T : FirBasedSymbol<*>> mapSymbol(symbol: T): T = symbol
+    override fun <T : FirElement> mapElement(element: T): T = element
 }

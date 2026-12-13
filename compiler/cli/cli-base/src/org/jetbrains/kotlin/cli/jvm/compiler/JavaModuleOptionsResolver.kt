@@ -5,9 +5,6 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
-import org.jetbrains.kotlin.cli.jvm.config.JvmContentRootBase
 import org.jetbrains.kotlin.cli.jvm.modules.ALL_UNNAMED
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleAccess
@@ -16,6 +13,7 @@ import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModuleAccessOption
 import org.jetbrains.kotlin.cli.jvm.modules.parseJavaModulePatch
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import java.io.File
 
@@ -31,7 +29,7 @@ internal data class SourceRootFile(val file: File, val extension: String)
 internal class JavaModuleOptionsResolver(
     configuration: CompilerConfiguration,
     private val javaModuleFinder: CliJavaModuleFinder,
-    private val contentRootToVirtualFile: (JvmContentRootBase) -> VirtualFile?,
+    private val registerPatchRoot: (File) -> JvmClasspathRootId?,
     private val jdkRelease: Int?,
     private val reportError: (String) -> Unit,
     private val reportWarning: (String) -> Unit,
@@ -49,8 +47,8 @@ internal class JavaModuleOptionsResolver(
     /**
      * The roots given with `-Xpatch-module` for any module.
      */
-    val patchRootFiles: Set<VirtualFile> by lazy(LazyThreadSafetyMode.NONE) {
-        patches.keys.flatMapTo(hashSetOf()) { moduleName -> patchRoots(moduleName).map(JavaModule.Root::file) }
+    val patchRootIds: Set<JvmClasspathRootId> by lazy(LazyThreadSafetyMode.NONE) {
+        patches.keys.flatMapTo(hashSetOf()) { moduleName -> patchRoots(moduleName).map(JavaModule.Root::id) }
     }
 
     /**
@@ -58,7 +56,7 @@ internal class JavaModuleOptionsResolver(
      */
     fun patchRoots(moduleName: String): List<JavaModule.Root> = patchRootsByModule.getOrPut(moduleName) {
         patches[moduleName].orEmpty().filter(File::exists).mapNotNull { file ->
-            contentRootToVirtualFile(JvmClasspathRoot(file, isSdkRoot = false))?.let { JavaModule.Root(it, isBinary = true) }
+            registerPatchRoot(file)?.let { JavaModule.Root(it, isBinary = true) }
         }
     }
 

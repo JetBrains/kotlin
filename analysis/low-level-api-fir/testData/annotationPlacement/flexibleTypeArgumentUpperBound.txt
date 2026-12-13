@@ -1,0 +1,5 @@
+Box<kotlin/String!>
+Bounds of type argument #0: kotlin/String .. @R|A|()  kotlin/String?
+
+SmallStack[0, -2, -1] for null
+SmallStack[0, -2, -1] for A

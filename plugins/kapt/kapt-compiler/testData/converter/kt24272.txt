@@ -32,7 +32,7 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final Foo.Bar getBar() {
-        return null;
+        throw null;
     }
 
     /**
@@ -66,7 +66,7 @@ public final class Foo {
 
         @org.jetbrains.annotations.NotNull()
         public final java.lang.String getString() {
-            return null;
+            throw null;
         }
         @org.jetbrains.annotations.NotNull()
         private final java.lang.String string = null;
@@ -75,7 +75,7 @@ public final class Foo {
 
         @org.jetbrains.annotations.NotNull()
         public final java.util.ArrayList<Foo.Bar.Bar> getBars() {
-            return null;
+            throw null;
         }
     }
 }

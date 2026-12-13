@@ -53,6 +53,14 @@ object ModifierMaskUtils {
         return maskHas(mask, index)
     }
 
+    /**
+     * Whether [mask] has any modifier keyword; the special flags, stored after the keywords, are not counted.
+     */
+    @JvmStatic
+    fun maskHasAnyModifier(mask: Long): Boolean = (mask and MODIFIER_KEYWORDS_MASK) != 0L
+
+    private val MODIFIER_KEYWORDS_MASK: Long = (1L shl MODIFIER_KEYWORDS_ARRAY.size) - 1
+
     @JvmStatic
     fun maskHasSpecialFlag(mask: Long, flag: KotlinModifierListStub.SpecialFlag): Boolean {
         val specialFlagOffset = MODIFIER_KEYWORDS_ARRAY.size

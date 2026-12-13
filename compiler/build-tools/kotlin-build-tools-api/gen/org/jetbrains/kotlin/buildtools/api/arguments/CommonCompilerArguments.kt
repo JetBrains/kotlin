@@ -942,6 +942,17 @@ public interface CommonCompilerArguments : CommonToolArguments {
         CommonCompilerArgument("X_USE_FIR_LT", KotlinReleaseVersion(1, 7, 0))
 
     /**
+     * Parse Kotlin sources with the experimental platform-independent parser
+     * and build the frontend representation directly from its syntax tree.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_USE_KMP_PARSER: CommonCompilerArgument<Boolean> =
+        CommonCompilerArgument("X_USE_KMP_PARSER", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * Be verbose while performing the given backend phases.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.

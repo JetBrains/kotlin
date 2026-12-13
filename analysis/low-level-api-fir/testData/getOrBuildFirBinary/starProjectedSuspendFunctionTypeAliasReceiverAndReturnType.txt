@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val starProjectedReceiverAndReturnType: @kotlin.ExtensionFunctionType kotlin.coroutines.SuspendFunction1<*, *> /* from: test.MySuspendExtension<*, *> */ /* compiled code */
+    public final get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val starProjectedReceiverAndReturnType: R|{@ExtensionFunctionType test/MySuspendExtension<*, *>=} suspend (*) -> *|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|{@ExtensionFunctionType test/MySuspendExtension<*, *>=} suspend (*) -> *|

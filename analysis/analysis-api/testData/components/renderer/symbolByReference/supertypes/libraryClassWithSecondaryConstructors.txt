@@ -1,0 +1,5 @@
+class SecondaryOnly : lib.Base(), lib.Interface {
+  constructor()
+
+  constructor(x: kotlin.Int)
+}

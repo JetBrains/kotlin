@@ -1,0 +1,18 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+public final annotation class MarkInstance public constructor() : kotlin.Annotation {
+}
+
+public final annotation class MarkCompanion public constructor() : kotlin.Annotation {
+}
+
+public interface I {
+    @MarkInstance
+    public abstract val x: kotlin.Int
+
+    companion {
+        @MarkCompanion
+        public const val X: kotlin.Int = 42
+    }
+}

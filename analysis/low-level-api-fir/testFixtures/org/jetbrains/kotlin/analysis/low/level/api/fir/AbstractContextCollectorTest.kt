@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModul
 import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirResolvedImport
 import org.jetbrains.kotlin.fir.declarations.FirTowerDataContext
 import org.jetbrains.kotlin.fir.renderer.FirDeclarationRendererWithSpecificAttributes
@@ -25,17 +26,30 @@ import org.jetbrains.kotlin.fir.renderer.FirResolvePhaseRenderer
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.scopes.impl.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhaseRecursively
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.renderReadableWithFqNames
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
+import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.types.SmartcastStability
 
 abstract class AbstractContextCollectorTest : AbstractAnalysisApiBasedTest() {
+    private object Directives : SimpleDirectivesContainer() {
+        val RENDER_RESOLVED_FILE by directive(
+            "Resolve the file after the contexts are collected, and render it to the '.resolved.txt' test output file"
+        )
+    }
+
+    override val additionalDirectives: List<DirectivesContainer>
+        get() = super.additionalDirectives + listOf(Directives, ContextCollectorConsistencyChecker.Directives)
+
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         // In `IGNORE_SELF` mode, the copy passes see the original file's declarations as the first two passes left them.
         // Sessions aren't cached strongly, so hold the original FIR file, and with it its session, until the copy passes are done.
@@ -61,6 +75,18 @@ abstract class AbstractContextCollectorTest : AbstractAnalysisApiBasedTest() {
         )
 
         check(mainFile.getOrBuildFirFile(resolutionFacade) === originalFirFile) { "The original FIR file must not be rebuilt" }
+
+        if (Directives.RENDER_RESOLVED_FILE in mainModule.testModule.directives) {
+            originalFirFile.lazyResolveToPhaseRecursively(FirResolvePhase.BODY_RESOLVE)
+            testServices.assertions.assertEqualsToTestOutputFile(renderFirFile(originalFirFile), testPrefixes = listOf("resolved"))
+        }
+
+        // Resolves the whole file, so it goes after the passes that render the original file
+        ContextCollectorConsistencyChecker.assertConsistency(
+            ContextCollectorConsistencyChecker.findInconsistencies(mainFile, resolutionFacade),
+            testServices.moduleStructure.allDirectives,
+            testServices.assertions,
+        )
     }
 
     private fun createFileCopy(file: KtFile): KtFile {
@@ -87,18 +113,22 @@ abstract class AbstractContextCollectorTest : AbstractAnalysisApiBasedTest() {
         val elementContext = ContextCollector.process(resolutionFacade, firFile, targetElement, useBodyElement)
             ?: error("Context not found for element $targetElement")
 
+        val actualText = buildString {
+            ElementContextRenderer.render(elementContext, this)
+            appendLine()
+            append(renderFirFile(firFile))
+        }
+
+        testServices.assertions.assertEqualsToTestOutputFile(actualText, testPrefixes = testPrefixes)
+    }
+
+    private fun renderFirFile(firFile: FirFile): String {
         val firRenderer = FirRenderer(
             resolvePhaseRenderer = FirResolvePhaseRenderer(),
             declarationRenderer = FirDeclarationRendererWithSpecificAttributes(["PartialBodyAnalysisStateKey"]),
         )
 
-        val actualText = buildString {
-            ElementContextRenderer.render(elementContext, this)
-            appendLine()
-            append(firRenderer.renderElementAsString(firFile, trim = true))
-        }
-
-        testServices.assertions.assertEqualsToTestOutputFile(actualText, testPrefixes = testPrefixes)
+        return firRenderer.renderElementAsString(firFile, trim = true)
     }
 }
 

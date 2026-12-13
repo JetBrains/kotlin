@@ -93,6 +93,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
   }
 
   @Test
+  @TestMetadata("anonymousFunctionWithReceiver.kt")
+  public void testAnonymousFunctionWithReceiver() {
+    run("anonymousFunctionWithReceiver.kt");
+  }
+
+  @Test
   @TestMetadata("catchWithName.kt")
   public void testCatchWithName() {
     run("catchWithName.kt");
@@ -1012,9 +1018,21 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
     }
 
     @Test
+    @TestMetadata("contextParameterWithoutNameOnFunction.kt")
+    public void testContextParameterWithoutNameOnFunction() {
+      run("contextParameterWithoutNameOnFunction.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersInTypes.kt")
     public void testContextParametersInTypes() {
       run("contextParametersInTypes.kt");
+    }
+
+    @Test
+    @TestMetadata("contextReceiverOnFunction.kt")
+    public void testContextReceiverOnFunction() {
+      run("contextReceiverOnFunction.kt");
     }
 
     @Test
@@ -1045,6 +1063,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleJSSingleSymbolByPsiTestGenerate
     @TestMetadata("functionWithContextReceivers.kt")
     public void testFunctionWithContextReceivers() {
       run("functionWithContextReceivers.kt");
+    }
+
+    @Test
+    @TestMetadata("functionWithMixedContextList.kt")
+    public void testFunctionWithMixedContextList() {
+      run("functionWithMixedContextList.kt");
     }
 
     @Test

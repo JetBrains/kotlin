@@ -28,6 +28,7 @@ internal class JavaKNamedFunction(
     rawBoundReceiver: Any?,
     overriddenStorage: KCallableOverriddenStorage,
     private val kotlinName: String? = null,
+    override val overriddenBuiltinValueParameterTypes: List<KType>? = null,
 ) : JavaKFunction(container, method, rawBoundReceiver, overriddenStorage) {
     override val originalParameters: List<KParameter> by lazy(PUBLICATION) {
         computeParameters()
@@ -110,13 +111,24 @@ internal class JavaKNamedFunction(
     override val callerWithDefaults: Caller<*>? get() = null
 
     override fun shallowCopy(container: KDeclarationContainerImpl, overriddenStorage: KCallableOverriddenStorage): ReflectKCallable<Any?> =
-        JavaKNamedFunction(container, jMethod, CallableReference.NO_RECEIVER, overriddenStorage, kotlinName)
+        JavaKNamedFunction(
+            container, jMethod, CallableReference.NO_RECEIVER, overriddenStorage, kotlinName,
+            // If container is different, we're creating a fake override, and its parameter types will be computed by substitution.
+            overriddenBuiltinValueParameterTypes.takeIf { container == this.container },
+        )
 
     override fun bindToLowerArity(boundReceiver: Any?, boundContextArguments: List<Any?>): ReflectKCallable<Any?> {
         require(boundContextArguments.isEmpty()) { "Java methods cannot have bound context arguments: $this" }
-        return JavaKNamedFunction(container, jMethod, boundReceiver, overriddenStorage, kotlinName)
+        return JavaKNamedFunction(
+            container, jMethod, boundReceiver, overriddenStorage, kotlinName, overriddenBuiltinValueParameterTypes,
+        )
     }
 
+    // See `LazyJavaClassMemberScope.createRenamedCopy`.
     fun createRenamedCopy(kotlinName: String): JavaKNamedFunction =
-        JavaKNamedFunction(container, jMethod, rawBoundReceiver, overriddenStorage, kotlinName)
+        JavaKNamedFunction(container, jMethod, rawBoundReceiver, overriddenStorage, kotlinName, overriddenBuiltinValueParameterTypes)
+
+    // See `LazyJavaClassMemberScope.createOverrideForBuiltinFunctionWithErasedParameterIfNeeded`.
+    fun createCopyWithValueParameterTypes(valueParameterTypes: List<KType>): JavaKNamedFunction =
+        JavaKNamedFunction(container, jMethod, rawBoundReceiver, overriddenStorage, kotlinName, valueParameterTypes)
 }

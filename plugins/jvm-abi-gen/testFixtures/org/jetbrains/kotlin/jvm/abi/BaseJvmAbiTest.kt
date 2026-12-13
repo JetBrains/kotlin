@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.jvm.abi
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
@@ -14,6 +13,7 @@ import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.test.InTextDirectivesUtils
 import org.jetbrains.kotlin.test.compileJavaFiles
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import java.io.File
@@ -145,8 +145,8 @@ abstract class BaseJvmAbiTest {
                 compilation.javaDestinationDir.canonicalPath
             )
             compileJavaFiles(javaFiles, javacOptions).assertSuccessful()
-            FileUtil.copyDir(compilation.javaDestinationDir, compilation.destinationDir)
-            FileUtil.copyDir(compilation.javaDestinationDir, compilation.abiDir)
+            FileUtilKt.copyDir(compilation.javaDestinationDir, compilation.destinationDir)
+            FileUtilKt.copyDir(compilation.javaDestinationDir, compilation.abiDir)
         }
     }
 

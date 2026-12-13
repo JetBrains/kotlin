@@ -22,7 +22,3 @@ Backend implementations:
 ## Diagnostic Messages
 
 When adding or changing diagnostic messages, follow the [Diagnostic Message Style Guide](../docs/diagnostic_message_style_guide.md).
-
-## Commit Guidelines
-
-- **Test-before-fix**: When fixing an issue and adding a test, commit the test data as a separate commit **before** the fix. The test in this commit must pass on current HEAD, i.e. it documents the current (buggy) behavior; the fix commit then updates the test data expectations. This helps reviewers see how the fix actually changes semantics (the test will show diagnostic differences in the fix commit).

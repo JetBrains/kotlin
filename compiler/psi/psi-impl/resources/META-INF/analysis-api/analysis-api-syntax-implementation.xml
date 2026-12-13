@@ -1,3 +1,8 @@
+<!--
+    This XML needs to be included separately of the Analysis API Surface impleemntation not to break the use-case of using the syntax-only
+    JARs together with the complete Analysis API implementation.
+    Also see 'analysis-api-standalone-fir.xml'.
+  -->
 <idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
   <xi:include href="/META-INF/analysis-api/analysis-api-syntax-surface.xml"/>
 

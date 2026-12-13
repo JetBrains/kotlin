@@ -136,6 +136,11 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
         object DelegateExpression : DelegatedPropertyAccessor()
 
         /**
+         * The delegate field of a delegated property. Its source refers to the call that creates the delegate.
+         */
+        object DelegatedPropertyDelegateField : DelegatedPropertyAccessor()
+
+        /**
          * A delegated property getter. Its real source is the explicit getter declaration if present, or otherwise the call that creates
          * the delegate.
          */
@@ -815,7 +820,13 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
      *
      * The sealed subclasses cover the different kinds of script configuration entries that produce FIR declarations or receivers.
      */
-    sealed class ScriptParameter : KtFakeSourceElementKind() {
+    sealed class ScriptParameter(shouldSkipErrorTypeReporting: Boolean = false) : KtFakeSourceElementKind(shouldSkipErrorTypeReporting) {
+        /**
+         * A receiver parameter generated from the base class configuration. Its type ref to the base class has the same source, and errors
+         * on it are not reported.
+         */
+        object BaseClassReceiverParameter : ScriptParameter(shouldSkipErrorTypeReporting = true)
+
         /**
          * A parameter generated from a base class constructor value parameter.
          */
@@ -857,11 +868,6 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
          */
         object ExplainField : ScriptParameter()
     }
-
-    /**
-     * For script base class
-     */
-    object ScriptBaseClass : KtFakeSourceElementKind(shouldSkipErrorTypeReporting = true)
 
     /**
      * For repl base class.

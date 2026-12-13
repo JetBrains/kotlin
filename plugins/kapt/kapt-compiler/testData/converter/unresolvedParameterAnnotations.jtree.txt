@@ -1,0 +1,172 @@
+package test;
+
+import com.example.Generated;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Anno : kotlin/Annotation {
+ *
+ *   // signature: <init>(Ljava/lang/String;)V
+ *   public constructor(value: kotlin/String)
+ *
+ *   // getter: value()Ljava/lang/String;
+ *   public final val value: kotlin/String
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Anno {
+
+    public abstract java.lang.String value();
+}
+
+////////////////////
+
+package test;
+
+import com.example.Generated;
+
+/**
+ * public final class test/C : kotlin/Any {
+ *
+ *   // signature: <init>(I)V
+ *   public constructor(@test/Anno(value = "ctor") p: kotlin/Int)
+ *
+ *   // signature: ext(Ljava/lang/String;I)V
+ *   public final fun kotlin/String.ext(a: kotlin/Int): kotlin/Unit
+ *
+ *   // signature: f(Ljava/lang/String;I)V
+ *   public final fun f(a: kotlin/String, b: kotlin/Int): kotlin/Unit
+ *
+ *   // field: p:I
+ *   // getter: getP()I
+ *   // synthetic method for annotations: getP$annotations()V
+ *   @test/Anno(value = "ctor")
+ *   public final val p: kotlin/Int
+ *     public final get
+ *
+ *   // field: prop:Ljava/lang/String;
+ *   // getter: getProp()Ljava/lang/String;
+ *   // setter: setProp(Ljava/lang/String;)V
+ *   public final var prop: kotlin/String
+ *     public final get
+ *     public final (* non-default *) set(value: kotlin/String)
+ *
+ *   // nested class: Inner
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class C {
+
+    public C(@Generated()
+    @Anno(value = "ctor")
+    int p) {
+        super();
+    }
+
+    public final int getP() {
+        throw null;
+    }
+
+    @Generated()
+    @Anno(value = "ctor")
+    @java.lang.Deprecated()
+    public static void getP$annotations() {
+    }
+    private final int p = 0;
+
+    public final void f(@Generated()
+    @org.jetbrains.annotations.NotNull()
+    java.lang.String a, @com.example.Qualified(value = "x")
+    int b) {
+    }
+
+    public final void ext(@org.jetbrains.annotations.NotNull()
+    java.lang.String $this$ext, @Generated()
+    int a) {
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public final java.lang.String getProp() {
+        throw null;
+    }
+    @org.jetbrains.annotations.NotNull()
+    private java.lang.String prop = "";
+
+    public final void setProp(@Generated()
+    @org.jetbrains.annotations.NotNull()
+    java.lang.String value) {
+    }
+
+    /**
+     * public final inner class test/C.Inner : kotlin/Any {
+     *
+     *   // signature: <init>(Ltest/C;Ljava/lang/String;)V
+     *   public constructor(q: kotlin/String)
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public final class Inner {
+
+        public Inner(@Generated()
+        @org.jetbrains.annotations.NotNull()
+        java.lang.String q) {
+            super();
+        }
+    }
+}
+
+////////////////////
+
+package test;
+
+import com.example.Generated;
+
+/**
+ * public final enum class test/E : kotlin/Enum<test/E> {
+ *
+ *   // signature: <init>(Ljava/lang/String;II)V
+ *   private constructor(e: kotlin/Int)
+ *
+ *   // field: e:I
+ *   // getter: getE()I
+ *   // synthetic method for annotations: getE$annotations()V
+ *   public final val e: kotlin/Int
+ *     public final get
+ *
+ *   A,
+ *
+ *   // module name: main
+ *
+ *   // has Enum.entries
+ * }
+ */
+@kotlin.Metadata()
+public enum E {
+    /*public static final*/ A /* = new E() */;
+
+    E(@Generated()
+    int e) {
+    }
+    private final int e = 0;
+
+    public final int getE() {
+        throw null;
+    }
+
+    @Generated()
+    @java.lang.Deprecated()
+    public static void getE$annotations() {
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public static kotlin.enums.EnumEntries<test.E> getEntries() {
+        throw null;
+    }
+}

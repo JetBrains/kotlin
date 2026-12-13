@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
 import org.jetbrains.kotlin.psi.KtConstructor
 import org.jetbrains.kotlin.psi.KtConstructorDelegationCall
-import org.jetbrains.kotlin.psi.KtContextReceiver
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtDeclarationWithBody
 import org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry
@@ -3672,6 +3671,14 @@ private fun KaDiagnosticConverterBuilder.addConversions72() {
             token,
         )
     }
+    add(FirErrors.BOUNDED_BY_UNION_MULTIPLE_BOUNDS) { firDiagnostic ->
+        BoundedByUnionMultipleBoundsImpl(
+            firDiagnostic.a,
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.b),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions73() {
@@ -3951,6 +3958,12 @@ private fun KaDiagnosticConverterBuilder.addConversions79() {
     add(FirErrors.NON_PUBLIC_DATA_COPY_CALL_FROM_PUBLIC_INLINE.errorFactory) { firDiagnostic ->
         NonPublicDataCopyCallFromPublicInlineErrorImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirJvmErrors.JVM_STATIC_IN_ANNOTATION.warningFactory) { firDiagnostic ->
+        JvmStaticInAnnotationWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )
@@ -6369,6 +6382,15 @@ private fun KaDiagnosticConverterBuilder.addConversions125() {
             token,
         )
     }
+    add(FirErrors.COMPILER_PLUGIN_REDECLARATION) { firDiagnostic ->
+        CompilerPluginRedeclarationImpl(
+            firDiagnostic.a.map { firBasedSymbol ->
+                firSymbolBuilder.buildSymbol(firBasedSymbol)
+            },
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions126() {
@@ -7743,6 +7765,12 @@ private fun KaDiagnosticConverterBuilder.addConversions155() {
             token,
         )
     }
+    add(FirJvmErrors.JVM_STATIC_IN_ANNOTATION.errorFactory) { firDiagnostic ->
+        JvmStaticInAnnotationErrorImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions156() {
@@ -8938,6 +8966,12 @@ private fun KaDiagnosticConverterBuilder.addConversions179() {
             token,
         )
     }
+    add(FirErrors.COMPANION_EXTENSION_UNION_RECEIVER) { firDiagnostic ->
+        CompanionExtensionUnionReceiverImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions180() {
@@ -9023,6 +9057,13 @@ private fun KaDiagnosticConverterBuilder.addConversions182() {
     }
     add(FirErrors.TAILREC_ON_VIRTUAL_MEMBER_ERROR) { firDiagnostic ->
         TailrecOnVirtualMemberErrorImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirErrors.COMPANION_EXTENSION_ILLEGAL_RECEIVER) { firDiagnostic ->
+        CompanionExtensionIllegalReceiverImpl(
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

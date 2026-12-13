@@ -28,6 +28,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "message",
@@ -47,10 +48,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -84,6 +85,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "value",
@@ -103,10 +105,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -134,7 +136,7 @@
                 "name": "JsArray",
                 "typeArguments": [
                   {
-                    "kind": "invariant",
+                    "kind": "type",
                     "type": {
                       "kind": "classLike",
                       "qualifiers": [
@@ -146,7 +148,8 @@
                       "classLikeId": "kotlin.js/JsNumber///PointingToDeclaration/",
                       "isMarkedNullable": false,
                       "annotations": []
-                    }
+                    },
+                    "variance": "INVARIANT"
                   }
                 ]
               }
@@ -156,6 +159,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "values",
@@ -166,7 +170,7 @@
                     "name": "List",
                     "typeArguments": [
                       {
-                        "kind": "invariant",
+                        "kind": "type",
                         "type": {
                           "kind": "classLike",
                           "qualifiers": [
@@ -178,7 +182,8 @@
                           "classLikeId": "kotlin/Int///PointingToDeclaration/",
                           "isMarkedNullable": false,
                           "annotations": []
-                        }
+                        },
+                        "variance": "INVARIANT"
                       }
                     ]
                   }
@@ -191,10 +196,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -228,6 +233,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "a",
@@ -247,6 +253,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
@@ -267,10 +274,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -307,7 +314,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -316,10 +323,6 @@
           "deprecated": null,
           "throws": [],
           "annotations": []
-        },
-        "pkg/WasmJsOptions/_hashCode/#/PointingToDeclaration/": {
-          "kind": "inheritedMember",
-          "originalId": "kotlin/Any/_hashCode/#/PointingToDeclaration/"
         },
         "pkg/WasmJsOptions///PointingToDeclaration/": {
           "kind": "class",
@@ -349,8 +352,7 @@
             }
           ],
           "declarations": [
-            "pkg/WasmJsOptions/title/#/PointingToDeclaration/",
-            "pkg/WasmJsOptions/_hashCode/#/PointingToDeclaration/"
+            "pkg/WasmJsOptions/title/#/PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -380,43 +382,6 @@
         }
       },
       "embeddedElements": {
-        "kotlin/Any/_hashCode/#/PointingToDeclaration/": {
-          "kind": "property",
-          "name": "_hashCode",
-          "isLateinit": false,
-          "isInline": false,
-          "isCompanion": false,
-          "isExternal": false,
-          "isSuspend": false,
-          "isMutable": true,
-          "isFromPrimaryConstructor": false,
-          "constExpression": null,
-          "getter": null,
-          "setter": null,
-          "mappedTo": null,
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Int",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "typeParameters": [],
-          "extensionReceiverParameter": null,
-          "contextParameters": [],
-          "overridens": [],
-          "visibility": "INTERNAL",
-          "modality": "FINAL",
-          "since": null,
-          "deprecated": null,
-          "throws": [],
-          "annotations": []
-        },
         "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/": {
           "kind": "function",
           "name": "equals",
@@ -441,6 +406,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "other",
@@ -460,10 +426,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -501,8 +467,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -540,8 +506,8 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -554,10 +520,6 @@
         "kotlin.js/JsAny/toString/#/PointingToDeclaration/": {
           "kind": "inheritedMember",
           "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
-        },
-        "kotlin.js/JsAny/_hashCode/#/PointingToDeclaration/": {
-          "kind": "inheritedMember",
-          "originalId": "kotlin/Any/_hashCode/#/PointingToDeclaration/"
         },
         "kotlin.js/JsAny///PointingToDeclaration/": {
           "kind": "class",
@@ -576,8 +538,7 @@
           "declarations": [
             "kotlin.js/JsAny/equals/#kotlin.Any?/PointingToDeclaration/",
             "kotlin.js/JsAny/hashCode/#/PointingToDeclaration/",
-            "kotlin.js/JsAny/toString/#/PointingToDeclaration/",
-            "kotlin.js/JsAny/_hashCode/#/PointingToDeclaration/"
+            "kotlin.js/JsAny/toString/#/PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",

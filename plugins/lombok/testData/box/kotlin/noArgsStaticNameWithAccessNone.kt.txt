@@ -1,0 +1,22 @@
+@NoArgsConstructor(staticName = "of", access = AccessLevel.NONE, force = true)
+class K {
+  val x: Int
+    field = x
+    get
+
+  constructor(x: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+fun box(): String {
+  val parameterCounts: List<Int> = sorted<Int>(/* <this> = map<@FlexibleNullability Constructor<*>?, Int>(/* <this> = <get-java><K>(/* <this> = K::class */).getDeclaredConstructors() /*!! @FlexibleArrayElementVariance Array<out @FlexibleNullability Constructor<*>?> */, */ transform = local fun <anonymous>(it: @FlexibleNullability Constructor<*>?): Int {
+    return it /*!! Constructor<*> */.getParameterCount()
+  }
+) */)
+  assertEquals<List<Int>>(expected = listOf<Int>(element = 1), actual = parameterCounts)
+  return "OK"
+}

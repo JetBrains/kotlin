@@ -165,10 +165,6 @@ artifacts {
     }
 }
 
-testDataManager {
-    testPackages.add("org.jetbrains.kotlinx.serialization")
-}
-
 projectTests {
     testTask(
         maxHeapSize = testMaxHeapSizeLarge,

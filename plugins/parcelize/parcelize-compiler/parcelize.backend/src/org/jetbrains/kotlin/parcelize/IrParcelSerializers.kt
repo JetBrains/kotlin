@@ -95,11 +95,11 @@ class IrUnsafeCoerceWrappedSerializer(
     private val underlyingType: IrType,
 ) : IrParcelSerializer {
     override fun AndroidIrBuilder.readParcel(parcel: IrValueDeclaration): IrExpression {
-        return unsafeCoerce(readParcelWith(serializer, parcel), underlyingType, wrappedType)
+        return unsafeCoerceFromUnboxed(readParcelWith(serializer, parcel), underlyingType, wrappedType)
     }
 
     override fun AndroidIrBuilder.writeParcel(parcel: IrValueDeclaration, flags: IrValueDeclaration, value: IrExpression): IrExpression {
-        return writeParcelWith(serializer, parcel, flags, unsafeCoerce(value, wrappedType, underlyingType))
+        return writeParcelWith(serializer, parcel, flags, unsafeCoerceToUnboxed(value, wrappedType, underlyingType))
     }
 }
 

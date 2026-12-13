@@ -171,12 +171,12 @@ public final class JJ {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getB() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String c() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final app.JJ INSTANCE = null;
@@ -454,12 +454,12 @@ public final class MyActivity {
     }
 
     public final int getParam1() {
-        return 0;
+        throw null;
     }
     private final int param1 = 0;
 
     public final int getParam2() {
-        return 0;
+        throw null;
     }
     private int param2;
 
@@ -469,7 +469,7 @@ public final class MyActivity {
     private final int a = 0;
 
     public final int getA() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = lib.R.id.textView)
@@ -480,7 +480,7 @@ public final class MyActivity {
     private final int b = 0;
 
     public final int getB() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = lib.R.id.textView)
@@ -491,7 +491,7 @@ public final class MyActivity {
     private final int c = 0;
 
     public final int getC() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = app.R.layout.mainActivity)
@@ -502,7 +502,7 @@ public final class MyActivity {
     private final int d = 0;
 
     public final int getD() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = app.R.layout.mainActivity)
@@ -513,7 +513,7 @@ public final class MyActivity {
     private final int e = 0;
 
     public final int getE() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = app.R2.layout.mainActivity)
@@ -525,7 +525,7 @@ public final class MyActivity {
     private final int f = 0;
 
     public final int getF() {
-        return 0;
+        throw null;
     }
 
     @Bind(id = app.B.id.textView)
@@ -621,12 +621,12 @@ public final class MyActivity {
     public final int propA = app.B.id.textView;
 
     public final int getPropB() {
-        return 0;
+        throw null;
     }
     private final int propB = app.B.id.textView;
 
     public final int getPropC() {
-        return 0;
+        throw null;
     }
     private int propC = app.B.id.textView;
 
@@ -638,7 +638,7 @@ public final class MyActivity {
     public int propE = app.B.id.textView;
 
     public final int getPropF() {
-        return 0;
+        throw null;
     }
     private final int propF = 0;
 

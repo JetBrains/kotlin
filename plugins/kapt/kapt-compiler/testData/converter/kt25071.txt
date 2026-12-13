@@ -37,22 +37,22 @@ public final class StaticImport {
     }
 
     public final java.util.Collection<java.lang.String> getX() {
-        return null;
+        throw null;
     }
     private final java.util.Collection<java.lang.String> x = null;
 
     public final kapt.StaticMethod<java.lang.String> getL() {
-        return null;
+        throw null;
     }
     private final kapt.StaticMethod<java.lang.String> l = null;
 
     public final kapt.StaticMethod<java.lang.String> getM() {
-        return null;
+        throw null;
     }
     private final kapt.StaticMethod<java.lang.String> m = null;
 
     public final int getY() {
-        return 0;
+        throw null;
     }
     private final int y = 0;
 }
@@ -99,6 +99,6 @@ public final class LibKt {
 
     public static final int func(@org.jetbrains.annotations.NotNull()
     java.lang.String $this$func) {
-        return 0;
+        throw null;
     }
 }

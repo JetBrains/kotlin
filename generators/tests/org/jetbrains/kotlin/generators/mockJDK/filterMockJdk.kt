@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.generators.mockJDK
 
-import com.intellij.openapi.util.io.FileUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.org.objectweb.asm.ClassReader
 import org.jetbrains.org.objectweb.asm.ClassVisitor
 import org.jetbrains.org.objectweb.asm.ClassWriter
@@ -25,14 +25,14 @@ internal fun removeInterfacesFromMockJdkClassfiles(mockJdkRuntimeJar: File) {
         throw AssertionError("$mockJdkRuntimeJar doesn't exist")
     }
 
-    val tmpdir = FileUtil.createTempDirectory(
+    val tmpdir = FileUtilKt.createTempDirectory(
         File(System.getProperty("java.io.tmpdir")),
         "mockJdk",
         "",
-        true
+        deleteOnExit = true
     )
     val copyJar = File(tmpdir, "rt.jar")
-    FileUtil.copy(mockJdkRuntimeJar, copyJar)
+    FileUtilKt.copy(mockJdkRuntimeJar, copyJar)
 
     JarFile(mockJdkRuntimeJar).use { sourceJar ->
         JarOutputStream(FileOutputStream(copyJar))
@@ -41,7 +41,7 @@ internal fun removeInterfacesFromMockJdkClassfiles(mockJdkRuntimeJar: File) {
             }
     }
 
-    FileUtil.copy(copyJar, mockJdkRuntimeJar)
+    FileUtilKt.copy(copyJar, mockJdkRuntimeJar)
     tmpdir.deleteRecursively()
 }
 
@@ -63,7 +63,7 @@ private fun transformJar(sourceJar: JarFile, targetJar: JarOutputStream) {
 
         } else {
             targetJar.putNextEntry(ZipEntry(entry.name))
-            FileUtil.copy(sourceJar.getInputStream(entry), targetJar)
+            FileUtilKt.copy(sourceJar.getInputStream(entry), targetJar)
         }
     }
 }

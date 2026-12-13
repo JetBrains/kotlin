@@ -75,6 +75,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   }
 
   @Test
+  @TestMetadata("constInAnnotationFromLibrary.kt")
+  public void testConstInAnnotationFromLibrary() {
+    run("constInAnnotationFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntry.kt")
   public void testEnumEntry() {
     run("enumEntry.kt");
@@ -186,6 +192,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   @TestMetadata("intArray.kt")
   public void testIntArray() {
     run("intArray.kt");
+  }
+
+  @Test
+  @TestMetadata("interfaceAnnotationsMethodNameClashFromLibrary.kt")
+  public void testInterfaceAnnotationsMethodNameClashFromLibrary() {
+    run("interfaceAnnotationsMethodNameClashFromLibrary.kt");
   }
 
   @Test
@@ -385,6 +397,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
     @Test
     public void testAllFilesPresentInWithTestCompilerPluginEnabled() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/symbols/symbolByFqName/withTestCompilerPluginEnabled"), Pattern.compile("^(.+)\\.(kt|kts)$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("companionObjectExplicitWithSupertype.kt")
+    public void testCompanionObjectExplicitWithSupertype() {
+      run("companionObjectExplicitWithSupertype.kt");
+    }
+
+    @Test
+    @TestMetadata("companionObjectImplicitWithSupertype.kt")
+    public void testCompanionObjectImplicitWithSupertype() {
+      run("companionObjectImplicitWithSupertype.kt");
     }
 
     @Test

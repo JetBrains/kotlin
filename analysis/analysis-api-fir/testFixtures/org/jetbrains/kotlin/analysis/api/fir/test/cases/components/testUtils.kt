@@ -138,6 +138,7 @@ internal fun stringRepresentation(any: Any?): String = with(any) {
             }
 
             klass.memberProperties
+                .sortedBy { it.name }
                 .filter { property ->
                     property.visibility == KVisibility.PUBLIC &&
                             !property.hasAnnotation<Deprecated>() &&

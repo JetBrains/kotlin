@@ -1,0 +1,6 @@
+Box<ft<it(J & @R|A|()  I), it(@R|B|()  J? & I?)>>
+Bounds of type argument #0: it(J & @R|A|()  I) .. it(@R|B|()  J? & I?)
+
+SmallStack[0, 1, -1] for A
+SmallStack[0, -2, -1] for null
+SmallStack[0, -2, 0] for B

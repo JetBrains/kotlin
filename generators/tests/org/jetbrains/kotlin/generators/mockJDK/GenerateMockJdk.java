@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.generators.mockJDK;
 
-import com.intellij.openapi.util.io.FileUtil;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 
 import java.io.*;
 import java.util.*;
@@ -288,7 +288,7 @@ public class GenerateMockJdk {
 
             if (entryNamesToInclude.contains(topLevelClassFile) && foundEntries.add(entry.getName())) {
                 targetJar.putNextEntry(new ZipEntry(entry.getName()));
-                FileUtil.copy(sourceJar.getInputStream(entry), targetJar);
+                FileUtilKt.copy(sourceJar.getInputStream(entry), targetJar);
             }
         }
 

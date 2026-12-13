@@ -7,8 +7,6 @@
 
 package org.jetbrains.kotlin.daemon
 
-import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.io.FileUtilRt
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
@@ -22,6 +20,7 @@ import org.jetbrains.kotlin.daemon.client.KotlinCompilerClient
 import org.jetbrains.kotlin.daemon.common.*
 import org.jetbrains.kotlin.integration.KotlinIntegrationTestBase
 import org.jetbrains.kotlin.test.testFramework.KtUsefulTestCase.getTestName
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.KotlinPaths
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Assertions.*
@@ -67,7 +66,7 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
 
     // Using tmpDir from TestCaseWithTmpdir leads to the file paths with >255 chars (see e.g. #KT-32490), while KtUsefulTestCase already
     // setups a separate temp dir for each tests, if shouldContainTempFiles() returns true. Therefore current temp dir is used directly
-    val testTempDir = File(FileUtilRt.getTempDirectory())
+    val testTempDir = File(FileUtilKt.getTempDirectory())
 
     private fun compileOnDaemon(clientAliveFile: File, compilerId: CompilerId, daemonJVMOptions: DaemonJVMOptions, daemonOptions: DaemonOptions, vararg args: String): CompilerResults {
         val daemon = KotlinCompilerClient.connectToCompileService(compilerId, clientAliveFile, daemonJVMOptions, daemonOptions, DaemonReportingTargets(out = System.err), autostart = true)
@@ -425,8 +424,8 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
     @Test
     fun testDaemonExitsOnClientFlagDeletedWithActiveSessions() {
         val daemonOptions = DaemonOptions(autoshutdownIdleSeconds = 1000, shutdownDelayMilliseconds = 1, runFilesPath = File(testTempDir, getTestName(testInfo)).absolutePath)
-        val clientFlag = FileUtil.createTempFile(getTestName(testInfo), "-client.alive")
-        val sessionFlag = FileUtil.createTempFile(getTestName(testInfo), "-session.alive")
+        val clientFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-client.alive")
+        val sessionFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-session.alive")
         try {
             withLogFile("kotlin-daemon-test") { logFile ->
                 val daemonJVMOptions = makeTestDaemonJvmOptions(logFile)
@@ -452,8 +451,8 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
     @Test
     fun testDaemonExitsOnClientFlagDeletedWithAllSessionsReleased() {
         val daemonOptions = DaemonOptions(autoshutdownIdleSeconds = 1000, shutdownDelayMilliseconds = 1, runFilesPath = File(testTempDir, getTestName(testInfo)).absolutePath)
-        val clientFlag = FileUtil.createTempFile(getTestName(testInfo), "-client.alive")
-        val sessionFlag = FileUtil.createTempFile(getTestName(testInfo), "-session.alive")
+        val clientFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-client.alive")
+        val sessionFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-session.alive")
         try {
             withLogFile("kotlin-daemon-test") { logFile ->
                 val daemonJVMOptions = makeTestDaemonJvmOptions(logFile)
@@ -482,8 +481,8 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
     @Test
     fun testDaemonCancelShutdownOnANewClient() {
         val daemonOptions = DaemonOptions(autoshutdownIdleSeconds = 1000, shutdownDelayMilliseconds = 3000, runFilesPath = File(testTempDir, getTestName(testInfo)).absolutePath)
-        val clientFlag = FileUtil.createTempFile(getTestName(testInfo), "-client.alive")
-        val clientFlag2 = FileUtil.createTempFile(getTestName(testInfo), "-client.alive")
+        val clientFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-client.alive")
+        val clientFlag2 = FileUtilKt.createTempFile(getTestName(testInfo), "-client.alive")
         try {
             withLogFile("kotlin-daemon-test") { logFile ->
                 val daemonJVMOptions = makeTestDaemonJvmOptions(logFile)
@@ -525,7 +524,7 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
      */
     @Test
     fun testDaemonExecutionViaIntermediateProcess() {
-        val clientAliveFile = FileUtil.createTempFile("kotlin-daemon-transitive-run-test", ".run")
+        val clientAliveFile = FileUtilKt.createTempFile("kotlin-daemon-transitive-run-test", ".run")
         val daemonOptions = makeTestDaemonOptions(getTestName(testInfo))
         val jar = testTempDir.absolutePath + File.separator + "hello.jar"
         val args = listOf(
@@ -755,8 +754,8 @@ class CompilerDaemonTest : KotlinIntegrationTestBase() {
             shutdownDelayMilliseconds = 1,
             runFilesPath = File(testTempDir, getTestName(testInfo)).absolutePath
         )
-        val clientFlag = FileUtil.createTempFile(getTestName(testInfo), "-client.alive").also { it.deleteOnExit() }
-        val sessionFlag = FileUtil.createTempFile(getTestName(testInfo), "-session.alive").also { it.deleteOnExit() }
+        val clientFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-client.alive").also { it.deleteOnExit() }
+        val sessionFlag = FileUtilKt.createTempFile(getTestName(testInfo), "-session.alive").also { it.deleteOnExit() }
         try {
             val daemonJVMOptions = makeTestDaemonJvmOptions()
             val daemon = KotlinCompilerClient.connectToCompileService(
@@ -816,7 +815,7 @@ fun restoreSystemProperty(propertyName: String, backupValue: String?) {
 }
 
 internal inline fun withFlagFile(prefix: String, suffix: String? = null, body: (File) -> Unit) {
-    val file = FileUtil.createTempFile(prefix, suffix)
+    val file = FileUtilKt.createTempFile(prefix, suffix)
     try {
         body(file)
     }
@@ -826,7 +825,7 @@ internal inline fun withFlagFile(prefix: String, suffix: String? = null, body: (
 }
 
 internal inline fun withLogFile(prefix: String, suffix: String = ".log", printLogOnException: Boolean = true, body: (File) -> Unit) {
-    val logFile = FileUtil.createTempFile(prefix, suffix)
+    val logFile = FileUtilKt.createTempFile(prefix, suffix)
     try {
         body(logFile)
     }

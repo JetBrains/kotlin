@@ -16,7 +16,6 @@
 
 package org.jetbrains.kotlin.cli.common.output
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.backend.common.output.OutputFile
 import org.jetbrains.kotlin.backend.common.output.OutputFileCollection
 import org.jetbrains.kotlin.cli.CliDiagnostics
@@ -25,6 +24,7 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.cli.reportOutput
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.incremental.components.ICFileMappingTracker
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -33,7 +33,7 @@ fun OutputFileCollection.writeAll(outputDir: File, report: ((outputInfo: OutputF
         val output = File(outputDir, file.relativePath)
         report?.invoke(file, output)
         try {
-            FileUtil.writeToFile(output, file.asByteArray())
+            FileUtilKt.writeToFile(output, file.asByteArray())
         } catch (e: FileNotFoundException) {
             if (outputDir.isDirectory) {
                 // output directory exists

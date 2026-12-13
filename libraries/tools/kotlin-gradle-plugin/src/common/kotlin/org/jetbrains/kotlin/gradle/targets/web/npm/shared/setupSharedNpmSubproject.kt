@@ -9,6 +9,8 @@ package org.jetbrains.kotlin.gradle.targets.web.npm.shared
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.file.Directory
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency.DependencyType
@@ -25,16 +27,16 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.toKotlinNpmDependency
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.SHARED_NPM_PACKAGES_DIRECTORY
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.withType
 
 internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { target ->
     if (target !is KotlinJsIrTarget) return@KotlinTargetSideEffect
-    val platform = when (target.wasmTargetType) {
-        null -> KotlinWebPlatformType.JS
-        KotlinWasmTargetType.JS -> KotlinWebPlatformType.WasmJS
-        KotlinWasmTargetType.WASI -> return@KotlinTargetSideEffect
-    }
+    val platform = target.webPlatformType
+        ?: return@KotlinTargetSideEffect
 
     val project = target.project
     val platformDirectoryName = platform.platformName
@@ -42,6 +44,11 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
     project.registerWithSharedNpmProjectsRegistry(platform)
     project.applySharedNpmProjectWithoutEcosystemPlugin()
     val npmDependenciesReport = project.maybeCreateNpmDependenciesReport(platform)
+    project.maybeCreateSharedNpmLockFileResolver(platform)
+    project.maybeCreateSharedNpmInstallDirectoryResolver(platform)
+    if (project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Preview) {
+        project.useSharedNpmLockFile(target, platform)
+    }
 
     target.compilations.all { compilation ->
         val npmRuntimeDependenciesResolver = project.createNpmRuntimeDependenciesResolver(compilation)
@@ -64,8 +71,47 @@ internal val SetupNpmDependencyReportSideEffect = KotlinTargetSideEffect { targe
     }
 }
 
+/**
+ * `null` for WASI, which doesn't use npm.
+ */
+internal val KotlinJsIrTarget.webPlatformType: KotlinWebPlatformType?
+    get() = when (wasmTargetType) {
+        null -> KotlinWebPlatformType.JS
+        KotlinWasmTargetType.JS -> KotlinWebPlatformType.WasmJS
+        KotlinWasmTargetType.WASI -> null
+    }
+
+/**
+ * Named after [KotlinJsIrCompilation.outputModuleName] by [KotlinSetupSharedNpmProjectTask].
+ *
+ * npm hoists workspace dependencies into the installation's `node_modules`.
+ * Node.js finds them by walking up from the workspace.
+ *
+ * Fails when queried for WASI compilations.
+ */
+internal fun KotlinJsIrCompilation.sharedNpmWorkspaceDirectory(): Provider<Directory> {
+    val platform = target.webPlatformType
+        ?: return project.provider { error("$this does not use npm, so it has no npm workspace") }
+    return project.sharedNpmInstallDirectory(platform).zip(outputModuleName) { installDirectory, moduleName ->
+        installDirectory.dir("$SHARED_NPM_PACKAGES_DIRECTORY/$moduleName")
+    }
+}
+
 private val KotlinJsIrCompilation.npmDependenciesReportTaskName: String
     get() = disambiguateName("npmDependenciesReport")
+
+/**
+ * Tasks of [target] that use npm dependencies track the lock file instead of `node_modules`.
+ * The lock file also carries their task dependency on the install.
+ */
+private fun Project.useSharedNpmLockFile(target: KotlinJsIrTarget, platform: KotlinWebPlatformType) {
+    val lockFile = sharedNpmLockFile(platform)
+    tasks.withType<RequiresNpmDependenciesTask>().configureEach { task ->
+        if (task.compilation.target == target) {
+            task.npmDependenciesLockFiles.from(lockFile)
+        }
+    }
+}
 
 private fun CompilationNpmDependencies.configure(
     project: Project,

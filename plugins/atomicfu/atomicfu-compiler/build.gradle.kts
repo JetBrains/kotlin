@@ -19,6 +19,7 @@ plugins {
     id("d8-configuration")
     id("test-inputs-check")
     id("java-test-fixtures")
+    id("test-data-manager")
 }
 
 val antLauncherJar = configurations.create("antLauncherJar")

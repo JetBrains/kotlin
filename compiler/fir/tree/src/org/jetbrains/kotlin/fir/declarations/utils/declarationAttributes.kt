@@ -125,9 +125,10 @@ var FirProperty.hasBackingFieldAttr: Boolean? by FirDeclarationDataRegistry.data
 var FirProperty.isDelegatedPropertyAttr: Boolean? by FirDeclarationDataRegistry.data(IsDelegatedProperty)
 
 /**
- * Whether this property was deserialized from metadata and the containing class is annotation class.
+ * Whether this property was deserialized from metadata and is a constructor parameter of an annotation class.
+ * It is not set for static properties of annotation classes, i.e., `const val`s from companion blocks.
  */
-var FirProperty.isDeserializedPropertyFromAnnotation: Boolean? by FirDeclarationDataRegistry.data(IsDeserializedPropertyFromAnnotation)
+var FirProperty.isDeserializedMemberPropertyFromAnnotation: Boolean? by FirDeclarationDataRegistry.data(IsDeserializedPropertyFromAnnotation)
 
 /**
  * @see [FirBasedSymbol.klibSourceFile]

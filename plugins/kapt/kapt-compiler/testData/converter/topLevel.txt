@@ -67,23 +67,23 @@ public final class TopLevelKt {
 
     @org.jetbrains.annotations.Nullable()
     public static final java.lang.String topLevelFunction() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
     public static final <X extends java.lang.CharSequence, T extends java.util.List<? extends X>>T topLevelGenericFunction() {
-        return null;
+        throw null;
     }
 
     public static final int getTopLevelProperty() {
-        return 0;
+        throw null;
     }
     private static final int topLevelProperty = 2;
     public static final int topLevelConstProperty = 2;
 
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.String getTopLevelProperty2() {
-        return null;
+        throw null;
     }
 
     public static final void extensionFunction(@Anno(value = "rec")
@@ -99,7 +99,7 @@ public final class TopLevelKt {
     public static final <T extends java.lang.Object>java.lang.String getExtensionProperty(@Anno(value = "propRec")
     @org.jetbrains.annotations.NotNull()
     T $this$extensionProperty) {
-        return null;
+        throw null;
     }
 
     @Anno(value = "extpr")

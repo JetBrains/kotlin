@@ -77,6 +77,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("contextReceiversOnClass.kt")
+  public void testContextReceiversOnClass() {
+    run("contextReceiversOnClass.kt");
+  }
+
+  @Test
   @TestMetadata("dataClass.kt")
   public void testDataClass() {
     run("dataClass.kt");
@@ -113,6 +119,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("functionWithUnderscoreValueParameter.kt")
+  public void testFunctionWithUnderscoreValueParameter() {
+    run("functionWithUnderscoreValueParameter.kt");
+  }
+
+  @Test
   @TestMetadata("genericsOnNestedClasses.kt")
   public void testGenericsOnNestedClasses() {
     run("genericsOnNestedClasses.kt");
@@ -122,6 +134,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   @TestMetadata("implicitFlexibleDnnType.kt")
   public void testImplicitFlexibleDnnType() {
     run("implicitFlexibleDnnType.kt");
+  }
+
+  @Test
+  @TestMetadata("implicitNullableFlexibleType.kt")
+  public void testImplicitNullableFlexibleType() {
+    run("implicitNullableFlexibleType.kt");
+  }
+
+  @Test
+  @TestMetadata("innerClassOfGenericClassType.kt")
+  public void testInnerClassOfGenericClassType() {
+    run("innerClassOfGenericClassType.kt");
   }
 
   @Test
@@ -365,6 +389,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("secondUnnamedContextParameter.kt")
+  public void testSecondUnnamedContextParameter() {
+    run("secondUnnamedContextParameter.kt");
+  }
+
+  @Test
   @TestMetadata("secondaryConstructor.kt")
   public void testSecondaryConstructor() {
     run("secondaryConstructor.kt");
@@ -392,6 +422,60 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   @TestMetadata("simpleProperty.kt")
   public void testSimpleProperty() {
     run("simpleProperty.kt");
+  }
+
+  @Test
+  @TestMetadata("soleAnnotatedNullableAnyBound.kt")
+  public void testSoleAnnotatedNullableAnyBound() {
+    run("soleAnnotatedNullableAnyBound.kt");
+  }
+
+  @Test
+  @TestMetadata("soleNullableAnyBound.kt")
+  public void testSoleNullableAnyBound() {
+    run("soleNullableAnyBound.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedFunctionTypeAlias.kt")
+  public void testStarProjectedFunctionTypeAlias() {
+    run("starProjectedFunctionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedKFunctionType.kt")
+  public void testStarProjectedKFunctionType() {
+    run("starProjectedKFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedKSuspendFunctionType.kt")
+  public void testStarProjectedKSuspendFunctionType() {
+    run("starProjectedKSuspendFunctionType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAlias.kt")
+  public void testStarProjectedSuspendFunctionTypeAlias() {
+    run("starProjectedSuspendFunctionTypeAlias.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasParameter.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasParameter() {
+    run("starProjectedSuspendFunctionTypeAliasParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasParameterAndReturnType.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasParameterAndReturnType() {
+    run("starProjectedSuspendFunctionTypeAliasParameterAndReturnType.kt");
+  }
+
+  @Test
+  @TestMetadata("starProjectedSuspendFunctionTypeAliasReceiverAndReturnType.kt")
+  public void testStarProjectedSuspendFunctionTypeAliasReceiverAndReturnType() {
+    run("starProjectedSuspendFunctionTypeAliasReceiverAndReturnType.kt");
   }
 
   @Test
@@ -425,6 +509,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
   }
 
   @Test
+  @TestMetadata("underscoreValueParameter.kt")
+  public void testUnderscoreValueParameter() {
+    run("underscoreValueParameter.kt");
+  }
+
+  @Test
+  @TestMetadata("unnamedContextParameter.kt")
+  public void testUnnamedContextParameter() {
+    run("unnamedContextParameter.kt");
+  }
+
+  @Test
   @TestMetadata("unsignedAnnotationDefaultsFromOldMetadata.kt")
   public void testUnsignedAnnotationDefaultsFromOldMetadata() {
     run("unsignedAnnotationDefaultsFromOldMetadata.kt");
@@ -453,6 +549,18 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
     @Test
     public void testAllFilesPresentInCompanionBlocks() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/companionBlocks"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("annotationClassProperty.kt")
+    public void testAnnotationClassProperty() {
+      run("annotationClassProperty.kt");
+    }
+
+    @Test
+    @TestMetadata("annotationClassPropertyNameClash.kt")
+    public void testAnnotationClassPropertyNameClash() {
+      run("annotationClassPropertyNameClash.kt");
     }
 
     @Test
@@ -1160,6 +1268,12 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
     }
 
     @Test
+    @TestMetadata("parameterNameInAngleBrackets.kt")
+    public void testParameterNameInAngleBrackets() {
+      run("parameterNameInAngleBrackets.kt");
+    }
+
+    @Test
     @TestMetadata("propertyAnnotation.kt")
     public void testPropertyAnnotation() {
       run("propertyAnnotation.kt");
@@ -1415,6 +1529,68 @@ public class StandaloneLibraryGetOrBuildFirTestGenerated extends AbstractStandal
     @TestMetadata("unmarkedPropertyHalfEnabled.kt")
     public void testUnmarkedPropertyHalfEnabled() {
       run("unmarkedPropertyHalfEnabled.kt");
+    }
+  }
+
+  @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads")
+  @TestDataPath("$PROJECT_ROOT")
+  public class Overloads {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInOverloads() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/overloads"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("firstErrorTypeParameter.kt")
+    public void testFirstErrorTypeParameter() {
+      run("firstErrorTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nonNullParameter.kt")
+    public void testNonNullParameter() {
+      run("nonNullParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nonSuspendFunctionTypeParameter.kt")
+    public void testNonSuspendFunctionTypeParameter() {
+      run("nonSuspendFunctionTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("nullableParameter.kt")
+    public void testNullableParameter() {
+      run("nullableParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryTypeParameter.kt")
+    public void testPrimaryTypeParameter() {
+      run("primaryTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("secondErrorTypeParameter.kt")
+    public void testSecondErrorTypeParameter() {
+      run("secondErrorTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("suspendFunctionTypeParameter.kt")
+    public void testSuspendFunctionTypeParameter() {
+      run("suspendFunctionTypeParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("unionTypeParameter.kt")
+    public void testUnionTypeParameter() {
+      run("unionTypeParameter.kt");
     }
   }
 

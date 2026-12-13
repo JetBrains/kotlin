@@ -655,22 +655,22 @@ internal class PropertiesProvider private constructor(private val project: Proje
     /**
      * When enabled (default): common sources are compiled incrementally, and [enableJvmClasspathMetadata] keeps them
      * from seeing platform declarations. See KT-86703.
-     * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
+     * When disabled: if a common source is dirty, the whole module is rebuilt.
      */
     val enableJvmIncrementalCompilationOfCommonSources: Provider<Boolean>
         get() = booleanProvider(PropertyNames.KOTLIN_JVM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
 
     /**
-     * When disabled: in k2, if a common source is dirty, the whole module is rebuilt.
-     * When enabled: common sources are compiled incrementally, and the common fragment metadata stored in the
+     * When enabled (default): common sources are compiled incrementally, and the common fragment metadata stored in the
      * incremental compilation cache keeps them from seeing platform declarations. See KT-90585.
+     * When disabled: if a common source is dirty, the whole module is rebuilt.
      */
     val enableJsIncrementalCompilationOfCommonSources: Provider<Boolean>
-        get() = booleanProvider(PropertyNames.KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(false)
+        get() = booleanProvider(PropertyNames.KOTLIN_JS_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
 
     /** See [enableJsIncrementalCompilationOfCommonSources] */
     val enableWasmIncrementalCompilationOfCommonSources: Provider<Boolean>
-        get() = booleanProvider(PropertyNames.KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(false)
+        get() = booleanProvider(PropertyNames.KOTLIN_WASM_INCREMENTAL_COMPILATION_OF_COMMON_SOURCES).orElse(true)
 
     /**
      * Context: assume that incremental compilation of a.kt makes b.kt dirty (for example, because some function needs to be re-inlined)
@@ -900,9 +900,11 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = property(PropertyNames.NPM_SHARED_DEPENDENCIES_PROJECT_MODE)
 
     /**
-     * Whether KGP JS and Wasm code avoids configuration that is incompatible with Isolated Projects.
+     * Opt in to npm dependency resolution for JS and WasmJS that is compatible with Isolated Projects.
      *
-     * Internal property, intended to help test Isolated Projects support KT-80311.
+     * Set with `kotlin.npmIsolatedProjectsSupport`. Defaults to [Off][WebIsolatedProjectsSupport.Off].
+     *
+     * See [WebIsolatedProjectsSupport] for what each value does.
      */
     val webIsolatedProjectsSupport: WebIsolatedProjectsSupport
         get() = property(PropertyNames.KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT).orNull
@@ -1099,7 +1101,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         val KOTLIN_INTERNAL_DUMP_KOTLIN_IMPORT_MODELS = property("$KOTLIN_INTERNAL_NAMESPACE.dumpKotlinImportModels")
 
         val NPM_SHARED_DEPENDENCIES_PROJECT_MODE = property("$KOTLIN_INTERNAL_NAMESPACE.npm.sharedNpmDependenciesProjectMode")
-        val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("$KOTLIN_INTERNAL_NAMESPACE.web.isolatedProjectsSupport")
+        val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("kotlin.npmIsolatedProjectsSupport")
     }
 
     companion object {

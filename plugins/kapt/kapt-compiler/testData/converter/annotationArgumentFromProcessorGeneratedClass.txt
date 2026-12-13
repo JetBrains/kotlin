@@ -44,7 +44,7 @@ public final class MyEntity {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.List<test.SecondEntity> getSecond() {
-        return null;
+        throw null;
     }
     @Related(mappedBy = SecondEntity_.FIRST)
     @org.jetbrains.annotations.NotNull()
@@ -108,7 +108,7 @@ public final class SecondEntity {
 
     @org.jetbrains.annotations.Nullable()
     public final test.MyEntity getFirst() {
-        return null;
+        throw null;
     }
 
     public SecondEntity() {

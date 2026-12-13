@@ -447,6 +447,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByPsiTestGenerated extend
   }
 
   @Test
+  @TestMetadata("lambdaWithReceiver.kt")
+  public void testLambdaWithReceiver() {
+    run("lambdaWithReceiver.kt");
+  }
+
+  @Test
   @TestMetadata("localDeclarations.kt")
   public void testLocalDeclarations() {
     run("localDeclarations.kt");

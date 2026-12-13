@@ -1,0 +1,9 @@
+KT element: KtProperty
+KT element text:
+public val starProjectedKSuspendFunctionType: kotlin.reflect.KSuspendFunction0<*> /* compiled code */
+    public final get() { /* compiled code */ }
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=false] val starProjectedKSuspendFunctionType: R|kotlin/reflect/KSuspendFunction0<*>|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/reflect/KSuspendFunction0<*>|

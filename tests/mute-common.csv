@@ -2,7 +2,6 @@ Test key, Issue, Status (optional: FLAKY)
 org.jetbrains.kotlin.daemon.CompilerDaemonTest.testParallelDaemonStart,KT-82305,STABLE
 org.jetbrains.kotlinx.serialization.runners.SerializationJdk11IrBoxTestGenerated.testSerializableOnJavaClass,KT-79735,FLAKY
 org.jetbrains.kotlinx.serialization.runners.SerializationJdk11FirLightTreeBoxTestGenerated.testSerializableOnJavaClass,KT-79735,FLAKY
-org.jetbrains.kotlin.analysis.low.level.api.fir.ContextCollectorSourceTestGenerated.SmartCasts.testCollectionLiteralWithLambda,KTI-3169,FLAKY
 
 org.jetbrains.kotlin.native.interop.gen.ModularCinteropUnitTests.KT-81695 repeated NS_ENUM with -fmodules - reference the same underlying typedef,KT-89568,STABLE
 org.jetbrains.kotlin.native.interop.gen.ModularCinteropUnitTests.KT-85705 multimodular import - xcode26 style enum definition plus forward declaration in another module,KT-89568,STABLE

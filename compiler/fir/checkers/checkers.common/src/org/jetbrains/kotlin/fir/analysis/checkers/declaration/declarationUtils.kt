@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitUnitTypeRef
+import org.jetbrains.kotlin.name.SpecialNames.NO_NAME_PROVIDED
 
 context(context: CheckerContext)
 internal fun isInsideExpectClass(containingClass: FirClassSymbol<*>): Boolean {
@@ -151,7 +152,6 @@ fun FirNamedFunctionSymbol.checkValueParameterNamesWith(
     checkValueParameterNamesWith(contextParameterSymbols, otherFunctionSymbol.contextParameterSymbols, reportAction)
 }
 
-@OptIn(SymbolInternals::class)
 private fun checkValueParameterNamesWith(
     symbols: List<FirValueParameterSymbol>,
     otherSymbols: List<FirValueParameterSymbol>,
@@ -160,7 +160,8 @@ private fun checkValueParameterNamesWith(
     val valueParameterPairs = symbols.zip(otherSymbols)
     for ([index, valueParameterPair] in valueParameterPairs.withIndex()) {
         val [currentValueParameter, otherValueParameter] = valueParameterPair
-        if (currentValueParameter.fir.isLegacyContextReceiver() || otherValueParameter.fir.isLegacyContextReceiver()) continue
+        // A context parameter without a name, such as a context receiver from metadata, has no name to compare
+        if (currentValueParameter.name == NO_NAME_PROVIDED || otherValueParameter.name == NO_NAME_PROVIDED) continue
         if (currentValueParameter.name != otherValueParameter.name) {
             reportAction(currentValueParameter, otherValueParameter, index)
         }

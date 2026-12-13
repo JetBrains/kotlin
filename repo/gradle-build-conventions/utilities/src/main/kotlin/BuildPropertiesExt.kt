@@ -18,7 +18,7 @@ val KotlinBuildProperties.relocation: Boolean get() = postProcessing
 val KotlinBuildProperties.proguard: Boolean get() = postProcessing && booleanProperty("kotlin.build.proguard", isTeamcityBuild).get()
 
 val KotlinBuildProperties.disableWerror: Boolean
-    get() = booleanProperty("kotlin.build.disable.werror").get() || useFir.get() || booleanProperty("test.progressive.mode").get()
+    get() = booleanProperty("kotlin.build.disable.werror").get() || booleanProperty("test.progressive.mode").get()
 
 val KotlinBuildProperties.generateModularizedConfigurations: Boolean
     get() = booleanProperty("kotlin.fir.modularized.mt.configurations", false).get()

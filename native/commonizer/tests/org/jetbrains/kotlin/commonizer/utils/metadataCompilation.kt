@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.commonizer.utils
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.backend.common.eliminateLibrariesWithDuplicatedUniqueNames
 import org.jetbrains.kotlin.backend.common.phaser.then
 import org.jetbrains.kotlin.backend.common.reportLoadingProblemsIfAny
@@ -40,6 +39,7 @@ import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.util.KtTestUtil
+import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
 
 data class NamedMetadata(
@@ -93,13 +93,13 @@ fun createModule(
     module: InlineSourceBuilder.Module,
     disposable: Disposable,
 ): Pair<CompilerConfiguration, MetadataInMemorySerializationArtifact> {
-    val moduleRoot = FileUtil.createTempDirectory(module.name, null)
+    val moduleRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
     module.sourceFiles.forEach { sourceFile ->
         moduleRoot.resolve(sourceFile.name).writeText(sourceFile.content)
     }
 
     val dependencyToMetadata = mutableMapOf<InlineSourceBuilder.Module, CompiledDependency>()
-    val compiledDependenciesRoot = FileUtil.createTempDirectory(module.name, null)
+    val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
     // TODO: avoid recompiling the same dependencies of dependencies multiple times, see use sites of `createModule()`
     return serializeModuleAndAllDependenciesToMetadata(module, disposable, dependencyToMetadata, compiledDependenciesRoot)
@@ -111,7 +111,7 @@ fun serializeModuleAndAllDependenciesToMetadata(
     dependencyToMetadata: MutableMap<InlineSourceBuilder.Module, CompiledDependency>,
     compiledDependenciesRoot: File,
 ): Pair<CompilerConfiguration, MetadataInMemorySerializationArtifact> {
-    val moduleRoot = FileUtil.createTempDirectory(module.name, null)
+    val moduleRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
     module.sourceFiles.forEach { sourceFile ->
         moduleRoot.resolve(sourceFile.name).writeText(sourceFile.content)

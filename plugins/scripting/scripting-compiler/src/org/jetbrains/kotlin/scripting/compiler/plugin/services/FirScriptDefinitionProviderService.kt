@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.configureScriptDefinitions
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.scriptCompilationComponent
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createScriptAnnotationResolutionSession
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.defaultParseTreeKind
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.refineAllWithFirAnnotationSession
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
@@ -85,9 +84,7 @@ class FirScriptDefinitionProviderService(
                     sourceCode,
                     hostConfiguration,
                     // the script's own session cannot be used: the script file would be recorded in it twice
-                    getAnnotationSession = { script, _ ->
-                        createScriptAnnotationResolutionSession(session, hostConfiguration, script.defaultParseTreeKind())
-                    },
+                    getAnnotationSession = { script, _ -> createScriptAnnotationResolutionSession(session, hostConfiguration, script) },
                     // the service is used by the Analysis API as well, where the invalid annotations should not fail the refinement
                     failOnInvalidAnnotations = false,
                 ).also { refined ->

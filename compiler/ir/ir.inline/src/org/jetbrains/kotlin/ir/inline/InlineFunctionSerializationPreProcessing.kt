@@ -51,7 +51,8 @@ class InlineFunctionSerializationPreProcessing(
 
     private fun IrSimpleFunction.copyAndEraseTypeParameters(): IrSimpleFunction {
         val typeArguments = extractTypeParameters(this).filter { !it.isReified }.associate { it.symbol to null }
-        return InlineFunctionBodyPreprocessor(typeArguments)
+        val outerScopeParameters = extractTypeParameters(this.parent).map { it.symbol }.toSet()
+        return InlineFunctionBodyPreprocessor(typeArguments, outerScopeParameters)
             .preprocess(this) as IrSimpleFunction
     }
 

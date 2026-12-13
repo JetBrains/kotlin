@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.test.directives.TestPhaseDirectives.LATEST_PHASE_IN_
 import org.jetbrains.kotlin.test.directives.TestPhaseDirectives.RUN_PIPELINE_TILL
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.model.*
+import org.jetbrains.kotlin.test.services.impl.RegisteredDirectivesParser
 import org.jetbrains.kotlin.test.utils.*
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
@@ -29,6 +30,12 @@ class PhasedPipelineChecker(
         return checkPhases(failedAssertions)
     }
 
+    override fun isExpectedFailure(failure: WrappedException): Boolean {
+        latestPhaseDirectiveOr { return false }
+        val targetedPhase = getTargetedPhase() ?: return false
+        return failure in sortFailures(listOf(failure), targetedPhase).suppressibleFailures
+    }
+
     /**
      * [suppressIfNeeded] is called only if there were some failures, but the phase directives must be checked
      * for passing tests as well (e.g., to suggest promoting the phase of a test which passes the whole pipeline).
@@ -44,13 +51,55 @@ class PhasedPipelineChecker(
             return failedAssertions + reportMissingDirective(failedAssertions)
         }
 
-        val (suppressibleFailures, nonSuppressibleFailures, hasFailuresInNonLeafModule, hasNonSuppressibleFailuresFromFacade) = sortFailures(failedAssertions)
+        val (suppressibleFailures, nonSuppressibleFailures, hasFailuresInNonLeafModule, hasNonSuppressibleFailuresFromFacade) =
+            sortFailures(failedAssertions, targetedPhase)
+        demoteNewVariant(
+            failedAssertions = failedAssertions,
+            targetedPhase = targetedPhase,
+            expectedFailures = suppressibleFailures,
+        )
 
         return nonSuppressibleFailures + when {
             suppressibleFailures.isEmpty() && !hasNonSuppressibleFailuresFromFacade && !hasFailuresInNonLeafModule -> checkPhaseConsistency()
             else -> emptyList()
         }
     }
+
+    /**
+     * Demotes the phase of the variant which `updateTestData` creates in this run, e.g., `.disabled.kt`, to the phase the test stopped
+     * at on compilation errors, if it is earlier than [targetedPhase]. Such a variant copies the phase of the test data it falls back to,
+     * so nobody chose it, while an intended error in existing test data needs its phase set by hand. The test still fails: its rerun
+     * reads the variant, so its outputs follow the variant, e.g., the file name in the FIR dump.
+     *
+     * @param expectedFailures the failures expected at [targetedPhase]
+     */
+    private fun demoteNewVariant(
+        failedAssertions: List<WrappedException>,
+        targetedPhase: TestPhase,
+        expectedFailures: List<WrappedException>,
+    ) {
+        val managedTestData = testServices.managedTestData ?: return
+        val stopPhase = failedAssertions.mapNotNull { it.stopPhase }.minOrNull()?.takeIf { it < targetedPhase } ?: return
+        val newlyExpectedFailures = sortFailures(failedAssertions, stopPhase).suppressibleFailures - expectedFailures.toSet()
+        // Not, e.g., a crash, which fails the test at any phase, a failed check of the compiler's output, e.g., by a verifier, or a check
+        // of the test data after all modules, e.g., of an unused `IGNORE_FIR_DIAGNOSTICS`
+        val stoppedOnCompilationErrors = newlyExpectedFailures.isNotEmpty() && newlyExpectedFailures.all {
+            it is WrappedException.FromHandler && it.failedModule != null && it.handler.failsByDesign
+        }
+        if (!stoppedOnCompilationErrors) return
+
+        managedTestData.updateNewWriteTargetFile { it.withRunPipelineTill(targetedPhase, stopPhase) }
+    }
+
+    /**
+     * The phase of a failure which stops the pipeline, as in [sortFailures].
+     */
+    private val WrappedException.stopPhase: TestPhase?
+        get() = when (this) {
+            is WrappedException.FromFacade -> facade.toPhase()
+            is WrappedException.FromHandler if failureDisablesNextSteps -> phase ?: handler.toPhase()
+            else -> null
+        }
 
     private fun getTargetedPhase(): TestPhase? {
         return testServices.moduleStructure.allDirectives[RUN_PIPELINE_TILL].lastOrNull() ?: defaultRunPipelineTill
@@ -135,9 +184,15 @@ class PhasedPipelineChecker(
             }?.toPhase()
         }.minOrNull() ?: expectedLastPhase
 
-        return createDiffsForAllTestDataFiles("Please specify the test phase in `// RUN_PIPELINE_TILL` directive") {
+        return createDiffsForAllTestDataFiles("Please specify the test phase in `// RUN_PIPELINE_TILL` directive") { content ->
+            // A variant of the test data may declare its own phase, e.g., `.ll.kt` after its `LL_FIR_DIVERGENCE` directive
+            val declaresPhase = content.lineSequence().any { line ->
+                RegisteredDirectivesParser.parseDirective(line)?.name == RUN_PIPELINE_TILL.name
+            }
+            if (declaresPhase) return@createDiffsForAllTestDataFiles content
+
             @Suppress("ConvertToStringTemplate")
-            "// RUN_PIPELINE_TILL: $proposedPhase\n" + it
+            "// RUN_PIPELINE_TILL: $proposedPhase\n" + content
         }
     }
 
@@ -146,26 +201,28 @@ class PhasedPipelineChecker(
         newContent: (String) -> String
     ): List<WrappedException> {
         val testDataFile = testServices.moduleStructure.originalTestDataFiles.first()
-        val originalFile = testDataFile.originalTestDataFile
+        // The phase of a managed test with a variant belongs to its configuration, so it goes only into its own variant, e.g.,
+        // `.disabled.kt`, which `updateTestData` creates or deletes like the variant of the inline diagnostics
+        val managedVariantTestData = testServices.managedTestData?.takeIf { it.variantChain.isNotEmpty() }
+        if (managedVariantTestData != null && testDataFile.extension != "nkt") {
+            return listOfNotNull(
+                try {
+                    managedVariantTestData.assertWriteTargetFileUnchangedBy(newContent)
+                    null
+                } catch (e: AssertionError) {
+                    WrappedException.FromAfterAnalysisChecker(e)
+                }
+            )
+        }
         val filesList = when {
             // `.disabled` test data may declare a phase different from the original test data, see `LANGUAGE_FEATURE_TOGGLED`
             testDataFile.extension == "nkt" || testDataFile.isLfDisabledTestData -> listOf(testDataFile)
-            else -> listOf(
-                originalFile,
-                originalFile.llFirTestDataFile,
-                originalFile.latestLVTestDataFile,
-                originalFile.reversedTestDataFile,
-                originalFile.partialBodyTestDataFile,
-            )
+            // The variants with their own phase get it from their tests
+            else -> testServices.baseTestDataFile.withPhaseSharingTestDataVariants
         }
         return filesList.filter { it.exists() }.mapNotNull { file ->
-            val contentWithNewDirective = newContent(file.readText())
             try {
-                testServices.assertions.assertEqualsToFile(
-                    file,
-                    contentWithNewDirective,
-                    message = { message }
-                )
+                testServices.assertFileUnchangedBy(file, { message }, newContent)
                 null
             } catch (e: AssertionError) {
                 WrappedException.FromAfterAnalysisChecker(e)
@@ -180,10 +237,9 @@ class PhasedPipelineChecker(
         val hasNonSuppressibleFailuresFromFacade: Boolean,
     )
 
-    private fun sortFailures(failedAssertions: List<WrappedException>): SortedFailures {
+    private fun sortFailures(failedAssertions: List<WrappedException>, targetedPhase: TestPhase): SortedFailures {
         val suppressibleFailures = mutableListOf<WrappedException>()
         val nonSuppressibleFailures = mutableListOf<WrappedException>()
-        val targetedPhase = getTargetedPhase()!!
         var hasFailuresInNonLeafModule = false
         var hasNonSuppressibleFailuresFromFacade = false
 
@@ -236,4 +292,14 @@ class PhasedPipelineChecker(
             hasNonSuppressibleFailuresFromFacade
         )
     }
+}
+
+/**
+ * This test data with its `RUN_PIPELINE_TILL` directives of [targetedPhase] set to [phase]. Only those in the spelling which
+ * `FirTestDataConsistencyHandler` lets differ between a variant and the test data it falls back to change, and not the directives of
+ * other phases, which other modules may declare.
+ */
+internal fun String.withRunPipelineTill(targetedPhase: TestPhase, phase: TestPhase): String {
+    val targetedPhaseDirective = Regex("^// ${RUN_PIPELINE_TILL.name}:[ \t]*$targetedPhase[ \t]*$", RegexOption.MULTILINE)
+    return replace(targetedPhaseDirective, "// ${RUN_PIPELINE_TILL.name}: $phase")
 }

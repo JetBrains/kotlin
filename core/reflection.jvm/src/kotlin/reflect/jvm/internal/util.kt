@@ -538,3 +538,25 @@ private fun ClassLoader.parseAndLoadType(desc: String, begin: Int = 0, end: Int 
 
 internal val Int.isPackagePrivate: Boolean
     get() = !Modifier.isPublic(this) && !Modifier.isProtected(this) && !Modifier.isPrivate(this)
+
+internal val Class<*>.isKotlinClassOrPackage: Boolean
+    get() = isAnnotationPresent(Metadata::class.java) || findMetadataAnnotationByFqName() != null
+
+internal fun Class<*>.getMetadataAnnotation(): Metadata? {
+    getAnnotation(Metadata::class.java)?.let { return it }
+
+    val metadata = findMetadataAnnotationByFqName() ?: return null
+    val klass = metadata.annotationClass.java
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T> get(name: String): T = klass.getDeclaredMethod(name).invoke(metadata) as T
+
+    return Metadata(
+        kind = get("k"), metadataVersion = get("mv"), data1 = get("d1"), data2 = get("d2"),
+        extraString = get("xs"), packageName = get("pn"), extraInt = get("xi"),
+    )
+}
+
+// `kotlin.Metadata` can be loaded by a different class loader.
+private fun Class<*>.findMetadataAnnotationByFqName(): Annotation? =
+    declaredAnnotations.firstOrNull { it.annotationClass.java.name == Metadata::class.java.name }

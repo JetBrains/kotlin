@@ -1,0 +1,215 @@
+package lib;
+
+public class Constants {
+    public static final int INT = 7;
+}
+
+////////////////////
+
+package test;
+
+import gen.Anno;
+import lib.Constants;
+import gen.AliasedOriginal;
+
+/**
+ * public final class test/C : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // signature: arrays()V
+ *   public final fun arrays(): kotlin/Unit
+ *
+ *   // signature: classes()V
+ *   public final fun classes(): kotlin/Unit
+ *
+ *   // signature: constants()V
+ *   public final fun constants(): kotlin/Unit
+ *
+ *   // signature: enums()V
+ *   public final fun enums(): kotlin/Unit
+ *
+ *   // signature: nested()V
+ *   public final fun nested(): kotlin/Unit
+ *
+ *   // signature: nestedSpread()V
+ *   public final fun nestedSpread(): kotlin/Unit
+ *
+ *   // signature: none()V
+ *   public final fun none(): kotlin/Unit
+ *
+ *   // signature: positional()V
+ *   public final fun positional(): kotlin/Unit
+ *
+ *   // signature: positionalAndNamed()V
+ *   public final fun positionalAndNamed(): kotlin/Unit
+ *
+ *   // signature: singleSpread()V
+ *   public final fun singleSpread(): kotlin/Unit
+ *
+ *   // signature: spread()V
+ *   public final fun spread(): kotlin/Unit
+ *
+ *   // signature: vararg()V
+ *   public final fun vararg(): kotlin/Unit
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class C {
+
+    public C() {
+        super();
+    }
+
+    @Anno(value = "x")
+    public final void positional() {
+    }
+
+    @Anno(value = {"x", "y"})
+    public final void vararg() {
+    }
+
+    @Anno(value = {"x", "y", "z"})
+    public final void spread() {
+    }
+
+    @Anno(value = {"x"})
+    public final void singleSpread() {
+    }
+
+    @Anno(value = {"x", "y", "z"})
+    public final void nestedSpread() {
+    }
+
+    @Anno(value = "x", name = "y")
+    public final void positionalAndNamed() {
+    }
+
+    @Anno(i = 1, neg = -1, l = 5000000000L, f = 1.5F, d = 2.5, c = 'c', b = true, s = "const!", java = lib.Constants.INT)
+    public final void constants() {
+    }
+
+    @Anno(array = {"x", "y"}, arrayOf = {"x"}, ints = {1, 2}, empty = {})
+    public final void arrays() {
+    }
+
+    @Anno(known = java.lang.String.class, unknown = gen.Missing.class, aliased = gen.AliasedOriginal.class, all = {int.class, gen.Missing.class})
+    public final void classes() {
+    }
+
+    @Anno(known = test.E.X, unknown = gen.GenEnum.A, all = {test.E.X})
+    public final void enums() {
+    }
+
+    @Anno(known = @test.Known(s = "x", ints = {1, 2}), unknown = @gen.Nested(value = "x", i = 1), all = {@test.Known(s = "x", ints = {}), @test.Known(s = "y", ints = {})})
+    public final void nested() {
+    }
+
+    @Anno()
+    public final void none() {
+    }
+}
+
+////////////////////
+
+package test;
+
+import gen.Anno;
+import lib.Constants;
+import gen.AliasedOriginal;
+
+/**
+ * public final enum class test/E : kotlin/Enum<test/E> {
+ *
+ *   // signature: <init>(Ljava/lang/String;I)V
+ *   private constructor()
+ *
+ *   X,
+ *
+ *   // module name: main
+ *
+ *   // has Enum.entries
+ * }
+ */
+@kotlin.Metadata()
+public enum E {
+    /*public static final*/ X /* = new E() */;
+
+    E() {
+    }
+
+    @org.jetbrains.annotations.NotNull()
+    public static kotlin.enums.EnumEntries<test.E> getEntries() {
+        throw null;
+    }
+}
+
+////////////////////
+
+package test;
+
+import gen.Anno;
+import lib.Constants;
+import gen.AliasedOriginal;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Known : kotlin/Annotation {
+ *
+ *   // signature: <init>(Ljava/lang/String;[I)V
+ *   public constructor(s: kotlin/String, vararg ints: kotlin/Int (* kotlin/IntArray *))
+ *
+ *   // getter: ints()[I
+ *   public final val ints: kotlin/IntArray
+ *     public final get
+ *
+ *   // getter: s()Ljava/lang/String;
+ *   public final val s: kotlin/String
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Known {
+
+    public abstract java.lang.String s();
+
+    public abstract int[] ints();
+}
+
+////////////////////
+
+package test;
+
+import gen.Anno;
+import lib.Constants;
+import gen.AliasedOriginal;
+
+/**
+ * package {
+ *
+ *   // signature: topLevel(I)V
+ *   public final fun topLevel(p: kotlin/Int): kotlin/Unit
+ *
+ *   // field: CONST:Ljava/lang/String;
+ *   public final const val CONST: kotlin/String (* = ... *)
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+@kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
+public final class TestKt {
+    @org.jetbrains.annotations.NotNull()
+    public static final java.lang.String CONST = "const";
+
+    @Anno(value = "x")
+    public static final void topLevel(@Anno(value = "y")
+    int p) {
+    }
+}

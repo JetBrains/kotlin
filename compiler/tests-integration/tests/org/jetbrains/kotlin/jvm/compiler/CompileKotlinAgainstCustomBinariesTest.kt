@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.jvm.compiler
 
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.ExitCode
@@ -29,6 +28,7 @@ import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.compileJavaFiles
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.jetbrains.kotlin.util.toMetadataVersion
+import org.jetbrains.kotlin.utils.FileUtilKt
 import org.jetbrains.kotlin.utils.PathUtil
 import org.jetbrains.org.objectweb.asm.*
 import org.jetbrains.org.objectweb.asm.tree.ClassNode
@@ -770,7 +770,7 @@ class CompileKotlinAgainstCustomBinariesTest : AbstractKotlinCompilerIntegration
         val library2 = compileLibrary("library2", destination = File(tmpdir, "library2"))
 
         // Copy everything from library2 to library1
-        FileUtil.visitFiles(library2) { file ->
+        FileUtilKt.visitFiles(library2) { file ->
             if (!file.isDirectory) {
                 val newFile = File(library1, file.relativeTo(library2).path)
                 if (!newFile.parentFile.exists()) {

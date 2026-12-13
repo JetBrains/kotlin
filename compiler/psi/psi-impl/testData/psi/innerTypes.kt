@@ -14,4 +14,10 @@ class InnerTypes<E, F> {
     inner class Inner2
 
     fun bar(x: InnerTypes<String, Double>.Inner2, y: Inner2) {}
+
+    fun projections(
+        x: InnerTypes<*, String>.Inner<out String, Int>,
+        y: InnerTypes<in Int, out String>.Inner<*, Int>?,
+        z: Array<out InnerTypes<String, Int>.Inner2>,
+    ) {}
 }

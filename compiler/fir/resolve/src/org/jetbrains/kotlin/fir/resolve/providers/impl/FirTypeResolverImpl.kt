@@ -387,7 +387,7 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
     private fun createFunctionType(typeRef: FirFunctionTypeRef): FirTypeResolutionResult {
         val parameters =
             buildList {
-                typeRef.contextParameterTypeRefs.mapTo(this) { it.coneType }
+                typeRef.contextParameters.mapTo(this) { it.returnTypeRef.coneType }
                 addIfNotNull(typeRef.receiverTypeRef?.coneType)
                 typeRef.parameters.mapTo(this) { it.returnTypeRef.coneType.withParameterNameAnnotation(it) }
                 add(typeRef.returnTypeRef.coneType)
@@ -416,8 +416,8 @@ class FirTypeResolverImpl(private val session: FirSession) : FirTypeResolver() {
                     add(CompilerConeAttributes.ExtensionFunctionType)
                 }
 
-                if (typeRef.contextParameterTypeRefs.isNotEmpty()) {
-                    add(CompilerConeAttributes.ContextFunctionTypeParams(typeRef.contextParameterTypeRefs.size))
+                if (typeRef.contextParameters.isNotEmpty()) {
+                    add(CompilerConeAttributes.ContextFunctionTypeParams(typeRef.contextParameters.size))
                 }
             },
             shouldExpandTypeAliases = true

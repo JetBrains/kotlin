@@ -55,11 +55,11 @@ public final class IC3 {
     private final field value: java.lang.Object
     private synthetic method <init>(p0: java.lang.Object): void
     public synthetic final static method box-impl(p0: java.lang.Object): IC3
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(p0: java.lang.Object): java.lang.Object
+    public static method constructor-impl(p0: java.lang.Object): java.lang.Object
     public method equals(p0: java.lang.Object): boolean
     public final static method equals-impl(p0: java.lang.Object, p1: int): boolean
     public static method equals-impl(p0: java.lang.Object, p1: java.lang.Object): boolean
-    public final static method equals-impl0(p0: java.lang.Object, @org.jetbrains.annotations.NotNull p1: java.lang.Object): boolean
+    public final static method equals-impl0(p0: java.lang.Object, p1: java.lang.Object): boolean
     public final method getValue(): java.lang.Object
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.Object): int
@@ -75,11 +75,11 @@ public final class IC4 {
     private final field value: java.lang.Object
     private synthetic method <init>(p0: java.lang.Object): void
     public synthetic final static method box-impl(p0: java.lang.Object): IC4
-    public static @org.jetbrains.annotations.NotNull method constructor-impl(p0: java.lang.Object): java.lang.Object
+    public static method constructor-impl(p0: java.lang.Object): java.lang.Object
     public method equals(p0: java.lang.Object): boolean
     public final static method equals-impl(p0: java.lang.Object, @org.jetbrains.annotations.NotNull p1: java.lang.String): boolean
     public static method equals-impl(p0: java.lang.Object, p1: java.lang.Object): boolean
-    public final static method equals-impl0(p0: java.lang.Object, @org.jetbrains.annotations.NotNull p1: java.lang.Object): boolean
+    public final static method equals-impl0(p0: java.lang.Object, p1: java.lang.Object): boolean
     public final method getValue(): java.lang.Object
     public method hashCode(): int
     public static method hashCode-impl(p0: java.lang.Object): int

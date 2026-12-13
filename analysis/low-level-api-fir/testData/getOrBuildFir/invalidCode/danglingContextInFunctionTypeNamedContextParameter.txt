@@ -1,0 +1,11 @@
+KT element: KtParameter
+FIR element: FirFunctionTypeParameterImpl
+FIR source kind: KtRealSourceElementKind
+
+FIR element rendered:
+R|kotlin/Int|
+
+FIR FILE:
+FILE: [ResolvedTo(IMPORTS)] danglingContextInFunctionTypeNamedContextParameter.kt
+    public? final? [ResolvedTo(TYPES)] val p: <ERROR TYPE REF: Incomplete code>
+        public? [ResolvedTo(TYPES)] get(): <ERROR TYPE REF: Incomplete code>

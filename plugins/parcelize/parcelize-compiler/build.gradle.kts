@@ -13,6 +13,7 @@ plugins {
     id("android-sdk-provisioner")
     id("java-test-fixtures")
     id("test-inputs-check")
+    id("test-data-manager")
 }
 
 /**

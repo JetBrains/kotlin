@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain.WasiAdapterToolchainMode
 import org.jetbrains.kotlin.gradle.targets.wasm.component.WasmComponentizeTask
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.uklibs.*
 import org.jetbrains.kotlin.test.TestMetadata
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
@@ -26,7 +25,9 @@ import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.jetbrains.kotlin.gradle.targets.wasm.wasmtime.WasmtimePlugin.Companion.WASMTIME_VERSION
@@ -68,6 +69,23 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
             buildAndFail(":compileProductionExecutableKotlinWasmWasiComponentize") {
                 assertOutputContains("WASI adapter toolchain is disabled")
                 assertOutputContains("${PropertiesProvider.PropertyNames.KOTLIN_WASM_WASI_ADAPTER_TOOLCHAIN_MODE}=${WasiAdapterToolchainMode.DOWNLOAD.name}")
+            }
+        }
+    }
+
+    @TestMetadata("wasm-wasmtime-test")
+    @DisplayName("Componentize and test tasks are skipped when there are no test sources")
+    @GradleTest
+    fun componentizeSkippedWithoutSources(gradleVersion: GradleVersion) {
+        project("wasm-wasmtime-test", gradleVersion) {
+            projectPath.resolve("src/wasmWasiTest").deleteRecursively()
+
+            build(":wasmWasiTest") {
+                assertTasksNoSource(
+                    ":compileTestDevelopmentExecutableKotlinWasmWasi",
+                    ":compileTestDevelopmentExecutableKotlinWasmWasiComponentize",
+                )
+                assertTasksSkipped(":wasmWasiWasmtimeTest")
             }
         }
     }
@@ -222,12 +240,17 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
         build(":wasmWasiTest") {
             assertTasksExecuted(":kotlinWasm${engineSetup}Setup")
             assertTasksExecuted(":compileKotlinWasmWasi")
+            assertTasksExecuted(":compileTestDevelopmentExecutableKotlinWasmWasiComponentize")
             assertTasksExecuted(":wasmWasi${engine}Test")
         }
 
         build(":wasmWasiTest") {
             assertTasksUpToDate(":kotlinWasm${engineSetup}Setup")
-            assertTasksUpToDate(":compileKotlinWasmWasi", ":wasmWasi${engine}Test")
+            assertTasksUpToDate(
+                ":compileKotlinWasmWasi",
+                ":compileTestDevelopmentExecutableKotlinWasmWasiComponentize",
+                ":wasmWasi${engine}Test",
+            )
         }
 
         projectPath.resolve("src/wasmWasiTest/kotlin/Test.kt").modify {
@@ -765,6 +788,28 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                         """.trimIndent()
                         )
                     }
+
+                    @OptIn(ExperimentalWasmDsl::class)
+                    sourceSets.wasmWasiTest.get().apply {
+                        dependencies {
+                            implementation(kotlin("test"))
+                        }
+
+                        compileSource(
+                            """
+                            package my.pack.name
+
+                            import com.example.wasmlib.isClockMonotonic
+                            import kotlin.test.Test
+                            import kotlin.test.assertTrue
+
+                            class ClockTest {
+                                @Test
+                                fun clockIsMonotonic() = assertTrue(isClockMonotonic())
+                            }
+                        """.trimIndent()
+                        )
+                    }
                 }
             }
 
@@ -791,6 +836,17 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
                     component = projectPath.resolve(componentFile)
                 )
             }
+
+            build(":wasmWasiWasmtimeTest") {
+                assertTasksExecuted(
+                    ":compileTestDevelopmentExecutableKotlinWasmWasiComponentize",
+                    ":wasmWasiWasmtimeTest",
+                )
+            }
+            assertEquals(
+                listOf("my.pack.name.ClockTest#clockIsMonotonic"),
+                readTestCases(":wasmWasiWasmtimeTest").map { it.id },
+            )
         }
     }
 

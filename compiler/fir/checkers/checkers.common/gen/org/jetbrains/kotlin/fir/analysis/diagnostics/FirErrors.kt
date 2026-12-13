@@ -692,6 +692,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val CONFLICTING_OVERLOADS: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("CONFLICTING_OVERLOADS", ERROR, PositioningStrategyKinds.CALLABLE_DECLARATION_SIGNATURE_NO_MODIFIERS, getRendererFactory())
     val REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("REDECLARATION", ERROR, PositioningStrategyKinds.NAME_IDENTIFIER, getRendererFactory())
     val CLASSIFIER_REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("CLASSIFIER_REDECLARATION", ERROR, PositioningStrategyKinds.ACTUAL_DECLARATION_NAME, getRendererFactory())
+    val COMPILER_PLUGIN_REDECLARATION: KtDiagnosticFactory1<Collection<FirBasedSymbol<*>>> = KtDiagnosticFactory1("COMPILER_PLUGIN_REDECLARATION", ERROR, PositioningStrategyKinds.ACTUAL_DECLARATION_NAME, getRendererFactory())
     val PACKAGE_CONFLICTS_WITH_CLASSIFIER: KtDiagnosticFactory1<ClassId> = KtDiagnosticFactory1("PACKAGE_CONFLICTS_WITH_CLASSIFIER", ERROR, PositioningStrategyKinds.PACKAGE_DIRECTIVE_NAME_EXPRESSION, getRendererFactory())
     val EXPECT_AND_ACTUAL_IN_THE_SAME_MODULE: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("EXPECT_AND_ACTUAL_IN_THE_SAME_MODULE", ERROR, PositioningStrategyKinds.ACTUAL_DECLARATION_NAME, getRendererFactory())
     val METHOD_OF_ANY_IMPLEMENTED_IN_INTERFACE: KtDiagnosticFactory0 = KtDiagnosticFactory0("METHOD_OF_ANY_IMPLEMENTED_IN_INTERFACE", ERROR, PositioningStrategyKinds.DECLARATION_NAME, getRendererFactory())
@@ -1140,6 +1141,8 @@ object FirErrors : KtDiagnosticsContainer() {
     val COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER: KtDiagnosticFactory1<FirTypeParameterSymbol> = KtDiagnosticFactory1("COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val COMPANION_EXTENSION_RECEIVER_ANNOTATED: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_RECEIVER_ANNOTATED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val COMPANION_EXTENSION_NULLABLE_RECEIVER: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_NULLABLE_RECEIVER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val COMPANION_EXTENSION_UNION_RECEIVER: KtDiagnosticFactory0 = KtDiagnosticFactory0("COMPANION_EXTENSION_UNION_RECEIVER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val COMPANION_EXTENSION_ILLEGAL_RECEIVER: KtDiagnosticFactory1<ConeKotlinType> = KtDiagnosticFactory1("COMPANION_EXTENSION_ILLEGAL_RECEIVER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER: KtDiagnosticFactory2<FirBasedSymbol<*>, ClassId> = KtDiagnosticFactory2("UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER", ERROR, PositioningStrategyKinds.REFERENCE_BY_QUALIFIED, getRendererFactory())
 
     // Rich Errors
@@ -1159,6 +1162,7 @@ object FirErrors : KtDiagnosticsContainer() {
     val TYPEALIAS_TO_UNION_TYPE_AS_QUALIFIER: KtDiagnosticFactory0 = KtDiagnosticFactory0("TYPEALIAS_TO_UNION_TYPE_AS_QUALIFIER", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val MERGED_ERRORS_IN_SAFE_CALL: KtDiagnosticFactory3<ConeKotlinType, ConeKotlinType, ConeKotlinType> = KtDiagnosticFactory3("MERGED_ERRORS_IN_SAFE_CALL", WARNING, PositioningStrategyKinds.SELECTOR_BY_QUALIFIED, getRendererFactory())
     val DYNAMIC_IN_UNION_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("DYNAMIC_IN_UNION_TYPE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val BOUNDED_BY_UNION_MULTIPLE_BOUNDS: KtDiagnosticFactory2<Name, ConeKotlinType> = KtDiagnosticFactory2("BOUNDED_BY_UNION_MULTIPLE_BOUNDS", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = FirErrorsDefaultMessages
 }

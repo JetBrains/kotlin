@@ -220,6 +220,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleMemberScopeTestGenerated extend
     }
 
     @Test
+    @TestMetadata("generatedCompanionMultiModule.kt")
+    public void testGeneratedCompanionMultiModule() {
+      run("generatedCompanionMultiModule.kt");
+    }
+
+    @Test
     @TestMetadata("generatedCompanionWithFoo.kt")
     public void testGeneratedCompanionWithFoo() {
       run("generatedCompanionWithFoo.kt");

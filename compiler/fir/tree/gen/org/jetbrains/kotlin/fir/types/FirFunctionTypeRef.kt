@@ -27,7 +27,7 @@ abstract class FirFunctionTypeRef : FirUnresolvedTypeRef() {
     abstract val parameters: List<FirFunctionTypeParameter>
     abstract val returnTypeRef: FirTypeRef
     abstract val isSuspend: Boolean
-    abstract val contextParameterTypeRefs: List<FirTypeRef>
+    abstract val contextParameters: List<FirFunctionTypeParameter>
 
     override fun <R, D> accept(visitor: FirVisitor<R, D>, data: D): R =
         visitor.visitFunctionTypeRef(this, data)

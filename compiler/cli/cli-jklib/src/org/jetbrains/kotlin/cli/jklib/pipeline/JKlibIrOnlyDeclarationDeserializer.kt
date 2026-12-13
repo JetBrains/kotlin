@@ -153,6 +153,7 @@ internal class JKlibIrOnlyDeclarationDeserializer(
             IrDeclarationDeserializer(
                 unitType = irBuiltIns.unitType,
                 nothingType = irBuiltIns.nothingType,
+                anyClass = irBuiltIns.anyClass,
                 symbolTable = symbolTable,
                 irFactory = irBuiltIns.irFactory,
                 libraryFile = reader,

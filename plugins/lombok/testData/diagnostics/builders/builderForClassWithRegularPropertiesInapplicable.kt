@@ -19,9 +19,9 @@ class WithoutConstructor {
     <!BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY!>@Singular<!>
     val <!BUILDER_PROPERTY_NOT_INCLUDED!>singularVals<!>: List<String> = emptyList()
 
-    val valWithoutField: Int
+    val <!BUILDER_PROPERTY_NOT_INCLUDED!>valWithoutField<!>: Int
         get() = valWithoutDefault
-    var varWithoutField: Int
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>varWithoutField<!>: Int
         get() = varWithoutDefault
         set(arg) {
             varWithoutDefault = arg
@@ -32,6 +32,8 @@ class WithoutConstructor {
         correct.<!UNRESOLVED_REFERENCE!>valWithoutDefault<!>(4)
         correct.<!UNRESOLVED_REFERENCE!>valWithDefault<!>(5)
         correct.<!UNRESOLVED_REFERENCE!>singularVal<!>("6")
+        correct.<!LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER!>varWithoutField<!>(7)
+        correct.<!UNRESOLVED_REFERENCE!>valWithoutField<!>(8)
     }
 }
 
@@ -48,9 +50,9 @@ class WithConstructor(var constructorProperty: Int) {
     <!BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY!>@Singular<!>
     val <!BUILDER_PROPERTY_NOT_INCLUDED!>singularVals<!>: List<String> = emptyList()
 
-    val valWithoutField: Int
+    val <!BUILDER_PROPERTY_NOT_INCLUDED!>valWithoutField<!>: Int
         get() = valWithoutDefault
-    var varWithoutField: Int
+    var <!BUILDER_PROPERTY_NOT_INCLUDED!>varWithoutField<!>: Int
         get() = varWithoutDefault
         set(arg) {
             varWithoutDefault = arg
@@ -64,6 +66,8 @@ class WithConstructor(var constructorProperty: Int) {
         correct.<!UNRESOLVED_REFERENCE!>valWithoutDefault<!>(4)
         correct.<!UNRESOLVED_REFERENCE!>valWithDefault<!>(5)
         correct.<!UNRESOLVED_REFERENCE!>singularVal<!>("6")
+        correct.<!UNRESOLVED_REFERENCE!>varWithoutField<!>(7)
+        correct.<!UNRESOLVED_REFERENCE!>valWithoutField<!>(8)
     }
 }
 

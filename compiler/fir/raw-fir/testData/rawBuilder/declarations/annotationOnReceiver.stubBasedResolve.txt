@@ -6,7 +6,7 @@ FILE: [ResolvedTo(BODY_RESOLVE)] annotationOnReceiver.kt
         }
     context([ResolvedTo(ANNOTATION_ARGUMENTS)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Int>|, [ResolvedTo(ANNOTATION_ARGUMENTS)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/String>|)
     public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun functionWithContextReceivers(): R|kotlin/Unit| { LAZY_BLOCK }
-    context([ResolvedTo(BODY_RESOLVE)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Long>|, [ResolvedTo(BODY_RESOLVE)] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Boolean>|)
+    context([ResolvedTo(BODY_RESOLVE)] [UnnamedContextParameterNameKey=$context-List$1] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Long>|, [ResolvedTo(BODY_RESOLVE)] [UnnamedContextParameterNameKey=$context-List$2] R|kotlin/collections/List<@<ERROR TYPE REF: Symbol not found for ContextReceiverAnnotation>()  kotlin/Boolean>|)
     public final [ResolvedTo(BODY_RESOLVE)] val propertyWithContextReceivers: R|kotlin/Int|
         public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int| {
             ^ Int(0)

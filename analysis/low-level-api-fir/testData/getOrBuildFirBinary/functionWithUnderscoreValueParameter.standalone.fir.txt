@@ -1,0 +1,7 @@
+KT element: KtNamedFunction
+KT element text:
+public fun functionWithUnderscoreValueParameter(_: kotlin.Int): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] fun functionWithUnderscoreValueParameter([ResolvedTo(BODY_RESOLVE)] _: R|kotlin/Int|): R|kotlin/Unit|

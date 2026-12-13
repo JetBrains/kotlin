@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.lexer.KtTokens.WHITE_SPACE
 import org.jetbrains.kotlin.util.getChildren
 
-open class LightTreePositioningStrategy : PositioningStrategy() {
+abstract class LightTreePositioningStrategy : PositioningStrategy() {
     override fun markDiagnostic(diagnostic: KtDiagnosticWithSource): List<TextRange> {
         val element = diagnostic.element
         require(element is KtLightSourceElement)

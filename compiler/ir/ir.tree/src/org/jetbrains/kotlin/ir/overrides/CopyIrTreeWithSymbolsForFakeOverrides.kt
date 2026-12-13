@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
+import org.jetbrains.kotlin.ir.types.impl.irRichErrorTypeFlattening
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.AbstractTypeRemapper
 import org.jetbrains.kotlin.ir.util.TypeRemapper
@@ -64,6 +65,20 @@ class CopyIrTreeWithSymbolsForFakeOverrides(
 
         override fun remapTypeOrNull(type: IrType): IrType? {
             if (type !is IrSimpleType) return null
+
+            if (type.errorUnionElements.isNotEmpty()) {
+                var atLeastOneElementRemapped = false
+                val remappedUnionElements = type.errorUnionElements.map { element ->
+                    remapTypeOrNull(element)?.let { atLeastOneElementRemapped = true; it as IrSimpleType }
+                        ?: element
+                }
+                if (!atLeastOneElementRemapped) return null
+                return irRichErrorTypeFlattening(
+                    anyClassifier = type.classifier,
+                    errorUnionElementsToFlatten = remappedUnionElements,
+                    annotations = type.annotations,
+                )
+            }
 
             return when (val substitutedType = substitution[type.classifier]) {
                 is IrDynamicType -> substitutedType

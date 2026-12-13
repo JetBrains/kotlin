@@ -1,0 +1,5 @@
+Box<ft<kotlin/collections/List<kotlin/String>, kotlin/collections/List<@R|A|()  kotlin/String>?>>
+Bounds of type argument #0: kotlin/collections/List<kotlin/String> .. kotlin/collections/List<@R|A|()  kotlin/String>?
+
+SmallStack[0, -2, -1] for null
+SmallStack[0, -2, 0] for A

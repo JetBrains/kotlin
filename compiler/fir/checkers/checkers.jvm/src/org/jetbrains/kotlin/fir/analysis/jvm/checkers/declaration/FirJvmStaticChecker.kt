@@ -78,10 +78,25 @@ object FirJvmStaticChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
             context.containerIsInterface(1)
         ) {
             checkForInterface(declaration, targetSource)
+        } else if (
+            container.isCompanion() &&
+            context.containerIsAnnotation(1)
+        ) {
+            checkForAnnotation(declaration, targetSource)
         }
 
         checkOverrideCannotBeStatic(declaration, targetSource, outerProperty)
         checkStaticOnConstOrJvmField(declaration, targetSource)
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkForAnnotation(
+        declaration: FirDeclaration,
+        targetSource: KtSourceElement?,
+    ) {
+        if (declaration !is FirCallableDeclaration) return
+
+        reporter.reportOn(targetSource, FirJvmErrors.JVM_STATIC_IN_ANNOTATION)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -178,6 +193,11 @@ object FirJvmStaticChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
     private fun CheckerContext.containerIsInterface(outerLevel: Int): Boolean {
         val container = this.getContainerAt(outerLevel)
         return container is FirClassSymbol && container.classKind.isInterface
+    }
+
+    private fun CheckerContext.containerIsAnnotation(outerLevel: Int): Boolean {
+        val container = this.getContainerAt(outerLevel)
+        return container is FirClassSymbol && container.classKind == ANNOTATION_CLASS
     }
 
     private fun CheckerContext.containerIsNonCompanionObject(outerLevel: Int): Boolean {

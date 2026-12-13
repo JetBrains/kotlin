@@ -1,0 +1,3 @@
+Type text mismatch: PSI: Type!, stub-based: Type
+Type text mismatch: PSI: Foo<Type!, Type!>, stub-based: Foo<Type, Type>
+Type text mismatch: PSI: Foo<Type>!, stub-based: Foo<Type>

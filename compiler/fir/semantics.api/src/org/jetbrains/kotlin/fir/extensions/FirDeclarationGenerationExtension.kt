@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.extensions
 
+import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.caches.FirLazyValue
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
@@ -40,13 +41,17 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
 
     /*
      * Can be called on SUPERTYPES stage
-     *
-     * If classId has `outerClassId.Companion` format then generated class should be a companion object
      */
     @ExperimentalTopLevelDeclarationsGenerationApi
     open fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? = null
 
-    // Can be called on SUPERTYPES stage
+    /**
+     * Called as early as [COMPANION_GENERATION][org.jetbrains.kotlin.fir.declarations.FirResolvePhase.COMPANION_GENERATION] phase.
+     *
+     * Generating a `companion object` via this function is deprecated.
+     * While it is currently still supported, a warning will be reported to the user in the future.
+     * Prefer generating a `companion object` using [needsCompanionObject] instead.
+     */
     open fun generateNestedClassLikeDeclaration(
         owner: FirClassSymbol<*>,
         name: Name,
@@ -69,7 +74,7 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
     // Can be called on IMPORTS stage
     open fun hasPackage(packageFqName: FqName): Boolean = false
 
-    /*
+    /**
      * Can be called on STATUS stage
      *
      * `generate...` methods will be called only if `get...Names/ClassIds/CallableIds` returned corresponding
@@ -77,9 +82,53 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
      *
      * If you want to generate constructor for some class, then you need to return `SpecialNames.INIT` in
      *   set of callable names for this class
+     *
+     * May be called repeatedly when extension is loaded by the Analysis API.
+     * Must return the same result each time it is invoked for the same class.
      */
     open fun getCallableNamesForClass(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): Set<Name> = emptySet()
+
+    /**
+     * Called as early as [COMPANION_GENERATION][org.jetbrains.kotlin.fir.declarations.FirResolvePhase.COMPANION_GENERATION] phase.
+     *
+     * The [generateNestedClassLikeDeclaration] function will be called for each corresponding [Name] returned by this function
+     * when a [FirClassLikeSymbol] is needed for that name.
+     *
+     * To generate a `companion object`, use [needsCompanionObject].
+     * While returning [DEFAULT_NAME_FOR_COMPANION_OBJECT][org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT]
+     * is still supported,
+     * this behavior has been deprecated and will produce a warning to the user in the future.
+     *
+     * May be called repeatedly when extension is loaded by the Analysis API.
+     * Must return the same result each time it is invoked for the same class.
+     *
+     * @see needsCompanionObject
+     */
     open fun getNestedClassifiersNames(classSymbol: FirClassSymbol<*>, context: NestedClassGenerationContext): Set<Name> = emptySet()
+
+    /**
+     * Called as early as [COMPANION_GENERATION][org.jetbrains.kotlin.fir.declarations.FirResolvePhase.COMPANION_GENERATION] phase.
+     *
+     * The need for a `companion object` is fulfilled by the existence of any source `companion object`.
+     * If a named or unnamed `companion object` exists in source code,
+     * this function is not called.
+     *
+     * If this function returns non-`null`, the compiler generates an unnamed `companion object` for [classSymbol].
+     * All generators share that `companion object`, unlike a nested class from [getNestedClassifiersNames].
+     *
+     * The returned [GeneratedDeclarationKey] value
+     * will be available via the [origin][org.jetbrains.kotlin.fir.symbols.FirBasedSymbol.origin] of the `companion object`,
+     * which will be of type [SharedCompanion][org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin.Plugin.SharedCompanion].
+     * Do not ***only*** rely on this origin in [getNestedClassifiersNames] and [getCallableNamesForClass]
+     * to determine if classifiers or callables should be added,
+     * as a source `companion object` will have a different origin entirely.
+     *
+     * May be called repeatedly when extension is loaded by the Analysis API.
+     * Must return the same result each time it is invoked for the same class.
+     *
+     * @see org.jetbrains.kotlin.fir.declarations.toPluginKey
+     */
+    open fun needsCompanionObject(classSymbol: FirRegularClassSymbol, context: CompanionObjectGenerationContext): GeneratedDeclarationKey? = null
 
     @ExperimentalTopLevelDeclarationsGenerationApi
     open fun getTopLevelCallableIds(): Set<CallableId> = emptySet()
@@ -105,6 +154,7 @@ abstract class FirDeclarationGenerationExtension(session: FirSession) : FirExten
 
 typealias MemberGenerationContext = DeclarationGenerationContext.Member
 typealias NestedClassGenerationContext = DeclarationGenerationContext.Nested
+typealias CompanionObjectGenerationContext = DeclarationGenerationContext.CompanionObject
 
 sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     val owner: FirClassSymbol<*>,
@@ -130,6 +180,20 @@ sealed class DeclarationGenerationContext<T : FirContainingNamesAwareScope>(
     ) : DeclarationGenerationContext<FirNestedClassifierScope>(owner, declaredScope, typeResolver) {
         override val kind: Int
             get() = 2
+    }
+
+    class CompanionObject(
+        owner: FirClassSymbol<*>,
+        declaredScope: FirNestedClassifierScope?,
+    ) : DeclarationGenerationContext<FirNestedClassifierScope>(
+        owner, declaredScope,
+        // No type resolver is provided because this context is used during the COMPANION_GENERATION phase.
+        // The COMPANION_GENERATION phase happens before *any* types are resolved,
+        // which means a type resolver would have very little context with which to work.
+        typeResolver = null,
+    ) {
+        override val kind: Int
+            get() = 3
     }
 
     override fun equals(other: Any?): Boolean {

@@ -1,0 +1,2 @@
+Type text mismatch: PSI: T & Any & Any, stub-based: T & (Any & Any)
+Type text mismatch: PSI: T & Any.() -> Unit, stub-based: T & (Any.() -> Unit)

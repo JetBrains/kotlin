@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtCollectionLiteralExpression
 import org.jetbrains.kotlin.psi.KtConstructor
 import org.jetbrains.kotlin.psi.KtConstructorDelegationCall
-import org.jetbrains.kotlin.psi.KtContextReceiver
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtDeclarationWithBody
 import org.jetbrains.kotlin.psi.KtDelegatedSuperTypeEntry
@@ -479,7 +478,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.AMBIGUOUS_CONTEXT_ARGUMENT to KtElement::class.java,
     FirErrors.CONTEXTUAL_OVERLOAD_SHADOWED to KtElement::class.java,
     FirErrors.MULTIPLE_CONTEXT_LISTS to KtElement::class.java,
-    FirErrors.CONTEXT_PARAMETER_WITHOUT_NAME to KtContextReceiver::class.java,
+    FirErrors.CONTEXT_PARAMETER_WITHOUT_NAME to KtParameter::class.java,
     FirErrors.CONTEXT_PARAMETERS_WITH_BACKING_FIELD to KtElement::class.java,
     FirErrors.NAMED_CONTEXT_PARAMETER_IN_FUNCTION_TYPE to KtElement::class.java,
     FirErrors.CONTEXT_PARAMETER_WITH_DEFAULT to KtElement::class.java,
@@ -647,6 +646,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.CONFLICTING_OVERLOADS to PsiElement::class.java,
     FirErrors.REDECLARATION to KtNamedDeclaration::class.java,
     FirErrors.CLASSIFIER_REDECLARATION to KtNamedDeclaration::class.java,
+    FirErrors.COMPILER_PLUGIN_REDECLARATION to KtNamedDeclaration::class.java,
     FirErrors.PACKAGE_CONFLICTS_WITH_CLASSIFIER to KtPackageDirective::class.java,
     FirErrors.EXPECT_AND_ACTUAL_IN_THE_SAME_MODULE to KtNamedDeclaration::class.java,
     FirErrors.METHOD_OF_ANY_IMPLEMENTED_IN_INTERFACE to PsiElement::class.java,
@@ -1058,6 +1058,8 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.COMPANION_EXTENSION_RECEIVER_IS_TYPE_PARAMETER to PsiElement::class.java,
     FirErrors.COMPANION_EXTENSION_RECEIVER_ANNOTATED to PsiElement::class.java,
     FirErrors.COMPANION_EXTENSION_NULLABLE_RECEIVER to PsiElement::class.java,
+    FirErrors.COMPANION_EXTENSION_UNION_RECEIVER to PsiElement::class.java,
+    FirErrors.COMPANION_EXTENSION_ILLEGAL_RECEIVER to PsiElement::class.java,
     FirErrors.UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER to PsiElement::class.java,
     FirErrors.NON_ERROR_CLASS_EXTENDS_RICH_ERROR to PsiElement::class.java,
     FirErrors.ERROR_CLASS_HAS_SUPERTYPE to PsiElement::class.java,
@@ -1075,6 +1077,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.TYPEALIAS_TO_UNION_TYPE_AS_QUALIFIER to PsiElement::class.java,
     FirErrors.MERGED_ERRORS_IN_SAFE_CALL to PsiElement::class.java,
     FirErrors.DYNAMIC_IN_UNION_TYPE to PsiElement::class.java,
+    FirErrors.BOUNDED_BY_UNION_MULTIPLE_BOUNDS to PsiElement::class.java,
     FirJvmErrors.INTERFACE_CANT_CALL_DEFAULT_METHOD_VIA_SUPER to PsiElement::class.java,
     FirJvmErrors.JAVA_CLASS_INHERITS_KT_PRIVATE_CLASS to KtElement::class.java,
     FirJvmErrors.INLINE_FROM_HIGHER_PLATFORM to PsiElement::class.java,
@@ -1084,6 +1087,8 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJvmErrors.JVM_STATIC_ON_NON_PUBLIC_MEMBER to PsiElement::class.java,
     FirJvmErrors.JVM_STATIC_ON_CONST_OR_JVM_FIELD to PsiElement::class.java,
     FirJvmErrors.JVM_STATIC_ON_EXTERNAL_IN_INTERFACE to PsiElement::class.java,
+    FirJvmErrors.JVM_STATIC_IN_ANNOTATION.warningFactory to PsiElement::class.java,
+    FirJvmErrors.JVM_STATIC_IN_ANNOTATION.errorFactory to PsiElement::class.java,
     FirJvmErrors.INAPPLICABLE_JVM_NAME to PsiElement::class.java,
     FirJvmErrors.ILLEGAL_JVM_NAME to PsiElement::class.java,
     FirJvmErrors.FUNCTION_DELEGATE_MEMBER_NAME_CLASH to PsiElement::class.java,

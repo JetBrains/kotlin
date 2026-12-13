@@ -6,17 +6,17 @@
 package org.jetbrains.kotlin.commonizer.utils
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.util.io.FileUtil
 import org.jetbrains.kotlin.commonizer.CompiledDependency
 import org.jetbrains.kotlin.commonizer.mergedtree.CirFictitiousFunctionClassifiers
 import org.jetbrains.kotlin.commonizer.mergedtree.CirProvidedClassifiers
 import org.jetbrains.kotlin.commonizer.metadata.CirTypeResolver
 import org.jetbrains.kotlin.commonizer.tree.CirTreeModule
 import org.jetbrains.kotlin.commonizer.tree.defaultCirTreeModuleDeserializer
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 class InlineSourceBuilderImpl(private val disposable: Disposable) : InlineSourceBuilder {
     override fun createCirTree(module: InlineSourceBuilder.Module): CirTreeModule {
-        val compiledDependenciesRoot = FileUtil.createTempDirectory(module.name, null)
+        val compiledDependenciesRoot = FileUtilKt.createTempDirectory(module.name, suffix = null)
 
         val dependencyToMetadata = mutableMapOf<InlineSourceBuilder.Module, CompiledDependency>()
         val [configuration, artifact] = serializeModuleAndAllDependenciesToMetadata(

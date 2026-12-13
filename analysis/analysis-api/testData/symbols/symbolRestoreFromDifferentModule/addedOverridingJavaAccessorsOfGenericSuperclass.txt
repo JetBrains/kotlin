@@ -1,0 +1,72 @@
+Initial from Sources of main:
+KaNamedFunctionSymbol:
+  anchorPsi: PsiClassImpl
+  annotations: []
+  callableId: /Derived.setFoo
+  contextParameters: []
+  contextReceivers: []
+  contractEffects: []
+  hasStableParameterNames: false
+  isActual: false
+  isBuiltinFunctionInvoke: false
+  isCompanion: false
+  isExpect: false
+  isExtension: false
+  isExternal: false
+  isInfix: false
+  isInline: false
+  isOperator: false
+  isOverride: true
+  isStatic: false
+  isSuspend: false
+  isTailRec: false
+  location: CLASS
+  modality: OPEN
+  name: setFoo
+  origin: SUBSTITUTION_OVERRIDE
+  psi: PsiMethodImpl
+  realPsi: null
+  receiverParameter: null
+  returnType: KaUsualClassType:
+    annotations: []
+    typeArguments: []
+    type: kotlin/Unit
+  typeParameters: []
+  valueParameters: [
+    KaValueParameterSymbol:
+      anchorPsi: PsiClassImpl
+      annotations: []
+      callableId: null
+      contextParameters: []
+      contextReceivers: []
+      hasDeclaredDefaultValue: false
+      hasDefaultValue: false
+      isActual: false
+      isCompanion: false
+      isCrossinline: false
+      isDelegated: false
+      isExpect: false
+      isExtension: false
+      isExternal: false
+      isImplicitLambdaParameter: false
+      isNoinline: false
+      isVal: true
+      isVararg: false
+      location: LOCAL
+      modality: FINAL
+      name: value
+      origin: SUBSTITUTION_OVERRIDE
+      primaryConstructorProperty: null
+      psi: PsiClassImpl
+      realPsi: null
+      receiverParameter: null
+      returnType: KaFlexibleType:
+        annotations: []
+        type: kotlin/String!
+      typeParameters: []
+      visibility: PUBLIC
+  ]
+  visibility: PUBLIC
+
+Restored in Sources of restoreInContextOf:
+<NOT RESTORED>

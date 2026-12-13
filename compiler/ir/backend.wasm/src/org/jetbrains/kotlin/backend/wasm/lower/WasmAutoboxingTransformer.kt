@@ -9,11 +9,19 @@ import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
 import org.jetbrains.kotlin.ir.backend.js.lower.AutoboxingTransformer
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.types.IrType
 
-class WasmAutoboxingTransformer(val ctx: WasmBackendContext) : AutoboxingTransformer(ctx) {
+class WasmAutoboxingTransformer(ctx: WasmBackendContext) : AutoboxingTransformer(ctx) {
+    private val voidType = ctx.wasmSymbols.voidType
+    private val consumeAnyIntoVoid = ctx.wasmSymbols.consumeAnyIntoVoid
+    private val createBoxIntrinsic = ctx.wasmSymbols.createBoxIntrinsic
+
+    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression =
+        if (expectedType == voidType) expression else super.useExpressionAsType(expression, actualType, expectedType)
+
     override fun visitCall(expression: IrCall): IrExpression {
-        if (expression.symbol == ctx.wasmSymbols.consumeAnyIntoVoid ||
-            expression.symbol == ctx.wasmSymbols.createBoxIntrinsic
+        if (expression.symbol == consumeAnyIntoVoid ||
+            expression.symbol == createBoxIntrinsic
         ) {
             expression.apply { transformChildrenVoid() }
             return expression

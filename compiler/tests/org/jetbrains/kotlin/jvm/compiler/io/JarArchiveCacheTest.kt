@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotSame
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
@@ -30,6 +31,7 @@ import java.util.concurrent.TimeUnit
 import java.util.jar.Attributes
 import java.util.jar.JarOutputStream
 import java.util.jar.Manifest
+import java.util.zip.DataFormatException
 import java.util.zip.ZipEntry
 
 /** Tests of the archives that FastJar shares with readers of jars that do not use virtual files. */
@@ -123,7 +125,7 @@ class JarArchiveCacheTest {
 
     @Test
     fun entriesAreReadAgainAfterTheArchiveIsClosed() {
-        val jars = (0 until 40).map { jar("lib$it.jar", mapOf("p/A.txt" to "a$it")).path }
+        val jars = (0 until 80).map { jar("lib$it.jar", mapOf("p/A.txt" to "a$it")).path }
         repeat(2) {
             for ([i, path] in jars.withIndex()) {
                 assertEquals("a$i", archives[path].read("p/A.txt"))
@@ -174,7 +176,7 @@ class JarArchiveCacheTest {
         val archive = archives[path]
         assertEquals("a", archive.read("p/A.txt"))
         assertEquals("a", archive.read("p/A.txt"))
-        for (i in 0 until 30) {
+        for (i in 0 until 70) {
             val other = jar("other$i.jar", mapOf("p/A.txt" to "a$i")).path
             assertEquals("a$i", archives[other].read("p/A.txt"))
         }
@@ -185,7 +187,7 @@ class JarArchiveCacheTest {
 
     @Test
     fun concurrentReadsOfMoreArchivesThanStayOpen() {
-        val jars = (0 until 50).map { i -> jar("lib$i.jar", (0 until 10).associate { "p/F$it.txt" to "$i-$it" }).path }
+        val jars = (0 until 80).map { i -> jar("lib$i.jar", (0 until 10).associate { "p/F$it.txt" to "$i-$it" }).path }
         val executor = Executors.newFixedThreadPool(8)
         try {
             val results = (0 until 2000).map { n ->
@@ -225,5 +227,26 @@ class JarArchiveCacheTest {
         val archive = cache[file.path]
         assertTrue(archive.buildTree(NodeFactory).children.isEmpty())
         assertEquals(listOf(file.toPath()), reported)
+    }
+
+    @Test
+    fun failedReadOfADeflatedEntryDoesNotAffectTheNextRead() {
+        val first = "a".repeat(100_000)
+        val second = "b".repeat(100_000)
+        val file = jar("lib.jar", mapOf("p/A.txt" to first, "p/B.txt" to second))
+        val archive = archives[file.path]
+        val entry = archive.node("p/A.txt").entry!!
+
+        val bytes = file.readBytes()
+        // The data of the entry follows its local file header of 30 bytes, its name and its extra field.
+        val headerOffset = entry.offsetInFile.toInt()
+        fun unsignedShort(offset: Int) = (bytes[offset].toInt() and 0xFF) or ((bytes[offset + 1].toInt() and 0xFF) shl 8)
+        val dataOffset = headerOffset + 30 + unsignedShort(headerOffset + 26) + unsignedShort(headerOffset + 28)
+        // The deflate block type is the first bits of the data; setting both bits makes it the invalid 11, so inflating fails.
+        bytes[dataOffset] = (bytes[dataOffset].toInt() or 0b110).toByte()
+        file.writeBytes(bytes)
+
+        assertThrows(DataFormatException::class.java) { archive.read("p/A.txt") }
+        assertEquals(second, archive.read("p/B.txt"))
     }
 }

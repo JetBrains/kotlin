@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.lightTree.converter
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.EffectiveVisibility
 import org.jetbrains.kotlin.descriptors.Modality
@@ -1148,15 +1147,15 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     ): WhenConditionConvertedResults {
         var isNegate = false
         var firExpression: FirExpression? = null
-        var conditionSource: KtLightSourceElement? = null
+        var conditionSource: KtSourceElement? = null
         whenCondition.forEachChildren {
             when (it.toTokenId()) {
                 KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE if it.getOperationTokenId() == KotlinSyntaxTokenIds.NOT_IN -> {
-                    conditionSource = it.toFirSourceElement() as KtLightSourceElement
+                    conditionSource = it.toFirSourceElement()
                     isNegate = true
                 }
                 KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE -> {
-                    conditionSource = it.toFirSourceElement() as KtLightSourceElement
+                    conditionSource = it.toFirSourceElement()
                 }
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "No range in condition with range")
             }
@@ -1502,7 +1501,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
      */
     private fun convertTryExpression(tryExpression: Node): FirTryExpression {
         lateinit var tryBlock: FirBlock
-        val catchClauses = mutableListOf<Triple<ValueParameter<Node>?, FirBlock, KtLightSourceElement>>()
+        val catchClauses = mutableListOf<Triple<ValueParameter<Node>?, FirBlock, KtSourceElement>>()
         var finallyBlock: FirBlock? = null
         tryExpression.forEachChildren {
             when (it.toTokenId()) {
@@ -1542,7 +1541,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     /**
      * @see org.jetbrains.kotlin.parsing.KotlinExpressionParsing.parseTry
      */
-    private fun convertCatchClause(catchClause: Node): Triple<ValueParameter<Node>?, FirBlock, KtLightSourceElement>? {
+    private fun convertCatchClause(catchClause: Node): Triple<ValueParameter<Node>?, FirBlock, KtSourceElement>? {
         var valueParameter: ValueParameter<Node>? = null
         var blockNode: Node? = null
         var emptyValueParameterList = false
@@ -1559,7 +1558,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         }
 
         if (emptyValueParameterList) return null
-        return Triple(valueParameter, declarationBuilder.convertBlock(blockNode), catchClause.toFirSourceElement() as KtLightSourceElement)
+        return Triple(valueParameter, declarationBuilder.convertBlock(blockNode), catchClause.toFirSourceElement())
     }
 
     /**

@@ -47,7 +47,8 @@ internal class SymbolExternalDocumentablesProvider(val context: DokkaContext) : 
                 analysisContext = kotlinAnalysis,
                 logger = context.logger,
                 javadocParser = javadocParser,
-                lightMethodChecker = lightMethodChecker
+                lightMethodChecker = lightMethodChecker,
+                filters = context.configuration.filters,
             )
 
 

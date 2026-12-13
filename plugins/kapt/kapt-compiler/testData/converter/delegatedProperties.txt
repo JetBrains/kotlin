@@ -49,7 +49,7 @@ public final class A {
 
     @org.jetbrains.annotations.NotNull()
     public final error.NonExistentClass getX() {
-        return null;
+        throw null;
     }
 
     @kotlin.Suppress(names = {"UNRESOLVED_REFERENCE"})
@@ -61,35 +61,35 @@ public final class A {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getZ() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final test.C z$delegate = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getY() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final test.C y$delegate = null;
 
     @org.jetbrains.annotations.NotNull()
     public final test.C<java.lang.String> getA() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy a$delegate = null;
 
     @org.jetbrains.annotations.NotNull()
     public final test.C<java.lang.String> getB() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.Lazy b$delegate = null;
 
     @org.jetbrains.annotations.NotNull()
     public final test.C<java.lang.String> getC() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final kotlin.reflect.KProperty0 c$delegate = null;
@@ -121,6 +121,6 @@ public class C<T extends java.lang.Object> {
     public final T getValue(@org.jetbrains.annotations.Nullable()
     java.lang.Object p1, @org.jetbrains.annotations.Nullable()
     java.lang.Object p2) {
-        return null;
+        throw null;
     }
 }

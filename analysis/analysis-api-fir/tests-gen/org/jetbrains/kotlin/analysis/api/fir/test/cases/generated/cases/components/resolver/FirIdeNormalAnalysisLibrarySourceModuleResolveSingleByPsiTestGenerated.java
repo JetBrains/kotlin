@@ -63,6 +63,12 @@ public class FirIdeNormalAnalysisLibrarySourceModuleResolveSingleByPsiTestGenera
   }
 
   @Test
+  @TestMetadata("annotationArgumentCallInValueParameterOfFunctionType.kt")
+  public void testAnnotationArgumentCallInValueParameterOfFunctionType() {
+    run("annotationArgumentCallInValueParameterOfFunctionType.kt");
+  }
+
+  @Test
   @TestMetadata("annotationEntry.kt")
   public void testAnnotationEntry() {
     run("annotationEntry.kt");
@@ -2613,6 +2619,12 @@ public class FirIdeNormalAnalysisLibrarySourceModuleResolveSingleByPsiTestGenera
     @Test
     public void testAllFilesPresentInContextParameters() {
       KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/analysis-api/testData/components/resolver/singleByPsi/contextParameters"), Pattern.compile("^(.+)\\.(kt)$"), null, true, "withTestCompilerPluginEnabled", "withErrors", "missingDependency", "cloneable", "companionExtensionAndBlock");
+    }
+
+    @Test
+    @TestMetadata("annotationArgumentCallInContextParameterOfFunctionType.kt")
+    public void testAnnotationArgumentCallInContextParameterOfFunctionType() {
+      run("annotationArgumentCallInContextParameterOfFunctionType.kt");
     }
 
     @Test

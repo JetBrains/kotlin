@@ -699,12 +699,12 @@ class FirExpectActualMatchingContextImpl private constructor(
                         expectParam.returnTypeRef, actualParam.returnTypeRef, checker
                     )
                 }
-                val expectContextParameters = expectDelegatedTypeRef.contextParameterTypeRefs
-                val actualContextParameters = actualDelegatedTypeRef.contextParameterTypeRefs
+                val expectContextParameters = expectDelegatedTypeRef.contextParameters
+                val actualContextParameters = actualDelegatedTypeRef.contextParameters
                 for ([expectParam, actualParam] in expectContextParameters.zipIfSizesAreEqual(actualContextParameters).orEmpty()) {
                     checkAnnotationsOnTypeRefAndArgumentsImpl(
                         expectContainingSymbol, actualContainingSymbol,
-                        expectParam, actualParam, checker
+                        expectParam.returnTypeRef, actualParam.returnTypeRef, checker
                     )
                 }
             }

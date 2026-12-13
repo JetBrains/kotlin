@@ -34,9 +34,12 @@ fun interface SyntaxIdPredicate {
  * used for the session's sources.
  * The implementation is registered only for source sessions (in the CLI, it's selected by [org.jetbrains.kotlin.cli.parseTreeKind]);
  * the Analysis API always uses the PSI-based implementation.
+ *
+ * @param T The type of source elements of the parse tree. The functions accept any [KtSourceElement] for convenience of the callers
+ * that work with [FirSyntaxComponent] regardless of the parse tree, but they [unwrap] it to [T] and return source elements of [T].
  */
 @NoMutableState
-abstract class FirSyntaxComponent<T> : FirSessionComponent {
+abstract class FirSyntaxComponent<out T : KtSourceElement> : FirSessionComponent {
     abstract val parseTreeKind: ParseTreeKind
 
     abstract fun KtSourceElement.unwrap(): T
@@ -70,7 +73,7 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
         depth: Int,
         reverse: Boolean,
         isTargetType: SyntaxIdPredicate,
-        processChild: (KtSourceElement) -> Boolean,
+        processChild: (T) -> Boolean,
     )
 
     /**
@@ -106,36 +109,36 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
 
     abstract fun KtSourceElement.extractModifierList(): FirModifierList?
 
-    abstract fun KtSourceElement.findContextParameterListSources(): List<KtSourceElement>
+    abstract fun KtSourceElement.findContextParameterListSources(): List<T>
 
-    abstract fun KtSourceElement.findFunctionTypeContextParameterListSource(): KtSourceElement?
+    abstract fun KtSourceElement.findFunctionTypeContextParameterListSource(): T?
 
-    abstract fun KtSourceElement.findDefaultValueSource(): KtSourceElement?
+    abstract fun KtSourceElement.findDefaultValueSource(): T?
 
     /**
      * Finds the `val` or `var` keyword among the direct children of the element
      * (e.g., of a parameter, a property, a destructuring declaration or its entry).
      */
-    abstract fun KtSourceElement.findValOrVarKeywordSource(): KtSourceElement?
+    abstract fun KtSourceElement.findValOrVarKeywordSource(): T?
 
-    abstract fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KtSourceElement?
+    abstract fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): T?
 
     /**
      * Returns the selector of a qualified expression (`b` in `a.b` or `a?.b`), or `null` if it's missing.
      * This should only be called for a source element corresponding to a qualified expression.
      */
-    abstract fun KtSourceElement.findSelectorOfQualifiedSource(): KtSourceElement?
+    abstract fun KtSourceElement.findSelectorOfQualifiedSource(): T?
 
     /**
      * Returns the parent of the element in the syntax tree as a source element of the given [newKind], or `null` if it's the root.
      */
-    abstract fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KtSourceElement?
+    abstract fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): T?
 
     /**
      * Returns the operation reference of an operation expression (`+` in `a + b`, `!` in `!a`, `as` in `a as T`, `is` in `a is T`)
      * as a source element of the given [newKind], or `null` if the element is not an operation expression.
      */
-    abstract fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KtSourceElement?
+    abstract fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): T?
 
     /**
      * Returns whether the operand of this assignment is parenthesized, labeled or annotated.
@@ -146,7 +149,7 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
      */
     abstract fun KtSourceElement.hasUnwrappableAsAssignmentLhs(): Boolean
 
-    abstract fun KtSourceElement.findParameterNameSource(name: Name): KtSourceElement?
+    abstract fun KtSourceElement.findParameterNameSource(name: Name): T?
 
     abstract fun KtSourceElement.getContainingStringTemplateEntriesCount(): Int?
 
@@ -222,7 +225,7 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
     /**
      * Finds the delegated super type entry (`Foo by bar`) that directly contains the element.
      */
-    abstract fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KtSourceElement?
+    abstract fun KtSourceElement.findDelegatedSuperTypeEntrySource(): T?
 
     /**
      * Invokes [process] for each `is` or binary expression that is the condition expression or the range of a `when` branch.
@@ -241,7 +244,7 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
      * }
      * ```
      */
-    abstract fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KtSourceElement, operation: SyntaxId) -> Unit)
+    abstract fun KtSourceElement.forEachWhenConditionOperation(process: (expression: T, operation: SyntaxId) -> Unit)
 
     /**
      * Returns whether the element is a direct child of a `for` loop (e.g., the loop parameter).
@@ -257,7 +260,7 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
      * Finds the annotations on [typeArgument] of the call if it's an underscore type argument (`_`).
      * Here, the receiver is the call.
      */
-    abstract fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtSourceElement>
+    abstract fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<T>
 
     /**
      * Finds the token glued to the start of the literal if the element is a literal and such a token is prohibited, as in `a foo"bar"`.
@@ -265,13 +268,13 @@ abstract class FirSyntaxComponent<T> : FirSessionComponent {
      *
      * The implementations for the trees whose parser already reports the problem return `null` (LightTree, KMP)
      */
-    abstract fun KtSourceElement.findProhibitedLiteralPrefixSource(): KtSourceElement?
+    abstract fun KtSourceElement.findProhibitedLiteralPrefixSource(): T?
 
     /**
      * Finds the token glued to the end of the literal if the element is a literal and such a token is prohibited, as in `1in a`.
      * See [findProhibitedLiteralPrefixSource].
      */
-    abstract fun KtSourceElement.findProhibitedLiteralSuffixSource(): KtSourceElement?
+    abstract fun KtSourceElement.findProhibitedLiteralSuffixSource(): T?
 }
 
 val FirSession.syntaxComponent: FirSyntaxComponent<*> by FirSession.Companion.sessionComponentAccessor()

@@ -3,8 +3,8 @@ FILE[kind=File[packageFqName=<root>]]
   IMPORT_LIST
   FUNCTION[fqName=holdsInAndReturnImplies, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInAndReturnImplies]
     contract: [
-      effect:param(0) HoldsIn(param(1))
-      effect:Returns(WILDCARD) -> param(0)
+      effect:bparam(0) HoldsIn(param(1))
+      effect:Returns(WILDCARD) -> bparam(0)
     ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST

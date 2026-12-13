@@ -21,7 +21,7 @@ open class AbstractScriptWithCustomDefDiagnosticsTestBase : AbstractFirDiagnosti
     }
 }
 
-open class AbstractScriptWithCustomDefBlackBoxCodegenTest : AbstractFirScriptCodegenTest(parser = FirParser.LightTree) {
+open class AbstractScriptWithCustomDefBlackBoxCodegenTest(parser: FirParser = FirParser.LightTree) : AbstractFirScriptCodegenTest(parser) {
     override fun configure(builder: TestConfigurationBuilder) {
         super.configure(builder)
         with(builder) {
@@ -31,6 +31,8 @@ open class AbstractScriptWithCustomDefBlackBoxCodegenTest : AbstractFirScriptCod
         }
     }
 }
+
+open class AbstractScriptWithCustomDefKmpTreeBlackBoxCodegenTest : AbstractScriptWithCustomDefBlackBoxCodegenTest(FirParser.KmpTree)
 
 fun TestConfigurationBuilder.configureWithCustomScriptDef() {
     useConfigurators(

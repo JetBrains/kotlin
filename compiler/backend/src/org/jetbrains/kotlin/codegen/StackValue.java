@@ -9,10 +9,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapper;
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapperBase;
+import org.jetbrains.kotlin.codegen.state.KotlinTypeMapperKt;
 import org.jetbrains.kotlin.ir.declarations.IrClass;
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationsKt;
 import org.jetbrains.kotlin.ir.types.IrType;
 import org.jetbrains.kotlin.ir.types.IrTypesKt;
+import org.jetbrains.kotlin.ir.util.IrTypeErasureUtilsKt;
 import org.jetbrains.kotlin.ir.util.IrTypeUtilsKt;
 import org.jetbrains.kotlin.load.java.JvmAbi;
 import org.jetbrains.kotlin.load.kotlin.TypeMappingMode;
@@ -189,6 +191,8 @@ public abstract class StackValue {
             @NotNull InstructionAdapter v,
             @NotNull KotlinTypeMapperBase typeMapper
     ) {
+        fromIrType = eraseIfTypeParameter(fromIrType);
+        toIrType = eraseIfTypeParameter(toIrType);
         if (coerceInlineClasses(fromType, fromIrType, toType, toIrType, v, typeMapper)) return;
         coerce(fromType, toType, v);
     }
@@ -203,6 +207,8 @@ public abstract class StackValue {
         // NB see also coerceInlineClasses below
 
         if (fromIrType == null || toIrType == null) return false;
+        fromIrType = eraseIfTypeParameter(fromIrType);
+        toIrType = eraseIfTypeParameter(toIrType);
 
         boolean isFromTypeInlineClass = isTypeOfInlineClass(fromIrType);
         boolean isToTypeInlineClass = isTypeOfInlineClass(toIrType);
@@ -278,14 +284,20 @@ public abstract class StackValue {
         return false;
     }
 
+    @Nullable
+    private static IrType eraseIfTypeParameter(@Nullable IrType type) {
+        return type == null ? null : IrTypeErasureUtilsKt.eraseIfTypeParameter(type);
+    }
+
     private static boolean isTypeOfInlineClass(@NotNull IrType type) {
         IrClass irClass = IrTypesKt.getClass(type);
-        return irClass != null && IrDeclarationsKt.isInlineClass(irClass, false);
+        return irClass != null && IrDeclarationsKt.isInlineClass(irClass);
     }
 
     private static boolean isUnboxedInlineClass(
             @NotNull IrType irType, @NotNull Type actualType, @NotNull KotlinTypeMapperBase typeMapper
     ) {
+        if (KotlinTypeMapperKt.unboxInlineClassOrNull(irType, false) == null) return false;
         return KotlinTypeMapper.mapUnderlyingTypeOfInlineClassType(irType, typeMapper).equals(actualType);
     }
 

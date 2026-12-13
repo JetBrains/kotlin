@@ -28,15 +28,15 @@ class ExplicitlyCastExternalTypesLowering(val wasmContext: WasmBackendContext) :
         }
     }
 
-    override fun IrExpression.useExpressionAsType(actualType: IrType, expectedType: IrType): IrExpression {
+    override fun useExpressionAsType(expression: IrExpression, actualType: IrType, expectedType: IrType): IrExpression {
         val expectedExternal = isExternalType(expectedType)
         val actualExternal = isExternalType(actualType)
 
         if (expectedExternal != actualExternal) {
-            return JsIrBuilder.buildImplicitCast(this, toType = expectedType)
+            return JsIrBuilder.buildImplicitCast(expression, toType = expectedType)
         }
 
-        return this
+        return expression
     }
 
     override fun useAsVarargElement(element: IrExpression, expression: IrVararg): IrExpression =

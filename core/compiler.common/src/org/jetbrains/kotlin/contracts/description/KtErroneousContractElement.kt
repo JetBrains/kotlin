@@ -14,4 +14,12 @@ class KtErroneousContractElement<Type, Diagnostic>(
     override fun <R, D> accept(contractDescriptionVisitor: KtContractDescriptionVisitor<R, D, Type, Diagnostic>, data: D): R {
         return contractDescriptionVisitor.visitErroneousElement(this, data)
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is KtErroneousContractElement<*, *>) return false
+        return diagnostic == other.diagnostic
+    }
+
+    override fun hashCode(): Int = diagnostic.hashCode()
 }

@@ -131,10 +131,7 @@ class KaptStubJTreeConverter(
         packageName: String,
         clazz: ClassNode,
     ): KaptStub? {
-        val classDeclaration = convertClass(clazz, lineMappings, packageName)?.second ?: return null
-
-        val firFile = findFirFile(declaration)
-        val imports = convertImports(firFile, classDeclaration.simpleName.toString())
+        val [_, classDeclaration, imports] = convertClassWithImports(clazz, lineMappings, packageName, declaration) ?: return null
 
         val classes = JavacList.of<JCTree>(classDeclaration)
 
@@ -379,8 +376,8 @@ class KaptStubJTreeConverter(
         return treeMaker.Exec(call)
     }
 
-    override fun makeReturn(arg: JCExpression): JCStatement =
-        treeMaker.Return(arg)
+    override fun makeThrow(arg: JCExpression): JCStatement =
+        treeMaker.Throw(arg)
 
     override fun makeMethod(
         method: MethodNode,

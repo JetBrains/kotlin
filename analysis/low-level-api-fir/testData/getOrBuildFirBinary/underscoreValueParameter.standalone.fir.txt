@@ -1,0 +1,7 @@
+KT element: KtParameter
+KT element text:
+_: kotlin.Int
+FIR element: FirValueParameterImpl
+
+FIR element rendered:
+[ResolvedTo(BODY_RESOLVE)] _: R|kotlin/Int|

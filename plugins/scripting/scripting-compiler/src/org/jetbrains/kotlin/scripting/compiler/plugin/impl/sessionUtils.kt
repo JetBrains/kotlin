@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.cli.DEFAULT_PARSE_TREE_KIND
+import kotlin.script.experimental.api.SourceCode
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.diagnosticFactoriesStorage
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
@@ -24,6 +26,7 @@ import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.java.FirCliSession
 import org.jetbrains.kotlin.fir.java.deserialization.JvmClassFileBasedSymbolProvider
+import org.jetbrains.kotlin.fir.pipeline.registerSyntaxComponent
 import org.jetbrains.kotlin.fir.resolve.providers.DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY
 import org.jetbrains.kotlin.fir.resolve.providers.FirProvider
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
@@ -41,6 +44,7 @@ import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.session.*
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory.flattenAndFilterOwnProviders
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory.registerLibrarySessionComponents
+import org.jetbrains.kotlin.fir.syntax.syntaxComponent
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
@@ -53,7 +57,8 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.FirScriptingCompilerExtens
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.FirScriptCompilationComponent
 import java.io.File
 import kotlin.script.experimental.host.ScriptingHostConfiguration
-import org.jetbrains.kotlin.syntax.ParseTreeKind
+import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
+import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptingAdditionalLibrariesSession(
@@ -115,16 +120,19 @@ internal fun createScriptingAdditionalLibrariesSession(
  * Creates a source session for resolving the file annotations of a script, reusing the dependency providers of the [contextSession]
  * as is. The [contextSession] could be of any kind, including the Analysis API one.
  *
- * The [parseTreeKind] must match the raw FIR builder that converts the script in the created session, see [defaultParseTreeKind].
- * It's determined by the script source and not by the [contextSession], so it may differ from the parse tree kind of the latter:
- * e.g., a [org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource] is converted via PSI even if the [contextSession] is a LightTree one.
+ * The created session has the parse tree kind of the [contextSession], so the [script] is parsed by the same parser as the other sources,
+ * and it must be converted by the matching raw FIR builder, see [convertToFirViaSessionParseTree].
+ * The only exception is a script that isn't backed by PSI (e.g., a script imported by another one) in a PSI-based [contextSession]
+ * (the Analysis API): there is no PSI to convert, so the session is created for [DEFAULT_PARSE_TREE_KIND], which is never the PSI one.
  */
 @OptIn(SessionConfiguration::class, PrivateSessionConstructor::class)
 internal fun createScriptAnnotationResolutionSession(
     contextSession: FirSession,
     hostConfiguration: ScriptingHostConfiguration,
-    parseTreeKind: ParseTreeKind,
+    script: SourceCode,
 ): FirSession {
+    val parseTreeKind = contextSession.syntaxComponent.parseTreeKind.takeIf { it !is PsiParseTreeKind || script is KtFileScriptSource }
+        ?: DEFAULT_PARSE_TREE_KIND
     val configuration = CompilerConfiguration.create(parseTreeKind = parseTreeKind).apply {
         languageVersionSettings = contextSession.languageVersionSettings
         scriptingHostConfiguration = hostConfiguration
@@ -143,6 +151,7 @@ internal fun createScriptAnnotationResolutionSession(
             configuration.languageVersionSettings, isMetadataCompilation = false, configuration.parseTreeKind,
         )
         registerResolveComponents(configuration.parseTreeKind)
+        registerSyntaxComponent(configuration.parseTreeKind)
         registerCliCompilerOnlyResolveComponents(
             configuration.diagnosticFactoriesStorage ?: error("diagnosticFactoriesStorage is not registered in the configuration")
         )

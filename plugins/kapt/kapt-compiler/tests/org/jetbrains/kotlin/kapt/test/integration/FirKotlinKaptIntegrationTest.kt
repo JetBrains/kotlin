@@ -21,6 +21,7 @@ import javax.lang.model.element.ElementKind
 import javax.lang.model.element.ExecutableElement
 import javax.lang.model.element.TypeElement
 import javax.lang.model.element.VariableElement
+import javax.lang.model.type.TypeKind
 import javax.lang.model.util.ElementFilter
 import javax.tools.Diagnostic
 
@@ -247,5 +248,79 @@ class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
         diagnostics.assertContainsDiagnostic("error: a error from processor", CompilerMessageSeverity.ERROR)
         diagnostics.assertContainsDiagnostic("warning: a warning from processor", CompilerMessageSeverity.STRONG_WARNING)
         diagnostics.assertContainsDiagnostic("Note: a note from processor", CompilerMessageSeverity.INFO)
+    }
+
+    @Test
+    fun testPackageNameShadowedByNestedObject() = test(
+        "PackageNameShadowedByNestedObject",
+        "test.generation.Marker",
+    ) { _, _, processingEnv, _ ->
+        processingEnv.assertResolvedMemberTypes("test.generation.Names", "INSTANCE")
+        processingEnv.assertResolvedMemberTypes("test.generation.Names.test", "INSTANCE")
+        processingEnv.assertResolvedMemberTypes("test.generation.Names.test.TestClass", "INSTANCE")
+    }
+
+    @Test
+    fun testPackageNameShadowedByInheritedNestedClass() = test(
+        "PackageNameShadowedByInheritedNestedClass",
+        "test.generation.Marker",
+    ) { _, _, processingEnv, _ ->
+        for (typeName in listOf("test.generation.InheritingFromClass", "test.generation.InheritingFromInterface")) {
+            processingEnv.assertResolvedMemberTypes(typeName, "samePackageType")
+            processingEnv.assertResolvedMemberTypes(typeName, "inheritedNestedType")
+        }
+    }
+
+    @Test
+    fun testPackageNameShadowedByTypeParameter() = test(
+        "PackageNameShadowedByTypeParameter",
+        "test.generation.Marker",
+    ) { _, _, processingEnv, _ ->
+        processingEnv.assertResolvedMemberTypes("test.generation.GenericClass", "samePackageType")
+        processingEnv.assertResolvedMemberTypes("test.generation.GenericClass.Inner", "innerSamePackageType")
+        // The type parameter of a method shadows the package name even when its class has no type parameters
+        processingEnv.assertResolvedMemberTypes("test.generation.ClassWithoutClassTypeParameters", "method")
+    }
+
+    @Test
+    fun testPackageNameShadowedByOwnClassName() = test(
+        "PackageNameShadowedByOwnClassName",
+        "test.generation.Marker",
+    ) { _, _, processingEnv, _ ->
+        processingEnv.assertResolvedMemberTypes("test.generation.test", "samePackageType")
+        processingEnv.assertResolvedMemberTypes("test.generation.test", "returnsOwnType")
+        processingEnv.assertResolvedMemberTypes("test.generation.test.Inner", "innerSamePackageType")
+        processingEnv.assertResolvedMemberTypes("test.generation.test.Inner", "returnsEnclosingType")
+    }
+
+    @Test
+    fun testPackageNameShadowedCrossPackage() = test(
+        "PackageNameShadowedCrossPackage",
+        "test.generation.Marker",
+    ) { _, _, processingEnv, _ ->
+        for (memberName in listOf("list", "map", "nestedSelfReference", "returnsString")) {
+            processingEnv.assertResolvedMemberTypes("test.generation.WithNestedJava", memberName)
+        }
+    }
+
+    private fun ProcessingEnvironment.assertResolvedMemberTypes(typeName: String, memberName: String) {
+        val type = elementUtils.getTypeElement(typeName) ?: error("Missing type: $typeName")
+        val memberTypes = type.enclosedElements.filter { it.simpleName.contentEquals(memberName) }.mapNotNull { member ->
+            when (member) {
+                is VariableElement -> member.asType()
+                is ExecutableElement -> member.returnType
+                else -> null
+            }
+        }
+
+        assertTrue(memberTypes.isNotEmpty()) {
+            "$typeName has no member $memberName: members are ${type.enclosedElements.map { "${it.kind} ${it.simpleName}" }}"
+        }
+
+        for (memberType in memberTypes) {
+            assertTrue(memberType.kind != TypeKind.ERROR) { "$typeName.$memberName has unresolved type: $memberType" }
+            // Forces javac's type utilities to inspect the type
+            typeUtils.erasure(memberType)
+        }
     }
 }

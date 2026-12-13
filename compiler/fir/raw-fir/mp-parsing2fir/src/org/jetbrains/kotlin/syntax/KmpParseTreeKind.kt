@@ -21,7 +21,15 @@ object KmpParseTreeKind : ParseTreeKind() {
 
     override fun createSourcesToPathsMapper(): KmpSourcesToPathsMapper = KmpSourcesToPathsMapper()
 
-    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean = TODO("KT-91322")
+    /**
+     * A tree is built for a single file, so all its nodes (including the file node, which is the root) belong to that file.
+     * The check relies on a file having exactly one tree, which holds as long as files are parsed eagerly.
+     */
+    override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
+        require(this is KmpSourceElement)
+        require(fileSource is KmpSourceElement)
+        return tree === fileSource.tree
+    }
 
     @PsiSpecificApi
     override val KtSourceElement.psiContainingFilePath: String?

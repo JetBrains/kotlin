@@ -6,6 +6,8 @@ plugins {
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
     id("java-test-fixtures")
+    id("test-data-manager")
+    id("test-inputs-check")
 }
 
 val powerAssertCompilerPluginJar = configurations.create("powerAssertCompilerPluginJar")
@@ -82,6 +84,7 @@ projectTests {
     withJvmStdlibAndReflect()
     withScriptRuntime()
     withTestJar()
+    withMockJdkRuntime()
     withMockJdkAnnotationsJar()
     withScriptingPlugin()
     withScriptingTestsRuntime()

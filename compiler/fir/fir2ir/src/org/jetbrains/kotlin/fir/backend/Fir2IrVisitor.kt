@@ -76,12 +76,11 @@ import org.jetbrains.kotlin.utils.findIsInstanceAnd
 
 class Fir2IrVisitor(
     private val c: Fir2IrComponents,
-    private val conversionScope: Fir2IrConversionScope
 ) : Fir2IrComponents by c, FirDefaultVisitor<IrElement, Any?>() {
     private val cleaner: FirDeclarationsContentCleaner = FirDeclarationsContentCleaner.create()
-    private val memberGenerator = ClassMemberGenerator(c, this, conversionScope, cleaner)
+    private val memberGenerator = ClassMemberGenerator(c, this, cleaner)
 
-    private val operatorGenerator = OperatorExpressionGenerator(c, this, conversionScope)
+    private val operatorGenerator = OperatorExpressionGenerator(c, this)
     private var _annotationMode: Boolean = false
 
     val annotationMode: Boolean

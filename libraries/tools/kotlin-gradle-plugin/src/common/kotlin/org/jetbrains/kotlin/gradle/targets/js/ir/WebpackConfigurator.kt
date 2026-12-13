@@ -31,6 +31,8 @@ import org.jetbrains.kotlin.gradle.targets.js.webpack.WebpackDevtool
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
+import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
+import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.dependsOn
 import org.jetbrains.kotlin.gradle.utils.archivesName
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
@@ -251,13 +253,13 @@ class WebpackConfigurator(private val subTarget: KotlinJsIrSubTarget) : SubTarge
 
         this.getIsWasm.value(isWasm).disallowChanges()
 
-        if (isWasm) {
+        if (isWasm && project.webIsolatedProjectsSupport == WebIsolatedProjectsSupport.Off) {
             dependsOn((nodeJsRoot as WasmNodeJsRootExtension).toolingInstallTaskProvider)
         }
 
-        this.versions.value(nodeJsRoot.versions)
+        this.versions.value(compilation.npmVersions())
             .disallowChanges()
-        this.rootPackageDir.value(nodeJsRoot.rootPackageDirectory)
+        this.rootPackageDir.value(compilation.npmRootPackageDirectory())
             .disallowChanges()
 
         this.inputFilesDirectory.set(inputFilesDirectory)

@@ -119,14 +119,12 @@ internal class ReportUndocumentedTransformer : DocumentableTransformer {
 
     private fun isPrivateOrInternalApi(documentable: Documentable, sourceSet: DokkaSourceSet): Boolean {
         return when ((documentable as? WithVisibility)?.visibility?.get(sourceSet)) {
-            KotlinVisibility.Public -> false
-            KotlinVisibility.Private -> true
-            KotlinVisibility.Protected -> true
-            KotlinVisibility.Internal -> true
-            JavaVisibility.Public -> false
-            JavaVisibility.Private -> true
-            JavaVisibility.Protected -> true
-            JavaVisibility.Default -> true
+            PUBLIC -> false
+            PROTECTED -> true
+            INTERNAL -> true
+            PRIVATE -> true
+            PACKAGE_PROTECTED -> true
+            PACKAGE_PRIVATE -> true
             null -> false
         }
     }

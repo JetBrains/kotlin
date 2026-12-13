@@ -28,7 +28,7 @@ private object UpperBoundTypeParameterTypeRenderer : KaTypeParameterTypeRenderer
         printer: PrettyPrinter
     ) {
         val type = context(analysisSession) {
-            type.resolveUpperBound() ?: builtinTypes.nullableAny
+            type.resolveUpperBound()
         }
         typeRenderer.renderType(analysisSession, type, printer)
     }
@@ -44,7 +44,7 @@ private object UpperBoundTypeProjectionRenderer : KaTypeProjectionRenderer {
         when (projection) {
             is KaStarTypeProjection -> printer.append('*')
             is KaTypeArgumentWithVariance -> context(analysisSession) {
-                val type = projection.type.resolveUpperBound() ?: builtinTypes.nullableAny
+                val type = projection.type.resolveUpperBound()
                 typeRenderer.renderType(analysisSession, type, printer)
             }
         }

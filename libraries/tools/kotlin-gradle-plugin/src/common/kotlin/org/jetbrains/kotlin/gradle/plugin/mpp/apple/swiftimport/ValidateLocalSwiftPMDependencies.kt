@@ -6,17 +6,26 @@
 package org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.file.ProjectLayout
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
+import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import java.io.File
+import javax.inject.Inject
 
-@DisableCachingByDefault(because = "Validation task with no meaningful outputs")
-internal abstract class ValidateLocalSwiftPMDependencies : DefaultTask(), UsesKotlinToolingDiagnostics {
+@DisableCachingByDefault(because = "Validation task with only a stub output")
+internal abstract class ValidateLocalSwiftPMDependencies @Inject constructor(
+    projectLayout: ProjectLayout,
+) : DefaultTask(), UsesKotlinToolingDiagnostics {
 
     /**
      * All local SwiftPM dependencies to validate — both direct (declared in this project's
@@ -31,11 +40,22 @@ internal abstract class ValidateLocalSwiftPMDependencies : DefaultTask(), UsesKo
     @get:Input
     abstract val projectDir: Property<File>
 
+    /**
+     * Validate again when a package directory or its manifest appears or disappears
+     */
+    @get:InputFiles
+    @get:NormalizeLineEndings
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    protected val manifests get() = localDependencies.map { it.map { dependency -> dependency.absolutePath.resolve("Package.swift") } }
+
+    // Stub output file for UTD
+    @get:OutputFile
+    protected val stubOutput = projectLayout.buildDirectory.file("kotlin/swiftImportLocalDependenciesValidation")
+
     @TaskAction
     internal fun validate() {
         val errors = mutableListOf<String>()
-        for (dependency in localDependencies.get()) {
-            val resolvedPath = dependency.absolutePath
+        for ((resolvedPath, _, _, packageName) in localDependencies.get()) {
             val originalPath = projectDir.get().toPath().relativize(resolvedPath.toPath()).toString()
 
             if (!resolvedPath.exists()) {
@@ -57,7 +77,7 @@ internal abstract class ValidateLocalSwiftPMDependencies : DefaultTask(), UsesKo
                 continue
             }
 
-            if (dependency.packageName.isBlank()) {
+            if (packageName.isBlank()) {
                 reportDiagnostic(
                     KotlinToolingDiagnostics.SwiftPMLocalPackageInvalidName(originalPath)
                 )

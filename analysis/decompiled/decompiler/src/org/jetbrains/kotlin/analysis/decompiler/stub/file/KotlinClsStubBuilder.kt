@@ -190,25 +190,25 @@ private class JvmClsAnnotationLoader(
             container, property = true, field = true,
             isConst = Flags.IS_CONST.get(proto.flags),
             isMovedFromInterfaceCompanion = JvmProtoBufUtil.isMovedFromInterfaceCompanion(proto),
-            kotlinClassFinder, metadataVersion
+            kotlinClassFinder, metadataVersion,
+            isStaticProperty = Flags.IS_STATIC_PROPERTY.get(proto.flags),
         )
         val kotlinClass = findClassWithAnnotationsAndInitializers(container, specialCase) ?: return null
         val cached = storage(kotlinClass)
         val callableName = container.nameResolver.getName(proto.name)
-
-        // Field initializer (regular properties) — match by property name
-        cached.fieldInitializers[callableName]?.let { return it }
+        val isAnnotationParameter = container is ProtoContainer.Class
+                && container.kind == ProtoBuf.Class.Kind.ANNOTATION_CLASS
+                && !Flags.IS_STATIC_PROPERTY.get(proto.flags)
 
         // Annotation default — only for annotation class properties
-        if (container is ProtoContainer.Class && container.kind == ProtoBuf.Class.Kind.ANNOTATION_CLASS) {
+        if (isAnnotationParameter) {
             val getterName = proto.getExtensionOrNull(JvmProtoBuf.propertySignature)
                 ?.let { if (it.hasGetter()) container.nameResolver.getName(it.getter.name) else null }
-            if (getterName != null) {
-                cached.annotationDefaults[getterName]?.let { return it }
-            }
+            return getterName?.let { cached.annotationDefaults[it] }
         }
 
-        return null
+        // Field initializer (regular properties) — match by property name
+        return cached.fieldInitializers[callableName]
     }
 
     override fun getCachedFileContent(kotlinClass: KotlinJvmBinaryClass): ByteArray? {

@@ -542,6 +542,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     }
 
     @Test
+    @TestMetadata("memberScopeAfterAnnotatedUpperBound.kt")
+    public void testMemberScopeAfterAnnotatedUpperBound() {
+      run("memberScopeAfterAnnotatedUpperBound.kt");
+    }
+
+    @Test
     @TestMetadata("nothingAndNullableAny.kt")
     public void testNothingAndNullableAny() {
       run("nothingAndNullableAny.kt");
@@ -759,6 +765,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeCreatorDslTestGenerated ext
     @TestMetadata("flexibleTypeAsConjunct.kt")
     public void testFlexibleTypeAsConjunct() {
       run("flexibleTypeAsConjunct.kt");
+    }
+
+    @Test
+    @TestMetadata("memberScopeAfterAnnotatedConjunct.kt")
+    public void testMemberScopeAfterAnnotatedConjunct() {
+      run("memberScopeAfterAnnotatedConjunct.kt");
     }
 
     @Test

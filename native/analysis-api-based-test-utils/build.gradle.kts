@@ -12,6 +12,7 @@ dependencies {
     api(project(":analysis:analysis-api-standalone"))
     runtimeOnly(project(":analysis:analysis-api-standalone:analysis-api-standalone-fir"))
     implementation(project(":native:native.config"))
+    implementation(project(":compiler:util"))
     api(libs.junit.jupiter.api)
     api(libs.junit.jupiter.engine)
     api(libs.junit.jupiter.params)

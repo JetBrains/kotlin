@@ -30,7 +30,7 @@ public abstract interface AbstractMethods {
         public static java.lang.@Anno() String defaultMethod(@org.jetbrains.annotations.NotNull()
         test.AbstractMethods $this, @org.jetbrains.annotations.NotNull()
         java.lang.@SourceAnno() String value) {
-            return null;
+            throw null;
         }
     }
 
@@ -41,7 +41,7 @@ public abstract interface AbstractMethods {
     @org.jetbrains.annotations.NotNull()
     public default java.lang.@Anno() String defaultMethod(@org.jetbrains.annotations.NotNull()
     java.lang.@SourceAnno() String value) {
-        return null;
+        throw null;
     }
 }
 
@@ -113,7 +113,7 @@ public enum Enum {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<test.Enum> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -166,14 +166,14 @@ public abstract interface GenericMethods<T extends java.lang.Object> {
         public static <T extends java.lang.Object>T genericDefault(@org.jetbrains.annotations.NotNull()
         test.GenericMethods<T> $this, @Anno()
         T value) {
-            return null;
+            throw null;
         }
     }
 
     @SourceAnno()
     public default T genericDefault(@Anno()
     T value) {
-        return null;
+        throw null;
     }
 }
 
@@ -196,7 +196,7 @@ public final class MethodTypeAnnotationsKt {
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.@SourceAnno() String topLevel(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String value) {
-        return null;
+        throw null;
     }
 }
 
@@ -293,7 +293,7 @@ public final class Methods {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@Anno() @SourceAnno() String getConstructorParameter() {
-        return null;
+        throw null;
     }
 
     public Methods(@org.jetbrains.annotations.NotNull()
@@ -305,13 +305,13 @@ public final class Methods {
     public final java.lang.@Anno() @SourceAnno() String plain(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String first, @SourceAnno()
     int second) {
-        return null;
+        throw null;
     }
 
     @Anno()
     @SourceAnno()
     public final int primitive() {
-        return 0;
+        throw null;
     }
 
     @Anno()
@@ -323,32 +323,32 @@ public final class Methods {
     public final java.util.List<java.lang.@SourceAnno() String> generic(@org.jetbrains.annotations.NotNull()
     java.util.List<java.lang.@Anno() String> first, @org.jetbrains.annotations.NotNull()
     java.util.@SourceAnno() List<? extends java.lang.Number> second) {
-        return null;
+        throw null;
     }
 
     @Anno()
     public final <@Anno() T extends java.lang.Object, @SourceAnno() U extends java.lang.Object>T typeVariables(@SourceAnno()
     T first, @Anno()
     U second) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final <@Anno() @SourceAnno() T extends test.@Anno() Base & test.@SourceAnno() First & test.@Anno() @SourceAnno() Second, U extends test.@Anno() First & test.@SourceAnno() Second>T bounds(@org.jetbrains.annotations.NotNull()
     T first, @org.jetbrains.annotations.NotNull()
     U second) {
-        return null;
+        throw null;
     }
 
     public final <T extends java.lang.Object, U extends @Anno() T & test.@SourceAnno() First, V extends test.@Anno() First & @SourceAnno() T>T typeVarBounds(T first, U second, V third) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@SourceAnno() String extension(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String $this$extension, @SourceAnno()
     int value) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
@@ -357,12 +357,12 @@ public final class Methods {
     java.lang.@SourceAnno() Number second, @org.jetbrains.annotations.NotNull()
     java.lang.@SourceAnno() String $this$contextual, @Anno()
     int value) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@Anno() @SourceAnno() String getProperty() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private java.lang.@Anno() @SourceAnno() String property = "";
@@ -374,7 +374,7 @@ public final class Methods {
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@SourceAnno() String getExtensionProperty(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String $this$extensionProperty) {
-        return null;
+        throw null;
     }
 
     public final void setExtensionProperty(@org.jetbrains.annotations.NotNull()
@@ -386,14 +386,14 @@ public final class Methods {
     public final java.lang.Object suspending(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String value, @org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super java.util.@SourceAnno() List<java.lang.@Anno() String>> $completion) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@SourceAnno() String overloads(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String first) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -401,7 +401,7 @@ public final class Methods {
     public final java.lang.@SourceAnno() String overloads(@org.jetbrains.annotations.NotNull()
     java.lang.@Anno() String first, @org.jetbrains.annotations.NotNull()
     java.lang.@SourceAnno() String second) {
-        return null;
+        throw null;
     }
 
     @kotlin.OptIn(markerClass = {kotlin.ExperimentalUnsignedTypes.class})
@@ -471,7 +471,7 @@ public final class Methods {
         @org.jetbrains.annotations.NotNull()
         public final java.lang.@Anno() String staticMethod(@org.jetbrains.annotations.NotNull()
         java.lang.@SourceAnno() String value) {
-            return null;
+            throw null;
         }
     }
 
@@ -479,7 +479,7 @@ public final class Methods {
     @org.jetbrains.annotations.NotNull()
     public static final java.lang.@Anno() String staticMethod(@org.jetbrains.annotations.NotNull()
     java.lang.@SourceAnno() String value) {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     public static final test.Methods.Companion Companion = null;
@@ -509,7 +509,7 @@ public enum PlainEnum {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<test.PlainEnum> getEntries() {
-        return null;
+        throw null;
     }
 }
 

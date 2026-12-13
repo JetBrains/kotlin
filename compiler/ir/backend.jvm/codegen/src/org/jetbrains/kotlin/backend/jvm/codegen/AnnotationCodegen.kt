@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isOptionalAnnotationClass
 import org.jetbrains.kotlin.backend.jvm.ir.isWithFlexibleNullability
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.mapClass
+import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
@@ -104,7 +105,11 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
         throw RuntimeException("Not implemented")
     }
 
-    internal fun generateNullabilityAnnotation(declaration: IrDeclaration) {
+    /**
+     * [asmType] is the JVM type of [declaration] in its signature. When it is the unboxed representation of an inline class,
+     * the nullability of the underlying value is annotated.
+     */
+    internal fun generateNullabilityAnnotation(declaration: IrDeclaration, asmType: Type) {
         if (isInvisibleForNullabilityAnalysis(declaration)) return
         if (declaration is IrValueParameter) {
             val parent = declaration.parent as IrDeclaration
@@ -119,7 +124,7 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
             return
         }
 
-        val type = when (declaration) {
+        val declaredType = when (declaration) {
             is IrFunction -> declaration.returnType
             is IrValueDeclaration -> declaration.type
             is IrField ->
@@ -131,6 +136,7 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
                 }
             else -> return
         }
+        val type = declaredType.unboxedTypeIfRepresentedBy(asmType)
 
         if (isBareTypeParameterWithNullableUpperBound(type)) {
             // This is to account for the case of, say
@@ -149,6 +155,11 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
         if (descriptor !in annotationDescriptorsAlreadyPresent) {
             visitAnnotation(descriptor, false).visitEnd()
         }
+    }
+
+    private fun IrType.unboxedTypeIfRepresentedBy(asmType: Type): IrType {
+        val unboxedType = unboxInlineClassOrNull(substituteTypeArguments = true) ?: return this
+        return if (typeMapper.mapType(unboxedType) == asmType) unboxedType else this
     }
 
     private fun isMovedReceiverParameterOfStaticValueClassReplacement(parameter: IrValueParameter, parent: IrDeclaration): Boolean =

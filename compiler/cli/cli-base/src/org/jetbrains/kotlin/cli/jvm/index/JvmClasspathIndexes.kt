@@ -5,11 +5,15 @@
 
 package org.jetbrains.kotlin.cli.jvm.index
 
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.vfs.VirtualFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmModuleMappings
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.index.nio.NioRootEntryFactory
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
 
@@ -18,26 +22,49 @@ import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
  *
  * [javaFileManagerIndex] serves the PSI Java view and always has VFS entries. With NIO entries enabled, [classFinderIndex] is a separate
  * index over the same roots whose roots get NIO entries where available ([NioRootEntryFactory]); otherwise it is [javaFileManagerIndex].
- * The NIO entries of jars read the archives owned by the FastJar file system ([jarArchives]).
+ * The roots of both are registered in [rootRegistry]. The NIO entries of jars read the archives owned by the FastJar file system
+ * ([jarArchives]).
  */
-class JvmClasspathIndexes(useNioEntries: Boolean, jarArchives: JarArchiveCache?) {
+class JvmClasspathIndexes(
+    useNioEntries: Boolean,
+    jarArchives: JarArchiveCache?,
+    languageVersionSettings: LanguageVersionSettings,
+) {
 
     constructor(configuration: CompilerConfiguration, jarFileSystem: VirtualFileSystem?) : this(
         configuration.useNioJvmDependenciesIndex && configuration.useJavaDirect,
         (jarFileSystem as? FastJarFileSystem)?.archives,
+        configuration.languageVersionSettings,
     )
+
+    /** What the roots of the indexes point to; the code creating a root registers it here. */
+    val rootRegistry = JavaRootRegistry()
 
     val javaFileManagerIndex = JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true)
 
     val classFinderIndex: JvmDependenciesDynamicCompoundIndex =
         if (useNioEntries) JvmDependenciesDynamicCompoundIndex(shouldOnlyFindFirstClass = true) else javaFileManagerIndex
 
-    private val nioRootEntryFactory = NioRootEntryFactory(jarArchives)
+    private val nioRootEntryFactory = NioRootEntryFactory(jarArchives, rootRegistry)
+
+    /**
+     * Whether the roots are added to the PSI Java view only on its first request (see [PsiClasspathRoots] for what that means for the
+     * project's library scope): with NIO entries and FastJar, so that jars read through NIO entries are not opened through the VFS
+     * as well.
+     */
+    val defersPsiClasspath: Boolean = useNioEntries && jarArchives != null
+
+    val rootEntryFactory: JvmRootEntryFactory = if (useNioEntries) nioRootEntryFactory else rootRegistry.vfsEntries
+
+    val moduleMappings = JvmModuleMappings(languageVersionSettings, rootEntryFactory)
 
     fun addRoots(roots: List<JavaRoot>): JvmDependenciesIndex {
-        val index = JvmDependenciesIndexImpl(roots)
+        val index = JvmDependenciesIndexImpl(roots, rootRegistry.vfsEntries)
         javaFileManagerIndex.addIndex(index)
         if (classFinderIndex !== javaFileManagerIndex) classFinderIndex.addIndex(JvmDependenciesIndexImpl(roots, nioRootEntryFactory))
         return index
     }
+
+    fun createPsiClasspathRoots(addToPsiClasspath: (VirtualFile) -> Unit): PsiClasspathRoots =
+        PsiClasspathRoots(defersPsiClasspath) { rootId -> rootRegistry.findVirtualFile(rootId)?.let(addToPsiClasspath) }
 }

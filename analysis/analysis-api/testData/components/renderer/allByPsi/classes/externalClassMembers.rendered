@@ -1,0 +1,47 @@
+external class External(constructorProperty: Int) {
+  external val constructorProperty: Int
+
+  external fun function()
+
+  external val property: Int
+
+  external var mutableProperty: String
+
+  external class Nested {
+    external fun nestedFunction()
+
+    external class DeeplyNested
+  }
+
+  external interface NestedInterface {
+    external fun interfaceFunction()
+  }
+
+  external object NestedObject
+
+  external companion object {
+    external fun companionFunction()
+
+    external val companionProperty: Int
+  }
+}
+
+external interface ExternalInterface {
+  external fun function()
+
+  external val property: Int
+}
+
+external object ExternalObject {
+  external fun function()
+}
+
+external enum class ExternalEnum {
+  ENTRY;
+
+  external fun function()
+}
+
+external fun topLevelFunction()
+
+external val topLevelProperty: Int

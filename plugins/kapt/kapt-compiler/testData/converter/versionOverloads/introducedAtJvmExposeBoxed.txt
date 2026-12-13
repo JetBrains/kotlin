@@ -28,14 +28,14 @@ public final class EverythingC {
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String foo() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed()
     @org.jetbrains.annotations.NotNull()
     @java.lang.Deprecated()
     public final java.lang.String foo(int a) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed()
@@ -44,7 +44,7 @@ public final class EverythingC {
     public final java.lang.String foo(int a, @kotlin.IntroducedAt(version = "2")
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -54,21 +54,21 @@ public final class EverythingC {
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1, @kotlin.IntroducedAt(version = "3")
     boolean b) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
     @kotlin.jvm.JvmExposeBoxed(jvmName = "exposed_bar")
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String exposed_bar() {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed(jvmName = "exposed_bar")
     @org.jetbrains.annotations.NotNull()
     @java.lang.Deprecated()
     public final java.lang.String exposed_bar(int a) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmExposeBoxed(jvmName = "exposed_bar")
@@ -77,7 +77,7 @@ public final class EverythingC {
     public final java.lang.String exposed_bar(int a, @kotlin.IntroducedAt(version = "2")
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmOverloads()
@@ -87,6 +87,6 @@ public final class EverythingC {
     @org.jetbrains.annotations.NotNull()
     kotlin.UInt a1, @kotlin.IntroducedAt(version = "3")
     boolean b) {
-        return null;
+        throw null;
     }
 }

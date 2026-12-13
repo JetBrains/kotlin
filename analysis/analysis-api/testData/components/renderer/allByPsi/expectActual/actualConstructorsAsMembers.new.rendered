@@ -1,0 +1,31 @@
+actual class Primary {
+  actual constructor()
+}
+
+actual class PrimaryWithProperty {
+  actual constructor(x: Int)
+
+  val x: Int
+}
+
+actual class PrimaryWithVisibility {
+  internal actual constructor(x: Int)
+}
+
+actual class NonActualPrimary {
+  constructor(x: Int)
+}
+
+actual class PrimaryAndSecondary {
+  actual constructor(x: Int)
+
+  actual constructor()
+}
+
+expect class ExpectPrimary {
+  constructor(x: Int)
+}
+
+expect class ExpectSecondary {
+  constructor(s: String)
+}

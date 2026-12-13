@@ -65,7 +65,7 @@ public final class IntroducedAtFunctionsKt {
     @org.jetbrains.annotations.NotNull()
     java.lang.String b, @org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super kotlin.Unit> $completion) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
@@ -74,14 +74,14 @@ public final class IntroducedAtFunctionsKt {
     java.lang.String b, @kotlin.IntroducedAt(version = "2")
     boolean c, @org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super kotlin.Unit> $completion) {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.Nullable()
     @java.lang.Deprecated()
     public static final java.lang.Object suspendFun(int a, @org.jetbrains.annotations.NotNull()
     kotlin.coroutines.Continuation<? super kotlin.Unit> $completion) {
-        return null;
+        throw null;
     }
 
     @kotlin.jvm.JvmName(name = "javaName")

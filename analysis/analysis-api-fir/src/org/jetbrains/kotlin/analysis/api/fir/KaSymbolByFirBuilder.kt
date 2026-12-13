@@ -13,6 +13,8 @@ import org.jetbrains.kotlin.analysis.api.fir.signatures.KaFirVariableSubstitutor
 import org.jetbrains.kotlin.analysis.api.fir.symbols.*
 import org.jetbrains.kotlin.analysis.api.fir.types.*
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
+import org.jetbrains.kotlin.analysis.api.fir.utils.hasFunctionalClassId
+import org.jetbrains.kotlin.analysis.api.fir.utils.isJavaFieldOrFakeOverrideOfJavaField
 import org.jetbrains.kotlin.analysis.api.fir.utils.toVariance
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProvider
 import org.jetbrains.kotlin.analysis.api.signatures.KaCallableSignature
@@ -30,10 +32,8 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
-import org.jetbrains.kotlin.fir.declarations.impl.FirFieldImpl
 import org.jetbrains.kotlin.fir.diagnostics.ConeCannotInferTypeParameterType
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
-import org.jetbrains.kotlin.fir.java.declarations.FirJavaField
 import org.jetbrains.kotlin.fir.originalForSubstitutionOverride
 import org.jetbrains.kotlin.fir.originalIfFakeOverride
 import org.jetbrains.kotlin.fir.psi
@@ -56,7 +56,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.utils.exceptions.withConeTypeEntry
-import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.name.ClassId
@@ -324,7 +323,7 @@ internal class KaSymbolByFirBuilder(
 
         fun buildParameterSymbol(firSymbol: FirValueParameterSymbol): KaParameterSymbol = when (firSymbol.fir.valueParameterKind) {
             FirValueParameterKind.Regular -> buildValueParameterSymbol(firSymbol)
-            FirValueParameterKind.ContextParameter, FirValueParameterKind.LegacyContextReceiver -> buildContextParameterSymbol(firSymbol)
+            FirValueParameterKind.ContextParameter -> buildContextParameterSymbol(firSymbol)
         }
 
         fun buildValueParameterSymbol(firSymbol: FirValueParameterSymbol): KaValueParameterSymbol {
@@ -425,15 +424,6 @@ internal class KaSymbolByFirBuilder(
 
             return backingFieldSymbol
         }
-
-        private fun FirField.isJavaFieldOrFakeOverrideOfJavaField(): Boolean = when (this) {
-            is FirJavaField -> true
-            is FirFieldImpl -> {
-                // KT-75894: not just type substitution, but intersection is possible too.
-                (this as FirField).originalIfFakeOverride()?.isJavaFieldOrFakeOverrideOfJavaField() == true
-            }
-            else -> throwUnexpectedElementError(this)
-        }
     }
 
     inner class CallableSymbolBuilder {
@@ -472,7 +462,7 @@ internal class KaSymbolByFirBuilder(
                         analysisSession = analysisSession,
                     )
                 }
-                hasFunctionalClassId(coneType) -> KaFirFunctionType(coneType, analysisSession)
+                coneType.hasFunctionalClassId(analysisSession = analysisSession) -> KaFirFunctionType(coneType, analysisSession)
                 else -> KaFirUsualClassType(coneType, analysisSession)
             }
 
@@ -502,16 +492,6 @@ internal class KaSymbolByFirBuilder(
             }
 
             else -> throwUnexpectedElementError(coneType)
-        }
-
-        private fun hasFunctionalClassId(coneType: ConeClassLikeTypeImpl): Boolean {
-            // Avoid expansion of `coneType` when checking if it is a function type. Otherwise, a type alias pointing to a function type
-            // will be treated as a function type itself. Then, `TypeBuilder` will build a `KaFirFunctionType` instead of a
-            // `KaFirUsualClassType` to represent the type alias.
-            //
-            // If we have such a type alias pointing to a function type, it is most likely the abbreviation of an expanded function type. An
-            // abbreviation shouldn't be expanded, and so there shouldn't be any implicit expansion here.
-            return coneType.functionTypeKind(analysisSession.resolutionFacade.useSiteFirSession, expandTypeAliases = false) != null
         }
 
         fun buildKtType(coneType: FirTypeRef): KaType = buildKtType(coneType.coneType)
@@ -630,12 +610,6 @@ internal class KaSymbolByFirBuilder(
         private fun throwUnexpectedElementError(element: FirBasedSymbol<*>): Nothing {
             errorWithAttachment("Unexpected ${element::class.simpleName}") {
                 withFirSymbolEntry("firSymbol", element)
-            }
-        }
-
-        private fun throwUnexpectedElementError(element: FirElement): Nothing {
-            errorWithAttachment("Unexpected ${element::class.simpleName}") {
-                withFirEntry("firElement", element)
             }
         }
 

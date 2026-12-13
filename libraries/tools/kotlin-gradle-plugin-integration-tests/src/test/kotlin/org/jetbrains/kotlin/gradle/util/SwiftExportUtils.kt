@@ -36,14 +36,15 @@ import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.testbase.settingsBuildScriptInjection
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
-import org.jetbrains.kotlin.gradle.uklibs.GradleMetadata
-import org.jetbrains.kotlin.gradle.uklibs.PublishedProject
-import org.jetbrains.kotlin.gradle.uklibs.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.uklibs.Variant
-import org.jetbrains.kotlin.gradle.uklibs.VariantFile
-import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
-import org.jetbrains.kotlin.gradle.uklibs.publish
+import org.jetbrains.kotlin.gradle.testbase.GradleMetadata
+import org.jetbrains.kotlin.gradle.testbase.PublishedProject
+import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
+import org.jetbrains.kotlin.gradle.testbase.Variant
+import org.jetbrains.kotlin.gradle.testbase.VariantFile
+import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
+import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
+import kotlin.collections.associate
 
 @OptIn(EnvironmentalVariablesOverride::class)
 internal fun GradleProject.swiftExportEmbedAndSignEnvVariables(
@@ -351,9 +352,11 @@ internal fun assertAllSwiftModuleSymbols(
     target: String,
     sdk: String = "iphoneos",
     expectedSymbolsByModule: Map<String, Set<SwiftSymbol>>,
+    ignoreModulesNamed: Set<String>,
 ) {
     val allDirEntries = builtProductsDir.listFiles() ?: emptyArray()
-    val swiftModuleDirs = allDirEntries.filter { it.isDirectory && it.name.endsWith(".swiftmodule") }
+    val swiftModuleDirs = allDirEntries
+        .filter { it.isDirectory && it.name.endsWith(".swiftmodule") && it.name.removeSuffix(".swiftmodule") !in ignoreModulesNamed }
 
     assert(swiftModuleDirs.isNotEmpty()) {
         "No .swiftmodule directories found in: ${builtProductsDir.normalizedAbsolutePath().toString()}\n" +

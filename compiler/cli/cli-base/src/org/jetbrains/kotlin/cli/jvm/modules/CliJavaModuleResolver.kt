@@ -16,13 +16,11 @@
 
 package org.jetbrains.kotlin.cli.jvm.modules
 
-import com.intellij.ide.highlighter.JavaClassFileType
 import com.intellij.ide.highlighter.JavaFileType
-import com.intellij.openapi.vfs.StandardFileSystems
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
+import org.jetbrains.kotlin.cli.jvm.index.JvmRootLocation
 import org.jetbrains.kotlin.cli.jvm.index.JvmIndexKotlinClassFinder
-import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.load.java.structure.JavaAnnotation
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileHandle
@@ -35,19 +33,20 @@ import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleResolver
  * @param classpathFinder Finds the file declaring a class anywhere on the classpath, to tell which module owns the class.
  */
 class CliJavaModuleResolver(
-    private val moduleGraph: JavaModuleGraph,
+    moduleGraph: JavaModuleGraph,
     private val userModules: List<JavaModule>,
-    private val systemModules: List<JavaModule.Explicit>,
+    systemModules: List<JavaModule.Explicit>,
     private val classpathFinder: JvmIndexKotlinClassFinder,
-    private val access: JavaModuleAccess = JavaModuleAccess.EMPTY,
-) : JavaModuleResolver {
+    rootRegistry: JavaRootRegistry,
+    access: JavaModuleAccess = JavaModuleAccess.EMPTY,
+) : AbstractJavaModuleResolver(moduleGraph, systemModules, rootRegistry, access) {
 
     // JDK modules by their roots given with -Xpatch-module, which are the roots outside the runtime image and ct.sym. Like javac, the
     // classes in such a root are members of the JDK module, even when the root is also a user module.
     private val systemModulesByPatchRoot: Map<JvmClasspathRootId, JavaModule.Explicit> = buildMap {
         for (module in systemModules) {
             for (root in module.moduleRoots) {
-                if (!root.isBinarySignature && root.file.fileSystem.protocol != StandardFileSystems.JRT_PROTOCOL) {
+                if (!root.isBinarySignature && rootRegistry.location(root.id) !is JvmRootLocation.JrtModule) {
                     putIfAbsent(root.id, module)
                 }
             }
@@ -67,7 +66,7 @@ class CliJavaModuleResolver(
             for (root in module.moduleRoots) {
                 val systemModuleName = systemModuleNames[root.id] ?: continue
                 check(systemModuleName == module.name) {
-                    "The classpath root ${root.file} belongs to the system module $systemModuleName and the user module ${module.name}"
+                    "The classpath root ${root.id.id} belongs to the system module $systemModuleName and the user module ${module.name}"
                 }
             }
         }
@@ -83,77 +82,27 @@ class CliJavaModuleResolver(
 
     private val sourceModule: JavaModule? = userModules.firstOrNull(JavaModule::isSourceModule)
 
-    private fun findJavaModule(file: VirtualFile): JavaModule? {
-        if (file.fileSystem.protocol == StandardFileSystems.JRT_PROTOCOL || file.extension == "sig") {
-            return systemModules.firstOrNull { module -> file in module }
-        }
+    override fun findSourceModule(file: VirtualFile): JavaModule? = sourceModule
 
-        return when (file.fileType) {
-            KotlinFileType.INSTANCE, JavaFileType.INSTANCE -> sourceModule
-            JavaClassFileType.INSTANCE ->
-                systemModulesByPatchRoot.values.firstOrNull { module -> file in module }
-                    ?: userModules.firstOrNull { module -> file in module }
-            else -> null
-        }
-    }
-
-    private operator fun JavaModule.contains(file: VirtualFile): Boolean =
-        moduleRoots.any { (val root = file, val isBinary) -> isBinary && VfsUtilCore.isAncestor(root, file, false) }
+    override fun findBinaryModule(file: VirtualFile): JavaModule? =
+        systemModulesByPatchRoot.values.firstOrNull { module -> file in module }
+            ?: userModules.firstOrNull { module -> file in module }
 
     /** The module that the binary classpath root [rootId] belongs to, looked up in the patched system modules first. */
     private fun findJavaModule(rootId: JvmClasspathRootId): JavaModule? =
         systemModulesByPatchRoot[rootId]
             ?: userModules.firstOrNull { module -> rootId in module }
-            ?: systemModules.firstOrNull { module -> rootId in module }
+            ?: findSystemModule(rootId)
 
     private operator fun JavaModule.contains(rootId: JvmClasspathRootId): Boolean =
         moduleRoots.any { root -> root.isBinary && root.id == rootId }
 
     override fun checkAccessibility(
-        fileFromOurModule: VirtualFile?, referencedFile: VirtualFile, referencedPackage: FqName?
-    ): JavaModuleResolver.AccessError? =
-        checkAccessibility(fileFromOurModule, findJavaModule(referencedFile), referencedPackage)
-
-    override fun checkAccessibility(
         fileFromOurModule: VirtualFile?, referencedClassFile: BinaryClassFileHandle, referencedPackage: FqName?,
-    ): JavaModuleResolver.AccessError? =
-        checkAccessibility(fileFromOurModule, findJavaModule(referencedClassFile.rootId), referencedPackage)
-
-    private fun checkAccessibility(
-        fileFromOurModule: VirtualFile?, theirModule: JavaModule?, referencedPackage: FqName?,
-    ): JavaModuleResolver.AccessError? {
-        val ourModule = fileFromOurModule?.let(this::findJavaModule)
-        if (ourModule?.name == theirModule?.name) return null
-
-        if (theirModule == null) {
-            // An automatic module reads the unnamed module, which matters for an automatic module patched with sources.
-            if (ourModule is JavaModule.Automatic) return null
-            if (ourModule != null && moduleGraph.readsAdditionally(access, ourModule.name, ALL_UNNAMED)) return null
-            return JavaModuleResolver.AccessError.ModuleDoesNotReadUnnamedModule
-        }
-
-        // For javac, a module read from the classpath is in the unnamed module, which exports all its packages.
-        if (ourModule != null && theirModule.name in access.modulesFromClasspath &&
-            moduleGraph.readsAdditionally(access, ourModule.name, ALL_UNNAMED)
-        ) {
-            return null
-        }
-
-        if (ourModule != null && !moduleGraph.reads(ourModule.name, theirModule.name) &&
-            !moduleGraph.readsAdditionally(access, ourModule.name, theirModule.name)
-        ) {
-            return JavaModuleResolver.AccessError.ModuleDoesNotReadModule(theirModule.name)
-        }
-
-        val fqName = referencedPackage ?: return null
-        // Without a file from our module, it's unknown whether our module is named, so ALL-UNNAMED is not applied.
-        val ourModuleName = ourModule?.name ?: ALL_UNNAMED.takeIf { fileFromOurModule != null }
-        if (!theirModule.exports(fqName) && (ourModule == null || !theirModule.exportsTo(fqName, ourModule.name)) &&
-            (ourModuleName == null || ourModuleName !in access.additionalExports["${theirModule.name}/${fqName.asString()}"].orEmpty())
-        ) {
-            return JavaModuleResolver.AccessError.ModuleDoesNotExportPackage(theirModule.name)
-        }
-
-        return null
-    }
+    ): JavaModuleResolver.AccessError? = checkAccessibility(
+        fileFromOurModule,
+        fileFromOurModule?.let(this::findJavaModule),
+        findJavaModule(referencedClassFile.rootId),
+        referencedPackage,
+    )
 }

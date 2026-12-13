@@ -5,6 +5,7 @@
 
 package org.jetbrains.sir.lightclasses.nodes
 
+import com.intellij.util.containers.addIfNotNull
 import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaClassType
@@ -43,6 +44,8 @@ internal open class SirProtocolFromKtSymbol(
     override val name: String by lazyWithSessions {
         (this.relocatedDeclarationNamePrefix() ?: "") + ktSymbol.sirDeclarationName()
     }
+    override val primaryAssociatedTypes: List<String>
+        get() = emptyList()
     override var parent: SirDeclarationParent
         get() = withSessions {
             ktSymbol.getSirParent()
@@ -54,7 +57,14 @@ internal open class SirProtocolFromKtSymbol(
     }
 
     override val protocols: List<SirProtocol> by lazyWithSessions {
-        if (isUnavailable) translatedProtocols else translatedProtocols + existentialMarker
+        buildList {
+            addAll(translatedProtocols)
+            val typedListDeclarations = typedListDeclarations
+            if (typedListDeclarations is SirTypedListDeclarations.Concrete) {
+                addAll(typedListDeclarations.typedListProtocols)
+            }
+            if (!isUnavailable) add(existentialMarker)
+        }
     }
 
     internal val translatedProtocols: List<SirProtocolFromKtSymbol> by lazyWithSessions {
@@ -88,6 +98,7 @@ internal open class SirProtocolFromKtSymbol(
                 it !is SirOperatorAuxiliaryDeclaration // FIXME: rectify where auxiliary declarations should go.
             })
             addAll(sealedTypeFunctions)
+            addIfNotNull((typedListDeclarations as? SirTypedListDeclarations.Concrete)?.elementTypeAlias)
         }
     }
 
@@ -148,6 +159,10 @@ internal open class SirProtocolFromKtSymbol(
         createSirSealedTypeFunctions(this).onEach { it.parent = this }
     }
 
+    internal val typedListDeclarations: SirTypedListDeclarations? by lazyWithSessions {
+        createSirTypedListDeclarations(this)
+    }
+
     override val bridges: List<SirBridge> = emptyList()
 }
 
@@ -170,6 +185,7 @@ internal class SirMarkerProtocolFromKtSymbol(
     override val attributes: List<SirAttribute>
         get() = listOf(SirAttribute.ObjC("_${target.swiftFqName}".replace("`", "").replace('.', '_')))
     override val name: String get() = "_${target.name}"
+    override val primaryAssociatedTypes: List<String> get() = emptyList()
     override val declarations: MutableList<SirDeclaration> get() = mutableListOf()
     override val superClass: SirNominalType? get() = null
     override val protocols: List<SirProtocol>
@@ -216,6 +232,7 @@ internal class SirImplementationMarkerProtocolFromKtSymbol(
         }
     }
     override val name: String get() = "__${target.name}"
+    override val primaryAssociatedTypes: List<String> get() = emptyList()
     override val declarations: MutableList<SirDeclaration> get() = mutableListOf()
     override val superClass: SirNominalType? get() = null
     override val protocols: List<SirProtocol>
@@ -278,7 +295,6 @@ internal class SirBridgedProtocolImplementationFromKtSymbol(
                 when (it) {
                     is SirFunction -> add(SirRelocatedFunction(it))
                     is SirVariable -> add(SirRelocatedVariable(it))
-                    is SirSubscript -> add(SirRelocatedSubscript(it))
                     else -> {}
                 }
             }
@@ -610,7 +626,9 @@ internal class SirAuxiliaryProtocolDeclarationsFromKtSymbol(
             SirRelocatedFunction(it)
         }
 
-        (typeAliases + defaultFunctions + defaultVariables + sealedTypeLeafFunctions).onEach { it.parent = this }.toMutableList()
+        val subscripts = members.filterIsInstance<SirSubscript>().map { SirRelocatedSubscript(it) }
+
+        (typeAliases + defaultFunctions + defaultVariables + subscripts + sealedTypeLeafFunctions).onEach { it.parent = this }.toMutableList()
     }
 }
 

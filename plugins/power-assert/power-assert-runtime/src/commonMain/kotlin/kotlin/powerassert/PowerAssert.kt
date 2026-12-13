@@ -5,8 +5,6 @@
 
 package kotlin.powerassert
 
-import kotlin.jvm.JvmStatic
-
 /**
  * Annotates a function which natively supports Power-Assert call transformation.
  * Calls to this function, when transformed with the Power-Assert compiler plugin,
@@ -35,7 +33,6 @@ public annotation class PowerAssert {
          * May only be accessed from within a function annotated with [PowerAssert].
          */
         @Suppress("RedundantNullableReturnType")
-        @JvmStatic
         public val explanation: CallExplanation?
             get() = throw NotImplementedError("Intrinsic property! Make sure the Power-Assert compiler plugin is applied to your build.")
     }

@@ -23,14 +23,13 @@ import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.dependsOnNpmTooling
-import org.jetbrains.kotlin.gradle.targets.js.ir.nodeJsRoot
+import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmToolingDir
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.OsType
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.native.internal.KotlinInterprocessDirectoryLock
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.*
-import org.jetbrains.kotlin.gradle.tasks.nodejs.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
 import javax.inject.Inject
@@ -65,7 +64,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     override val requiredNpmDependencies: Set<RequiredKotlinJsDependency>
         get() = if (browsers.get().isNotEmpty()) {
             setOf(
-                compilation.nodeJsRoot().versions.playwright
+                compilation.npmVersions().playwright
             )
         } else emptySet()
 
@@ -74,7 +73,8 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     internal val npmToolingEnvDir: DirectoryProperty = objects.directoryProperty()
         .value(compilation.npmToolingDir())
         .also {
-            it.finalizeValue()
+            // Not finalized: with Preview, querying it resolves the shared npm project, which must wait until all projects are configured.
+            it.disallowChanges()
             dependsOnNpmTooling(compilation)
         }
 

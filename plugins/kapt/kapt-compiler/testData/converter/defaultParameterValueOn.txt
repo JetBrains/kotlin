@@ -23,7 +23,7 @@ public enum Em {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<Em> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -155,67 +155,67 @@ public final class Foo {
     }
 
     public final boolean getZ() {
-        return false;
+        throw null;
     }
     private final boolean z = true;
     private final byte b = (byte)0;
 
     public final byte getB() {
-        return 0;
+        throw null;
     }
     private final char c = 'c';
 
     public final char getC() {
-        return '\u0000';
+        throw null;
     }
     private final char c2 = '\n';
 
     public final char getC2() {
-        return '\u0000';
+        throw null;
     }
 
     public final short getSh() {
-        return 0;
+        throw null;
     }
     private final short sh = (short)10;
 
     public final int getI() {
-        return 0;
+        throw null;
     }
     private final int i = 10;
 
     public final long getL() {
-        return 0L;
+        throw null;
     }
     private final long l = -10L;
     private final float f = 1.0F;
 
     public final float getF() {
-        return 0.0F;
+        throw null;
     }
     private final double d = -1.0;
 
     public final double getD() {
-        return 0.0;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getS() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String s = "foo";
 
     @org.jetbrains.annotations.NotNull()
     public final int[] getIarr() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final int[] iarr = {1, 2, 3};
 
     @org.jetbrains.annotations.NotNull()
     public final long[] getLarr() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final long[] larr = {-1L, 0L, 1L};
@@ -224,12 +224,12 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final double[] getDarr() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String[] getSarr() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String[] sarr = {"a", "bc"};
@@ -238,33 +238,33 @@ public final class Foo {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Class<?> getCl() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.Class<?>[] clarr = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.Class<?>[] getClarr() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final Em em = Em.BAR;
 
     @org.jetbrains.annotations.NotNull()
     public final Em getEm() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final Em[] emarr = {Em.FOO, Em.BAR};
 
     @org.jetbrains.annotations.NotNull()
     public final Em[] getEmarr() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getTypeOperator() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.String typeOperator = null;

@@ -3,9 +3,7 @@
 
 import lombok.*
 
-// A vararg parameter: no factory is generated whatever the companion object declares,
-// so the declared `of` clashes with nothing. Nevertheless, STATIC_CONSTRUCTOR_ALREADY_EXISTS is reported
-<!STATIC_CONSTRUCTOR_ALREADY_EXISTS!>@Data(staticConstructor = "of")<!>
+@Data(staticConstructor = "of")
 class DataWithVarargAndSameSignature(vararg val items: String) {
     companion object {
         fun of(vararg items: String): DataWithVarargAndSameSignature = DataWithVarargAndSameSignature(*items)

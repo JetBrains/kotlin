@@ -1,2 +1,0 @@
-Type text mismatch: decompiled: Outer<kotlin.String>.Inner<kotlin.Int> | Foo, stub-based: Outer.Inner<kotlin.Int> | Foo
-Type text mismatch: decompiled: Outer<kotlin.String>.Inner<kotlin.Int> | Foo, stub-based: Outer.Inner<kotlin.Int> | Foo

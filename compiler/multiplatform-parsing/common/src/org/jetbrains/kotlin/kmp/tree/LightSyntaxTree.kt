@@ -73,6 +73,10 @@ class LightSyntaxTree(
      */
     private val compositeStartOffsets: IntArray,
     /**
+     * The messages of the error markers, indexed by marker index, or `null` if the tree has no error markers.
+     */
+    private val errorMessages: Array<String?>?,
+    /**
      * Builder of tree structure like `JavaLightTreeStructure`
      */
     buildLanguageSpecificTreeStructure: (LightSyntaxTree) -> Any
@@ -118,6 +122,16 @@ class LightSyntaxTree(
         return tokens.getTokenEnd(tokenIdx)
     }
 
+    fun getTextLength(node: LightNode): Int = getEndOffset(node) - getStartOffset(node)
+
+    /**
+     * Returns the message of the syntax error if [node] is an error node, or `null` otherwise.
+     */
+    fun getErrorMessage(node: LightNode): String? {
+        val idx = node.index
+        return if (idx >= 0) errorMessages?.getOrNull(idx) else null
+    }
+
     fun getText(node: LightNode): CharSequence = source.subSequence(getStartOffset(node), getEndOffset(node))
 
     fun textEquals(node: LightNode, expected: String): Boolean {
@@ -155,10 +169,14 @@ class LightSyntaxTree(
     }
 
     fun findChildByType(node: LightNode, type: SyntaxElementType): LightNode? {
+        return findChild(node) { it == type }
+    }
+
+    inline fun findChild(node: LightNode, typePredicate: (SyntaxElementType) -> Boolean): LightNode? {
         val children = getChildren(node)
         for (i in children.indices) {
             val child = children[i]
-            if (getType(child) == type) return child
+            if (typePredicate(getType(child))) return child
         }
         return null
     }
@@ -220,6 +238,33 @@ fun buildLanguageSpecificLightTree(
         tokenParentStart,
     )
 
+    var errorMessages: Array<String?>? = null
+    // Only the first (deepest) of the error markers at the same token gets into the tree, as in `PsiBuilderImpl.prepareLightTree`
+    val duplicateErrorFlags = BooleanArray(markerCount)
+    var lastErrorTokenIndex = -1
+    for (idx in 1 until fileDoneIndex) {
+        val message = when {
+            errorFlags[idx] -> {
+                val marker = productionMarkers.getMarker(idx)
+                val errorTokenIndex = marker.getStartTokenIndex()
+                if (errorTokenIndex == lastErrorTokenIndex) {
+                    duplicateErrorFlags[idx] = true
+                    continue
+                }
+                lastErrorTokenIndex = errorTokenIndex
+                marker.getErrorMessage().orEmpty()
+            }
+            // A composite marker that is completed as an error
+            doneForStart[idx] != -1 && compositeTypes[idx] === SyntaxTokenTypes.ERROR_ELEMENT -> {
+                productionMarkers.getMarker(doneForStart[idx]).getErrorMessage()
+                    ?: productionMarkers.getMarker(idx).getErrorMessage().orEmpty()
+            }
+            else -> continue
+        }
+        val messages = errorMessages ?: arrayOfNulls<String>(markerCount).also { errorMessages = it }
+        messages[idx] = message
+    }
+
     @Suppress("UNCHECKED_CAST")
     val childrenByIndex = arrayOfNulls<List<LightNode>>(markerCount + 1) as Array<List<LightNode>>
     val emptyChildren: List<LightNode> = emptyList()
@@ -228,7 +273,7 @@ fun buildLanguageSpecificLightTree(
     }
     buildChildrenIndex(
         productionMarkers, tokens, fileDoneIndex, markerCount,
-        doneForStart, errorFlags, childrenByIndex, emptyChildren, isComment
+        doneForStart, errorFlags, duplicateErrorFlags, childrenByIndex, emptyChildren, isComment
     )
 
     val rootNodeType = productionMarkers.getMarker(fileDoneIndex).getNodeType()
@@ -244,6 +289,7 @@ fun buildLanguageSpecificLightTree(
         childrenByIndex = childrenByIndex,
         compositeEndOffsets = compositeEndOffsets,
         compositeStartOffsets = compositeStartOffsets,
+        errorMessages = errorMessages,
         buildLanguageSpecificTreeStructure = buildLanguageSpecificTreeStructure,
     )
 }
@@ -331,6 +377,7 @@ private fun buildCompositeAndTokenIndices(
  * Pass 2 of [buildLanguageSpecificLightTree]: precompute children for each composite and the synthetic root.
  * Drops whitespace and bad-character tokens everywhere; drops comments only under the synthetic
  * root so declaration `DOC_COMMENT` children remain available for `isDeprecatedInJavaDoc`.
+ * Drops the error markers that duplicate the previous error marker at the same token.
  */
 private fun buildChildrenIndex(
     productionMarkers: ProductionMarkerList,
@@ -339,6 +386,7 @@ private fun buildChildrenIndex(
     rootIndex: Int,
     doneForStart: IntArray,
     errorFlags: BooleanArray,
+    duplicateErrorFlags: BooleanArray,
     childrenByIndex: Array<List<LightNode>>,
     emptyChildren: List<LightNode>,
     isComment: (SyntaxElementType) -> Boolean,
@@ -365,10 +413,12 @@ private fun buildChildrenIndex(
         var i = startIdx + 1
         while (i < doneIdx) {
             if (errorFlags[i]) {
-                val errTokenStart = productionMarkers.getMarker(i).getStartTokenIndex()
-                addTokensInRange(childIndices, prevTokenIndex, errTokenStart, isRoot)
-                childIndices.add(i)
-                prevTokenIndex = errTokenStart
+                if (!duplicateErrorFlags[i]) {
+                    val errTokenStart = productionMarkers.getMarker(i).getStartTokenIndex()
+                    addTokensInRange(childIndices, prevTokenIndex, errTokenStart, isRoot)
+                    childIndices.add(i)
+                    prevTokenIndex = errTokenStart
+                }
                 i++
             } else if (!productionMarkers.isDoneMarker(i)) {
                 val childStartToken = productionMarkers.getMarker(i).getStartTokenIndex()

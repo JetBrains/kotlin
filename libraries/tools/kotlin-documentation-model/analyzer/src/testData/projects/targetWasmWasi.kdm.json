@@ -28,6 +28,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "address",
@@ -47,6 +48,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
@@ -67,10 +69,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -104,6 +106,7 @@
             "annotations": []
           },
           "typeParameters": [],
+          "extensionReceiver": null,
           "valueParameters": [
             {
               "name": "a",
@@ -123,6 +126,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             },
             {
@@ -143,10 +147,10 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
-          "extensionReceiverParameter": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -181,6 +185,7 @@
               "isCrossinline": false,
               "isVararg": false,
               "defaultValueExpression": null,
+              "since": null,
               "annotations": []
             }
           ],
@@ -217,7 +222,7 @@
             "annotations": []
           },
           "typeParameters": [],
-          "extensionReceiverParameter": null,
+          "extensionReceiver": null,
           "contextParameters": [],
           "overridens": [],
           "visibility": "PUBLIC",
@@ -226,10 +231,6 @@
           "deprecated": null,
           "throws": [],
           "annotations": []
-        },
-        "pkg/WasiClock/_hashCode/#/PointingToDeclaration/": {
-          "kind": "inheritedMember",
-          "originalId": "kotlin/Any/_hashCode/#/PointingToDeclaration/"
         },
         "pkg/WasiClock///PointingToDeclaration/": {
           "kind": "class",
@@ -247,8 +248,7 @@
           "superTypes": [],
           "declarations": [
             "pkg/WasiClock/WasiClock/#kotlin.Long/PointingToDeclaration/",
-            "pkg/WasiClock/resolution/#/PointingToDeclaration/",
-            "pkg/WasiClock/_hashCode/#/PointingToDeclaration/"
+            "pkg/WasiClock/resolution/#/PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -275,45 +275,7 @@
           "annotations": []
         }
       },
-      "embeddedElements": {
-        "kotlin/Any/_hashCode/#/PointingToDeclaration/": {
-          "kind": "property",
-          "name": "_hashCode",
-          "isLateinit": false,
-          "isInline": false,
-          "isCompanion": false,
-          "isExternal": false,
-          "isSuspend": false,
-          "isMutable": true,
-          "isFromPrimaryConstructor": false,
-          "constExpression": null,
-          "getter": null,
-          "setter": null,
-          "mappedTo": null,
-          "type": {
-            "kind": "classLike",
-            "qualifiers": [
-              {
-                "name": "Int",
-                "typeArguments": []
-              }
-            ],
-            "classLikeId": "kotlin/Int///PointingToDeclaration/",
-            "isMarkedNullable": false,
-            "annotations": []
-          },
-          "typeParameters": [],
-          "extensionReceiverParameter": null,
-          "contextParameters": [],
-          "overridens": [],
-          "visibility": "INTERNAL",
-          "modality": "FINAL",
-          "since": null,
-          "deprecated": null,
-          "throws": [],
-          "annotations": []
-        }
-      }
+      "embeddedElements": {}
     }
   ],
   "expectActualMappings": []

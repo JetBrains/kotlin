@@ -94,6 +94,11 @@ object CodeMetaInfoRenderer {
             .sortedWith(metaInfoComparator)
     }
 
+    /**
+     * Merges the meta infos with the same range and tag that have attributes into a single one with the concatenated
+     * attributes: `INFO{A}, INFO{B}` becomes `INFO{A;B}`. Identical meta infos of the same mode are merged too, so
+     * a repeated attribute encodes their number, see [CodeMetaInfoParser.getCodeMetaInfoFromText].
+     */
     private fun mergeIdenticalInfosWithDifferentAttributes(metaInfos: Collection<CodeMetaInfo>): List<CodeMetaInfo> {
         return metaInfos.groupBy { it.start }.map { [_, withSameStart] ->
             withSameStart.groupBy { it.end }.map { [_, withSameEnd] ->

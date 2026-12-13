@@ -30,6 +30,6 @@ public enum Options {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<kapt.Options> getEntries() {
-        return null;
+        throw null;
     }
 }

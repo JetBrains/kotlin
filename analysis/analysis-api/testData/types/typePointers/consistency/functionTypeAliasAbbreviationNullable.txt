@@ -1,0 +1,18 @@
+Restored type is the same as the original one
+
+KaUsualClassType:
+  abbreviation: null
+  annotations: []
+  classId: F
+  qualifiers: [
+    KaResolvedClassTypeQualifier:
+      name: F
+      symbol: KaTypeAliasSymbol(F)
+      typeArguments: []
+  ]
+  symbol: KaTypeAliasSymbol(F)
+  typeArguments: []
+  isMarkedNullable: true
+  isNullable: true
+  hasFlexibleNullability: false
+  isRaw: false

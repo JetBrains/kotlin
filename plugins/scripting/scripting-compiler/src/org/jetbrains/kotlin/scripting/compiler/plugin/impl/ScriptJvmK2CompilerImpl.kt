@@ -19,9 +19,11 @@ import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
 import org.jetbrains.kotlin.diagnostics.impl.DiagnosticsCollectorImpl
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionConfiguration
+import org.jetbrains.kotlin.fir.builder.MultiplatformParsing2Fir
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirScript
+import org.jetbrains.kotlin.fir.lightTree.AbstractTree2Fir
 import org.jetbrains.kotlin.fir.lightTree.LightTree2Fir
 import org.jetbrains.kotlin.fir.packageFqName
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
@@ -41,6 +43,7 @@ import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.getOrStoreRefi
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.getRefinedOrBaseCompilationConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependenciesRecursively
+import org.jetbrains.kotlin.syntax.KmpSourcesToPathsMapper
 import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import kotlin.script.experimental.api.*
@@ -63,7 +66,7 @@ class ScriptJvmK2CompilerIsolated(val hostConfiguration: ScriptingHostConfigurat
                 )
             }
             withScriptCompilationCache(script, configWithEffectiveHost, messageCollector) {
-                withK2ScriptCompilerWithLightTree(
+                withK2ScriptCompiler(
                     configWithEffectiveHost,
                     messageCollector
                 ) {
@@ -88,7 +91,7 @@ class ScriptJvmK2CompilerFromEnvironment(
             withScriptCompilationCache(script, configWithEffectiveHost, messageCollector) {
                 val compiler = ScriptJvmK2CompilerImpl(
                     createCompilerStateFromEnvironment(environment, messageCollector, configWithEffectiveHost, effectiveHostConfig),
-                    SourceCode::convertToFirViaLightTree
+                    SourceCode::convertScriptToFir
                 )
                 if (messageCollector.hasErrors()) failure(messageCollector)
                 else compiler.compile(script)
@@ -235,7 +238,10 @@ class ScriptJvmK2CompilerImpl(
 
 }
 
-fun <T> withK2ScriptCompilerWithLightTree(
+/**
+ * Runs [body] with a K2 script compiler that builds FIR via a non-PSI parse tree, see [convertScriptToFir].
+ */
+fun <T> withK2ScriptCompiler(
     scriptCompilationConfiguration: ScriptCompilationConfiguration,
     parentMessageCollector: MessageCollector? = null,
     body: (ScriptJvmK2CompilerImpl) -> T,
@@ -249,7 +255,7 @@ fun <T> withK2ScriptCompilerWithLightTree(
                     scriptCompilationConfiguration,
                     scriptCompilationConfiguration[ScriptCompilationConfiguration.hostConfiguration] ?: defaultJvmScriptingHostConfiguration
                 ),
-                SourceCode::convertToFirViaLightTree
+                SourceCode::convertScriptToFir
             )
         )
     } finally {
@@ -257,15 +263,36 @@ fun <T> withK2ScriptCompilerWithLightTree(
     }
 }
 
-fun SourceCode.convertToFirViaLightTree(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile {
+@Deprecated(
+    "The parse tree is selected by the session, use `withK2ScriptCompiler` instead",
+    ReplaceWith("withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)"),
+)
+fun <T> withK2ScriptCompilerWithLightTree(
+    scriptCompilationConfiguration: ScriptCompilationConfiguration,
+    parentMessageCollector: MessageCollector? = null,
+    body: (ScriptJvmK2CompilerImpl) -> T,
+): T = withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)
+
+@Deprecated(
+    "The parse tree is selected by the session, use `convertScriptToFir` instead",
+    ReplaceWith("convertScriptToFir(session, diagnosticsReporter)"),
+)
+fun SourceCode.convertToFirViaLightTree(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile =
+    convertScriptToFir(session, diagnosticsReporter)
+
+fun SourceCode.convertScriptToFir(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile {
     val sourcesToPathsMapper = session.sourcesToPathsMapper
-    val builder = LightTree2Fir(session, session.kotlinScopeProvider, diagnosticsReporter)
+    require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
+    val builder: AbstractTree2Fir = if (sourcesToPathsMapper is KmpSourcesToPathsMapper) {
+        MultiplatformParsing2Fir(session, session.kotlinScopeProvider, diagnosticsReporter)
+    } else {
+        LightTree2Fir(session, session.kotlinScopeProvider, diagnosticsReporter)
+    }
     val [sanitizedText, linesMapping] = text.byteInputStream(Charsets.UTF_8).use {
         it.reader().readSourceFileWithMapping()
     }
     return builder.buildFirFile(sanitizedText, toKtSourceFile(), linesMapping).also { firFile ->
         (session.firProvider as FirProviderImpl).recordFile(firFile)
-        require(sourcesToPathsMapper is NonPsiSourcesToPathsMapper<*>)
         sourcesToPathsMapper.registerFileSource(firFile.source!!, locationId ?: name!!, linesMapping)
     }
 }

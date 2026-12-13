@@ -1,0 +1,30 @@
+FILE[kind=File[packageFqName=<root>]]
+  PACKAGE_DIRECTIVE
+  IMPORT_LIST
+  CLASS[classId=/MarkInstance, fqName=MarkInstance, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=MarkInstance, superNames=[]]
+    MODIFIER_LIST[annotation]
+  CLASS[classId=/MarkCompanion, fqName=MarkCompanion, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=MarkCompanion, superNames=[]]
+    MODIFIER_LIST[annotation]
+  CLASS[classId=/I, fqName=I, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=I, superNames=[]]
+    CLASS_BODY
+      PROPERTY[fqName=I.x, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=x]
+        MODIFIER_LIST[]
+          ANNOTATION_ENTRY[hasValueArguments=false, shortName=MarkInstance]
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=MarkInstance]
+        TYPE_REFERENCE
+          USER_TYPE
+            REFERENCE_EXPRESSION[referencedName=Int]
+      COMPANION_BLOCK
+        MODIFIER_LIST[companion]
+        CLASS_BODY
+          PROPERTY[fqName=I.X, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=false, isExtension=false, isTopLevel=false, isVar=false, name=X]
+            MODIFIER_LIST[const]
+              ANNOTATION_ENTRY[hasValueArguments=false, shortName=MarkCompanion]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=MarkCompanion]
+            INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=42]

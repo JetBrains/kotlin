@@ -32,8 +32,7 @@ The element types of every frontend take their IDs from here:
 * Other PSI element types (`org.jetbrains.kotlin.KtNodeTypes` and the language-independent `com.intellij.psi.TokenType`
   ones) don't take an ID in their constructors, so they are mapped to it by `IElementType.syntaxId()` in
   `compiler:psi:psi-frontend-utils`.
-* KMP element types (`org.jetbrains.kotlin.kmp.lexer.BasicElementTypes`, `org.jetbrains.kotlin.kmp.lexer.KtTokens`,
-  `org.jetbrains.kotlin.kmp.parser.KtNodeTypes`, ...) are registered with them.
+* KMP element types (`org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes`) are registered with them.
 
 Syntax checkers, positioning strategies and other utilities should rely on these identifiers rather than on
 frontend-specific element type classes (`IElementType` for PSI and LightTree, `SyntaxElementType` for KMP). This way the
@@ -41,6 +40,25 @@ same code works for any tree, and the dependency on the IntelliJ platform classe
 
 The identifiers are `const val`s, so their values are inlined at compile time. This allows `when` expressions over node
 types to be compiled into fast table/lookup switches.
+
+### Syntax ID sets
+
+`KotlinSyntaxIdSets` holds the tree-agnostic counterparts (`SyntaxIdSet`) of the PSI token sets (e.g.,
+`KtTokens.MODALITY_MODIFIERS`). A set is declared there only if it's needed by the code that is common for all three
+trees. Each set must contain the same elements as its PSI counterpart. The PSI sets are declared independently (they
+aren't built from the `SyntaxIdSet` ones), and the consistency is checked by tests.
+
+#### Where the KMP syntax services take a set from
+
+The KMP syntax services (syntax checks, positioning strategies) should take a set from the first of the following
+places that has it:
+
+1. `KotlinSyntaxElementTypes` (`compiler/multiplatform-parsing`), which declares the sets that are used by the KMP
+   parser itself besides the syntax services.
+2. `KotlinSyntaxIdSets`.
+3. Their own `SyntaxElementTypeSet`. A set isn't added to `KotlinSyntaxIdSets` just for the LightTree and KMP
+   implementations of the same functionality: the LightTree implementation uses the PSI token set and is going to be
+   removed eventually.
 
 ## Rules for identifiers
 

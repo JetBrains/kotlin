@@ -68,13 +68,12 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
     context(_: KaSession)
     private fun mustBeDocumented(annotation: KaAnnotation): Boolean {
         /**
-         * Do not document the synthetic [parameterNameAnnotation] annotation since Dokka K1 ignores it too.
+         * Do not document the synthetic [StandardNames.FqNames.parameterNameClassId] annotation since Dokka K1 ignores it too.
          * The annotation can be added by the compiler during "desugaring" functional types.
          * e.g., `(x: Int) -> Unit` becomes `Function1<@ParameterName("x") Int, Unit>`
          * @see ParameterName
-         * @see getPresentableName
-        */
-        if(annotation.classId == parameterNameAnnotation && annotation.isNoExistedInKotlinSource()) return false
+         */
+        if (annotation.classId == StandardNames.FqNames.parameterNameClassId && annotation.isNoExistedInKotlinSource()) return false
 
         val annotationClass = findClass(annotation.classId ?: return false)
         return annotationClass?.let { mustBeDocumentedAnnotation in it.annotations } == true
@@ -185,16 +184,5 @@ internal class AnnotationTranslator(private val logger: DokkaLogger) {
         private val whitespaceRegex = Regex("\\s+")
 
         val mustBeDocumentedAnnotation = ClassId(StandardNames.ANNOTATION_PACKAGE_FQ_NAME, FqName("MustBeDocumented"), false)
-        val parameterNameAnnotation = StandardNames.FqNames.parameterNameClassId
-
-        /**
-         * Functional types can have **generated** [ParameterName] annotation
-         * e.g., `(x: Int) -> Unit` becomes `Function1<@ParameterName("x") Int, Unit>`.
-         * @see ParameterName
-         */
-        internal fun KaAnnotated.getPresentableName(): String? =
-            this.annotations[parameterNameAnnotation]
-                .firstOrNull()?.arguments?.firstOrNull { it.name == Name.identifier("name") }?.expression?.let { it as? KaAnnotationValue.ConstantValue }
-                ?.let { it.value.value.toString() }
     }
 }

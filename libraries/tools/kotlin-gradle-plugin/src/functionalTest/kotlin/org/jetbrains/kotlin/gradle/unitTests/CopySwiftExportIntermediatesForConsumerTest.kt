@@ -10,8 +10,15 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.GradleS
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.GradleSwiftExportModules
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.tasks.CopySwiftExportIntermediatesForConsumer
 import org.jetbrains.kotlin.gradle.util.buildProject
+import org.gradle.api.Project
+import org.junit.jupiter.api.Assumptions
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CopySwiftExportIntermediatesForConsumerTest {
@@ -55,7 +62,7 @@ class CopySwiftExportIntermediatesForConsumerTest {
         assertEquals(expected, task.copiedFiles.toSet())
 
         task.copy()
-        assertEquals(expected, products.walkTopDown().filter { it.isFile }.toSet())
+        assertEquals(expected + task.copiedFilesList.get().asFile, products.walkTopDown().filter { it.isFile }.toSet())
     }
 
     @Test
@@ -82,5 +89,82 @@ class CopySwiftExportIntermediatesForConsumerTest {
             ),
             task.copiedFiles.toSet(),
         )
+    }
+
+    @Test
+    fun `test a rename deletes the files copied for the old module and keeps the files Xcode put there`() {
+        val project = buildProject()
+        val products = project.projectDir.resolve("products")
+        // Files Xcode put there itself
+        val app = products.resolve("iosApp.app/iosApp").apply { parentFile.mkdirs(); writeText("") }
+        val xcodeFileInModule = products.resolve("Shared.swiftmodule/Project/arm64.swiftsourceinfo").apply {
+            parentFile.mkdirs()
+            writeText("")
+        }
+
+        val task = project.registerCopyTask(products, "Shared").get()
+        task.copy()
+        project.configureCopyTask(task, "SharedRenamed")
+        task.copy()
+
+        assertEquals(
+            setOf(
+                products.resolve("libSharedRenamed.a"),
+                products.resolve("SharedRenamed.swiftmodule/arm64.swiftinterface"),
+                products.resolve("SharedBridge_SharedRenamed/Shared.h"),
+                task.copiedFilesList.get().asFile,
+                app,
+                xcodeFileInModule,
+            ),
+            products.walkTopDown().filter { it.isFile }.toSet(),
+        )
+        assertFalse(products.resolve("SharedBridge_Shared").exists(), "The directory of the old bridge headers stayed")
+    }
+
+    @Test
+    fun `test a failed deletion fails the task and the next run deletes the file`() {
+        val project = buildProject()
+        val products = project.projectDir.resolve("products")
+
+        val task = project.registerCopyTask(products, "Shared").get()
+        task.copy()
+        val copiedFilesList = task.copiedFilesList.get().asFile
+        val listAfterFirstRun = copiedFilesList.readLines()
+        val oldBridge = products.resolve("SharedBridge_Shared")
+        project.configureCopyTask(task, "SharedRenamed")
+
+        oldBridge.setWritable(false)
+        try {
+            // Not every file system, or user, is stopped by a read-only directory
+            Assumptions.assumeTrue(!Files.isWritable(oldBridge.toPath()))
+            assertFailsWith<IOException> { task.copy() }
+        } finally {
+            oldBridge.setWritable(true)
+        }
+        assertEquals(listAfterFirstRun, copiedFilesList.readLines(), "The list lost track of the file that was not deleted")
+
+        task.copy()
+        assertFalse(oldBridge.exists(), "The directory of the old bridge headers stayed")
+    }
+
+    private fun Project.registerCopyTask(products: File, moduleName: String) =
+        tasks.register("copyDebugSPMIntermediates", CopySwiftExportIntermediatesForConsumer::class.java) { task ->
+            task.builtProductsDirectory.set(products)
+            configureCopyTask(task, moduleName)
+        }
+
+    /** Points [task] at what the pipeline produces for [moduleName]. */
+    private fun Project.configureCopyTask(task: CopySwiftExportIntermediatesForConsumer, moduleName: String) {
+        val outputs = projectDir.resolve("outputs/$moduleName")
+        val interfaces = outputs.resolve("interfaces").apply {
+            resolve("$moduleName.swiftmodule/arm64.swiftinterface").apply { parentFile.mkdirs(); writeText("") }
+        }
+        val includes = outputs.resolve("includes").apply {
+            resolve("SharedBridge_$moduleName/Shared.h").apply { parentFile.mkdirs(); writeText("") }
+        }
+        task.library.set(outputs.resolve("libSwiftExportBinary.a").apply { writeText("") })
+        task.libraryName.set("lib$moduleName.a")
+        task.interfaces.setFrom(interfaces)
+        task.includes.setFrom(includes)
     }
 }

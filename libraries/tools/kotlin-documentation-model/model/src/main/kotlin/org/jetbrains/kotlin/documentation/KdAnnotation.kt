@@ -33,8 +33,8 @@ sealed class KdAnnotationArgumentValue {
     data class EnumEntry(val enumEntryId: KdElementId) : KdAnnotationArgumentValue()
 
     @Serializable
-    @SerialName("classLikeValue")
-    data class Classlike(val classLikeId: KdElementId) : KdAnnotationArgumentValue()
+    @SerialName("classLike")
+    data class ClassLike(val classLikeId: KdElementId) : KdAnnotationArgumentValue()
 
     @Serializable
     @SerialName("annotation")

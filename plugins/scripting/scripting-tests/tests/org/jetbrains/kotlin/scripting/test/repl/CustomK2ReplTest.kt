@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.scripting.test.repl
 
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.cliArgument
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.scripting.test.CapturedHostProperties
 import org.jetbrains.kotlin.scripting.test.SCRIPT_TEST_BASE_COMPILER_ARGUMENTS_PROPERTY
@@ -14,7 +16,7 @@ import org.jetbrains.kotlin.scripting.test.captureHostConfigurationOnRefinement
 import org.jetbrains.kotlin.scripting.test.overriddenHostProperty
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.K2ReplCompiler
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.convertToFirViaLightTree
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.convertScriptToFir
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withMessageCollectorAndDisposable
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.FirReplHistoryProviderImpl
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.firReplHistoryProvider
@@ -398,6 +400,19 @@ class CustomK2ReplTest {
     }
 
     @Test
+    fun testSnippetsWithKmpParser() {
+        evalAndCheckSnippetsResultVals(
+            sequenceOf(
+                "val x = 42",
+                "fun f() = x * 2",
+                "f()",
+            ),
+            sequenceOf(null, null, 84),
+            baseCompilationConfiguration.with { compilerOptions.append(CommonCompilerArguments::useKmpParser.cliArgument) },
+        )
+    }
+
+    @Test
     fun testFunctionWithTheSameSignatureCanBeRedeclared() {
         evalAndCheckSnippetsWithReplReceiver1(
             sequenceOf(
@@ -497,7 +512,7 @@ class CustomK2ReplTest {
                 K2ReplCompiler.createCompilationState(messageCollector, disposable, baseCompilationConfiguration),
                 convertToFir = { session, diagnosticsReporter ->
                     convertedSources.add(name!!)
-                    convertToFirViaLightTree(session, diagnosticsReporter)
+                    convertScriptToFir(session, diagnosticsReporter)
                 }
             )
             @Suppress("DEPRECATION_ERROR")

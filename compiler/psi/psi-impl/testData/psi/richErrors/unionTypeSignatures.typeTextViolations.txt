@@ -1,1 +1,0 @@
-Type text mismatch: decompiled: test.Outer<X>.Inner<Y>? | test.Foo, stub-based: test.Outer.Inner<Y>? | test.Foo

@@ -79,13 +79,13 @@ KaNamedClassSymbol:
   companionObject: null
   contextReceivers: [
     KaContextReceiver:
-      label: Int
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []
         type: kotlin/Int
     KaContextReceiver:
-      label: s
+      label: null
       type: KaUsualClassType:
         annotations: []
         typeArguments: []

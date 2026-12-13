@@ -51,7 +51,6 @@ dependencies {
     api(project(":tools:kotlin-documentation-model:model"))
 
     implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
-    implementation(libs.kotlinx.coroutines.core)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.jsoup)
     implementation(libs.jetbrains.markdown)
@@ -88,7 +87,9 @@ dependencies {
     testFixturesImplementation(testFixtures(project(":generators:test-generator")))
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure-utils")))
     testFixturesImplementation(testFixtures(project(":compiler:test-infrastructure")))
+    testFixturesImplementation(testFixtures(project(":compiler:tests-common-new")))
     testFixturesImplementation(project(":core:language.targets.common"))
+    testFixturesImplementation(project(":core:language.targets.js"))
     testImplementation(intellijCore())
     testImplementation(libs.junit.jupiter.params)
 }

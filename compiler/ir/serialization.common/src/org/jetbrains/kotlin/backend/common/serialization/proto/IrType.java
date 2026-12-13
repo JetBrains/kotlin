@@ -118,6 +118,19 @@ public final class IrType extends
             kindCase_ = 5;
             break;
           }
+          case 50: {
+            org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.Builder subBuilder = null;
+            if (kindCase_ == 6) {
+              subBuilder = ((org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_).toBuilder();
+            }
+            kind_ = input.readMessage(org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.PARSER, extensionRegistry);
+            if (subBuilder != null) {
+              subBuilder.mergeFrom((org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_);
+              kind_ = subBuilder.buildPartial();
+            }
+            kindCase_ = 6;
+            break;
+          }
         }
       }
     } catch (org.jetbrains.kotlin.protobuf.InvalidProtocolBufferException e) {
@@ -161,6 +174,7 @@ public final class IrType extends
     ERROR(3),
     DNN(4),
     SIMPLE(5),
+    UNION(6),
     KIND_NOT_SET(0);
     private int value = 0;
     private KindCase(int value) {
@@ -173,6 +187,7 @@ public final class IrType extends
         case 3: return ERROR;
         case 4: return DNN;
         case 5: return SIMPLE;
+        case 6: return UNION;
         case 0: return KIND_NOT_SET;
         default: throw new java.lang.IllegalArgumentException(
           "Value is undefined for this oneof enum.");
@@ -274,6 +289,23 @@ public final class IrType extends
     return org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType.getDefaultInstance();
   }
 
+  public static final int UNION_FIELD_NUMBER = 6;
+  /**
+   * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+   */
+  public boolean hasUnion() {
+    return kindCase_ == 6;
+  }
+  /**
+   * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+   */
+  public org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType getUnion() {
+    if (kindCase_ == 6) {
+       return (org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_;
+    }
+    return org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.getDefaultInstance();
+  }
+
   private void initFields() {
   }
   private byte memoizedIsInitialized = -1;
@@ -306,6 +338,12 @@ public final class IrType extends
         return false;
       }
     }
+    if (hasUnion()) {
+      if (!getUnion().isInitialized()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+    }
     memoizedIsInitialized = 1;
     return true;
   }
@@ -327,6 +365,9 @@ public final class IrType extends
     }
     if (kindCase_ == 5) {
       output.writeMessage(5, (org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType) kind_);
+    }
+    if (kindCase_ == 6) {
+      output.writeMessage(6, (org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_);
     }
     output.writeRawBytes(unknownFields);
   }
@@ -356,6 +397,10 @@ public final class IrType extends
     if (kindCase_ == 5) {
       size += org.jetbrains.kotlin.protobuf.CodedOutputStream
         .computeMessageSize(5, (org.jetbrains.kotlin.backend.common.serialization.proto.IrSimpleType) kind_);
+    }
+    if (kindCase_ == 6) {
+      size += org.jetbrains.kotlin.protobuf.CodedOutputStream
+        .computeMessageSize(6, (org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_);
     }
     size += unknownFields.size();
     memoizedSerializedSize = size;
@@ -491,6 +536,9 @@ public final class IrType extends
       if (kindCase_ == 5) {
         result.kind_ = kind_;
       }
+      if (kindCase_ == 6) {
+        result.kind_ = kind_;
+      }
       result.bitField0_ = to_bitField0_;
       result.kindCase_ = kindCase_;
       return result;
@@ -517,6 +565,10 @@ public final class IrType extends
         }
         case SIMPLE: {
           mergeSimple(other.getSimple());
+          break;
+        }
+        case UNION: {
+          mergeUnion(other.getUnion());
           break;
         }
         case KIND_NOT_SET: {
@@ -549,6 +601,12 @@ public final class IrType extends
       }
       if (hasSimple()) {
         if (!getSimple().isInitialized()) {
+          
+          return false;
+        }
+      }
+      if (hasUnion()) {
+        if (!getUnion().isInitialized()) {
           
           return false;
         }
@@ -902,6 +960,70 @@ public final class IrType extends
      */
     public Builder clearSimple() {
       if (kindCase_ == 5) {
+        kindCase_ = 0;
+        kind_ = null;
+        
+      }
+      return this;
+    }
+
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public boolean hasUnion() {
+      return kindCase_ == 6;
+    }
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType getUnion() {
+      if (kindCase_ == 6) {
+        return (org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_;
+      }
+      return org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.getDefaultInstance();
+    }
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public Builder setUnion(org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType value) {
+      if (value == null) {
+        throw new NullPointerException();
+      }
+      kind_ = value;
+
+      kindCase_ = 6;
+      return this;
+    }
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public Builder setUnion(
+        org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.Builder builderForValue) {
+      kind_ = builderForValue.build();
+
+      kindCase_ = 6;
+      return this;
+    }
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public Builder mergeUnion(org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType value) {
+      if (kindCase_ == 6 &&
+          kind_ != org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.getDefaultInstance()) {
+        kind_ = org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType.newBuilder((org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType) kind_)
+            .mergeFrom(value).buildPartial();
+      } else {
+        kind_ = value;
+      }
+
+      kindCase_ = 6;
+      return this;
+    }
+    /**
+     * <code>optional .org.jetbrains.kotlin.backend.common.serialization.proto.IrUnionType union = 6;</code>
+     */
+    public Builder clearUnion() {
+      if (kindCase_ == 6) {
         kindCase_ = 0;
         kind_ = null;
         

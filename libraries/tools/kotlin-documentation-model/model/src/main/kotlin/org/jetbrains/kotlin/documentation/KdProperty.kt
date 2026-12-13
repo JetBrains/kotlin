@@ -44,7 +44,7 @@ data class KdProperty(
 
     val type: KdType,
     val typeParameters: List<KdTypeParameter>,
-    val extensionReceiverParameter: KdExtensionReceiverParameter?,
+    val extensionReceiver: KdExtensionReceiver?,
     val contextParameters: List<KdContextParameter>,
 
     /** Directly overridden declarations. */

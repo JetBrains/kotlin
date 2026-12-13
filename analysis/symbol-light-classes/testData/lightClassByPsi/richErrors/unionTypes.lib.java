@@ -42,11 +42,11 @@ public final class UnionTypes /* test.UnionTypes*/ {
 
   public final <T extends java.lang.Comparable<? super T>> void classAndUnionBound(@org.jetbrains.annotations.NotNull() T);// <T extends java.lang.Comparable<? super T>>  classAndUnionBound(T)
 
-  public final <T extends java.lang.Object & java.lang.Comparable<? super T>> void boundWithInterface(@org.jetbrains.annotations.NotNull() T);// <T extends java.lang.Object & java.lang.Comparable<? super T>>  boundWithInterface(T)
-
-  public final <T extends test.Base> void classAndUnionBound(@org.jetbrains.annotations.NotNull() T);// <T extends test.Base>  classAndUnionBound(T)
-
   public final <T> void bound(@org.jetbrains.annotations.NotNull() T);// <T>  bound(T)
+
+  public final <T> void boundWithInterface(@org.jetbrains.annotations.NotNull() T);// <T>  boundWithInterface(T)
+
+  public final <T> void classAndUnionBound(@org.jetbrains.annotations.NotNull() T);// <T>  classAndUnionBound(T)
 
   public final void aliasParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  aliasParameter(java.lang.Object)
 

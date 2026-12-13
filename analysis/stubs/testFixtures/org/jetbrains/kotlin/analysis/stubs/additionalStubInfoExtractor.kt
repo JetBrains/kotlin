@@ -20,17 +20,6 @@ import org.jetbrains.kotlin.psi.stubs.impl.*
 import java.lang.reflect.Modifier
 
 /**
- * Members that [extractAdditionInfo] must not render, keyed by the class declaring them.
- *
- * The key is the concrete stub class and not just the member name, so an unrelated stub
- * with a same-named member is still rendered.
- */
-private val IGNORED_ADDITIONAL_PROPERTIES: Map<Class<out StubElement<*>>, Set<String>> = mapOf(
-    // 'KotlinModifierListStubImpl.toString()' already renders the mask symbolically, e.g., 'MODIFIER_LIST[enum]'
-    KotlinModifierListStubImpl::class.java to setOf("hasAnyModifier"),
-)
-
-/**
  * Class files compiled with the default JVM target have this version.
  * It is rendered as [DEFAULT_CLASS_FILE_MAJOR_VERSION_PLACEHOLDER], so changing the default target does not change the test data.
  */
@@ -53,7 +42,6 @@ private fun IndentedTextBuilder.extractAdditionInfo(stub: StubElement<*>) {
     appendLine(adjustedStubText)
 
     withIndent {
-        val ignoredProperties = IGNORED_ADDITIONAL_PROPERTIES[stub::class.java].orEmpty()
         val additionalProperties = stub::class.java
             .declaredMethods
             .filter { method ->
@@ -62,8 +50,7 @@ private fun IndentedTextBuilder.extractAdditionInfo(stub: StubElement<*>) {
                 method.parameterTypes.isEmpty() &&
                         Modifier.isFinal(method.modifiers) &&
                         // An 'internal' member is mangled into "name$moduleName" and is plumbing rather than stub content
-                        '$' !in method.name &&
-                        method.name !in ignoredProperties
+                        '$' !in method.name
             }
             .sortedBy { it.name }
 
@@ -279,13 +266,32 @@ class KotlinContractRenderer(
         binaryLogicExpression: KtBinaryLogicExpression<KotlinTypeBean, Nothing?>,
         data: Nothing?,
     ) {
-        binaryLogicExpression.left.accept(this, data)
+        appendLogicOperand(binaryLogicExpression.left)
         printer.append(" ${binaryLogicExpression.kind.token} ")
-        binaryLogicExpression.right.accept(this, data)
+        appendLogicOperand(binaryLogicExpression.right)
     }
 
     override fun visitLogicalNot(logicalNot: KtLogicalNot<KotlinTypeBean, Nothing?>, data: Nothing?) {
-        logicalNot.arg.accept(this, data)
+        printer.append("!")
+        when (val arg = logicalNot.arg) {
+            is KtValueParameterReference<*, *>, is KtConstantReference<*, *> -> arg.accept(this, data)
+            else -> appendInParentheses(arg)
+        }
+    }
+
+    /** Nested logical operations are parenthesized, so the dump shows how they are grouped. */
+    private fun appendLogicOperand(operand: KtBooleanExpression<KotlinTypeBean, Nothing?>) {
+        if (operand is KtBinaryLogicExpression) {
+            appendInParentheses(operand)
+        } else {
+            operand.accept(this, null)
+        }
+    }
+
+    private fun appendInParentheses(element: KtContractDescriptionElement<KotlinTypeBean, Nothing?>) {
+        printer.append("(")
+        element.accept(this, null)
+        printer.append(")")
     }
 
     override fun visitIsInstancePredicate(isInstancePredicate: KtIsInstancePredicate<KotlinTypeBean, Nothing?>, data: Nothing?) {
@@ -309,6 +315,13 @@ class KotlinContractRenderer(
         data: Nothing?,
     ) {
         printer.append("param(").append(valueParameterReference.parameterIndex.toString()).append(")")
+    }
+
+    override fun visitBooleanValueParameterReference(
+        booleanValueParameterReference: KtBooleanValueParameterReference<KotlinTypeBean, Nothing?>,
+        data: Nothing?,
+    ) {
+        printer.append("bparam(").append(booleanValueParameterReference.parameterIndex.toString()).append(")")
     }
 
 

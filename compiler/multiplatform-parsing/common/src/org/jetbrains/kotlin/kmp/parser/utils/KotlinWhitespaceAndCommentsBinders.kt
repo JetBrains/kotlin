@@ -7,8 +7,7 @@ package org.jetbrains.kotlin.kmp.parser.utils
 
 import com.intellij.platform.syntax.SyntaxElementType
 import com.intellij.platform.syntax.parser.WhitespacesAndCommentsBinder
-import org.jetbrains.kotlin.kmp.lexer.BasicElementTypes
-import org.jetbrains.kotlin.kmp.lexer.KtTokens
+import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.utils.StringUtil
 
 internal object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
@@ -19,7 +18,7 @@ internal object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
 
         // 1. bind doc comment
         for (idx in tokens.indices.reversed()) {
-            if (tokens[idx] == KtTokens.DOC_COMMENT) return idx
+            if (tokens[idx] == KotlinSyntaxElementTypes.DOC_COMMENT) return idx
         }
 
         // 2. bind plain comments
@@ -27,10 +26,10 @@ internal object PrecedingCommentsBinder : WhitespacesAndCommentsBinder {
         tokens@ for (idx in tokens.indices.reversed()) {
             val tokenType = tokens[idx]
             when (tokenType) {
-                BasicElementTypes.WHITE_SPACE -> if (StringUtil.getLineBreakCount(getter.get(idx)) > 1) break@tokens
+                KotlinSyntaxElementTypes.WHITE_SPACE -> if (StringUtil.getLineBreakCount(getter.get(idx)) > 1) break@tokens
 
-                in KtTokens.COMMENTS -> {
-                    if (idx == 0 || tokens[idx - 1] == BasicElementTypes.WHITE_SPACE && StringUtil.containsLineBreak(getter.get(idx - 1))) {
+                in KotlinSyntaxElementTypes.COMMENTS -> {
+                    if (idx == 0 || tokens[idx - 1] == KotlinSyntaxElementTypes.WHITE_SPACE && StringUtil.containsLineBreak(getter.get(idx - 1))) {
                         result = idx
                     }
                 }
@@ -50,7 +49,7 @@ internal object PrecedingDocCommentsBinder : WhitespacesAndCommentsBinder {
         if (tokens.isEmpty()) return 0
 
         for (idx in tokens.indices.reversed()) {
-            if (tokens[idx] == KtTokens.DOC_COMMENT) return idx
+            if (tokens[idx] == KotlinSyntaxElementTypes.DOC_COMMENT) return idx
         }
 
         return tokens.size
@@ -68,9 +67,9 @@ internal object TrailingCommentsBinder : WhitespacesAndCommentsBinder {
         tokens@ for (idx in tokens.indices) {
             val tokenType = tokens[idx]
             when (tokenType) {
-                BasicElementTypes.WHITE_SPACE -> if (StringUtil.containsLineBreak(getter.get(idx))) break@tokens
+                KotlinSyntaxElementTypes.WHITE_SPACE -> if (StringUtil.containsLineBreak(getter.get(idx))) break@tokens
 
-                KtTokens.EOL_COMMENT, KtTokens.BLOCK_COMMENT -> result = idx + 1
+                KotlinSyntaxElementTypes.EOL_COMMENT, KotlinSyntaxElementTypes.BLOCK_COMMENT -> result = idx + 1
 
                 else -> break@tokens
             }
@@ -90,7 +89,7 @@ private class AllCommentsBinder(val isTrailing: Boolean) : WhitespacesAndComment
 
         // Skip one whitespace if needed. Expect that there can't be several consecutive whitespaces
         val endToken = tokens[if (isTrailing) size - 1 else 0]
-        val shift = if (endToken == BasicElementTypes.WHITE_SPACE) 1 else 0
+        val shift = if (endToken == KotlinSyntaxElementTypes.WHITE_SPACE) 1 else 0
 
         return if (isTrailing) size - shift else shift
     }
@@ -112,8 +111,8 @@ internal object BindFirstShebangWithWhitespaceOnly : WhitespacesAndCommentsBinde
     override fun getEdgePosition(
         tokens: List<SyntaxElementType>, atStreamEdge: Boolean, getter: WhitespacesAndCommentsBinder.TokenTextGetter
     ): Int {
-        if (tokens.firstOrNull() == KtTokens.SHEBANG_COMMENT) {
-            return if (tokens.getOrNull(1) == BasicElementTypes.WHITE_SPACE) 2 else 1
+        if (tokens.firstOrNull() == KotlinSyntaxElementTypes.SHEBANG_COMMENT) {
+            return if (tokens.getOrNull(1) == KotlinSyntaxElementTypes.WHITE_SPACE) 2 else 1
         }
 
         return 0

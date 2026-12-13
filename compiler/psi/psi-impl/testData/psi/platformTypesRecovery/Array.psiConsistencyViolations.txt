@@ -1,0 +1,3 @@
+Type text mismatch: PSI: Array<(out) Foo>!, stub-based: Array<Foo>
+Type text mismatch: PSI: Array<(out) Foo!>!, stub-based: Array<Foo>
+Type text mismatch: PSI: Array<(out) Array<(out) Foo>!>!, stub-based: Array<Array<Foo>>

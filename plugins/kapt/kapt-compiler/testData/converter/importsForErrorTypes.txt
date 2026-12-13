@@ -16,6 +16,6 @@ public final class ImportsForErrorTypesKt {
 
     @org.jetbrains.annotations.Nullable()
     public static final java.lang.Object test() {
-        return null;
+        throw null;
     }
 }

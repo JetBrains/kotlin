@@ -98,7 +98,11 @@ internal class KaFirAnonymousFunctionSymbol private constructor(
         }
 
     override val isExtension: Boolean
-        get() = entryPointImplementation { backingPsi?.isExtensionDeclaration() ?: firSymbol.isExtension }
+        get() = entryPointImplementation {
+            // KtFunctionLiteral doesn't declare its receiver in the code: the receiver comes from the expected type instead.
+            // So in this case, PSI-based check is skipped
+            (backingPsi as? KtNamedFunction)?.isExtensionDeclaration() ?: firSymbol.isExtension
+        }
 
     override fun createPointer(): KaSymbolPointer<KaAnonymousFunctionSymbol> = entryPointImplementation {
         psiBasedSymbolPointerOfTypeIfSource<KaAnonymousFunctionSymbol>()

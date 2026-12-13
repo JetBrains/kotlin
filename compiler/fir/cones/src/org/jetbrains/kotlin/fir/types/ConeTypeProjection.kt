@@ -29,7 +29,7 @@ sealed class ConeTypeProjection : TypeArgumentMarker {
 @Suppress("NOTHING_TO_INLINE")
 inline fun TypeArgumentMarker.asCone(): ConeTypeProjection = this as ConeTypeProjection
 
-@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR)
+@Deprecated(message = "This call is redundant, please just drop it", level = DeprecationLevel.ERROR, replaceWith = ReplaceWith("this"))
 fun ConeTypeProjection.asCone(): ConeTypeProjection = this
 
 object ConeStarProjection : ConeTypeProjection() {

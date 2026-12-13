@@ -27,7 +27,10 @@ import java.util.EnumSet
  * necessarily operate under a single-module view. Since class virtual files are cached, the performance impact from finding all files
  * instead of only the first is negligible.
  */
-internal class KotlinStandaloneJvmDependenciesIndex(roots: List<JavaRoot>) : JvmDependenciesIndexBase(roots, JvmRootEntryFactory.VFS) {
+internal class KotlinStandaloneJvmDependenciesIndex(
+    roots: List<JavaRoot>,
+    rootEntryFactory: JvmRootEntryFactory,
+) : JvmDependenciesIndexBase(roots, rootEntryFactory) {
     /**
      * Contains a list of virtual files for every class in a package. The [String] key represents each class's relative name, separated by
      * dots (see the section below for more detail).

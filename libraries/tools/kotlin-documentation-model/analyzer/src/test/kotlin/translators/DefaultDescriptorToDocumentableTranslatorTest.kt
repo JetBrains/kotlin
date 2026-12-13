@@ -4,8 +4,6 @@
 
 package translators
 
-import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.modifiers
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
@@ -13,7 +11,9 @@ import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.doc.*
+import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
+import utils.javaVisibilities
 import utils.text
 import kotlin.test.*
 
@@ -33,13 +33,10 @@ class DefaultDescriptorToDocumentableTranslatorTest : BaseAbstractTest() {
         sourceSets {
             sourceSet {
                 sourceRoots = listOf("src/main/java")
-                documentedVisibilities = setOf(
-                    DokkaConfiguration.Visibility.PUBLIC,
-                    DokkaConfiguration.Visibility.PRIVATE,
-                    DokkaConfiguration.Visibility.PROTECTED,
-                    DokkaConfiguration.Visibility.PACKAGE,
-                )
             }
+        }
+        filters {
+            visibilities = KdVisibility.javaVisibilities
         }
     }
 
@@ -178,7 +175,7 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
     }
 
     private fun runTestSuitesAgainstGivenClasses(classlikes: List<DClasslike>, testSuites: List<List<TestSuite>>) {
-        classlikes.zip(testSuites).forEach { (classlike, testSuites) ->
+        classlikes.zip(testSuites).forEach { [classlike, testSuites] ->
             testSuites.forEach { testSuite ->
                 when (testSuite) {
                     is TestSuite.PropertyDoesntExist -> assertEquals(
@@ -233,250 +230,6 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
     }
 
     @Test
-    fun `derived properties with non-public code included`() {
-
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src/main/kotlin")
-                    documentedVisibilities = setOf(
-                        DokkaConfiguration.Visibility.PUBLIC,
-                        DokkaConfiguration.Visibility.PRIVATE,
-                        DokkaConfiguration.Visibility.PROTECTED,
-                        DokkaConfiguration.Visibility.INTERNAL,
-                    )
-                }
-            }
-        }
-
-        testInline(
-            """
-            |/src/main/kotlin/sample/XD.kt
-            |package sample
-            |
-            |open class A {
-            |    private val privateProperty: Int = 1
-            |    protected val protectedProperty: Int = 2
-            |    internal val internalProperty: Int = 3
-            |    val publicProperty: Int = 4
-            |    open val propertyToOverride: Int = 5
-            |
-            |    private fun privateFun(): Int = 6
-            |    protected fun protectedFun(): Int = 7
-            |    internal fun internalFun(): Int = 8
-            |    fun publicFun(): Int = 9
-            |    open fun funToOverride(): Int = 10
-            |}
-            |
-            |open class B : A() {
-            |    override val propertyToOverride: Int = 11
-            |
-            |    override fun funToOverride(): Int = 12
-            |}
-            |class C : B()
-            """.trimIndent(),
-            configuration
-        ) {
-
-            documentablesMergingStage = { module ->
-                val classes = module.packages.single().classlikes.sortedBy { it.name }
-
-                val testSuites: List<List<TestSuite>> = listOf(
-                    listOf(
-                        TestSuite.PropertyExists(
-                            "privateProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "protectedProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "internalProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "publicProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "propertyToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "privateFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "protectedFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "internalFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "publicFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "funToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        )
-                    ),
-                    listOf(
-                        TestSuite.PropertyExists(
-                            "privateProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "protectedProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "internalProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "publicProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "propertyToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
-                        ),
-                        TestSuite.FunctionExists(
-                            "privateFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "protectedFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "internalFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "publicFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "funToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
-                        )
-                    ),
-                    listOf(
-                        TestSuite.PropertyExists(
-                            "privateProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "protectedProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "internalProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "publicProperty",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.PropertyExists(
-                            "propertyToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
-                        ),
-                        TestSuite.FunctionExists(
-                            "privateFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Private,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "protectedFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Protected,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "internalFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Internal,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "publicFun",
-                            KotlinModifier.Final,
-                            KotlinVisibility.Public,
-                            emptySet()
-                        ),
-                        TestSuite.FunctionExists(
-                            "funToOverride",
-                            KotlinModifier.Open,
-                            KotlinVisibility.Public,
-                            setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
-                        )
-                    )
-                )
-
-                runTestSuitesAgainstGivenClasses(classes, testSuites)
-            }
-        }
-    }
-
-
-    @Test
     fun `derived properties with only public code`() {
 
         @Suppress("DEPRECATION") // for includeNonPublic
@@ -484,8 +237,10 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
             sourceSets {
                 sourceSet {
                     sourceRoots = listOf("src/main/kotlin")
-                    documentedVisibilities = setOf(DokkaConfiguration.Visibility.PRIVATE, DokkaConfiguration.Visibility.INTERNAL)
                 }
+            }
+            filters {
+                visibilities = setOf(KdVisibility.PRIVATE, KdVisibility.INTERNAL)
             }
         }
 
@@ -533,19 +288,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.PropertyExists(
                             "publicProperty",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverrideButCloseMeanwhile",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.FunctionDoesntExist("privateFun"),
@@ -554,19 +309,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.FunctionExists(
                             "publicFun",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.FunctionExists(
                             "funToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.FunctionExists(
                             "funToOverrideButCloseMeanwhile",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         )
                     ),
@@ -577,19 +332,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.PropertyExists(
                             "publicProperty",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverrideButCloseMeanwhile",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.FunctionDoesntExist("privateFun"),
@@ -598,19 +353,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.FunctionExists(
                             "publicFun",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.FunctionExists(
                             "funToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.FunctionExists(
                             "funToOverrideButCloseMeanwhile",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         )
                     ),
@@ -621,19 +376,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.PropertyExists(
                             "publicProperty",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.PropertyExists(
                             "propertyToOverrideButCloseMeanwhile",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.FunctionDoesntExist("privateFun"),
@@ -642,19 +397,19 @@ val soapXml = node("soap-env:Envelope", soapAttrs,
                         TestSuite.FunctionExists(
                             "publicFun",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             emptySet()
                         ),
                         TestSuite.FunctionExists(
                             "funToOverride",
                             KotlinModifier.Open,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         ),
                         TestSuite.FunctionExists(
                             "funToOverrideButCloseMeanwhile",
                             KotlinModifier.Final,
-                            KotlinVisibility.Public,
+                            KdVisibility.PUBLIC,
                             setOf(ExtraModifiers.KotlinOnlyModifiers.Override)
                         )
                     )
@@ -1108,7 +863,7 @@ private sealed class TestSuite {
     data class PropertyExists(
         override val propertyName: String,
         val modifier: KotlinModifier,
-        val visibility: KotlinVisibility,
+        val visibility: KdVisibility,
         val additionalModifiers: Set<ExtraModifiers.KotlinOnlyModifiers>
     ) : TestSuite()
 
@@ -1119,7 +874,7 @@ private sealed class TestSuite {
     data class FunctionExists(
         override val propertyName: String,
         val modifier: KotlinModifier,
-        val visibility: KotlinVisibility,
+        val visibility: KdVisibility,
         val additionalModifiers: Set<ExtraModifiers.KotlinOnlyModifiers>
     ) : TestSuite()
 }

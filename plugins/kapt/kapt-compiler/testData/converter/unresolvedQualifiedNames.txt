@@ -1,0 +1,201 @@
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@Ref(value = {com.example.Missing.class, com.example.deep.Outer.Nested.class, gen.deep.Missing.class})
+/**
+ * @test/Ref(value = [])
+ * public final class test/Classes : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Classes {
+
+    public Classes() {
+        super();
+    }
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/En : kotlin/Annotation {
+ *
+ *   // signature: <init>(Lerror/NonExistentClass;)V
+ *   public constructor(value: error/NonExistentClass)
+ *
+ *   // getter: value()Lerror/NonExistentClass;
+ *   public final val value: error/NonExistentClass
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface En {
+
+    public abstract com.example.GenEnum value();
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@En(value = com.example.GenEnum.A)
+/**
+ * @test/En
+ * public final class test/EnumEntry : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class EnumEntry {
+
+    public EnumEntry() {
+        super();
+    }
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+/**
+ * public final class test/Known : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // companion object: Companion
+ *
+ *   // nested class: Companion
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class Known {
+
+    public Known() {
+        super();
+    }
+
+    /**
+     * public final companion object test/Known.Companion : kotlin/Any {
+     *
+     *   // signature: <init>()V
+     *   private constructor()
+     *
+     *   // module name: main
+     * }
+     */
+    @kotlin.Metadata()
+    public static final class Companion {
+
+        private Companion() {
+            super();
+        }
+    }
+    @org.jetbrains.annotations.NotNull()
+    public static final test.Known.Companion Companion = null;
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@Ref(value = {test.Known.Missing.class, test.Known.Missing.class, test.Missing.class, gen.Original.Nested.class})
+/**
+ * @test/Ref(value = [])
+ * public final class test/NestedClasses : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class NestedClasses {
+
+    public NestedClasses() {
+        super();
+    }
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@java.lang.annotation.Retention(value = java.lang.annotation.RetentionPolicy.RUNTIME)
+/**
+ * public final annotation class test/Ref : kotlin/Annotation {
+ *
+ *   // signature: <init>(Lkotlin/Array;)V
+ *   public constructor(vararg value: kotlin/reflect/KClass<*> (* kotlin/Array<out kotlin/reflect/KClass<*>> *))
+ *
+ *   // getter: value()[Ljava/lang/Class;
+ *   public final val value: kotlin/Array<out kotlin/reflect/KClass<*>>
+ *     public final get
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public abstract @interface Ref {
+
+    public abstract java.lang.Class<?>[] value();
+}
+
+////////////////////
+
+package test;
+
+import kotlin.reflect.KClass;
+import gen.Original;
+
+@com.example.Anno(value = @com.example.Nested(value = com.example.Missing.class), e = com.example.GenEnum.A, known = @test.Ref(value = {java.lang.String.class}))
+/**
+ * public final class test/UnresolvedAnnotation : kotlin/Any {
+ *
+ *   // signature: <init>()V
+ *   public constructor()
+ *
+ *   // module name: main
+ * }
+ */
+@kotlin.Metadata()
+public final class UnresolvedAnnotation {
+
+    public UnresolvedAnnotation() {
+        super();
+    }
+}

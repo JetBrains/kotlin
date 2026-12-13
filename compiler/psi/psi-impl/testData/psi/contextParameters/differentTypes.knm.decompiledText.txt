@@ -34,4 +34,6 @@
 
       context(@Anno _: @Anno suspend context(kotlin.Int) () -> kotlin.Unit, _: suspend context(kotlin.String) () -> kotlin.Boolean)
       public final fun contextParameter4(): kotlin.Unit { /* compiled code */ }
+
+      public final fun contextFunctionTypes(withReceiver: context(kotlin.Int) kotlin.String.() -> kotlin.Unit, suspendWithReceiver: suspend context(kotlin.Int) kotlin.String.() -> kotlin.Unit, nullable: (context(kotlin.Int) () -> kotlin.Unit)?, typeArgument: kotlin.collections.List<context(kotlin.String) () -> kotlin.Unit>): kotlin.Unit { /* compiled code */ }
   }

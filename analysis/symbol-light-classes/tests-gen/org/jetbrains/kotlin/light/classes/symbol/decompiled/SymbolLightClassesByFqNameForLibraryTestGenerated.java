@@ -227,6 +227,12 @@ public class SymbolLightClassesByFqNameForLibraryTestGenerated extends AbstractS
   }
 
   @Test
+  @TestMetadata("DeprecatedConstructorWithDefaultValues.kt")
+  public void testDeprecatedConstructorWithDefaultValues() {
+    run("DeprecatedConstructorWithDefaultValues.kt");
+  }
+
+  @Test
   @TestMetadata("DeprecatedEnumEntry.kt")
   public void testDeprecatedEnumEntry() {
     run("DeprecatedEnumEntry.kt");

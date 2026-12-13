@@ -47,7 +47,7 @@ public final class ArrayElements {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@SourceAnno() List<Missing> @Anno() [] @Anno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.@SourceAnno() List<Missing> @Anno() [] @Anno() [] values = null;
@@ -81,7 +81,7 @@ public final class Generic {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() List<java.util.@SourceAnno() List<Missing>> @Anno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.@Anno() List<java.util.@SourceAnno() List<Missing>> @Anno() [] values = null;
@@ -115,7 +115,7 @@ public final class MissingArrayElements {
 
     @org.jetbrains.annotations.NotNull()
     public final Missing @Anno() [] @Anno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final Missing @Anno() [] @Anno() [] values = null;
@@ -149,7 +149,7 @@ public final class NestedArrayElements {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() List<Missing> @Anno() [] @Anno() [] @SourceAnno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.@Anno() List<Missing> @Anno() [] @Anno() [] @SourceAnno() [] values = null;
@@ -197,19 +197,19 @@ public final class NonLastVararg {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@SourceAnno() String getFirst() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() List<java.util.@SourceAnno() List<Missing>> @Anno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.@Anno() List<java.util.@SourceAnno() List<Missing>> @Anno() [] values = null;
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.@Anno() String getLast() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.lang.@Anno() String last = null;
@@ -243,7 +243,7 @@ public final class ResolvedGeneric {
 
     @org.jetbrains.annotations.NotNull()
     public final java.util.@Anno() List<java.lang.@SourceAnno() Number> @Anno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final java.util.@Anno() List<java.lang.@SourceAnno() Number> @Anno() [] values = null;
@@ -277,7 +277,7 @@ public final class Simple {
 
     @org.jetbrains.annotations.NotNull()
     public final Missing @Anno() @SourceAnno() [] getValues() {
-        return null;
+        throw null;
     }
     @org.jetbrains.annotations.NotNull()
     private final Missing @Anno() @SourceAnno() [] values = null;

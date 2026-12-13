@@ -74,7 +74,7 @@ public enum E {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -117,7 +117,7 @@ public enum E2 {
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E2> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -156,12 +156,12 @@ public enum E3 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E3> getEntries() {
-        return null;
+        throw null;
     }
 }
 
@@ -212,26 +212,26 @@ public enum E4 {
 
     @org.jetbrains.annotations.NotNull()
     public final java.lang.String getA() {
-        return null;
+        throw null;
     }
     private final int b = 0;
 
     public final int getB() {
-        return 0;
+        throw null;
     }
     private final long c = 0L;
 
     public final long getC() {
-        return 0L;
+        throw null;
     }
     private final boolean d = false;
 
     public final boolean getD() {
-        return false;
+        throw null;
     }
 
     @org.jetbrains.annotations.NotNull()
     public static kotlin.enums.EnumEntries<E4> getEntries() {
-        return null;
+        throw null;
     }
 }

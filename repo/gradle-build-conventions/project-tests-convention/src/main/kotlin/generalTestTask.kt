@@ -225,6 +225,15 @@ internal fun Project.createGeneralTestTask(
                 val jdkHome = project.getToolchainJdkHomeFor(version).orNull ?: error("Can't find toolchain for $version")
                 environment(version.envName, jdkHome)
             }
+            // A run filtered with `--tests` (e.g., from the IDE) is too short for C2 compilations to pay off,
+            // while they compete with the tests for the CPU: C1 alone runs a single diagnostic test ~20% faster,
+            // and ~500-1000 of them 35-50% faster. `--tests` is applied after configuration, so check it here.
+            doFirst {
+                val test = this as Test
+                if (test.commandLineIncludePatterns.isNotEmpty()) {
+                    test.jvmArgs("-XX:TieredStopAtLevel=1")
+                }
+            }
         }
         body()
     }
@@ -239,9 +248,13 @@ internal fun Project.createGeneralTestTask(
                 description = "Carries Test configuration for test-data-manager"
 
                 testTaskInitializer()
-                // The IDE offers every `Test` task whose `testClassesDirs` cover a test source as a gutter run option.
-                // The test data manager reads only `classpath`, so dropping them hides the carrier from the gutter.
-                testClassesDirs = files()
+
+                // The IDE offers every `Test` task whose `testClassesDirs` cover a test source as a gutter run option, reading them
+                // in its sync: dropping them there hides the carrier from the gutter, while the test data manager reads them in a build
+                if (properties.isInIdeaSync.get()) {
+                    testClassesDirs = files()
+                }
+
                 onlyIf("configuration carrier; tests must not be executed") {
                     false
                 }

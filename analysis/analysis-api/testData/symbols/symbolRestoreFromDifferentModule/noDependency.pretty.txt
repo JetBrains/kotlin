@@ -1,4 +1,4 @@
-Inital from Sources of main:
+Initial from Sources of main:
 fun foo()
 
 Restored in Sources of restoreInContextOf:

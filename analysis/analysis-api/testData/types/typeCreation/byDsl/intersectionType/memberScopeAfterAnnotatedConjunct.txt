@@ -1,0 +1,45 @@
+KaType
+KaIntersectionType:
+  abbreviation: null
+  annotations: []
+  conjuncts: [
+    KaUsualClassType:
+      abbreviation: null
+      annotations: []
+      classId: I
+      qualifiers: [
+        KaResolvedClassTypeQualifier:
+          name: I
+          symbol: KaNamedClassSymbol(I)
+          typeArguments: []
+      ]
+      symbol: KaNamedClassSymbol(I)
+      typeArguments: []
+      isMarkedNullable: false
+      isNullable: false
+      hasFlexibleNullability: false
+      isRaw: false
+    KaUsualClassType:
+      abbreviation: null
+      annotations: []
+      classId: J
+      qualifiers: [
+        KaResolvedClassTypeQualifier:
+          name: J
+          symbol: KaNamedClassSymbol(J)
+          typeArguments: []
+      ]
+      symbol: KaNamedClassSymbol(J)
+      typeArguments: []
+      isMarkedNullable: false
+      isNullable: false
+      hasFlexibleNullability: false
+      isRaw: false
+  ]
+  isMarkedNullable: false
+  isNullable: false
+  hasFlexibleNullability: false
+  isRaw: false
+
+Rendered type:
+I & J

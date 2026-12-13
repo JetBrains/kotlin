@@ -188,9 +188,7 @@ abstract class AbstractConstructorGeneratorPart<T : ConeLombokAnnotations.Constr
             }
         }
 
-        val visibility =
-            if (privateConstructorMode) Visibilities.Private
-            else constructorInfo.accessLevel.toVisibility(classSymbol) ?: return
+        val visibilityFromConstructorInfo = constructorInfo.accessLevel.toVisibility(classSymbol) ?: return
         val variablesForParameters = getVariablesForParameters(targetClassSymbol)
         val valuesParameterCount = variablesForParameters.size
         val hasJavaOrigin = classSymbol.hasJavaOrigin
@@ -279,7 +277,7 @@ abstract class AbstractConstructorGeneratorPart<T : ConeLombokAnnotations.Constr
             builder.applyStatusAndValueParametersToFactoryOrConstructorAndBuildIt(
                 targetClassSymbol,
                 constructorOrFactorySymbol,
-                visibility,
+                visibility = if (privateConstructorMode) Visibilities.Private else visibilityFromConstructorInfo,
                 // Don't specify the property for Kotlin static constructors because Kotlin doesn't support companion blocks yet.
                 // As a workaround, generate a function inside a companion object and mark it with `@JvmStatic`
                 // (in the way as Logger generator works).

@@ -1,8 +1,10 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ALLOW_DANGEROUS_LANGUAGE_VERSION_TESTING
 // LANGUAGE_VERSION: 2.4
 // API_VERSION: 2.4
 // LATEST_LV_DIFFERENCE
+//    ^^^ Currently, LatestLV runner enables _other_ features like RichErrors which
+//    ^^^ force prerelease binaries for dependent module.
 
 // MODULE: m1
 // LANGUAGE: +CompanionBlocks +CompanionExtensions

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.cli;
 
-import com.intellij.openapi.util.io.FileUtil;
 import kotlin.Pair;
 import kotlin.collections.CollectionsKt;
 import kotlin.io.FilesKt;
@@ -29,6 +28,7 @@ import org.jetbrains.kotlin.test.TestDataAssertions;
 import org.jetbrains.kotlin.test.util.KtTestUtil;
 import org.jetbrains.kotlin.util.PerformanceManager;
 import org.jetbrains.kotlin.utils.ExceptionUtilsKt;
+import org.jetbrains.kotlin.utils.FileUtilKt;
 import org.jetbrains.kotlin.utils.KotlinNativePaths;
 import org.jetbrains.kotlin.utils.StringsKt;
 
@@ -101,7 +101,7 @@ public abstract class AbstractCliTest extends TestCaseWithTmpdir {
         String testDataAbsoluteDir = ForTestCompileRuntime.transformTestDataPath(testDataDir).getAbsolutePath();
         String output = pureOutput
                 .replace(testDataAbsoluteDir, TESTDATA_DIR)
-                .replace(FileUtil.toSystemIndependentName(testDataAbsoluteDir), TESTDATA_DIR);
+                .replace(FileUtilKt.toSystemIndependentName(testDataAbsoluteDir), TESTDATA_DIR);
         String normalizedOutputWithoutExitCode = CompilerTestUtil.normalizeCompilerOutput(output, tmpdir);
 
         return exitCode == null ? normalizedOutputWithoutExitCode : (normalizedOutputWithoutExitCode + exitCode + "\n");

@@ -26,7 +26,6 @@ import com.intellij.core.JavaCoreProjectEnvironment
 import com.intellij.lang.jvm.facade.JvmElementProvider
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.extensions.ExtensionsArea
-import com.intellij.openapi.util.io.FileUtilRt
 import com.intellij.openapi.vfs.PersistentFSConstants
 import com.intellij.openapi.vfs.VirtualFileSystem
 import com.intellij.psi.PsiElementFinder
@@ -56,6 +55,7 @@ import org.jetbrains.kotlin.load.java.structure.impl.source.JavaElementSourceFac
 import org.jetbrains.kotlin.load.java.structure.impl.source.JavaFixedElementSourceFactory
 import org.jetbrains.kotlin.resolve.jvm.KotlinCliJavaFileManager
 import org.jetbrains.kotlin.resolve.jvm.KotlinJavaPsiFacade
+import org.jetbrains.kotlin.utils.FileUtilKt
 
 abstract class KotlinCoreProjectEnvironmentBase(
     disposable: Disposable,
@@ -146,7 +146,7 @@ class KotlinCoreProjectEnvironment(
         @Suppress("DEPRECATION")
         PersistentFSConstants::class.java.getDeclaredField("ourMaxIntellisenseFileSize")
             .apply { isAccessible = true }
-            .setInt(null, FileUtilRt.LARGE_FOR_CONTENT_LOADING)
+            .setInt(null, FileUtilKt.LARGE_FOR_CONTENT_LOADING)
 
         registerProjectServices()
 

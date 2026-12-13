@@ -23,7 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils;
 
-import static com.intellij.openapi.util.io.FileUtil.toSystemDependentName;
+import static org.jetbrains.kotlin.utils.FileUtilKt.toSystemDependentName;
 
 public class MessageUtil {
     private MessageUtil() {}

@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.TransitiveSwiftP
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.locateOrRegisterSwiftPMDependenciesExtension
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testing.prettyPrinted
-import org.jetbrains.kotlin.gradle.uklibs.include
+import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle

@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.getContainingFile
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.parentDeclarationsWithFir
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.psi
 import org.jetbrains.kotlin.fir.FirElementWithResolveState
 import org.jetbrains.kotlin.fir.FirSession
@@ -43,7 +44,6 @@ import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.ir.util.kotlinPackageFqn
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
-import org.jetbrains.kotlin.psi.psiUtil.parents
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
 context(relationProvider: KaFirSymbolRelationProvider, analysisSession: KaFirSession)
@@ -339,12 +339,5 @@ private fun getContainingPsiForFakeSource(source: KtSourceElement): KtDeclaratio
     }
 }
 
-private fun PsiElement.getContainingPsiDeclaration(): KtDeclaration? {
-    for (parent in parents) {
-        if (parent is KtDeclaration && parent !is KtDestructuringDeclaration) {
-            return parent
-        }
-    }
-
-    return null
-}
+private fun PsiElement.getContainingPsiDeclaration(): KtDeclaration? =
+    parentDeclarationsWithFir(withSelf = false).firstOrNull { it !is KtDestructuringDeclaration }

@@ -1,0 +1,7 @@
+Initial from Sources of main:
+override var foo: kotlin.String!
+  get()
+  set(value: kotlin.String!)
+
+Restored in Sources of restoreInContextOf:
+<NOT RESTORED>

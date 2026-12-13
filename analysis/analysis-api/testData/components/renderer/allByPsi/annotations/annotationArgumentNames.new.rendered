@@ -1,0 +1,23 @@
+annotation class Tag(val `when`: Int, val `class`: String, val `with space`: Boolean, val plain: Int)
+
+annotation class Nested(val `in`: Int)
+
+annotation class Container(val `object`: Nested, val `fun`: Array<Nested>)
+
+@Target(allowedTargets = [AnnotationTarget.TYPE])
+annotation class TypeTag(val `is`: Int)
+
+@Tag(`when` = 1, `class` = "text", `with space` = true, plain = 2)
+class Annotated
+
+@Tag(`when` = 3, `class` = "positional", `with space` = false, plain = 4)
+class AnnotatedByPosition
+
+@Container(`object` = Nested(`in` = 1), `fun` = [Nested(`in` = 2), Nested(`in` = 3)])
+class WithNestedAnnotations
+
+fun annotatedType(value: @TypeTag(`is` = 5) String)
+
+val annotatedGetter: Int
+  @Tag(`when` = 6, `class` = "getter", `with space` = false, plain = 7)
+  get

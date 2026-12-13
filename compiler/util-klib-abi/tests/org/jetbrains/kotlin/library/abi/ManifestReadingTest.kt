@@ -5,11 +5,14 @@
 
 package org.jetbrains.kotlin.library.abi
 
-import com.intellij.openapi.util.io.FileUtil.createTempDirectory
-import org.jetbrains.kotlin.library.*
+import org.jetbrains.kotlin.library.KLIB_PROPERTY_IR_PROVIDER
+import org.jetbrains.kotlin.library.KotlinLibraryVersioning
+import org.jetbrains.kotlin.library.SerializedIrModule
 import org.jetbrains.kotlin.library.impl.BuiltInsPlatform
+import org.jetbrains.kotlin.library.parseKotlinAbiVersion
 import org.jetbrains.kotlin.library.writer.KlibWriter
 import org.jetbrains.kotlin.library.writer.includeIr
+import org.jetbrains.kotlin.utils.FileUtilKt.createTempDirectory
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
