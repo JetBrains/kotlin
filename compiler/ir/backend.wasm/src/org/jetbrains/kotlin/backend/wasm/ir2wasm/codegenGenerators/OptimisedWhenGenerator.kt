@@ -99,7 +99,6 @@ internal fun BodyGenerator.tryGenerateOptimisedWhen(
     val selectorLocal = functionContext.referenceLocal(SyntheticLocalType.TABLE_SWITCH_SELECTOR)
     generateExpression(subject)
 
-    // TODO test
     val noLocation = SourceLocation.NoLocation("When's binary search infra")
     body.buildSetLocal(selectorLocal, noLocation)
 
@@ -285,7 +284,6 @@ private fun <T> BodyGenerator.createBinaryTable(
     thenBody: (T) -> Unit,
     elseBody: () -> Unit
 ) {
-    // TODO test
     val location = SourceLocation.NoLocation("When's binary search infra")
 
     val size = toExcl - fromIncl
