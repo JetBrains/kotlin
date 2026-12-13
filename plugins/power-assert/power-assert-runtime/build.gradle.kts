@@ -35,6 +35,19 @@ kotlin {
     }
 
     targets.all {
+        if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
+            compilerOptions {
+                // TODO(KT-50876) Required for reproducible builds.
+                freeCompilerArgs.add("-Xklib-relative-path-base=${layout.buildDirectory.get().asFile},${layout.projectDirectory.asFile},$rootDir",)
+            }
+        }
+
+        if (name == "metadata") {
+            mavenPublication {
+                project.logger.warn("KT-85034 is fixed in bootstrap KGP. Remove the metadata publication workaround in ${project.path}.")
+            }
+            return@all
+        }
         configureSbomForTarget()
         mavenPublication {
             // Maven Central requires a Javadoc classified artifact for every non-'pom` publication.
@@ -52,12 +65,6 @@ kotlin {
                     KotlinPlatformType.androidJvm -> error("unexpected platform type; was a JVM android target added accidentally?")
                 },
             )
-        }
-        if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
-            compilerOptions {
-                // TODO(KT-50876) Required for reproducible builds.
-                freeCompilerArgs.add("-Xklib-relative-path-base=${layout.buildDirectory.get().asFile},${layout.projectDirectory.asFile},$rootDir",)
-            }
         }
     }
 
@@ -137,3 +144,19 @@ tasks.withType<Test>().configureEach {
 }
 
 configureDefaultPublishing()
+
+// TODO(KT-85034): Remove when bootstrap KGP invokes mavenPublication for metadata.
+publishing {
+    publications.configureEach {
+        if (this is MavenPublication && name == "kotlinMultiplatform") {
+            // Maven Central requires a Javadoc classified artifact for every non-'pom` publication.
+            artifact(emptyJavadocJar)
+            project.configureSbomForTarget(kotlin.targets["metadata"], this)
+            configureKotlinPomAttributes(
+                project = project,
+                explicitDescription = provider { project.description },
+                explicitName = provider { project.description },
+            )
+        }
+    }
+}
