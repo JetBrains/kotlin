@@ -38,6 +38,10 @@ class Outer {
     // Inner class cannot be static, should have UTILITY_CLASS_ON_INNER_CLASS
     <!UTILITY_CLASS_ON_INNER_CLASS!>@UtilityClass<!>
     inner class InnerUtility
+
+    // Open class cannot be final, should have UTILITY_CLASS_ON_OPEN_CLASS
+    <!UTILITY_CLASS_ON_OPEN_CLASS!>@UtilityClass<!>
+    open class OpenUtility
 }
 
 fun test() {

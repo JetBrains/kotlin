@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.lombok.checkers
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -50,13 +51,28 @@ object FirLombokUtilityClassChecker : FirRegularClassChecker(MppCheckerKind.Plat
             return
         }
 
-        if (declaration !is FirJavaClass && declaration.symbol.isInner) {
-            reporter.reportOn(
-                source,
-                LombokFirDiagnostics.UTILITY_CLASS_ON_INNER_CLASS,
-                context,
-            )
-            return
+        if (declaration !is FirJavaClass) {
+            var hasInvalidModifier = false
+
+            if (declaration.symbol.isInner) {
+                reporter.reportOn(
+                    source,
+                    LombokFirDiagnostics.UTILITY_CLASS_ON_INNER_CLASS,
+                    context,
+                )
+                hasInvalidModifier = true
+            }
+
+            if (declaration.status.modality == Modality.OPEN) {
+                reporter.reportOn(
+                    source,
+                    LombokFirDiagnostics.UTILITY_CLASS_ON_OPEN_CLASS,
+                    context,
+                )
+                hasInvalidModifier = true
+            }
+
+            if (hasInvalidModifier) return
         }
 
         val enclosingClasses = context.containingDeclarations

@@ -74,17 +74,15 @@ class LombokUtilityClassStatusTransformer(session: FirSession) : FirStatusTransf
         containingClass: FirClassLikeSymbol<*>?,
         isLocal: Boolean,
     ): FirClassLikeDeclarationStatus {
-        val isUtilityClass = session.lombokService.getUtilityClass(regularClass.symbol) != null
-        val modality = if (isUtilityClass) Modality.FINAL else status.modality
-
         if (regularClass !is FirJavaClass)
-            return status.copy(modality = modality)
+            return status
 
+        val isUtilityClass = session.lombokService.getUtilityClass(regularClass.symbol) != null
         val isInUtilityClass = !isLocal && containingClass is FirClassSymbol &&
                 session.lombokService.getUtilityClass(containingClass) != null
 
         return status.copy(
-            modality = modality,
+            modality = if (isUtilityClass) Modality.FINAL else status.modality,
             isInner = status.isInner && !isUtilityClass && !isInUtilityClass
         )
     }

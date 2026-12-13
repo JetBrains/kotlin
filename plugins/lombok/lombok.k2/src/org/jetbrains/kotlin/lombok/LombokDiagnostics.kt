@@ -86,6 +86,7 @@ import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_CANNOT_HAV
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_INNER_CLASS
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_LOCAL_CLASS
+import org.jetbrains.kotlin.lombok.LombokFirDiagnostics.UTILITY_CLASS_ON_OPEN_CLASS
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import kotlin.getValue
@@ -158,6 +159,7 @@ object LombokFirDiagnostics : KtDiagnosticsContainer() {
 
     val UTILITY_CLASS_ON_LOCAL_CLASS by error0()
     val UTILITY_CLASS_ON_INNER_CLASS by error0()
+    val UTILITY_CLASS_ON_OPEN_CLASS by error0()
     val UTILITY_CLASS_CANNOT_BE_MADE_STATIC by error0()
     val UTILITY_CLASS_CANNOT_HAVE_DECLARED_CONSTRUCTORS by error0()
     val UTILITY_CLASS_ONLY_SUPPORTED_ON_CLASS by error0()
@@ -416,6 +418,10 @@ object LombokFirDiagnosticsMessages : BaseDiagnosticRendererFactory() {
         map.put(
             UTILITY_CLASS_ON_INNER_CLASS,
             "@UtilityClass cannot be placed on an inner class."
+        )
+        map.put(
+            UTILITY_CLASS_ON_OPEN_CLASS,
+            "@UtilityClass cannot be placed on an open class."
         )
         map.put(
             UTILITY_CLASS_CANNOT_BE_MADE_STATIC,
