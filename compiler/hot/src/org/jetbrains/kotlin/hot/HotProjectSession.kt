@@ -87,6 +87,11 @@ class HotProjectSession(
     )
 
     init {
+        // The work root is derived state: every daemon instance compiles everything from
+        // scratch in its cold wave, and a stale root (with generation directories left by
+        // an older, differently-numbered session) would only confuse the units. Start clean.
+        workRoot.listFiles()?.forEach { it.deleteRecursively() }
+
         val unionArguments = unionArguments(descriptor)
         val unionConfiguration = configurationFor(unionArguments, Disposer.newDisposable("hot-union-configuration"))
         projectEnvironment = JvmFrontendPipelinePhase.createProjectEnvironment(unionConfiguration, rootDisposable)

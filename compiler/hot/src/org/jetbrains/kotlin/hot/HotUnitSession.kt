@@ -176,6 +176,7 @@ class HotUnitSession(
             upstreamTier = null
         }
 
+        var generationDir: File? = null
         return try {
             val upstream = upstreamTier ?: buildUpstreamTier(tier).also { upstreamTier = it }
             val mergedList = buildMergedList(tier, upstream)
@@ -183,27 +184,28 @@ class HotUnitSession(
             // A fresh generation directory is both the staging area and (on green) the
             // committed output: a NEW classpath root is how the environment learns about
             // freshly compiled classes, so outputs are never overwritten in place.
-            val generationDir = File(outputHome, "gen-$generation")
-            generationDir.deleteRecursively()
-            generationDir.mkdirs()
-            configuration.outputDirectory = generationDir
+            val dir = File(outputHome, "gen-$generation")
+            generationDir = dir
+            dir.deleteRecursively()
+            dir.mkdirs()
+            configuration.outputDirectory = dir
 
             val configurationArtifact = ConfigurationPipelineArtifact(configuration, rootDisposable)
             val frontend = HotUnitFrontendPipelinePhase(this, tier, upstream, mergedList)
                 .executePhaseIsolatedWithActions(configurationArtifact)
-                ?: return red(start)
+                ?: return red(start, dir)
             val pluginsFrontend = FrontendFilesForPluginsGenerationPipelinePhase<JvmFrontendPipelineArtifact>()
                 .executePhaseIsolatedWithActions(frontend)
-                ?: return red(start)
+                ?: return red(start, dir)
             val fir2Ir = JvmFir2IrPipelinePhase.executePhaseIsolatedWithActions(pluginsFrontend)
-                ?: return red(start)
+                ?: return red(start, dir)
             val lowered = JvmLoweringsPipelinePhase.executePhaseIsolatedWithActions(fir2Ir)
-                ?: return red(start)
+                ?: return red(start, dir)
             val backend = JvmCodegenPipelinePhase.executePhaseIsolatedWithActions(lowered)
-                ?: return red(start)
-            JvmWriteOutputsPhase.executePhaseIsolatedWithActions(backend) ?: return red(start)
+                ?: return red(start, dir)
+            JvmWriteOutputsPhase.executePhaseIsolatedWithActions(backend) ?: return red(start, dir)
 
-            commitGeneration(generationDir)
+            commitGeneration(dir)
             committedUpstreamFingerprints = upstreamFingerprints
             committedExternalFingerprint = externalFingerprint
 
@@ -213,6 +215,7 @@ class HotUnitSession(
         } catch (t: Throwable) {
             log("transaction $generation failed: $t")
             t.printStackTrace()
+            generationDir?.deleteRecursively()
             HotResult(HotState.RED, generation, elapsedMs(start), lastGreenArtifact, errors = 1)
         }
     }
@@ -258,12 +261,16 @@ class HotUnitSession(
             return
         }
         projectEnvironment.updateClasspath(listOf(generationDir))
+        val previousCommitted = outputDir
         outputDir = generationDir
-        val generations = outputHome.listFiles { file -> file.name.startsWith("gen-") }
-            ?.sortedBy { it.name.removePrefix("gen-").toIntOrNull() ?: 0 }
+        // Keep the committed generation and the one before it (a dependent's still-resident
+        // tier may read the predecessor); delete every other generation directory. The
+        // choice is by COMMITTED STATE, not by directory numbers: transaction numbers
+        // restart with every daemon, so numbering cannot identify what is live.
+        outputHome.listFiles { file -> file.name.startsWith("gen-") }
             .orEmpty()
-        // keep the current generation and its immediate predecessor; delete older ones
-        generations.dropLast(2).forEach { it.deleteRecursively() }
+            .filter { it != outputDir && it != previousCommitted }
+            .forEach { it.deleteRecursively() }
     }
 
     private fun resetCollectors() {
@@ -274,7 +281,13 @@ class HotUnitSession(
         configuration.diagnosticsCollector = DiagnosticsCollectorImpl()
     }
 
-    private fun red(start: Long): HotResult {
+    /**
+     * A red transaction discards its staging generation directory: an abandoned
+     * directory would shift the retention numbering and could later displace the
+     * COMMITTED generation of the unit (whose dependents still read it).
+     */
+    private fun red(start: Long, stagingDir: File?): HotResult {
+        stagingDir?.deleteRecursively()
         val collector = configuration.diagnosticsCollector
         FirDiagnosticsCompilerResultsReporter.reportToMessageCollector(collector, configuration)
         @OptIn(MessageCollectorAccess::class)
