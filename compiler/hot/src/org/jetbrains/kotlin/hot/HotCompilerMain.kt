@@ -199,7 +199,7 @@ private fun pushArtifact(result: HotResult, pushTarget: HotPushTarget): PushOutc
  * `plugin:koder:output-dir` option (with the `KODER_DUMP_DIR` env fallback), file name from the
  * module name, sanitized exactly like the dumper sanitizes the IR module fragment name.
  */
-private fun resolveArtifactFile(arguments: K2JVMCompilerArguments, configuration: org.jetbrains.kotlin.config.CompilerConfiguration): File? {
+internal fun resolveArtifactFile(arguments: K2JVMCompilerArguments, configuration: org.jetbrains.kotlin.config.CompilerConfiguration): File? {
     val outputDir = arguments.pluginOptions
         .firstOrNull { it.startsWith("plugin:koder:output-dir=") }
         ?.substringAfter('=')
@@ -209,4 +209,4 @@ private fun resolveArtifactFile(arguments: K2JVMCompilerArguments, configuration
     return File(outputDir, "$moduleName.kir")
 }
 
-private fun sanitizeModuleName(name: String): String = name.replace(Regex("[^A-Za-z0-9_+-]"), "")
+internal fun sanitizeModuleName(name: String): String = name.replace(Regex("[^A-Za-z0-9_+-]"), "")

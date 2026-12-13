@@ -10,21 +10,34 @@ import com.sun.net.httpserver.HttpServer
 import java.io.File
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
+
+/**
+ * One extra route of the hot compiler daemon's HTTP control surface. The handler returns
+ * the response body (empty string = it already responded itself, e.g. with a 400).
+ */
+class HotControlRoute(
+    /** Absolute path, e.g. `/hot/source`. */
+    val path: String,
+    val handle: (HttpExchange) -> String,
+)
 
 /**
  * A tiny HTTP control surface for the hot compiler daemon, so build tools (and AI agents)
  * can manage a long-lived daemon process without scraping logs:
  *
  *   GET  /hot/status   — the daemon status document (JSON)
- *   POST /hot/compile  — run one transaction now (synchronous), returns the updated status
+ *   POST /hot/compile  — run one transaction now (synchronous), returns the result
  *   POST /hot/target    — set the KoDeR push URL, e.g. {"url":"http://localhost:8090"}
  *   POST /hot/exit      — stop watching and exit the daemon cleanly
  *
- * The daemon binds an ephemeral port on 127.0.0.1 and writes it (plus the PID) into the
- * file named by `--hot-control=<file>`; the tooling that spawned the daemon reads that file
- * to reconnect, which is how one hot session survives many CLI invocations.
+ * plus any [HotControlRoute] the daemon adds (the multi-unit daemon adds the
+ * source-submission and library-registry endpoints).
+ *
+ * The daemon binds an ephemeral port (on [host], default loopback) and writes it (plus
+ * the PID) into the file named by `--hot-control=<file>`; the tooling that spawned the
+ * daemon reads that file to reconnect, which is how one hot session survives many CLI
+ * invocations.
  *
  * The [compileNow] callback must serialize transactions with the watch loop (the daemon's
  * main guards both with one lock) — the control server itself is stateless about compiles.
@@ -34,8 +47,11 @@ class HotControlServer(
     private val compileNow: () -> String,
     private val pushTarget: HotPushTarget,
     private val onExit: () -> Unit,
+    host: String = "127.0.0.1",
+    port: Int = 0,
+    extraRoutes: List<HotControlRoute> = emptyList(),
 ) {
-    private val server: HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+    private val server: HttpServer = HttpServer.create(InetSocketAddress(host, port), 0)
 
     val port: Int get() = server.address.port
 
@@ -71,6 +87,9 @@ class HotControlServer(
                 """{"ok":true}"""
             }
         }
+        for (route in extraRoutes) {
+            server.createContext(route.path) { exchange -> handle(exchange) { route.handle(exchange) } }
+        }
         server.start()
     }
 
@@ -100,12 +119,14 @@ class HotControlServer(
             pushTarget: HotPushTarget,
             portFile: File,
             onExit: () -> Unit,
+            host: String = "127.0.0.1",
+            extraRoutes: List<HotControlRoute> = emptyList(),
         ): HotControlServer? {
             return try {
-                val server = HotControlServer(status, compileNow, pushTarget, onExit)
+                val server = HotControlServer(status, compileNow, pushTarget, onExit, host, extraRoutes = extraRoutes)
                 portFile.parentFile?.mkdirs()
                 portFile.writeText("""{"port":${server.port}}""" + "\n")
-                System.err.println("[hot] control on 127.0.0.1:${server.port} (handshake: $portFile)")
+                System.err.println("[hot] control on $host:${server.port} (handshake: $portFile)")
                 server
             } catch (t: Throwable) {
                 System.err.println("[hot] control server failed to start: $t (continuing without it)")

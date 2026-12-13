@@ -55,6 +55,80 @@ every correct answer. Granularity is a latency property, not a correctness one.
 Per-file granularity (re-resolve only changed files + dependents) is the v2 optimization;
 see "Roadmap" below.
 
+## Multi-unit mode: one daemon, one project
+
+`HotProjectMainKt` runs the hot compiler over a *project*: many compilation units in one
+daemon, one shared project environment, libraries parsed once for everyone.
+
+```
+java -cp kotlin-compiler.jar:hot.jar org.jetbrains.kotlin.hot.HotProjectMainKt \
+    --hot-project=descriptor.json
+    [--hot-koder=http://localhost:8090] [--hot-status=<file>] [--hot-control=<file>]
+    [--hot-work=<dir>] [--hot-host=<addr>] [--hot-debounce=<ms>] [--hot-poll=<ms>] [--hot-once]
+```
+
+The descriptor declares the library registry, one unit per compiler invocation (a full
+`kotlinc` argument list — sources, external `-cp`, plugins, options) and the
+inter-unit dependency edges. A unit's upstream units' *compiled outputs* are injected
+into its compile classpath automatically; its `args` list only external libraries.
+
+```json
+{
+  "libraries": ["/repo/stdlib.jar"],
+  "units": [
+    {"name": "domain", "args": ["domain/src", "-module-name", "domain",
+                                 "-cp", "/repo/stdlib.jar"], "dependsOn": []},
+    {"name": "server", "args": ["server/src", "-module-name", "server",
+                                 "-cp", "/repo/stdlib.jar:/repo/ktor.jar"],
+                       "dependsOn": ["domain"]}
+  ]
+}
+```
+
+**Library tiers.** The dominant fixed cost of a cold compile is library parsing and
+deserialization. Units whose external library set (and language settings, and compiler
+plugins) are equal share ONE resident *library tier* — shared-library + library FIR
+sessions with all their deserialization caches — keyed by that set. A unit's tier is read
+by every one of its recompiles and by every other unit in the group; only the tier's
+*fresh* source session is rebuilt per transaction. Units with different external sets
+get their own tier, so N units never pay N× the cost of parsing the same stdlib.
+
+**Upstream tiers.** Each unit additionally holds a (resident) library session over the
+live output directories of the units it depends on — tiny compared to a library tier —
+rebuilt exactly when those outputs change. A green transaction commits its classes to a
+FRESH generation directory registered in the project environment (the REPL's
+`updateClasspath` mechanism — a new classpath root is how the environment sees freshly
+compiled classes), so a downstream tier rebuild reads a coherent new ABI; a byte-identical
+commit keeps the previous generation and moves nothing.
+
+**Waves.** All recompilation happens in waves: the set of dirty units (from watching or
+the control API) expands to transitive dependents — but a dependent recompiles only when
+an upstream unit *produced a different output* (output fingerprint: sorted `path:size`
+of the committed generation), so a leaf edit does not cascade, while an ABI edit does.
+Units compile and push in topological order (dependencies first), which is also the
+order the KoDeR VM applies KIR modules in. An unchanged KIR artifact (byte-identical
+dump) is not pushed at all.
+
+**Control API extensions** (multi-unit mode adds to the single-module endpoints):
+
+| method & path              | body / effect                                                            |
+|---|---|
+| `POST /hot/source`         | `{"path": "...", "content": "..."}` or `{"path": "...", "patch": "<unified diff>"}` — writes the file of the owning unit (or errors listing the owners) and recompiles it |
+| `POST /hot/library/load`   | `{"path": "/abs/lib.jar"}` — registers + indexes a library               |
+| `POST /hot/library/unload` | `{"path": "/abs/lib.jar"}` — drops it; affected units recompile against a tier without it (red until their descriptors stop referencing it) |
+| `GET  /hot/units`          | the units, their dependencies, watch roots and output directories        |
+| `POST /hot/units`          | `{"name": "...", "args": [...], "dependsOn": [...]}` replaces/creates a unit in place; `{"name": "...", "remove": true}` removes it |
+
+`GET /hot/status` is a per-unit document: `{"generation", "state", "ms", "errors", "units":
+[{"name", "state", "generation", "ms", "errors", "skipped", "artifact", "pushed", ...}]}` —
+the aggregate state is GREEN only when every unit's last transaction was green.
+
+Granularity note: recompiles are whole-unit (like the single-module daemon's whole-module
+re-resolution — every change class has cold-compile semantics by construction); the
+*inter-unit* granularity is what the fingerprint logic above buys: dependents of an
+unchanged output skip entirely. Finer-grained intra-unit IC (Gradle's lookup-based
+invalidation) is the v2 path described below.
+
 ## Rollback semantics
 
 | situation | behavior |

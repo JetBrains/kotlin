@@ -24,6 +24,10 @@ import java.io.File
  *   transaction starts (editors save in bursts; this coalesces them into one compile)
  * @property pollMs source-watching poll interval
  * @property once compile exactly once (cold start) and exit; used by scripts and tests
+ * @property projectFile the multi-unit project descriptor (`--hot-project=<file>`);
+ *   present = the daemon runs in multi-unit mode ([HotProjectSession])
+ * @property workDir where multi-unit outputs (per-unit class directories) live
+ * @property host address the control server binds; default `127.0.0.1` (loopback only)
  */
 data class HotOptions(
     val koderUrl: String?,
@@ -32,6 +36,12 @@ data class HotOptions(
     val debounceMs: Long,
     val pollMs: Long,
     val once: Boolean,
+    /** The multi-unit project descriptor (`--hot-project=<file>`); single-unit mode leaves it null. */
+    val projectFile: File?,
+    /** Work directory for multi-unit outputs (`--hot-work=<dir>`); defaults next to the descriptor. */
+    val workDir: File?,
+    /** Address the control server binds (`--hot-host=<addr>`); default `127.0.0.1`. */
+    val host: String?,
 ) {
     companion object {
         const val ARGUMENT_PREFIX = "--hot-"
@@ -48,6 +58,9 @@ data class HotOptions(
             var debounceMs = 250L
             var pollMs = 100L
             var once = false
+            var projectFile: File? = null
+            var workDir: File? = null
+            var host: String? = null
             val compilerArgs = mutableListOf<String>()
 
             for (arg in args) {
@@ -65,10 +78,15 @@ data class HotOptions(
                     "debounce" -> debounceMs = option.toLongOrNull() ?: error("Invalid $arg")
                     "poll" -> pollMs = option.toLongOrNull() ?: error("Invalid $arg")
                     "once" -> once = true
+                    "project" -> projectFile = File(option)
+                    "work" -> workDir = File(option)
+                    "host" -> host = option
                     else -> error("Unknown hot compiler argument: $arg")
                 }
             }
-            return HotOptions(koderUrl, statusFile, controlFile, debounceMs, pollMs, once) to compilerArgs
+            return HotOptions(
+                koderUrl, statusFile, controlFile, debounceMs, pollMs, once, projectFile, workDir, host,
+            ) to compilerArgs
         }
     }
 }
