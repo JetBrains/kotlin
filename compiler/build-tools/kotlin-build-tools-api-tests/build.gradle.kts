@@ -402,6 +402,9 @@ testing {
             targets.all {
                 testTask.configure {
                     enabled = isNativeImageDaemonEnabled
+                    addClasspathProperty(noArgCompilerPlugin, "NOARG_COMPILER_PLUGIN")
+                    addClasspathProperty(assignmentCompilerPlugin, "ASSIGNMENT_COMPILER_PLUGIN")
+                    addClasspathProperty(pluginSandbox, "PLUGIN_SANDBOX")
                 }
             }
         }

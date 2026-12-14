@@ -281,10 +281,14 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
         executionContext: ExecutionContext,
     ): CompilationResult {
         logger.debug("Compiling using the daemon strategy")
+        val arguments = createAndPrepareCompilerArguments()
         if (executionPolicy is NativeImageBasedExecutionPolicy) {
             executionPolicy.dist.verifyDistLayout()?.let { problem ->
                 logger.error(problem)
                 return CompilationResult.COMPILER_INTERNAL_ERROR
+            }
+            NativeImageDistribution.unsupportedCompilerPluginsWarning(arguments)?.let {
+                logger.warn(it)
             }
             if (executionPolicy is NativeImageDaemonExecutionPolicyImpl) {
                 executionPolicy.verifyJdkHome()?.let { problem ->
@@ -303,7 +307,6 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             daemon.cancelCompilation(sessionId, compilationId)
         }
 
-        val arguments = createAndPrepareCompilerArguments()
         arguments.addSources()
         logCompilerArguments(logger, arguments, compilerArgumentsLogLevel)
 
