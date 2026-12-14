@@ -160,6 +160,7 @@ include(
     ":benchmarks:build-tools:incremental-compilation",
     ":benchmarks:frontend:compilation",
     ":benchmarks:frontend:misc",
+    ":benchmarks:jvm:collections",
     ":benchmarks:jvm:kapt:source-generator",
     ":benchmarks:jvm:kapt:synthetic-processor",
     ":benchmarks:jvm:kapt:samples:synthetic-noop",
