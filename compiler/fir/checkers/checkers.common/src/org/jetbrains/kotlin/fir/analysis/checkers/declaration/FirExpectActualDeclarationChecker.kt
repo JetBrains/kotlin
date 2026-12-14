@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.types.hasError
 import org.jetbrains.kotlin.mpp.RegularClassSymbolMarker
 import org.jetbrains.kotlin.resolve.calls.mpp.AbstractExpectActualChecker
 import org.jetbrains.kotlin.resolve.multiplatform.ExpectActualIncompatibility
@@ -185,6 +186,12 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
 
         for (incompatibility in normalIncompatibilities) {
             check(expectedSingleCandidate != null) // It can't be null, because checkingIncompatibilities is not empty
+            // The error in the return type is already reported, e.g., as UNRESOLVED_REFERENCE.
+            if (incompatibility == ExpectActualIncompatibility.ReturnType &&
+                (symbol.hasErrorInReturnType() || expectedSingleCandidate.hasErrorInReturnType())
+            ) {
+                continue
+            }
             // A nicer diagnostic for functions with default params
             if (declaration is FirFunction && incompatibility == ExpectActualIncompatibility.ActualFunctionWithOptionalParameters) {
                 reporter.reportOn(declaration.source, FirErrors.ACTUAL_FUNCTION_WITH_DEFAULT_ARGUMENTS)
@@ -429,6 +436,9 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
             actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty()
                 .contains(symbol.correspondingValueParameterFromPrimaryConstructor)
 }
+
+private fun FirBasedSymbol<*>.hasErrorInReturnType(): Boolean =
+    this is FirCallableSymbol<*> && resolvedReturnType.hasError()
 
 private fun ExpectActualIncompatibility<*>.toDiagnostic(): KtDiagnosticFactory3<FirBasedSymbol<*>, FirBasedSymbol<*>, String> = when (this) {
     ExpectActualIncompatibility.ActualFunctionWithOptionalParameters -> error("unreachable")
