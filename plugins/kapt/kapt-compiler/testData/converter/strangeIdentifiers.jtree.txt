@@ -128,15 +128,19 @@ public final class StrangeIdentifiersKt {
  *   // signature: strangeFun4(Ljava/lang/String;Ljava/lang/String;)V
  *   public final fun strangeFun4(a: kotlin/String, A()B(): kotlin/String): kotlin/Unit
  *
- *   // field: simpleName:Ljava/lang/String;
+ *   // field: simpleName:Ljava/lang/Object;
  *   // getter: getSimpleName()Ljava/lang/String;
+ *   // setter: setSimpleName(Ljava/lang/String;)V
  *   public final lateinit val simpleName: kotlin/String
  *     public final get
+ *     public final set
  *
- *   // field: strange name:Ljava/lang/String;
+ *   // field: strange name:Ljava/lang/Object;
  *   // getter: getStrange name()Ljava/lang/String;
+ *   // setter: setStrange name(Ljava/lang/String;)V
  *   public final lateinit val strange name: kotlin/String
  *     public final get
+ *     public final set
  *
  *   // nested class: (^_^)
  *
@@ -154,7 +158,11 @@ public final class Test {
     public final java.lang.String getSimpleName() {
         throw null;
     }
-    public final java.lang.String simpleName = null;
+
+    public final void setSimpleName(@org.jetbrains.annotations.NotNull()
+    java.lang.String p0) {
+    }
+    private java.lang.Object simpleName;
 
     public final void simpleFun() {
     }
