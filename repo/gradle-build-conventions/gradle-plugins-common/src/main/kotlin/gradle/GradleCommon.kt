@@ -955,6 +955,7 @@ fun Project.createGradlePluginVariants(
 ) {
     listOf(
         GradlePluginVariant.GRADLE_96,
+        GradlePluginVariant.GRADLE_99,
     ).forEach { variant ->
         createGradlePluginVariant(
             variant = variant,
