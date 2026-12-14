@@ -3,8 +3,6 @@
 // EXPECT_GENERATED_JS: function=firstShortFor;firstShortDoWhile;firstShortForWithNestedIf;totalLengthOfNonNull expect=kt92694.optimized.js IGNORED_MODES=USE_CONST_AND_LET_FOR_VARIABLES
 // EXPECT_GENERATED_JS: function=firstShortFor;firstShortDoWhile;firstShortForWithNestedIf;totalLengthOfNonNull expect=kt92694.optimized.constLet.js TARGET_MODES=USE_CONST_AND_LET_FOR_VARIABLES
 
-// IGNORE_BACKEND: JS_IR, JS_IR_ES6
-
 fun firstShortFor(xs: Array<String?>): String? {
     for (i in 0..<xs.size) {
         val x = xs[i]

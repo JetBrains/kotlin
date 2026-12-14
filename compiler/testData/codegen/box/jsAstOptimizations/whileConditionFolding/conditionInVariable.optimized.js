@@ -3,10 +3,16 @@ function box() {
   var j = 0;
   var k = 0;
   var result = '';
-  $l$loop: while (i < 3 && !(j > 2)) {
-    var a = j - 1 | 0;
+  $l$loop_0: while (i < 3) {
+    var tmp;
+    if (j > 2) {
+      break $l$loop_0;
+    } else {
+      tmp = j - 1 | 0;
+    }
+    var a = tmp;
     if (k > 2)
-      break $l$loop;
+      break $l$loop_0;
     i = i + 1 | 0;
     j = j + 1 | 0;
     k = k + 1 | 0;
