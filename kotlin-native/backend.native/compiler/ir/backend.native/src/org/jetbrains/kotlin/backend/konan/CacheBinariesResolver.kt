@@ -6,6 +6,9 @@
 package org.jetbrains.kotlin.backend.konan
 
 import org.jetbrains.kotlin.konan.target.LinkerOutputKind
+import org.jetbrains.kotlin.library.uniqueName
+import kotlin.io.path.Path
+import kotlin.io.path.name
 
 /**
  * Check if we should link static caches into an object file before running full linkage.
@@ -35,24 +38,30 @@ internal fun resolveCacheBinaries(
         cachedLibraries: CachedLibraries,
         dependenciesTrackingResult: DependenciesTrackingResult,
 ): ResolvedCacheBinaries {
+
     val staticCaches = mutableListOf<String>()
     val dynamicCaches = mutableListOf<String>()
 
-    dependenciesTrackingResult.allCachedBitcodeDependencies.forEach { dependency ->
-        val library = dependency.library
-        val cache = cachedLibraries.getLibraryCache(library)
+    dependenciesTrackingResult.allCachedBitcodeDependencies
+            .sortedBy { it.library.uniqueName }
+            .forEach { (val library, val kind) ->
                 // Maybe turn it into a warning and continue linkage without caches?
-                ?: error("Library $library is expected to be cached")
+                val cache = cachedLibraries.getLibraryCache(library) ?: error("Library $library is expected to be cached")
 
-        val list = when (cache.kind) {
-            CachedLibraries.Kind.DYNAMIC -> dynamicCaches
-            CachedLibraries.Kind.STATIC -> staticCaches
-            CachedLibraries.Kind.HEADER -> error("Header cache ${cache.path} cannot be used for linking")
-        }
+                val targetList = when (cache.kind) {
+                    CachedLibraries.Kind.DYNAMIC -> dynamicCaches
+                    CachedLibraries.Kind.STATIC -> staticCaches
+                    CachedLibraries.Kind.HEADER -> error("Header cache ${cache.path} cannot be used for linking")
+                }
 
-        list += if (dependency.kind is DependenciesTracker.DependencyKind.CertainFiles && cache is CachedLibraries.Cache.PerFile)
-            dependency.kind.files.map { cache.getFileBinaryPath(it.fileId) }
-        else cache.binariesPaths
-    }
+                val newAddition = when (kind) {
+                    is DependenciesTracker.DependencyKind.CertainFiles if cache is CachedLibraries.Cache.PerFile ->
+                        kind.files.sortedBy { it.fileId }.map { cache.getFileBinaryPath(it.fileId) }
+                    else -> cache.binariesPaths.sortedBy { Path(it).name }
+                }
+
+                targetList += newAddition
+            }
+
     return ResolvedCacheBinaries(static = staticCaches, dynamic = dynamicCaches)
 }

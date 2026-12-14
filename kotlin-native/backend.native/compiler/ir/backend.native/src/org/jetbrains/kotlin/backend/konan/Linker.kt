@@ -91,9 +91,14 @@ internal class Linker(
 
         val includedBinariesLibraries = cacheInfo?.let { listOf(it.klib) }
                 ?: nativeDependencies.filterNot { config.cachedLibraries.isLibraryCached(it) }
-        val includedBinaries = includedBinariesLibraries.flatMap { library ->
-            library.nativeIncludedBinaries(config.target)?.nativeIncludedBinaryFilePaths?.map { it.pathString }.orEmpty()
-        }
+        val includedBinaries = includedBinariesLibraries
+                .sortedBy { it.uniqueName }
+                .flatMap { library ->
+                    library.nativeIncludedBinaries(config.target)?.nativeIncludedBinaryFilePaths
+                            ?.sortedBy { it.name }
+                            ?.map { it.pathString }
+                            .orEmpty()
+                }
 
         val libraryProvidedLinkerFlags = dependenciesTrackingResult.allNativeDependencies.flatMap { it.linkerOpts }
         return runLinker(outputFile, objectFiles, includedBinaries, libraryProvidedLinkerFlags, extraLinkerFlags, caches)
@@ -160,22 +165,31 @@ internal class Linker(
 
         val driverLinkerFlags = config.configuration.getNotNull(NativeConfigurationKeys.LINKER_ARGS)
                 .asLinkerArgs(linker.useCompilerDriverAsLinker)
-        val linkerArgs = driverLinkerFlags + libraryProvidedLinkerFlags + produceKindFlags + extraLinkerFlags
+
+        val linkerArgs = buildList {
+            addAll(driverLinkerFlags)
+            addAll(libraryProvidedLinkerFlags)
+            addAll(produceKindFlags)
+            addAll(extraLinkerFlags)
+        }
+
+        val staticLibraries = (linker.linkStaticLibraries(includedBinaries) + caches.static)
+        val dynamicLibraries = caches.dynamic
 
         return with(linker) {
             LinkerArguments(
                     tempFiles = tempFiles,
                     objectFiles = objectFiles,
                     executable = executablePath,
-                    staticLibraries = linker.linkStaticLibraries(includedBinaries) + caches.static,
-                    dynamicLibraries = caches.dynamic,
+                    staticLibraries = staticLibraries,
+                    dynamicLibraries = dynamicLibraries,
                     linkerArgs = linkerArgs,
                     optimize = optimize,
                     debug = debug,
                     kind = linkerOutput,
                     outputDsymBundle = outputFiles.symbolicInfoFile,
                     sanitizer = config.sanitizer?.toObsoleteKind(),
-                    useLlvmLibtoolDarwin = config.configuration.get(BinaryOptions.useLlvmLibtoolDarwin) ?: false,
+                    useLlvmLibtoolDarwin = config.configuration[BinaryOptions.useLlvmLibtoolDarwin] ?: false,
             ).finalLinkCommands()
         }
     }

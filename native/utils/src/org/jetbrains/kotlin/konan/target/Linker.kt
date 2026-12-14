@@ -126,16 +126,28 @@ class LinkerArguments(
 // TODO: This is for compatibility with CompileToExecutable.kt. Remove after advancing the bootstrap.
 @Suppress("unused", "UNUSED_PARAMETER")
 fun LinkerFlags.finalLinkCommands(
-    objectFiles: List<ObjectFile>, executable: ExecutableFile,
+    objectFiles: List<ObjectFile>,
+    executable: ExecutableFile,
     libraries: List<String>,
-    linkerArgs: List<String>, optimize: Boolean,
-    debug: Boolean, kind: LinkerOutputKind,
-    outputDsymBundle: String, mimallocEnabled: Boolean,
+    linkerArgs: List<String>,
+    optimize: Boolean,
+    debug: Boolean,
+    kind: LinkerOutputKind,
+    outputDsymBundle: String,
+    mimallocEnabled: Boolean,
     sanitizer: SanitizerKind? = null,
 ): List<Command> = with(this) {
     LinkerArguments(
         TempFiles(),
-        objectFiles, executable, staticLibraries = libraries, dynamicLibraries = emptyList(), linkerArgs, optimize, debug, kind, outputDsymBundle,
+        objectFiles,
+        executable,
+        staticLibraries = libraries,
+        dynamicLibraries = emptyList(),
+        linkerArgs,
+        optimize,
+        debug,
+        kind,
+        outputDsymBundle,
         sanitizer
     ).finalLinkCommands()
 }
@@ -508,7 +520,11 @@ class GccBasedLinker(targetProperties: GccConfigurables)
                     +provideCompilerRtLibrary("tsan_cxx")!!
                 }
             }
-            +staticLibrariesArgs
+            if (staticLibrariesArgs.isNotEmpty()) {
+                +"--start-group"
+                +staticLibrariesArgs
+                +"--end-group"
+            }
             +dynamicLibrariesArgs
             +linkerArgs
             // See explanation about `-u__llvm_profile_runtime` here:
