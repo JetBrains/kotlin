@@ -193,7 +193,7 @@ KaKotlinPropertySymbol:
     deprecation: null
     javaMethodName: null
     importableFqName: null
-  hasBackingField: false
+  hasBackingField: true
   hasGetter: true
   hasSetter: false
   initializer: KaConstantInitializerValue(42)
@@ -303,7 +303,7 @@ KaKotlinPropertySymbol:
     deprecation: null
     javaMethodName: getProperty
     importableFqName: null
-  hasBackingField: false
+  hasBackingField: true
   hasGetter: true
   hasSetter: false
   initializer: KaConstantInitializerValue("str")
