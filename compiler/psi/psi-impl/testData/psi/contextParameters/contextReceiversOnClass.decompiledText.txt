@@ -23,6 +23,17 @@ ContextReceiversOnClass.class:
   private open class ContextReceiversOnClass public constructor() {
   }
 
+ContextReceiversOnClassWithConstructors.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  context(A)
+  public final class ContextReceiversOnClassWithConstructors public constructor(x: kotlin.Int) {
+      public constructor(s: kotlin.String) { /* compiled code */ }
+
+      public final val x: kotlin.Int /* compiled code */
+  }
+
 MyAnnotation.class:
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available

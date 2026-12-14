@@ -59,6 +59,26 @@ val test12 = context(<!UNRESOLVED_REFERENCE!>c<!><!SYNTAX!>: A<!>)<!SYNTAX!><!> 
 <!UNSUPPORTED!>context(c: A)<!>
 typealias Test13 = String
 
-/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, companionObject, data, enumDeclaration, enumEntry,
-funInterface, functionDeclaration, inner, interfaceDeclaration, nestedClass, nullableType, objectDeclaration,
-primaryConstructor, propertyDeclaration, typeAliasDeclaration, typeParameter, value */
+<!MULTIPLE_CONTEXT_LISTS, UNSUPPORTED!>context(c: A)<!> context(d: A)
+class Test14
+
+<!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>A<!>)<!>
+class Test15
+
+<!UNSUPPORTED!>context(c: A)<!>
+enum<!SYNTAX!><!> Test20 { ENTRY }
+
+fun local() {
+    <!UNSUPPORTED!>context(c: A)<!>
+    class Test16
+
+    <!UNSUPPORTED!>context(c: A)<!>
+    <!LOCAL_OBJECT_NOT_ALLOWED!>object Test17<!>
+
+    <!LOCAL_INTERFACE_NOT_ALLOWED!><!UNSUPPORTED!>context(c: A)<!>
+    interface Test18<!>
+}
+
+/* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, enumDeclaration, enumEntry, functionDeclaration,
+interfaceDeclaration, localClass, nestedClass, nullableType, objectDeclaration, primaryConstructor, propertyDeclaration,
+typeAliasDeclaration, typeParameter */
