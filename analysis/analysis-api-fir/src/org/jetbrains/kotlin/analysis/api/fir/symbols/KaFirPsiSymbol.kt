@@ -283,7 +283,8 @@ internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperT
      */
     val backingPsi = ifSource { backingPsi }
 
-    if (backingPsi?.superTypeListEntries?.isNotEmpty() != false ||
+    if (backingPsi == null ||
+        backingPsi.superTypeListEntries.isNotEmpty() ||
         // An error class implicitly extends `kotlin.RichError`, which its PSI doesn't show
         backingPsi.isError() ||
         hasCompilerPluginForSupertypes(backingPsi, analysisSession = analysisSession)
