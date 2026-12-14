@@ -22,8 +22,7 @@ import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.fir.pipeline.Fir2KlibMetadataSerializer
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.konan.library.isExplicitlySpecifiedByUserInCLIArgument
-import org.jetbrains.kotlin.library.SerializedIrFile
-import java.io.File
+import org.jetbrains.kotlin.library.isNativeStdlib
 
 internal fun NativeFirstStagePhaseContext.firSerializerBase(
     configuration: CompilerConfiguration,
@@ -31,21 +30,16 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
     fir2IrOutput: Fir2IrOutput?,
     produceHeaderKlib: Boolean = false,
 ): SerializerOutput {
-    val usedLibraries = fir2IrOutput?.let {
+    val explicitlySpecifiedLibraries = fir2IrOutput?.let {
         config.loadedKlibs.all.filter { library ->
-            if (library.isExplicitlySpecifiedByUserInCLIArgument) {
-                // This is the dependency explicitly specified by the user in one of the compiler's CLI arguments: -library, -Xinclude.
-                //
-                // We assume such a library as "used" even if we cannot immediately prove there are declarations belonging to it
-                // that are used in other dependencies or the current module. It might happen, such declarations exist but are
-                // used only in bodies of functions in other dependencies, which cannot be seen during the frontend phase.
-                //
-                // So, we agree to always include such libraries in the list of "used libraries".
-                true
-            } else if (library in fir2IrOutput.usedLibraries) {
-                // This dependency indeed contains some declarations that are used in other dependencies or the current module.
-                true
-            } else false
+            // This is the dependency explicitly specified by the user in one of the compiler's CLI arguments: -library, -Xinclude.
+            //
+            // We assume such a library as "used" even if we cannot immediately prove there are declarations belonging to it
+            // that are used in other dependencies or the current module. It might happen, such declarations exist but are
+            // used only in bodies of functions in other dependencies, which cannot be seen during the frontend phase.
+            //
+            // So, we agree to always include such libraries in the list of "used libraries".
+            library.isExplicitlySpecifiedByUserInCLIArgument
         }
     }
 
@@ -69,7 +63,7 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
         diagnosticReporter = irDiagnosticReporter,
         metadataSerializer = fir2KlibMetadataSerializer,
         cleanFiles = configuration.incrementalDataProvider?.getSerializedData(fir2KlibMetadataSerializer.sourceFiles) ?: emptyList(),
-        dependencies = usedLibraries.orEmpty(),
+        dependencies = config.loadedKlibs.all,
         createModuleSerializer = { irDiagnosticReporter ->
             KonanIrModuleSerializer(
                 settings = IrSerializationSettings(
@@ -81,5 +75,15 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
             )
         },
         icConsumer = configuration.incrementalResultsConsumer,
-    )
+    ).let { output ->
+        SerializerOutput(
+            serializedMetadata = output.serializedMetadata,
+            serializedIr = output.serializedIr,
+            neededLibraries = buildSet {
+                addAll(output.neededLibraries)
+                explicitlySpecifiedLibraries?.let { addAll(it) }
+                config.loadedKlibs.all.find { it.isNativeStdlib }?.let { add(it) }
+            },
+        )
+    }
 }

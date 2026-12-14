@@ -24,6 +24,7 @@ dependencies {
     implementation(project(":compiler:frontend.common-psi"))
     implementation(project(":compiler:psi:psi-frontend-utils"))
     implementation(project(":compiler:incremental-compilation-klib:api"))
+    implementation(project(":core:compiler.common.native"))
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     compileOnly(libs.intellij.fastutil)
 
