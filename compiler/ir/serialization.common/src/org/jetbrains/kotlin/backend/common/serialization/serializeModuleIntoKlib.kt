@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.deserializeSignaturesIndex
 import org.jetbrains.kotlin.backend.common.serialization.metadata.KlibSingleFileMetadataSerializer
 import org.jetbrains.kotlin.backend.common.serializeSignaturesIndex
 import org.jetbrains.kotlin.config.*
+import org.jetbrains.kotlin.incremental.js.IncrementalResultsConsumer
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.util.IdSignature
@@ -89,6 +90,31 @@ fun KtSourceFile.toIoFileOrNull(): File? = when (this) {
     else -> path?.let(::File)
 }
 
+private fun IncrementalResultsConsumer.processCompiledFileData(
+    ioFile: File, compiledFile: KotlinFileSerializedData, inlineIds: List<CallableId>
+) {
+    fun SerializedIrFile.processIrFile(ioFile: File, process: ProcessFun) {
+        process(
+            ioFile,
+            fileData,
+            types,
+            signatures,
+            strings,
+            declarations,
+            bodies,
+            fqName.toByteArray(),
+            debugInfo,
+            fileEntries,
+        )
+    }
+
+    this.processPackagePart(ioFile, compiledFile.metadata)
+    compiledFile.irData!!.processIrFile(ioFile, this::processIrFile)
+    compiledFile.irInlineData?.processIrFile(ioFile, this::processIrInlineFile)
+    this.processIrInlineIds(ioFile, inlineIds)
+    compiledFile.signatureIndex?.let { this.processSignatureIndex(ioFile, it) }
+}
+
 /**
  * Produces all the necessary binary data for writing a KLIB for a Kotlin module, including its metadata.
  *
@@ -105,7 +131,8 @@ fun KtSourceFile.toIoFileOrNull(): File? = when (this) {
  * @param dependencies The list of KLIBs that the KLIB being produced depends on.
  * @param createModuleSerializer Used for creating a backend-specific instance of [IrModuleSerializer].
  * @param metadataSerializer Something capable of serializing the metadata of the source files. See the corresponding interface KDoc.
- * @param processCompiledFileData Called for each newly serialized file. Useful for incremental compilation.
+ * @param icConsumer Used only for incremental compilation.
+ * Each dirty file is processed by IC consumer to store it for the next compilation round.
  */
 fun <SourceFile> serializeModuleIntoKlib(
     moduleName: String,
@@ -116,7 +143,7 @@ fun <SourceFile> serializeModuleIntoKlib(
     dependencies: List<KotlinLibrary>,
     createModuleSerializer: (irDiagnosticReporter: IrDiagnosticReporter) -> IrModuleSerializer<*>,
     metadataSerializer: KlibSingleFileMetadataSerializer<SourceFile>,
-    processCompiledFileData: ((File, KotlinFileSerializedData, List<CallableId>) -> Unit)? = null,
+    icConsumer: IncrementalResultsConsumer? = null,
 ): SerializerOutput {
     val serializedIrFromDirtySources = irModuleFragment?.let {
         createModuleSerializer(
@@ -154,9 +181,9 @@ fun <SourceFile> serializeModuleIntoKlib(
                 KotlinFileSerializedData(metadata, serializedIr.irData, serializedIr.irInlineData, serializedSignatureIndex)
             }
 
-            if (processCompiledFileData != null) {
+            if (icConsumer != null) {
                 val callableIds = serializedIr?.callableIdsOfInlineFuns.orEmpty()
-                processCompiledFileData(ioFile, compiledKotlinFile, callableIds)
+                icConsumer.processCompiledFileData(ioFile, compiledKotlinFile, callableIds)
             }
 
             add(compiledKotlinFile)
