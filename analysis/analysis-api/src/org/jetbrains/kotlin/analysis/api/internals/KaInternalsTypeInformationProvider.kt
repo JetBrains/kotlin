@@ -21,14 +21,6 @@ public interface KaInternalsTypeInformationProvider {
 
     public fun functionTypeFamily(type: KaType): KaFunctionTypeFamily?
 
-    public fun isFunctionType(type: KaType): Boolean
-
-    public fun isKFunctionType(type: KaType): Boolean
-
-    public fun isSuspendFunctionType(type: KaType): Boolean
-
-    public fun isKSuspendFunctionType(type: KaType): Boolean
-
     public fun isNullable(type: KaType): Boolean
 
     public fun isMarkedNullable(type: KaType): Boolean
