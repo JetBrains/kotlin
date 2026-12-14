@@ -190,6 +190,7 @@ include(
     ":benchmarks:jvm:kapt:samples:dagger-sample",
     ":benchmarks:jvm:kapt:samples:mapstruct-sample",
     ":benchmarks:jvm:reflection",
+    ":benchmarks:stdlib:collections",
     ":compiler",
     ":compiler:util",
     ":compiler:config",
