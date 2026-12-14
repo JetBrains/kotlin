@@ -682,28 +682,6 @@ internal class StubBasedFirMemberDeserializer(
         kind = FirValueParameterKind.ContextParameter,
     )
 
-    internal fun createContextReceiversForClass(
-        classOrObject: KtClassOrObject,
-        containingDeclarationSymbol: FirBasedSymbol<*>,
-    ): List<FirValueParameter> {
-        val contextParameters = classOrObject.modifierList?.contextParameterList?.contextParameters.orEmpty()
-        return contextParameters.mapNotNull { parameter ->
-            parameter.typeReference?.let { typeReference ->
-                buildValueParameter {
-                    this.source = KtRealPsiSourceElement(parameter)
-                    this.moduleData = c.moduleData
-                    this.origin = initialOrigin
-                    this.name = SpecialNames.NO_NAME_PROVIDED
-                    this.symbol = FirValueParameterSymbol()
-                    this.returnTypeRef = typeReference.toTypeRef(c)
-                    this.containingDeclarationSymbol = containingDeclarationSymbol
-                    this.valueParameterKind = FirValueParameterKind.ContextParameter
-                    this.resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
-                }
-            }
-        }
-    }
-
     private fun loadReceiverParameter(
         receiverTypeReference: KtTypeReference,
         localContext: StubBasedFirDeserializationContext,
@@ -854,7 +832,9 @@ internal class StubBasedFirMemberDeserializer(
             containerSource = c.containerSource
             deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
 
-            contextParameters.addAll(local.memberDeserializer.createContextReceiversForClass(classOrObject, symbol))
+            constructor.contextParameters.mapTo(contextParameters) {
+                local.memberDeserializer.loadContextParameter(it, symbol)
+            }
 
             val constructorStub: KotlinConstructorStub<*> = when (constructor) {
                 is KtPrimaryConstructor -> constructor.compiledStub

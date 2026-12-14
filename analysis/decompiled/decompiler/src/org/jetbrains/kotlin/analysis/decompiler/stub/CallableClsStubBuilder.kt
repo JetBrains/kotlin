@@ -609,8 +609,11 @@ private class ConstructorClsStubBuilder(
     override val contextParameters: List<ProtoBuf.ValueParameter>
         get() = emptyList()
 
+    /**
+     * The context receivers of a class compiled with them, which are parameters of every constructor of the class.
+     */
     override val contextReceiverTypes: List<ProtoBuf.Type>
-        get() = emptyList()
+        get() = (protoContainer as ProtoContainer.Class).classProto.contextReceiverTypes(c.typeTable)
 
     override val callableProto: MessageLite
         get() = constructorProto

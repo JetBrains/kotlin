@@ -106,7 +106,6 @@ private class ClassClsStubBuilder(
         val classOrObjectStub = doCreateClassOrObjectStub()
         val modifierList = createModifierListForClass(classOrObjectStub)
         createAnnotationStubs(c.components.annotationLoader.loadClassAnnotations(thisAsProtoContainer), modifierList)
-        typeStubBuilder.createContextParameterStubsWithoutNames(modifierList, classProto.contextReceiverTypes(c.typeTable))
         return classOrObjectStub
     }
 
