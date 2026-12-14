@@ -696,7 +696,13 @@ kotlin {
 
 
 // For Wasm/WASI, the KGP needs to embed the "Wasm Interface Type" (WIT) file (which describes which host-imports the stdlib needs) into the klib.
-// To do that, we need to point the KGP at the correct directory (next few lines), and pack it into the klib (see wasmWasiJar config)
+// To do that, we need to:
+// - point the KGP at the correct directory (next few lines)
+//   - by default, the KGP expects the wit-directory to be top-level, but we don't want to hide it a bit further down the directory tree, under wasmWasiInternalDir
+//   - this is then consumed by the wasmWasiModule block below
+// - pack it into the klib (see wasmWasiJar{} config)
+//
+// NOTE that wasm.tests and wasm.tests/klib-compatibility don't use the secondary variant defined here to read this, but instead directly use the path to the directory
 val wasmWasiWitDir = layout.projectDirectory.dir("${wasmWasiInternalDir}/wit")
 configurations.named("wasmWasiRuntimeElements") {
     outgoing.variants.named("wit") {
@@ -870,6 +876,8 @@ tasks {
     val wasmWasiJar = named("wasmWasiJar", Jar::class) {
         manifestAttributes(manifest, "Main")
         manifest.attributes(mapOf("Implementation-Title" to "kotlin-stdlib-wasm-wasi"))
+        // This is a 'magic' top-level directory, consumed by WitExtractionTransform in the KGP. So if this directory name or layout ever changes, this needs to be kept in sync.
+        // TODO KT-92727: consider packing the wit directory into a .kar instead
         from(wasmWasiWitDir) { into("wit") }
     }
 
