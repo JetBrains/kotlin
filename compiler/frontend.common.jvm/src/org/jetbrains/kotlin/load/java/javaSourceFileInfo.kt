@@ -20,7 +20,10 @@ class JavaSourceFileInfo(
     val topLevelClassNames: Set<String>,
 )
 
-fun decodeJavaSourceText(bytes: ByteArray): String = String(bytes, Charsets.UTF_8)
+/**
+ * A leading UTF-8 byte order mark is skipped, as in VFS-based PSI Java view.
+ */
+fun decodeJavaSourceText(bytes: ByteArray): String = String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
 
 private val TOP_LEVEL_TYPE_KEYWORDS = syntaxElementTypeSetOf(
     JavaSyntaxTokenType.CLASS_KEYWORD, JavaSyntaxTokenType.INTERFACE_KEYWORD, JavaSyntaxTokenType.ENUM_KEYWORD

@@ -778,6 +778,25 @@ class JavaParsingClassFinderTest : JavaParsingTestBase() {
     }
 
     @Test
+    fun testByteOrderMarkDoesNotHideThePackage(@TempDir tempDir: Path) {
+        val content = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) +
+                "package bom.pkg;\npublic class Foo {}\n".toByteArray()
+        val dirRoot = tempDir.resolve("dir")
+        dirRoot.resolve("bom/pkg").createDirectories()
+        dirRoot.resolve("bom/pkg/Foo.java").writeBytes(content)
+        val singleFileRoot = tempDir.resolve("single/Foo.java")
+        singleFileRoot.parent.createDirectories()
+        singleFileRoot.writeBytes(content)
+
+        for (root in listOf(dirRoot, singleFileRoot)) {
+            val finder = JavaClassFinderOverAstImpl(listOf(root))
+            val foo = finder.findClass(JavaClassFinder.Request(ClassId(FqName("bom.pkg"), Name.identifier("Foo"))))
+            assertNotNull(foo, "Expected to find bom.pkg.Foo from $root")
+            assertEquals("bom.pkg.Foo", foo.fqName?.asString(), "The package of $root must not be lost to the byte order mark")
+        }
+    }
+
+    @Test
     fun testSourceRootWithFailingDirectoryIteration(@TempDir tempDir: Path) {
         // Indexing must treat the failed listing of the first root as a miss instead of aborting:
         // the broken root's class is not found, and the other roots are still searched.
