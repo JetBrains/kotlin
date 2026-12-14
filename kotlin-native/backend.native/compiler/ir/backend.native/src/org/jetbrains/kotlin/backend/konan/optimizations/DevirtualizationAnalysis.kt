@@ -1131,16 +1131,20 @@ internal object DevirtualizationAnalysis {
         // A virtual dispatch slot: all call sites with the same key (even from different function) resolve to
         // the same set of possible callees (which depends only on the receiver's static type, the slot in the vtable
         // and the set of instantiated classes), so they can share one fan-out to those callees.
-        // [interfaceId] is null for a vtable call. Before GHA an interface classId is a hash of its fqName,
-        // and that hash can be 0, so 0 cannot stand in for "not an itable".
-        internal data class VirtualDispatchKey(val receiverTypeIndex: Int, val interfaceId: Int?, val slot: Int) {
+        // [interfaceId] for a vtable call is VTABLE_SENTINEL (outside Int range). Before GHA an interface
+        // classId is a hash of its fqName, and that hash can be 0, so 0 cannot stand in for "not an itable".
+        // Long (not Int?) avoids boxing when the key is used in a map.
+        internal data class VirtualDispatchKey(val receiverTypeIndex: Int, val interfaceId: Long, val slot: Int) {
             companion object {
+                // Any Int.toLong() is in [Int.MIN_VALUE, Int.MAX_VALUE]; this is outside that.
+                private const val VTABLE_SENTINEL = 1L shl 32
+
                 fun create(node: DataFlowIR.Node.VirtualCall) = when (node) {
                     is DataFlowIR.Node.VtableCall ->
-                        VirtualDispatchKey(node.receiverType.index, null, node.calleeVtableIndex)
+                        VirtualDispatchKey(node.receiverType.index, VTABLE_SENTINEL, node.calleeVtableIndex)
 
                     is DataFlowIR.Node.ItableCall ->
-                        VirtualDispatchKey(node.receiverType.index, node.interfaceId, node.calleeItableIndex)
+                        VirtualDispatchKey(node.receiverType.index, node.interfaceId.toLong(), node.calleeItableIndex)
                 }
             }
         }
