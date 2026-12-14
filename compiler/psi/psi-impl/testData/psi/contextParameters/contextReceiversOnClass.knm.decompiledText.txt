@@ -9,6 +9,13 @@ context(A, B)
 private open class ContextReceiversOnClass public constructor() {
 }
 
+context(A)
+public final class ContextReceiversOnClassWithConstructors public constructor(x: kotlin.Int) {
+    public constructor(s: kotlin.String) { /* compiled code */ }
+
+    public final val x: kotlin.Int /* compiled code */
+}
+
 public final class A public constructor() {
     public final val valueA: kotlin.Int /* compiled code */
 }

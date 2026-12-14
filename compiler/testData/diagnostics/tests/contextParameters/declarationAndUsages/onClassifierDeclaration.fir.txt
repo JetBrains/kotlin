@@ -136,3 +136,56 @@ FILE: onClassifierDeclaration.kt
 
     }
     public final typealias Test13 = R|kotlin/String|
+    context(c: R|A|, d: R|A|)
+    public final class Test14 : R|kotlin/Any| {
+        public constructor(): R|Test14| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    context(R|A|)
+    public final class Test15 : R|kotlin/Any| {
+        public constructor(): R|Test15| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    context(c: R|A|)
+    public final enum class Test20 : R|kotlin/Enum<Test20>| {
+        private constructor(): R|Test20| {
+            super<R|kotlin/Enum<Test20>|>()
+        }
+
+        public final static enum entry ENTRY: R|Test20|
+        public final static fun values(): R|kotlin/Array<Test20>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|Test20| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<Test20>|
+            public static get(): R|kotlin/enums/EnumEntries<Test20>|
+
+    }
+    public final fun local(): R|kotlin/Unit| {
+        context(c: R|A|)
+        local final class Test16 : R|kotlin/Any| {
+            public constructor(): R|<local>/Test16| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        context(c: R|A|)
+        local final object Test17 : R|kotlin/Any| {
+            private constructor(): R|<local>/Test17| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        context(c: R|A|)
+        local abstract interface Test18 : R|kotlin/Any| {
+        }
+
+    }
