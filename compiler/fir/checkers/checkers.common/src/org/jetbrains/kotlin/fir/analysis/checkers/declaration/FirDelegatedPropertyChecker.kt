@@ -66,8 +66,12 @@ object FirDelegatedPropertyChecker : FirPropertyChecker(MppCheckerKind.Common) {
                 val reference = functionCall.calleeReference
                 val diagnostic = if (reference.isError()) reference.diagnostic else return false
                 if (reference.source?.kind !is KtFakeSourceElementKind.DelegatedPropertyAccessor) return false
-                val expectedFunctionSignature =
-                    (if (isGet) "getValue" else "setValue") + "(${functionCall.arguments.joinToString(", ") { it.resolvedType.renderReadable() }})"
+                val expectedFunctionSignature = (if (isGet) "getValue" else "setValue") +
+                        functionCall.arguments.withIndex().joinToString(", ", prefix = "(", postfix = ")") { [index, argument] ->
+                            // The second argument is the synthetic property reference, e.g., of type `KProperty1<F, String>`,
+                            // but an operator function can only declare `KProperty<*>` or its supertype for this parameter.
+                            if (index == 1) "KProperty<*>" else argument.resolvedType.renderReadable()
+                        }
                 val delegateDescription = if (isGet) "delegate" else "delegate for var (read-write property)"
 
                 fun reportInapplicableDiagnostics(candidates: Collection<FirBasedSymbol<*>>) {
