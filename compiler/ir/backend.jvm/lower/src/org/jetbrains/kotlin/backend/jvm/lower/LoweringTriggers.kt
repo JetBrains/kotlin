@@ -50,6 +50,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmArgumentNullabilityAssertionsLowering::class.java,
         MappedEnumWhenLowering::class.java,
         PropertyReferenceLowering::class.java,
+        PrepareCallableReferencesForInlining::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -60,6 +61,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FunctionReferenceLowering::class.java,
         IndyLambdaMetafactoryLowering::class.java,
         PropertyReferenceLowering::class.java,
+        PrepareCallableReferencesForInlining::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
