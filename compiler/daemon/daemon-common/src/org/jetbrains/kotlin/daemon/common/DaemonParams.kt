@@ -22,6 +22,7 @@ import java.io.Serializable
 import java.lang.management.ManagementFactory
 import java.nio.file.Path
 import java.security.MessageDigest
+import kotlin.io.path.absolutePathString
 import kotlin.reflect.KMutableProperty1
 
 const val COMPILER_JAR_NAME: String = "kotlin-compiler.jar"
@@ -297,6 +298,7 @@ fun makeRunFileDigest(javaLanguageVersion: JavaLanguageVersion, compilerId: Comp
         add("native-image")
         add(compilerId.compilerVersion)
         addAll(compilerId.compilerClasspath.distinct().sorted())
+        compilerId.jdkHome?.let(::add)
     }
     entries.digest().toHexString()
 } else {
@@ -323,6 +325,7 @@ data class CompilerId(
     var compilerClasspath: List<String> = listOf(),
     var compilerVersion: String = "",
     var isNativeImage: Boolean = false,
+    var jdkHome: String? = null,
 ) : OptionsGroup {
 
     override val mappers: List<PropMapper<*, *, *>>
@@ -334,15 +337,17 @@ data class CompilerId(
                 fromString = { it.trimQuotes().split(File.pathSeparator) }),
             StringPropMapper(this, CompilerId::compilerVersion),
             BoolPropMapper(this, CompilerId::isNativeImage),
+            NullablePropMapper(this, CompilerId::jdkHome, fromString = { it.trimQuotes() }),
         )
 
     companion object {
         @JvmStatic
-        fun makeNativeImageCompilerId(executable: File, compilerVersion: String): CompilerId =
+        fun makeNativeImageCompilerId(executable: File, compilerVersion: String, jdkHome: String): CompilerId =
             CompilerId(
                 compilerClasspath = listOf(executable.absolutePath),
                 compilerVersion = compilerVersion,
                 isNativeImage = true,
+                jdkHome = File(jdkHome).toPath().toRealPath().absolutePathString(),
             )
 
         @JvmStatic

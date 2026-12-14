@@ -600,7 +600,7 @@ object KotlinCompilerClient {
         val args = listOfNotNull(
             nativeImageExecutable.absolutePath,
             daemonJVMOptions.maxMemory.takeIf { it.isNotBlank() }?.let { "-Xmx$it" },
-            "-Djava.home=${CompilerSystemProperties.JAVA_HOME.safeValue}",
+            "-Djava.home=${compilerId.jdkHome ?: CompilerSystemProperties.JAVA_HOME.safeValue}",
             "-Dkotlin.home=${nativeImageExecutable.absoluteFile.parentFile.parentFile.path}",
         ) +
                 platformSpecificOptions() +

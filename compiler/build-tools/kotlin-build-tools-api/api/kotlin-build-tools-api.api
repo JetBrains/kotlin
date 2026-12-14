@@ -175,6 +175,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/ExecutionPol
 public abstract interface class org/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon : org/jetbrains/kotlin/buildtools/api/ExecutionPolicy {
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Companion;
 	public static final field DAEMON_RUN_DIR_PATH Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Option;
+	public static final field JDK_HOME Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Option;
 	public static final field LOGS_FILE_COUNT_LIMIT Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Option;
 	public static final field LOGS_FILE_SIZE_LIMIT Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Option;
 	public static final field LOGS_PATH Lorg/jetbrains/kotlin/buildtools/api/ExecutionPolicy$NativeImageDaemon$Option;

@@ -286,6 +286,12 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
                 logger.error(problem)
                 return CompilationResult.COMPILER_INTERNAL_ERROR
             }
+            if (executionPolicy is NativeImageDaemonExecutionPolicyImpl) {
+                executionPolicy.verifyJdkHome()?.let { problem ->
+                    logger.error(problem)
+                    return CompilationResult.COMPILER_INTERNAL_ERROR
+                }
+            }
         }
         (val daemon = compileService, val sessionId) = executionContext.daemonConnectionRegistry.getCompileServiceSession(
             executionPolicy,

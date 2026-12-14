@@ -347,8 +347,13 @@ testing {
                             skipInLocalBuild = false,
                             garbageCollector = GarbageCollector.Parallel,
                             defineJDKEnvVariables = listOf(
-                                JdkMajorVersion.JDK_11_0, // for tests with JPMS
-                            ),
+                                // for tests with JPMS
+                                JdkMajorVersion.JDK_11_0,
+                                // for tests with an explicit JDK home
+                                JdkMajorVersion.JDK_1_8,
+                                JdkMajorVersion.JDK_17_0,
+                                JdkMajorVersion.JDK_21_0,
+                            )
                         ) {
                             systemProperty("kotlin.build-tools-api.log.level", "DEBUG")
 

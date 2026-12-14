@@ -27,7 +27,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.absolute
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
 import kotlin.io.path.readText
 
 @Serializable
@@ -115,7 +117,8 @@ internal fun DaemonBasedExecutionPolicy.createCompilerId(): CompilerId = when (t
     is DaemonExecutionPolicyImpl -> CompilerId.makeCompilerId(getCurrentClasspath())
     is NativeImageDaemonExecutionPolicyImpl -> CompilerId.makeNativeImageCompilerId(
         dist.daemonExecutable.toFile(),
-        KotlinCompilerVersion.VERSION
+        KotlinCompilerVersion.VERSION,
+        jdkHome?.absolutePathString() ?: CompilerSystemProperties.JAVA_HOME.safeValue,
     )
 }
 
@@ -221,6 +224,7 @@ internal sealed interface NativeImageBasedExecutionPolicy {
 internal data class NativeImageDaemonExecutionPolicyImpl(
     override val distPath: Path,
     var maxHeapSize: String? = null,
+    var jdkHome: Path? = null,
     override var shutdownDelayMillis: Long? = null,
     @EncodeDefault
     override var daemonRunDirPath: Path = Path(DaemonOptions().runFilesPath),
@@ -233,23 +237,28 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
 
     @Suppress("UNCHECKED_CAST")
     @UseFromImplModuleRestricted
-    override fun <V> get(key: ExecutionPolicy.NativeImageDaemon.Option<V>): V =
-        (if (key.id == "MAX_HEAP_SIZE") maxHeapSize else getCommonDaemonOption(key.id)) as V
+    override fun <V> get(key: ExecutionPolicy.NativeImageDaemon.Option<V>): V = when (key.id) {
+        "MAX_HEAP_SIZE" -> maxHeapSize
+        "JDK_HOME" -> jdkHome
+        else -> getCommonDaemonOption(key.id)
+    } as V
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: ExecutionPolicy.NativeImageDaemon.Option<V>, value: V) {
         checkOptionIsAvailableForVersion(key)
-        if (key.id == "MAX_HEAP_SIZE") {
-            val heapSize: String? = value.cast()
-            require(heapSize == null || heapSize.matches(heapSizeRegex)) {
-                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Expected a number optionally followed by 'k', 'm' or 'g', for example, '512m' or '4g'."
+        when (key.id) {
+            "MAX_HEAP_SIZE" -> {
+                val heapSize: String? = value.cast()
+                require(heapSize == null || heapSize.matches(heapSizeRegex)) {
+                    "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Expected a number optionally followed by 'k', 'm' or 'g', for example, '512m' or '4g'."
+                }
+                require(isHeapSizeWithinLimit(heapSize)) {
+                    "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB."
+                }
+                maxHeapSize = heapSize
             }
-            require(isHeapSizeWithinLimit(heapSize)) {
-                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB."
-            }
-            maxHeapSize = heapSize
-        } else {
-            setCommonDaemonOption(key.id, value)
+            "JDK_HOME" -> jdkHome = value.cast()
+            else -> setCommonDaemonOption(key.id, value)
         }
     }
 
@@ -260,12 +269,25 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
     override fun deepCopy(): NativeImageDaemonExecutionPolicyImpl = NativeImageDaemonExecutionPolicyImpl(
         distPath,
         maxHeapSize,
+        jdkHome,
         shutdownDelayMillis,
         daemonRunDirPath,
         logsPath,
         logsFileSizeLimit,
         logsFileCountLimit,
     )
+
+    fun verifyJdkHome(): String? {
+        val home = jdkHome?.absolute() ?: return null
+        val javaExecutable = home.resolve("bin").resolve(if (isWindows) "java.exe" else "java")
+        return when {
+            !home.isDirectory() -> "JDK home directory not found at $home"
+            !javaExecutable.exists() -> "Invalid JDK home at $home: Java executable not found at $javaExecutable"
+            !home.resolve("lib").resolve("modules").exists() && !home.resolve("jre").resolve("lib").resolve("rt.jar").exists() ->
+                "Invalid JDK home at $home: neither 'lib/modules' (JDK 9+) nor 'jre/lib/rt.jar' (JDK 8) found"
+            else -> null
+        }
+    }
 
     companion object {
         /**
