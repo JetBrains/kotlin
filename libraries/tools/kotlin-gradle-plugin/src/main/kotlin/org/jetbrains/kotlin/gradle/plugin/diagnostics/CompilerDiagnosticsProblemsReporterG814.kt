@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.gradle.plugin.diagnostics
 import org.gradle.api.logging.Logger
 import org.gradle.api.logging.Logging
 import org.gradle.api.model.ObjectFactory
-import org.gradle.api.problems.ProblemId
 import org.gradle.api.problems.Problems
 import org.gradle.api.problems.Severity
 import org.jetbrains.kotlin.buildtools.api.CompilerMessageRenderer
@@ -21,30 +20,19 @@ internal abstract class CompilerDiagnosticsProblemsReporterG814 @Inject construc
     private val logger: Logger = Logging.getLogger(this.javaClass)
 
     override fun reportCompilerMessages(diagnostics: Collection<CompilerDiagnostic>) {
-        diagnostics.forEach { reportCompilerMessage(it.severity, it.message, it.location, it.diagnosticId) }
+        diagnostics.forEach { reportCompilerMessage(it) }
     }
 
-    private fun reportCompilerMessage(
-        severity: CompilerMessageRenderer.Severity,
-        message: String,
-        location: CompilerMessageRenderer.SourceLocation?,
-        diagnosticId: String?,
-    ) {
-        val gradleSeverity = severity.toGradleSeverity() ?: return
-        val diagnosticGroup = severity.toDiagnosticGroup()
-        val problemId = ProblemId.create(
-            severity.resolvedProblemId(diagnosticId),
-            severity.resolvedDisplayName(diagnosticId),
-            diagnosticGroup.toProblemGroup(),
-        )
+    private fun reportCompilerMessage(diagnostic: CompilerDiagnostic) {
+        val gradleSeverity = diagnostic.severity.toGradleSeverity() ?: return
 
         try {
-            problems.reporter.report(problemId) {
+            problems.reporter.report(diagnostic.gradle96ProblemId) {
                 it
-                    .contextualLabel(severity.toDisplayName())
-                    .details(message)
+                    .contextualLabel(diagnostic.severity.toDisplayName())
+                    .details(diagnostic.message)
                     .severity(gradleSeverity)
-                    .applySourceLocation(location)
+                    .applySourceLocation(diagnostic.location)
             }
         } catch (e: NoSuchMethodError) {
             logger.error("Can't invoke reporter method:", e)

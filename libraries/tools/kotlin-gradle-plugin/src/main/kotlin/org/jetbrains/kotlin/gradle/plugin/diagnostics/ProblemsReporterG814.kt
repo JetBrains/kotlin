@@ -21,7 +21,7 @@ internal abstract class ProblemsReporterG814 @Inject constructor(
 
     override fun reportProblemDiagnostic(diagnostic: ToolingDiagnostic, options: ToolingDiagnosticRenderingOptions) {
         val renderedDiagnostic = diagnostic.renderReportedDiagnostic(logger, options) ?: return
-        problems.reporter.report(renderedDiagnostic, diagnostic) { spec, throwable ->
+        problems.reporter.report(renderedDiagnostic, diagnostic.gradle96ProblemId) { spec, throwable ->
             fillSpec(spec, diagnostic, renderedDiagnostic.severity, throwable)
         }
     }

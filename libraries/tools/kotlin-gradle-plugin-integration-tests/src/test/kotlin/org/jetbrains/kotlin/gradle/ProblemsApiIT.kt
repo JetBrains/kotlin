@@ -25,7 +25,7 @@ class ProblemsApiIT : KGPBaseTest() {
     @TestMetadata("simpleProject")
     @GradleTest
     @GradleTestVersions(
-        additionalVersions = [TestVersions.Gradle.G_9_5],
+        additionalVersions = [TestVersions.Gradle.G_9_5, TestVersions.Gradle.G_9_8],
     )
     @DisplayName("Test problems emitted")
     fun testProblemsEmitted(gradleVersion: GradleVersion) {
@@ -164,7 +164,7 @@ class ProblemsApiIT : KGPBaseTest() {
                             )
                         )
                     }
-                } else {
+                } else if (gradleVersion < GradleVersion.version(TestVersions.Gradle.G_9_9)) {
                     buildList {
                         add(
                             ProblemsApiDiagnosticG94(
@@ -217,6 +217,65 @@ class ProblemsApiIT : KGPBaseTest() {
                                     ProblemIdentifier(
                                         "internal-kotlin-gradle-plugin-properties-used",
                                         "Usage of Internal Kotlin Gradle Plugin Properties Detected"
+                                    )
+                                ),
+                                solutions = listOf("Please consider using the public API instead of internal properties.")
+                            )
+                        )
+                    }
+                } else {
+                    buildList {
+                        add(
+                            ProblemsApiDiagnosticG94(
+                                locations = listOf(ProblemsApiLocation("org.jetbrains.kotlin.jvm")),
+                                problem = emptyList(),
+                                severity = "WARNING",
+                                problemDetails = "The `kotlin.internal.single.build.metrics.file` deprecated property is used in your build.",
+                                contextualLabel = "Deprecated Gradle Property 'kotlin.internal.single.build.metrics.file' Used",
+                                problemId = listOf(
+                                    ProblemIdentifier("Gradle", "Gradle"),
+                                    ProblemIdentifier("Build Definition", "Build Definition"),
+                                    ProblemIdentifier(
+                                        "kotlin-deprecated-gradle-property-'kotlin.internal.single.build.metrics.file'-used",
+                                        "kotlin-deprecated-gradle-property-'kotlin.internal.single.build.metrics.file'-used"
+                                    )
+                                ),
+                                solutions = listOf("It is unsupported, please stop using it.")
+                            )
+                        )
+
+                        add(
+                            ProblemsApiDiagnosticG94(
+                                locations = listOf(ProblemsApiLocation("org.jetbrains.kotlin.jvm")),
+                                problem = emptyList(),
+                                severity = "WARNING",
+                                problemDetails = "The `kotlin.build.report.dir` deprecated property is used in your build.",
+                                contextualLabel = "Deprecated Gradle Property 'kotlin.build.report.dir' Used",
+                                problemId = listOf(
+                                    ProblemIdentifier("Gradle", "Gradle"),
+                                    ProblemIdentifier("Build Definition", "Build Definition"),
+                                    ProblemIdentifier(
+                                        "kotlin-deprecated-gradle-property-'kotlin.build.report.dir'-used",
+                                        "kotlin-deprecated-gradle-property-'kotlin.build.report.dir'-used"
+                                    )
+                                ),
+                                solutions = listOf("It is unsupported, please stop using it.")
+                            )
+                        )
+
+                        add(
+                            ProblemsApiDiagnosticG94(
+                                locations = listOf(ProblemsApiLocation("org.jetbrains.kotlin.jvm")),
+                                problem = emptyList(),
+                                severity = "WARNING",
+                                problemDetails = "ATTENTION! This build uses the following Kotlin Gradle Plugin properties:\n\nkotlin.internal.compiler.arguments.log.level\nkotlin.internal.diagnostics.showStacktrace\nkotlin.internal.diagnostics.useParsableFormatting\nkotlin.internal.suppressGradlePluginErrors\n\nInternal properties are not recommended for production use.\nStability and future compatibility of the build is not guaranteed.",
+                                contextualLabel = "Usage of Internal Kotlin Gradle Plugin Properties Detected",
+                                problemId = listOf(
+                                    ProblemIdentifier("Gradle", "Gradle"),
+                                    ProblemIdentifier("Build Definition", "Build Definition"),
+                                    ProblemIdentifier(
+                                        "kotlin-usage-of-internal-kotlin-gradle-plugin-properties-detected",
+                                        "kotlin-usage-of-internal-kotlin-gradle-plugin-properties-detected"
                                     )
                                 ),
                                 solutions = listOf("Please consider using the public API instead of internal properties.")
