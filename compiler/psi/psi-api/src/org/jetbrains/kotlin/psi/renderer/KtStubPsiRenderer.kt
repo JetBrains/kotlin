@@ -305,7 +305,12 @@ class KtStubPsiRenderer(
             is KtUnionType -> {
                 // Annotations and modifiers before the union would belong to its first component, and a text after it would read
                 // as a part of its last component
-                val modifierLists = (typeElement.parent as? KtTypeReference)?.allModifierLists.orEmpty()
+                val modifierLists = when (val parent = typeElement.parent) {
+                    is KtTypeReference -> parent.allModifierLists
+                    is KtNullableType -> parent.allModifierLists
+                    else -> emptyList()
+                }
+
                 val hasPrefix = modifierLists.isNotEmpty() && (renderTypeAnnotations || modifierLists.any { it.hasAnyModifierKeyword() })
                 val parenthesisIsRequired = hasPrefix || decorator?.requiresParentheses(typeElement) == true
                 appendCollection(
