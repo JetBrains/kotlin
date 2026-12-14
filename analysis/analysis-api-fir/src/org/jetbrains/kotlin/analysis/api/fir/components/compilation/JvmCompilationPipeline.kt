@@ -99,7 +99,6 @@ internal fun runJvmIrCodeGen(
     val backendInput = JvmIrCodegenFactory.BackendInput(
         fir2IrResult.irModuleFragment,
         fir2IrResult.pluginContext.irBuiltIns,
-        fir2IrResult.symbolTable,
         CompilerFacilityJvmDebuggerExtensions(),
         FirJvmBackendExtension(fir2IrResult.components, null),
         fir2IrResult.pluginContext,

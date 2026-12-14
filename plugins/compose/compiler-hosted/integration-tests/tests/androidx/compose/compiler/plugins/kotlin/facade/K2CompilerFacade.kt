@@ -212,7 +212,6 @@ class K2CompilerFacade(environment: KotlinCoreEnvironment) : KotlinCompilerFacad
         val backendInput = JvmIrCodegenFactory.BackendInput(
             frontendResult.irModuleFragment,
             frontendResult.pluginContext.irBuiltIns,
-            frontendResult.symbolTable,
             debuggerExtensions = null,
             FirJvmBackendExtension(
                 components,

@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.fir.backend.jvm.JvmFir2IrExtensions
 import org.jetbrains.kotlin.fir.backend.utils.extractFirDeclarations
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.util.PhaseType
@@ -56,7 +55,6 @@ internal fun convertAnalyzedFirToIr(
         val components,
         val pluginContext,
         val irActualizedResult,
-        val symbolTable,
     ) =
         frontendOutput.convertToIrAndActualizeForJvm(
             extensions, configuration, environment.diagnosticsReporter,
@@ -70,8 +68,7 @@ internal fun convertAnalyzedFirToIr(
         moduleFragment,
         components,
         pluginContext,
-        irActualizedResult,
-        symbolTable
+        irActualizedResult
     )
 }
 
@@ -132,7 +129,6 @@ internal fun generateCodeFromIr(
         val backendInput = JvmIrCodegenFactory.BackendInput(
             input.irModuleFragment,
             input.pluginContext.irBuiltIns,
-            input.symbolTable,
             debuggerExtensions = null,
             FirJvmBackendExtension(
                 input.components,
@@ -177,5 +173,4 @@ internal data class ModuleCompilerIrBackendInput(
     val components: Fir2IrComponents,
     val pluginContext: Fir2IrPluginContext,
     val irActualizedResult: IrActualizedResult?,
-    val symbolTable: SymbolTable,
 )
