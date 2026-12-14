@@ -9,16 +9,19 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.descriptors.runtime.components.ReflectKotlinClassFinder
 import org.jetbrains.kotlin.descriptors.runtime.structure.safeClassLoader
+import org.jetbrains.kotlin.metadata.ProtoBuf
+import org.jetbrains.kotlin.metadata.builtins.readBuiltinsPackageFragment
+import org.jetbrains.kotlin.metadata.deserialization.NameResolver
+import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import java.lang.ref.SoftReference
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.metadata.*
-import kotlin.metadata.internal.common.KmModuleFragment
-import kotlin.metadata.internal.common.KotlinCommonMetadata
+import kotlin.metadata.internal.toKmClass
 import kotlin.metadata.jvm.JvmMethodSignature
-import kotlin.metadata.jvm.signature
 import kotlin.metadata.jvm.getterSignature
+import kotlin.metadata.jvm.signature
 import kotlin.reflect.KClass
 import kotlin.reflect.jvm.internal.types.MutableCollectionKClass
 import kotlin.reflect.jvm.internal.types.MutableCollectionKClassImpl
@@ -149,11 +152,21 @@ internal fun createEnumEntriesKmProperty(klass: MemberContainer<*>): KmProperty 
     getterSignature = JvmMethodSignature("getEntries", "()Lkotlin/enums/EnumEntries;")
 }
 
-private class BuiltinClassCache(fragment: KmModuleFragment?) {
-    val classes: Map<ClassName, KmClass> = fragment?.classes?.associateBy { it.name }.orEmpty()
+private class BuiltinClassCache(
+    private val classProtos: Map<String, ProtoBuf.Class>,
+    private val nameResolver: NameResolver,
+) {
+    private val classes = ConcurrentHashMap<String, KmClass>()
+
+    fun getClassByName(className: String): KmClass? =
+        classes[className] ?: classProtos[className]?.toKmClass(nameResolver).also {
+            if (it != null) classes[className] = it
+        }
 
     companion object {
-        val EMPTY = BuiltinClassCache(null)
+        val EMPTY = BuiltinClassCache(
+            emptyMap(), NameResolverImpl(ProtoBuf.StringTable.getDefaultInstance(), ProtoBuf.QualifiedNameTable.getDefaultInstance()),
+        )
     }
 }
 
@@ -166,13 +179,16 @@ internal fun readBuiltinClassMetadata(classId: ClassId): KmClass? {
     val cache = builtinClassCaches[packageFqName]?.get() ?: run {
         val inputStream = ReflectKotlinClassFinder(Unit::class.java.safeClassLoader).findBuiltInsData(packageFqName)
             ?: return@run BuiltinClassCache.EMPTY
-        val metadata = KotlinCommonMetadata.read(inputStream)
-            ?: throw KotlinReflectionInternalError("Builtins metadata for $packageFqName has unsupported version. Please update kotlin-reflect.")
-        BuiltinClassCache(metadata.kmModuleFragment).also {
+        val [proto, _] = inputStream.readBuiltinsPackageFragment()
+        if (proto == null)
+            throw KotlinReflectionInternalError("Builtins metadata for $packageFqName has unsupported version. Please update kotlin-reflect.")
+        val strings = NameResolverImpl(proto.strings, proto.qualifiedNames)
+
+        BuiltinClassCache(proto.class_List.associateBy { strings.getQualifiedClassName(it.fqName) }, strings).also {
             builtinClassCaches[packageFqName] = SoftReference(it)
         }
     }
-    return cache.classes[classId.asString()]
+    return cache.getClassByName(classId.asString())
         ?: throw KotlinReflectionInternalError("Builtin class metadata not found for $classId.")
 }
 
