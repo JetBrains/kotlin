@@ -22,6 +22,14 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val stripDebugInfoFromNativeLibs by booleanOption()
 
+    /**
+     * When `true`, Darwin-based binary will have their debug info stripped.
+     * The `llvm-strip` tool provided in the toolchain will be invoked after
+     * the system linker is run.
+     * This is mainly useful for binary reproducibility.
+     */
+    val stripDebugInfoFromDarwinBinary by booleanOption()
+
     val sourceInfoType by option<SourceInfoType>()
     val coreSymbolicationImageListType by option<CoreSymbolicationImageListType>()
 

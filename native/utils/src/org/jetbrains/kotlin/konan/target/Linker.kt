@@ -121,6 +121,7 @@ class LinkerArguments(
     val outputDsymBundle: String,
     val sanitizer: SanitizerKind? = null,
     val useLlvmLibtoolDarwin: Boolean = false,
+    val forceStripDebugSymbols: Boolean = true
 )
 
 // TODO: This is for compatibility with CompileToExecutable.kt. Remove after advancing the bootstrap.
@@ -240,8 +241,9 @@ class AndroidLinker(targetProperties: AndroidConfigurables)
     }
 }
 
-class MacOSBasedLinker(targetProperties: AppleConfigurables)
-    : LinkerFlags(targetProperties), AppleConfigurables by targetProperties {
+class MacOSBasedLinker(
+    targetProperties: AppleConfigurables
+) : LinkerFlags(targetProperties), AppleConfigurables by targetProperties {
 
     private val libtool = "$absoluteTargetToolchain/bin/libtool"
     private val llvmLibtoolDarwin = "$absoluteLlvmHome/bin/llvm-libtool-darwin"
@@ -359,6 +361,8 @@ class MacOSBasedLinker(targetProperties: AppleConfigurables)
 
         result += Command(linker).apply {
             +"-demangle"
+            // Makes the output content deterministic. Docs can be found in `man ld`.
+            +"-reproducible"
             +listOf("-dynamic", "-arch", arch)
             +platformVersionFlags()
             +listOf("-syslibroot", absoluteTargetSysRoot, "-o", executable)
@@ -387,7 +391,7 @@ class MacOSBasedLinker(targetProperties: AppleConfigurables)
         // TODO: revise debug information handling.
         if (debug) {
             result += dsymUtilCommand(executable, outputDsymBundle)
-            if (optimize) {
+            if (forceStripDebugSymbols || optimize) {
                 result += Command(strip, *stripFlags.toTypedArray(), executable)
             }
         }

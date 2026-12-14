@@ -17,10 +17,13 @@ package org.jetbrains.kotlin.konan
 
 import kotlin.io.path.Path
 import java.nio.file.Path
+import java.nio.file.attribute.PosixFilePermissions
+import java.util.UUID
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
-import kotlin.io.path.createTempDirectory
+import kotlin.io.path.createDirectory
 import kotlin.io.path.deleteRecursively
+import kotlin.io.path.div
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 
@@ -41,7 +44,7 @@ class TempFiles(pathToTemporaryDir: String? = null) {
 
     private val dir by lazy {
         if (deleteOnExit) {
-            createTempDirectory("konan_temp")
+            createFixedLengthTempDirectory("konan_temp")
         } else {
             createDirForTemporaryFiles(pathToTemporaryDir!!)
         }
@@ -62,5 +65,22 @@ class TempFiles(pathToTemporaryDir: String? = null) {
      * Create file named {name}{suffix} inside temporary dir
      */
     fun create(prefix: String, suffix: String = ""): Path = dir.resolve("$prefix$suffix")
+
+    private fun createFixedLengthTempDirectory(prefix: String): Path {
+        val tempRoot = Path(System.getProperty("java.io.tmpdir"))
+        val attrs = if ("posix" in tempRoot.fileSystem.supportedFileAttributeViews()) {
+            arrayOf(PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
+        } else {
+            emptyArray()
+        }
+        while (true) {
+            val candidate = tempRoot / "$prefix${UUID.randomUUID()}"
+            try {
+                return candidate.createDirectory(*attrs)
+            } catch (_: FileAlreadyExistsException) {
+                // Retry on collision
+            }
+        }
+    }
 }
 

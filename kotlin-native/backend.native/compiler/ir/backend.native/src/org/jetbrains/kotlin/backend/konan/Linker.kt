@@ -100,7 +100,9 @@ internal class Linker(
                             .orEmpty()
                 }
 
-        val libraryProvidedLinkerFlags = dependenciesTrackingResult.allNativeDependencies.flatMap { it.linkerOpts }
+        val libraryProvidedLinkerFlags = dependenciesTrackingResult.allNativeDependencies
+                .sortedBy { it.uniqueName }
+                .flatMap { it.linkerOpts }
         return runLinker(outputFile, objectFiles, includedBinaries, libraryProvidedLinkerFlags, extraLinkerFlags, caches)
     }
 
@@ -190,6 +192,7 @@ internal class Linker(
                     outputDsymBundle = outputFiles.symbolicInfoFile,
                     sanitizer = config.sanitizer?.toObsoleteKind(),
                     useLlvmLibtoolDarwin = config.configuration[BinaryOptions.useLlvmLibtoolDarwin] ?: false,
+                    forceStripDebugSymbols = config.configuration[BinaryOptions.stripDebugInfoFromDarwinBinary] ?: true
             ).finalLinkCommands()
         }
     }
