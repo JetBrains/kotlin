@@ -107,7 +107,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java, JvmStringConcatenationLowering::class.java),
     LARGE_ARITY(FunctionNVarargBridgeLowering::class.java),
-    DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
+    DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java, VarargLowering::class.java, JvmOverloadsAnnotationLowering::class.java),
     OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
     VARARG(VarargLowering::class.java),
     ANNOTATED_TYPE_ALIAS(TypeAliasAnnotationMethodsLowering::class.java),
