@@ -39,6 +39,7 @@ import org.jetbrains.kotlin.test.frontend.fir.FirFrontendFacade
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifact
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifactImpl
 import org.jetbrains.kotlin.test.frontend.fir.FirOutputPartForDependsOnModule
+import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticCollectorService
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
@@ -113,6 +114,8 @@ abstract class AbstractLLCompilerBasedTest : AbstractKotlinCompilerTest() {
         firHandlersStep {
             useHandlers(::LLDiagnosticParameterChecker)
             useHandlers(::LLFirPhaseVerifier)
+            // The variants of managed test data take the `GENERATED_FIR_TAGS` footer of the test data they fall back to
+            useHandlers({ TagsGeneratorChecker(it, variantsOnly = true) })
         }
 
         if (this@AbstractLLCompilerBasedTest !is ManagedTest) {

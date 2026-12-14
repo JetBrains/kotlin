@@ -181,6 +181,21 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
     private val pendingEdits: MutableList<Pair<File, (String) -> String>> = mutableListOf()
 
     /**
+     * The edits of the actual output of the inline diagnostics, see [editActualOutput].
+     */
+    private val actualOutputEdits: MutableList<(String) -> String> = mutableListOf()
+
+    /**
+     * Applies [edit] to the actual output the inline diagnostics are compared with, e.g., the `GENERATED_FIR_TAGS` footer that a variant
+     * takes from the test data it falls back to. [writeTargetFile] gets the edit like the diagnostics: `updateTestData` writes it with
+     * them, and deletes a variant which the edit makes identical to the test data it falls back to.
+     */
+    fun editActualOutput(edit: (String) -> String) {
+        check(isInlineComparisonSuccessful == null) { "The inline diagnostics have already been compared" }
+        actualOutputEdits += edit
+    }
+
+    /**
      * Compares [actual] with the expected file. If [isActualComplete] is `false` (e.g., the analysis crashed, so [actual] misses
      * diagnostics), the comparison is in [TestDataManagerMode.CHECK] mode, so that `updateTestData` doesn't write the incomplete output.
      */
@@ -193,7 +208,7 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
         pendingEdits.clear()
         ManagedTestAssertions.assertEqualsToTestDataFile(
             testDataPath = testDataPath,
-            actual = actual,
+            actual = actualOutputEdits.fold(actual) { output, edit -> edit(output) },
             variantChain = variantChain,
             extension = extension,
             mode = if (isActualComplete) mode else TestDataManagerMode.CHECK,
@@ -202,7 +217,7 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
         if (!isActualComplete) return
         isInlineComparisonSuccessful = true
         for ([file, edit] in edits) {
-            // The comparison might have deleted the file as redundant, or not created the write target
+            // The comparison might have deleted the file as redundant
             if (file.exists()) applyEdit(file, edit)
         }
     }
@@ -252,20 +267,6 @@ class ManagedTestData(private val testServices: TestServices, val variantChain: 
             mode = TestDataManagerMode.UPDATE,
         )
         return true
-    }
-
-    /**
-     * Applies [edit] to [writeTargetFile] in `updateTestData` if the comparison of the inline diagnostics creates it. Such a variant is
-     * a copy of the test data the test read, so it misses the edits [TestServices.assertFileUnchangedBy] made to the existing test data
-     * before the comparison, e.g., the `GENERATED_FIR_TAGS` footer. Does nothing if [writeTargetFile] exists: the caller edits it with the
-     * rest of the existing test data.
-     */
-    fun updateCreatedWriteTargetFile(edit: (String) -> String) {
-        @OptIn(TestInfrastructureInternals::class)
-        if (!updatesTestData || isInlineComparisonSuccessful != null || !testServices.testConfiguration.metaInfoHandlerEnabled) return
-        val writeTargetFile = writeTargetFile
-        if (writeTargetFile.exists()) return
-        pendingEdits += writeTargetFile to edit
     }
 
     /**

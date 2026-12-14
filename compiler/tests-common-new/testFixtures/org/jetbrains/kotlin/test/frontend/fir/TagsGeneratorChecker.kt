@@ -42,31 +42,63 @@ import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker.FirTags.TAG_P
 import org.jetbrains.kotlin.test.frontend.fir.TagsGeneratorChecker.FirTags.TAG_SUFFIX
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirAnalysisHandler
 import org.jetbrains.kotlin.test.model.TestModule
+import org.jetbrains.kotlin.test.services.ManagedTestData
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertFileUnchangedBy
-import org.jetbrains.kotlin.test.services.baseTestDataFile
 import org.jetbrains.kotlin.test.services.managedTestData
-import org.jetbrains.kotlin.test.utils.withTestDataVariants
+import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
 import java.io.File
 
 /**
- * Adds the `GENERATED_FIR_TAGS` footer listing the FIR constructs of the test to its test data and the variants which repeat its code,
- * unless one of them has it already.
+ * Adds the `GENERATED_FIR_TAGS` footer listing the FIR constructs of the test to the test data it writes, unless it has the footer already.
+ *
+ * A variant of managed test data, e.g., `.latestLV.kt`, takes the footer of the test data it falls back to instead of collecting its own:
+ * it repeats the code of that test data, see `FirTestDataConsistencyHandler`. The footer goes into the actual output of the inline
+ * diagnostics, so the variant gets it like the diagnostics (see [ManagedTestData.editActualOutput]). A variant keeps its footer while that
+ * test data has none, e.g., after an incomplete analysis of the golden test: the golden test adds the footer, and the variant takes it in
+ * a later run.
+ *
+ * With [variantsOnly], only a variant gets the footer, e.g., in the LL tests, which reuse the compiler test data but aren't its golden
+ * tests: other tests write nothing.
  *
  * It reads the FIR in the handlers step, as FIR2IR drops the bodies of the declarations it converts. In `updateTestData`, the edits of a
  * managed test wait for the comparison of the inline diagnostics, which writes the test data from the text the test read: see
  * `ManagedTestData`.
  */
-class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(testServices) {
+class TagsGeneratorChecker(
+    testServices: TestServices,
+    private val variantsOnly: Boolean = false,
+) : FirAnalysisHandler(testServices) {
     private val tagsFromAllModules: MutableSet<String> = mutableSetOf()
-    private val testDataFiles: List<File> by lazy { testServices.baseTestDataFile.withTestDataVariants }
 
-    private val shouldSkip: Boolean by lazy { testDataFiles.any { it.readText().contains(TAG_PREFIX) } }
+    /**
+     * Whether a module of the test was analyzed without [FirDiagnosticsDirectives.DISABLE_GENERATED_FIR_TAGS].
+     */
+    private var hasModulesWithTags: Boolean = false
+
+    /**
+     * The managed test data of a variant, which takes the footer of [ManagedTestData.fallbackFile].
+     */
+    private val variantTestData: ManagedTestData? by lazy { testServices.managedTestData?.takeIf { it.variantChain.isNotEmpty() } }
+
+    /**
+     * The test data the test writes the footer to, unless it is a variant: the golden test data of a managed test, or the test data an
+     * unmanaged test reads.
+     */
+    private val testDataFile: File by lazy {
+        testServices.managedTestData?.writeTargetFile ?: testServices.moduleStructure.originalTestDataFiles.first()
+    }
+
+    private val shouldCollectTags: Boolean by lazy {
+        !variantsOnly && variantTestData == null && testDataFile.readText().generatedFirTags == null
+    }
 
     override fun processModule(module: TestModule, info: FirOutputArtifact) {
-        if (FirDiagnosticsDirectives.DISABLE_GENERATED_FIR_TAGS in module.directives || shouldSkip) return
+        if (FirDiagnosticsDirectives.DISABLE_GENERATED_FIR_TAGS in module.directives) return
+        hasModulesWithTags = true
+        if (!shouldCollectTags) return
         for (file in info.allFirFilesByTestFile.values) {
             val session = file.moduleData.session
             val visitor = TagsCollectorVisitor(session)
@@ -76,25 +108,23 @@ class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(test
     }
 
     override fun processAfterAllModules(someAssertionWasFailed: Boolean) {
-        if (shouldSkip) return
-        if (tagsFromAllModules.isEmpty()) return
-        val tagsComment = formatTagsAsMultilineComment()
-        val withTags = { content: String ->
-            buildString {
-                append(content.trim())
-                append("\n\n")
-                appendLine(tagsComment)
-            }
+        if (!hasModulesWithTags) return
+        val variantTestData = variantTestData
+        if (variantTestData != null) {
+            takeFallbackTags(variantTestData)
+            return
         }
 
-        for (testDataFile in testDataFiles) {
-            val testDataFileContent = testDataFile.readText()
-            if (testDataFileContent.contains(TAG_PREFIX)) return
+        if (!shouldCollectTags || tagsFromAllModules.isEmpty()) return
+        val tags = formatTagsAsMultilineComment()
+        testServices.assertFileUnchangedBy(testDataFile) { it.withGeneratedFirTags(tags) }
+    }
 
-            testServices.assertFileUnchangedBy(testDataFile, edit = withTags)
-        }
-
-        testServices.managedTestData?.updateCreatedWriteTargetFile(withTags)
+    private fun takeFallbackTags(variantTestData: ManagedTestData) {
+        val fallbackContent = variantTestData.fallbackFile?.readText() ?: return
+        val fallbackTags = fallbackContent.generatedFirTags ?: return
+        val separator = fallbackContent.generatedFirTagsSeparator
+        variantTestData.editActualOutput { it.withGeneratedFirTags(fallbackTags, separator) }
     }
 
     private fun formatTagsAsMultilineComment(): String {
@@ -247,6 +277,43 @@ class TagsGeneratorChecker(testServices: TestServices) : FirAnalysisHandler(test
         const val EXPLICIT_BACKING_FIELD = "explicitBackingField"
     }
 }
+
+/**
+ * The `GENERATED_FIR_TAGS` footer of this test data, or `null` if it has none.
+ */
+internal val String.generatedFirTags: String?
+    get() = generatedFirTagsRange?.let(::substring)
+
+/**
+ * The whitespace between the content of this test data and its `GENERATED_FIR_TAGS` footer, or the one [withGeneratedFirTags] puts there if
+ * it has no footer.
+ */
+internal val String.generatedFirTagsSeparator: String
+    get() {
+        val beforeTags = generatedFirTagsRange?.let { substring(0, it.first) } ?: return DEFAULT_SEPARATOR
+        return beforeTags.substring(beforeTags.trimEnd().length)
+    }
+
+/**
+ * This test data with the [separator] and the [tags] footer after its content: in place of its own footer and the whitespace before it, or
+ * at the end if it has none.
+ */
+internal fun String.withGeneratedFirTags(tags: String, separator: String = DEFAULT_SEPARATOR): String {
+    val range = generatedFirTagsRange ?: return "${trim()}$separator$tags\n"
+    val contentEnd = substring(0, range.first).trimEnd().length
+    return replaceRange(contentEnd, range.last + 1, separator + tags)
+}
+
+private const val DEFAULT_SEPARATOR = "\n\n"
+
+private const val COMMENT_END = "*/"
+
+private val String.generatedFirTagsRange: IntRange?
+    get() {
+        val start = lastIndexOf(TAG_PREFIX).takeIf { it >= 0 } ?: return null
+        val end = indexOf(COMMENT_END, startIndex = start + TAG_PREFIX.length).takeIf { it >= 0 } ?: return null
+        return start until end + COMMENT_END.length
+    }
 
 @OptIn(UnresolvedExpressionTypeAccess::class)
 private class TagsCollectorVisitor(private val session: FirSession) : FirVisitorVoid() {
