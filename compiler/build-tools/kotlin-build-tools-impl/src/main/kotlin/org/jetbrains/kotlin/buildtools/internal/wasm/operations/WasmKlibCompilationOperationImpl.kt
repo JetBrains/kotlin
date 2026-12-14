@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.BACKUP_CLASSES
@@ -32,6 +33,7 @@ import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl.Companion.HISTORY_FILE_DIR
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmHistoryBasedIncrementalCompilationConfigurationImpl.Companion.ROOT_PROJECT_BUILD_DIR
+import org.jetbrains.kotlin.buildtools.internal.wasm.WasmSnapshotBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
@@ -41,6 +43,7 @@ import org.jetbrains.kotlin.daemon.common.CompilerMode
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
 import org.jetbrains.kotlin.daemon.common.MultiModuleICSettings
 import org.jetbrains.kotlin.incremental.*
+import org.jetbrains.kotlin.incremental.multiproject.EmptyModulesApiHistory
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.FileLocations
 import java.nio.file.Path
@@ -85,6 +88,14 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
         return WasmHistoryBasedIncrementalCompilationConfigurationImpl(rootProjectDir, workingDirectory, sourcesChanges, modulesInformation)
     }
 
+    override fun snapshotBasedIcConfigurationBuilder(
+        workingDirectory: Path,
+        sourcesChanges: SourcesChanges,
+        dependenciesSnapshotFiles: List<Path>,
+    ): WasmSnapshotBasedIncrementalCompilationConfiguration.Builder {
+        return WasmSnapshotBasedIncrementalCompilationConfigurationImpl(workingDirectory, sourcesChanges, dependenciesSnapshotFiles)
+    }
+
     override fun toBuilder(): WasmKlibCompilationOperation.Builder = deepCopy()
 
     override fun deepCopy(): WasmKlibCompilationOperationImpl = WasmKlibCompilationOperationImpl(this)
@@ -109,7 +120,7 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
     class Option<V>(id: String, default: V) : BaseOptionWithDefault<V>(id, defaultValue = default)
 
     override fun getRootProjectDir(): Path? {
-        return (get(INCREMENTAL_COMPILATION) as? WasmHistoryBasedIncrementalCompilationConfigurationImpl)?.get(ROOT_PROJECT_DIR)
+        return (get(INCREMENTAL_COMPILATION) as? BaseIncrementalCompilationConfigurationImpl)?.get(ROOT_PROJECT_DIR)
     }
 
     override val compilerPhase: CompilerPhase get() = CompilerPhase.KLIB_COMPILATION
@@ -156,30 +167,51 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
                     configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration),
                 )
             }
-            null -> null
-            else -> {
-                error(
-                    "Unexpected incremental compilation configuration: ${aggregatedIcConfiguration::class}. In this version, it must be an instance of ${WasmHistoryBasedIncrementalCompilationConfiguration::class} for incremental compilation, or null for non-incremental compilation."
+            is WasmSnapshotBasedIncrementalCompilationConfigurationImpl -> {
+                IncrementalCompilationOptions(
+                    aggregatedIcConfiguration.sourcesChanges,
+                    classpathChanges = aggregatedIcConfiguration.classpathChanges,
+                    workingDir = aggregatedIcConfiguration.workingDirectory.toFile(),
+                    compilerMode = CompilerMode.INCREMENTAL_COMPILER,
+                    targetPlatform = targetPlatform,
+                    reportCategories = reportCategories,
+                    reportSeverity = reportSeverity,
+                    requestedCompilationResults = requestedCompilationResults,
+                    outputFiles = aggregatedIcConfiguration[OUTPUT_DIRS]?.map { it.toFile() },
+                    multiModuleICSettings = null,
+                    modulesInfo = null,
+                    rootProjectDir = aggregatedIcConfiguration[ROOT_PROJECT_DIR]?.toFile(),
+                    buildDir = aggregatedIcConfiguration[MODULE_BUILD_DIR]?.toFile(),
+                    icFeatures = aggregatedIcConfiguration.extractIncrementalCompilationFeatures(),
+                    useJvmFirRunner = false,
+                    configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration),
                 )
             }
+            null -> null
+            else -> error(unexpectedIcConfigurationMessage(aggregatedIcConfiguration))
         }
     }
 
     private fun makeConfigurationInputs(
-        icConfiguration: WasmHistoryBasedIncrementalCompilationConfigurationImpl,
+        icConfiguration: BaseIncrementalCompilationConfigurationImpl,
     ): ConfigurationInputs? {
         return if (icConfiguration[TRACK_CONFIGURATION_INPUTS]) {
             ConfigurationInputs(
-                mapOf(
-                    "rootProjectBuildDir" to "${icConfiguration[ROOT_PROJECT_BUILD_DIR]}",
-                    "historyFileDir" to "${icConfiguration[HISTORY_FILE_DIR]}",
-                    "rootProjectDir" to "${icConfiguration[ROOT_PROJECT_DIR]}",
-                    "moduleBuildDir" to "${icConfiguration[MODULE_BUILD_DIR]}",
-                    "outputDirs" to "${icConfiguration[OUTPUT_DIRS]}",
-                    "unsafeIncrementalCompilationForMultiplatform" to "${icConfiguration[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM]}",
-                    "monotonousIncrementalCompileSetExpansion" to "${icConfiguration[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION]}",
-                    "kotlinVersion" to compilerVersion,
-                ),
+                buildMap {
+                    if (icConfiguration is WasmHistoryBasedIncrementalCompilationConfigurationImpl) {
+                        put("rootProjectBuildDir", "${icConfiguration[ROOT_PROJECT_BUILD_DIR]}")
+                        put("historyFileDir", "${icConfiguration[HISTORY_FILE_DIR]}")
+                    }
+                    put("rootProjectDir", "${icConfiguration[ROOT_PROJECT_DIR]}")
+                    put("moduleBuildDir", "${icConfiguration[MODULE_BUILD_DIR]}")
+                    put("outputDirs", "${icConfiguration[OUTPUT_DIRS]}")
+                    put(
+                        "unsafeIncrementalCompilationForMultiplatform",
+                        "${icConfiguration[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM]}"
+                    )
+                    put("monotonousIncrementalCompileSetExpansion", "${icConfiguration[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION]}")
+                    put("kotlinVersion", compilerVersion)
+                },
                 compilerArguments.toCompilationInputs(),
             )
         } else {
@@ -192,12 +224,13 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
             is WasmHistoryBasedIncrementalCompilationConfiguration -> {
                 true
             }
+            is WasmSnapshotBasedIncrementalCompilationConfigurationImpl -> {
+                true
+            }
             null -> { // no IC configuration -> non-incremental compilation
                 false
             }
-            else -> error(
-                "Unexpected incremental compilation configuration: ${icConfig::class}. In this version, it must be an instance of ${WasmHistoryBasedIncrementalCompilationConfiguration::class} for incremental compilation, or null for non-incremental compilation."
-            )
+            else -> error(unexpectedIcConfigurationMessage(icConfig))
         }
     }
 
@@ -217,9 +250,7 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
     ): CompilationResult {
         val icConfiguration = get(INCREMENTAL_COMPILATION)
         requireNotNull(icConfiguration) { "Missing INCREMENTAL_COMPILATION option." }
-        check(icConfiguration is WasmHistoryBasedIncrementalCompilationConfigurationImpl) {
-            "Unexpected incremental compilation configuration: ${icConfiguration::class}. In this version, it must be an instance of WasmHistoryBasedIncrementalCompilationConfiguration for incremental compilation, or null for non-incremental compilation."
-        }
+        check(icConfiguration is BaseIncrementalCompilationConfigurationImpl) { unexpectedIcConfigurationMessage(icConfiguration) }
 
         val projectDir = icConfiguration[ROOT_PROJECT_DIR]?.toFile()
         val buildDir = icConfiguration[MODULE_BUILD_DIR]?.toFile()
@@ -246,20 +277,33 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
         )
 
         val icFeatures = icConfiguration.extractIncrementalCompilationFeatures()
-        val incrementalCompiler = IncrementalJsCompilerRunner(
-            icConfiguration.workingDirectory.toFile(),
-            buildReporter,
-            icConfiguration.historyFile.toFile(),
-            ModulesApiHistoryJs(
-                (icConfiguration[ROOT_PROJECT_DIR] ?: icConfiguration.workingDirectory).toFile(),
-                icConfiguration.modulesInformation.toIncrementalModuleInfo(
-                    icConfiguration[ROOT_PROJECT_BUILD_DIR]
-                )
-            ),
-            icFeatures,
-            executionContext.classloadersCache?.asPluginsLoader(),
-            getLookupTrackerAdapter()
-        )
+        val incrementalCompiler = when (icConfiguration) {
+            is WasmHistoryBasedIncrementalCompilationConfigurationImpl -> IncrementalJsCompilerRunner(
+                icConfiguration.workingDirectory.toFile(),
+                buildReporter,
+                icConfiguration.historyFile.toFile(),
+                ModulesApiHistoryJs(
+                    (icConfiguration[ROOT_PROJECT_DIR] ?: icConfiguration.workingDirectory).toFile(),
+                    icConfiguration.modulesInformation.toIncrementalModuleInfo(
+                        icConfiguration[ROOT_PROJECT_BUILD_DIR]
+                    )
+                ),
+                icFeatures,
+                executionContext.classloadersCache?.asPluginsLoader(),
+                getLookupTrackerAdapter()
+            )
+            is WasmSnapshotBasedIncrementalCompilationConfigurationImpl -> IncrementalJsCompilerRunner(
+                icConfiguration.workingDirectory.toFile(),
+                buildReporter,
+                buildHistoryFile = null,
+                EmptyModulesApiHistory,
+                icFeatures,
+                executionContext.classloadersCache?.asPluginsLoader(),
+                getLookupTrackerAdapter(),
+                icConfiguration.classpathChanges,
+            )
+            else -> error(unexpectedIcConfigurationMessage(icConfiguration))
+        }
 
         arguments.incrementalCompilation = true
         logCompilerArguments(logger, arguments, compilerArgumentsLogLevel)
@@ -271,7 +315,7 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
             kotlinSources,
             arguments,
             messageCollector,
-            icConfiguration.sourcesChanges.asChangedFiles,
+            icConfiguration.sourcesChanges().asChangedFiles,
             fileLocations,
             makeConfigurationInputs(icConfiguration)
         ).asCompilationResult
@@ -282,8 +326,17 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
         return compilationResult
     }
 
+    private fun unexpectedIcConfigurationMessage(icConfiguration: WasmIncrementalCompilationConfiguration): String =
+        "Unexpected incremental compilation configuration: ${icConfiguration::class}. In this version, it must be an instance of WasmHistoryBasedIncrementalCompilationConfiguration or WasmSnapshotBasedIncrementalCompilationConfiguration for incremental compilation, or null for non-incremental compilation."
 
-    private fun WasmHistoryBasedIncrementalCompilationConfigurationImpl.extractIncrementalCompilationFeatures(): IncrementalCompilationFeatures {
+    private fun WasmIncrementalCompilationConfiguration.sourcesChanges(): SourcesChanges =
+        when (this) {
+            is WasmHistoryBasedIncrementalCompilationConfigurationImpl -> sourcesChanges
+            is WasmSnapshotBasedIncrementalCompilationConfigurationImpl -> sourcesChanges
+            else -> error(unexpectedIcConfigurationMessage(this))
+        }
+
+    private fun BaseIncrementalCompilationConfigurationImpl.extractIncrementalCompilationFeatures(): IncrementalCompilationFeatures {
         return IncrementalCompilationFeatures(
             usePreciseJavaTracking = false,
             preciseCompilationResultsBackup = this[BACKUP_CLASSES],

@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOpera
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.metadata.KotlinMetadataPlatformToolchain
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmLinkingOperation
 import java.nio.file.Path
@@ -180,6 +181,17 @@ internal class KotlinWrapperPre2_5_20(
     private class WasmKlibCompilationOperationBuilderWrapper(private val base: WasmKlibCompilationOperation.Builder) :
         WasmKlibCompilationOperation.Builder by base {
         override fun compilerRefIndexConfigurationBuilder(outputDirectory: Path) = compilerRefIndexConfigurationIsUnsupported()
+
+        override fun snapshotBasedIcConfigurationBuilder(
+            workingDirectory: Path,
+            sourcesChanges: SourcesChanges,
+            dependenciesSnapshotFiles: List<Path>,
+        ): WasmSnapshotBasedIncrementalCompilationConfiguration.Builder {
+            throw UnsupportedOperationException(
+                "WasmSnapshotBasedIncrementalCompilationConfiguration is available from Kotlin compiler version 2.5.20"
+            )
+        }
+
         override fun build(): WasmKlibCompilationOperation = WasmKlibCompilationOperationWrapper(base.build())
     }
 

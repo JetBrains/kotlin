@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.buildtools.api.internal.BaseOption
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmSnapshotBasedIncrementalCompilationConfiguration
 import java.nio.file.Path
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
@@ -76,6 +78,24 @@ public interface WasmKlibCompilationOperation : BaseCompilationOperation, Cancel
             sourcesChanges: SourcesChanges,
             modulesInformation: List<IncrementalModule>,
         ): WasmHistoryBasedIncrementalCompilationConfiguration.Builder
+
+        /**
+         * Creates the configuration object for snapshot-based incremental compilation (IC) in Wasm projects.
+         *
+         * The snapshot-based incremental compilation of klibs is at an early stage of development.
+         * Prefer [historyBasedIcConfigurationBuilder] for now.
+         *
+         * @param workingDirectory the directory where the compiler will store the incremental compilation caches
+         * @param sourcesChanges the changes in the source files, which can be unknown, to-be-calculated, or known
+         * @param dependenciesSnapshotFiles the snapshot files of the klibs this compilation depends on, see
+         *   [WasmPlatformToolchain.wasmKlibSnapshottingOperationBuilder]
+         * @since 2.5.20
+         */
+        public fun snapshotBasedIcConfigurationBuilder(
+            workingDirectory: Path,
+            sourcesChanges: SourcesChanges,
+            dependenciesSnapshotFiles: List<Path>,
+        ): WasmSnapshotBasedIncrementalCompilationConfiguration.Builder
 
         /**
          * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
@@ -145,4 +165,29 @@ public inline fun WasmKlibCompilationOperation.Builder.historyBasedIcConfigurati
     }
     return historyBasedIcConfigurationBuilder(rootProjectDir, workingDirectory, sourcesChanges, modulesInformation).apply(builderAction)
         .build()
+}
+
+/**
+ * Convenience function for creating a [WasmSnapshotBasedIncrementalCompilationConfiguration] with options configured by
+ * [builderAction].
+ *
+ * The snapshot-based incremental compilation of klibs is at an early stage of development.
+ * Prefer [historyBasedIcConfiguration] for now.
+ *
+ * @return an immutable `WasmSnapshotBasedIncrementalCompilationConfiguration`.
+ * @see WasmKlibCompilationOperation.Builder.snapshotBasedIcConfigurationBuilder
+ * @since 2.5.20
+ */
+@OptIn(ExperimentalContracts::class)
+@ExperimentalBuildToolsApi
+public inline fun WasmKlibCompilationOperation.Builder.snapshotBasedIcConfiguration(
+    workingDirectory: Path,
+    sourcesChanges: SourcesChanges,
+    dependenciesSnapshotFiles: List<Path>,
+    builderAction: WasmSnapshotBasedIncrementalCompilationConfiguration.Builder.() -> Unit = {},
+): WasmSnapshotBasedIncrementalCompilationConfiguration {
+    contract {
+        callsInPlace(builderAction, InvocationKind.EXACTLY_ONCE)
+    }
+    return snapshotBasedIcConfigurationBuilder(workingDirectory, sourcesChanges, dependenciesSnapshotFiles).apply(builderAction).build()
 }

@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
 import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotBasedIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain.Companion.wasm
 import org.jetbrains.kotlin.buildtools.tests.compilation.util.btaClassloader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -21,6 +22,14 @@ class KlibSnapshotBasedIncrementalCompilationConfigurationDefaultsTest {
     fun testJsDefaultOptions() {
         val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
         val icConfiguration = kotlinToolchains.js.jsKlibCompilationOperationBuilder(emptyList(), Path("."))
+            .snapshotBasedIcConfigurationBuilder(Path("."), SourcesChanges.Unknown, emptyList()).build()
+        testDefaults(icConfiguration)
+    }
+
+    @Test
+    fun testWasmDefaultOptions() {
+        val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
+        val icConfiguration = kotlinToolchains.wasm.wasmKlibCompilationOperationBuilder(emptyList(), Path("."))
             .snapshotBasedIcConfigurationBuilder(Path("."), SourcesChanges.Unknown, emptyList()).build()
         testDefaults(icConfiguration)
     }
