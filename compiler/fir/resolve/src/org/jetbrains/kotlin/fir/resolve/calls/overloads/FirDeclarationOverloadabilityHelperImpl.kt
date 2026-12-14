@@ -10,11 +10,14 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOverloadabilityHelper
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOverloadabilityHelper.ContextParameterShadowing
 import org.jetbrains.kotlin.fir.declarations.typeSpecificityComparatorProvider
+import org.jetbrains.kotlin.fir.declarations.utils.isCompanionExtension
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.resolve.inference.inferenceLogger
 import org.jetbrains.kotlin.fir.resolve.inference.inferenceComponents
+import org.jetbrains.kotlin.fir.resolve.toClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.types.constructStarProjectedType
 import org.jetbrains.kotlin.resolve.calls.inference.runTransaction
 import org.jetbrains.kotlin.resolve.calls.results.*
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
@@ -115,7 +118,10 @@ class FirDeclarationOverloadabilityHelperImpl(val session: FirSession) : FirDecl
                 if (!ignoreContextParameters) {
                     declaration.contextParameterSymbols.mapTo(this) { it.resolvedReturnType }
                 }
-                declaration.resolvedReceiverType?.let { add(it) }
+                declaration.resolvedReceiverType?.let {
+                    // Companion extensions have bare types as receivers, convert them to star projected types to make subtyping work
+                    add(if (declaration.isCompanionExtension) it.toClassSymbol(session)?.constructStarProjectedType() ?: it else it)
+                }
                 valueParameters.mapTo(this) { it.resolvedReturnType }
             },
             hasExtensionReceiver = declaration.receiverParameterSymbol != null,
