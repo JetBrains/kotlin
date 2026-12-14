@@ -113,6 +113,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ANNOTATED_TYPE_ALIAS(TypeAliasAnnotationMethodsLowering::class.java),
     OBJECT_DECLARATION(MoveOrCopyCompanionObjectFieldsLowering::class.java),
     LOOP(UniqueLoopLabelsLowering::class.java),
+    MAIN_FUNCTION(MainMethodGenerationLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(
         ForLoopsLowering::class.java,
@@ -205,6 +206,9 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitSimpleFunction(declaration: IrSimpleFunction) {
+        if (declaration.name.asString() == "main" || declaration.hasAnnotation(JvmStandardClassIds.Annotations.JvmName)) {
+            triggers += LoweringTrigger.MAIN_FUNCTION
+        }
         if (declaration.isSuspend) triggers += LoweringTrigger.SUSPEND
         if (declaration.isTailrec) triggers += LoweringTrigger.TAILREC
         if (declaration.isFakeOverride && declaration.mayInheritInterfaceImplementation()) {
