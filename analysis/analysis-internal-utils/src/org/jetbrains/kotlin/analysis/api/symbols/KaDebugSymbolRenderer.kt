@@ -132,7 +132,7 @@ public class KaDebugRenderer(
     ): Unit = with(printer) {
         if (symbol !is KaCallableSymbol) return
 
-        renderFrontendIndependentKClassNameOf(symbol, printer)
+        renderApiClassNameOf(symbol, printer)
 
         withIndent {
             appendLine()
@@ -194,7 +194,7 @@ public class KaDebugRenderer(
 
     context(session: KaSession)
     private fun renderSymbolInternals(symbol: KaSymbol, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
-        renderFrontendIndependentKClassNameOf(symbol, printer)
+        renderApiClassNameOf(symbol, printer)
         val apiClass = getApiKClassOf(symbol)
         printer.withIndent {
             val members = apiClass.members
@@ -208,7 +208,7 @@ public class KaDebugRenderer(
         }
     }
 
-    private fun renderFrontendIndependentKClassNameOf(instanceOfClassToRender: Any, printer: PrettyPrinter) {
+    private fun renderApiClassNameOf(instanceOfClassToRender: Any, printer: PrettyPrinter) {
         val apiClass = getApiKClassOf(instanceOfClassToRender)
         printer.append(apiClass.simpleName).append(':')
     }
@@ -281,7 +281,7 @@ public class KaDebugRenderer(
     private fun renderType(type: KaType, printer: PrettyPrinter, currentSymbolStack: LinkedHashSet<KaSymbol>) {
         val typeToRender = if (renderExpandedTypes) type.fullyExpandedType else type
 
-        renderFrontendIndependentKClassNameOf(typeToRender, printer)
+        renderApiClassNameOf(typeToRender, printer)
         printer.withIndent {
             appendLine()
             if (renderTypeByProperties) {

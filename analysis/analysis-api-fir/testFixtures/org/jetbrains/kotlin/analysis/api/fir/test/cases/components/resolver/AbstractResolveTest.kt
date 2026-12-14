@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.resolver
 
 import com.intellij.psi.PsiFile
-import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderFrontendIndependentKClassNameOf
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderApiClassNameOf
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
@@ -157,7 +157,7 @@ abstract class AbstractResolveTest<T> : AbstractAnalysisApiBasedTest() {
 
                     val element = contextTestCase.element
                     if (element != null && element != contextTestCase.context) {
-                        append(renderFrontendIndependentKClassNameOf(element))
+                        append(renderApiClassNameOf(element))
                         appendLine(':')
                         withIndent {
                             append(output)
