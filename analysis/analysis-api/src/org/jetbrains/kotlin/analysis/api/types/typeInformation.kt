@@ -56,43 +56,71 @@ public val KaType.functionTypeFamily: KaFunctionTypeFamily?
 /**
  * Whether the [KaType] is a [kotlin.Function] type.
  */
+@Deprecated(
+    message = "This property is obsolete. Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "functionTypeFamily == builtinFunctionTypeFamilies.function",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
+)
 context(session: KaSession)
 public val KaType.isFunctionType: Boolean
-    get() {
-        @OptIn(KaImplementationDetail::class)
-        return internals.typeInformationProvider.isFunctionType(this)
-    }
+    get() = functionTypeFamily == builtinFunctionTypeFamilies.function
 
 /**
  * Whether the [KaType] is a [kotlin.reflect.KFunction] type.
  */
+@Deprecated(
+    message = "This property is obsolete. Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "functionTypeFamily == builtinFunctionTypeFamilies.kFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
+)
 context(session: KaSession)
 public val KaType.isKFunctionType: Boolean
-    get() {
-        @OptIn(KaImplementationDetail::class)
-        return internals.typeInformationProvider.isKFunctionType(this)
-    }
+    get() = functionTypeFamily == builtinFunctionTypeFamilies.kFunction
 
 /**
  * Whether the [KaType] is a [suspend function](https://kotlinlang.org/spec/asynchronous-programming-with-coroutines.html#suspending-functions)
  * type.
  */
+@Deprecated(
+    message = "This property is obsolete. Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
+)
 context(session: KaSession)
 public val KaType.isSuspendFunctionType: Boolean
-    get() {
-        @OptIn(KaImplementationDetail::class)
-        return internals.typeInformationProvider.isSuspendFunctionType(this)
-    }
+    get() = functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction
 
 /**
  * Whether the [KaType] is a `KSuspendFunction` type.
  */
+@Deprecated(
+    message = "This property is obsolete. Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "functionTypeFamily == builtinFunctionTypeFamilies.kSuspendFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
+)
 context(session: KaSession)
 public val KaType.isKSuspendFunctionType: Boolean
-    get() {
-        @OptIn(KaImplementationDetail::class)
-        return internals.typeInformationProvider.isKSuspendFunctionType(this)
-    }
+    get() = functionTypeFamily == builtinFunctionTypeFamilies.kSuspendFunction
 
 /**
  * Whether a public value of the [KaType] can potentially be `null`.

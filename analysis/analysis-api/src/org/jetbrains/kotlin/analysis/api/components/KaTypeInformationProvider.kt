@@ -73,11 +73,12 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      * Whether the [KaType] is a [kotlin.Function] type.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isFunctionType' from the context-parameter API instead.",
+        message = "Use 'functionTypeFamily == builtinFunctionTypeFamilies.function' from the context-parameter API instead.",
         replaceWith = ReplaceWith(
-            expression = "this.isFunctionType",
+            expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.function",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.types.isFunctionType",
+                "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+                "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -88,11 +89,12 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      * Whether the [KaType] is a [kotlin.reflect.KFunction] type.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isKFunctionType' from the context-parameter API instead.",
+        message = "Use 'functionTypeFamily == builtinFunctionTypeFamilies.kFunction' from the context-parameter API instead.",
         replaceWith = ReplaceWith(
-            expression = "this.isKFunctionType",
+            expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.kFunction",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.types.isKFunctionType",
+                "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+                "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -104,11 +106,12 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      * type.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType' from the context-parameter API instead.",
+        message = "Use 'functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction' from the context-parameter API instead.",
         replaceWith = ReplaceWith(
-            expression = "this.isSuspendFunctionType",
+            expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType",
+                "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+                "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -119,11 +122,12 @@ public interface KaTypeInformationProvider : KaLifetimeOwner {
      * Whether the [KaType] is a `KSuspendFunction` type.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.types.isKSuspendFunctionType' from the context-parameter API instead.",
+        message = "Use 'functionTypeFamily == builtinFunctionTypeFamilies.kSuspendFunction' from the context-parameter API instead.",
         replaceWith = ReplaceWith(
-            expression = "this.isKSuspendFunctionType",
+            expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.kSuspendFunction",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.types.isKSuspendFunctionType",
+                "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+                "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -873,8 +877,14 @@ public val KaType.isFunctionalInterface: Boolean
  * Whether the [KaType] is a [kotlin.Function] type.
  */
 @Deprecated(
-    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
-    replaceWith = ReplaceWith("this.isFunctionType", "org.jetbrains.kotlin.analysis.api.types.isFunctionType"),
+    message = "Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.function",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
     level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
@@ -886,8 +896,14 @@ public val KaType.isFunctionType: Boolean
  * Whether the [KaType] is a [kotlin.reflect.KFunction] type.
  */
 @Deprecated(
-    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
-    replaceWith = ReplaceWith("this.isKFunctionType", "org.jetbrains.kotlin.analysis.api.types.isKFunctionType"),
+    message = "Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.kFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
     level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
@@ -900,8 +916,14 @@ public val KaType.isKFunctionType: Boolean
  * type.
  */
 @Deprecated(
-    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
-    replaceWith = ReplaceWith("this.isSuspendFunctionType", "org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType"),
+    message = "Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
     level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
@@ -913,8 +935,14 @@ public val KaType.isSuspendFunctionType: Boolean
  * Whether the [KaType] is a `KSuspendFunction` type.
  */
 @Deprecated(
-    message = "Use the 'org.jetbrains.kotlin.analysis.api.types' endpoint instead.",
-    replaceWith = ReplaceWith("this.isKSuspendFunctionType", "org.jetbrains.kotlin.analysis.api.types.isKSuspendFunctionType"),
+    message = "Use 'functionTypeFamily' instead.",
+    replaceWith = ReplaceWith(
+        expression = "this.functionTypeFamily == builtinFunctionTypeFamilies.kSuspendFunction",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.types.functionTypeFamily",
+            "org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies",
+        ]
+    ),
     level = DeprecationLevel.HIDDEN,
 )
 @KaContextParameterApi
