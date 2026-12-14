@@ -43,14 +43,22 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ANNOTATION_INSTANTIATION(
         JvmAnnotationImplementationLowering::class.java,
         // The implementation constructor can copy default values from another file.
+        JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
+    NESTED_CLASS(JvmInventNamesForLocalClasses::class.java),
     DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
-    RICH_CALLABLE_REFERENCE(FunctionReferenceLowering::class.java),
-    SUSPEND(SuspendLambdaLowering::class.java, TailCallOptimizationLowering::class.java, AddContinuationLowering::class.java),
+    RICH_CALLABLE_REFERENCE(JvmInventNamesForLocalClasses::class.java, FunctionReferenceLowering::class.java),
+    SUSPEND(
+        // Continuations and the wrapper generated for suspend main need local class names.
+        JvmInventNamesForLocalClasses::class.java,
+        SuspendLambdaLowering::class.java,
+        TailCallOptimizationLowering::class.java,
+        AddContinuationLowering::class.java,
+    ),
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
         SingletonOrConstantDelegationLowering::class.java,
@@ -127,6 +135,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
             ClassKind.ENUM_CLASS -> triggers += LoweringTrigger.ENUM_CLASS
             else -> {}
         }
+        if (declaration.parent !is IrFile) triggers += LoweringTrigger.NESTED_CLASS
         if (declaration.isInner) triggers += LoweringTrigger.INNER_CLASS
         if (!declaration.isInterface && declaration.isCollectionSubtype()) triggers += LoweringTrigger.COLLECTION_SUBCLASS
         if (declaration.mayGetDefaultConstructor()) triggers += LoweringTrigger.ALL_DEFAULT_PRIMARY_CONSTRUCTOR
