@@ -35,7 +35,11 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import java.util.EnumSet
 
 internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLoweringPass>) {
-    ANNOTATION_INSTANTIATION(JvmAnnotationImplementationLowering::class.java),
+    ANNOTATION_INSTANTIATION(
+        JvmAnnotationImplementationLowering::class.java,
+        // The implementation constructor can copy default values from another file.
+        JvmArgumentNullabilityAssertionsLowering::class.java,
+    ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
@@ -71,6 +75,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ENUM_CLASS(EnumClassLowering::class.java),
     ENUM_ENTRIES_CALL(EnumExternalEntriesLowering::class.java),
     JVM_STATIC(JvmStaticInCompanionLowering::class.java),
+    IMPLICIT_NOTNULL(JvmArgumentNullabilityAssertionsLowering::class.java),
     KFUNCTION_INVOKE(ReplaceKFunctionInvokeWithFunctionInvoke::class.java),
     NUMBER_TO_CHAR_CALL(ReplaceNumberToCharCallSitesLowering::class.java),
 }
@@ -158,6 +163,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
     }
 
     override fun visitTypeOperator(expression: IrTypeOperatorCall) {
+        if (expression.operator == IrTypeOperator.IMPLICIT_NOTNULL) triggers += LoweringTrigger.IMPLICIT_NOTNULL
         if (expression.operator == IrTypeOperator.SAM_CONVERSION) {
             triggers += LoweringTrigger.SAM_CONVERSION
             val samClass = expression.typeOperand.classOrNull?.owner
