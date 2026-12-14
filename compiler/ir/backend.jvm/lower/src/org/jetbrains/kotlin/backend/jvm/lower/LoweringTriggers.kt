@@ -7,11 +7,13 @@ package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.ArrayConstructorLowering
+import org.jetbrains.kotlin.backend.common.lower.ConstEvaluationLowering
 import org.jetbrains.kotlin.backend.common.lower.RangeContainsLowering
 import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -19,8 +21,10 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.irAttribute
+import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.getPrimitiveType
 import org.jetbrains.kotlin.ir.types.isNumber
@@ -35,6 +39,7 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import java.util.EnumSet
 
 internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLoweringPass>) {
+    CONST_EVALUATION(ConstEvaluationLowering::class.java),
     ANNOTATION_INSTANTIATION(
         JvmAnnotationImplementationLowering::class.java,
         // The implementation constructor can copy default values from another file.
@@ -87,16 +92,17 @@ private val CLONE_NAME = Name.identifier("clone")
 
 internal class CollectLoweringTriggers(private val context: JvmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
-        val collector = LoweringTriggerCollector(context.irBuiltIns)
+        val collector = LoweringTriggerCollector(context.irBuiltIns, irFile)
         irFile.acceptChildrenVoid(collector)
         irFile.loweringTriggers = collector.triggers
     }
 }
 
-private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid() {
+private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) : IrVisitorVoid() {
     val triggers: EnumSet<LoweringTrigger> = EnumSet.noneOf(LoweringTrigger::class.java)
 
     private val arrayClass = irBuiltIns.arrayClass
+    private val constFieldInliner = IrConstFieldInliner(irFile, inlineConstTracker = null)
     private val primitiveArrayClasses = irBuiltIns.primitiveArraysToPrimitiveTypes.keys
     private val readOnlyCollectionClasses =
         setOf(irBuiltIns.iterableClass, irBuiltIns.iteratorClass, irBuiltIns.mapClass, irBuiltIns.mapEntryClass)
@@ -151,8 +157,17 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
     }
 
     override fun visitGetField(expression: IrGetField) {
-        if (expression.symbol.owner.correspondingPropertySymbol?.owner?.isLateinit == true) triggers += LoweringTrigger.LATEINIT
+        val field = expression.symbol.owner
+        if (field.correspondingPropertySymbol?.owner?.isLateinit == true) triggers += LoweringTrigger.LATEINIT
+        if (LoweringTrigger.CONST_EVALUATION !in triggers && isConstField(field)) triggers += LoweringTrigger.CONST_EVALUATION
         super.visitGetField(expression)
+    }
+
+    override fun visitStringConcatenation(expression: IrStringConcatenation) {
+        if (LoweringTrigger.CONST_EVALUATION !in triggers && expression.arguments.all { it is IrConst }) {
+            triggers += LoweringTrigger.CONST_EVALUATION
+        }
+        super.visitStringConcatenation(expression)
     }
 
     override fun visitBlock(expression: IrBlock) {
@@ -214,6 +229,9 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
 
     override fun visitCall(expression: IrCall) {
         val callee = expression.symbol.owner
+        if (LoweringTrigger.CONST_EVALUATION !in triggers && expression.mayNeedConstEvaluation()) {
+            triggers += LoweringTrigger.CONST_EVALUATION
+        }
         if (expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN) {
             triggers += LoweringTrigger.IN_CALL
         }
@@ -263,13 +281,30 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
         return receiverType.isKFunction() || receiverType.isKSuspendFunction()
     }
 
+    private fun isConstField(field: IrField?): Boolean =
+        field != null && with(constFieldInliner) { field.isMarkedAsConst() }
+
+    private fun IrCall.mayNeedConstEvaluation(): Boolean {
+        val callee = symbol.owner
+        val property = callee.correspondingPropertySymbol?.owner
+        if (isConstField(property?.backingField)) return true
+        if ((property?.name ?: callee.name).asString() == "name" &&
+            (dispatchReceiver is IrRichCallableReference<*> || dispatchReceiver is IrGetEnumValue)
+        ) return true
+
+        // Folding is bottom-up. If an operand needs folding first, visiting it will trigger the phase.
+        return arguments.all { it == null || it is IrConst } && arguments.any { it != null } &&
+                type.canBeFoldedToConstant() && callee.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
+    }
+
+    private fun IrType.canBeFoldedToConstant(): Boolean = getPrimitiveType() != null || isStringClassType() || isUnsigned()
+
     private fun IrProperty.mayHaveOptimizableDelegate(): Boolean =
         isDelegated && !isFakeOverride && when (val delegate = backingField?.initializer?.expression) {
             is IrRichPropertyReference -> getRichPropertyReferenceForOptimizableDelegatedProperty() != null
             // ConstEvaluationLowering can fold the delegate itself or the receiver of a default getter.
             is IrGetField, is IrStringConcatenation -> true
-            is IrCall -> delegate.symbol.owner.origin == IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR ||
-                    delegate.type.getPrimitiveType() != null || delegate.type.isStringClassType() || delegate.type.isUnsigned()
+            is IrCall -> delegate.symbol.owner.origin == IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR || delegate.type.canBeFoldedToConstant()
             else -> getSingletonOrConstantForOptimizableDelegatedProperty() != null
         }
 
