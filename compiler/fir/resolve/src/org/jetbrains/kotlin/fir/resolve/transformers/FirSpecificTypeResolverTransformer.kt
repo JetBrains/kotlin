@@ -73,7 +73,8 @@ class FirSpecificTypeResolverTransformer(
         withBareTypes(allowed = false) {
             typeRef.transformChildren(this, data)
         }
-        (val resolvedType = type, val diagnostic, val resolvedSymbolOrigin) = resolveType(typeRef, data, expandTypeAliases)
+        (val resolvedType = type, val diagnostic, val resolvedSymbolOrigin) = resolveType(typeRef, data)
+
         return transformType(typeRef, resolvedType, diagnostic, data, resolvedSymbolOrigin)
     }
 
@@ -110,7 +111,6 @@ class FirSpecificTypeResolverTransformer(
     private fun FirSpecificTypeResolverTransformer.resolveType(
         typeRef: FirTypeRef,
         configuration: TypeResolutionConfiguration,
-        expandTypeAliases: Boolean = true,
     ): FirTypeResolutionResult {
         return typeResolver.resolveType(
             typeRef,
