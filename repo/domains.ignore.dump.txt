@@ -91,6 +91,7 @@ ignored:
  - generators/tree-generator-common/ReadMe.md
  - jps/README.md
  - jps/jps-plugin/testData/general/KotlinJavaScriptProjectWithDirectoryAsLibrary/jslib-example/ReadMe.md
+ - jps/jps-plugin/testData/incremental/README.md
  - jps/jps-plugin/testData/incremental/cacheVersionChanged/README.md
  - jps/jps-plugin/testData/incremental/multiModule/common/README.md
  - js/ReadMe.md
