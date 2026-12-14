@@ -102,7 +102,7 @@ class WhileConditionFoldingLowering(private val context: JsIrBackendContext) : C
                 // therefore for single `break` we should return `false`.
                 context.constFalse(UNDEFINED_OFFSET, UNDEFINED_OFFSET) to true
             }
-            is IrWhen if statement.branches.isNotEmpty() -> {
+            is IrWhen if statement.branches.size == 1 -> {
                 // Code like this
                 //
                 //     while (A) {
@@ -130,11 +130,6 @@ class WhileConditionFoldingLowering(private val context: JsIrBackendContext) : C
                 // applying this rule repeatedly we get while (A && (B || C)), which is correct
                 val branch = statement.branches[0]
                 extractCondition(branch.result, loop)?.let { [nextCondition, shouldRemove] ->
-                    var shouldRemove = shouldRemove
-                    if (statement.branches.size >= 2) {
-                        statement.branches.removeAt(0)
-                        shouldRemove = false
-                    }
                     if (nextCondition.isFalseConst()) {
                         // Just a little optimization. When inner statement is a single `break`, `nextCondition` would be false.
                         // However, `A || false` can be rewritten as simply `A`
