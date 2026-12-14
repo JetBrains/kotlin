@@ -48,6 +48,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmBuiltInsLowering::class.java,
         IndyLambdaMetafactoryLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
+        MappedEnumWhenLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -74,6 +75,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ARRAY_CONSTRUCTOR_CALL(ArrayConstructorLowering::class.java, JvmReturnableBlockLowering::class.java),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
+    WHEN_BLOCK(MappedEnumWhenLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -196,6 +198,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
 
     override fun visitBlock(expression: IrBlock) {
         if (expression.origin == IrStatementOrigin.OBJECT_LITERAL) triggers += LoweringTrigger.OBJECT_LITERAL
+        if (expression.origin == IrStatementOrigin.WHEN) triggers += LoweringTrigger.WHEN_BLOCK
         if (expression.origin == IrStatementOrigin.FOR_LOOP) triggers += LoweringTrigger.FOR_LOOP
         if (expression is IrReturnableBlock) triggers += LoweringTrigger.RETURNABLE_BLOCK
         super.visitBlock(expression)
