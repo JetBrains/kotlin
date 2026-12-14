@@ -61,6 +61,8 @@ dependencies {
 
     testFixturesApi(libs.junit.jupiter.api)
     testImplementation(libs.junit.jupiter.params)
+    testImplementation(project(":compiler:cli-base"))
+    testImplementation(libs.kotlinx.serialization.json)
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
@@ -108,6 +110,15 @@ projectTests {
         "org.jetbrains.kotlin.compiler.nativeimage.GenerateNativeImageTestsKt",
         generateTestsInBuildDirectory = true,
     )
+
+    testTask(taskName = "reachabilityMetadataTest", skipInLocalBuild = false) {
+        description = "Checks that the reachability metadata registers all methods invoked via reflection by the compiler."
+        include("**/CompilerArgumentsReachabilityMetadataTest.class")
+        addDirectoryProperty(
+            layout.projectDirectory.dir("resources").asFile,
+            KOTLIN_NATIVE_IMAGE_RESOURCES_PATH,
+        )
+    }
 
     nativeImageTestTask("nativeImageSmokeTest") {
         description = "Smoke test: compiles a hello-world with the native-image kotlinc " +

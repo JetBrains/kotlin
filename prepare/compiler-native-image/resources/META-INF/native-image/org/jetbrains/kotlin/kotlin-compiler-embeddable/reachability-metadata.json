@@ -1898,79 +1898,11 @@
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.CommonJsAndWasmCompilerArguments",
-      "methods": [
-        {
-          "name": "setIncludes",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setIrModuleName",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setIrPerModuleOutputName",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setIrProduceJs",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setIrProduceKlibDir",
-          "parameterTypes": [
-            "java.lang.Boolean"
-          ]
-        },
-        {
-          "name": "setIrProduceKlibFile",
-          "parameterTypes": [
-            "java.lang.Boolean"
-          ]
-        },
-        {
-          "name": "setLibraries",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setModuleName",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setNopack",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setOutputDir",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
+      "allDeclaredMethods": true
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.CommonKlibBasedCompilerArguments",
-      "methods": [
-        {
-          "name": "setPartialLinkageLogLevel",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
+      "allDeclaredMethods": true
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.CommonToolArguments",
@@ -1981,33 +1913,12 @@
       "allDeclaredMethods": true
     },
     {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.K2JKlibCompilerArguments",
+      "allDeclaredMethods": true
+    },
+    {
       "type": "org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments",
-      "methods": [
-        {
-          "name": "setExportKDoc",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setIrPerFile",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setIrPerModule",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setModuleKind",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
+      "allDeclaredMethods": true
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments",
@@ -2015,46 +1926,19 @@
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.K2MetadataCompilerArguments",
-      "methods": [
-        {
-          "name": "setClasspath",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setDestination",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        },
-        {
-          "name": "setLegacyMetadataJar",
-          "parameterTypes": [
-            "boolean"
-          ]
-        },
-        {
-          "name": "setModuleName",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
+      "allDeclaredMethods": true
     },
     {
-      "type": "org.jetbrains.kotlin.cli.common.arguments.K2WasmCompilerArguments"
+      "type": "org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments",
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "org.jetbrains.kotlin.cli.common.arguments.K2WasmCompilerArguments",
+      "allDeclaredMethods": true
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments",
-      "methods": [
-        {
-          "name": "setWasmTarget",
-          "parameterTypes": [
-            "java.lang.String"
-          ]
-        }
-      ]
+      "allDeclaredMethods": true
     },
     {
       "type": "org.jetbrains.kotlin.cli.common.arguments.RemovedCompilerArguments",
