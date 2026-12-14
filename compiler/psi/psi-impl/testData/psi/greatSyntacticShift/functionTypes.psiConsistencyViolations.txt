@@ -1,2 +1,1 @@
 Type text mismatch: PSI: package.Int, stub-based: Int
-Type text mismatch: PSI: (A)?, stub-based: A?

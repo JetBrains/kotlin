@@ -1,1 +1,2 @@
 Type text mismatch: PSI: List<Bar>!, stub-based: List<Bar>
+Type text mismatch: PSI: Array<(foo), stub-based: Array<foo>
