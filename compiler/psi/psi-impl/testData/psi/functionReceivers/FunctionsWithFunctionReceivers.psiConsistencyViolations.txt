@@ -1,1 +1,1 @@
-Type text mismatch: PSI: B.(A ->B, stub-based: B.(A) -> B
+Type text mismatch: PSI: @[a] ((B.(A ->B)) -> Unit, stub-based: (B.(A) -> B) -> Unit

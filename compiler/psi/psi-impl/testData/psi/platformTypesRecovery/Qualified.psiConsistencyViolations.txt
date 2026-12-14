@@ -1,3 +1,6 @@
 Type text mismatch: PSI: qualified.Type!, stub-based: qualified.Type
+Short type text mismatch: PSI: qualified.Type!, stub-based: Type
 Type text mismatch: PSI: qualified.Foo<qualified.Type!, qualified.Type!>, stub-based: qualified.Foo<qualified.Type, qualified.Type>
+Short type text mismatch: PSI: qualified.Foo<qualified.Type!, qualified.Type!>, stub-based: Foo<Type, Type>
 Type text mismatch: PSI: qualified.Foo<qualified.Type>!, stub-based: qualified.Foo<qualified.Type>
+Short type text mismatch: PSI: qualified.Foo<qualified.Type>!, stub-based: Foo<Type>

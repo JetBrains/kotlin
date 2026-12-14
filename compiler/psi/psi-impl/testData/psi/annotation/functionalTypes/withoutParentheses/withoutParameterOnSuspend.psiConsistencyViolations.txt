@@ -1,0 +1,1 @@
+Type text mismatch: PSI: @Foo (suspend () -> Unit), stub-based: () -> Unit
