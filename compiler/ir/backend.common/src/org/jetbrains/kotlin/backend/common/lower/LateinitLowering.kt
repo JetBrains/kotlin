@@ -60,10 +60,10 @@ open class LateinitLowering(
     override fun visitProperty(declaration: IrProperty): IrStatement {
         if (declaration.isRealLateinit()) {
             val backingField = declaration.backingField!!
-            when (declaration.getter?.origin) {
-                IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR -> lowerLateinitVal(declaration, backingField)
-                IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR -> {}
-                else -> if (!backingField.type.isMarkedNullable()) {
+            when {
+                declaration.isLateinitVal() -> lowerLateinitVal(declaration, backingField)
+                declaration.isLoweredLateinitVal() -> {}
+                !backingField.type.isMarkedNullable() -> {
                     transformLateinitBackingField(backingField, declaration)
                     declaration.getter?.let {
                         transformGetter(backingField, it)
@@ -216,6 +216,12 @@ open class LateinitLowering(
 
     private fun IrProperty.isRealLateinit() =
         isLateinit && !isFakeOverride
+
+    private fun IrProperty.isLateinitVal() =
+        getter?.origin == IrDeclarationOrigin.LATEINIT_VAL_ACCESSOR
+
+    private fun IrProperty.isLoweredLateinitVal() =
+        getter?.origin == IrDeclarationOrigin.LOWERED_LATEINIT_VAL_ACCESSOR
 
     override fun visitCall(expression: IrCall): IrExpression {
         expression.transformChildrenVoid()
