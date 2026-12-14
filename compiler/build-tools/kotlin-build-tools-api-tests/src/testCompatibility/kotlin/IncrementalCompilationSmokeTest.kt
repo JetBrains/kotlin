@@ -20,11 +20,13 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.util.unwrap
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
+import kotlin.io.path.exists
 import kotlin.io.path.name
 import kotlin.io.path.walk
 import kotlin.io.path.writeText
@@ -64,11 +66,25 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
         runMixedModuleTest(strategyConfig, useTrackedModules = false)
     }
 
-    @DisplayName("Basic IC setup works for JS project")
+    @DisplayName("Basic history-based IC setup works for JS project")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("js-ic-basic")
-    fun jsBasicIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        jsProject(strategyConfig) {
+    fun jsBasicHistoryIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        runJsBasicIcTest(strategyConfig, KlibIcMode.HISTORY)
+    }
+
+    @DisplayName("Basic snapshot-based IC setup works for JS project")
+    @BtaV2StrategyAgnosticCompilationTest
+    @TestMetadata("js-ic-basic")
+    fun jsBasicSnapshotIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeJsIsSupported()
+        strategyConfig.first.assumeKlibSnapshottingIsSupported()
+
+        runJsBasicIcTest(strategyConfig, KlibIcMode.SNAPSHOT)
+    }
+
+    private fun runJsBasicIcTest(strategyConfig: CompilerExecutionStrategyConfiguration, icMode: KlibIcMode) {
+        jsProject(strategyConfig, icMode = icMode) {
             val libModule = module("js-ic-basic-lib")
             val appModule = module("js-ic-basic-app", dependencies = listOf(libModule))
 
@@ -89,9 +105,19 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
                 val expectedCompiledSources = setOf("A.kt", "useAInLibMain.kt")
                 assertCompiledSources(expectedCompiledSources)
             }
-            appModule.compileIncrementally(SourcesChanges.Known(libModule.outputDirectory.walk().map(Path::toFile).toList(), emptyList())) {
+            val appSourcesChanges = when (icMode) {
+                KlibIcMode.HISTORY -> SourcesChanges.Known(libModule.outputDirectory.walk().map(Path::toFile).toList(), emptyList())
+                // the sources of the module are not changed, the change of the dependency is found through its snapshot
+                KlibIcMode.SNAPSHOT -> SourcesChanges.Known(emptyList(), emptyList())
+            }
+            appModule.compileIncrementally(appSourcesChanges) {
                 val expectedCompiledSources = setOf("useAInAppMain.kt")
                 assertCompiledSources(expectedCompiledSources)
+            }
+            if (icMode == KlibIcMode.SNAPSHOT) {
+                assertTrue(appModule.icCachesDir.resolve("shrunk-classpath-snapshot.bin").exists()) {
+                    "The snapshot-based incremental compilation must save the shrunk dependency snapshot"
+                }
             }
         }
     }
