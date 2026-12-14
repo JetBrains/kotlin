@@ -23,20 +23,25 @@ internal abstract class BaseContinuationImpl(
         // This loop unrolls recursion in current.resumeWith(param) to make saner and shorter stack traces on resume
         var current = this
         var param = result
+        if (result.isFailure) {
+            current = skipRethrowingFrames(current, result) ?: return
+        }
         while (true) {
             // Invoke "resume" debug probe on every resumed continuation, so that a debugging library infrastructure
             // can precisely track what part of suspended callstack was already resumed
             probeCoroutineResumed(current)
             with(current) {
                 val completion = completion!! // fail fast when trying to resume continuation without completion
-                val outcome: Result<Any?> =
-                    try {
-                        val outcome = invokeSuspend(param)
-                        if (outcome === COROUTINE_SUSPENDED) return
-                        Result.success(outcome)
-                    } catch (exception: Throwable) {
-                        Result.failure(exception)
-                    }
+                val outcome: Result<Any?> = try {
+                    val outcome = invokeSuspend(param)
+                    if (outcome === COROUTINE_SUSPENDED) return
+                    Result.success(outcome)
+                } catch (exception: Throwable) {
+                    releaseIntercepted()
+                    param = Result.failure(exception)
+                    current = skipRethrowingFrames(completion, param) ?: return
+                    continue
+                }
                 releaseIntercepted() // this state machine instance is terminating
                 if (completion is BaseContinuationImpl) {
                     // unrolling recursion via loop
@@ -51,7 +56,39 @@ internal abstract class BaseContinuationImpl(
         }
     }
 
+    /**
+     * Finds the first continuation that does more with the exception than rethrow it. It is one of these:
+     *   * A continuation that is not a BaseContinuationImpl. It is resumed with [failure], and the function returns null.
+     *   * A BaseContinuationImpl whose [canSkipOnFailure] returns false: it is suspended in a try block,
+     *     or an older compiler generated it.
+     *
+     * This function is separate from [resumeWith] to keep the loop there simple. When the loop also handled failures,
+     * the JIT compiled it less well, and the path without failures became about 6% slower.
+     */
+    private tailrec fun skipRethrowingFrames(start: Continuation<Any?>, failure: Result<Any?>): BaseContinuationImpl? {
+        if (start !is BaseContinuationImpl) {
+            start.resumeWith(failure)
+            return null
+        }
+        if (!start.canSkipOnFailure()) {
+            return start
+        }
+        probeCoroutineResumed(start)
+        val completion = start.completion!!
+        start.releaseIntercepted() // this state machine instance is terminating
+        return skipRethrowingFrames(completion, failure)
+    }
+
     protected abstract fun invokeSuspend(result: Result<Any?>): Any?
+
+    /**
+     * Returns `true` if [resumeWith] can skip this continuation when it gets a failed [Result]:
+     * in the current state, [invokeSuspend] rethrows the passed exception before any other action.
+     * The compiler overrides it in state machines.
+     *
+     * `false` is the safe default for state machines that an older compiler generated.
+     */
+    protected open fun canSkipOnFailure(): Boolean = false
 
     protected open fun releaseIntercepted() {
         // does nothing here, overridden in ContinuationImpl
