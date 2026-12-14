@@ -17,10 +17,11 @@ import java.nio.file.Path
  *
  * This interface is not intended to be implemented by the API consumers.
  *
- * Currently, the only supported implementation of this interface is [JsHistoryBasedIncrementalCompilationConfiguration],
- * but more may be added in the future.
+ * The supported implementations of this interface are [JsHistoryBasedIncrementalCompilationConfiguration] and
+ * [JsSnapshotBasedIncrementalCompilationConfiguration], but more may be added in the future.
  *
  * @see JsHistoryBasedIncrementalCompilationConfiguration
+ * @see JsSnapshotBasedIncrementalCompilationConfiguration
  * @since 2.4.20
  */
 @ExperimentalBuildToolsApi

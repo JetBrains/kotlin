@@ -622,6 +622,7 @@ class AvailableSinceTest : BaseCompilationTest() {
         "org.jetbrains.kotlin.buildtools.api.js.operations.JsDtsGenerationOperation",
         "org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation",
         "org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation",
+        "org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotBasedIncrementalCompilationConfiguration",
         "org.jetbrains.kotlin.buildtools.api.js.JsHistoryBasedIncrementalCompilationConfiguration",
         "org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation",
         "org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration",
