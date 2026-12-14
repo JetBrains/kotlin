@@ -233,10 +233,8 @@ private class Fir2IrPipeline(
 
         val expectActualMap = irActualizer?.actualizeCallablesAndMergeModules() ?: IrExpectActualMap()
 
-        // Create an empty symbol table for plugin compatibility, until ObsoleteDescriptorBasedAPI is dropped.
-        val symbolTable = SymbolTable(signaturer = null, IrFactoryImpl, lock = componentsStorage.lock)
         val pluginContext = Fir2IrPluginContext(
-            componentsStorage, irBuiltIns, symbolTable,
+            componentsStorage, irBuiltIns,
             fir2IrConfiguration.diagnosticReporter
         )
         if (fir2IrConfiguration.diagnosticReporter.hasErrors) {

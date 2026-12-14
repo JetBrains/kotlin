@@ -116,12 +116,6 @@ interface IrPluginContext : IrGeneratorContext {
      * compiled files on source changes.
      */
     fun recordLookup(declaration: IrDeclarationWithName, fromFile: IrFile)
-
-    // ------------------------------------ Deprecated API ------------------------------------
-
-    @ObsoleteDescriptorBasedAPI
-    val symbolTable: ReferenceSymbolTable
-
 }
 
 interface DeclarationFinder {

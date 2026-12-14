@@ -41,7 +41,6 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 class Fir2IrPluginContext(
     private val c: Fir2IrComponents,
     override val irBuiltIns: IrBuiltIns,
-    @property:ObsoleteDescriptorBasedAPI override val symbolTable: ReferenceSymbolTable,
     override val diagnosticReporter: IrDiagnosticReporter,
 ) : IrPluginContext {
     override val afterK2: Boolean = true
