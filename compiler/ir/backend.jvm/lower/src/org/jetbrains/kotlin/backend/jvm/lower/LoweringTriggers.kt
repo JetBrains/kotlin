@@ -51,6 +51,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java),
     RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
+    LOCAL_DECLARATIONS(JvmLocalDeclarationsLowering::class.java),
     ALL_DEFAULT_PRIMARY_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
     INTERFACE_OR_ANNOTATION_CLASS(
         JvmInterfacePrivateFieldsLowering::class.java,
@@ -70,7 +71,8 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     NUMBER_TO_CHAR_CALL(ReplaceNumberToCharCallSitesLowering::class.java),
 }
 
-private var IrFile.loweringTriggers: Set<LoweringTrigger>? by irAttribute(copyByDefault = false)
+internal var IrFile.loweringTriggers: EnumSet<LoweringTrigger>? by irAttribute(copyByDefault = false)
+    private set
 
 private val CLONE_NAME = Name.identifier("clone")
 
