@@ -2481,7 +2481,7 @@ internal object KotlinToolingDiagnostics {
                     "Skipping the Compiler Reference Index data generation in '$projectName' ('$projectPath'). " +
                             "Compiler Reference Index data can be generated only when compilation is performed via Build Tools API."
                 )
-                .solution("Please set `kotlin.compiler.runViaBuildToolsApi=true` to enable compilation via Build Tools API.")
+                .solution("Please disable the Compiler Reference Index data generation by setting `kotlin.compiler.generateCompilerRefIndex=false`.")
         }
     }
 
