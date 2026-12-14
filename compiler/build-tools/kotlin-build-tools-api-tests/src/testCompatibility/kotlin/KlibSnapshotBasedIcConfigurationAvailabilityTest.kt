@@ -8,18 +8,37 @@ package org.jetbrains.kotlin.buildtools.tests
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
+import org.jetbrains.kotlin.buildtools.api.js.JsSnapshotBasedIncrementalCompilationConfiguration
+import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaVersionsOnlyCompilationTest
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeJsIsSupported
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeKlibSnapshottingIsSupported
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.isKlibSnapshottingSupported
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.assertInstanceOf
 import org.junit.jupiter.api.assertThrows
 import kotlin.io.path.Path
 
 @DisplayName("The availability of the snapshot-based klib incremental compilation configurations")
 class KlibSnapshotBasedIcConfigurationAvailabilityTest : BaseCompilationTest() {
+
+    @DisplayName("The JS snapshot-based IC configuration is available from 2.5.20")
+    @BtaVersionsOnlyCompilationTest
+    fun jsSnapshotBasedIcConfigurationIsAvailable(kotlinToolchains: KotlinToolchains) {
+        kotlinToolchains.assumeJsIsSupported()
+        kotlinToolchains.assumeKlibSnapshottingIsSupported()
+
+        val operationBuilder = kotlinToolchains.js.jsKlibCompilationOperationBuilder(emptyList(), Path("."))
+        val icConfiguration = operationBuilder.snapshotBasedIcConfigurationBuilder(Path("."), SourcesChanges.Unknown, emptyList()).build()
+        operationBuilder[JsKlibCompilationOperation.INCREMENTAL_COMPILATION] = icConfiguration
+
+        assertInstanceOf<JsSnapshotBasedIncrementalCompilationConfiguration>(
+            operationBuilder.build()[JsKlibCompilationOperation.INCREMENTAL_COMPILATION]
+        )
+    }
 
     @DisplayName("Implementations before 2.5.20 reject the JS snapshot-based IC configuration")
     @BtaVersionsOnlyCompilationTest

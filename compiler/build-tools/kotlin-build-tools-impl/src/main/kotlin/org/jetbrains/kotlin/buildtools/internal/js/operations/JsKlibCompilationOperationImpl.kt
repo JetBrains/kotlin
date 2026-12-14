@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.daemon.common.CompilerMode
 import org.jetbrains.kotlin.daemon.common.IncrementalCompilationOptions
 import org.jetbrains.kotlin.daemon.common.MultiModuleICSettings
 import org.jetbrains.kotlin.incremental.*
+import org.jetbrains.kotlin.incremental.multiproject.EmptyModulesApiHistory
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.FileLocations
 import java.nio.file.Path
@@ -124,7 +125,7 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
     class Option<V>(id: String, default: V) : BaseOptionWithDefault<V>(id, defaultValue = default)
 
     override fun getRootProjectDir(): Path? {
-        return (get(INCREMENTAL_COMPILATION) as? JsHistoryBasedIncrementalCompilationConfigurationImpl)?.get(ROOT_PROJECT_DIR)
+        return (get(INCREMENTAL_COMPILATION) as? BaseIncrementalCompilationConfigurationImpl)?.get(ROOT_PROJECT_DIR)
     }
 
     override val compilerPhase: CompilerPhase get() = CompilerPhase.KLIB_COMPILATION
@@ -171,30 +172,51 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
                     configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration)
                 )
             }
-            null -> null
-            else -> {
-                error(
-                    "Unexpected incremental compilation configuration: ${aggregatedIcConfiguration::class}. In this version, it must be an instance of JsHistoryBasedIncrementalCompilationConfiguration for incremental compilation, or null for non-incremental compilation."
+            is JsSnapshotBasedIncrementalCompilationConfigurationImpl -> {
+                IncrementalCompilationOptions(
+                    aggregatedIcConfiguration.sourcesChanges,
+                    classpathChanges = aggregatedIcConfiguration.classpathChanges,
+                    workingDir = aggregatedIcConfiguration.workingDirectory.toFile(),
+                    compilerMode = CompilerMode.INCREMENTAL_COMPILER,
+                    targetPlatform = targetPlatform,
+                    reportCategories = reportCategories,
+                    reportSeverity = reportSeverity,
+                    requestedCompilationResults = requestedCompilationResults,
+                    outputFiles = aggregatedIcConfiguration[OUTPUT_DIRS]?.map { it.toFile() },
+                    multiModuleICSettings = null,
+                    modulesInfo = null,
+                    rootProjectDir = aggregatedIcConfiguration[ROOT_PROJECT_DIR]?.toFile(),
+                    buildDir = aggregatedIcConfiguration[MODULE_BUILD_DIR]?.toFile(),
+                    icFeatures = aggregatedIcConfiguration.extractIncrementalCompilationFeatures(),
+                    useJvmFirRunner = false,
+                    configurationInputs = makeConfigurationInputs(aggregatedIcConfiguration)
                 )
             }
+            null -> null
+            else -> error(unexpectedIcConfigurationMessage(aggregatedIcConfiguration))
         }
     }
 
     private fun makeConfigurationInputs(
-        icConfiguration: JsHistoryBasedIncrementalCompilationConfigurationImpl,
+        icConfiguration: BaseIncrementalCompilationConfigurationImpl,
     ): ConfigurationInputs? {
         return if (icConfiguration[TRACK_CONFIGURATION_INPUTS]) {
             ConfigurationInputs(
-                mapOf(
-                    "rootProjectBuildDir" to "${icConfiguration[ROOT_PROJECT_BUILD_DIR]}",
-                    "historyFileDir" to "${icConfiguration[HISTORY_FILE_DIR]}",
-                    "rootProjectDir" to "${icConfiguration[ROOT_PROJECT_DIR]}",
-                    "moduleBuildDir" to "${icConfiguration[MODULE_BUILD_DIR]}",
-                    "outputDirs" to "${icConfiguration[OUTPUT_DIRS]}",
-                    "unsafeIncrementalCompilationForMultiplatform" to "${icConfiguration[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM]}",
-                    "monotonousIncrementalCompileSetExpansion" to "${icConfiguration[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION]}",
-                    "kotlinVersion" to compilerVersion,
-                ),
+                buildMap {
+                    if (icConfiguration is JsHistoryBasedIncrementalCompilationConfigurationImpl) {
+                        put("rootProjectBuildDir", "${icConfiguration[ROOT_PROJECT_BUILD_DIR]}")
+                        put("historyFileDir", "${icConfiguration[HISTORY_FILE_DIR]}")
+                    }
+                    put("rootProjectDir", "${icConfiguration[ROOT_PROJECT_DIR]}")
+                    put("moduleBuildDir", "${icConfiguration[MODULE_BUILD_DIR]}")
+                    put("outputDirs", "${icConfiguration[OUTPUT_DIRS]}")
+                    put(
+                        "unsafeIncrementalCompilationForMultiplatform",
+                        "${icConfiguration[UNSAFE_INCREMENTAL_COMPILATION_FOR_MULTIPLATFORM]}"
+                    )
+                    put("monotonousIncrementalCompileSetExpansion", "${icConfiguration[MONOTONOUS_INCREMENTAL_COMPILE_SET_EXPANSION]}")
+                    put("kotlinVersion", compilerVersion)
+                },
                 compilerArguments.toCompilationInputs(),
             )
         } else {
@@ -207,12 +229,13 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
             is JsHistoryBasedIncrementalCompilationConfigurationImpl -> {
                 true
             }
+            is JsSnapshotBasedIncrementalCompilationConfigurationImpl -> {
+                true
+            }
             null -> { // no IC configuration -> non-incremental compilation
                 false
             }
-            else -> error(
-                "Unexpected incremental compilation configuration: ${icConfig::class}. In this version, it must be an instance of ${JsHistoryBasedIncrementalCompilationConfigurationImpl::class} for incremental compilation, or null for non-incremental compilation."
-            )
+            else -> error(unexpectedIcConfigurationMessage(icConfig))
         }
     }
 
@@ -228,13 +251,11 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         arguments: K2JSCompilerArguments,
         logger: KotlinLogger,
         messageCollector: MessageCollectorWithDiagnosticId,
-        executionContext: ExecutionContext
+        executionContext: ExecutionContext,
     ): CompilationResult {
         val icConfiguration = get(INCREMENTAL_COMPILATION)
         requireNotNull(icConfiguration) { "Missing INCREMENTAL_COMPILATION option." }
-        check(icConfiguration is JsHistoryBasedIncrementalCompilationConfigurationImpl) {
-            "Unexpected incremental compilation configuration: ${icConfiguration::class}. In this version, it must be an instance of JsHistoryBasedIncrementalCompilationConfiguration for incremental compilation, or null for non-incremental compilation."
-        }
+        check(icConfiguration is BaseIncrementalCompilationConfigurationImpl) { unexpectedIcConfigurationMessage(icConfiguration) }
 
         val projectDir = icConfiguration[ROOT_PROJECT_DIR]?.toFile()
         val buildDir = icConfiguration[MODULE_BUILD_DIR]?.toFile()
@@ -261,20 +282,34 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         )
 
         val icFeatures = icConfiguration.extractIncrementalCompilationFeatures()
-        val incrementalCompiler = IncrementalJsCompilerRunner(
-            icConfiguration.workingDirectory.toFile(),
-            buildReporter,
-            icConfiguration.historyFile.toFile(),
-            ModulesApiHistoryJs(
-                (icConfiguration[ROOT_PROJECT_DIR] ?: icConfiguration.workingDirectory).toFile(),
-                icConfiguration.modulesInformation.toIncrementalModuleInfo(
-                    icConfiguration[ROOT_PROJECT_BUILD_DIR]
+        val incrementalCompiler =
+            when (icConfiguration) {
+                is JsHistoryBasedIncrementalCompilationConfigurationImpl -> IncrementalJsCompilerRunner(
+                    icConfiguration.workingDirectory.toFile(),
+                    buildReporter,
+                    icConfiguration.historyFile.toFile(),
+                    ModulesApiHistoryJs(
+                        (icConfiguration[ROOT_PROJECT_DIR] ?: icConfiguration.workingDirectory).toFile(),
+                        icConfiguration.modulesInformation.toIncrementalModuleInfo(
+                            icConfiguration[ROOT_PROJECT_BUILD_DIR]
+                        )
+                    ),
+                    icFeatures,
+                    executionContext.classloadersCache?.asPluginsLoader(),
+                    getLookupTrackerAdapter()
                 )
-            ),
-            icFeatures,
-            executionContext.classloadersCache?.asPluginsLoader(),
-            getLookupTrackerAdapter()
-        )
+                is JsSnapshotBasedIncrementalCompilationConfigurationImpl -> IncrementalJsCompilerRunner(
+                    icConfiguration.workingDirectory.toFile(),
+                    buildReporter,
+                    buildHistoryFile = null,
+                    EmptyModulesApiHistory,
+                    icFeatures,
+                    executionContext.classloadersCache?.asPluginsLoader(),
+                    getLookupTrackerAdapter(),
+                    icConfiguration.classpathChanges,
+                )
+                else -> error(unexpectedIcConfigurationMessage(icConfiguration))
+            }
 
         arguments.incrementalCompilation = true
         logCompilerArguments(logger, arguments, compilerArgumentsLogLevel)
@@ -286,7 +321,7 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
             kotlinSources,
             arguments,
             messageCollector,
-            icConfiguration.sourcesChanges.asChangedFiles,
+            icConfiguration.sourcesChanges().asChangedFiles,
             fileLocations,
             makeConfigurationInputs(icConfiguration)
         ).asCompilationResult
@@ -297,8 +332,17 @@ internal class JsKlibCompilationOperationImpl : BaseCompilationOperationImpl<JsA
         return compilationResult
     }
 
+    private fun unexpectedIcConfigurationMessage(icConfiguration: JsIncrementalCompilationConfiguration): String =
+        "Unexpected incremental compilation configuration: ${icConfiguration::class}. In this version, it must be an instance of JsHistoryBasedIncrementalCompilationConfiguration or JsSnapshotBasedIncrementalCompilationConfiguration for incremental compilation, or null for non-incremental compilation."
 
-    private fun JsHistoryBasedIncrementalCompilationConfigurationImpl.extractIncrementalCompilationFeatures(): IncrementalCompilationFeatures {
+    private fun JsIncrementalCompilationConfiguration.sourcesChanges(): SourcesChanges =
+        when (this) {
+            is JsHistoryBasedIncrementalCompilationConfigurationImpl -> sourcesChanges
+            is JsSnapshotBasedIncrementalCompilationConfigurationImpl -> sourcesChanges
+            else -> error(unexpectedIcConfigurationMessage(this))
+        }
+
+    private fun BaseIncrementalCompilationConfigurationImpl.extractIncrementalCompilationFeatures(): IncrementalCompilationFeatures {
         return IncrementalCompilationFeatures(
             usePreciseJavaTracking = false,
             preciseCompilationResultsBackup = this[BACKUP_CLASSES],
