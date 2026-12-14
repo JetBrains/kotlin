@@ -25,12 +25,11 @@ fun local() {
     enum context(a: A) LocalEnumWithoutClassKeyword
 }
 
-// The second parse of these modifier lists has a context parameter list where the first one had none: the first one remaps `get`
+// The first parse of these modifier lists remaps `get` to a keyword
 @Ann<@get context(A) T> private context(b: B) class RemappedTokenBeforeList {}
 
 context(a: A) @Ann<@get context(B) class RemappedTokenAfterList {}
 
-// The parses of the nested modifier list alternate between two ways to parse `@get`
 @Ann(@Ann context(a: A) @Ann<@get> class RemappedTokenInNestedClass) context(b: B) class RemappedTokenInAnnotationArgument
 
 // Not enum classes: `context` and `value` aren't identifiers in the position of the class name

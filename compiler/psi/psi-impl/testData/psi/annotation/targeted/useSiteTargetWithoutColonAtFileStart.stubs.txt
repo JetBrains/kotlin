@@ -1,5 +1,11 @@
 FILE[kind=File[packageFqName=<root>]]
-  FILE_ANNOTATION_LIST
   PACKAGE_DIRECTIVE
   IMPORT_LIST
   CLASS[classId=/FirstDeclaration, fqName=FirstDeclaration, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=FirstDeclaration, superNames=[]]
+    MODIFIER_LIST[]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Foo]
+        ANNOTATION_TARGET[useSiteTarget=FIELD]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Foo]

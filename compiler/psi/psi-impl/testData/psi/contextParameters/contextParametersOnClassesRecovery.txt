@@ -463,42 +463,46 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiWhiteSpace('\n')
       PsiElement(RBRACE)('}')
   PsiWhiteSpace('\n\n')
-  PsiComment(EOL_COMMENT)('// The second parse of these modifier lists has a context parameter list where the first one had none: the first one remaps `get`')
-  PsiWhiteSpace('\n')
-  MODIFIER_LIST
-    ANNOTATION_ENTRY
-      PsiElement(AT)('@')
-      CONSTRUCTOR_CALLEE
-        TYPE_REFERENCE
-          USER_TYPE
-            REFERENCE_EXPRESSION
-              PsiElement(IDENTIFIER)('Ann')
-            TYPE_ARGUMENT_LIST
-              PsiElement(LT)('<')
-              TYPE_PROJECTION
-                TYPE_REFERENCE
-                  MODIFIER_LIST
-                    PsiErrorElement:Expected annotation identifier after '@'
-                      PsiElement(AT)('@')
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('get')
-              PsiErrorElement:Expecting a '>'
-                <empty list>
-    PsiWhiteSpace(' ')
-    PsiErrorElement:Context parameters on classes are unsupported
-      PsiElement(context)('context')
-      PsiElement(LPAR)('(')
-      PsiElement(IDENTIFIER)('A')
-      PsiElement(RPAR)(')')
-  PsiWhiteSpace(' ')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(IDENTIFIER)('T')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(GT)('>')
-  PsiWhiteSpace(' ')
   CLASS
+    PsiComment(EOL_COMMENT)('// The first parse of these modifier lists remaps `get` to a keyword')
+    PsiWhiteSpace('\n')
     MODIFIER_LIST
+      ANNOTATION_ENTRY
+        PsiElement(AT)('@')
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION
+                PsiElement(IDENTIFIER)('Ann')
+              TYPE_ARGUMENT_LIST
+                PsiElement(LT)('<')
+                TYPE_PROJECTION
+                  TYPE_REFERENCE
+                    MODIFIER_LIST
+                      ANNOTATION_ENTRY
+                        PsiElement(AT)('@')
+                        ANNOTATION_TARGET
+                          PsiElement(get)('get')
+                        PsiErrorElement:Expecting "get:" prefix for get annotations
+                          <empty list>
+                        PsiWhiteSpace(' ')
+                        CONSTRUCTOR_CALLEE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION
+                                PsiElement(IDENTIFIER)('context')
+                        VALUE_ARGUMENT_LIST
+                          PsiElement(LPAR)('(')
+                          VALUE_ARGUMENT
+                            REFERENCE_EXPRESSION
+                              PsiElement(IDENTIFIER)('A')
+                          PsiElement(RPAR)(')')
+                    PsiWhiteSpace(' ')
+                    USER_TYPE
+                      REFERENCE_EXPRESSION
+                        PsiElement(IDENTIFIER)('T')
+                PsiElement(GT)('>')
+      PsiWhiteSpace(' ')
       PsiElement(private)('private')
       PsiWhiteSpace(' ')
       PsiErrorElement:Context parameters on classes are unsupported
@@ -541,19 +545,26 @@ KtFile: contextParametersOnClassesRecovery.kt
                 TYPE_PROJECTION
                   TYPE_REFERENCE
                     MODIFIER_LIST
-                      PsiErrorElement:Expected annotation identifier after '@'
+                      ANNOTATION_ENTRY
                         PsiElement(AT)('@')
-                    USER_TYPE
-                      REFERENCE_EXPRESSION
-                        PsiElement(IDENTIFIER)('get')
-                PsiErrorElement:Expecting a '>'
-                  <empty list>
-      PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
-        PsiElement(context)('context')
-        PsiElement(LPAR)('(')
-        PsiElement(IDENTIFIER)('B')
-        PsiElement(RPAR)(')')
+                        ANNOTATION_TARGET
+                          PsiElement(get)('get')
+                        PsiErrorElement:Expecting "get:" prefix for get annotations
+                          <empty list>
+                        PsiWhiteSpace(' ')
+                        CONSTRUCTOR_CALLEE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION
+                                PsiElement(IDENTIFIER)('context')
+                        VALUE_ARGUMENT_LIST
+                          PsiElement(LPAR)('(')
+                          VALUE_ARGUMENT
+                            REFERENCE_EXPRESSION
+                              PsiElement(IDENTIFIER)('B')
+                          PsiElement(RPAR)(')')
+                    PsiErrorElement:Type expected
+                      <empty list>
     PsiWhiteSpace(' ')
     PsiElement(class)('class')
     PsiWhiteSpace(' ')
@@ -564,8 +575,6 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiElement(RBRACE)('}')
   PsiWhiteSpace('\n\n')
   CLASS
-    PsiComment(EOL_COMMENT)('// The parses of the nested modifier list alternate between two ways to parse `@get`')
-    PsiWhiteSpace('\n')
     MODIFIER_LIST
       ANNOTATION_ENTRY
         PsiElement(AT)('@')

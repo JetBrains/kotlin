@@ -38,16 +38,21 @@ KtFile: useSiteTargetWithoutColon.kt
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('WithoutBody')
   PsiWhiteSpace('\n')
-  MODIFIER_LIST
-    PsiErrorElement:Expected annotation identifier after '@'
-      PsiElement(AT)('@')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(field)('field')
-  PsiWhiteSpace(' ')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(IDENTIFIER)('Foo')
-  PsiWhiteSpace(' ')
   CLASS
+    MODIFIER_LIST
+      ANNOTATION_ENTRY
+        PsiElement(AT)('@')
+        ANNOTATION_TARGET
+          PsiElement(field)('field')
+        PsiErrorElement:Expecting "field:" prefix for field annotations
+          <empty list>
+        PsiWhiteSpace(' ')
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION
+                PsiElement(IDENTIFIER)('Foo')
+    PsiWhiteSpace(' ')
     PsiElement(class)('class')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('AfterClassWithoutBody')
@@ -62,16 +67,21 @@ KtFile: useSiteTargetWithoutColon.kt
     INTEGER_CONSTANT
       PsiElement(INTEGER_LITERAL)('1')
   PsiWhiteSpace('\n')
-  MODIFIER_LIST
-    PsiErrorElement:Expected annotation identifier after '@'
-      PsiElement(AT)('@')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(get)('get')
-  PsiWhiteSpace(' ')
-  PsiErrorElement:Expecting a top level declaration
-    PsiElement(IDENTIFIER)('Foo')
-  PsiWhiteSpace(' ')
   FUNCTION
+    MODIFIER_LIST
+      ANNOTATION_ENTRY
+        PsiElement(AT)('@')
+        ANNOTATION_TARGET
+          PsiElement(get)('get')
+        PsiErrorElement:Expecting "get:" prefix for get annotations
+          <empty list>
+        PsiWhiteSpace(' ')
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION
+                PsiElement(IDENTIFIER)('Foo')
+    PsiWhiteSpace(' ')
     PsiElement(fun)('fun')
     PsiWhiteSpace(' ')
     PsiElement(IDENTIFIER)('afterTopLevelProperty')
@@ -132,16 +142,21 @@ KtFile: useSiteTargetWithoutColon.kt
         INTEGER_CONSTANT
           PsiElement(INTEGER_LITERAL)('1')
       PsiWhiteSpace('\n    ')
-      MODIFIER_LIST
-        PsiErrorElement:Expected annotation identifier after '@'
-          PsiElement(AT)('@')
-      PsiErrorElement:Expecting member declaration
-        PsiElement(set)('set')
-      PsiWhiteSpace(' ')
-      PsiErrorElement:Expecting member declaration
-        PsiElement(IDENTIFIER)('Foo')
-      PsiWhiteSpace(' ')
       FUNCTION
+        MODIFIER_LIST
+          ANNOTATION_ENTRY
+            PsiElement(AT)('@')
+            ANNOTATION_TARGET
+              PsiElement(set)('set')
+            PsiErrorElement:Expecting "set:" prefix for set annotations
+              <empty list>
+            PsiWhiteSpace(' ')
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION
+                    PsiElement(IDENTIFIER)('Foo')
+        PsiWhiteSpace(' ')
         PsiElement(fun)('fun')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('afterMemberProperty')
