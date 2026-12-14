@@ -65,6 +65,21 @@ public class SemanticWhitespaceAwarePsiBuilderAdapter extends PsiBuilderAdapter 
     }
 
     @Override
+    public boolean atRememberedClassModifierList() {
+        return myBuilder.atRememberedClassModifierList();
+    }
+
+    @Override
+    public void rememberClassModifierList(int startOffset) {
+        myBuilder.rememberClassModifierList(startOffset);
+    }
+
+    @Override
+    public void forgetClassModifierList(int startOffset) {
+        myBuilder.forgetClassModifierList(startOffset);
+    }
+
+    @Override
     public boolean isWhitespaceOrComment(@NotNull IElementType elementType) {
         return myBuilder.isWhitespaceOrComment(elementType);
     }

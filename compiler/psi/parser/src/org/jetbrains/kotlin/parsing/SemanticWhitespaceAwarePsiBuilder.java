@@ -32,6 +32,16 @@ public interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
     void enableJoiningComplexTokens();
     void disableJoiningComplexTokens();
 
+    /**
+     * Returns whether the modifier list at the current offset is remembered. The parser remembers the modifier lists that had
+     * a context parameter list and were followed by a class, interface or object in both of their parses. A rollback doesn't
+     * make the builder forget a list, so that the next parse of it starts with its context parameter lists as errors,
+     * see {@code KotlinParsing.doParseModifierList}.
+     */
+    boolean atRememberedClassModifierList();
+    void rememberClassModifierList(int startOffset);
+    void forgetClassModifierList(int startOffset);
+
     @Override
     boolean isWhitespaceOrComment(@NotNull IElementType elementType);
 }
