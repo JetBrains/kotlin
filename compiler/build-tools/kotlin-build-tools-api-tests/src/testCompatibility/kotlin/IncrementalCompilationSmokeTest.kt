@@ -152,11 +152,55 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
         }
     }
 
-    @DisplayName("Basic IC setup works for Wasm project")
+    @DisplayName("Basic history-based IC setup works for Wasm project")
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata("js-ic-basic")
-    fun wasmBasicIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
+    fun wasmBasicHistoryIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        runWasmBasicIcTest(strategyConfig, KlibIcMode.HISTORY)
+    }
+
+    @DisplayName("Basic snapshot-based IC setup works for Wasm project")
+    @BtaV2StrategyAgnosticCompilationTest
+    @TestMetadata("js-ic-basic")
+    fun wasmBasicSnapshotIcWorks(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeWasmIsSupported()
+        strategyConfig.first.assumeKlibSnapshottingIsSupported()
+
+        runWasmBasicIcTest(strategyConfig, KlibIcMode.SNAPSHOT)
+    }
+
+    @DisplayName("Switching between history-based and snapshot-based IC for Wasm project rebuilds the module")
+    @BtaV2StrategyAgnosticCompilationTest
+    @TestMetadata("js-ic-basic")
+    fun wasmIcModeSwitchRebuilds(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeWasmIsSupported()
+        strategyConfig.first.assumeKlibSnapshottingIsSupported()
+
         wasmProject(strategyConfig) {
+            val libModule = module("js-ic-basic-lib")
+            val appModule = module("js-ic-basic-app", dependencies = listOf(libModule))
+            val snapshotAppModule = appModule.withIcMode(KlibIcMode.SNAPSHOT)
+            val noSourcesChanges = SourcesChanges.Known(emptyList(), emptyList())
+            val allAppSources = setOf("useAInAppMain.kt", "DummyInAppMain.kt")
+
+            libModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+            appModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+
+            snapshotAppModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(allAppSources)
+            }
+            snapshotAppModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(emptySet<String>())
+            }
+
+            appModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(allAppSources)
+            }
+        }
+    }
+
+    private fun runWasmBasicIcTest(strategyConfig: CompilerExecutionStrategyConfiguration, icMode: KlibIcMode) {
+        wasmProject(strategyConfig, icMode = icMode) {
             val libModule = module("js-ic-basic-lib")
             val appModule = module("js-ic-basic-app", dependencies = listOf(libModule))
 
@@ -177,9 +221,19 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
                 val expectedCompiledSources = setOf("A.kt", "useAInLibMain.kt")
                 assertCompiledSources(expectedCompiledSources)
             }
-            appModule.compileIncrementally(SourcesChanges.Known(libModule.outputDirectory.walk().map(Path::toFile).toList(), emptyList())) {
+            val appSourcesChanges = when (icMode) {
+                KlibIcMode.HISTORY -> SourcesChanges.Known(libModule.outputDirectory.walk().map(Path::toFile).toList(), emptyList())
+                // the sources of the module are not changed, the change of the dependency is found through its snapshot
+                KlibIcMode.SNAPSHOT -> SourcesChanges.Known(emptyList(), emptyList())
+            }
+            appModule.compileIncrementally(appSourcesChanges) {
                 val expectedCompiledSources = setOf("useAInAppMain.kt")
                 assertCompiledSources(expectedCompiledSources)
+            }
+            if (icMode == KlibIcMode.SNAPSHOT) {
+                assertTrue(appModule.icCachesDir.resolve("shrunk-classpath-snapshot.bin").exists()) {
+                    "The snapshot-based incremental compilation must save the shrunk dependency snapshot"
+                }
             }
         }
     }

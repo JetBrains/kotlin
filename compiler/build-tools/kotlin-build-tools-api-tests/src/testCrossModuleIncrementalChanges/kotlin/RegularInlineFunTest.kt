@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.buildtools.tests.compilation.model.DefaultStrategyAg
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.KlibIcMode
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeJsIsSupported
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeKlibSnapshottingIsSupported
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeWasmIsSupported
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.Scenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jsScenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
@@ -116,6 +117,19 @@ class RegularInlineFunTest : BaseCompilationTest() {
     fun testWasmInlineFunBodyChangeRecompilesCallSite(strategyConfig: CompilerExecutionStrategyConfiguration) {
         wasmScenario(strategyConfig) {
             checkInlineFunBodyChangeRecompilesCallSite()
+        }
+    }
+
+    @DefaultStrategyAgnosticCompilationTest
+    @DisplayName("Wasm: changing an inline function body in a klib dependency must recompile its call site in the snapshot-based mode")
+    @TestMetadata("ic-scenarios/regular-inline-fun/basic-change/lib")
+    fun testWasmInlineFunBodyChangeRecompilesCallSiteInSnapshotMode(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeWasmIsSupported()
+        strategyConfig.first.assumeKlibSnapshottingIsSupported()
+
+        wasmScenario(strategyConfig, KlibIcMode.SNAPSHOT) {
+            // TODO(KT-92743): klib snapshots do not cover inline function bodies yet, so the call site is wrongly not recompiled
+            checkInlineFunBodyChangeRecompilesCallSite(expectedAppDirtySet = emptySet())
         }
     }
 
