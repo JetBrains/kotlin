@@ -225,7 +225,9 @@ diagnostic tests), `RUN_PIPELINE_TILL` declares the last phase the test is expec
   phase: `.disabled.kt`, `.contextSensitive.kt` and `.noAliasExpansion.kt`. Such a runner may stop at another phase, so `update` writes
   its `RUN_PIPELINE_TILL` into its own variant. A variant `update` creates in the run would copy the phase of the `.kt` file, so it gets
   the phase where its runner stops on compilation errors, even an earlier one; the test passes on its rerun within the run (`RECOVERED`).
-  `GENERATED_FIR_TAGS` go into all variants except `.disabled.kt`.
+- The golden test writes the `GENERATED_FIR_TAGS` footer into the `.kt` file only. A variant runner, the LL tests included, gives its
+  own variant the footer of the test data it falls back to, e.g., `.ll.kt` or `.kt` for `.reversed.kt`, if that has one: `check` fails on
+  a variant with another footer, and `update` copies the footer. A variant keeps its footer while its fallback has none.
 
 ### Dumps
 
