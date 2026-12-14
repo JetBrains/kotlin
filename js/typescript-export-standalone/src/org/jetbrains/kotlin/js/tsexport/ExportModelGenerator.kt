@@ -752,6 +752,16 @@ internal class ExportModelGenerator(private val context: TypeScriptExportContext
 
             fun shouldExplicitlyExportFakeOverride(): Boolean {
                 if (klass.classKind == KaClassKind.INTERFACE) return false
+                val originalParent = (member.fakeOverrideOriginal.containingDeclaration as? KaClassSymbol)
+
+                if (member.modality != KaSymbolModality.ABSTRACT
+                    && originalParent != null
+                    && !originalParent.isEffectivelyExported(config, includingImplicitExport = true)
+                    && member.allOverriddenSymbols.any { it.isExportedAbstractMember() }
+                ) {
+                    return true
+                }
+
                 for (symbol in sequenceOf(member) + member.allOverriddenSymbols) {
                     if (symbol.fakeOverrideOriginal != symbol) {
                         // Filter out fake overrides
@@ -1016,4 +1026,14 @@ internal class ExportModelGenerator(private val context: TypeScriptExportContext
                 !isExternal &&
                 !isJsNoRuntime() &&
                 modality != KaSymbolModality.SEALED
+
+    context(_: KaSession)
+    private fun KaCallableSymbol.isExportedAbstractMember(): Boolean {
+        if (fakeOverrideOriginal != this || modality != KaSymbolModality.ABSTRACT || isJsExportIgnore()) {
+            return false
+        }
+
+        val parentClass = containingDeclaration as? KaClassSymbol
+        return parentClass?.isEffectivelyExported(config, includingImplicitExport = true) == true
+    }
 }
