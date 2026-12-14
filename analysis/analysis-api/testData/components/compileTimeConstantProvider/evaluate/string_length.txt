@@ -1,5 +1,11 @@
 expression: "Hello, world".length
+
 constant: 12
 constantValueKind: IntValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: "Hello, world".length
+
+annotationValue: 12
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: "Hello, world".length

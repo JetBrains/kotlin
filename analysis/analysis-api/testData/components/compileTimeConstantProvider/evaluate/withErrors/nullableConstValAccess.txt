@@ -1,5 +1,11 @@
 expression: nullable
+
 constant: 123
 constantValueKind: IntValue
 constantValueSource: REFERENCE_EXPRESSION
 constantValueSourceText: nullable
+
+annotationValue: NOT_EVALUATED
+annotationValueKind: NOT_EVALUATED
+annotationValueSource: NOT_EVALUATED
+annotationValueSourceText: NOT_EVALUATED

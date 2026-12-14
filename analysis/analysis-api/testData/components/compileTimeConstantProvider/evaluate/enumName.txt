@@ -1,5 +1,11 @@
 expression: Color.RED.name
+
 constant: "RED"
 constantValueKind: StringValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: Color.RED.name
+
+annotationValue: "RED"
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: Color.RED.name

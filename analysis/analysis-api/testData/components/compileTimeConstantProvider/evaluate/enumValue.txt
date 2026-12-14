@@ -1,5 +1,11 @@
 expression: AnnotationTarget.CLASS
+
 constant: NOT_EVALUATED
 constantValueKind: NOT_EVALUATED
 constantValueSource: NOT_EVALUATED
 constantValueSourceText: NOT_EVALUATED
+
+annotationValue: kotlin.annotation.AnnotationTarget.CLASS
+annotationValueKind: EnumEntryValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: AnnotationTarget.CLASS

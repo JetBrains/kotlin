@@ -1,0 +1,11 @@
+expression: 1 + 2
+
+constant: 3
+constantValueKind: IntValue
+constantValueSource: BINARY_EXPRESSION
+constantValueSourceText: 1 + 2
+
+annotationValue: 3
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: 1 + 2

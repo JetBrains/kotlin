@@ -1,5 +1,11 @@
 expression: """a\tb$"""
+
 constant: "a\tb$"
 constantValueKind: StringValue
 constantValueSource: STRING_TEMPLATE
 constantValueSourceText: """a\tb$"""
+
+annotationValue: "a\tb$"
+annotationValueKind: ConstantValue
+annotationValueSource: STRING_TEMPLATE
+annotationValueSourceText: """a\tb$"""

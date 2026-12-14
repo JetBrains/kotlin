@@ -1,5 +1,11 @@
 expression: +0.0f == -0.0f
+
 constant: false
 constantValueKind: BooleanValue
 constantValueSource: BINARY_EXPRESSION
 constantValueSourceText: +0.0f == -0.0f
+
+annotationValue: false
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: +0.0f == -0.0f

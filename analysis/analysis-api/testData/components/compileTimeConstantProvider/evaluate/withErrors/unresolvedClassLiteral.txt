@@ -1,0 +1,11 @@
+expression: Unresolved::class
+
+constant: NOT_EVALUATED
+constantValueKind: NOT_EVALUATED
+constantValueSource: NOT_EVALUATED
+constantValueSourceText: NOT_EVALUATED
+
+annotationValue: UNRESOLVED_CLASS::class
+annotationValueKind: ClassLiteralValue
+annotationValueSource: CLASS_LITERAL_EXPRESSION
+annotationValueSourceText: Unresolved::class

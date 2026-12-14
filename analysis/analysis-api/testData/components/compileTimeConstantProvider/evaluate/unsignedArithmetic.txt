@@ -1,5 +1,11 @@
 expression: 60u * 60u * 24u
+
 constant: 86400u
 constantValueKind: UIntValue
 constantValueSource: BINARY_EXPRESSION
 constantValueSourceText: 60u * 60u * 24u
+
+annotationValue: 86400u
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: 60u * 60u * 24u
