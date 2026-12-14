@@ -17,10 +17,11 @@ import java.nio.file.Path
  *
  * This interface is not intended to be implemented by the API consumers.
  *
- * Currently, the only supported implementation of this interface is [WasmHistoryBasedIncrementalCompilationConfiguration],
- * but more may be added in the future.
+ * The supported implementations of this interface are [WasmHistoryBasedIncrementalCompilationConfiguration] and
+ * [WasmSnapshotBasedIncrementalCompilationConfiguration], but more may be added in the future.
  *
  * @see WasmHistoryBasedIncrementalCompilationConfiguration
+ * @see WasmSnapshotBasedIncrementalCompilationConfiguration
  * @since 2.4.20
  */
 @ExperimentalBuildToolsApi

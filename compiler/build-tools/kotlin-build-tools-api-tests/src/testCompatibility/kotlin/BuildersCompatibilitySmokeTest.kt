@@ -144,6 +144,37 @@ class BuildersCompatibilitySmokeTest : BaseCompilationTest() {
         assertEquals(dependenciesSnapshotFiles, icConfig1.dependenciesSnapshotFiles)
     }
 
+    @DisplayName("Modifying Wasm snapshot-based IC configuration builder after build does not affect the built configuration")
+    @BtaVersionsOnlyCompilationTest
+    fun testWasmSnapshotBasedIcConfigBuilderImmutability(kotlinToolchain: KotlinToolchains) {
+        kotlinToolchain.assumeWasmIsSupported()
+        kotlinToolchain.assumeKlibSnapshottingIsSupported()
+
+        val dependenciesSnapshotFiles = listOf(Paths.get("lib.snapshot"))
+        val icBuilder = kotlinToolchain.wasm.wasmKlibCompilationOperationBuilder(emptyList(), Paths.get("main.klib"))
+            .snapshotBasedIcConfigurationBuilder(Paths.get("ic-work"), SourcesChanges.Unknown, dependenciesSnapshotFiles).apply {
+                this[FORCE_RECOMPILATION] = false
+                this[KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = true
+            }
+        val icConfig1 = icBuilder.build()
+
+        icBuilder[FORCE_RECOMPILATION] = true
+        icBuilder[KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = false
+        val icConfig2 = icBuilder.build()
+
+        val icBuilderFromConfig1 = icConfig1.toBuilder()
+        icBuilderFromConfig1[FORCE_RECOMPILATION] = true
+
+        assertEquals(false, icConfig1[FORCE_RECOMPILATION])
+        assertEquals(true, icConfig1[KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES])
+        assertEquals(true, icConfig2[FORCE_RECOMPILATION])
+        assertEquals(false, icConfig2[KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES])
+        assertEquals(true, icBuilderFromConfig1.build()[FORCE_RECOMPILATION])
+        assertEquals(Paths.get("ic-work"), icConfig1.workingDirectory)
+        assertEquals(SourcesChanges.Unknown, icConfig1.sourcesChanges)
+        assertEquals(dependenciesSnapshotFiles, icConfig1.dependenciesSnapshotFiles)
+    }
+
     @DisplayName("toBuilder round-trip: modifying builder from toBuilder does not affect the original operation")
     @DefaultStrategyAgnosticCompilationTest
     fun testToBuilderOperationImmutability(strategyConfig: CompilerExecutionStrategyConfiguration) {

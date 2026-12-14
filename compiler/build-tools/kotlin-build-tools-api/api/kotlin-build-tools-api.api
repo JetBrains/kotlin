@@ -2487,6 +2487,14 @@ public final class org/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchai
 	public static synthetic fun wasmLinkingOperation$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmPlatformToolchain;Ljava/nio/file/Path;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmLinkingOperation;
 }
 
+public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration : org/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotBasedIncrementalCompilationConfiguration, org/jetbrains/kotlin/buildtools/api/wasm/WasmIncrementalCompilationConfiguration {
+	public abstract fun toBuilder ()Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration$Builder : org/jetbrains/kotlin/buildtools/api/klib/KlibSnapshotBasedIncrementalCompilationConfiguration$Builder {
+	public abstract fun build ()Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration;
+}
+
 public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation : org/jetbrains/kotlin/buildtools/api/BaseCompilationOperation, org/jetbrains/kotlin/buildtools/api/CancellableBuildOperation {
 	public static final field Companion Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Companion;
 	public static final field INCREMENTAL_COMPILATION Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Option;
@@ -2505,6 +2513,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/operati
 	public abstract fun getSources ()Ljava/util/List;
 	public abstract fun historyBasedIcConfigurationBuilder (Ljava/nio/file/Path;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmHistoryBasedIncrementalCompilationConfiguration$Builder;
 	public abstract fun set (Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Option;Ljava/lang/Object;)V
+	public abstract fun snapshotBasedIcConfigurationBuilder (Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration$Builder;
 }
 
 public final class org/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Companion {
@@ -2517,6 +2526,8 @@ public final class org/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibC
 public final class org/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperationKt {
 	public static final fun historyBasedIcConfiguration (Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Builder;Ljava/nio/file/Path;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmHistoryBasedIncrementalCompilationConfiguration;
 	public static synthetic fun historyBasedIcConfiguration$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Builder;Ljava/nio/file/Path;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmHistoryBasedIncrementalCompilationConfiguration;
+	public static final fun snapshotBasedIcConfiguration (Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Builder;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration;
+	public static synthetic fun snapshotBasedIcConfiguration$default (Lorg/jetbrains/kotlin/buildtools/api/wasm/operations/WasmKlibCompilationOperation$Builder;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/buildtools/api/SourcesChanges;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/buildtools/api/wasm/WasmSnapshotBasedIncrementalCompilationConfiguration;
 }
 
 public abstract interface class org/jetbrains/kotlin/buildtools/api/wasm/operations/WasmLinkingOperation : org/jetbrains/kotlin/buildtools/api/BaseCompilationOperation, org/jetbrains/kotlin/buildtools/api/CancellableBuildOperation {
