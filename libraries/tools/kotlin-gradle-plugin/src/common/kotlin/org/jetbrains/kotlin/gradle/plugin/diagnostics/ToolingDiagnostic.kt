@@ -71,8 +71,14 @@ internal class ToolingDiagnostic(
      * @property id A unique string identifier for the diagnostic.
      * @property displayName A user-friendly name associated with the diagnostic.
      * @property group The diagnostic group to which this identifier belongs.
+     * @property problemGroup The Gradle predefined problem group into which the diagnostic is reported on Gradle 9.9+.
      */
-    data class ID(val id: String, val displayName: String, val group: DiagnosticGroup) {
+    data class ID(
+        val id: String,
+        val displayName: String,
+        val group: DiagnosticGroup,
+        val problemGroup: PredefinedProblemGroup = group.defaultPredefinedProblemGroup,
+    ) {
         override fun toString(): String {
             return "$group | $id | $displayName"
         }
