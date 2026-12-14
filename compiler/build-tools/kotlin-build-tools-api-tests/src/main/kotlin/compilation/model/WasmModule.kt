@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.buildtools.tests.compilation.model
 
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.FORCE_RECOMPILATION
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.MODULE_BUILD_DIR
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.ROOT_PROJECT_DIR
 import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
@@ -14,18 +16,31 @@ import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.IR_OUTPUT_NAME
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.LIBRARIES
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Companion.NOPACK
+import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
+import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotGranularity
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule
-import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmPlatformToolchain.Companion.wasm
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation.Companion.INCREMENTAL_COMPILATION
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.historyBasedIcConfiguration
+import org.jetbrains.kotlin.buildtools.api.wasm.operations.snapshotBasedIcConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.wasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.wasm.wasmLinkingOperation
 import java.nio.file.Path
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.pathString
 import kotlin.io.path.walk
+import kotlin.reflect.KClass
+
+data class WasmModuleCacheKey(
+    val moduleClass: KClass<*>,
+    val moduleName: String,
+    val dependencies: List<DependencyScenarioDslCacheKey>,
+    val compilationArguments: (WasmKlibCompilationOperation.Builder) -> Unit,
+    val icMode: KlibIcMode,
+) : DependencyScenarioDslCacheKey
 
 class WasmModule(
     private val kotlinToolchain: KotlinToolchains,
@@ -38,7 +53,9 @@ class WasmModule(
     moduleCompilationConfigAction: (WasmKlibCompilationOperation.Builder) -> Unit = {},
     private val stdlibKlibLocation: List<Path>,
     private val registeredModules: Set<WasmModule> = mutableSetOf(),
-) : AbstractModule<WasmKlibCompilationOperation, WasmKlibCompilationOperation.Builder, WasmHistoryBasedIncrementalCompilationConfiguration.Builder>(
+    private val icMode: KlibIcMode = KlibIcMode.HISTORY,
+    private val snapshotConfig: SnapshotConfig = SnapshotConfig(ClassSnapshotGranularity.CLASS_MEMBER_LEVEL, true),
+) : AbstractModule<WasmKlibCompilationOperation, WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>(
     project,
     moduleName,
     moduleDirectory,
@@ -46,6 +63,34 @@ class WasmModule(
     defaultStrategyConfig,
     moduleCompilationConfigAction,
 ), LinkableModule<WasmLinkingOperation, WasmLinkingOperation.Builder> {
+
+    override val scenarioDslCacheKey: DependencyScenarioDslCacheKey =
+        WasmModuleCacheKey(
+            this::class,
+            moduleName,
+            dependencies.map { it.scenarioDslCacheKey },
+            moduleCompilationConfigAction,
+            icMode,
+        )
+
+    /**
+     * Returns this module with another incremental compilation mode. Both modules share the sources, the outputs and the
+     * incremental compilation caches, so compiling one after the other switches the mode of the same module.
+     */
+    fun withIcMode(icMode: KlibIcMode): WasmModule = WasmModule(
+        kotlinToolchain = kotlinToolchain,
+        buildSession = buildSession,
+        project = project,
+        moduleName = moduleName,
+        moduleDirectory = moduleDirectory,
+        dependencies = dependencies,
+        defaultStrategyConfig = defaultStrategyConfig,
+        moduleCompilationConfigAction = moduleCompilationConfigAction,
+        stdlibKlibLocation = stdlibKlibLocation,
+        registeredModules = registeredModules,
+        icMode = icMode,
+        snapshotConfig = snapshotConfig,
+    )
 
     var lastCompileProducedPackedKlib = false
 
@@ -132,6 +177,20 @@ class WasmModule(
         }
     }
 
+    private fun generateKlibSnapshot(index: Int, dependency: Dependency): Path {
+        val snapshotOperation = kotlinToolchain.wasm.wasmKlibSnapshottingOperationBuilder(dependency.location).apply {
+            this[KlibSnapshottingOperation.GRANULARITY] = when (snapshotConfig.granularity) {
+                ClassSnapshotGranularity.CLASS_LEVEL -> KlibSnapshotGranularity.FILE_LEVEL
+                ClassSnapshotGranularity.CLASS_MEMBER_LEVEL -> KlibSnapshotGranularity.FILE_MEMBER_LEVEL
+            }
+        }.build()
+        val snapshot = buildSession.executeOperation(snapshotOperation)
+        val snapshotFile = icWorkingDir.resolve("dep-$index.snapshot")
+        snapshotFile.createParentDirectories()
+        snapshot.saveSnapshot(snapshotFile)
+        return snapshotFile
+    }
+
     override fun compileIncrementally(
         sourcesChanges: SourcesChanges,
         strategyConfig: ExecutionPolicy,
@@ -139,29 +198,44 @@ class WasmModule(
         forceNonIncrementalCompilation: Boolean,
         compilationConfigAction: (WasmKlibCompilationOperation.Builder) -> Unit,
         compilationAction: (WasmKlibCompilationOperation) -> Unit,
-        icOptionsConfigAction: (WasmHistoryBasedIncrementalCompilationConfiguration.Builder) -> Unit,
+        icOptionsConfigAction: (BaseIncrementalCompilationConfiguration.Builder) -> Unit,
         assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
     ): CompilationResult {
         return compile(strategyConfig, forceOutput, { compilationOperation ->
-            val modulesInfo = registeredModules.map {
-                IncrementalModule(
-                    it.moduleName,
-                    it.outputDirectory,
-                    it.buildDirectory,
-                    it.icCachesDir,
-                )
-            }
+            val icConfig = when (icMode) {
+                KlibIcMode.HISTORY -> {
+                    val modulesInfo = registeredModules.map {
+                        IncrementalModule(
+                            it.moduleName,
+                            it.outputDirectory,
+                            it.buildDirectory,
+                            it.icCachesDir,
+                        )
+                    }
 
-            val icConfig = compilationOperation.historyBasedIcConfiguration(
-                project.projectDirectory,
-                icCachesDir,
-                sourcesChanges,
-                modulesInfo
-            ) {
-                this[MODULE_BUILD_DIR] = buildDirectory
-                this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+                    compilationOperation.historyBasedIcConfiguration(
+                        project.projectDirectory,
+                        icCachesDir,
+                        sourcesChanges,
+                        modulesInfo
+                    ) {
+                        this[MODULE_BUILD_DIR] = buildDirectory
+                        this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
 
-                icOptionsConfigAction(this)
+                        icOptionsConfigAction(this)
+                    }
+                }
+                KlibIcMode.SNAPSHOT -> compilationOperation.snapshotBasedIcConfiguration(
+                    icCachesDir,
+                    sourcesChanges,
+                    dependencies.mapIndexed(::generateKlibSnapshot),
+                ) {
+                    this[MODULE_BUILD_DIR] = buildDirectory
+                    this[ROOT_PROJECT_DIR] = project.projectDirectory
+                    this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+
+                    icOptionsConfigAction(this)
+                }
             }
 
             compilationOperation[INCREMENTAL_COMPILATION] = icConfig
@@ -180,4 +254,4 @@ class WasmModule(
 private class WasmLinkOutputContext(
     target: WasmModule,
     override val outputDirectory: Path,
-) : Module<WasmKlibCompilationOperation, WasmKlibCompilationOperation.Builder, WasmHistoryBasedIncrementalCompilationConfiguration.Builder> by target
+) : Module<WasmKlibCompilationOperation, WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder> by target

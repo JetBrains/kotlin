@@ -124,9 +124,13 @@ class BtaV2PlatformAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                         }
                     }
                 } else emptyList()).toTypedArray(),
-                if (toolchain.supportsWasm()) named("$labelPrefix[Wasm]") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
-                    baseTest.wasmProject(toolchain, policy, action)
-                } else null,
+                *(if (toolchain.supportsWasm()) {
+                    toolchain.klibIcModes().map { icMode ->
+                        named("$labelPrefix[Wasm]${icMode.label}") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
+                            baseTest.wasmProject(toolchain, policy, icMode, action)
+                        }
+                    }
+                } else emptyList()).toTypedArray(),
                 if (toolchain.supportsMetadata()) named("$labelPrefix[Metadata]") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
                     baseTest.metadataProject(toolchain, policy, action)
                 } else null,
@@ -166,15 +170,17 @@ class DefaultStrategyAndPlatformAgnosticProjectTestArgumentProvider : ArgumentsP
                                 }
                             }
                         } else emptyList()).toTypedArray(),
-                        if (temporaryKotlinToolchains.supportsWasm()) {
-                            named(
-                                "${executionStrategyConfiguration.name}[Wasm]"
-                            ) {
-                                { baseTest: BaseCompilationTest, testAction: ProjectAction ->
-                                    baseTest.wasmProject(executionStrategyConfiguration.payload(), testAction)
+                        *(if (temporaryKotlinToolchains.supportsWasm()) {
+                            temporaryKotlinToolchains.klibIcModes().map { icMode ->
+                                named(
+                                    "${executionStrategyConfiguration.name}[Wasm]${icMode.label}"
+                                ) {
+                                    { baseTest: BaseCompilationTest, testAction: ProjectAction ->
+                                        baseTest.wasmProject(executionStrategyConfiguration.payload(), icMode, testAction)
+                                    }
                                 }
                             }
-                        } else null,
+                        } else emptyList()).toTypedArray(),
                         if (temporaryKotlinToolchains.supportsMetadata()) {
                             named(
                                 "${executionStrategyConfiguration.name}[Metadata]"
@@ -229,15 +235,17 @@ class DefaultStrategyAndPlatformAgnosticScenarioTestArgumentProvider : Arguments
                                 }
                             }
                         } else emptyList()).toTypedArray(),
-                        if (temporaryKotlinToolchains.supportsWasm()) {
-                            named(
-                                "${executionStrategyConfiguration.name}[Wasm]"
-                            ) {
-                                { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
-                                    baseTest.wasmScenario(executionStrategyConfiguration.payload(), testAction)
+                        *(if (temporaryKotlinToolchains.supportsWasm()) {
+                            temporaryKotlinToolchains.klibIcModes().map { icMode ->
+                                named(
+                                    "${executionStrategyConfiguration.name}[Wasm]${icMode.label}"
+                                ) {
+                                    { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
+                                        baseTest.wasmScenario(executionStrategyConfiguration.payload(), icMode, testAction)
+                                    }
                                 }
                             }
-                        } else null
+                        } else emptyList()).toTypedArray(),
                     )
                 }
         }
