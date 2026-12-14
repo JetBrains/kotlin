@@ -6,9 +6,8 @@
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.expression
 
 import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.kotlin.KtIoFileSourceFile
+import org.jetbrains.kotlin.KtInMemoryTextSourceFile
 import org.jetbrains.kotlin.KtPsiSourceFile
-import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirElement
@@ -114,9 +113,12 @@ object FirJvmModuleAccessibilityQualifiedAccessChecker : FirQualifiedAccessExpre
                     ?: sourceFile.psiFile.originalFile.virtualFile,
                 resolver,
             )
-            is KtIoFileSourceFile -> checkByPath(sourceFile.path, resolver)
-            is KtVirtualFileSourceFile -> checkByFile(sourceFile.virtualFile, resolver)
-            else -> checkByFile(null, resolver)
+            // In-memory sources (REPL snippets, scripts given as text) belong to no module root
+            is KtInMemoryTextSourceFile, null -> checkByFile(null, resolver)
+            else -> when (val path = sourceFile.path) {
+                null -> checkByFile(null, resolver)
+                else -> checkByPath(path, resolver)
+            }
         } ?: return
 
         val source = element.toReference(context.session)?.source ?: element.source

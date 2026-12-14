@@ -60,9 +60,6 @@ object FirDiagnosticsCompilerResultsReporter {
         for ([sourceFile, diagnosticList] in diagnosticsCollector.diagnosticsByFile) {
             val positionFinder = lazy {
                 when (sourceFile) {
-                    is KtVirtualFileSourceFile,
-                    is KtInMemoryTextSourceFile,
-                        -> SequentialCloseablePositionFinder(sourceFile.getContentsAsStream().reader())
                     is KtIoFileSourceFile ->
                         if (sourceFile.file.isFile) // Additional check is needed for the IR case; see DiagnosticContextWithSuppressionImpl and KT-85141
                             SequentialCloseablePositionFinder(sourceFile.getContentsAsStream().reader())
@@ -75,7 +72,8 @@ object FirDiagnosticsCompilerResultsReporter {
                             SequentialCloseablePositionFinder(sourceFile.psiFile.text.byteInputStream().reader())
                         else null
                     null -> null
-                    else -> error("Unexpected source file type: $sourceFile")
+                    // Other sources (in-memory text, files found through the VFS) are read by their contents
+                    else -> SequentialCloseablePositionFinder(sourceFile.getContentsAsStream().reader())
                 }
             }
 
