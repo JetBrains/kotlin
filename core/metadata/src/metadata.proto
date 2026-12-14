@@ -619,6 +619,8 @@ message PackageFragment {
   // WARNING: Don't occupy index 170 which was previously used for storing package_fragment_files.
   // int32 package_fragment_files = 170;
 
+  // WARNING: if you add a field with non-LEN wire type (anything other than string, bytes, embedded messages and packed repeated fields),
+  // please update BuiltinsProtobufSlicer.kt in kotlin-reflect.
 }
 
 
