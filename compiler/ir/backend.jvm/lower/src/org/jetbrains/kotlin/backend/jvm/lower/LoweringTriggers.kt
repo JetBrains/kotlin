@@ -49,6 +49,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         IndyLambdaMetafactoryLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
         MappedEnumWhenLowering::class.java,
+        PropertyReferenceLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -58,6 +59,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
         IndyLambdaMetafactoryLowering::class.java,
+        PropertyReferenceLowering::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
@@ -77,6 +79,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
     WHEN_BLOCK(MappedEnumWhenLowering::class.java),
     INTRODUCED_AT_PARAMETER(JvmVersionOverloadsLowering::class.java),
+    LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -174,6 +177,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
+        triggers += LoweringTrigger.LOCAL_DELEGATED_PROPERTY
         if (declaration.delegate?.initializer is IrRichPropertyReference) triggers += LoweringTrigger.OPTIMIZABLE_DELEGATED_PROPERTY
         super.visitLocalDelegatedProperty(declaration)
     }
