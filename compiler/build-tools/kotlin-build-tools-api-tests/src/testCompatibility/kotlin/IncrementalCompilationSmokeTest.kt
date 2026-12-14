@@ -83,6 +83,36 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
         runJsBasicIcTest(strategyConfig, KlibIcMode.SNAPSHOT)
     }
 
+    @DisplayName("Switching between history-based and snapshot-based IC for JS project rebuilds the module")
+    @BtaV2StrategyAgnosticCompilationTest
+    @TestMetadata("js-ic-basic")
+    fun jsIcModeSwitchRebuilds(strategyConfig: CompilerExecutionStrategyConfiguration) {
+        strategyConfig.first.assumeJsIsSupported()
+        strategyConfig.first.assumeKlibSnapshottingIsSupported()
+
+        jsProject(strategyConfig) {
+            val libModule = module("js-ic-basic-lib")
+            val appModule = module("js-ic-basic-app", dependencies = listOf(libModule))
+            val snapshotAppModule = appModule.withIcMode(KlibIcMode.SNAPSHOT)
+            val noSourcesChanges = SourcesChanges.Known(emptyList(), emptyList())
+            val allAppSources = setOf("useAInAppMain.kt", "DummyInAppMain.kt")
+
+            libModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+            appModule.compileIncrementally(SourcesChanges.ToBeCalculated)
+
+            snapshotAppModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(allAppSources)
+            }
+            snapshotAppModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(emptySet<String>())
+            }
+
+            appModule.compileIncrementally(noSourcesChanges) {
+                assertCompiledSources(allAppSources)
+            }
+        }
+    }
+
     private fun runJsBasicIcTest(strategyConfig: CompilerExecutionStrategyConfiguration, icMode: KlibIcMode) {
         jsProject(strategyConfig, icMode = icMode) {
             val libModule = module("js-ic-basic-lib")

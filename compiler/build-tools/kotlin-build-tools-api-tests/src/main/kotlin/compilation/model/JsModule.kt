@@ -78,6 +78,26 @@ class JsModule(
             icMode,
         )
 
+    /**
+     * Returns this module with another incremental compilation mode. Both modules share the sources, the outputs and the
+     * incremental compilation caches, so compiling one after the other switches the mode of the same module.
+     */
+    fun withIcMode(icMode: KlibIcMode): JsModule = JsModule(
+        kotlinToolchain = kotlinToolchain,
+        buildSession = buildSession,
+        project = project,
+        moduleName = moduleName,
+        moduleDirectory = moduleDirectory,
+        dependencies = dependencies,
+        defaultStrategyConfig = defaultStrategyConfig,
+        moduleCompilationConfigAction = moduleCompilationConfigAction,
+        stdlibKlibLocation = stdlibKlibLocation,
+        registeredModules = registeredModules,
+        useRichDtsGenerator = useRichDtsGenerator,
+        icMode = icMode,
+        snapshotConfig = snapshotConfig,
+    )
+
     var lastCompileProducedPackedKlib = false
 
     private val dependencyFiles: List<Path>
