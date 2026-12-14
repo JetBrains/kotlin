@@ -56,6 +56,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         PrepareCallableReferencesForInlining::class.java,
         FlattenStringConcatenationLowering::class.java,
         FunctionNVarargBridgeLowering::class.java,
+        JvmDefaultParameterInjector::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -91,6 +92,8 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java),
     LARGE_ARITY(FunctionNVarargBridgeLowering::class.java),
+    DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java),
+    OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -198,6 +201,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitValueParameter(declaration: IrValueParameter) {
+        if (declaration.hasDefaultValue()) triggers += LoweringTrigger.DEFAULT_PARAMETER
         if (declaration.hasAnnotation(StandardNames.FqNames.introducedAt)) triggers += LoweringTrigger.INTRODUCED_AT_PARAMETER
         super.visitValueParameter(declaration)
     }
@@ -269,6 +273,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
         recordReferencedFunction(expression.symbol.owner)
         super.visitRawFunctionReference(expression)
+    }
+
+    override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
+        if (expression.arguments.any { it == null }) triggers += LoweringTrigger.OMITTED_ARGUMENT
+        super.visitFunctionAccess(expression)
     }
 
     override fun visitConstructorCall(expression: IrConstructorCall) {
