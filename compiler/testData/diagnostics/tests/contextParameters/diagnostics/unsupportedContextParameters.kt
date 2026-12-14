@@ -2,7 +2,7 @@
 // WITH_STDLIB
 // LANGUAGE: +ContextParameters +NameBasedDestructuring +DeprecateNameMismatchInShortDestructuringWithParentheses +EnableNameBasedDestructuringShortForm
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 class C {
     <!UNSUPPORTED!>context(_: String)<!>
     constructor() {}
@@ -17,16 +17,16 @@ class C2 {
     }
 }
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 interface I
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 enum class E
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 annotation class A
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 object O
 
 <!UNSUPPORTED!>context(_: String)<!>
@@ -60,7 +60,7 @@ var b = ""
 context(<!SYNTAX!><!>)
 fun emptyContext() {}
 
-context(<!SYNTAX!><!>)
+<!SYNTAX!>context()<!>
 class EmptyContextClass
 
 context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>String<!>)
@@ -78,13 +78,13 @@ fun mixedSyntax() {}
 context(<!SYNTAX!><!>: String)
 fun missingName() {}
 
-<!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>String<!>)<!>
+<!SYNTAX!>context(String)<!>
 class ClassWithContextReceiverSyntax {
     <!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>String<!>)<!>
     constructor() {}
 }
 
-<!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITH_DEFAULT!>x: String = ""<!>)<!>
+<!SYNTAX!>context(x: String = "")<!>
 class ClassWithContextDefaultValue
 
 context(<!CONTEXT_PARAMETER_WITH_DEFAULT!>x: String = ""<!>)

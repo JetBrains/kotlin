@@ -13,7 +13,6 @@ FILE: contextParameterOnErrorPrimaryConstructor.kt
         }
 
     }
-    context(@SharedAnno() <unused var>: @SharedTypeAnno() Clazz)
     public final? class OneMore : R|kotlin/Any| {
         context(c: Another)
         @Anno(LAZY_EXPRESSION) public? [ContainingClassKey=OneMore] constructor(s: String): R|OneMore| {

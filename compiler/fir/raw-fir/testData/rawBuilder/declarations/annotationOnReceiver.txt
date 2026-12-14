@@ -13,14 +13,12 @@ FILE: annotationOnReceiver.kt
         public? get(): <implicit> {
             ^ IntegerLiteral(0)
         }
-    context(List<@ContextReceiverAnnotation(IntegerLiteral(9)) Short>, List<@ContextReceiverAnnotation() UInt>)
     public final? class MyClass : R|kotlin/Any| {
         public? [ContainingClassKey=MyClass] constructor(): R|MyClass| {
             super<R|kotlin/Any|>()
         }
 
     }
-    context(List<@ContextReceiverAnnotation(IntegerLiteral(10)) Short>, List<@ContextReceiverAnnotation() UInt>)
     public final? class MyClassWithExplicitConstructor : R|kotlin/Any| {
         public? [ContainingClassKey=MyClassWithExplicitConstructor] constructor(): R|MyClassWithExplicitConstructor| {
             super<R|kotlin/Any|>()

@@ -48,12 +48,6 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     }
 
     @Test
-    @TestMetadata("contextReceiver.kt")
-    public void testContextReceiver() {
-      run("contextReceiver.kt");
-    }
-
-    @Test
     @TestMetadata("delegateFieldWithAnnotationClash.kt")
     public void testDelegateFieldWithAnnotationClash() {
       run("delegateFieldWithAnnotationClash.kt");
@@ -155,24 +149,6 @@ public class OutOfContentRootLazyTypeAnnotationsTestGenerated extends AbstractOu
     @TestMetadata("callWithConstructor.kt")
     public void testCallWithConstructor() {
       run("callWithConstructor.kt");
-    }
-
-    @Test
-    @TestMetadata("contextReceiverExplicitPrimaryConstructor.kt")
-    public void testContextReceiverExplicitPrimaryConstructor() {
-      run("contextReceiverExplicitPrimaryConstructor.kt");
-    }
-
-    @Test
-    @TestMetadata("contextReceiverImplicitPrimaryConstructor.kt")
-    public void testContextReceiverImplicitPrimaryConstructor() {
-      run("contextReceiverImplicitPrimaryConstructor.kt");
-    }
-
-    @Test
-    @TestMetadata("contextReceiverSecondaryConstructor.kt")
-    public void testContextReceiverSecondaryConstructor() {
-      run("contextReceiverSecondaryConstructor.kt");
     }
 
     @Test
