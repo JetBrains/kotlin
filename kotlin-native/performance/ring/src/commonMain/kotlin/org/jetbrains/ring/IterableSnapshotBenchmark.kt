@@ -6,7 +6,6 @@
 package org.jetbrains.ring
 
 import kotlinx.benchmark.*
-import kotlin.collections.Iterator as KotlinIterator
 
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)
@@ -17,7 +16,6 @@ class IterableSnapshotBenchmark {
             "ArrayList",
             // Name rationale: it implements `List` but does not override `Collection.toArray`.
             "ListWorstCase",
-            "NoSuchElementThrowingList",
             "HashSet",
     )
     var sourceKind: String = ""
@@ -31,32 +29,7 @@ class IterableSnapshotBenchmark {
     fun setUp() {
         collection = when (sourceKind) {
             "ArrayList" -> sizedArrayList(size)
-            "ListWorstCase" -> object : List<String> by sizedArrayList(size) {
-                override fun iterator(): KotlinIterator<String> {
-                    val iterator = listIterator()
-                    return object : KotlinIterator<String> {
-                        override fun hasNext(): Boolean = iterator.hasNext()
-                        override fun next(): String = iterator.next()
-                    }
-                }
-            }
-            "NoSuchElementThrowingList" -> {
-                // Used to provide a lying iterator that will throw `NoSuchElementException` instead of returning the last element, hitting
-                // the exception handling path in the Kotlin/Native `Iterable<T>.toList() implementation.
-                // Note that this effectively reduces the benchmarks with size of 0 and 1 to `ListWorstCase`.
-                val backing = sizedArrayList((size - 1).coerceAtLeast(0))
-
-                object : List<String> by sizedArrayList(size) {
-                    override fun iterator(): KotlinIterator<String> {
-                        val iterator = backing.listIterator()
-
-                        return object : KotlinIterator<String> {
-                            override fun hasNext(): Boolean = iterator.hasNext()
-                            override fun next(): String = iterator.next()
-                        }
-                    }
-                }
-            }
+            "ListWorstCase" -> object : List<String> by sizedArrayList(size) {}
             "HashSet" -> HashSet(sizedArrayList(size))
             else -> throw IllegalStateException("Unknown source kind: $sourceKind")
         }
