@@ -37,6 +37,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.util.zip.ZipFile
 import kotlin.io.path.*
+import kotlin.io.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -838,6 +839,46 @@ class KotlinGradleIT : KGPBaseTest() {
         project("convention-plugin", gradleVersion, buildOptions = defaultBuildOptions.copy(runViaBuildToolsApi = true)) {
             build("help") {
                 assertOutputContains("my-plugin applied")
+            }
+        }
+    }
+
+    @TestMetadata("compilerPlugins/pluginUsesLz4Class")
+    @DisplayName("Test compatibility LZ4 Java is present in compiler embeddable")
+    @GradleTest
+    @DisabledOnOs(OS.WINDOWS, disabledReason = "Kotlin compiler holds an open file descriptor to plugin jar file")
+    fun testCompatibilityWithLz4Java(gradleVersion: GradleVersion) {
+        /*
+         * LZ4 library is used by the `com.intellij.util.io.PersistentHashMap`, which is used by
+         * `org.jetbrains.kotlin.incremental.storage.LazyStorage` in the incremental compilation.
+         * So if this library would be stripped from the compiler embeddable, IC would fail, and this test
+         * is supposed to track such a situation.
+         *
+         * The test consists of two validation parts.
+         * The first one tries to trigger call to LZ4 by compiling a lot of files, so they would fill the
+         * IC cache page and trigger compression with `com.intellij.util.CompressionUtil` and so LZ4.
+         * This check is not very reliable, as exact conditions of compression are not under our control
+         * (as it's IJ code), so the second validation part is introduced. In the test project there is
+         * also a compiler plugin, which directly tries to load some class from LZ4 and fails if
+         * it's not there.
+         */
+        project(
+            "compilerPlugins/pluginUsesLz4Class", gradleVersion,
+            defaultBuildOptions.copy(incremental = true, showDiagnosticsStacktrace = true, logLevel = LogLevel.DEBUG)
+        ) {
+            kotlinSourcesDir().source("classes.kt") {
+                (0..1024).joinToString("\n") { "class Class$it { fun f() = $it }" }
+            }
+
+            val dummyKt = kotlinSourcesDir().source("dummy.kt") {
+                "fun foo() {}"
+            }
+
+            build("compileKotlin")
+
+            dummyKt.modify { "$it\nfun bar() {}" }
+            build("compileKotlin") {
+                assertIncrementalCompilation(expectedCompiledKotlinFiles = listOf(projectPath.relativize(dummyKt)))
             }
         }
     }
