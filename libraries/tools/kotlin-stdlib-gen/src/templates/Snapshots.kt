@@ -88,7 +88,7 @@ object Snapshots : TemplateGroupBase() {
             if (!iterator.hasNext()) return emptyList()
             val first = iterator.next()
             if (!iterator.hasNext()) return listOf(first)
-            return this.toMutableList(first, iterator)
+            return iteratorToMutableList(first, iterator, sizeHint = this.size)
         }
         return this.toMutableList().optimizeReadOnlyList()
         """
