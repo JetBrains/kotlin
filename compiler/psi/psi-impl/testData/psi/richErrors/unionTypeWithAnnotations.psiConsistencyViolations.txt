@@ -1,2 +1,0 @@
-Type text mismatch: PSI: @Ann (suspend () -> Unit) | Foo, stub-based: (() -> Unit) | Foo
-Type text mismatch: PSI: @Ann (@Ann (suspend () -> Unit) | Foo), stub-based: (() -> Unit) | Foo

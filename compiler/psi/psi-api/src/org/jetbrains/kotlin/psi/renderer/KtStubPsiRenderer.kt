@@ -100,7 +100,7 @@ class KtStubPsiRenderer(
      * Renders the modifier keywords of [modifierList], without its annotations, separated by spaces.
      */
     fun renderModifiers(modifierList: KtModifierList): String =
-        buildString { appendModifiers(modifierList) }
+        buildString { appendModifiers(listOf(modifierList)) }
 
     /**
      * Renders [expression], one of the expressions allowed in annotation arguments and as constant initializers.
@@ -111,7 +111,8 @@ class KtStubPsiRenderer(
 
     @OptIn(KtExperimentalApi::class)
     private fun StringBuilder.appendTypeReference(typeReference: KtTypeReference, position: TypeReferencePosition) {
-        val modifierList = typeReference.modifierList
+        // A modified type in parentheses after an annotation, as in `@A (suspend () -> Unit)`, adds a second modifier list
+        val modifierLists = typeReference.allModifierLists
         val typeElement = typeReference.typeElement
         val danglingContextParameterList = typeReference.danglingContextParameterList
         val danglingFunctionTypeReceiver = typeReference.danglingFunctionTypeReceiver
@@ -125,21 +126,21 @@ class KtStubPsiRenderer(
 
         val closeParenthesisIsRequired = when (position) {
             TypeReferencePosition.REGULAR -> {
-                withSuffix(modifierSeparator) { modifierList?.let { appendModifierList(it) } }
+                withSuffix(modifierSeparator) { appendModifierLists(modifierLists) }
                 false
             }
 
             TypeReferencePosition.CONTEXT_PARAMETER_WITHOUT_NAME -> {
-                val openParenthesisIsAdded = modifierList != null && hasPrinted {
+                val openParenthesisIsAdded = hasPrinted {
                     withPrefix("(") {
                         withSuffix(" ") {
-                            appendAnnotations(modifierList)
+                            appendAnnotations(modifierLists)
                         }
                     }
                 }
 
                 withSuffix(" ") {
-                    modifierList?.let { appendModifiers(it) }
+                    appendModifiers(modifierLists)
                 }
 
                 openParenthesisIsAdded
@@ -152,7 +153,7 @@ class KtStubPsiRenderer(
                 val parenthesisIsAddedWithModifier = hasPrinted {
                     withSuffix(" ") {
                         withPrefix(if (annotationCallAmbiguityIsImpossible) "" else "(") {
-                            modifierList?.let { appendModifierList(it) }
+                            appendModifierLists(modifierLists)
                         }
                     }
                 } && !annotationCallAmbiguityIsImpossible
@@ -169,7 +170,7 @@ class KtStubPsiRenderer(
                 val hasModifier = hasPrinted {
                     withSuffix(" ") {
                         withPrefix("(") {
-                            modifierList?.let { appendModifierList(it) }
+                            appendModifierLists(modifierLists)
                         }
                     }
                 }
@@ -189,7 +190,7 @@ class KtStubPsiRenderer(
                     append('(')
                 }
 
-                withSuffix(modifierSeparator) { modifierList?.let { appendModifierList(it) } }
+                withSuffix(modifierSeparator) { appendModifierLists(modifierLists) }
                 parenthesisIsRequired
             }
         }
@@ -269,7 +270,7 @@ class KtStubPsiRenderer(
                 val openParenthesisIsAdded = hasPrinted {
                     withPrefix("(") {
                         withSuffix(" ") {
-                            typeElement.modifierList?.let { appendModifierList(it) }
+                            appendModifierLists(typeElement.allModifierLists)
                         }
                     }
                 }
@@ -304,8 +305,8 @@ class KtStubPsiRenderer(
             is KtUnionType -> {
                 // Annotations and modifiers before the union would belong to its first component, and a text after it would read
                 // as a part of its last component
-                val modifierList = (typeElement.parent as? KtTypeReference)?.modifierList
-                val hasPrefix = modifierList != null && (renderTypeAnnotations || modifierList.hasAnyModifierKeyword())
+                val modifierLists = (typeElement.parent as? KtTypeReference)?.allModifierLists.orEmpty()
+                val hasPrefix = modifierLists.isNotEmpty() && (renderTypeAnnotations || modifierLists.any { it.hasAnyModifierKeyword() })
                 val parenthesisIsRequired = hasPrefix || decorator?.requiresParentheses(typeElement) == true
                 appendCollection(
                     typeElement.types,
@@ -364,18 +365,21 @@ class KtStubPsiRenderer(
         )
     }
 
-    private fun StringBuilder.appendModifierList(modifierList: KtModifierList) {
+    /**
+     * Appends the annotations of [modifierLists] and then their modifier keywords, as if they were one modifier list.
+     */
+    private fun StringBuilder.appendModifierLists(modifierLists: List<KtModifierList>) {
         appendJoined(
             separator = " ",
-            first = { appendAnnotations(modifierList) },
-            second = { appendModifiers(modifierList) },
+            first = { appendAnnotations(modifierLists) },
+            second = { appendModifiers(modifierLists) },
         )
     }
 
-    private fun StringBuilder.appendAnnotations(modifierList: KtModifierList) {
+    private fun StringBuilder.appendAnnotations(modifierLists: List<KtModifierList>) {
         if (!renderTypeAnnotations) return
 
-        appendCollection(modifierList.annotationEntries, separator = " ", skipIfEmpty = true) {
+        appendCollection(modifierLists.flatMap { it.annotationEntries }, separator = " ", skipIfEmpty = true) {
             appendAnnotationEntry(it)
         }
     }
@@ -385,12 +389,16 @@ class KtStubPsiRenderer(
         return if (stub != null) stub.hasAnyModifier() else getModifier(KtTokens.MODIFIER_KEYWORDS) != null
     }
 
-    private fun StringBuilder.appendModifiers(modifierList: KtModifierList) {
-        if (!modifierList.hasAnyModifierKeyword()) return
+    /**
+     * Appends the modifier keywords of [modifierLists], each once.
+     */
+    private fun StringBuilder.appendModifiers(modifierLists: List<KtModifierList>) {
+        val modifierListsWithKeywords = modifierLists.filter { it.hasAnyModifierKeyword() }
+        if (modifierListsWithKeywords.isEmpty()) return
 
         var hadValue = false
         for (modifier in KtTokens.MODIFIER_KEYWORDS_ARRAY) {
-            if (!modifierList.hasModifier(modifier)) continue
+            if (modifierListsWithKeywords.none { it.hasModifier(modifier) }) continue
             if (hadValue) {
                 append(' ')
             } else {
