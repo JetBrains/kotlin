@@ -38,59 +38,14 @@ public final class org/jetbrains/kotlin/gradle/ecosystem/KotlinToolchainManageme
 	public static fun wasmTools (Lorg/jetbrains/kotlin/gradle/ecosystem/KotlinToolchainManagementDsl;Lorg/gradle/api/Action;)V
 }
 
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/JsNpmDependencyManagementDsl : org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl {
-}
-
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl {
-	public abstract fun getIgnoreScripts ()Lorg/gradle/api/provider/Property;
-	public final fun getLockFile ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl$LockFileDsl;
-	public abstract fun getNodeJsVersionForDependencyResolution ()Lorg/gradle/api/provider/Property;
-	public final fun getOverrides ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl$OverridesDsl;
-	public abstract fun getSharedNpmDependenciesMode ()Lorg/gradle/api/provider/Property;
-	public final fun overrides (Lkotlin/jvm/functions/Function1;)V
-	public final fun overrides (Lorg/gradle/api/Action;)V
-}
-
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl$LockFileDsl {
-	public abstract fun getAutoReplace ()Lorg/gradle/api/provider/Property;
-	public abstract fun getDirectory ()Lorg/gradle/api/file/DirectoryProperty;
-	public abstract fun getMismatchReport ()Lorg/gradle/api/provider/Property;
-	public abstract fun getReportNewLockFile ()Lorg/gradle/api/provider/Property;
-}
-
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl$OverridesDsl {
-	public final fun add (Ljava/lang/String;Ljava/lang/String;)V
-	public final fun add (Ljava/lang/String;Lorg/gradle/api/provider/Provider;)V
-}
-
-public final class org/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport : java/lang/Enum {
-	public static final field FAIL Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport;
-	public static final field NONE Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport;
-	public static final field WARNING Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport;
-	public static fun values ()[Lorg/jetbrains/kotlin/gradle/ecosystem/npm/NpmLockFileMismatchReport;
-}
-
-public final class org/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenciesMode : java/lang/Enum {
-	public static final field DISABLED Lorg/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenciesMode;
-	public static final field SHARED_IN_ROOT_PROJECT Lorg/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenciesMode;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenciesMode;
-	public static fun values ()[Lorg/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenciesMode;
-}
-
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/WasmJsNpmDependencyManagementDsl : org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl {
-}
-
 public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinJsSettingsDsl {
-	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/JsNpmDependencyManagementDsl;
+	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/dsl/npm/JsNpmDependencyManagementDsl;
 	public final fun npmDependencyManagement (Lkotlin/jvm/functions/Function1;)V
 	public final fun npmDependencyManagement (Lorg/gradle/api/Action;)V
 }
 
 public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinWasmJsSettingsDsl {
-	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/WasmJsNpmDependencyManagementDsl;
+	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/dsl/npm/WasmJsNpmDependencyManagementDsl;
 	public final fun npmDependencyManagement (Lkotlin/jvm/functions/Function1;)V
 	public final fun npmDependencyManagement (Lorg/gradle/api/Action;)V
 }
