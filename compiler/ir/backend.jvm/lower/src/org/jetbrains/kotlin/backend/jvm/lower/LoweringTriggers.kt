@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.ArrayConstructorLowering
 import org.jetbrains.kotlin.backend.common.lower.ConstEvaluationLowering
+import org.jetbrains.kotlin.backend.common.lower.FlattenStringConcatenationLowering
 import org.jetbrains.kotlin.backend.common.lower.RangeContainsLowering
 import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
@@ -51,6 +52,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         MappedEnumWhenLowering::class.java,
         PropertyReferenceLowering::class.java,
         PrepareCallableReferencesForInlining::class.java,
+        FlattenStringConcatenationLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -82,8 +84,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     WHEN_BLOCK(MappedEnumWhenLowering::class.java),
     INTRODUCED_AT_PARAMETER(JvmVersionOverloadsLowering::class.java),
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
+    STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
-    FOR_LOOP(ForLoopsLowering::class.java),
+    FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
     SAM_CONVERSION(
         FunctionReferenceLowering::class.java,
@@ -202,6 +205,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitStringConcatenation(expression: IrStringConcatenation) {
+        triggers += LoweringTrigger.STRING_CONCATENATION
         if (LoweringTrigger.CONST_EVALUATION !in triggers && expression.arguments.all { it is IrConst }) {
             triggers += LoweringTrigger.CONST_EVALUATION
         }
@@ -293,6 +297,8 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
                 }
                 if (expression.isKFunctionInvoke()) triggers += LoweringTrigger.KFUNCTION_INVOKE
             }
+            OperatorNameConventions.PLUS -> if (expression.type.isStringClassType()) triggers += LoweringTrigger.STRING_CONCATENATION
+            OperatorNameConventions.TO_STRING -> triggers += LoweringTrigger.STRING_CONCATENATION
             OperatorNameConventions.TO_CHAR -> {
                 if ((callee.resolveFakeOverride() ?: callee).dispatchReceiverParameter?.type?.isNumber() == true) {
                     triggers += LoweringTrigger.NUMBER_TO_CHAR_CALL
