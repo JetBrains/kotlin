@@ -5,6 +5,8 @@
 
 package kotlin.collections
 
+import kotlin.experimental.ExperimentalNativeApi
+
 /**
  * Returns a *typed* array containing all the elements of this collection.
  *
@@ -67,12 +69,13 @@ private inline fun iteratorToArrayImpl(
     return fillRestOfArray(array, iter, trim)
 }
 
+@OptIn(ExperimentalNativeApi::class)
 private inline fun fillRestOfArray(
         array: Array<Any?>,
         iter: Iterator<Any?>,
         trim: (Array<Any?>, Int) -> Array<Any?>,
 ): Array<Any?> {
-    require(array.isNotEmpty())
+    assert(array.isNotEmpty())
     var result = array
 
     var i = 1
