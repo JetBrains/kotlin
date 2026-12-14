@@ -103,6 +103,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
     OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
     VARARG(VarargLowering::class.java),
+    ANNOTATED_TYPE_ALIAS(TypeAliasAnnotationMethodsLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java, JvmStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -196,6 +197,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
         }
         if (declaration.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic)) triggers += LoweringTrigger.JVM_STATIC
         super.visitSimpleFunction(declaration)
+    }
+
+    override fun visitTypeAlias(declaration: IrTypeAlias) {
+        if (declaration.annotations.isNotEmpty()) triggers += LoweringTrigger.ANNOTATED_TYPE_ALIAS
+        super.visitTypeAlias(declaration)
     }
 
     override fun visitProperty(declaration: IrProperty) {
