@@ -196,8 +196,19 @@ object CheckDispatchReceiver : ResolutionStage() {
         val dispatchReceiverExpression = candidate.dispatchReceiver?.expression
         val dispatchReceiverValueType = dispatchReceiverExpression?.resolvedType ?: return
 
+        // If the dispatch receiver is a union, we'll check if it's a subtype of this.
+        // We can't check against `NonError?` unconditionally because we can have unions like `Nothing | E`
+        // on which it's legal to call members of `E`.
+        val symbolDispatchReceiverType by lazy(NONE) {
+            (candidate.symbol as? FirCallableSymbol<*>)?.dispatchReceiverType?.let {
+                context.session.typeApproximator
+                    .approximateToSuperType(it, TypeApproximatorConfiguration.FinalApproximationAfterResolutionAndInference) ?: it
+            }
+        }
+
+        val superTypeForUnsafeUnionCheck = symbolDispatchReceiverType ?: StandardTypes.NullableNonError
         val isReceiverUnsafe = !AbstractNullabilityChecker.isSubtypeOfAny(context.session.typeContext, dispatchReceiverValueType)
-                || dispatchReceiverValueType.isUnsafeUnion()
+                || dispatchReceiverValueType.isUnsafeUnion(superTypeForUnsafeUnionCheck)
 
         val isCandidateFromUnstableSmartcast =
             (candidate.originScope as? FirUnstableSmartcastTypeScope)?.isSymbolFromUnstableSmartcast(candidate.symbol) == true
@@ -209,16 +220,11 @@ object CheckDispatchReceiver : ResolutionStage() {
 
         if (smartcastedReceiver != null &&
             !smartcastedReceiver.isStable &&
-            (isCandidateFromUnstableSmartcast || (isReceiverUnsafe && !smartcastedReceiver.smartcastType.coneType.isUnsafeAsDispatchReceiver()))
+            (isCandidateFromUnstableSmartcast ||
+                    (isReceiverUnsafe && !smartcastedReceiver.smartcastType.coneType.isUnsafeAsDispatchReceiver(superTypeForUnsafeUnionCheck)))
         ) {
-            val dispatchReceiverType = (candidate.symbol as? FirCallableSymbol<*>)?.dispatchReceiverType?.let {
-                context.session.typeApproximator.approximateToSuperType(
-                    it,
-                    TypeApproximatorConfiguration.FinalApproximationAfterResolutionAndInference
-                ) ?: it
-            }
             val targetType =
-                dispatchReceiverType ?: smartcastedReceiver.smartcastType.coneType
+                symbolDispatchReceiverType ?: smartcastedReceiver.smartcastType.coneType
             sink.yieldDiagnostic(
                 UnstableSmartCast(
                     smartcastedReceiver,
