@@ -1,2 +1,2 @@
 File: nonRootPackage.kt
-Containing symbol: package kotlin
+Containing symbol: package foo.bar

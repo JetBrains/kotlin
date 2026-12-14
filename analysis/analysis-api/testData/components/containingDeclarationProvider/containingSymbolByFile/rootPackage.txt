@@ -1,2 +1,2 @@
 File: rootPackage.kt
-Containing symbol: package kotlin
+Containing symbol: package <root>

@@ -1,2 +1,2 @@
 File: script.kts
-Containing symbol: package kotlin
+Containing symbol: package foo.bar
