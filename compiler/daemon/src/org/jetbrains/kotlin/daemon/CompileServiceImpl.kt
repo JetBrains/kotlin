@@ -726,6 +726,7 @@ abstract class CompileServiceImplBase(
             modulesApiHistory = modulesApiHistory,
             icFeatures = incrementalCompilationOptions.icFeatures,
             lookupTrackerDelegate = lookupTracker ?: LookupTracker.DO_NOTHING,
+            classpathChanges = incrementalCompilationOptions.classpathChanges,
         )
         return try {
             compiler.compile(
