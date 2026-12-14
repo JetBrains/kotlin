@@ -25,22 +25,41 @@ abstract class KotlinSharedNpmProjectExtension
 internal constructor(
     objects: ObjectFactory,
 ) {
+    /**
+     * The JS npm dependency management options that the shared npm project uses.
+     */
     val js: JsNpmDependencyManagementDsl =
         objects.newInstance(JsNpmDependencyManagementDsl::class.java)
 
+    /**
+     * The WasmJS npm dependency management options that the shared npm project uses.
+     */
     val wasmJs: WasmJsNpmDependencyManagementDsl =
         objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
 
     /**
-     * JS npm dependency management options from `KotlinEcosystemPlugin`.
+     * The options set in the `KotlinEcosystemPlugin` settings DSL.
+     *
+     * They are the conventions of [js] and [wasmJs], with the defaults as fallback.
+     * `KotlinEcosystemPlugin` can't set them on [js] and [wasmJs] directly,
+     * because `Property.set` with a provider that has no value would discard the default convention.
      */
-    val jsFromSettings: JsNpmDependencyManagementDsl =
-        objects.newInstance(JsNpmDependencyManagementDsl::class.java)
+    val settingsInput: SettingsInput =
+        objects.newInstance(SettingsInput::class.java)
 
     /**
-     * WasmJS npm dependency management options from `KotlinEcosystemPlugin`.
+     * The npm dependency management options set in the `KotlinEcosystemPlugin` settings DSL.
      */
-    val wasmJsFromSettings: WasmJsNpmDependencyManagementDsl =
-        objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
+    @InternalKotlinGradlePluginApi
+    abstract class SettingsInput
+    @Inject
+    internal constructor(
+        objects: ObjectFactory,
+    ) {
+        val js: JsNpmDependencyManagementDsl =
+            objects.newInstance(JsNpmDependencyManagementDsl::class.java)
 
+        val wasmJs: WasmJsNpmDependencyManagementDsl =
+            objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
+    }
 }

@@ -106,13 +106,13 @@ internal constructor(
 
         configureNpmDependencyManagementConventions(
             npmDepMgmt = ext.js,
-            settings = ext.jsFromSettings,
+            npmDepMgmtSettingsInput = ext.settingsInput.js,
             defaultNodeJsVersion = defaultNodeJsVersion,
             defaultLockFileDirectory = kotlinJsStoreDir,
         )
         configureNpmDependencyManagementConventions(
             npmDepMgmt = ext.wasmJs,
-            settings = ext.wasmJsFromSettings,
+            npmDepMgmtSettingsInput = ext.settingsInput.wasmJs,
             defaultNodeJsVersion = defaultNodeJsVersion,
             defaultLockFileDirectory = kotlinJsStoreDir.dir("wasm"),
         )
@@ -127,34 +127,34 @@ internal constructor(
      */
     private fun configureNpmDependencyManagementConventions(
         npmDepMgmt: NpmDependencyManagementDsl,
-        settings: NpmDependencyManagementDsl,
+        npmDepMgmtSettingsInput: NpmDependencyManagementDsl,
         defaultNodeJsVersion: Provider<NodeJsVersion>,
         defaultLockFileDirectory: Directory,
     ) {
         npmDepMgmt.ignoreScripts.convention(
-            settings.ignoreScripts.orElse(true)
+            npmDepMgmtSettingsInput.ignoreScripts.orElse(true)
         )
         npmDepMgmt.sharedNpmDependenciesMode.convention(
-            settings.sharedNpmDependenciesMode.orElse(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
+            npmDepMgmtSettingsInput.sharedNpmDependenciesMode.orElse(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
         )
         npmDepMgmt.nodeJsVersionForDependencyResolution.convention(
-            settings.nodeJsVersionForDependencyResolution.orElse(defaultNodeJsVersion)
+            npmDepMgmtSettingsInput.nodeJsVersionForDependencyResolution.orElse(defaultNodeJsVersion)
         )
         npmDepMgmt.overrides.versions.convention(
-            settings.overrides.versions.orElse(emptyMap())
+            npmDepMgmtSettingsInput.overrides.versions.orElse(emptyMap())
         )
 
         npmDepMgmt.lockFile.directory.convention(
-            settings.lockFile.directory.orElse(defaultLockFileDirectory)
+            npmDepMgmtSettingsInput.lockFile.directory.orElse(defaultLockFileDirectory)
         )
         npmDepMgmt.lockFile.mismatchReport.convention(
-            settings.lockFile.mismatchReport.orElse(NpmLockFileMismatchReport.FAIL)
+            npmDepMgmtSettingsInput.lockFile.mismatchReport.orElse(NpmLockFileMismatchReport.FAIL)
         )
         npmDepMgmt.lockFile.reportNewLockFile.convention(
-            settings.lockFile.reportNewLockFile.orElse(false)
+            npmDepMgmtSettingsInput.lockFile.reportNewLockFile.orElse(false)
         )
         npmDepMgmt.lockFile.autoReplace.convention(
-            settings.lockFile.autoReplace.orElse(false)
+            npmDepMgmtSettingsInput.lockFile.autoReplace.orElse(false)
         )
     }
 

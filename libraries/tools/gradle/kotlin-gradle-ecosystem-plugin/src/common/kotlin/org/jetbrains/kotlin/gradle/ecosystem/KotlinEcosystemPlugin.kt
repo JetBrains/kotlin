@@ -62,17 +62,17 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
     ) {
         project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val sharedNpmProjectExtension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
-        configureNpmDependencyManagementConventions(
+        copyNpmDependencyManagementOptions(
             source = kotlinEcosystemExt.js.npmDependencyManagement,
-            target = sharedNpmProjectExtension.jsFromSettings,
+            target = sharedNpmProjectExtension.settingsInput.js,
         )
-        configureNpmDependencyManagementConventions(
+        copyNpmDependencyManagementOptions(
             source = kotlinEcosystemExt.wasmJs.npmDependencyManagement,
-            target = sharedNpmProjectExtension.wasmJsFromSettings,
+            target = sharedNpmProjectExtension.settingsInput.wasmJs,
         )
     }
 
-    private fun configureNpmDependencyManagementConventions(
+    private fun copyNpmDependencyManagementOptions(
         source: NpmDependencyManagementDsl,
         target: NpmDependencyManagementDsl,
     ) {
