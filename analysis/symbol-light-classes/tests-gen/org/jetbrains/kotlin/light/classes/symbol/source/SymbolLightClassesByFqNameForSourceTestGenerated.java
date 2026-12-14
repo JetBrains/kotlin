@@ -65,6 +65,18 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   }
 
   @Test
+  @TestMetadata("AnnotationClassWithEmptyTarget.kt")
+  public void testAnnotationClassWithEmptyTarget() {
+    run("AnnotationClassWithEmptyTarget.kt");
+  }
+
+  @Test
+  @TestMetadata("AnnotationClassWithOmittedTarget.kt")
+  public void testAnnotationClassWithOmittedTarget() {
+    run("AnnotationClassWithOmittedTarget.kt");
+  }
+
+  @Test
   @TestMetadata("AnnotationJavaRepeatable.kt")
   public void testAnnotationJavaRepeatable() {
     run("AnnotationJavaRepeatable.kt");
@@ -92,6 +104,12 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   @TestMetadata("AnnotationRepeatable.kt")
   public void testAnnotationRepeatable() {
     run("AnnotationRepeatable.kt");
+  }
+
+  @Test
+  @TestMetadata("AnnotationWithOmittedVarargArgument.kt")
+  public void testAnnotationWithOmittedVarargArgument() {
+    run("AnnotationWithOmittedVarargArgument.kt");
   }
 
   @Test
@@ -866,6 +884,12 @@ public class SymbolLightClassesByFqNameForSourceTestGenerated extends AbstractSy
   public class CompilationErrors {
     private void run(String fileName) {
       runTest("analysis/symbol-light-classes/testData/lightClassByFqName/compilationErrors/" + fileName);
+    }
+
+    @Test
+    @TestMetadata("ActualAnnotationWithOmittedVarargArgument.kt")
+    public void testActualAnnotationWithOmittedVarargArgument() {
+      run("ActualAnnotationWithOmittedVarargArgument.kt");
     }
 
     @Test

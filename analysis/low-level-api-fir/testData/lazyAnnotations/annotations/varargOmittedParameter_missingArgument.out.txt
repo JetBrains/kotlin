@@ -1,0 +1,2 @@
+KtVarargAfterParameter()
+  psi: KtAnnotationEntry
