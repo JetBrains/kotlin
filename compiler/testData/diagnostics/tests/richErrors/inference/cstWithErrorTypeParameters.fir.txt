@@ -1,0 +1,49 @@
+FILE: cstWithErrorTypeParameters.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T> select(vararg x: R|kotlin/Array<out T>|): R|T| {
+        ^select R|kotlin/TODO|()
+    }
+    public final fun <F : R|union(E1 | E2)|, H : R|union(F | E3)|> dependentErrorBounds(f: R|F|, h: R|H|, e1: R|E1|, e2: R|E2|, e3: R|E3|): R|kotlin/Unit| {
+        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|, R|<local>/h|))
+        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|, R|<local>/f|, R|<local>/e2|, R|<local>/e1|))
+        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e1|, R|<local>/e2|, R|<local>/e3|))
+        lval d: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|, R|<local>/e2|))
+        lval e: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval g: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/h|, R|<local>/e3|))
+        lval i: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval i1: R|union(F | E3)| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
+        lval j: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|, R|<local>/e3|))
+    }
+    public final fun <F : R|E1?|, G : R|E1?|> nullableErrorBounds(f: R|F|, g: R|G|, e1: R|E1|, e2: R|E2|): R|kotlin/Unit| {
+        lval a: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/g|))
+        lval b: R|E1?| = R|/select|<R|E1?|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval c: R|kotlin/RichError?| = R|/select|<R|kotlin/RichError?|>(vararg(R|<local>/f|, R|<local>/e2|))
+        when () {
+            !=(R|<local>/f|, Null(null)) && !=(R|<local>/g|, Null(null)) ->  {
+                lval d: R|E1| = R|/select|<R|E1|>(vararg(R|<local>/f|, R|<local>/g|))
+            }
+        }
+
+    }
+    public final fun <F : <ERROR TYPE REF: Type parameter F has cyclic bounds>, G : R|F|, H : R|union(E1 | E2)|> cyclicBounds(f: R|F|, g: R|G|, h: R|H|, e1: R|E1|): R|kotlin/Unit| {
+        lval a: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/e1|))
+        lval b: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/g|, R|<local>/e1|))
+        lval c: R|kotlin/Any| = R|/select|<R|kotlin/Any|>(vararg(R|<local>/f|, R|<local>/h|))
+    }

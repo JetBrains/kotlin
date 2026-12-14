@@ -1,0 +1,1 @@
+org.jetbrains.kotlin.utils.exceptions.KotlinIllegalArgumentExceptionWithAttachments: unexpected Java type parameter upper bound kind: class org.jetbrains.kotlin.fir.types.ConeUnionType
