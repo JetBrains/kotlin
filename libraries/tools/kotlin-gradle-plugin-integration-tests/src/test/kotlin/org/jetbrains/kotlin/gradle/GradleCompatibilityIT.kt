@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.DisplayName
 import java.io.File
+import java.lang.reflect.InvocationTargetException
 import kotlin.io.path.pathString
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -136,6 +137,39 @@ class GradleCompatibilityIT : KGPBaseTest() {
             ),
             resolvedJars,
         )
+    }
+
+    @DisplayName("KT-92733: kotlinx-serialization embedded into KGP parses deeply nested JSON")
+    @GradleTestVersions(
+        minVersion = TestVersions.Gradle.MIN_SUPPORTED,
+        maxVersion = TestVersions.Gradle.MIN_SUPPORTED,
+    )
+    @GradleTest
+    fun embeddedKotlinxSerializationParsesDeeplyNestedJson(gradleVersion: GradleVersion) {
+        // Above 200 nested objects the parser calls `SpillingKt`, which is missing in the stdlib bundled with Gradle 8.14.
+        // The default nesting limit is 400.
+        val depths = listOf(200, 201, 400)
+
+        val results = project("empty", gradleVersion) {
+            plugins {
+                kotlin("jvm")
+            }
+        }.buildScriptReturn {
+            // kotlinx-serialization is relocated in the published KGP jar
+            val jsonClass = KotlinGradlePluginDsl::class.java.classLoader.loadClass("org.jetbrains.kotlin.gradle.internal.json.Json")
+            val json = jsonClass.getField("Default").get(null)
+            val parse = jsonClass.getMethod("parseToJsonElement", String::class.java)
+            depths.map { depth ->
+                try {
+                    parse.invoke(json, "{\"a\":".repeat(depth) + "1" + "}".repeat(depth))
+                    "$depth: parsed"
+                } catch (e: InvocationTargetException) {
+                    "$depth: ${e.targetException}"
+                }
+            }
+        }.buildAndReturn()
+
+        assertEquals(depths.map { "$it: parsed" }, results)
     }
 
     @DisplayName("KT-78754: Configuration.isVisible is not set on Gradle 9+")
