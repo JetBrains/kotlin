@@ -820,7 +820,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
      * Creates a context parameter list with a parameter without a name for each of the [contextParameterTypes].
      *
      * Used for the context parameters of function types, which never have names, and for legacy context receivers: those
-     * of classes, and those of callables in old metadata without context parameters.
+     * of callables in old metadata without context parameters, and those of classes, which go on their constructors.
      */
     fun createContextParameterStubsWithoutNames(parent: StubElement<*>, contextParameterTypes: List<Type>) {
         if (contextParameterTypes.isEmpty()) return

@@ -1,0 +1,9 @@
+KT element: KtSecondaryConstructor
+KT element text:
+context(A)
+    public constructor(i: kotlin.Int) { /* compiled code */ }
+FIR element: FirConstructorImpl
+
+FIR element rendered:
+context([ResolvedTo(BODY_RESOLVE)] R|A|)
+public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor([ResolvedTo(BODY_RESOLVE)] i: R|kotlin/Int|): R|C|

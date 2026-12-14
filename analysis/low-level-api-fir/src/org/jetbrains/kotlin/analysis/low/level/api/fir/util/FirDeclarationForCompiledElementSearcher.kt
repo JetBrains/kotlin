@@ -153,19 +153,14 @@ internal class FirDeclarationForCompiledElementSearcher(private val session: LLF
         val ownerDeclaration = param.ownerDeclaration ?: errorWithFirSpecificEntries("Unsupported compiled parameter", psi = param)
         val firDeclaration = findNonLocalDeclaration(ownerDeclaration)
         return if (param.isContextParameter) {
-            val contextParameters = when (firDeclaration) {
-                is FirCallableDeclaration -> firDeclaration.contextParameters
-                is FirRegularClass -> firDeclaration.contextParameters
-                else -> errorWithFirSpecificEntries(
-                    "${FirCallableDeclaration::class.simpleName} or ${FirRegularClass::class.simpleName} expected " +
-                            "but ${firDeclaration::class.simpleName} found",
-                    psi = ownerDeclaration,
-                    fir = firDeclaration,
-                )
-            }
+            val contextParameters = (firDeclaration as? FirCallableDeclaration)?.contextParameters ?: errorWithFirSpecificEntries(
+                "${FirCallableDeclaration::class.simpleName} expected but ${firDeclaration::class.simpleName} found",
+                psi = ownerDeclaration,
+                fir = firDeclaration,
+            )
 
             val contextParameter = if (param.name == null) {
-                // Context parameters without names, such as the context receivers of a class, have the same name, so only their
+                // Context parameters without names, such as the context receivers of a constructor, have the same name, so only their
                 // positions tell them apart
                 val contextParameterList = param.parent as KtContextParameterList
                 contextParameters.getOrNull(contextParameterList.contextParameters.indexOf(param))

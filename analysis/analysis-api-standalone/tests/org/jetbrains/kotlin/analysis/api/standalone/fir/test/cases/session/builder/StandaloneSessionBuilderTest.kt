@@ -546,7 +546,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val ktFile = session.modulesWithFiles.getValue(sourceModule).single() as KtFile
         val decompiledFile = PsiManager.getInstance(session.project).findFile(libraryRoot.findFileByRelativePath("lib/Foo.class")!!) as KtFile
         val decompiledClass = decompiledFile.declarations.single() as KtClass
-        val contextParameters = decompiledClass.modifierList?.contextParameterList?.contextParameters.orEmpty()
+        val contextParameters = decompiledClass.primaryConstructor?.contextParameters.orEmpty()
 
         val contextParameterTypeClassIds = analyze(ktFile) {
             contextParameters.map { (it.symbol.returnType as KaClassType).classId }

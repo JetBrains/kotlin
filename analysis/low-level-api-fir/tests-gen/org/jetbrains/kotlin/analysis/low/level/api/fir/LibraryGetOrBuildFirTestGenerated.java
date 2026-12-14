@@ -83,6 +83,12 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
   }
 
   @Test
+  @TestMetadata("contextReceiversOnClassWithSecondaryConstructor.kt")
+  public void testContextReceiversOnClassWithSecondaryConstructor() {
+    run("contextReceiversOnClassWithSecondaryConstructor.kt");
+  }
+
+  @Test
   @TestMetadata("dataClass.kt")
   public void testDataClass() {
     run("dataClass.kt");

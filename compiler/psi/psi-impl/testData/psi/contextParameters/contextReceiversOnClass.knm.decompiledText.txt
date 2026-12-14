@@ -5,12 +5,11 @@ public final annotation class MyAnnotation public constructor() : kotlin.Annotat
 }
 
 @MyAnnotation
-context(A, B)
-private open class ContextReceiversOnClass public constructor() {
+private open class ContextReceiversOnClass context(A, B) public constructor() {
 }
 
-context(A)
-public final class ContextReceiversOnClassWithConstructors public constructor(x: kotlin.Int) {
+public final class ContextReceiversOnClassWithConstructors context(A) public constructor(x: kotlin.Int) {
+    context(A)
     public constructor(s: kotlin.String) { /* compiled code */ }
 
     public final val x: kotlin.Int /* compiled code */
