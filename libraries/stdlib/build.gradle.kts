@@ -88,6 +88,8 @@ val commonTestOptIns = listOf(
     "kotlin.time.ExperimentalTime",
 )
 
+val wasmWasiInternalDir = "wasm/wasi/internal"
+
 kotlin {
     val renderDiagnosticNames = project.kotlinBuildProperties.renderDiagnosticNames.get()
     extra["renderDiagnosticNames"] = renderDiagnosticNames
@@ -622,7 +624,7 @@ kotlin {
             dependsOn(nativeWasmWasiMain)
             kotlin {
                 srcDir("wasm/wasi/builtins")
-                srcDir("wasm/wasi/internal")
+                srcDir(wasmWasiInternalDir)
                 srcDir("wasm/wasi/src")
             }
             languageSettings {
@@ -697,7 +699,7 @@ kotlin {
 
 // For Wasm/WASI, the KGP needs to embed the "Wasm Interface Type" (WIT) file (which describes which host-imports the stdlib needs) into the klib.
 // To do that, we need to point the KGP at the correct directory (next few lines), and pack it into the klib (see wasmWasiJar config)
-val wasmWasiWitDir = layout.projectDirectory.dir("wasm/wasi/internal/wit")
+val wasmWasiWitDir = layout.projectDirectory.dir("${wasmWasiInternalDir}/wit")
 configurations.named("wasmWasiRuntimeElements") {
     outgoing.variants.named("wit") {
         artifact(wasmWasiWitDir) { type = "kotlin-wasm-wit" }
