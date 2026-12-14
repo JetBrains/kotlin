@@ -1,5 +1,11 @@
 expression: -32768
+
 constant: -32768
 constantValueKind: ShortValue
 constantValueSource: PREFIX_EXPRESSION
 constantValueSourceText: -32768
+
+annotationValue: -32768
+annotationValueKind: ConstantValue
+annotationValueSource: PREFIX_EXPRESSION
+annotationValueSourceText: -32768

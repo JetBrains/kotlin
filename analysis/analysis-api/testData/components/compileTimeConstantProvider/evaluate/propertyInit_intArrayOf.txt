@@ -1,0 +1,11 @@
+expression: intArrayOf(1, 2)
+
+constant: NOT_EVALUATED
+constantValueKind: NOT_EVALUATED
+constantValueSource: NOT_EVALUATED
+constantValueSourceText: NOT_EVALUATED
+
+annotationValue: [1, 2]
+annotationValueKind: ArrayValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 1

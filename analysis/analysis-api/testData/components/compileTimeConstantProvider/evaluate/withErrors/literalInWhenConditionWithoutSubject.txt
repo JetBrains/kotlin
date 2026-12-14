@@ -1,5 +1,11 @@
 expression: false
+
 constant: false
 constantValueKind: BooleanValue
 constantValueSource: BOOLEAN_CONSTANT
 constantValueSourceText: false
+
+annotationValue: false
+annotationValueKind: ConstantValue
+annotationValueSource: BOOLEAN_CONSTANT
+annotationValueSourceText: false

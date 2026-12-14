@@ -1,5 +1,11 @@
 expression: String::class
+
 constant: NOT_EVALUATED
 constantValueKind: NOT_EVALUATED
 constantValueSource: NOT_EVALUATED
 constantValueSourceText: NOT_EVALUATED
+
+annotationValue: kotlin.String::class
+annotationValueKind: ClassLiteralValue
+annotationValueSource: CLASS_LITERAL_EXPRESSION
+annotationValueSourceText: String::class

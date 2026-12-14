@@ -1,5 +1,11 @@
 expression: "abc
+
 constant: "abc"
 constantValueKind: StringValue
 constantValueSource: STRING_TEMPLATE
 constantValueSourceText: "abc
+
+annotationValue: "abc"
+annotationValueKind: ConstantValue
+annotationValueSource: STRING_TEMPLATE
+annotationValueSourceText: "abc

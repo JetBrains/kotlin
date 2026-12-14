@@ -1,5 +1,11 @@
 expression: 1e100f
+
 constant: Infinityf
 constantValueKind: FloatValue
 constantValueSource: FLOAT_CONSTANT
 constantValueSourceText: 1e100f
+
+annotationValue: Infinityf
+annotationValueKind: ConstantValue
+annotationValueSource: FLOAT_CONSTANT
+annotationValueSourceText: 1e100f

@@ -1,5 +1,11 @@
 expression: Char(65)
+
 constant: `A`
 constantValueKind: CharValue
 constantValueSource: CALL_EXPRESSION
 constantValueSourceText: Char(65)
+
+annotationValue: `A`
+annotationValueKind: ConstantValue
+annotationValueSource: CALL_EXPRESSION
+annotationValueSourceText: Char(65)

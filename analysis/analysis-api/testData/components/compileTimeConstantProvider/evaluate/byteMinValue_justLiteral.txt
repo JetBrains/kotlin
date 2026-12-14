@@ -1,5 +1,11 @@
 expression: 128
+
 constant: 128
 constantValueKind: IntValue
 constantValueSource: INTEGER_CONSTANT
 constantValueSourceText: 128
+
+annotationValue: 128
+annotationValueKind: ConstantValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 128

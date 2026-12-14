@@ -1,5 +1,11 @@
 expression: 0u.toUShort()
+
 constant: 0u
 constantValueKind: UShortValue
 constantValueSource: DOT_QUALIFIED_EXPRESSION
 constantValueSourceText: 0u.toUShort()
+
+annotationValue: 0u
+annotationValueKind: ConstantValue
+annotationValueSource: DOT_QUALIFIED_EXPRESSION
+annotationValueSourceText: 0u.toUShort()

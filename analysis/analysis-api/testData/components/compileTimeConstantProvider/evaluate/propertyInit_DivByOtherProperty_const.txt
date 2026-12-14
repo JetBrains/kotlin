@@ -1,5 +1,11 @@
 expression: 42 / d
+
 constant: 42
 constantValueKind: IntValue
 constantValueSource: BINARY_EXPRESSION
 constantValueSourceText: 42 / d
+
+annotationValue: 42
+annotationValueKind: ConstantValue
+annotationValueSource: BINARY_EXPRESSION
+annotationValueSourceText: 42 / d

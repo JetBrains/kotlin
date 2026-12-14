@@ -1,0 +1,11 @@
+expression: ["a", "b"]
+
+constant: NOT_EVALUATED
+constantValueKind: NOT_EVALUATED
+constantValueSource: NOT_EVALUATED
+constantValueSourceText: NOT_EVALUATED
+
+annotationValue: ["a", "b"]
+annotationValueKind: ArrayValue
+annotationValueSource: COLLECTION_LITERAL_EXPRESSION
+annotationValueSourceText: ["a", "b"]

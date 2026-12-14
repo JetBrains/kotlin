@@ -1,5 +1,11 @@
 expression: 1
+
 constant: 1
 constantValueKind: LongValue
 constantValueSource: INTEGER_CONSTANT
 constantValueSourceText: 1
+
+annotationValue: 1
+annotationValueKind: ConstantValue
+annotationValueSource: INTEGER_CONSTANT
+annotationValueSourceText: 1

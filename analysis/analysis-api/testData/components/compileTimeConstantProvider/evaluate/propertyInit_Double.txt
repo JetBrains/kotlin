@@ -1,5 +1,11 @@
 expression: 3.14
+
 constant: 3.14
 constantValueKind: DoubleValue
 constantValueSource: FLOAT_CONSTANT
 constantValueSourceText: 3.14
+
+annotationValue: 3.14
+annotationValueKind: ConstantValue
+annotationValueSource: FLOAT_CONSTANT
+annotationValueSourceText: 3.14
