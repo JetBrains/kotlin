@@ -245,6 +245,7 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
             }
         }
 
+        @OptIn(KtExperimentalApi::class)
         fun getFir(element: KtElement, session: FirSession, mapping: Map<KtElement, FirElement>): FirElement? {
             // The prefix expressions of a folded integer literal are mapped to literals, so the fake call goes first
             if (element is KtPrefixExpression) {
@@ -289,6 +290,7 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
                 is KtAnnotationEntry,
                     // We replace a source for selector with the whole expression
                 is KtSafeQualifiedExpression,
+                is KtErrorSafeQualifiedExpression,
                     // There is no separate FIR node for this in this@foo expressions, same for super@Foo
                 is KtThisExpression,
                 is KtSuperExpression,
@@ -301,7 +303,7 @@ internal class KtToFirMapping(private val elementMapper: LLElementMapper) {
                 is KtConstructorDelegationCall,
                     // In case of type projection we are not recording the corresponding type reference
                 is KtTypeProjection,
-                    -> mapping[current as KtElement]
+                    -> mapping[current]
                 is KtCallExpression -> {
                     // Case 1:
                     // If we have, say, A(), reference A is not recorded, while call A() is recorded.
