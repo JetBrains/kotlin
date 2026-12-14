@@ -8,12 +8,13 @@ package org.jetbrains.kotlin.documentation.analyzer
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiJavaFile
-import com.intellij.psi.PsiPackage
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaSeverity
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
 import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
+import org.jetbrains.kotlin.analysis.api.packages.rootPackage
 import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.scopes.fileScope
 import org.jetbrains.kotlin.analysis.api.scopes.syntheticJavaPropertiesScope
@@ -24,6 +25,7 @@ import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBase
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.documentation.analyzer.ids.generateDeclarationId
+import org.jetbrains.kotlin.documentation.analyzer.ids.generatePackageId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.psi.KtFile
@@ -135,8 +137,10 @@ internal fun dumpDeclarationIds(
     }
 
     fun addPackage(fqName: FqName) {
-        val packageSymbol = if (fqName.isRoot) rootPackageSymbol else findPackage(fqName)
-        packageSymbol?.let(::add)
+        val kaPackage = if (fqName.isRoot) rootPackage else findPackage(fqName)
+        if (kaPackage != null) {
+            ids.getOrPut(generatePackageId(kaPackage.fqName)) { mutableListOf() }.add(null)
+        }
     }
 
     for (file in files) {
@@ -168,7 +172,8 @@ internal fun dumpDeclarationIds(
 /**
  * Checks that every generated ID identifies a single declaration. Revisiting the same declaration through
  * PSI and through member scopes is expected, but an ID shared by distinct declarations would make them
- * indistinguishable in the model. Compiler-generated symbols contribute `null` entries, which are skipped.
+ * indistinguishable in the model.
+ * Compiler-generated symbols and packages contribute `null` entries, which are skipped.
  *
  * A collision is tolerated when it involves a declaration the compiler already rejects: on code that does
  * not compile, the ambiguity is on the erroneous declaration, not on the ID scheme. Such collisions stay
@@ -179,8 +184,6 @@ private fun checkUniqueDeclarationIds(
     errorsByDeclaration: Map<PsiElement, List<String>>,
 ) {
     for ([id, declarations] in ids) {
-        if (declarations.all { it is PsiPackage }) continue
-
         val psis = declarations.filterNotNull()
         if (psis.size > 1 && psis.none { it in errorsByDeclaration }) {
             val locations = psis.joinToString { "${it.containingFile.name}:${it.textOffset}" }

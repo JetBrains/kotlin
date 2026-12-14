@@ -144,6 +144,7 @@ abstract class AbstractSymbolTest : AbstractAnalysisApiBasedTest() {
 
                 checkPointersOfDifferentSymbolsAreDistinct(pointerWithRenderedSymbol, directives, disablePsiBasedLogic)
 
+                @Suppress("DEPRECATION")
                 val pointerWithPrettyRenderedSymbol = symbolForPrettyRendering.map { symbol ->
                     PointerWithRenderedSymbol(
                         pointerResult = safePointer(symbol),
@@ -234,6 +235,7 @@ abstract class AbstractSymbolTest : AbstractAnalysisApiBasedTest() {
         return null
     }
 
+    @Suppress("DEPRECATION")
     context(_: KaSession)
     private fun checkSymbols(symbols: List<KaSymbol>, mainFile: KtFile, testServices: TestServices, disablePsiBasedLogic: Boolean) {
         val allowedContainingFileSymbols = getAllowedContainingFiles(mainFile, testServices).mapToSetOrEmpty {

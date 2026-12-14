@@ -55,13 +55,14 @@ import kotlin.io.encoding.Base64
  * The [KaSession] context parameter must be the session owning [symbol]. The format and renderer
  * configuration are part of the ID contract; changing them can invalidate previously generated IDs.
  */
+@Suppress("DEPRECATION")
 context(session: KaSession)
 internal fun generateDeclarationId(
     symbol: KaSymbol,
     typeAliasClassId: ClassId? = null,
     hashSignature: Boolean = true,
 ): String = when (symbol) {
-    is KaPackageSymbol -> symbol.fqName.escapePackageId()
+    is KaPackageSymbol -> generatePackageId(symbol.fqName)
     is KaNamedClassSymbol -> {
         symbol.classId?.escape() ?: throw IllegalStateException(
             "Non-local classifier has no ClassId: ${@OptIn(KaExperimentalApi::class) symbol.render()}"
@@ -77,6 +78,8 @@ internal fun generateDeclarationId(
         "Unknown symbol kind: $symbol"
     )
 }
+
+internal fun generatePackageId(fqName: FqName): String = fqName.escapePackageId()
 
 context(session: KaSession)
 private fun generateCallableId(

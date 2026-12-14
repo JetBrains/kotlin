@@ -37,6 +37,7 @@ internal fun KaRendererBuilder.pushSymbolRenderers() {
 }
 
 private object SymbolRenderer : KaPieceRenderer<KaSymbol>(KaPiece.Symbol) {
+    @Suppress("DEPRECATION")
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaSymbol, next: () -> Unit): Boolean {
         when (value) {

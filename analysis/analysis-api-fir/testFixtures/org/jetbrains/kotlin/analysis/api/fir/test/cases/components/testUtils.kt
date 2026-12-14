@@ -42,6 +42,7 @@ import kotlin.reflect.full.*
 import kotlin.reflect.jvm.jvmErasure
 
 @OptIn(KtNonPublicApi::class)
+@Suppress("DEPRECATION")
 context(_: KaSession)
 internal fun stringRepresentation(any: Any?): String = with(any) {
     fun KaType.render() = toString().replace('/', '.')

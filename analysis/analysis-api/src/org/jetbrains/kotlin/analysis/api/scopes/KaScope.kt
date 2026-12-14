@@ -180,7 +180,13 @@ public interface KaScope : KaScopeLike {
     /**
      * Returns a sequence of [KaPackageSymbol]s matching [nameFilter] which are a direct subpackage of the scope's package.
      */
+    @Deprecated(
+        message = "Package symbols are deprecated. Use 'packages' instead.",
+        replaceWith = ReplaceWith("packages(nameFilter)"),
+        level = DeprecationLevel.WARNING,
+    )
     @KaExperimentalApi
+    @Suppress("DEPRECATION")
     public fun getPackageSymbols(nameFilter: (Name) -> Boolean = { true }): Sequence<KaPackageSymbol>
 
     /**

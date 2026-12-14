@@ -169,6 +169,7 @@ internal object TestScopeRenderer {
         }
     }
 
+    @Suppress("DEPRECATION")
     context(_: KaSession)
     private fun renderScopeMembers(
         scope: KaScope,
@@ -209,6 +210,7 @@ internal object TestScopeRenderer {
         scope.constructors.toList().renderAll("constructors") { prettyRenderDeclaration(it) }
     }
 
+    @Suppress("DEPRECATION")
     private fun prettyRenderPackage(symbol: KaPackageSymbol): String =
         symbol.fqName.asString()
 

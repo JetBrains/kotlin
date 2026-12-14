@@ -239,6 +239,7 @@ internal class KaFirScopeProvider(
         return KaFirEmptyScope(token)
     }
 
+    @Suppress("DEPRECATION")
     override fun packageScope(symbol: KaPackageSymbol): KaScope =
         entryPointImplementation {
             createPackageScope(symbol.fqName)

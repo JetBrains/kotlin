@@ -57,6 +57,7 @@ internal abstract class KaFirScope : KaScope {
     override fun classifiers(vararg names: Name): Sequence<KaClassifierSymbol> =
         classifiers(names.toList())
 
+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
     override fun getPackageSymbols(nameFilter: (Name) -> Boolean): Sequence<KaPackageSymbol> = withValidityAssertion {
         packages(nameFilter).map { (it as KaFirPackage).toPackageSymbol() }
     }

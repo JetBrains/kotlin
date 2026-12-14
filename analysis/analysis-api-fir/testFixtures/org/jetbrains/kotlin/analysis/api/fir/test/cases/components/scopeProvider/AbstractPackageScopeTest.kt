@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.test.services.TestServices
 abstract class AbstractPackageScopeTest : AbstractScopeTestBase() {
     context(_: KaSession)
     override fun getScope(mainFile: KtFile, testServices: TestServices): KaScope {
+        @Suppress("DEPRECATION")
         val packageFqName = getSingleTestTargetSymbolOfType<KaPackageSymbol>(testDataPath, mainFile).fqName
         val kaPackage = findPackage(packageFqName) ?: error("Cannot find the package `$packageFqName`.")
         return kaPackage.packageScope

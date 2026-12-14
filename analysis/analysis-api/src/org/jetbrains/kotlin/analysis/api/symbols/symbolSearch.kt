@@ -16,6 +16,18 @@ import org.jetbrains.kotlin.name.Name
  * Returns a [KaPackageSymbol] corresponding to the given [fqName] if that package exists and is visible from the current use site, or
  * `null` otherwise.
  */
+@Deprecated(
+    message = "Package symbols are deprecated. Use 'org.jetbrains.kotlin.analysis.api.packages.findPackage' instead, " +
+            "replacing the import of this function.",
+    replaceWith = ReplaceWith(
+        expression = "findPackage(fqName)",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.packages.findPackage",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 context(session: KaSession)
 public fun findPackage(fqName: FqName): KaPackageSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -64,6 +76,17 @@ public fun findTopLevelCallables(packageFqName: FqName, name: Name): Sequence<Ka
 /**
  * A [KaPackageSymbol] for the *root package*, which is the special package with an empty fully-qualified name.
  */
+@Deprecated(
+    message = "Package symbols are deprecated. Use 'org.jetbrains.kotlin.analysis.api.packages.rootPackage' instead.",
+    replaceWith = ReplaceWith(
+        expression = "rootPackage",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.packages.rootPackage",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 context(session: KaSession)
 public val rootPackageSymbol: KaPackageSymbol
     get() {

@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
+@Suppress("DEPRECATION")
 context(relationProvider: KaFirSymbolRelationProvider, analysisSession: KaFirSession)
 internal fun computeContainingSymbol(symbol: KaSymbol): KaSymbol? = when (symbol) {
     is KaPackageSymbol -> null
@@ -212,6 +213,7 @@ private fun getContainingDeclarationForDependentDeclaration(symbol: KaSymbol): K
     else -> null
 }
 
+@Suppress("DEPRECATION")
 context(analysisSession: KaFirSession)
 internal fun computeContainingFile(symbol: KaSymbol): KaFileSymbol? {
     if (symbol is KaFileSymbol || symbol is KaPackageSymbol) {
@@ -234,6 +236,7 @@ internal fun computeContainingFile(symbol: KaSymbol): KaFileSymbol? {
     return firSymbolBuilder.buildFileSymbol(firFileSymbol)
 }
 
+@Suppress("DEPRECATION")
 context(analysisSession: KaFirSession)
 internal fun computeContainingModule(symbol: KaSymbol): KaModule = when (symbol) {
     is KaFirSymbol<*> -> symbol.firSymbol.getContainingKtModule(resolutionFacade)

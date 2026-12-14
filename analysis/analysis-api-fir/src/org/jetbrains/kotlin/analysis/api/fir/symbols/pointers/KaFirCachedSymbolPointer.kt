@@ -67,6 +67,7 @@ internal abstract class KaFirCachedSymbolPointer<out S : KaSymbol>(originalSymbo
         private val NOT_CACHED = Any()
 
         @OptIn(ClassIdBasedLocality::class)
+        @Suppress("DEPRECATION")
         internal val KaSymbol.isCacheable: Boolean
             get() = when (this) {
                 is KaConstructorSymbol -> this.containingClassId?.isLocal == false

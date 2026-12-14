@@ -110,6 +110,7 @@ internal class KaSymbolByFirBuilder(
 
     private val packageProvider: KotlinPackageProvider get() = analysisSession.useSitePackageProvider
 
+    @Suppress("DEPRECATION")
     fun createPackageSymbolIfOneExists(packageFqName: FqName): KaPackageSymbol? {
         val exists = packageProvider.doesPackageExist(packageFqName, analysisSession.targetPlatform)
         if (!exists) {
@@ -119,6 +120,7 @@ internal class KaSymbolByFirBuilder(
         return createPackageSymbol(packageFqName)
     }
 
+    @Suppress("DEPRECATION")
     fun createPackageSymbol(packageFqName: FqName): KaPackageSymbol = KaFirPackageSymbol(packageFqName, project, token)
 
     inner class ClassifierSymbolBuilder {

@@ -38,6 +38,7 @@ public interface KaInternalsScopeProvider {
 
     public fun fileScope(symbol: KaFileSymbol): KaScope
 
+    @Suppress("DEPRECATION")
     public fun packageScope(symbol: KaPackageSymbol): KaScope
 
     public fun packageScope(kaPackage: KaPackage): KaScope

@@ -269,6 +269,12 @@ public val KaFileSymbol.fileScope: KaScope
 /**
  * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
  */
+@Deprecated(
+    message = "Package symbols are deprecated. Use 'packageScope' of the 'org.jetbrains.kotlin.analysis.api.packages.KaPackage' " +
+            "with the same 'fqName' instead.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("DEPRECATION")
 context(session: KaSession)
 public val KaPackageSymbol.packageScope: KaScope
     get() {

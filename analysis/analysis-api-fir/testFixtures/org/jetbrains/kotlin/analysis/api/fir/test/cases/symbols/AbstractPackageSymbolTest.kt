@@ -37,6 +37,7 @@ abstract class AbstractPackageSymbolTest : AbstractAnalysisApiBasedTest() {
         }
     }
 
+    @Suppress("DEPRECATION")
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         val allDirectives = testServices.moduleStructure.allDirectives
 

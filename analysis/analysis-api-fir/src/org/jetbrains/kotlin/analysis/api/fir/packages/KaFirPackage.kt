@@ -19,6 +19,7 @@ internal class KaFirPackage(
     override val fqName: FqName
         get() = entryPointImplementation { backingFqName }
 
+    @Suppress("DEPRECATION")
     fun toPackageSymbol(): KaPackageSymbol = entryPointImplementation {
         analysisSession.firSymbolBuilder.createPackageSymbol(backingFqName)
     }

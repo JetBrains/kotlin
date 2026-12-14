@@ -205,12 +205,14 @@ internal class KaFirSymbolProvider(
         }
     }
 
+    @Suppress("DEPRECATION")
     override fun findPackage(fqName: FqName): KaPackageSymbol? = entryPointImplementation {
         firSymbolBuilder.createPackageSymbolIfOneExists(fqName)
     }
 
     private val backingRootPackageSymbol by lazy { KaFirPackageSymbol(FqName.ROOT, analysisSession.resolutionFacade.project, token) }
 
+    @Suppress("DEPRECATION")
     override val rootPackageSymbol: KaPackageSymbol
         get() = entryPointImplementation { backingRootPackageSymbol }
 }

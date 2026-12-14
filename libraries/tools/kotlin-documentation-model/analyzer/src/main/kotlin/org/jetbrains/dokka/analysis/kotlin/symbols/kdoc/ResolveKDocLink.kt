@@ -178,6 +178,7 @@ private fun resolveToSymbol(kDocLink: KDocLink): KaSymbol? {
  *
  * TODO KT-64190
  */
+@Suppress("DEPRECATION")
 private var linkCandidatesComparator: Comparator<KaSymbol> = compareBy {
     when (it) {
         is KaClassifierSymbol -> 1

@@ -49,6 +49,8 @@ import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.*
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
 import org.jetbrains.kotlin.analysis.api.javaInterop.javaMethodName
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
 import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
@@ -148,8 +150,8 @@ internal class DokkaSymbolVisitor(
                         return@mapNotNull null
                     }
                     processedPackages.add(packageFqName)
-                    findPackage(packageFqName)?.let { packageSymbol ->
-                        visitPackageSymbol(packageSymbol, ktFiles, ancestorKtFiles, javaFiles)
+                    findPackage(packageFqName)?.let { kaPackage ->
+                        visitPackage(kaPackage, ktFiles, ancestorKtFiles, javaFiles)
                     }
                 }
 
@@ -167,14 +169,14 @@ internal class DokkaSymbolVisitor(
     }
 
     context(_: KaSession)
-    private fun visitPackageSymbol(
-        packageSymbol: KaPackageSymbol,
+    private fun visitPackage(
+        kaPackage: KaPackage,
         moduleKtFiles: Set<KtFile>,
         ancestorKtFiles: Set<KtFile>,
         moduleJavaFiles: Set<PsiJavaFile>,
     ): DPackage {
-        val dri = getDRIFromPackage(packageSymbol)
-        val scope = packageSymbol.packageScope
+        val dri = getDRIFromPackage(kaPackage.fqName)
+        val scope = kaPackage.packageScope
         val callables = scope.callables
             .filterSymbolsInSourceSet(moduleKtFiles, moduleJavaFiles)
             .filterSymbols(filters)

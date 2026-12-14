@@ -277,13 +277,8 @@ public interface KaScopeProvider : KaLifetimeOwner {
      * A [KaScope] containing all members of the package represented by the given [KaPackageSymbol], not including members of subpackages.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.scopes.packageScope' from the context-parameter API instead.",
-        replaceWith = ReplaceWith(
-            expression = "this.packageScope",
-            imports = [
-                "org.jetbrains.kotlin.analysis.api.scopes.packageScope",
-            ]
-        ),
+        message = "Package symbols are deprecated. Use 'org.jetbrains.kotlin.analysis.api.scopes.packageScope' of the " +
+                "'org.jetbrains.kotlin.analysis.api.packages.KaPackage' with the same 'fqName' instead.",
         level = DeprecationLevel.WARNING,
     )
     public val KaPackageSymbol.packageScope: KaScope

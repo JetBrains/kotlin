@@ -228,6 +228,7 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun standaloneSymbols(mainFile: KtFile) {
         analyze(mainFile) {
             val container = mainFile.declaration("container").symbol as KaNamedFunctionSymbol
@@ -471,6 +472,7 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     }
 
     @Test
+    @Suppress("DEPRECATION")
     fun packageRendering(mainFile: KtFile) {
         analyze(mainFile) {
             val kaPackage = findPackage(FqName("foo.bar"))!!

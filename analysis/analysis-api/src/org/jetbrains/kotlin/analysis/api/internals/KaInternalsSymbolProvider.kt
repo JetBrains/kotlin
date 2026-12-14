@@ -55,6 +55,7 @@ public interface KaInternalsSymbolProvider {
 
     public fun symbol(script: KtScript): KaScriptSymbol
 
+    @Suppress("DEPRECATION")
     public fun findPackage(fqName: FqName): KaPackageSymbol?
 
     public fun findClass(classId: ClassId): KaNamedClassSymbol?
@@ -65,5 +66,6 @@ public interface KaInternalsSymbolProvider {
 
     public fun findTopLevelCallables(packageFqName: FqName, name: Name): Sequence<KaCallableSymbol>
 
+    @Suppress("DEPRECATION")
     public val rootPackageSymbol: KaPackageSymbol
 }
