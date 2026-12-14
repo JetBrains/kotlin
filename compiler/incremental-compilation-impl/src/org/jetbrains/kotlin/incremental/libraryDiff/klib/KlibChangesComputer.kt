@@ -24,10 +24,10 @@ import org.jetbrains.kotlin.name.FqName
 internal object KlibChangesComputer {
 
     /**
-     * Computes changes between the current and previous klib snapshots, plus unchanged elements that are impacted by the changes.
+     * Computes changes between the previous and current klib snapshots, plus unchanged elements that are impacted by the changes.
      *
-     * Like on the JVM, the current snapshot is first shrunk against the lookups of the previous build, then compared with the shrunk
-     * snapshot saved by the previous build.
+     * Like on the JVM, the shrunk snapshot saved by the previous build is compared with the current snapshot, shrunk against the lookups
+     * of the previous build.
      */
     fun computeKlibChanges(
         lookupStorage: LookupStorage,
@@ -35,6 +35,10 @@ internal object KlibChangesComputer {
         // TODO(KT-92165): Use a klib reporter and klib metrics instead of `OnClasspathDiffComputation` and the classpath reporter
         reporter: ClasspathSnapshotBuildReporter,
     ): ProgramSymbolSet {
+        val shrunkPreviousSnapshots = lazyKlibSnapshot
+            .getSavedShrunkKlibSnapshotAgainstPreviousLookups(LazySnapshotLoadingMetrics.OnClasspathDiffComputation)
+        reporter.debug { "Loaded shrunk previous klib snapshot for diffing, found ${shrunkPreviousSnapshots.size} snapshots" }
+
         val currentSnapshots = lazyKlibSnapshot.getCurrentKlibSnapshot(LazySnapshotLoadingMetrics.OnClasspathDiffComputation)
         val shrunkCurrentSnapshots = lazyKlibSnapshot
             .getComputedShrunkKlibSnapshotAgainstPreviousLookups(lookupStorage, LazySnapshotLoadingMetrics.OnClasspathDiffComputation)
@@ -42,17 +46,13 @@ internal object KlibChangesComputer {
             "Shrunk current klib snapshot for diffing, retained ${shrunkCurrentSnapshots.size} / ${currentSnapshots.size} snapshots"
         }
 
-        val shrunkPreviousSnapshots = lazyKlibSnapshot
-            .getSavedShrunkKlibSnapshotAgainstPreviousLookups(LazySnapshotLoadingMetrics.OnClasspathDiffComputation)
-        reporter.debug { "Loaded shrunk previous klib snapshot for diffing, found ${shrunkPreviousSnapshots.size} snapshots" }
-
         return reporter.measure(COMPUTE_CHANGED_AND_IMPACTED_SET) {
             computeChangedAndImpactedSet(shrunkPreviousSnapshots, shrunkCurrentSnapshots, reporter)
         }
     }
 
     /**
-     * Computes changes between the current and previous lists of snapshots, plus unchanged elements that are impacted by the changes.
+     * Computes changes between the previous and current lists of snapshots, plus unchanged elements that are impacted by the changes.
      *
      * Classes are compared copy by copy, in classpath order: a class is changed if one of its copies was added or removed, or has
      * a different content hash. Package members are compared per package, in classpath order: if the combined content hashes of
