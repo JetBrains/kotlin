@@ -47,8 +47,6 @@ sealed class TowerGroupKind(val index: Byte) : Comparable<TowerGroupKind> {
 
     class ImplicitOrNonLocal(depth: Int, @Suppress("unused") val kindForDebugSake: String) : WithDepth(7, depth)
 
-    class ContextReceiverGroup(depth: Int) : WithDepth(8, depth)
-
     data object QualifierValue : TowerGroupKind(9)
 
     data object Last : TowerGroupKind(0b1111)
@@ -187,8 +185,6 @@ private constructor(
         fun Implicit(depth: Int): TowerGroup = kindOf(TowerGroupKind.Implicit(depth))
         fun NonLocal(depth: Int): TowerGroup = kindOf(TowerGroupKind.NonLocal(depth))
 
-        fun ContextReceiverGroup(depth: Int): TowerGroup = kindOf(TowerGroupKind.ContextReceiverGroup(depth))
-
         fun TopPrioritized(depth: Int): TowerGroup = kindOf(TowerGroupKind.TopPrioritized(depth))
 
         val Last: TowerGroup = kindOf(TowerGroupKind.Last)
@@ -204,8 +200,6 @@ private constructor(
 
     fun Implicit(depth: Int): TowerGroup = kindOf(TowerGroupKind.Implicit(depth))
     fun NonLocal(depth: Int): TowerGroup = kindOf(TowerGroupKind.NonLocal(depth))
-
-    fun ContextReceiverGroup(depth: Int): TowerGroup = kindOf(TowerGroupKind.ContextReceiverGroup(depth))
 
     fun TopPrioritized(depth: Int): TowerGroup = kindOf(TowerGroupKind.TopPrioritized(depth))
 

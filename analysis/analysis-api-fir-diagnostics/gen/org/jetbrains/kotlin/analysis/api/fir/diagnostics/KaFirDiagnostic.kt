@@ -3775,13 +3775,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface AmbiguousCallWithImplicitContextReceiver : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<AmbiguousCallWithImplicitContextReceiver>
-            get() = AmbiguousCallWithImplicitContextReceiver::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface CoroutineContextAsContextParameterIsReserved : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<CoroutineContextAsContextParameterIsReserved>
             get() = CoroutineContextAsContextParameterIsReserved::class

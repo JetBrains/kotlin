@@ -119,7 +119,6 @@ class FirDeclarationOverloadabilityHelperImpl(val session: FirSession) : FirDecl
                 valueParameters.mapTo(this) { it.resolvedReturnType }
             },
             hasExtensionReceiver = declaration.receiverParameterSymbol != null,
-            contextReceiverCount = 0,
             hasVarargs = valueParameters.any { it.isVararg },
             numDefaults = 0,
             isExpect = declaration.isExpect,
@@ -137,7 +136,6 @@ class FirDeclarationOverloadabilityHelperImpl(val session: FirSession) : FirDecl
                 valueParameters.mapTo(this) { it.resolvedReturnType }
             },
             hasExtensionReceiver = false,
-            contextReceiverCount = 0,
             hasVarargs = valueParameters.any { it.isVararg },
             numDefaults = 0,
             isExpect = declaration.isExpect,

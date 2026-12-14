@@ -200,9 +200,6 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
             is UnsuccessfulCollectionLiteralArgument -> null
             is UnsuccessfulContextSensitiveResolutionArgument -> null
 
-            is MultipleContextReceiversApplicableForExtensionReceivers ->
-                FirErrors.AMBIGUOUS_CALL_WITH_IMPLICIT_CONTEXT_RECEIVER.createOn(qualifiedAccessSource ?: source, session)
-
             is NoReceiverAllowed -> FirErrors.NO_RECEIVER_ALLOWED.createOn(qualifiedAccessSource ?: source, session)
 
             is NoContextArgument ->
