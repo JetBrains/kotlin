@@ -216,7 +216,7 @@ class DefaultStrategyAndPlatformAgnosticScenarioTestArgumentProvider : Arguments
                                 "${executionStrategyConfiguration.name}[JS]"
                             ) {
                                 { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
-                                    baseTest.jsScenario(executionStrategyConfiguration.payload(), testAction)
+                                    baseTest.jsScenario(executionStrategyConfiguration.payload(), action = testAction)
                                 }
                             }
                         } else null,
