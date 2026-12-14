@@ -16,10 +16,10 @@ FILE: unknownNamedVarargArgument.kt
             super<R|kotlin/Any|>()
         }
 
-        field:@R|UnknownName|() public final val a: R|kotlin/Int| = Int(1)
+        @R|UnknownName|() public final val a: R|kotlin/Int| = Int(1)
             public get(): R|kotlin/Int|
 
-        field:@R|PositionalAfterUnknownName|() public final val b: R|kotlin/Int| = Int(1)
+        @R|PositionalAfterUnknownName|() public final val b: R|kotlin/Int| = Int(1)
             public get(): R|kotlin/Int|
 
     }
