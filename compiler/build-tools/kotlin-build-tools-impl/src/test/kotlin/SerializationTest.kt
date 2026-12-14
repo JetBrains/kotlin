@@ -328,6 +328,7 @@ class SerializationTest {
     fun nativeImageDaemonExecutionPolicySerialization() {
         val nativeImageDaemonPolicy = NativeImageDaemonExecutionPolicyImpl(Path("dist")).apply {
             maxHeapSize = "2g"
+            jdkHome = Path("jdk")
             shutdownDelayMillis = 1000
             daemonRunDirPath = Path("daemon-run")
             logsPath = Path("daemon-logs")

@@ -12,10 +12,15 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.Path
 
 class MakeRunFileDigestTest {
+    @TempDir
+    lateinit var tempDir: Path
 
     private val classpath
         get() = listOf("/a/kotlin-compiler.jar").map { Path(it) }
@@ -39,6 +44,25 @@ class MakeRunFileDigestTest {
     }
 
     @Test
+    @DisplayName("equivalent JDK homes produce the same native image digest")
+    fun equivalentJdkHomesProduceTheSameNativeImageDigest() {
+        val jdkHome = Files.createDirectories(tempDir.resolve("jdk"))
+        val sameJdkHome = jdkHome.resolve("..").resolve(jdkHome.fileName)
+        val executable = File("/dist-a/kotlin-daemon-native-image")
+
+        assertEquals(
+            makeRunFileDigest(
+                JavaLanguageVersion.of(17),
+                CompilerId.makeNativeImageCompilerId(executable, "2.5.20", jdkHome.toString()),
+            ),
+            makeRunFileDigest(
+                JavaLanguageVersion.of(17),
+                CompilerId.makeNativeImageCompilerId(executable, "2.5.20", sameJdkHome.toString()),
+            ),
+        )
+    }
+
+    @Test
     @DisplayName("different classpaths produce different digests")
     fun differentClasspathsProduceDifferentDigests() {
         val other = listOf("/b/kotlin-compiler.jar").map { Path(it) }
@@ -54,32 +78,46 @@ class MakeRunFileDigestTest {
         assertNotEquals(
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20", "/jdk"),
             ),
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.30"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.30", "/jdk"),
             )
         )
         assertNotEquals(
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20", "/jdk"),
             ),
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-b/kotlin-daemon-native-image"), "2.5.20"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-b/kotlin-daemon-native-image"), "2.5.20", "/jdk"),
             )
         )
         assertEquals(
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20", "/jdk"),
             ),
             makeRunFileDigest(
                 JavaLanguageVersion.of(17),
-                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20"),
+                CompilerId.makeNativeImageCompilerId(File("/dist-a/kotlin-daemon-native-image"), "2.5.20", "/jdk"),
             )
+        )
+    }
+
+    @Test
+    @DisplayName("native image digest includes the JDK home")
+    fun nativeImageDigestIncludesJdkHome() {
+        val executable = File("/dist-a/kotlin-daemon-native-image")
+        assertNotEquals(
+            makeRunFileDigest(JavaLanguageVersion.of(17), CompilerId.makeNativeImageCompilerId(executable, "2.5.20", "/jdk-17")),
+            makeRunFileDigest(JavaLanguageVersion.of(17), CompilerId.makeNativeImageCompilerId(executable, "2.5.20", "/jdk-21")),
+        )
+        assertEquals(
+            makeRunFileDigest(JavaLanguageVersion.of(17), CompilerId.makeNativeImageCompilerId(executable, "2.5.20", "/jdk-21")),
+            makeRunFileDigest(JavaLanguageVersion.of(17), CompilerId.makeNativeImageCompilerId(executable, "2.5.20", "/jdk-21")),
         )
     }
 

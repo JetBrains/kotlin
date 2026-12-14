@@ -516,6 +516,9 @@ class AvailableSinceTest : BaseCompilationTest() {
                     trySet(ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE.availableSinceVersion) {
                         this[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = null
                     }
+                    trySet(ExecutionPolicy.NativeImageDaemon.JDK_HOME.availableSinceVersion) {
+                        this[ExecutionPolicy.NativeImageDaemon.JDK_HOME] = null
+                    }
                     trySet(ExecutionPolicy.NativeImageDaemon.DAEMON_RUN_DIR_PATH.availableSinceVersion) {
                         this[ExecutionPolicy.NativeImageDaemon.DAEMON_RUN_DIR_PATH] = Path("")
                     }
