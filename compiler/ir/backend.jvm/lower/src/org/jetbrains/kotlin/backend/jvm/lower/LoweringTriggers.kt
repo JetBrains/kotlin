@@ -64,6 +64,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         MoveOrCopyCompanionObjectFieldsLowering::class.java,
         UniqueLoopLabelsLowering::class.java,
         JvmDefaultParameterCleaner::class.java,
+        FakeLocalVariablesForBytecodeInlinerLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -78,6 +79,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
+        FakeLocalVariablesForBytecodeInlinerLowering::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
@@ -88,6 +90,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
+        FakeLocalVariablesForBytecodeInlinerLowering::class.java,
     ),
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
@@ -120,6 +123,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     OBJECT_DECLARATION(MoveOrCopyCompanionObjectFieldsLowering::class.java),
     LOOP(UniqueLoopLabelsLowering::class.java),
     MAIN_FUNCTION(MainMethodGenerationLowering::class.java),
+    INLINE_FUNCTION(FakeLocalVariablesForBytecodeInlinerLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(
         ForLoopsLowering::class.java,
@@ -135,6 +139,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
+        FakeLocalVariablesForBytecodeInlinerLowering::class.java,
     ),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java, UniqueLoopLabelsLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
@@ -209,6 +214,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
         if (!declaration.isInterface && declaration.isCollectionSubtype()) triggers += LoweringTrigger.COLLECTION_SUBCLASS
         if (declaration.mayGetDefaultConstructor()) triggers += LoweringTrigger.ALL_DEFAULT_PRIMARY_CONSTRUCTOR
         super.visitClass(declaration)
+    }
+
+    override fun visitFunction(declaration: IrFunction) {
+        if (declaration.isInline) triggers += LoweringTrigger.INLINE_FUNCTION
+        super.visitFunction(declaration)
     }
 
     override fun visitSimpleFunction(declaration: IrSimpleFunction) {
