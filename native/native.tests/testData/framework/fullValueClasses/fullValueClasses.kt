@@ -1,5 +1,5 @@
 // ISSUE: KT-89981
-inline value class Meters(val value: Int)
+value class Meters(val value: Int)
 
 inline value class InlineMeters(val value: Int)
 
