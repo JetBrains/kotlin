@@ -866,6 +866,8 @@ class KotlinWasmWasiGradlePluginIT : KGPBaseTest() {
         klibsWithWit: List<String> = emptyList(),
         adaptModule: String? = null,
     ) {
+        // TODO KT-92740: right now, this is implemented by matching against the log, we could instead use buildScriptInjection and work with actual task instances
+
         assertOutputContains(Regex("component (embed .+|new) " + Regex.escape("$inputModule ")))
 
         val witProjectPatterns = witProjects.map { Regex.escape(it.loggedPathString()) } +
