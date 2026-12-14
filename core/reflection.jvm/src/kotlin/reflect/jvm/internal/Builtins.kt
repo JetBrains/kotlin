@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.descriptors.runtime.components.ReflectKotlinClassFinder
 import org.jetbrains.kotlin.descriptors.runtime.structure.safeClassLoader
 import org.jetbrains.kotlin.metadata.ProtoBuf
-import org.jetbrains.kotlin.metadata.builtins.readBuiltinsPackageFragment
 import org.jetbrains.kotlin.metadata.deserialization.NameResolver
 import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.name.ClassId
@@ -153,19 +152,20 @@ internal fun createEnumEntriesKmProperty(klass: MemberContainer<*>): KmProperty 
 }
 
 private class BuiltinClassCache(
-    private val classProtos: Map<String, ProtoBuf.Class>,
-    private val nameResolver: NameResolver,
+    val classBytes: Map<String, ByteArraySlice>,
+    val nameResolver: NameResolver,
 ) {
     private val classes = ConcurrentHashMap<String, KmClass>()
 
     fun getClassByName(className: String): KmClass? =
-        classes[className] ?: classProtos[className]?.toKmClass(nameResolver).also {
+        classes[className] ?: classBytes[className]?.openStream()?.let(ProtoBuf.Class::parseFrom)?.toKmClass(nameResolver).also {
             if (it != null) classes[className] = it
         }
 
     companion object {
         val EMPTY = BuiltinClassCache(
-            emptyMap(), NameResolverImpl(ProtoBuf.StringTable.getDefaultInstance(), ProtoBuf.QualifiedNameTable.getDefaultInstance()),
+            emptyMap(),
+            NameResolverImpl(ProtoBuf.StringTable.getDefaultInstance(), ProtoBuf.QualifiedNameTable.getDefaultInstance()),
         )
     }
 }
@@ -179,12 +179,9 @@ internal fun readBuiltinClassMetadata(classId: ClassId): KmClass? {
     val cache = builtinClassCaches[packageFqName]?.get() ?: run {
         val inputStream = ReflectKotlinClassFinder(Unit::class.java.safeClassLoader).findBuiltInsData(packageFqName)
             ?: return@run BuiltinClassCache.EMPTY
-        val [proto, _] = inputStream.readBuiltinsPackageFragment()
-        if (proto == null)
-            throw KotlinReflectionInternalError("Builtins metadata for $packageFqName has unsupported version. Please update kotlin-reflect.")
-        val strings = NameResolverImpl(proto.strings, proto.qualifiedNames)
-
-        BuiltinClassCache(proto.class_List.associateBy { strings.getQualifiedClassName(it.fqName) }, strings).also {
+        val proto = inputStream.readBuiltinClassBytes()
+            ?: throw KotlinReflectionInternalError("Builtins metadata for $packageFqName has unsupported version. Please update kotlin-reflect.")
+        BuiltinClassCache(proto.classBytes, proto.nameResolver).also {
             builtinClassCaches[packageFqName] = SoftReference(it)
         }
     }
