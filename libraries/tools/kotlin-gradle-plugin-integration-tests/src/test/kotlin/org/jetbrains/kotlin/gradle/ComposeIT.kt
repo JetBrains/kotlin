@@ -804,7 +804,9 @@ class ComposeIT : KGPBaseTest() {
             projectName = "composeMultiModule",
             gradleVersion = gradleVersion,
             buildJdk = providedJdk.location,
-            buildOptions = defaultBuildOptions.copy(androidVersion = agpVersion, kotlinVersion = "2.4.0"),
+            // The previous stable release: it reads the metadata of the version under test,
+            // while 2.4.0 does not anymore now that the metadata version is 2.6.
+            buildOptions = defaultBuildOptions.copy(androidVersion = agpVersion, kotlinVersion = "2.5.0"),
             dependencyManagement = DependencyManagement.DefaultDependencyManagement(
                 additionalRepos = setOf("https://androidx.dev/snapshots/builds/${composeSnapshotId}/artifacts/repository")
             )

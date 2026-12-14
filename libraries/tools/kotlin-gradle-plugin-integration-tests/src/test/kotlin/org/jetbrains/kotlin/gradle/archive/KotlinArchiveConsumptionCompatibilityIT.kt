@@ -168,7 +168,11 @@ class KotlinArchiveConsumptionCompatibilityIT : KGPBaseTest() {
     }
 
     companion object {
-        private const val TESTED_KOTLIN_VERSION = "2.4.20"
+        /**
+         * The previous stable Kotlin release, which reads the metadata of the version under test:
+         * a compiler reads metadata up to one minor version above its own LATEST_STABLE.
+         */
+        private const val TESTED_KOTLIN_VERSION = "2.5.0"
 
         private val consumerCallingJvmDeclarations = "fun consume() {\n    commonMain()\n    jvmMain()\n}"
 
