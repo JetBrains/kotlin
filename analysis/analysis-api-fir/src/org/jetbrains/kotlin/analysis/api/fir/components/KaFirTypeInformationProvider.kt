@@ -31,26 +31,6 @@ internal class KaFirTypeInformationProvider(
         computeFunctionTypeKind(type)?.let(::KaFirFunctionTypeFamily)
     }
 
-    override fun isFunctionType(type: KaType): Boolean = entryPointImplementation {
-        type.assertIsValidAndAccessible()
-        functionTypeFamily(type) == builtinFunctionTypeFamilies().function
-    }
-
-    override fun isKFunctionType(type: KaType): Boolean = entryPointImplementation {
-        type.assertIsValidAndAccessible()
-        functionTypeFamily(type) == builtinFunctionTypeFamilies().kFunction
-    }
-
-    override fun isSuspendFunctionType(type: KaType): Boolean = entryPointImplementation {
-        type.assertIsValidAndAccessible()
-        functionTypeFamily(type) == builtinFunctionTypeFamilies().suspendFunction
-    }
-
-    override fun isKSuspendFunctionType(type: KaType): Boolean = entryPointImplementation {
-        type.assertIsValidAndAccessible()
-        functionTypeFamily(type) == builtinFunctionTypeFamilies().kSuspendFunction
-    }
-
     override fun expandedSymbol(type: KaType): KaClassSymbol? = entryPointImplementation {
         type.assertIsValidAndAccessible()
         when (type) {
