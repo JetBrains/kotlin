@@ -15,12 +15,17 @@ import org.jetbrains.kotlin.buildtools.internal.arguments.absolutePathStringOrTh
 import org.jetbrains.kotlin.buildtools.internal.serializability.cast
 import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNotFound
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
+import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.isWindows
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
+import org.jetbrains.kotlin.cli.plugins.extractPluginClasspathAndOptions
+import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerRunnerUtils
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.daemon.client.CompileServiceSession
 import org.jetbrains.kotlin.daemon.common.*
+import org.jetbrains.kotlin.util.ServiceLoaderLite
 import java.io.File
 import java.net.URLClassLoader
 import java.nio.file.Files
@@ -207,6 +212,52 @@ internal data class NativeImageDistribution(val home: Path) {
         else -> versionFile.readText().trim().takeIf { it != KotlinCompilerVersion.VERSION }?.let { distVersion ->
             "Native image distribution at ${home.absolute()} has version $distVersion, " +
                     "but the expected version is ${KotlinCompilerVersion.VERSION}"
+        }
+    }
+
+    companion object {
+        /**
+         * Compiler plugins supported by the native image mapped to their registrar classes,
+         * keep in sync with `prepare/compiler-native-image/README.md#plugins`.
+         */
+        private val SUPPORTED_COMPILER_PLUGINS: Map<String, String> = mapOf(
+            "allopen" to "org.jetbrains.kotlin.allopen.AllOpenComponentRegistrar",
+            "assignment" to "org.jetbrains.kotlin.assignment.plugin.AssignmentComponentRegistrar",
+            "Compose" to "androidx.compose.compiler.plugins.kotlin.ComposePluginRegistrar",
+            "lombok" to "org.jetbrains.kotlin.lombok.LombokComponentRegistrar",
+            "noarg" to "org.jetbrains.kotlin.noarg.NoArgComponentRegistrar",
+            "power-assert" to "org.jetbrains.kotlin.powerassert.PowerAssertCompilerPluginRegistrar",
+            "sam-with-receiver" to "org.jetbrains.kotlin.samWithReceiver.SamWithReceiverComponentRegistrar",
+            "kotlinx-serialization" to "org.jetbrains.kotlinx.serialization.compiler.extensions.SerializationComponentRegistrar",
+        )
+
+        private val SUPPORTED_REGISTRARS: Set<String> = SUPPORTED_COMPILER_PLUGINS.values.toSet()
+
+        /**
+         * Returns a warning message if [arguments] contain compiler plugins that are not supported by the native image, otherwise null.
+         *
+         * Plugins are recognized by their [CompilerPluginRegistrar] implementations declared in the plugin classpath,
+         * as the native image daemon loads them by these class names.
+         */
+        @OptIn(ExperimentalCompilerApi::class)
+        fun unsupportedCompilerPluginsWarning(arguments: CommonCompilerArguments): String? {
+            val pluginClasspath = arguments.pluginClasspaths.toList() +
+                    extractPluginClasspathAndOptions(arguments.pluginConfigurations.asIterable()).flatMap { it.classpath }
+            val unsupportedByClasspathEntry = pluginClasspath.distinct().associateWith { classpathEntry ->
+                runCatching {
+                    ServiceLoaderLite.findImplementations(CompilerPluginRegistrar::class.java, listOf(File(classpathEntry)))
+                }.getOrDefault(emptySet()) - SUPPORTED_REGISTRARS
+            }.filterValues { it.isNotEmpty() }
+            if (unsupportedByClasspathEntry.isEmpty()) return null
+            return buildString {
+                appendLine("The following compiler plugins are not supported by the native image daemon, the compilation will likely fail:")
+                unsupportedByClasspathEntry.forEach { [classpathEntry, registrars] ->
+                    appendLine("  ${registrars.joinToString()} from $classpathEntry")
+                }
+                append("The native image daemon supports only a limited list of compiler plugins: ")
+                append(SUPPORTED_COMPILER_PLUGINS.keys.joinToString())
+                append(". Use the daemon or the in-process execution policy to compile with other compiler plugins.")
+            }
         }
     }
 }
