@@ -285,6 +285,25 @@ class LauncherScriptTest : TestCaseWithTmpdir() {
         )
     }
 
+    /**
+     * See: [org.jetbrains.kotlin.cli.common.messages.MessageRenderer.GRADLE_STYLE]
+     */
+    @Test
+    fun testCompilerErrorUseSitePreview() {
+        runProcess(
+            "kotlinc",
+            "$testDataDirectory/typeMismatch.kt",
+            K2JVMCompilerArguments::destination.cliArgument, tmpdir.path,
+            "-J-Dorg.jetbrains.kotlin.cliMessageRenderer=GradleStyle",
+            expectedStderr = $$"""
+                e: file://$TESTDATA_DIR$/typeMismatch.kt:3:31 initializer type mismatch: expected 'String', actual 'Int'.
+                fun main() { val text: String = 42 }
+                                              ^
+            """.trimIndent(),
+            expectedExitCode = 1
+        )
+    }
+
     @Test
     fun testNoClassDefFoundErrorWhenClassInDefaultPackage() {
         val testDir = File("$tmpdir/test")
@@ -590,7 +609,7 @@ Caused by: java.lang.AssertionError: assert
             expectedExitCode = 1,
             expectedStdout = "",
             expectedStderr = $$"""
-                $TMP_DIR$/test.kt:1:20: [1;31merror: [0;1minitializer type mismatch: expected 'String', actual 'Int'.[m
+                $TMP_DIR$/test.kt:1:20: [1;31merror: [0;0m[1minitializer type mismatch: expected 'String', actual 'Int'.[m
                 val result: String = 42
                                    ^
                 
