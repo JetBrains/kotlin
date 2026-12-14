@@ -60,10 +60,18 @@ internal enum class PredefinedProblemGroup {
 
     /** `Others > Xcode` */
     OTHERS_XCODE,
+
+    /**
+     * `Others > Deprecation`
+     *
+     * `Gradle > Deprecation` is reserved for Gradle's own deprecations and is not available for plugins.
+     */
+    OTHERS_DEPRECATION,
 }
 
 internal val DiagnosticGroup.defaultPredefinedProblemGroup: PredefinedProblemGroup
     get() = when (this) {
         is DiagnosticGroup.Compiler -> PredefinedProblemGroup.COMPILATION_KOTLIN
+        DiagnosticGroup.Kgp.Deprecation -> PredefinedProblemGroup.OTHERS_DEPRECATION
         else -> PredefinedProblemGroup.BUILD_DEFINITION
     }
