@@ -61,6 +61,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmStringConcatenationLowering::class.java,
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
+        MoveOrCopyCompanionObjectFieldsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -104,6 +105,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
     VARARG(VarargLowering::class.java),
     ANNOTATED_TYPE_ALIAS(TypeAliasAnnotationMethodsLowering::class.java),
+    OBJECT_DECLARATION(MoveOrCopyCompanionObjectFieldsLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java, JvmStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -176,6 +178,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
                 triggers += LoweringTrigger.INTERFACE_SUPER_CALL
             }
             ClassKind.ANNOTATION_CLASS -> triggers += LoweringTrigger.INTERFACE_OR_ANNOTATION_CLASS
+            ClassKind.OBJECT -> triggers += LoweringTrigger.OBJECT_DECLARATION
             ClassKind.ENUM_CLASS -> triggers += LoweringTrigger.ENUM_CLASS
             else -> {}
         }
