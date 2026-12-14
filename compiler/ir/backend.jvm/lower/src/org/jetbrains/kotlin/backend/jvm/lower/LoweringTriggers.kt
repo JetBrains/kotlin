@@ -45,13 +45,18 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         // The implementation constructor can copy default values from another file.
         JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
+        IndyLambdaMetafactoryLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     NESTED_CLASS(JvmInventNamesForLocalClasses::class.java),
     DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
-    RICH_CALLABLE_REFERENCE(JvmInventNamesForLocalClasses::class.java, FunctionReferenceLowering::class.java),
+    RICH_CALLABLE_REFERENCE(
+        JvmInventNamesForLocalClasses::class.java,
+        FunctionReferenceLowering::class.java,
+        IndyLambdaMetafactoryLowering::class.java,
+    ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
         JvmInventNamesForLocalClasses::class.java,
@@ -70,7 +75,11 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
-    SAM_CONVERSION(FunctionReferenceLowering::class.java, JvmSingleAbstractMethodLowering::class.java),
+    SAM_CONVERSION(
+        FunctionReferenceLowering::class.java,
+        JvmSingleAbstractMethodLowering::class.java,
+        IndyLambdaMetafactoryLowering::class.java,
+    ),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java),
     RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
