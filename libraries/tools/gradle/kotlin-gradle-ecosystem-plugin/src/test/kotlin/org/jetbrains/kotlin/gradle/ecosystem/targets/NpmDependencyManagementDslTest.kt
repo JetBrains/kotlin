@@ -14,9 +14,7 @@
 
 package org.jetbrains.kotlin.gradle.ecosystem.targets
 
-import org.gradle.api.initialization.Settings
 import org.jetbrains.kotlin.gradle.*
-import org.jetbrains.kotlin.gradle.dsl.npm.*
 import org.jetbrains.kotlin.gradle.ecosystem.util.applyKotlinEcosystemPlugin
 import org.jetbrains.kotlin.gradle.ecosystem.util.kotlin
 import org.jetbrains.kotlin.gradle.ecosystem.util.mockGradleSettings
@@ -25,56 +23,54 @@ import org.junit.jupiter.api.DynamicContainer.dynamicContainer
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
+/**
+ * The settings DSL holds only the values the user sets.
+ * The defaults are defined by `KotlinSharedNpmProjectPlugin`, and a value in the settings DSL would override them.
+ */
 class NpmDependencyManagementDslTest {
 
     @TestFactory
-    fun defaults(): List<DynamicContainer> {
+    fun `settings DSL has no default values`(): List<DynamicContainer> {
         val settings = mockGradleSettings()
-        return settings.npmDependencyManagements().map { target ->
+        settings.applyKotlinEcosystemPlugin()
+
+        val npmDependencyManagements = listOf(
+            settings.kotlin.js.npmDependencyManagement,
+            settings.kotlin.wasmJs.npmDependencyManagement,
+        )
+
+        return npmDependencyManagements.map { dsl ->
             dynamicContainer(
-                "${target::class.simpleName}",
+                "${dsl::class.simpleName}",
                 listOf(
                     dynamicTest("ignoreScripts") {
-                        assertEquals(true, target.ignoreScripts.orNull)
+                        assertNull(dsl.ignoreScripts.orNull)
                     },
                     dynamicTest("sharedNpmDependenciesMode") {
-                        assertEquals(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT, target.sharedNpmDependenciesMode.orNull)
+                        assertNull(dsl.sharedNpmDependenciesMode.orNull)
                     },
                     dynamicTest("nodeJsVersionForDependencyResolution") {
-                        assertEquals("24.22.1", target.nodeJsVersionForDependencyResolution.orNull?.version)
+                        assertNull(dsl.nodeJsVersionForDependencyResolution.orNull)
                     },
                     dynamicTest("overrides are empty") {
-                        assertEquals(emptyMap(), target.overrides.versions.orNull)
+                        // A MapProperty without a value is an empty map.
+                        assertEquals(emptyMap(), dsl.overrides.versions.orNull)
                     },
                     dynamicTest("lockFile.directory") {
-                        val expectedLockFileDirectory = when (target) {
-                            is JsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store")
-                            is WasmJsNpmDependencyManagementDsl -> settings.layout.settingsDirectory.dir("kotlin-js-store/wasm")
-                            else -> error("Unexpected target type: ${target::class.simpleName}")
-                        }
-                        assertEquals(expectedLockFileDirectory.asFile, target.lockFile.directory.orNull?.asFile)
+                        assertNull(dsl.lockFile.directory.orNull)
                     },
                     dynamicTest("lockFile.mismatchReport") {
-                        assertEquals(NpmLockFileMismatchReport.FAIL, target.lockFile.mismatchReport.orNull)
+                        assertNull(dsl.lockFile.mismatchReport.orNull)
                     },
                     dynamicTest("lockFile.reportNewLockFile") {
-                        assertEquals(false, target.lockFile.reportNewLockFile.orNull)
+                        assertNull(dsl.lockFile.reportNewLockFile.orNull)
                     },
                     dynamicTest("lockFile.autoReplace") {
-                        assertEquals(false, target.lockFile.autoReplace.orNull)
+                        assertNull(dsl.lockFile.autoReplace.orNull)
                     },
                 ),
-            )
-        }
-    }
-
-    companion object {
-        private fun Settings.npmDependencyManagements(): List<NpmDependencyManagementDsl> {
-            settings.applyKotlinEcosystemPlugin()
-            return listOf(
-                settings.kotlin.js.npmDependencyManagement,
-                settings.kotlin.wasmJs.npmDependencyManagement,
             )
         }
     }

@@ -31,4 +31,16 @@ internal constructor(
     val wasmJs: WasmJsNpmDependencyManagementDsl =
         objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
 
+    /**
+     * JS npm dependency management options from `KotlinEcosystemPlugin`.
+     */
+    val jsFromSettings: JsNpmDependencyManagementDsl =
+        objects.newInstance(JsNpmDependencyManagementDsl::class.java)
+
+    /**
+     * WasmJS npm dependency management options from `KotlinEcosystemPlugin`.
+     */
+    val wasmJsFromSettings: WasmJsNpmDependencyManagementDsl =
+        objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
+
 }

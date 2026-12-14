@@ -4,6 +4,10 @@
  */
 
 @file:OptIn(
+    DelicateKotlinGradlePluginApi::class,
+    ExperimentalKotlinGradlePluginApi::class,
+    ExperimentalNodeJsToolchainDsl::class,
+    ExperimentalNpmDependencyManagementDsl::class,
     ExperimentalWasmDsl::class,
 )
 
@@ -11,24 +15,27 @@ package org.jetbrains.kotlin.gradle.js
 
 import kotlinx.serialization.json.Json
 import org.gradle.api.attributes.Attribute
+import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.kotlin
+import org.gradle.kotlin.dsl.withType
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.*
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmLockFileMismatchReport
+import org.jetbrains.kotlin.gradle.dsl.npm.SharedNpmDependenciesMode
+import org.jetbrains.kotlin.gradle.dsl.npm.internal.KotlinSharedNpmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
+import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.PackageJson
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.NpmDependencyReport
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.readNpmDependencyReport
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.readPackageJsonDependencies
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.writeTo
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
-import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
-import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.testing.js.PackageLockJson
+import org.jetbrains.kotlin.internal.KgpBuildConstants
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.DisplayName
@@ -37,12 +44,7 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import kotlin.io.path.createDirectories
-import kotlin.io.path.deleteExisting
-import kotlin.io.path.exists
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
+import kotlin.io.path.*
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -893,6 +895,200 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     }
 
     /**
+     * Reads the configured task values with [buildScriptReturn], without running npm.
+     * Runs only the setup tasks, which write the overrides into the root package.json.
+     */
+    @DisplayName("KT-92506 - The npmDependencyManagement settings DSL configures the shared npm project tasks of each platform")
+    @GradleTest
+    fun testSettingsDslConfiguresSharedNpmProjectTasks(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
+            setupSharedNpmProjectForInstall()
+
+            settingsBuildScriptInjection {
+                settings.extensions.configure<KotlinEcosystemExtension> {
+                    js {
+                        npmDependencyManagement {
+                            ignoreScripts.set(false)
+                            nodeJsVersionForDependencyResolution.set(NodeJsVersion("22.0.0"))
+                            overrides.add("custom-js-override", "7.0.0")
+                            lockFile.directory.set(settings.layout.settingsDirectory.dir("custom-js-store"))
+                            lockFile.mismatchReport.set(NpmLockFileMismatchReport.WARNING)
+                            lockFile.reportNewLockFile.set(true)
+                            lockFile.autoReplace.set(false)
+                        }
+                    }
+                    wasmJs {
+                        npmDependencyManagement {
+                            ignoreScripts.set(true)
+                            nodeJsVersionForDependencyResolution.set(NodeJsVersion("22.1.0"))
+                            overrides.add("custom-wasm-override", "3.0.1")
+                            lockFile.directory.set(settings.layout.settingsDirectory.dir("custom-wasmjs-store"))
+                            lockFile.mismatchReport.set(NpmLockFileMismatchReport.NONE)
+                            lockFile.reportNewLockFile.set(false)
+                            lockFile.autoReplace.set(true)
+                        }
+                    }
+                }
+            }
+
+            val taskValues = buildScriptReturn {
+                buildMap {
+                    project.tasks.withType<KotlinInstallNpmDependenciesTask>().forEach { t ->
+                        put("${t.path} - ignoreScripts", t.ignoreScripts.orNull?.toString())
+                        put("${t.path} - nodeJsRequest", t.nodeJsRequest.orNull?.version?.orNull?.version)
+                        put("${t.path} - storedLockFile", t.storedLockFile.orNull?.asFile?.relativeTo(project.rootDir)?.invariantSeparatorsPath)
+                    }
+                    project.tasks.withType<LockStoreTask>().forEach { t ->
+                        put("${t.path} - lockFileMismatchReport", t.lockFileMismatchReport.orNull?.name)
+                        put("${t.path} - reportNewLockFile", t.reportNewLockFile.orNull?.toString())
+                        put("${t.path} - lockFileAutoReplace", t.lockFileAutoReplace.orNull?.toString())
+                    }
+                }.entries.map { (k, v) -> "$k = $v" }.sorted().joinToString("\n")
+            }.buildAndReturn(
+                ":kotlinJsSetupSharedNpmProject",
+                ":kotlinWasmJsSetupSharedNpmProject",
+            )
+
+            assertEquals(
+                """
+                    :kotlinInstallJsNpmDependencies - ignoreScripts = false
+                    :kotlinInstallJsNpmDependencies - nodeJsRequest = 22.0.0
+                    :kotlinInstallJsNpmDependencies - storedLockFile = custom-js-store/package-lock.json
+                    :kotlinInstallWasmJsNpmDependencies - ignoreScripts = true
+                    :kotlinInstallWasmJsNpmDependencies - nodeJsRequest = 22.1.0
+                    :kotlinInstallWasmJsNpmDependencies - storedLockFile = custom-wasmjs-store/package-lock.json
+                    :kotlinStoreJsPackageLock - lockFileAutoReplace = false
+                    :kotlinStoreJsPackageLock - lockFileMismatchReport = WARNING
+                    :kotlinStoreJsPackageLock - reportNewLockFile = true
+                    :kotlinStoreWasmJsPackageLock - lockFileAutoReplace = true
+                    :kotlinStoreWasmJsPackageLock - lockFileMismatchReport = NONE
+                    :kotlinStoreWasmJsPackageLock - reportNewLockFile = false
+                    :kotlinUpgradeJsPackageLock - lockFileAutoReplace = true
+                    :kotlinUpgradeJsPackageLock - lockFileMismatchReport = NONE
+                    :kotlinUpgradeJsPackageLock - reportNewLockFile = false
+                    :kotlinUpgradeWasmJsPackageLock - lockFileAutoReplace = true
+                    :kotlinUpgradeWasmJsPackageLock - lockFileMismatchReport = NONE
+                    :kotlinUpgradeWasmJsPackageLock - reportNewLockFile = false
+                """.trimIndent(),
+                taskValues,
+            )
+
+            assertEquals(
+                mapOf("custom-js-override" to "7.0.0"),
+                readPackageJson(projectPath.resolve("build/js/shared-npm-project/package.json")).overrides,
+            )
+            assertEquals(
+                mapOf("custom-wasm-override" to "3.0.1"),
+                readPackageJson(projectPath.resolve("build/wasmJs/shared-npm-project/package.json")).overrides,
+            )
+        }
+    }
+
+    @DisplayName("KT-92506 - Without npmDependencyManagement settings, the shared npm project of the settings plugin uses the defaults")
+    @GradleTest
+    fun testSharedNpmProjectDefaultsWithSettingsPlugin(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+
+            val values = buildScriptReturn {
+                val extension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
+                buildString {
+                    appendLine(extension.js.describe("js", project.rootDir))
+                    appendLine(extension.wasmJs.describe("wasmJs", project.rootDir))
+                }
+            }.buildAndReturn()
+
+            assertEquals(
+                """
+                |js.ignoreScripts = true
+                |js.sharedNpmDependenciesMode = SHARED_IN_ROOT_PROJECT
+                |js.nodeJsVersionForDependencyResolution = ${KgpBuildConstants.DEFAULT_NODE_JS_VERSION}
+                |js.overrides = {}
+                |js.lockFile.directory = kotlin-js-store
+                |js.lockFile.mismatchReport = FAIL
+                |js.lockFile.reportNewLockFile = false
+                |js.lockFile.autoReplace = false
+                |wasmJs.ignoreScripts = true
+                |wasmJs.sharedNpmDependenciesMode = SHARED_IN_ROOT_PROJECT
+                |wasmJs.nodeJsVersionForDependencyResolution = ${KgpBuildConstants.DEFAULT_NODE_JS_VERSION}
+                |wasmJs.overrides = {}
+                |wasmJs.lockFile.directory = kotlin-js-store/wasm
+                |wasmJs.lockFile.mismatchReport = FAIL
+                |wasmJs.lockFile.reportNewLockFile = false
+                |wasmJs.lockFile.autoReplace = false
+                |""".trimMargin(),
+                values,
+            )
+        }
+    }
+
+    @DisplayName("KT-92506 - The npmDependencyManagement settings are passed to the shared npm project of the settings plugin")
+    @GradleTest
+    fun testSharedNpmProjectUsesSettingsValues(gradleVersion: GradleVersion) {
+        project(
+            "emptyKts",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview),
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+
+            settingsBuildScriptInjection {
+                settings.extensions.configure<KotlinEcosystemExtension> {
+                    listOf(js.npmDependencyManagement, wasmJs.npmDependencyManagement).forEach { npm ->
+                        npm.ignoreScripts.set(false)
+                        npm.sharedNpmDependenciesMode.set(SharedNpmDependenciesMode.DISABLED)
+                        npm.nodeJsVersionForDependencyResolution.set(NodeJsVersion("22.0.0"))
+                        npm.overrides.add("left-pad", "1.3.0")
+                        npm.lockFile.directory.set(settings.layout.settingsDirectory.dir("custom-lock-files"))
+                        npm.lockFile.mismatchReport.set(NpmLockFileMismatchReport.WARNING)
+                        npm.lockFile.reportNewLockFile.set(true)
+                        npm.lockFile.autoReplace.set(true)
+                    }
+                }
+            }
+
+            val values =
+                buildScriptReturn {
+                    val extension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
+                    buildString {
+                        appendLine(extension.js.describe("js", project.rootDir))
+                        appendLine(extension.wasmJs.describe("wasmJs", project.rootDir))
+                    }
+                }.buildAndReturn()
+
+            assertEquals(
+                """
+                |js.ignoreScripts = false
+                |js.sharedNpmDependenciesMode = DISABLED
+                |js.nodeJsVersionForDependencyResolution = 22.0.0
+                |js.overrides = {left-pad=1.3.0}
+                |js.lockFile.directory = custom-lock-files
+                |js.lockFile.mismatchReport = WARNING
+                |js.lockFile.reportNewLockFile = true
+                |js.lockFile.autoReplace = true
+                |wasmJs.ignoreScripts = false
+                |wasmJs.sharedNpmDependenciesMode = DISABLED
+                |wasmJs.nodeJsVersionForDependencyResolution = 22.0.0
+                |wasmJs.overrides = {left-pad=1.3.0}
+                |wasmJs.lockFile.directory = custom-lock-files
+                |wasmJs.lockFile.mismatchReport = WARNING
+                |wasmJs.lockFile.reportNewLockFile = true
+                |wasmJs.lockFile.autoReplace = true
+                |""".trimMargin(),
+                values,
+            )
+        }
+    }
+
+    /**
      * Only a yarn.lock is stored before the switch. After it, the shared npm project stores a new package-lock.json,
      * and the stored yarn.lock is obsolete: it is neither used nor updated.
      *
@@ -1232,3 +1428,18 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         private val lenientJson = Json { ignoreUnknownKeys = true }
     }
 }
+
+/**
+ * The values of this [NpmDependencyManagementDsl], one `name.property = value` line each, with paths relative to [rootDir].
+ */
+private fun NpmDependencyManagementDsl.describe(name: String, rootDir: File): String =
+    listOf(
+        "$name.ignoreScripts = ${ignoreScripts.orNull}",
+        "$name.sharedNpmDependenciesMode = ${sharedNpmDependenciesMode.orNull}",
+        "$name.nodeJsVersionForDependencyResolution = ${nodeJsVersionForDependencyResolution.orNull?.version}",
+        "$name.overrides = ${overrides.versions.orNull}",
+        "$name.lockFile.directory = ${lockFile.directory.orNull?.asFile?.relativeTo(rootDir)?.invariantSeparatorsPath}",
+        "$name.lockFile.mismatchReport = ${lockFile.mismatchReport.orNull}",
+        "$name.lockFile.reportNewLockFile = ${lockFile.reportNewLockFile.orNull}",
+        "$name.lockFile.autoReplace = ${lockFile.autoReplace.orNull}",
+    ).joinToString("\n")
