@@ -45,6 +45,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         // The implementation constructor can copy default values from another file.
         JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
+        JvmBuiltInsLowering::class.java,
         IndyLambdaMetafactoryLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
     ),
@@ -72,6 +73,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ),
     ARRAY_CONSTRUCTOR_CALL(ArrayConstructorLowering::class.java, JvmReturnableBlockLowering::class.java),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
+    JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -254,6 +256,9 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
 
     override fun visitCall(expression: IrCall) {
         val callee = expression.symbol.owner
+        if (LoweringTrigger.JVM_BUILTIN_CALL !in triggers && callee.mayNeedJvmBuiltInsLowering()) {
+            triggers += LoweringTrigger.JVM_BUILTIN_CALL
+        }
         if (LoweringTrigger.CONST_EVALUATION !in triggers && expression.mayNeedConstEvaluation()) {
             triggers += LoweringTrigger.CONST_EVALUATION
         }
@@ -285,6 +290,13 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
             "assert" -> triggers += LoweringTrigger.ASSERT_CALL
         }
         super.visitCall(expression)
+    }
+
+    private fun IrSimpleFunction.mayNeedJvmBuiltInsLowering(): Boolean = when (name.asString()) {
+        "compareTo", "div", "rem", "toString", "emptyArray" -> true
+        // All arrayOf and Array.of factories take a single vararg.
+        else -> parameters.singleOrNull()?.isVararg == true ||
+                dispatchReceiverParameter == null && (parent as? IrClass)?.packageFqName == StandardNames.COLLECTIONS_PACKAGE_FQ_NAME
     }
 
     private fun recordReferencedFunction(function: IrFunction) {
