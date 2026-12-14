@@ -24,6 +24,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.addToStdlib.butIf
 import org.jetbrains.kotlin.utils.addToStdlib.foldMap
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.contract
 
 internal class TypeExporter(
     private val context: TypeScriptExportContext,
@@ -122,7 +124,7 @@ internal class TypeExporter(
         }
         if (type.classId == StandardClassIds.Throwable)
             return Primitive.Throwable
-        if (type is KaFunctionType && !type.isKFunctionType && !type.isKSuspendFunctionType) {
+        if (isNonReflectFunctionType(type)) {
             return if (type.isSuspend && !config.exportableSuspendLambdas) {
                 ErrorType("Suspend functions are not supported")
             } else {
@@ -166,6 +168,19 @@ internal class TypeExporter(
             return exportClassType(type, inlineClassesShouldBeUnboxed)
         }
         error("type must be either KaClassType or KaTypeParameterType. Actual type: ${type.javaClass.name}")
+    }
+
+    @OptIn(ExperimentalContracts::class)
+    context(_: KaSession)
+    private fun isNonReflectFunctionType(type: KaType): Boolean {
+        contract {
+            returns(true) implies (type is KaFunctionType)
+        }
+
+        if (type !is KaFunctionType) return false
+        val functionTypeFamily = type.functionTypeFamily
+        return functionTypeFamily != builtinFunctionTypeFamilies.kFunction &&
+                functionTypeFamily != builtinFunctionTypeFamilies.kSuspendFunction
     }
 
     context(_: KaSession)

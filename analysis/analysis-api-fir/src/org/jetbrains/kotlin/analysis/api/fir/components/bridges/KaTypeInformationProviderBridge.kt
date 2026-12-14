@@ -27,14 +27,10 @@ import org.jetbrains.kotlin.analysis.api.types.functionTypeFamily as functionTyp
 import org.jetbrains.kotlin.analysis.api.types.hasFlexibleNullability as hasFlexibleNullabilityEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isArrayOrPrimitiveArray as isArrayOrPrimitiveArrayEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isDenotable as isDenotableEndpoint
-import org.jetbrains.kotlin.analysis.api.types.isFunctionType as isFunctionTypeEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isFunctionalInterface as isFunctionalInterfaceEndpoint
-import org.jetbrains.kotlin.analysis.api.types.isKFunctionType as isKFunctionTypeEndpoint
-import org.jetbrains.kotlin.analysis.api.types.isKSuspendFunctionType as isKSuspendFunctionTypeEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isMarkedNullable as isMarkedNullableEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isNestedArray as isNestedArrayEndpoint
 import org.jetbrains.kotlin.analysis.api.types.isNullable as isNullableEndpoint
-import org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType as isSuspendFunctionTypeEndpoint
 
 /**
  * Routes the legacy [KaTypeInformationProvider] surface through the new public `context(session: KaSession)` type-information endpoints,
@@ -57,19 +53,19 @@ internal class KaTypeInformationProviderBridge(
 
     @KaExperimentalApi
     override val KaType.isFunctionType: Boolean
-        get() = context(analysisSession) { isFunctionTypeEndpoint }
+        get() = context(analysisSession) { functionTypeFamilyEndpoint == builtinFunctionTypeFamiliesEndpoint.function }
 
     @KaExperimentalApi
     override val KaType.isKFunctionType: Boolean
-        get() = context(analysisSession) { isKFunctionTypeEndpoint }
+        get() = context(analysisSession) { functionTypeFamilyEndpoint == builtinFunctionTypeFamiliesEndpoint.kFunction }
 
     @KaExperimentalApi
     override val KaType.isSuspendFunctionType: Boolean
-        get() = context(analysisSession) { isSuspendFunctionTypeEndpoint }
+        get() = context(analysisSession) { functionTypeFamilyEndpoint == builtinFunctionTypeFamiliesEndpoint.suspendFunction }
 
     @KaExperimentalApi
     override val KaType.isKSuspendFunctionType: Boolean
-        get() = context(analysisSession) { isKSuspendFunctionTypeEndpoint }
+        get() = context(analysisSession) { functionTypeFamilyEndpoint == builtinFunctionTypeFamiliesEndpoint.kSuspendFunction }
 
     override val KaType.isNullable: Boolean
         get() = context(analysisSession) { isNullableEndpoint }
