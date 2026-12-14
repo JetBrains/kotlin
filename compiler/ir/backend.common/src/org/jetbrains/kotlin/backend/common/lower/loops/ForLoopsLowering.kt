@@ -101,14 +101,15 @@ open class ForLoopsLowering(val context: CommonBackendContext) : BodyLoweringPas
         val oldLoopToNewLoop = mutableMapOf<IrLoop, IrLoop>()
         val transformer = RangeLoopTransformer(context, container as IrSymbolOwner, oldLoopToNewLoop, loopBodyTransformer)
         irBody.transformChildrenVoid(transformer)
-
-        // Update references in break/continue.
-        irBody.transformChildrenVoid(object : IrElementTransformerVoid() {
-            override fun visitBreakContinue(jump: IrBreakContinue): IrExpression {
-                oldLoopToNewLoop[jump.loop]?.let { jump.loop = it }
-                return jump
-            }
-        })
+        if (oldLoopToNewLoop.isNotEmpty()) {
+            // Update references in break/continue.
+            irBody.transformChildrenVoid(object : IrElementTransformerVoid() {
+                override fun visitBreakContinue(jump: IrBreakContinue): IrExpression {
+                    oldLoopToNewLoop[jump.loop]?.let { jump.loop = it }
+                    return jump
+                }
+            })
+        }
     }
 }
 
