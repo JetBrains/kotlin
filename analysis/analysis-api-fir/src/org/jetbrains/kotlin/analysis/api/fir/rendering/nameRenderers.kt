@@ -6,10 +6,10 @@
 package org.jetbrains.kotlin.analysis.api.fir.rendering
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
 import org.jetbrains.kotlin.analysis.api.rendering.*
-import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.findClass
-import org.jetbrains.kotlin.analysis.api.symbols.findPackage
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -54,9 +54,9 @@ private object ClassNameRenderer : KaPieceRenderer<ClassId>(KaPiece.ClassName) {
     }
 }
 
-private object PackageRenderer : KaPieceRenderer<KaPackageSymbol>(KaPiece.Package) {
+private object PackageRenderer : KaPieceRenderer<KaPackage>(KaPiece.Package) {
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
-    override fun render(value: KaPackageSymbol, next: () -> Unit): Boolean {
+    override fun render(value: KaPackage, next: () -> Unit): Boolean {
         output.keyword(KtTokens.PACKAGE_KEYWORD)
         render(value.fqName, KaPiece.PackageName)
         return true
@@ -71,14 +71,14 @@ private object PackageNameRenderer : KaPieceRenderer<FqName>(KaPiece.PackageName
         var current = FqName.ROOT
         value.pathSegments().forEachIndexed { index, segment ->
             if (index > 0) output.punctuation(".")
-            val packageSymbol = if (linkSymbols) {
+            val segmentPackage = if (linkSymbols) {
                 current = current.child(segment)
                 findPackage(current)
             } else {
                 null
             }
-            if (packageSymbol != null) {
-                output.identifier(segment, packageSymbol)
+            if (segmentPackage != null) {
+                output.identifier(segment, segmentPackage)
             } else {
                 output.append(segment.render(), KaTextAttribute.Identifier)
             }

@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.rendering
 import com.intellij.openapi.components.service
 import org.jetbrains.kotlin.analysis.api.*
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsRendererProvider
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 import org.jetbrains.kotlin.name.Name
@@ -167,4 +168,23 @@ public fun KaRenderingOutput.identifier(name: Name, symbol: KaSymbol): KaRenderi
 
     // `Name.render()` wraps keywords and names with special characters (e.g. `<set-?>`) in backticks.
     return identifier(name.render(), symbol)
+}
+
+/** Renders [name] as an identifier, linked to [kaPackage] when [KaRenderingOption.LinkSymbols] is enabled. */
+@KaExperimentalApi
+context(session: KaSession, context: KaRenderingContext)
+public fun KaRenderingOutput.identifier(name: String, kaPackage: KaPackage): KaRenderingOutput {
+    return if (context.valueFor(KaRenderingOption.LinkSymbols)) {
+        append(name, setOf(KaTextAttribute.Identifier, KaTextAttribute.Package(kaPackage)))
+    } else {
+        append(name, KaTextAttribute.Identifier)
+    }
+}
+
+/** Renders [name] as an identifier, linked to [kaPackage] when [KaRenderingOption.LinkSymbols] is enabled. */
+@KaExperimentalApi
+context(session: KaSession, context: KaRenderingContext)
+public fun KaRenderingOutput.identifier(name: Name, kaPackage: KaPackage): KaRenderingOutput {
+    // `Name.render()` wraps keywords and names with special characters in backticks.
+    return identifier(name.render(), kaPackage)
 }

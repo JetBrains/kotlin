@@ -9,6 +9,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.analysis.api.KaConstantInitializerValue
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.expressions.expressionType
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
 import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
 import org.jetbrains.kotlin.analysis.api.scopes.staticDeclaredMemberScope
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.psi.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import kotlin.test.assertEquals
+import org.jetbrains.kotlin.analysis.api.symbols.findPackage as findPackageSymbol
 
 class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/renderer") {
     override val configurator = LLSourceLikeTestConfigurator()
@@ -247,7 +249,7 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
                 .declaredMemberScope.callables.filterIsInstance<KaKotlinPropertySymbol>().single()
             assertEquals("field: Int", KaRenderer.default.renderToString(property.backingFieldSymbol!!))
 
-            assertEquals("package kotlin", KaRenderer.default.renderToString(findPackage(FqName("kotlin"))!!))
+            assertEquals("package kotlin", KaRenderer.default.renderToString(findPackageSymbol(FqName("kotlin"))!!))
 
             val javaHolder = findClass(ClassId.topLevel(FqName("JavaHolder")))!!
             val javaFields = (javaHolder.declaredMemberScope.callables + javaHolder.staticDeclaredMemberScope.callables)
@@ -469,6 +471,27 @@ class RendererExecutionTest : AbstractAnalysisApiExecutionTest("testData/rendere
     }
 
     @Test
+    fun packageRendering(mainFile: KtFile) {
+        analyze(mainFile) {
+            val kaPackage = findPackage(FqName("foo.bar"))!!
+            assertEquals("package foo.bar", KaRenderer.default.renderWithLinks(kaPackage, KaPiece.Package))
+
+            val linkingRenderer = KaRenderer.default.copy {
+                set(KaRenderingOption.LinkSymbols, true)
+            }
+
+            assertEquals("package foo{foo}.bar{foo.bar}", linkingRenderer.renderWithLinks(kaPackage, KaPiece.Package))
+
+            val namespaceRenderer = KaRenderer.default.copy {
+                push(KaPiece.Package) { value -> output.append("namespace ${value.fqName}", KaTextAttribute.Identifier) }
+            }
+
+            assertEquals("namespace foo.bar", namespaceRenderer.renderWithLinks(kaPackage, KaPiece.Package))
+            assertEquals("namespace foo.bar", namespaceRenderer.renderToString(findPackageSymbol(FqName("foo.bar"))!!))
+        }
+    }
+
+    @Test
     fun annotationEnumEntryLinks(mainFile: KtFile) {
         analyze(mainFile) {
             val renderer = KaRenderer.default.copy {
@@ -539,6 +562,9 @@ private class LinkRenderingOutput : KaRenderingOutput {
             if (attribute is KaTextAttribute.Symbol) {
                 delegate.append("{${linkTarget(attribute.symbol)}}", KaTextAttribute.Comment)
             }
+            if (attribute is KaTextAttribute.Package) {
+                delegate.append("{${attribute.kaPackage.fqName.asString()}}", KaTextAttribute.Comment)
+            }
         }
     }
 
@@ -552,7 +578,6 @@ private class LinkRenderingOutput : KaRenderingOutput {
         val target = when (symbol) {
             is KaClassLikeSymbol -> symbol.classId?.asFqNameString()
             is KaCallableSymbol -> symbol.callableId?.asSingleFqName()?.asString()
-            is KaPackageSymbol -> symbol.fqName.asString()
             is KaNamedSymbol -> symbol.name.asString()
             else -> null
         }

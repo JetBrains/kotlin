@@ -75,10 +75,12 @@ public class KaRenderingOption<T> private constructor(public val defaultValue: T
             create { _, modifiers -> modifiers }
 
         /**
-         * Whether rendered identifiers are linked to the symbols they reference via [KaTextAttribute.Symbol].
+         * Whether rendered identifiers are linked to the symbols they reference via [KaTextAttribute.Symbol],
+         * and to the packages they reference via [KaTextAttribute.Package].
          *
-         * When disabled, renderers also skip the symbol resolution which is only needed for linking, such as resolving the segments of
-         * qualified class and package names. Disabled by default, as an output which produces plain text drops the links anyway.
+         * When disabled, renderers also skip the lookups which are only needed for linking,
+         * such as resolving the segments of qualified class and package names.
+         * Disabled by default, as an output which produces plain text drops the links anyway.
          */
         public val LinkSymbols: KaRenderingOption<Boolean> =
             create(false)
