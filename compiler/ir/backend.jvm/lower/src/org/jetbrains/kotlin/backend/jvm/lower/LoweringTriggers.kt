@@ -22,7 +22,9 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.getPrimitiveType
 import org.jetbrains.kotlin.ir.types.isNumber
+import org.jetbrains.kotlin.ir.types.isStringClassType
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -128,11 +130,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
 
     override fun visitProperty(declaration: IrProperty) {
         if (declaration.isLateinit && !declaration.isFakeOverride) triggers += LoweringTrigger.LATEINIT
-        if (declaration.getRichPropertyReferenceForOptimizableDelegatedProperty() != null ||
-            declaration.getSingletonOrConstantForOptimizableDelegatedProperty() != null
-        ) {
-            triggers += LoweringTrigger.OPTIMIZABLE_DELEGATED_PROPERTY
-        }
+        if (declaration.mayHaveOptimizableDelegate()) triggers += LoweringTrigger.OPTIMIZABLE_DELEGATED_PROPERTY
         if (declaration.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic)) triggers += LoweringTrigger.JVM_STATIC
         super.visitProperty(declaration)
     }
@@ -258,6 +256,16 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
         val receiverType = arguments.firstOrNull()?.type ?: return false
         return receiverType.isKFunction() || receiverType.isKSuspendFunction()
     }
+
+    private fun IrProperty.mayHaveOptimizableDelegate(): Boolean =
+        isDelegated && !isFakeOverride && when (val delegate = backingField?.initializer?.expression) {
+            is IrRichPropertyReference -> getRichPropertyReferenceForOptimizableDelegatedProperty() != null
+            // ConstEvaluationLowering can fold the delegate itself or the receiver of a default getter.
+            is IrGetField, is IrStringConcatenation -> true
+            is IrCall -> delegate.symbol.owner.origin == IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR ||
+                    delegate.type.getPrimitiveType() != null || delegate.type.isStringClassType() || delegate.type.isUnsigned()
+            else -> getSingletonOrConstantForOptimizableDelegatedProperty() != null
+        }
 
     private fun IrClass.isCollectionSubtype(): Boolean =
         collectionSubtypes.getOrPut(this) {
