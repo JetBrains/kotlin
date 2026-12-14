@@ -153,6 +153,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmInterfacePrivateFieldsLowering::class.java,
         InterfaceLowering::class.java,
         AdditionalClassAnnotationLowering::class.java,
+        AnnotationLowering::class.java,
     ),
     INTERFACE_SUPER_CALL(InterfaceSuperCallsLowering::class.java),
     INNER_CLASS(
