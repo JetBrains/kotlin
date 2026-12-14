@@ -13,7 +13,7 @@ class C {
 // LANGUAGE: -CompanionBlocks -CompanionExtensions
 // FILE: m2.kt
 fun test() {
-    <!PRE_RELEASE_CLASS, PRE_RELEASE_CLASS!>C()<!>
+    C()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, integerLiteral, propertyDeclaration */
