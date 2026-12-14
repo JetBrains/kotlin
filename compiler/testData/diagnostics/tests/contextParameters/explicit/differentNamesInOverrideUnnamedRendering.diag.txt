@@ -1,0 +1,5 @@
+/differentNamesInOverrideUnnamedRendering.kt:15:13: warning: The corresponding parameter in the supertype 'I' is named '<unused var>'. This may cause problems when calling this function with named arguments.
+
+/differentNamesInOverrideUnnamedRendering.kt:18:13: warning: The corresponding parameter in the supertype 'I' is named 's'. This may cause problems when calling this function with named arguments.
+
+/differentNamesInOverrideUnnamedRendering.kt:32:1: warning: Names '<unused var>' and 's' of parameter #0 conflict in the following members of supertypes: 'context(_: String) fun foo(): Unit' defined in 'A', 'context(s: String) fun foo(): Unit' defined in 'B'. This may cause problems when calling this function with named arguments.
