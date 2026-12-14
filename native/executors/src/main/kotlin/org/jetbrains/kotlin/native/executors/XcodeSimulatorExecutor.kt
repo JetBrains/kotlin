@@ -121,23 +121,14 @@ class XcodeSimulatorExecutor(
     }
 
     private fun getSimulatorRuntime(): SimulatorRuntimeDescriptor {
-        val simulatorRuntimeOrNull = {
-            getSimulatorRuntimesFor(
-                    json = simctl("list", "runtimes", "--json"),
-                    family = target.family,
-                    osMinVersion = configurables.sdkVersion
-            ).firstOrNull {
-                it.supportedDeviceTypes.any { deviceType -> deviceType.identifier == deviceId }
-            }
-        }
         // If the simulator runtime already exists, nothing to do.
-        simulatorRuntimeOrNull()?.let { return it }
+        selectSimulatorRuntimeOrNull()?.let { return it }
 
         // Download this platform if not available
         logger.info("Runtime for the $deviceId is not available. Downloading runtimes for $target with Xcode")
         downloadRuntimeFor(simulatorOsName(target.family))
 
-        return checkNotNull(simulatorRuntimeOrNull()) {
+        return checkNotNull(selectSimulatorRuntimeOrNull()) {
             """
             |Runtime is not available for the selected $deviceId. Check Xcode installation.
             |sdkVersion = ${configurables.sdkVersion}
@@ -151,6 +142,58 @@ class XcodeSimulatorExecutor(
             |-----
             """.trimMargin()
         }
+    }
+
+    /**
+     * Returns the available simulator runtime for [deviceId], or null if there is none.
+     *
+     * Prefers the runtime matching the SDK of the active Xcode (the one `xcrun` resolves through `xcode-select` / `DEVELOPER_DIR`).
+     * Falls back to the newest runtime of at least [AppleConfigurables.sdkVersion] version.
+     */
+    private fun selectSimulatorRuntimeOrNull(): SimulatorRuntimeDescriptor? {
+        val runtimes = getSimulatorRuntimesFor(
+            json = simctl("list", "runtimes", "--json"),
+            family = target.family,
+            osMinVersion = configurables.sdkVersion
+        ).filter { it.supportedDeviceTypes.any { deviceType -> deviceType.identifier == deviceId } }
+        if (runtimes.isEmpty()) return null
+
+        val activeSdkVersion = activeSimulatorSdkVersionOrNull()
+        if (activeSdkVersion != null) {
+            runtimes.firstOrNull { compareStringsAsVersions(it.version, activeSdkVersion) == 0 }
+                ?.let { return it }
+            logger.warning(
+                "No available simulator runtime for $deviceId matches the $activeSdkVersion SDK " +
+                        "of the active Xcode; falling back to the newest available runtime"
+            )
+        }
+
+        // The newest of the remaining runtimes; `maxWithOrNull` keeps the first maximal element,
+        // so the selection does not depend on the order of `simctl list`.
+        return runtimes.maxWithOrNull { a, b -> compareStringsAsVersions(a.version, b.version) }
+    }
+
+    /** The version of the simulator SDK shipped with the active Xcode, or null if it cannot be determined. */
+    private fun activeSimulatorSdkVersionOrNull(): String? {
+        val simulatorSdkName = when (target.family) {
+            Family.IOS -> "iphonesimulator"
+            Family.TVOS -> "appletvsimulator"
+            Family.WATCHOS -> "watchsimulator"
+            else -> return null
+        }
+        val activeSdkVersion = runCatching {
+            hostExecutor.runProcess("/usr/bin/xcrun", "--sdk", simulatorSdkName, "--show-sdk-version") {
+                timeout = 30.seconds
+            }.stdout.trim()
+        }.onFailure {
+            logger.warning("Failed to determine the $simulatorSdkName SDK version of the active Xcode: $it")
+        }.getOrNull() ?: return null
+
+        if (!Regex("""\d+(\.\d+)*""").matches(activeSdkVersion)) {
+            logger.warning("Unexpected $simulatorSdkName SDK version of the active Xcode: '$activeSdkVersion'")
+            return null
+        }
+        return activeSdkVersion
     }
 
     private val downloadRuntimeResultByOsName = mutableMapOf<String, Result<Unit>>()
