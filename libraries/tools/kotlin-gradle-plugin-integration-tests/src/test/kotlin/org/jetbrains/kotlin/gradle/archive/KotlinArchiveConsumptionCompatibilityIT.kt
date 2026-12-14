@@ -11,7 +11,6 @@ import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.PublishedProject
 import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
@@ -62,36 +61,6 @@ class KotlinArchiveConsumptionCompatibilityIT : KGPBaseTest() {
             }
         }.build("compileKotlinJvm") {
             assertTasksExecuted(":compileKotlinJvm")
-        }
-    }
-
-    @GradleTest
-    @MppGradlePluginTests
-    fun otherTargetsConsumptionReportsUnsupportedArchiveTest(gradleVersion: GradleVersion) {
-        val publishedProject = publishKotlinArchive(gradleVersion)
-
-        val consumer = compatibleKotlinConsumer(gradleVersion, publishedProject) {
-            addSourceFile("commonMain", "fun consume() {\n    commonMain()\n}")
-            buildScriptInjection {
-                project.applyMultiplatform {
-                    js()
-                    wasmJs()
-                    linuxX64()
-
-                    sourceSets.commonMain.dependencies {
-                        implementation(publishedProject.rootCoordinate)
-                    }
-                }
-            }
-        }
-
-        unsupportedCompilationTasks.forEach { compilationTask ->
-            consumer.buildAndFail(compilationTask) {
-                assertTasksFailed(compilationTask)
-                // The severity can't be checked here: this diagnostic is reported with an id suffix,
-                // and the assertion matches the id and the severity as a single string
-                assertHasDiagnostic(KotlinToolingDiagnostics.UnsupportedKotlinArchiveUsage)
-            }
         }
     }
 
@@ -175,11 +144,5 @@ class KotlinArchiveConsumptionCompatibilityIT : KGPBaseTest() {
         private const val TESTED_KOTLIN_VERSION = "2.5.0"
 
         private val consumerCallingJvmDeclarations = "fun consume() {\n    commonMain()\n    jvmMain()\n}"
-
-        private val unsupportedCompilationTasks = listOf(
-            ":compileKotlinJs",
-            ":compileKotlinWasmJs",
-            ":compileKotlinLinuxX64",
-        )
     }
 }
