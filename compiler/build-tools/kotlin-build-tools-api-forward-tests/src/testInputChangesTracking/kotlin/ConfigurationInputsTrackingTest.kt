@@ -23,9 +23,9 @@ import org.jetbrains.kotlin.buildtools.forward.tests.compilation.assertions.asse
 import org.jetbrains.kotlin.buildtools.forward.tests.compilation.assertions.assertLogDoesNotContainPatterns
 import org.jetbrains.kotlin.buildtools.forward.tests.compilation.model.BtaV2StrategyAgnosticCompilationTest
 import org.jetbrains.kotlin.buildtools.forward.tests.compilation.model.LogLevel
+import org.jetbrains.kotlin.buildtools.forward.tests.compilation.model.getDaemonLegacyMode
 import org.jetbrains.kotlin.buildtools.forward.tests.compilation.model.jvmProject
 import org.jetbrains.kotlin.test.TestMetadata
-import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.junit.jupiter.api.DisplayName
 
 class ConfigurationInputsTrackingTest : BaseCompilationTest() {
@@ -517,7 +517,6 @@ class ConfigurationInputsTrackingTest : BaseCompilationTest() {
     }
 
     private fun expectedLogLevel(strategyConfig: CompilerExecutionStrategyConfiguration, kotlinToolchains: KotlinToolchains): LogLevel =
-        if (strategyConfig.second is ExecutionPolicy.WithDaemon &&
-            KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) < KotlinToolingVersion("2.5.20-SNAPSHOT")
-        ) LogLevel.DEBUG else LogLevel.INFO // TODO: KT-85024
+        if (strategyConfig.second is ExecutionPolicy.WithDaemon && getDaemonLegacyMode(kotlinToolchains))
+            LogLevel.DEBUG else LogLevel.INFO // TODO: KT-85024
 }

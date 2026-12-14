@@ -109,7 +109,6 @@ class IncrementalCompilationSmokeTest : BaseCompilationTest() {
     @BtaV2PlatformAgnosticCompilationTest
     @TestMetadata("js-ic-basic")
     fun inProcessAndDaemonIcCachesMatch(projectCreator: ProjectWithPolicyCreator, toolchains: KotlinToolchains) {
-        assumeTrue(KotlinToolingVersion(toolchains.getCompilerVersion()) >= KotlinToolingVersion(2, 5, 20, "snapshot"))
 
         fun collectCaches(cachesDir: Path): Map<String, ByteArray> {
             if (!cachesDir.exists()) return emptyMap()

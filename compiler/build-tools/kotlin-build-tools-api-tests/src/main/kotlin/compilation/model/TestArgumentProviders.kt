@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.buildtools.tests.compilation.model
 
 import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
-import org.jetbrains.kotlin.buildtools.tests.compilation.connectToDebugServer
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.Scenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jsScenario
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.jvmScenario
@@ -298,14 +297,26 @@ private fun ClassLoader.withoutV2Implementation(): ClassLoader = object : ClassL
         if (name == "META-INF/services/${KotlinToolchains::class.java.name}") Collections.emptyEnumeration() else super.getResources(name)
 }
 
-private fun ExecutionPolicy.WithDaemon.Builder.configureUserDir(kotlinToolchains: KotlinToolchains) {
-    if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) >= KotlinToolingVersion(
+fun getDaemonLegacyMode(kotlinToolchains: KotlinToolchains): Boolean {
+    if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) < KotlinToolingVersion(
             2,
             5,
             20,
             "snapshot"
-        ) && System.getProperty("kotlin.buildtools.daemon.legacy.mode")?.toBoolean() != true
+        )
     ) {
+        return true
+    }
+    return System.getProperty("kotlin.buildtools.daemon.legacy.mode")?.toBoolean()
+        ?: btaClassloader.loadClass("org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImplKt")
+            .getDeclaredField("PROPERTY_DAEMON_LEGACY_MODE_DEFAULT")
+            .apply { isAccessible = true }
+            .getBoolean(null)
+}
+
+
+private fun ExecutionPolicy.WithDaemon.Builder.configureUserDir(kotlinToolchains: KotlinToolchains) {
+    if (!getDaemonLegacyMode(kotlinToolchains)) {
         val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
         this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
             "Duser.dir=${newUserDir.absolute()}"

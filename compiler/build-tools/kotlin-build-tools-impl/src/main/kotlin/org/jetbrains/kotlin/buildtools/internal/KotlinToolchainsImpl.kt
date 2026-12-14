@@ -32,6 +32,7 @@ import java.util.concurrent.*
 private const val DEFAULT_CLASSLOADERS_CACHE_SIZE = 10
 private const val PROPERTY_CLASSLOADERS_CACHE_SIZE = "kotlin.buildtools.classloaders.cache.size"
 private const val PROPERTY_DAEMON_LEGACY_MODE = "kotlin.buildtools.daemon.legacy.mode"
+private const val PROPERTY_DAEMON_LEGACY_MODE_DEFAULT = false
 
 internal class KotlinToolchainsImpl : KotlinToolchains {
     val toolchains: ConcurrentHashMap<Class<*>, KotlinToolchains.Toolchain> = ConcurrentHashMap()
@@ -39,7 +40,7 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
         System.getProperty(PROPERTY_CLASSLOADERS_CACHE_SIZE)?.toIntOrNull() ?: DEFAULT_CLASSLOADERS_CACHE_SIZE,
         this::class.java.classLoader
     )
-    private val daemonLegacyMode = System.getProperty(PROPERTY_DAEMON_LEGACY_MODE)?.toBoolean() ?: false
+    private val daemonLegacyMode = System.getProperty(PROPERTY_DAEMON_LEGACY_MODE)?.toBoolean() ?: PROPERTY_DAEMON_LEGACY_MODE_DEFAULT
 
     var executor: ExecutorService? = null
 

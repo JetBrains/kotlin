@@ -227,3 +227,19 @@ fun KotlinToolchains.supportsJs() = KotlinToolingVersion(getCompilerVersion()).t
 fun KotlinToolchains.supportsWasm() = KotlinToolingVersion(getCompilerVersion()).toKotlinVersion() >= KotlinVersion(2, 4, 20)
 fun KotlinToolchains.supportsMetadata() = KotlinToolingVersion(getCompilerVersion()).toKotlinVersion() >= KotlinVersion(2, 4, 20)
 
+fun getDaemonLegacyMode(kotlinToolchains: KotlinToolchains): Boolean {
+    if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) < KotlinToolingVersion(
+            2,
+            5,
+            20,
+            "snapshot"
+        )
+    ) {
+        return true
+    }
+    return System.getProperty("kotlin.buildtools.daemon.legacy.mode")?.toBoolean()
+        ?: btaClassloader.loadClass("org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImplKt")
+            .getDeclaredField("PROPERTY_DAEMON_LEGACY_MODE_DEFAULT")
+            .apply { isAccessible = true }
+            .getBoolean(null)
+}
