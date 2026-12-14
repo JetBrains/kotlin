@@ -65,8 +65,8 @@ DOs and DON'Ts:
 The message is often the only thing the user sees — it must be understandable and actionable without any other source:
 
 - **Language**: understandable without advanced Gradle knowledge — describe what happened in terms of the user's own build (their targets, properties, build script), not KGP internals or Gradle lifecycle jargon.
-- **Title**: short, names the problem, includes the offending item (target, source set, property).
-- **Description**: the *consequence* — what breaks and why — not just what was detected. Include the project name/path so users in multi-project builds can tell which module it came from.
+- **Title**: short, only names the problem, does not include any contextual information.
+- **Description**: the *consequence* — what breaks and why — not just what was detected. Include the project name/path so users in multi-project builds can tell which module it came from, and any relevant data points - target, source set, property, etc.
 - **Predefined group**: choose a `DiagnosticGroup` that best fits the problem. Go with `Kgp.Default` and/or consult the development team when in doubt. 
 - **Solutions**: each a single concrete step, to fix or to investigate. Prefer one; add more only for genuinely distinct fixes.
 - Attach a stacktrace when *where it was reported from* matters more than the message (e.g. which DSL call triggered it).
@@ -75,6 +75,7 @@ DOs and DON'Ts:
 
 - **DO** say exactly what to do ("rename the duplicated source sets") — the user should never have to reverse-engineer the fix.
 - **DO** have a technical writer review the text — they catch what authors gloss over: jargon, unactionable steps, missing links.
+- **DON'T** parameterize the title - it _has_ to be static. Include any dynamic information in the description.
 - **DON'T** restate the title as the description, or offer "solutions" like "check your configuration" — a step the user can't perform is noise.
 - **DON'T** lean on KGP-internal vocabulary (lifecycle stages, internal class names) — the reader is a build author, not a KGP developer.
 
