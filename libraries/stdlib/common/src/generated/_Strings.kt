@@ -2327,9 +2327,9 @@ public fun CharSequence.chunked(size: Int): List<String> {
 
 /**
  * Splits this char sequence into several char sequences each not exceeding the given [size]
- * and applies the given [transform] function to an each.
+ * and applies the given [transform] function to each.
  * 
- * @return list of results of the [transform] applied to an each char sequence.
+ * @return list of results of the [transform] applied to each char sequence.
  * 
  * Note that the char sequence passed to the [transform] function is ephemeral and is valid only inside that function.
  * You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -2360,9 +2360,9 @@ public fun CharSequence.chunkedSequence(size: Int): Sequence<String> {
 
 /**
  * Splits this char sequence into several char sequences each not exceeding the given [size]
- * and applies the given [transform] function to an each.
+ * and applies the given [transform] function to each.
  * 
- * @return sequence of results of the [transform] applied to an each char sequence.
+ * @return sequence of results of the [transform] applied to each char sequence.
  * 
  * Note that the char sequence passed to the [transform] function is ephemeral and is valid only inside that function.
  * You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -2426,7 +2426,7 @@ public inline fun String.partition(predicate: (Char) -> Boolean): Pair<String, S
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this char sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -2439,7 +2439,7 @@ public fun CharSequence.windowed(size: Int, step: Int = 1, partialWindows: Boole
 
 /**
  * Returns a list of results of applying the given [transform] function to
- * an each char sequence representing a view over the window of the given [size]
+ * each char sequence representing a view over the window of the given [size]
  * sliding along this char sequence with the given [step].
  * 
  * Note that the char sequence passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -2448,7 +2448,7 @@ public fun CharSequence.windowed(size: Int, step: Int = 1, partialWindows: Boole
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this char sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -2479,7 +2479,7 @@ public fun <R> CharSequence.windowed(size: Int, step: Int = 1, partialWindows: B
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this char sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -2492,7 +2492,7 @@ public fun CharSequence.windowedSequence(size: Int, step: Int = 1, partialWindow
 
 /**
  * Returns a sequence of results of applying the given [transform] function to
- * an each char sequence representing a view over the window of the given [size]
+ * each char sequence representing a view over the window of the given [size]
  * sliding along this char sequence with the given [step].
  * 
  * Note that the char sequence passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -2501,7 +2501,7 @@ public fun CharSequence.windowedSequence(size: Int, step: Int = 1, partialWindow
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this char sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 

@@ -712,7 +712,7 @@ public inline fun <reified A : BasicFileAttributes> Path.readAttributes(vararg o
  * So the names are comma-separated and optionally prefixed by the attribute view type name, `basic` by default.
  * The special `*` attribute name can be used to read all attributes of the specified view.
  *
- * @return a [Map<String, Any?>][Map] having an entry for an each attribute read, where the key is the attribute name and the value is the attribute value.
+ * @return a [Map<String, Any?>][Map] having an entry for each attribute read, where the key is the attribute name and the value is the attribute value.
  * @throws UnsupportedOperationException if the attribute view is not supported.
  * @throws IllegalArgumentException if no attributes are specified or an unrecognized attribute is specified.
  * @see Files.readAttributes
