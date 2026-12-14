@@ -22,6 +22,7 @@ common {
         "-Dorg.gradle.parallel=false",
         "--no-build-cache",
         "-Pkotlin.build.report.output=json",
+        "-Pkapt.header.mode=true",
     ]
     warm-ups = 2
     iterations = 20
