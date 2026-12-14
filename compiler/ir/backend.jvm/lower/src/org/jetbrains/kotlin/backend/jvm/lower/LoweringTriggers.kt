@@ -57,8 +57,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FlattenStringConcatenationLowering::class.java,
         FunctionNVarargBridgeLowering::class.java,
         JvmDefaultParameterInjector::class.java,
+        VarargLowering::class.java,
     ),
-    POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
+    POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     NESTED_CLASS(JvmInventNamesForLocalClasses::class.java),
     DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
@@ -92,8 +93,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java),
     LARGE_ARITY(FunctionNVarargBridgeLowering::class.java),
-    DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java),
-    OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java),
+    DEFAULT_PARAMETER(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
+    OMITTED_ARGUMENT(JvmDefaultParameterInjector::class.java, VarargLowering::class.java),
+    VARARG(VarargLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -232,6 +234,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
         if (expression.origin == IrStatementOrigin.FOR_LOOP) triggers += LoweringTrigger.FOR_LOOP
         if (expression is IrReturnableBlock) triggers += LoweringTrigger.RETURNABLE_BLOCK
         super.visitBlock(expression)
+    }
+
+    override fun visitVararg(expression: IrVararg) {
+        triggers += LoweringTrigger.VARARG
+        super.visitVararg(expression)
     }
 
     override fun visitTypeOperator(expression: IrTypeOperatorCall) {
