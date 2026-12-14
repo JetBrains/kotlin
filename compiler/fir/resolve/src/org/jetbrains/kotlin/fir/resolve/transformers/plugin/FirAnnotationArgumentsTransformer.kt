@@ -93,9 +93,6 @@ private class FirDeclarationsResolveTransformerForAnnotationArguments(
             regularClass.transformAnnotations(this, ResolutionMode.ContextIndependent)
             regularClass.transformTypeParameters(this, ResolutionMode.ContextIndependent)
             regularClass.transformSuperTypeRefs(this, ResolutionMode.ContextIndependent)
-            regularClass.contextParameters.forEach {
-                it.transformSingle(this, ResolutionMode.ContextIndependent)
-            }
         }
 
         doTransformRegularClassContent(regularClass, data)

@@ -135,13 +135,6 @@ class FirRegularClassSymbol(
             lazyResolveToPhase(FirResolvePhase.COMPANION_GENERATION)
             return companionObjectSymbol
         }
-
-    val resolvedContextParameters: List<FirValueParameter>
-        get() {
-            if (fir.contextParameters.isEmpty()) return emptyList()
-            lazyResolveToPhase(FirResolvePhase.TYPES)
-            return fir.contextParameters
-        }
 }
 
 class FirAnonymousObjectSymbol(

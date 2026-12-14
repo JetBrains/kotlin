@@ -106,9 +106,6 @@ internal object LLFirPhaseUpdater {
         }
 
         when (element) {
-            is FirRegularClass -> {
-                element.contextParameters.forEach { updatePhaseForNonLocals(it, newPhase, isTargetDeclaration = false) }
-            }
             is FirScript -> {
                 element.receivers.forEach { updatePhaseForNonLocals(it, newPhase, isTargetDeclaration = false) }
             }

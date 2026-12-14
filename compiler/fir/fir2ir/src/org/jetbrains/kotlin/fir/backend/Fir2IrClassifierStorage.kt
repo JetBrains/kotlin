@@ -51,8 +51,6 @@ class Fir2IrClassifierStorage(
 
     private val earlierSnippetsCache: MutableMap<FirReplSnippetSymbol, IrClass> = mutableMapOf()
 
-    private val fieldsForContextReceivers: MutableMap<IrClass, List<IrField>> = mutableMapOf()
-
     private val localStorage: Fir2IrLocalClassStorage = Fir2IrLocalClassStorage(
         // Using existing cache is necessary here to be able to serialize local classes from common code in expression codegen
         commonMemberStorage.localClassCache
@@ -72,9 +70,6 @@ class Fir2IrClassifierStorage(
         classCache.values.forEach { block(it) }
         typeAliasCache.values.forEach { block(it) }
         enumEntryCache.values.forEach { block(it) }
-        fieldsForContextReceivers.values.forEach { fields ->
-            fields.forEach { block(it.symbol) }
-        }
     }
 
     private var processMembersOfClassesOnTheFlyImmediately = false
