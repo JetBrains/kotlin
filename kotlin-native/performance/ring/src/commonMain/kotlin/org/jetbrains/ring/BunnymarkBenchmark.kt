@@ -103,7 +103,7 @@ inline fun <T : FSprites> T.fastForEach(callback: T.(sprite: FSprite) -> Unit) {
     }
 }
 
-value class FSprite(val id: Int) {
+inline value class FSprite(val id: Int) {
     inline val offset get() = id
     inline val index get() = offset / FSprites.STRIDE
 }
