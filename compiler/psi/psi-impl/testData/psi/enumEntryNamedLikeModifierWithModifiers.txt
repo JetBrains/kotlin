@@ -8,6 +8,8 @@ KtFile: enumEntryNamedLikeModifierWithModifiers.kt
     PsiWhiteSpace('\n')
     PsiComment(EOL_COMMENT)('// ISSUE: KT-90707')
     PsiWhiteSpace('\n')
+    PsiComment(EOL_COMMENT)('// ISSUE: KT-90777')
+    PsiWhiteSpace('\n')
     MODIFIER_LIST
       PsiElement(enum)('enum')
     PsiWhiteSpace(' ')
@@ -98,7 +100,7 @@ KtFile: enumEntryNamedLikeModifierWithModifiers.kt
       PsiElement(RBRACE)('}')
   PsiWhiteSpace('\n\n')
   CLASS
-    PsiComment(EOL_COMMENT)('// `context` followed by `(` is still parsed as a context parameter list, not as an entry name')
+    PsiComment(EOL_COMMENT)('// `context(...)` followed by `,`, `;`, `}`, `(`, or `{` is parsed as an entry name with arguments')
     PsiWhiteSpace('\n')
     MODIFIER_LIST
       PsiElement(enum)('enum')
@@ -121,26 +123,60 @@ KtFile: enumEntryNamedLikeModifierWithModifiers.kt
     PsiWhiteSpace(' ')
     CLASS_BODY
       PsiElement(LBRACE)('{')
-      PsiErrorElement:Expecting ';' after the last enum entry or '}' to close enum class body
-        <empty list>
       PsiWhiteSpace('\n    ')
-      MODIFIER_LIST
-        CONTEXT_PARAMETER_LIST
-          PsiElement(context)('context')
-          PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            TYPE_REFERENCE
-              PsiErrorElement:Type expected
-                PsiElement(OPEN_QUOTE)('"')
-          PsiErrorElement:Expecting comma or ')'
-            <empty list>
-          PsiErrorElement:Expecting ')'
-            PsiElement(CLOSING_QUOTE)('"')
-      PsiErrorElement:Expecting member declaration
-        PsiElement(RPAR)(')')
-      PsiErrorElement:Expecting member declaration
+      ENUM_ENTRY
+        PsiElement(IDENTIFIER)('context')
+        INITIALIZER_LIST
+          SUPER_TYPE_CALL_ENTRY
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION
+                    <empty list>
+            VALUE_ARGUMENT_LIST
+              PsiElement(LPAR)('(')
+              VALUE_ARGUMENT
+                STRING_TEMPLATE
+                  PsiElement(OPEN_QUOTE)('"')
+                  PsiElement(CLOSING_QUOTE)('"')
+              PsiElement(RPAR)(')')
         PsiElement(COMMA)(',')
+        PsiWhiteSpace('\n    ')
+        PsiElement(SEMICOLON)(';')
+      PsiWhiteSpace('\n')
+      PsiElement(RBRACE)('}')
+  PsiWhiteSpace('\n\n')
+  CLASS
+    PsiComment(EOL_COMMENT)('// `context(...)` followed by an entry name is still parsed as a context parameter list')
+    PsiWhiteSpace('\n')
+    MODIFIER_LIST
+      PsiElement(enum)('enum')
+    PsiWhiteSpace(' ')
+    PsiElement(class)('class')
+    PsiWhiteSpace(' ')
+    PsiElement(IDENTIFIER)('E3')
+    PsiWhiteSpace(' ')
+    CLASS_BODY
+      PsiElement(LBRACE)('{')
       PsiWhiteSpace('\n    ')
-      PsiElement(SEMICOLON)(';')
+      ENUM_ENTRY
+        MODIFIER_LIST
+          CONTEXT_PARAMETER_LIST
+            PsiElement(context)('context')
+            PsiElement(LPAR)('(')
+            VALUE_PARAMETER
+              PsiElement(IDENTIFIER)('c')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION
+                    PsiElement(IDENTIFIER)('String')
+            PsiElement(RPAR)(')')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('FIRST')
+        PsiElement(COMMA)(',')
+        PsiWhiteSpace('\n    ')
+        PsiElement(SEMICOLON)(';')
       PsiWhiteSpace('\n')
       PsiElement(RBRACE)('}')

@@ -613,6 +613,11 @@ public class KotlinParsing extends AbstractKotlinParsing {
                 }
             }
             else if (at(CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) == LPAR) {
+                if (isParenthesizedContextFollowedBy(noModifiersBefore)) {
+                    // Like a modifier, `context` followed by a token from `noModifiersBefore` is an identifier,
+                    // e.g., the name of the enum entry `context("")`.
+                    break;
+                }
                 PsiBuilder.Marker contextMarker = mark();
                 if (!parseContextParameterList(false) && localDeclaration) {
                     // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
@@ -633,6 +638,25 @@ public class KotlinParsing extends AbstractKotlinParsing {
         }
 
         return empty;
+    }
+
+    /**
+     * Checks if the parentheses after the `context` keyword are followed by a token from {@code followSet}.
+     */
+    private boolean isParenthesizedContextFollowedBy(@NotNull TokenSet followSet) {
+        assert _at(CONTEXT_KEYWORD);
+        PsiBuilder.Marker marker = mark();
+        advance(); // CONTEXT_KEYWORD
+        int depth = 0;
+        do {
+            if (at(LPAR)) depth++;
+            else if (at(RPAR)) depth--;
+            advance();
+        }
+        while (depth > 0 && !eof());
+        boolean result = depth == 0 && atSet(followSet);
+        marker.rollbackTo();
+        return result;
     }
 
     private boolean doParseModifierList(

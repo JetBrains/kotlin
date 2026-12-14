@@ -50,7 +50,23 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=String]
     CLASS_BODY
-      MODIFIER_LIST[]
-        CONTEXT_PARAMETER_LIST
-          VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
-            TYPE_REFERENCE
+      ENUM_ENTRY[classId=null, fqName=E2.context, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=context, superNames=[E2]]
+        INITIALIZER_LIST
+          SUPER_TYPE_CALL_ENTRY
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION[referencedName=E2]
+            VALUE_ARGUMENT_LIST
+              VALUE_ARGUMENT[isSpread=false]
+                STRING_TEMPLATE
+  CLASS[classId=/E3, fqName=E3, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=E3, superNames=[]]
+    MODIFIER_LIST[enum]
+    CLASS_BODY
+      ENUM_ENTRY[classId=null, fqName=E3.FIRST, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=FIRST, superNames=[]]
+        MODIFIER_LIST[]
+          CONTEXT_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=c]
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=String]

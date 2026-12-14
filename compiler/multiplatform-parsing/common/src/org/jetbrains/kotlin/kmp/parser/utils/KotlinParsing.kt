@@ -777,6 +777,11 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
                     beforeAnnotationMarker.drop()
                 }
             } else if (atWithRemap(KotlinSyntaxElementTypes.CONTEXT_KEYWORD) && annotationParsingMode.allowContextList && lookahead(1) === KotlinSyntaxElementTypes.LPAR) {
+                if (isParenthesizedContextFollowedBy(noModifiersBefore)) {
+                    // Like a modifier, `context` followed by a token from `noModifiersBefore` is an identifier,
+                    // e.g., the name of the enum entry `context("")`.
+                    break
+                }
                 val contextMarker = mark()
                 if (!parseContextParameterList(false) && localDeclaration) {
                     // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
@@ -795,6 +800,23 @@ internal class KotlinParsing private constructor(builder: SemanticWhitespaceAwar
         }
 
         return empty
+    }
+
+    /**
+     * Checks if the parentheses after the `context` keyword are followed by a token from [followSet].
+     */
+    private fun isParenthesizedContextFollowedBy(followSet: SyntaxElementTypeSet): Boolean {
+        val marker = mark()
+        advance() // CONTEXT_KEYWORD
+        var depth = 0
+        do {
+            if (at(KotlinSyntaxElementTypes.LPAR)) depth++
+            else if (at(KotlinSyntaxElementTypes.RPAR)) depth--
+            advance()
+        } while (depth > 0 && !eof())
+        val result = depth == 0 && atSet(followSet)
+        marker.rollbackTo()
+        return result
     }
 
     private fun doParseModifierList(
