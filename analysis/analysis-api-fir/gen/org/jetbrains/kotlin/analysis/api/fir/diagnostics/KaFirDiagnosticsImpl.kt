@@ -6319,6 +6319,11 @@ internal class JvmExposeBoxedCannotExposeSealedConstructorImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.JvmExposeBoxedCannotExposeSealedConstructor
 
+internal class JvmExposeBoxedCannotExposeUnionTypeImpl(
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.JvmExposeBoxedCannotExposeUnionType
+
 internal class JvmExposeBoxedCanBeReplacedWithJvmNameImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,

@@ -25,10 +25,14 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.java.findJvmNameValue
 import org.jetbrains.kotlin.fir.propertyIfAccessor
+import org.jetbrains.kotlin.fir.resolve.forEachExpandedType
 import org.jetbrains.kotlin.fir.resolve.getContainingClass
 import org.jetbrains.kotlin.fir.resolve.getContainingDeclaration
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeUnionType
 import org.jetbrains.kotlin.fir.types.FirTypeRef
+import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
@@ -144,6 +148,29 @@ object FirJvmExposeBoxedChecker : FirBasicDeclarationChecker(MppCheckerKind.Comm
         if (declaration is FirConstructor && declaration.isFromSealedClass) {
             add(FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_SEALED_CONSTRUCTOR)
         }
+
+        if (declaration.referencesUnionType(context.session)) {
+            add(FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_UNION_TYPE)
+        }
+    }
+
+    private fun FirCallableDeclaration.referencesUnionType(session: FirSession): Boolean {
+        val callable = propertyIfAccessor
+        val signatureTypeRefs = buildList {
+            add(returnTypeRef)
+            callable.receiverParameter?.let { add(it.typeRef) }
+            callable.contextParameters.mapTo(this) { it.returnTypeRef }
+            if (this@referencesUnionType is FirFunction) {
+                valueParameters.mapTo(this) { it.returnTypeRef }
+            }
+            callable.typeParameters.flatMapTo(this) { it.symbol.resolvedBounds }
+        }
+        return signatureTypeRefs.any { it.coneType.containsUnionType(session) }
+    }
+
+    private fun ConeKotlinType.containsUnionType(session: FirSession): Boolean {
+        forEachExpandedType(session) { if (it is ConeUnionType) return true }
+        return false
     }
 
     context(reporter: DiagnosticReporter, context: CheckerContext)

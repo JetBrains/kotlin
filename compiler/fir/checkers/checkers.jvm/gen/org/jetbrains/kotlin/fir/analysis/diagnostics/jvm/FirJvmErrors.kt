@@ -66,6 +66,7 @@ object FirJvmErrors : KtDiagnosticsContainer() {
     val JVM_EXPOSE_BOXED_CANNOT_EXPOSE_REIFIED: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_EXPOSE_BOXED_CANNOT_EXPOSE_REIFIED", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_EXPOSE_BOXED_CANNOT_EXPOSE_PRIVATE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_EXPOSE_BOXED_CANNOT_EXPOSE_PRIVATE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_EXPOSE_BOXED_CANNOT_EXPOSE_SEALED_CONSTRUCTOR: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_EXPOSE_BOXED_CANNOT_EXPOSE_SEALED_CONSTRUCTOR", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
+    val JVM_EXPOSE_BOXED_CANNOT_EXPOSE_UNION_TYPE: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_EXPOSE_BOXED_CANNOT_EXPOSE_UNION_TYPE", ERROR, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_EXPOSE_BOXED_CAN_BE_REPLACED_WITH_JVM_NAME: KtDiagnosticFactory0 = KtDiagnosticFactory0("JVM_EXPOSE_BOXED_CAN_BE_REPLACED_WITH_JVM_NAME", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val JVM_EXPOSE_BOXED_NAME_IS_NOT_JAVA_IDENTIFIER: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("JVM_EXPOSE_BOXED_NAME_IS_NOT_JAVA_IDENTIFIER", WARNING, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val WRONG_TYPE_FOR_JAVA_OVERRIDE: KtDiagnosticFactory2<FirCallableSymbol<*>, FirCallableSymbol<*>> = KtDiagnosticFactory2("WRONG_TYPE_FOR_JAVA_OVERRIDE", WARNING, PositioningStrategyKinds.OVERRIDE_MODIFIER, getRendererFactory())
