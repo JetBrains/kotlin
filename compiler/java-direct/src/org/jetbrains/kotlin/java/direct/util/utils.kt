@@ -14,12 +14,13 @@ import org.jetbrains.kotlin.java.direct.model.JavaTypeParameterOverAst
 import org.jetbrains.kotlin.java.direct.resolution.JavaResolutionContext
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
+import org.jetbrains.kotlin.load.java.decodeJavaSourceText
 import org.jetbrains.kotlin.load.java.structure.JavaTypeParameter
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import java.nio.file.Path
 import kotlin.io.path.isRegularFile
-import kotlin.io.path.readText
+import kotlin.io.path.readBytes
 
 /**
  * Returns `true` if [node] has a `DOC_COMMENT` child containing the `@deprecated` javadoc tag.
@@ -70,5 +71,5 @@ fun findTopLevelClassNode(tree: LightSyntaxTree, root: LightNode, name: Name): L
 }
 
 internal fun readJavaSourceFileText(file: Path): String? = runIf(file.isRegularFile()) {
-    file.readText()
+    decodeJavaSourceText(file.readBytes())
 }
