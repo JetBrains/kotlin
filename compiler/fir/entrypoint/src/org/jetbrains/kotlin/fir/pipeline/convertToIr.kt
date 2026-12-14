@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.backend.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrCommonMemberStorage.DataValueClassGeneratedMembersInfo
+import org.jetbrains.kotlin.fir.backend.IrBuiltInsOverFir
 import org.jetbrains.kotlin.fir.backend.generators.Fir2IrDataClassGeneratedMemberBodyGenerator
 import org.jetbrains.kotlin.fir.backend.utils.generatedBuiltinsDeclarationsFileName
 import org.jetbrains.kotlin.fir.declarations.FirFile
@@ -79,7 +80,6 @@ data class Fir2IrActualizedResult(
     val pluginContext: Fir2IrPluginContext,
     val irActualizedResult: IrActualizedResult?,
     val irBuiltIns: IrBuiltIns,
-    val symbolTable: SymbolTable,
 )
 
 fun List<SingleModuleFrontendOutput>.runPlatformCheckers(reporter: BaseDiagnosticsCollector) {
@@ -141,7 +141,6 @@ private class Fir2IrPipeline(
         val commonMemberStorage: Fir2IrCommonMemberStorage,
         val generatedDataValueClassSyntheticFunctions: Map<IrClass, DataValueClassGeneratedMembersInfo>,
         val irBuiltIns: IrBuiltIns,
-        val symbolTable: SymbolTable,
         val irTypeSystemContext: IrTypeSystemContext,
         val fakeOverrideResolver: SpecialFakeOverrideSymbolsResolver,
     ) {
@@ -199,7 +198,7 @@ private class Fir2IrPipeline(
 
         val dependentIrFragments = fragments.dropLast(1)
         val mainIrFragment = fragments.last()
-        val [irBuiltIns, symbolTable] = createBuiltInsAndSymbolTable(
+        val irBuiltIns = IrBuiltInsOverFir(
             componentsStorages.values.last(),
             syntheticIrBuiltinsSymbolsContainer
         )
@@ -213,20 +212,9 @@ private class Fir2IrPipeline(
             commonMemberStorage,
             generatedDataValueClassSyntheticFunctions,
             irBuiltIns,
-            symbolTable,
             irTypeSystemContext,
             fakeOverrideResolver,
         )
-    }
-
-    private fun createBuiltInsAndSymbolTable(
-        componentsStorage: Fir2IrComponentsStorage,
-        syntheticIrBuiltinsSymbolsContainer: Fir2IrSyntheticIrBuiltinsSymbolsContainer,
-    ): Pair<IrBuiltIns, SymbolTable> {
-        val irBuiltIns = IrBuiltInsOverFir(componentsStorage, syntheticIrBuiltinsSymbolsContainer)
-        val symbolTable = SymbolTable(signaturer = null, IrFactoryImpl, lock = componentsStorage.lock)
-
-        return irBuiltIns to symbolTable
     }
 
     private fun Fir2IrConversionResult.runActualizationPipeline(): Fir2IrActualizedResult {
@@ -245,6 +233,8 @@ private class Fir2IrPipeline(
 
         val expectActualMap = irActualizer?.actualizeCallablesAndMergeModules() ?: IrExpectActualMap()
 
+        // Create an empty symbol table for plugin compatibility, until ObsoleteDescriptorBasedAPI is dropped.
+        val symbolTable = SymbolTable(signaturer = null, IrFactoryImpl, lock = componentsStorage.lock)
         val pluginContext = Fir2IrPluginContext(
             componentsStorage, irBuiltIns, symbolTable,
             fir2IrConfiguration.diagnosticReporter
@@ -252,7 +242,7 @@ private class Fir2IrPipeline(
         if (fir2IrConfiguration.diagnosticReporter.hasErrors) {
             irActualizer?.runChecksAndFinalize(expectActualMap)
             return Fir2IrActualizedResult(
-                mainIrFragment, componentsStorage, pluginContext, irActualizedResult = null, irBuiltIns, symbolTable
+                mainIrFragment, componentsStorage, pluginContext, irActualizedResult = null, irBuiltIns
             )
         }
 
@@ -279,7 +269,7 @@ private class Fir2IrPipeline(
         hasIrValidationErrorFromFrontend = pluginContext.runMandatoryIrValidation(extension = null, mainIrFragment)
         pluginContext.applyIrGenerationExtensions(mainIrFragment, irGeneratorExtensions)
 
-        return Fir2IrActualizedResult(mainIrFragment, componentsStorage, pluginContext, actualizationResult, irBuiltIns, symbolTable)
+        return Fir2IrActualizedResult(mainIrFragment, componentsStorage, pluginContext, actualizationResult, irBuiltIns)
     }
 
     // ------------------------------------------------------ pipeline steps ------------------------------------------------------
@@ -315,7 +305,7 @@ private class Fir2IrPipeline(
     ): Pair<IrFakeOverrideBuilder, Fir2IrDelegatedMembersGenerationStrategy> {
         val session = componentsStorage.session
         val delegatedMembersGenerationStrategy = Fir2IrDelegatedMembersGenerationStrategy(
-            symbolTable.irFactory, irBuiltIns, fir2IrExtensions, commonMemberStorage.delegatedClassesInfo,
+            IrFactoryImpl, irBuiltIns, fir2IrExtensions, commonMemberStorage.delegatedClassesInfo,
             irActualizer?.classActualizationInfo,
         )
         return IrFakeOverrideBuilder(

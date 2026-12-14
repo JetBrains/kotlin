@@ -143,7 +143,6 @@ class Fir2IrJvmResultsConverter(testServices: TestServices) : Frontend2BackendCo
         val backendInput = JvmIrCodegenFactory.BackendInput(
             fir2IrResult.irModuleFragment,
             fir2IrResult.irBuiltIns,
-            fir2IrResult.symbolTable,
             debuggerExtensions = null,
             FirJvmBackendExtension(
                 fir2IrResult.components,

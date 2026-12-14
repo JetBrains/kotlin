@@ -50,7 +50,7 @@ object JvmLoweringsPipelinePhase : PipelinePhase<JvmFir2IrPipelineArtifact, JvmL
         )
         val baseBackendInput = with(fir2IrResult) {
             JvmIrCodegenFactory.BackendInput(
-                irModuleFragment, irBuiltIns, symbolTable,
+                irModuleFragment, irBuiltIns,
                 debuggerExtensions = null, jvmBackendExtension, pluginContext
             )
         }
