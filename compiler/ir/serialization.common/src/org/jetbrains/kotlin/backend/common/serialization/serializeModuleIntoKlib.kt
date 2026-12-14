@@ -9,7 +9,6 @@ import com.intellij.openapi.vfs.VfsUtilCore
 import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.KtSourceFile
-import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.backend.common.deserializeSignaturesIndex
 import org.jetbrains.kotlin.backend.common.serialization.metadata.KlibSingleFileMetadataSerializer
 import org.jetbrains.kotlin.backend.common.serializeSignaturesIndex
@@ -85,7 +84,6 @@ class SerializerOutput(
 
 fun KtSourceFile.toIoFileOrNull(): File? = when (this) {
     is KtIoFileSourceFile -> file
-    is KtVirtualFileSourceFile -> VfsUtilCore.virtualToIoFile(virtualFile)
     is KtPsiSourceFile -> VfsUtilCore.virtualToIoFile(psiFile.virtualFile)
     else -> path?.let(::File)
 }
