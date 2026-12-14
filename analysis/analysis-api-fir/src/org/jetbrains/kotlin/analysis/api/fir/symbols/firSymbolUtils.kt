@@ -72,12 +72,6 @@ internal fun FirCallableSymbol<*>.createContextReceivers(
 }
 
 context(analysisSession: KaFirSession)
-internal fun FirRegularClassSymbol.createContextReceivers(
-): List<KaContextReceiver> {
-    return resolvedContextParameters.map { createContextReceiver(it.symbol) }
-}
-
-context(analysisSession: KaFirSession)
 private fun createContextReceiver(
     contextParameter: FirValueParameterSymbol
 ) = KaFirContextReceiver(

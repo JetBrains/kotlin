@@ -242,11 +242,7 @@ private fun KtDeclaration.findSourceNonLocalFirDeclarationByProvider(
             ) ?: return null
 
             val parameters = if (isContextParameter) {
-                when (firDeclaration) {
-                    is FirRegularClass -> firDeclaration.contextParameters
-                    is FirCallableDeclaration -> firDeclaration.contextParameters
-                    else -> null
-                }
+                (firDeclaration as? FirCallableDeclaration)?.contextParameters
             } else {
                 (firDeclaration as? FirFunction)?.valueParameters
             }

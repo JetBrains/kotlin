@@ -59,7 +59,6 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
             is FirProperty if declaration.symbol is FirLocalPropertySymbol -> "Context parameters on local properties are unsupported.".takeIf { contextParametersEnabled }
             // Stuff that is unsupported with context parameters
             is FirConstructor -> "Context parameters on constructors are unsupported.".takeIf { contextParametersEnabled }
-            is FirClass -> "Context parameters on classes are unsupported.".takeIf { contextParametersEnabled }
             is FirCallableDeclaration if declaration.isDelegationOperator() -> "Context parameters on delegation operators are unsupported.".takeIf { contextParametersEnabled }
             is FirProperty if declaration.delegate != null -> "Context parameters on delegated properties are unsupported.".takeIf { contextParametersEnabled }
             // Only valid positions
@@ -76,7 +75,7 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
             )
         }
 
-        val contextParameters = declaration.getContextParameters()
+        val contextParameters = (declaration as? FirCallableDeclaration)?.contextParameters.orEmpty()
         if (contextParameters.isEmpty()) return
 
         if (!contextReceiversEnabled && !contextParametersEnabled) {
@@ -89,7 +88,7 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
         }
 
         // Functions and properties need names for their context parameters even with context parameters disabled, as non-local ones
-        // write them to the metadata, unlike classes and constructors
+        // write them to the metadata, unlike constructors
         if (contextParametersEnabled || declaration is FirNamedFunction || declaration is FirProperty) {
             for (parameter in contextParameters) {
                 // The parser reports a missing name before a colon, as in `context(: String)`
@@ -116,13 +115,5 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
 
     private fun FirCallableDeclaration.isDelegationOperator(): Boolean {
         return this.isOperator && this.nameOrSpecialName in OperatorNameConventions.DELEGATED_PROPERTY_OPERATORS
-    }
-
-    private fun FirDeclaration.getContextParameters(): List<FirValueParameter> {
-        return when (this) {
-            is FirCallableDeclaration -> contextParameters
-            is FirRegularClass -> contextParameters
-            else -> emptyList()
-        }
     }
 }

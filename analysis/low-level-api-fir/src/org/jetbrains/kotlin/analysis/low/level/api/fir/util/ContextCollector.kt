@@ -930,7 +930,6 @@ private class ContextCollectorVisitor(
     private fun Processor.processClassHeader(regularClass: FirRegularClass) {
         context.withClassHeader(regularClass) {
             context.withTypeParametersOf(regularClass) {
-                processList(regularClass.contextParameters)
                 processList(regularClass.typeParameters)
                 processList(regularClass.superTypeRefs)
             }

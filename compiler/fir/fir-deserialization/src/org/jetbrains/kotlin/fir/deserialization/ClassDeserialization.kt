@@ -224,8 +224,6 @@ fun deserializeClassToSymbol(
 
         companionObjectSymbol = (declarations.firstOrNull { it is FirRegularClass && it.isCompanion } as FirRegularClass?)?.symbol
 
-        contextParameters.addAll(classDeserializer.createContextParametersForClass(classProto, origin, symbol))
-
         applyKDoc(context.kdocDeserializer.loadClassKDoc(classProto))
     }.apply {
         if (isSealed) {
