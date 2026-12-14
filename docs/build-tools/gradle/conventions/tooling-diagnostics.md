@@ -67,6 +67,7 @@ The message is often the only thing the user sees — it must be understandable 
 - **Language**: understandable without advanced Gradle knowledge — describe what happened in terms of the user's own build (their targets, properties, build script), not KGP internals or Gradle lifecycle jargon.
 - **Title**: short, names the problem, includes the offending item (target, source set, property).
 - **Description**: the *consequence* — what breaks and why — not just what was detected. Include the project name/path so users in multi-project builds can tell which module it came from.
+- **Predefined group**: choose a `DiagnosticGroup` that best fits the problem. Go with `Kgp.Default` and/or consult the development team when in doubt. 
 - **Solutions**: each a single concrete step, to fix or to investigate. Prefer one; add more only for genuinely distinct fixes.
 - Attach a stacktrace when *where it was reported from* matters more than the message (e.g. which DSL call triggered it).
 
