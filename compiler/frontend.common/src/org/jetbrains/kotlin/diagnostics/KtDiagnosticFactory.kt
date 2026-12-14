@@ -35,7 +35,11 @@ sealed class AbstractKtDiagnosticFactory(
 
         return when (languageVersionSettings.getFlag(AnalysisFlags.warningLevels)[name]) {
             WarningLevel.Error -> Severity.ERROR
-            WarningLevel.Warning -> Severity.FIXED_WARNING
+            WarningLevel.Warning -> when (severity) {
+                // Strong warnings must still be reported if there are compilation errors
+                Severity.STRONG_WARNING, Severity.FIXED_STRONG_WARNING -> Severity.FIXED_STRONG_WARNING
+                else -> Severity.FIXED_WARNING
+            }
             WarningLevel.Disabled -> null
             null -> severity
         }

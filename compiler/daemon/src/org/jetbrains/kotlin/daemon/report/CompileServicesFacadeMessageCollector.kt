@@ -58,6 +58,7 @@ internal class CompileServicesFacadeMessageCollector(
                     CompilerMessageSeverity.WARNING,
                     CompilerMessageSeverity.STRONG_WARNING,
                     CompilerMessageSeverity.FIXED_WARNING,
+                    CompilerMessageSeverity.FIXED_STRONG_WARNING,
                         -> ReportSeverity.WARNING
 
                     CompilerMessageSeverity.INFO -> ReportSeverity.INFO

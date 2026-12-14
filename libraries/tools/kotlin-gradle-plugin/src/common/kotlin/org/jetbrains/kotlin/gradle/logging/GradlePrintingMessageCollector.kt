@@ -44,7 +44,7 @@ internal class GradlePrintingMessageCollector(
                     logger.warn(renderedMessage)
                 }
             }
-            CompilerMessageSeverity.FIXED_WARNING -> {
+            CompilerMessageSeverity.FIXED_WARNING, CompilerMessageSeverity.FIXED_STRONG_WARNING -> {
                 logger.warn(renderedMessage)
             }
             CompilerMessageSeverity.INFO -> {

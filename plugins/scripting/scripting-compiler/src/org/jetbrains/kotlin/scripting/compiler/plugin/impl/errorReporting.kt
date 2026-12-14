@@ -94,6 +94,7 @@ private fun CompilerMessageSeverity.toScriptingSeverity(): ScriptDiagnostic.Seve
     CompilerMessageSeverity.ERROR -> ScriptDiagnostic.Severity.ERROR
     CompilerMessageSeverity.FIXED_WARNING,
     CompilerMessageSeverity.STRONG_WARNING,
+    CompilerMessageSeverity.FIXED_STRONG_WARNING,
     CompilerMessageSeverity.WARNING -> ScriptDiagnostic.Severity.WARNING
     CompilerMessageSeverity.INFO -> ScriptDiagnostic.Severity.INFO
     CompilerMessageSeverity.LOGGING -> ScriptDiagnostic.Severity.DEBUG
@@ -216,7 +217,11 @@ fun KtDiagnostic.asScriptDiagnostic(sourceCode: SourceCode): ScriptDiagnostic {
     val [diagnosticCode, scriptSeverity] = when (severity) {
         Severity.INFO -> ScriptDiagnostic.unspecifiedInfo to ScriptDiagnostic.Severity.INFO
         Severity.ERROR -> ScriptDiagnostic.unspecifiedError to ScriptDiagnostic.Severity.ERROR
-        Severity.WARNING, Severity.FIXED_WARNING, Severity.STRONG_WARNING -> ScriptDiagnostic.unspecifiedInfo to ScriptDiagnostic.Severity.WARNING
+        Severity.WARNING,
+        Severity.FIXED_WARNING,
+        Severity.STRONG_WARNING,
+        Severity.FIXED_STRONG_WARNING,
+            -> ScriptDiagnostic.unspecifiedInfo to ScriptDiagnostic.Severity.WARNING
     }
 
     val textRanges = (this as? KtDiagnosticWithSource)?.textRanges

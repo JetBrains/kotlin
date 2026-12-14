@@ -72,6 +72,16 @@ class KotlinLoggerMessageCollectorAdapterTest {
     }
 
     @Test
+    fun fixedStrongWarningRoutesToWarn() {
+        val logger = CapturingLogger()
+        val adapter = KotlinLoggerMessageCollectorAdapter(logger, DefaultCompilerMessageRenderer, warningsAsErrors = false)
+
+        adapter.report(CompilerMessageSeverity.FIXED_STRONG_WARNING, "fixed strong warning", null)
+
+        assertEquals(LogMethod.WARN, logger.calls.single().method)
+    }
+
+    @Test
     fun infoRoutesToInfo() {
         val logger = CapturingLogger()
         val adapter = KotlinLoggerMessageCollectorAdapter(logger, DefaultCompilerMessageRenderer, warningsAsErrors = false)
@@ -129,6 +139,17 @@ class KotlinLoggerMessageCollectorAdapterTest {
         adapter.report(CompilerMessageSeverity.FIXED_WARNING, "fixed warn", null)
 
         assertEquals(LogMethod.WARN, logger.calls.single().method)
+    }
+
+    @Test
+    fun warningsAsErrorsDoesNotPromoteFixedStrongWarning() {
+        val logger = CapturingLogger()
+        val adapter = KotlinLoggerMessageCollectorAdapter(logger, DefaultCompilerMessageRenderer, warningsAsErrors = true)
+
+        adapter.report(CompilerMessageSeverity.FIXED_STRONG_WARNING, "fixed strong warn", null)
+
+        assertEquals(LogMethod.WARN, logger.calls.single().method)
+        assertEquals(false, adapter.hasErrors())
     }
 
     @Test

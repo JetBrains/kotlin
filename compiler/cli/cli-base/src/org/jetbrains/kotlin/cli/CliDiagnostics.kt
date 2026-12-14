@@ -30,8 +30,9 @@ object CliDiagnostics : KtDiagnosticsContainer() {
     val CLI_STRING_LANGUAGE_FEATURE_ARGUMENT_WITH_INCORRECT_VALUE: KtSourcelessDiagnosticFactory by errorWithoutSource()
     val CLI_INVALID_ARGUMENT: KtSourcelessDiagnosticFactory by errorWithoutSource()
 
-    // Use info severity to make sure the unknown arguments can't break the build if `-Werror` is set.
-    val CLI_UNKNOWN_EXTRA_ARGUMENT: KtSourcelessDiagnosticFactory by infoWithoutSource()
+    // Use fixed strong warning severity to make sure the unknown arguments can't break the build if `-Werror` is set,
+    // but are still reported if the compilation fails (e.g., because of a typo in the argument that enables a feature).
+    val CLI_UNKNOWN_EXTRA_ARGUMENT: KtSourcelessDiagnosticFactory by fixedStrongWarningWithoutSource()
 
     // Names of extra (-X...) arguments which have been passed in an obsolete form ("-Xaaa bbb", instead of "-Xaaa=bbb")
     val CLI_EXTRA_ARGUMENT_IN_OBSOLETE_FORM: KtSourcelessDiagnosticFactory by strongWarningWithoutSource()

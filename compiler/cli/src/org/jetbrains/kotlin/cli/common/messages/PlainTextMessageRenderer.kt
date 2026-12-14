@@ -140,6 +140,7 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
             CompilerMessageSeverity.STRONG_WARNING,
             CompilerMessageSeverity.WARNING,
             CompilerMessageSeverity.FIXED_WARNING,
+            CompilerMessageSeverity.FIXED_STRONG_WARNING,
         )
 
         private fun decapitalizeIfNeeded(message: String): String {
@@ -165,7 +166,8 @@ abstract class PlainTextMessageRenderer @JvmOverloads constructor(private val co
 
                 CompilerMessageSeverity.STRONG_WARNING,
                 CompilerMessageSeverity.WARNING,
-                CompilerMessageSeverity.FIXED_WARNING
+                CompilerMessageSeverity.FIXED_WARNING,
+                CompilerMessageSeverity.FIXED_STRONG_WARNING
                     -> Ansi.Color.YELLOW
 
                 CompilerMessageSeverity.INFO,
