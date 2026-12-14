@@ -386,6 +386,24 @@ class AvailableSinceTest : BaseCompilationTest() {
     }
 
     @Test
+    fun testWasmSnapshotBasedIncrementalCompilationConfiguration() {
+        val toolchains = KotlinToolchains.loadImplementation(btaClassloader)
+        assumeTrue(toolchains.isKlibSnapshottingSupported())
+
+        versions.forEach { version ->
+            overrideVersionMethod.invoke(null, version)
+            with(KotlinToolingVersion(version)) {
+                toolchains.wasm.wasmKlibCompilationOperationBuilder(emptyList(), Path(""))
+                    .snapshotBasedIcConfigurationBuilder(Path(""), SourcesChanges.Unknown, emptyList()).apply {
+                        trySet(KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES.availableSinceVersion) {
+                            this[KlibSnapshotBasedIncrementalCompilationConfiguration.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = true
+                        }
+                    }
+            }
+        }
+    }
+
+    @Test
     fun testJsDtsGenerationOperation() {
         val toolchains = KotlinToolchains.loadImplementation(btaClassloader)
         assumeTrue(toolchains.hasJsDtsOptionVersionChecking())
