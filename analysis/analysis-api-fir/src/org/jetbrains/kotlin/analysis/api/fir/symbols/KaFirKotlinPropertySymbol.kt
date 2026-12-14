@@ -396,9 +396,7 @@ private class KaFirKotlinPropertyKtPropertyBasedSymbol : KaFirKotlinPropertySymb
                 val fastAnswer = when {
                     backingPsi.isExpectDeclaration() -> false
                     backingPsi.hasModifier(KtTokens.ABSTRACT_KEYWORD) -> false
-
-                    // Compiled properties might have both `hasBackingField = true` and `isDelegatedProperty = true` at the same time
-                    backingPsi.hasDelegate() -> if (backingPsi.cameFromKotlinLibrary) null else false
+                    backingPsi.hasDelegate() -> false
                     backingPsi.fieldDeclaration != null -> true
                     !backingPsi.hasModifier(KtTokens.FINAL_KEYWORD) &&
                             !backingPsi.isFromCompanionBlock &&
@@ -410,6 +408,9 @@ private class KaFirKotlinPropertyKtPropertyBasedSymbol : KaFirKotlinPropertySymb
 
                 fastAnswer?.let { return it }
             }
+
+            // FIR can report a backing field for a compiled delegated property, such as the field that stores the delegate
+            if (firSymbol.isDelegatedProperty) return false
 
             firSymbol.hasBackingField
         }
