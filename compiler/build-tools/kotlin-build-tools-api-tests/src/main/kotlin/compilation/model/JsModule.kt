@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.buildtools.tests.compilation.model
 
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.FORCE_RECOMPILATION
 import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.MODULE_BUILD_DIR
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration.Companion.ROOT_PROJECT_DIR
 import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
@@ -17,7 +19,6 @@ import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.Co
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.Companion.X_GENERATE_DTS
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.js.IncrementalModule
-import org.jetbrains.kotlin.buildtools.api.js.JsHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain.Companion.js
 import org.jetbrains.kotlin.buildtools.api.js.jsKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.js.jsLinkingOperation
@@ -26,9 +27,23 @@ import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperat
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation.Companion.INCREMENTAL_COMPILATION
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsLinkingOperation
 import org.jetbrains.kotlin.buildtools.api.js.operations.historyBasedIcConfiguration
+import org.jetbrains.kotlin.buildtools.api.js.operations.snapshotBasedIcConfiguration
+import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshotGranularity
+import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshotGranularity
+import org.jetbrains.kotlin.buildtools.api.klib.operations.KlibSnapshottingOperation
 import java.nio.file.Path
+import kotlin.io.path.createParentDirectories
 import kotlin.io.path.pathString
+import kotlin.reflect.KClass
 import kotlin.io.path.walk
+
+data class JsModuleCacheKey(
+    val moduleClass: KClass<*>,
+    val moduleName: String,
+    val dependencies: List<DependencyScenarioDslCacheKey>,
+    val compilationArguments: (JsKlibCompilationOperation.Builder) -> Unit,
+    val icMode: KlibIcMode,
+) : DependencyScenarioDslCacheKey
 
 @OptIn(ExperimentalCompilerArgument::class)
 class JsModule(
@@ -43,7 +58,9 @@ class JsModule(
     private val stdlibKlibLocation: List<Path>,
     private val registeredModules: Set<JsModule> = mutableSetOf(),
     private val useRichDtsGenerator: Boolean = false,
-) : AbstractModule<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, JsHistoryBasedIncrementalCompilationConfiguration.Builder>(
+    private val icMode: KlibIcMode = KlibIcMode.HISTORY,
+    private val snapshotConfig: SnapshotConfig = SnapshotConfig(ClassSnapshotGranularity.CLASS_MEMBER_LEVEL, true),
+) : AbstractModule<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>(
     project,
     moduleName,
     moduleDirectory,
@@ -51,6 +68,15 @@ class JsModule(
     defaultStrategyConfig,
     moduleCompilationConfigAction,
 ), LinkableModule<JsLinkingOperation, JsLinkingOperation.Builder> {
+
+    override val scenarioDslCacheKey: DependencyScenarioDslCacheKey =
+        JsModuleCacheKey(
+            this::class,
+            moduleName,
+            dependencies.map { it.scenarioDslCacheKey },
+            moduleCompilationConfigAction,
+            icMode,
+        )
 
     var lastCompileProducedPackedKlib = false
 
@@ -209,6 +235,20 @@ class JsModule(
         }
     }
 
+    private fun generateKlibSnapshot(index: Int, dependency: Dependency): Path {
+        val snapshotOperation = kotlinToolchain.js.jsKlibSnapshottingOperationBuilder(dependency.location).apply {
+            this[KlibSnapshottingOperation.GRANULARITY] = when (snapshotConfig.granularity) {
+                ClassSnapshotGranularity.CLASS_LEVEL -> KlibSnapshotGranularity.FILE_LEVEL
+                ClassSnapshotGranularity.CLASS_MEMBER_LEVEL -> KlibSnapshotGranularity.FILE_MEMBER_LEVEL
+            }
+        }.build()
+        val snapshot = buildSession.executeOperation(snapshotOperation)
+        val snapshotFile = icWorkingDir.resolve("dep-$index.snapshot")
+        snapshotFile.createParentDirectories()
+        snapshot.saveSnapshot(snapshotFile)
+        return snapshotFile
+    }
+
     override fun compileIncrementally(
         sourcesChanges: SourcesChanges,
         strategyConfig: ExecutionPolicy,
@@ -216,29 +256,44 @@ class JsModule(
         forceNonIncrementalCompilation: Boolean,
         compilationConfigAction: (JsKlibCompilationOperation.Builder) -> Unit,
         compilationAction: (JsKlibCompilationOperation) -> Unit,
-        icOptionsConfigAction: (JsHistoryBasedIncrementalCompilationConfiguration.Builder) -> Unit,
+        icOptionsConfigAction: (BaseIncrementalCompilationConfiguration.Builder) -> Unit,
         assertions: context(ModuleContext) CompilationOutcome.() -> Unit,
     ): CompilationResult {
         return compile(strategyConfig, forceOutput, { compilationOperation ->
-            val modulesInfo = registeredModules.map {
-                IncrementalModule(
-                    it.moduleName,
-                    it.outputDirectory,
-                    it.buildDirectory,
-                    it.icCachesDir,
-                )
-            }
+            val icConfig = when (icMode) {
+                KlibIcMode.HISTORY -> {
+                    val modulesInfo = registeredModules.map {
+                        IncrementalModule(
+                            it.moduleName,
+                            it.outputDirectory,
+                            it.buildDirectory,
+                            it.icCachesDir,
+                        )
+                    }
 
-            val icConfig = compilationOperation.historyBasedIcConfiguration(
-                project.projectDirectory,
-                icCachesDir,
-                sourcesChanges,
-                modulesInfo
-            ) {
-                this[MODULE_BUILD_DIR] = buildDirectory
-                this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+                    compilationOperation.historyBasedIcConfiguration(
+                        project.projectDirectory,
+                        icCachesDir,
+                        sourcesChanges,
+                        modulesInfo
+                    ) {
+                        this[MODULE_BUILD_DIR] = buildDirectory
+                        this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
 
-                icOptionsConfigAction(this)
+                        icOptionsConfigAction(this)
+                    }
+                }
+                KlibIcMode.SNAPSHOT -> compilationOperation.snapshotBasedIcConfiguration(
+                    icCachesDir,
+                    sourcesChanges,
+                    dependencies.mapIndexed(::generateKlibSnapshot),
+                ) {
+                    this[MODULE_BUILD_DIR] = buildDirectory
+                    this[ROOT_PROJECT_DIR] = project.projectDirectory
+                    this[FORCE_RECOMPILATION] = forceNonIncrementalCompilation
+
+                    icOptionsConfigAction(this)
+                }
             }
 
             compilationOperation[INCREMENTAL_COMPILATION] = icConfig
@@ -261,4 +316,4 @@ class JsModule(
 private class LinkOutputContext(
     target: JsModule,
     override val outputDirectory: Path,
-) : Module<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, JsHistoryBasedIncrementalCompilationConfiguration.Builder> by target
+) : Module<JsKlibCompilationOperation, JsKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder> by target
