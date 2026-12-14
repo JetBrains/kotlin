@@ -1096,6 +1096,36 @@ public class SourceLikeGetOrBuildFirTestGenerated extends AbstractSourceLikeGetO
     }
 
     @Test
+    @TestMetadata("errorSafeQualifiedAfterSafeCall.kt")
+    public void testErrorSafeQualifiedAfterSafeCall() {
+      run("errorSafeQualifiedAfterSafeCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeQualifiedCallSelector.kt")
+    public void testErrorSafeQualifiedCallSelector() {
+      run("errorSafeQualifiedCallSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeQualifiedReferenceSelector.kt")
+    public void testErrorSafeQualifiedReferenceSelector() {
+      run("errorSafeQualifiedReferenceSelector.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeQualifiedWholeCall.kt")
+    public void testErrorSafeQualifiedWholeCall() {
+      run("errorSafeQualifiedWholeCall.kt");
+    }
+
+    @Test
+    @TestMetadata("errorSafeQualifiedWholeReferenceSelector.kt")
+    public void testErrorSafeQualifiedWholeReferenceSelector() {
+      run("errorSafeQualifiedWholeReferenceSelector.kt");
+    }
+
+    @Test
     @TestMetadata("explicitArgument.kt")
     public void testExplicitArgument() {
       run("explicitArgument.kt");
