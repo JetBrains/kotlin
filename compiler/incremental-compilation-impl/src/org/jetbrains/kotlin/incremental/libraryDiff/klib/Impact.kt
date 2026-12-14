@@ -22,6 +22,7 @@ internal sealed interface Impact {
  * A composite [Impact] containing all concrete impacts. Currently:
  *   1. [SupertypesInheritorsImpact]
  */
+// TODO(KT-92324): Check whether klibs need the JVM `TypeAliasExpansionImpact` and `ConstantsInCompanionObjectsImpact`
 internal object AllImpacts : Impact {
 
     private val allImpacts: List<Impact> = listOf(SupertypesInheritorsImpact)
