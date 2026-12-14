@@ -62,10 +62,7 @@ fun collectSymbolsForType(type: ConeKotlinType, useSiteSession: FirSession): Lis
         when (val unwrappedType = unwrapToSimpleTypeUsingLowerBound().fullyExpandedType(useSiteSession)) {
             is ConeClassLikeType -> lookupTags.addIfNotNull(unwrappedType.lookupTag)
             is ConeIntersectionType -> unwrappedType.intersectedTypes.forEach { it.collectClassIds() }
-            is ConeUnionType -> {
-                unwrappedType.primaryType.collectClassIds()
-                unwrappedType.richErrorTypes.forEach { it.collectClassIds() }
-            }
+            is ConeUnionType -> unwrappedType.components.forEach { it.collectClassIds() }
 
             is ConeCapturedType -> unwrappedType.constructor.supertypes?.forEach { it.collectClassIds() }
             is ConeIntegerLiteralType -> {}
@@ -353,37 +350,19 @@ fun FirClassLikeSymbol<*>.getSuperTypes(
 }
 
 fun ConeKotlinType.isBoundedByRichError(session: FirSession): Boolean {
-    if (this is ConeUnionType) return this.primaryType.isNothing
-    if (isMarkedNullable) return false
-    val symbol = unwrapToSimpleTypeUsingLowerBound().toSymbol(session) ?: return false
+    val expandedType = fullyExpandedType(session)
+    if (expandedType is ConeUnionType) return expandedType.nonErrorComponent(session).isNothing
+    if (expandedType.isMarkedNullable) return false
+    val symbol = expandedType.unwrapToSimpleTypeUsingLowerBound().toSymbol(session) ?: return false
     return symbol.isBoundedByRichError(session)
 }
 
 private fun FirClassifierSymbol<*>.isBoundedByRichError(session: FirSession): Boolean {
     return when (this) {
         is FirRegularClassSymbol -> isRichError || classId == StandardClassIds.RichError
-        // Typealias should only be encountered during first round of supertype resolution.
-        // We return true to not produce bogus errors. If the typealias expansion is not bounded by RichError,
-        // we'll produce the errors during the second round in breakLoops.
-        is FirTypeAliasSymbol -> true
-        // It's safe to access fir because own type parameters and containing class type parameter bounds are guaranteed to be resolved
-        // before resolving the rest of callable signatures.
-        is FirTypeParameterSymbol -> fir.bounds.any { bound ->
-            // We can only encounter unresolved bounds during the first round of type parameter bound resolution,
-            // and even in the second round in red code like `T : T | RichError`.
-            // When the bound is unresolved,
-            // we return true so that we don't produce error types (Non-rich error component must appear first).
-            // Otherwise, the topological sort could be incorrect as we'd miss dependencies in error types.
-            val coneType = bound.coneTypeOrNull
-                // We need to expand typealiases to check for errorness, but using `fullyExpandedType` as is can lead to stack overlow
-                // in recursive type parameters (T : TA<T>) because we call `isBoundedByRichError` in
-                // `AbstractConeSubstitutor.substituteUnionType`.
-                // Because type arguments can't influence error-ness, we replace all type arguments with star projections.
-                ?.withArguments { ConeStarProjection }
-                ?.fullyExpandedType(session)
-                ?: return@isBoundedByRichError true
-            coneType.isBoundedByRichError(session)
-        }
+        // Type aliases are expanded above, but the expansion might be unavailable, e.g., in case of an unresolved type alias.
+        is FirTypeAliasSymbol -> fullyExpandedClass(session)?.isBoundedByRichError(session) == true
+        is FirTypeParameterSymbol -> resolvedBounds.any { it.coneType.fullyExpandedType(session).isBoundedByRichError(session) }
         is FirAnonymousObjectSymbol -> false
     }
 }

@@ -16,6 +16,9 @@ class ConeTypePreparator(val session: FirSession) : AbstractTypePreparator() {
         @Suppress("UNCHECKED_CAST")
         return when (type) {
             is ConeClassLikeType -> type.fullyExpandedType(session)
+            // Union components can be type aliases which weren't expanded, e.g., in supertype arguments.
+            // Expanding them is required for comparing union types by their type constructors.
+            is ConeUnionType -> type.fullyExpandedType(session)
             is ConeDefinitelyNotNullType -> ConeDefinitelyNotNullType(prepareType(type.original))
             else -> type
         } as T

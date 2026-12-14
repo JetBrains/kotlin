@@ -14,14 +14,14 @@ Tower Data Context:
     Element 6
         Scope: FirLocalScope
             Properties:
-                FirValueParameterSymbol x: R|union(primary=kotlin/String, errors=E)|
+                FirValueParameterSymbol x: R|union(kotlin/String | E)|
     Element 7
         Scope: FirLocalScope
     Element 8
         Scope: FirLocalScope
 Expression Stability: STABLE_VALUE
 Smart Casts:
-    FirValueParameterSymbol x: R|union(primary=kotlin/String, errors=E)|
+    FirValueParameterSymbol x: R|union(kotlin/String | E)|
     Stability: STABLE_VALUE
     Types:
         kotlin.NonError
@@ -35,7 +35,7 @@ FILE: [ResolvedTo(IMPORTS)] nonErrorSmartCast.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun test([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=E)|): R|kotlin/Unit| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun test([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String | E)|): R|kotlin/Unit| {
         when () {
             (R|<local>/x| is R|kotlin/NonError|) ->  {
                 R|<local>/x|

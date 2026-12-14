@@ -23,23 +23,23 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class Flexible : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String | Foo)|): R|ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String | Foo)|): R|ft<kotlin/collections/MutableList<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>, kotlin/collections/List<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=T, errors=Foo)|): R|union(primary=T?, errors=Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(T | Foo)|): R|union(T? | Foo)|
 
     public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexible([ResolvedTo(BODY_RESOLVE)] x: R|@R|Ann|()  kotlin/String|): R|@R|Ann|()  kotlin/String!|
 
     public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleArgument([ResolvedTo(BODY_RESOLVE)] x: R|@R|Ann|()  kotlin/String|): R|ft<kotlin/collections/MutableList<@R|Ann|()  kotlin/String!>, kotlin/collections/List<@R|Ann|()  kotlin/String!>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=@R|Ann|()  kotlin/String, errors=Foo)|): R|ft<union(primary=@R|Ann|()  kotlin/String, errors=Foo), union(primary=@R|Ann|()  kotlin/String?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(@R|Ann|()  kotlin/String | Foo)|): R|ft<union(@R|Ann|()  kotlin/String | Foo), union(@R|Ann|()  kotlin/String? | Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo)|): R|ft<union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo), union(primary=(kotlin/String.() -> kotlin/Unit)?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String.() -> kotlin/Unit | Foo)|): R|ft<union(kotlin/String.() -> kotlin/Unit | Foo), union((kotlin/String.() -> kotlin/Unit)? | Foo)>|
 
     public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexible([ResolvedTo(BODY_RESOLVE)] x: R|Outer.Inner<kotlin/Int, kotlin/String>|): R|ft<Outer.Inner<kotlin/Int, kotlin/String>, Outer.Inner<kotlin/Int, kotlin/String>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo)|): R|ft<union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo), union(primary=Outer.Inner<kotlin/Int, kotlin/String>?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(Outer.Inner<kotlin/Int, kotlin/String> | Foo)|): R|ft<union(Outer.Inner<kotlin/Int, kotlin/String> | Foo), union(Outer.Inner<kotlin/Int, kotlin/String>? | Foo)>|
 
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Flexible] constructor(): R|Flexible|
 

@@ -148,10 +148,10 @@ private fun ConeKotlinType.scope(
         useSiteSession.typeContext.intersectTypes(supertypes).scope(useSiteSession, scopeSession, requiredMembersPhase)
     }
     is ConeUnionType -> {
-        val nonErrorComponent = primaryType
+        val nonErrorComponent = nonErrorComponent(useSiteSession)
         if (nonErrorComponent.lowerBoundIfFlexible().isNothing) {
             // The scope of `Nothing | X` and `Nothing! | X` is the scope of `X`.
-            richErrorTypes.singleOrNull()?.let {
+            errorComponents(useSiteSession).singleOrNull()?.let {
                 return it.scope(useSiteSession, scopeSession, requiredMembersPhase)
             }
         }

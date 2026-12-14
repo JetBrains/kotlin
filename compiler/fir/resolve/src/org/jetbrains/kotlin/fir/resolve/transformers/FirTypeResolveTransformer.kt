@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.fir.resolve.typeResolver
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeAmbiguouslyResolvedAnnotationFromPlugin
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeCyclicTypeBound
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
-import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.createImportingScopes
@@ -45,7 +44,6 @@ import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.visitors.transformSingle
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.PrivateForInline
-import org.jetbrains.kotlin.utils.DFS
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
 class FirTypeResolveProcessor(
@@ -170,8 +168,9 @@ open class FirTypeResolveTransformer(
                 this.scopes = staticScopes
             }
             addTypeParametersScope(firClass)
-
-            resolveTypeParameterBounds(firClass)
+            firClass.typeParameters.forEach {
+                it.accept(this, data)
+            }
             unboundCyclesInTypeParametersSupertypes(firClass)
         }
     }
@@ -244,8 +243,8 @@ open class FirTypeResolveTransformer(
     override fun transformProperty(property: FirProperty, data: Any?): FirProperty = whileAnalysing(session, property) {
         withCompanionBlockIf(property.isCompanionBlockMember) {
             addTypeParametersScope(property)
-            resolveTypeParameterBounds(property)
             property
+                .transformTypeParameters(this, data)
                 .transformReturnTypeRef(this, data)
                 .transformReceiverParameter(this, data)
                 .transformContextParameters(this, data)
@@ -312,9 +311,8 @@ open class FirTypeResolveTransformer(
         withCompanionBlockIf(namedFunction.isCompanionBlockMember) {
             addTypeParametersScope(namedFunction)
 
-            resolveTypeParameterBounds(namedFunction)
-
             namedFunction
+                .transformTypeParameters(this, data)
                 .transformReturnTypeRef(this, data)
                 .transformReceiverParameter(this, data)
                 .transformContextParameters(this, data)
@@ -334,41 +332,6 @@ open class FirTypeResolveTransformer(
             }
 
             namedFunction
-        }
-    }
-
-    private fun <T> resolveTypeParameterBounds(declaration: T) where T : FirTypeParameterRefsOwner, T : FirDeclaration {
-        if (declaration.typeParameters.isEmpty()) return
-
-        // Type parameter bounds can contain union types which can depend on other type parameters.
-        // When resolving these union types, we have to inspect the dependency's bounds which might not be resolved yet.
-        // Example: T : List<F | Foo>, F : Value
-        // As a solution, we resolve the bounds once where we can encounter unresolved bounds in the "bounded by error type" check.
-        // Then we sort the type parameters topologically (reversed) and resolve them again. This time, unresolved bounds can only be
-        // encountered in illegal loops like `T : T | RichError`.
-
-        declaration.transformTypeParameters(this, null)
-
-        val sorted = DFS.topologicalOrder(
-            declaration.typeParameters.filterIsInstance<FirTypeParameter>()
-        ) { typeParameter ->
-            buildList {
-                typeParameter.bounds.forEach { bound ->
-                    bound.coneType.forEachType { type ->
-                        if (type is ConeTypeParameterType) {
-                            val symbol = type.lookupTag.symbol
-                            if (symbol.containingDeclarationSymbol == declaration.symbol) {
-                                add(symbol.fir)
-                            }
-                        }
-                    }
-                }
-            }
-        }.asReversed()
-
-        for (typeParameter in sorted) {
-            typeParameter.transformBounds(FirUnresolveTypeRefsTransformer, null)
-            typeParameter.transformBounds(this, null)
         }
     }
 
@@ -398,10 +361,7 @@ open class FirTypeResolveTransformer(
         fun ConeKotlinType.nextTypeParameters(): List<FirTypeParameter> = when (this) {
             is ConeTypeParameterType -> [lookupTag.typeParameterSymbol.fir]
             is ConeDefinitelyNotNullType -> original.nextTypeParameters()
-            is ConeUnionType -> buildList {
-                addAll(primaryType.nextTypeParameters())
-                richErrorTypes.flatMapTo(this) { it.nextTypeParameters() }
-            }
+            is ConeUnionType -> components.flatMap { it.nextTypeParameters() }
             is ConeFlexibleType, is ConeCapturedType, is ConeIntersectionType, is ConeClassLikeType,
             is ConeIntegerLiteralType, is ConeStubType, is ConeTypeVariableType,
                 -> emptyList()

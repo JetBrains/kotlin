@@ -1112,16 +1112,16 @@ class FirElementSerializer private constructor(
                 return typeProto(approximatedType)
             }
             is ConeUnionType -> {
-                // Union types share the same slot as the primary type.
+                // Union types share the same slot as the first component.
                 // Rich errors are serialized in the respective repeated field.
-                // Both, union types and their primary type can be annotated and can have abbreviations.
-                // The primary type uses abbreviated_type/abbreviated_type_id and annotation while
+                // Both, union types and their first component type can be annotated and can have abbreviations.
+                // The first component uses abbreviated_type/abbreviated_type_id and annotation while
                 // the union type uses union_abbreviated_type/union_abbreviated_type_id and union_type_annotation.
                 // Example: @A {X =} (@B {Y =} String) | E1 is serialized with
                 // union_type_annotation=A, union_abbreviated_type=X, annotation=B, abbreviated_type=Y
-                return typeProto(type.primaryType).apply {
+                return typeProto(type.components.first()).apply {
                     val useTypeTable = useTypeTable()
-                    type.richErrorTypes.forEach {
+                    type.components.drop(1).forEach {
                         val richErrorProto = typeProto(it)
                         if (useTypeTable) {
                             addRichErrorId(typeTable[richErrorProto])

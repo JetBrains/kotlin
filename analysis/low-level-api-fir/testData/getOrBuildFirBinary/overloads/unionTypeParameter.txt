@@ -5,4 +5,4 @@ public fun overload(p: kotlin.String | Foo): kotlin.Unit { /* compiled code */ }
 FIR element: FirNamedFunctionImpl
 
 FIR element rendered:
-@R|kotlin/jvm/JvmName|(name = String(overloadUnion)) public final [ResolvedTo(BODY_RESOLVE)] fun overload([ResolvedTo(BODY_RESOLVE)] p: R|union(primary=kotlin/String, errors=Foo)|): R|kotlin/Unit|
+@R|kotlin/jvm/JvmName|(name = String(overloadUnion)) public final [ResolvedTo(BODY_RESOLVE)] fun overload([ResolvedTo(BODY_RESOLVE)] p: R|union(kotlin/String | Foo)|): R|kotlin/Unit|

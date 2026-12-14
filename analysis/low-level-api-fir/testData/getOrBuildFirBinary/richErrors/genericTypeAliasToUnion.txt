@@ -4,4 +4,4 @@ public typealias Res<T> = kotlin.collections.List<T> | test.Foo
 FIR element: FirTypeAliasImpl
 
 FIR element rendered:
-public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=test/Foo)|
+public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(kotlin/collections/List<T> | test/Foo)|

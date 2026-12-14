@@ -13,4 +13,4 @@ FILE: [ResolvedTo(IMPORTS)] malformedUnionType.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: <ERROR TYPE REF: Non-error component must appear first>): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|union(Foo | kotlin/String)|): R|kotlin/Unit| { LAZY_BLOCK }

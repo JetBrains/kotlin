@@ -204,11 +204,8 @@ object FirClassVarianceChecker : FirClassChecker(MppCheckerKind.Common) {
                     checkVarianceConflict(it, variance, typeRef, containingType, source, isInAbbreviation)
                 }
             }
-            is ConeUnionType -> {
-                checkVarianceConflict(fullyExpandedType.primaryType, variance, typeRef, containingType, source, isInAbbreviation)
-                fullyExpandedType.richErrorTypes.forEach {
-                    checkVarianceConflict(it, variance, typeRef, containingType, source, isInAbbreviation)
-                }
+            is ConeUnionType -> fullyExpandedType.components.forEach {
+                checkVarianceConflict(it, variance, typeRef, containingType, source, isInAbbreviation)
             }
             else -> error("Unexpected type ${type.javaClass} in checkVarianceConflict")
         }

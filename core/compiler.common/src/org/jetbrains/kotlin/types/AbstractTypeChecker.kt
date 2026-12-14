@@ -687,25 +687,23 @@ object AbstractTypeChecker {
         val subTypeConstructor = subType.typeConstructor()
 
         if (subTypeConstructor.isUnion()) {
-            return isSubtypeOf(state, subTypeConstructor.getPrimaryTypeOfUnion()!!, superType) &&
-                    subTypeConstructor.getRichErrorsOfUnion().all { isSubtypeOf(state, it, superType) }
+            return subTypeConstructor.getUnionComponents().all { isSubtypeOf(state, it, superType) }
         }
 
         // subType can't be a union type here because it's handled above.
         if (superTypeConstructor.isUnion()) {
-            val superTypePrimaryType = superTypeConstructor.getPrimaryTypeOfUnion()!!
+            val superTypeComponents = superTypeConstructor.getUnionComponents()
 
+            // The nullability of a union type is the nullability of its first component.
             // TODO(KT-89099): if we decide to normalize nullable rich error types before subtyping
             if (!AbstractNullabilityChecker.isSubtypeOfAny(state, subType)) {
-                if (AbstractNullabilityChecker.isSubtypeOfAny(state, superTypePrimaryType)) return false
+                if (AbstractNullabilityChecker.isSubtypeOfAny(state, superTypeComponents.first())) return false
 
                 val notNullSubType = subType.makeDefinitelyNotNullOrNotNull()
-                return isSubtypeOf(state, notNullSubType, superTypePrimaryType) ||
-                        superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, notNullSubType, it) }
+                return superTypeComponents.any { isSubtypeOf(state, notNullSubType, it) }
             }
 
-            return isSubtypeOf(state, subType, superTypePrimaryType) ||
-                    superTypeConstructor.getRichErrorsOfUnion().any { isSubtypeOf(state, subType, it) }
+            return superTypeComponents.any { isSubtypeOf(state, subType, it) }
         }
 
         /*

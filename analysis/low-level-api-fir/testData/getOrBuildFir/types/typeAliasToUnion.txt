@@ -3,7 +3,7 @@ FIR element: FirResolvedTypeRefImpl
 FIR source kind: KtRealSourceElementKind
 
 FIR element rendered:
-R|{Res=} union(primary=kotlin/String, errors=Foo)|
+R|{Res=} union(kotlin/String | Foo)|
 
 FIR FILE:
 FILE: [ResolvedTo(IMPORTS)] typeAliasToUnion.kt
@@ -13,5 +13,5 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnion.kt
         }
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias Res = R|union(primary=kotlin/String, errors=Foo)|
-    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|{Res=} union(primary=kotlin/String, errors=Foo)|): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(SUPER_TYPES)] typealias Res = R|union(kotlin/String | Foo)|
+    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|{Res=} union(kotlin/String | Foo)|): R|kotlin/Unit| { LAZY_BLOCK }

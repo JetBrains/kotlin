@@ -24,4 +24,4 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias U = R|union(primary=@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String, errors=@R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias U = R|union(@R|Anno|(position = <strcat>(String(p ), R|/prop|) [evaluated = String(p str)])  kotlin/String | @R|Anno|(position = <strcat>(String(e ), R|/prop|) [evaluated = String(e str)])  E)|

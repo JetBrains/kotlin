@@ -27,42 +27,42 @@ public final [ResolvedTo(BODY_RESOLVE)] class Flexible : R|kotlin/Any| {
 
     public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleArgument([ResolvedTo(BODY_RESOLVE)] x: R|@R|Ann|()  kotlin/String|): R|ft<kotlin/collections/MutableList<@R|Ann|()  kotlin/String!>, kotlin/collections/List<@R|Ann|()  kotlin/String!>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=@R|Ann|()  kotlin/String, errors=Foo)|): R|ft<union(primary=@R|Ann|()  kotlin/String, errors=Foo), union(primary=@R|Ann|()  kotlin/String?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun annotatedFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(@R|Ann|()  kotlin/String | Foo)|): R|ft<union(@R|Ann|()  kotlin/String | Foo), union(@R|Ann|()  kotlin/String? | Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo)|): R|ft<union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo), union(primary=(kotlin/String.() -> kotlin/Unit)?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun extensionFunctionFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String.() -> kotlin/Unit | Foo)|): R|ft<union(kotlin/String.() -> kotlin/Unit | Foo), union((kotlin/String.() -> kotlin/Unit)? | Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=T, errors=Foo)|): R|union(primary=T?, errors=Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun <[ResolvedTo(BODY_RESOLVE)] T> flexibleTypeParameterUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(T | Foo)|): R|union(T? | Foo)|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String | Foo)|): R|ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=kotlin/String, errors=Foo)|): R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun flexibleUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|union(kotlin/String | Foo)|): R|ft<kotlin/collections/MutableList<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>, kotlin/collections/List<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>?>|
 
     public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexible([ResolvedTo(BODY_RESOLVE)] x: R|Outer.Inner<kotlin/Int, kotlin/String>|): R|ft<Outer.Inner<kotlin/Int, kotlin/String>, Outer.Inner<kotlin/Int, kotlin/String>?>|
 
-    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo)|): R|ft<union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo), union(primary=Outer.Inner<kotlin/Int, kotlin/String>?, errors=Foo)>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun innerFlexibleUnion([ResolvedTo(BODY_RESOLVE)] x: R|union(Outer.Inner<kotlin/Int, kotlin/String> | Foo)|): R|ft<union(Outer.Inner<kotlin/Int, kotlin/String> | Foo), union(Outer.Inner<kotlin/Int, kotlin/String>? | Foo)>|
 
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Flexible] constructor(): R|Flexible|
 
 }
 
 TYPE REFERENCES:
-kotlin.String | Foo -> R|union(primary=kotlin/String, errors=Foo)|
+kotlin.String | Foo -> R|union(kotlin/String | Foo)|
 kotlin.String -> R|kotlin/String|
 Foo -> R|Foo|
-(kotlin.String | Foo) -> R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+(kotlin.String | Foo) -> R|ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>|
 kotlin.String -> R|kotlin/String|
 Foo -> R|Foo|
-kotlin.String | Foo -> R|union(primary=kotlin/String, errors=Foo)|
+kotlin.String | Foo -> R|union(kotlin/String | Foo)|
 kotlin.String -> R|kotlin/String|
 Foo -> R|Foo|
-kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> -> R|ft<kotlin/collections/MutableList<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>, kotlin/collections/List<ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>>?>|
-(kotlin.String | Foo) -> R|ft<union(primary=kotlin/String, errors=Foo), union(primary=kotlin/String?, errors=Foo)>|
+kotlin.collections.MutableList<(kotlin.String | Foo) /* platform type */> -> R|ft<kotlin/collections/MutableList<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>, kotlin/collections/List<ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>>?>|
+(kotlin.String | Foo) -> R|ft<union(kotlin/String | Foo), union(kotlin/String? | Foo)>|
 kotlin.String -> R|kotlin/String|
 Foo -> R|Foo|
-T | Foo -> R|union(primary=T, errors=Foo)|
+T | Foo -> R|union(T | Foo)|
 T -> R|T|
 Foo -> R|Foo|
-T? | Foo -> R|union(primary=T?, errors=Foo)|
+T? | Foo -> R|union(T? | Foo)|
 T? -> R|T?|
 Foo -> R|Foo|
 @Ann kotlin.String -> R|@R|Ann|()  kotlin/String|
@@ -70,18 +70,18 @@ Foo -> R|Foo|
 @Ann kotlin.String -> R|@R|Ann|()  kotlin/String|
 kotlin.collections.MutableList<@Ann kotlin.String /* platform type */> -> R|ft<kotlin/collections/MutableList<@R|Ann|()  kotlin/String!>, kotlin/collections/List<@R|Ann|()  kotlin/String!>?>|
 @Ann kotlin.String -> R|@R|Ann|()  kotlin/String!|
-@Ann kotlin.String | Foo -> R|union(primary=@R|Ann|()  kotlin/String, errors=Foo)|
+@Ann kotlin.String | Foo -> R|union(@R|Ann|()  kotlin/String | Foo)|
 @Ann kotlin.String -> R|@R|Ann|()  kotlin/String|
 Foo -> R|Foo|
-(@Ann kotlin.String | Foo) -> R|ft<union(primary=@R|Ann|()  kotlin/String, errors=Foo), union(primary=@R|Ann|()  kotlin/String?, errors=Foo)>|
+(@Ann kotlin.String | Foo) -> R|ft<union(@R|Ann|()  kotlin/String | Foo), union(@R|Ann|()  kotlin/String? | Foo)>|
 @Ann kotlin.String -> R|@R|Ann|()  kotlin/String|
 Foo -> R|Foo|
-(kotlin.String.() -> kotlin.Unit) | Foo -> R|union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo)|
+(kotlin.String.() -> kotlin.Unit) | Foo -> R|union(kotlin/String.() -> kotlin/Unit | Foo)|
 (kotlin.String.() -> kotlin.Unit) -> R|kotlin/String.() -> kotlin/Unit|
 kotlin.String -> R|kotlin/String|
 kotlin.Unit -> R|kotlin/Unit|
 Foo -> R|Foo|
-((kotlin.String.() -> kotlin.Unit) | Foo) -> R|ft<union(primary=kotlin/String.() -> kotlin/Unit, errors=Foo), union(primary=(kotlin/String.() -> kotlin/Unit)?, errors=Foo)>|
+((kotlin.String.() -> kotlin.Unit) | Foo) -> R|ft<union(kotlin/String.() -> kotlin/Unit | Foo), union((kotlin/String.() -> kotlin/Unit)? | Foo)>|
 (kotlin.String.() -> kotlin.Unit) -> R|kotlin/String.() -> kotlin/Unit|
 kotlin.String -> R|kotlin/String|
 kotlin.Unit -> R|kotlin/Unit|
@@ -92,12 +92,12 @@ kotlin.Int -> R|kotlin/Int|
 Outer<kotlin.String>.Inner<kotlin.Int> -> R|ft<Outer.Inner<kotlin/Int, kotlin/String>, Outer.Inner<kotlin/Int, kotlin/String>?>|
 kotlin.String -> R|kotlin/String|
 kotlin.Int -> R|kotlin/Int|
-Outer<kotlin.String>.Inner<kotlin.Int> | Foo -> R|union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo)|
+Outer<kotlin.String>.Inner<kotlin.Int> | Foo -> R|union(Outer.Inner<kotlin/Int, kotlin/String> | Foo)|
 Outer<kotlin.String>.Inner<kotlin.Int> -> R|Outer.Inner<kotlin/Int, kotlin/String>|
 kotlin.String -> R|kotlin/String|
 kotlin.Int -> R|kotlin/Int|
 Foo -> R|Foo|
-(Outer<kotlin.String>.Inner<kotlin.Int> | Foo) -> R|ft<union(primary=Outer.Inner<kotlin/Int, kotlin/String>, errors=Foo), union(primary=Outer.Inner<kotlin/Int, kotlin/String>?, errors=Foo)>|
+(Outer<kotlin.String>.Inner<kotlin.Int> | Foo) -> R|ft<union(Outer.Inner<kotlin/Int, kotlin/String> | Foo), union(Outer.Inner<kotlin/Int, kotlin/String>? | Foo)>|
 Outer<kotlin.String>.Inner<kotlin.Int> -> R|Outer.Inner<kotlin/Int, kotlin/String>|
 kotlin.String -> R|kotlin/String|
 kotlin.Int -> R|kotlin/Int|

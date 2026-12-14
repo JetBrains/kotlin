@@ -228,12 +228,6 @@ UnionTypeAliasesKt.class:
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
-                isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
               REFERENCE_EXPRESSION[referencedName=Foo]
                 isClassRef: true
@@ -254,15 +248,9 @@ UnionTypeAliasesKt.class:
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=kotlin]
-                REFERENCE_EXPRESSION[referencedName=Nothing]
+                  REFERENCE_EXPRESSION[referencedName=test]
+                REFERENCE_EXPRESSION[referencedName=Foo]
                   isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=test]
-              REFERENCE_EXPRESSION[referencedName=Foo]
-                isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -561,12 +549,6 @@ UnionTypeAliasesKt.class:
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
-                isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
               REFERENCE_EXPRESSION[referencedName=Foo]
                 isClassRef: true
@@ -610,15 +592,9 @@ UnionTypeAliasesKt.class:
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=kotlin]
-                REFERENCE_EXPRESSION[referencedName=Nothing]
+                  REFERENCE_EXPRESSION[referencedName=test]
+                REFERENCE_EXPRESSION[referencedName=Foo]
                   isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=test]
-              REFERENCE_EXPRESSION[referencedName=Foo]
-                isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -756,12 +732,6 @@ UnionTypeAliasesKt.class:
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         UNION_TYPE
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
-                isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE

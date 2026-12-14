@@ -1,3 +1,5 @@
 /traceabilityWarnings.kt:10:11: warning: Error component 'AccessDenied' from safe call receiver of type 'User | AccessDenied' is merged into return type of the call 'String | AccessDenied'.
 
+/traceabilityWarnings.kt:11:6: error: Unsafe call on receiver of union type 'T (of fun <T : User | AccessDenied> foo)'. Consider using an error-safe call '|.'.
+
 /traceabilityWarnings.kt:11:8: warning: Error component 'AccessDenied' from safe call receiver of type 'T (of fun <T : User | AccessDenied> foo)' is merged into return type of the call 'String | AccessDenied'.

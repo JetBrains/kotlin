@@ -11,12 +11,6 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=kotlin]
-            REFERENCE_EXPRESSION[referencedName=Nothing]
-              isClassRef: true
-        TYPE_REFERENCE
-          USER_TYPE
-            USER_TYPE
               REFERENCE_EXPRESSION[referencedName=test]
             REFERENCE_EXPRESSION[referencedName=Foo]
               isClassRef: true
@@ -36,15 +30,9 @@ FILE[kind=File[packageFqName=test]]
           NULLABLE_TYPE
             USER_TYPE
               USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
+                REFERENCE_EXPRESSION[referencedName=test]
+              REFERENCE_EXPRESSION[referencedName=Foo]
                 isClassRef: true
-        TYPE_REFERENCE
-          USER_TYPE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=test]
-            REFERENCE_EXPRESSION[referencedName=Foo]
-              isClassRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -335,12 +323,6 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=kotlin]
-            REFERENCE_EXPRESSION[referencedName=Nothing]
-              isClassRef: true
-        TYPE_REFERENCE
-          USER_TYPE
-            USER_TYPE
               REFERENCE_EXPRESSION[referencedName=test]
             REFERENCE_EXPRESSION[referencedName=Foo]
               isClassRef: true
@@ -382,15 +364,9 @@ FILE[kind=File[packageFqName=test]]
           NULLABLE_TYPE
             USER_TYPE
               USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
+                REFERENCE_EXPRESSION[referencedName=test]
+              REFERENCE_EXPRESSION[referencedName=Foo]
                 isClassRef: true
-        TYPE_REFERENCE
-          USER_TYPE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=test]
-            REFERENCE_EXPRESSION[referencedName=Foo]
-              isClassRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
@@ -524,12 +500,6 @@ FILE[kind=File[packageFqName=test]]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       UNION_TYPE
-        TYPE_REFERENCE
-          USER_TYPE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=kotlin]
-            REFERENCE_EXPRESSION[referencedName=Nothing]
-              isClassRef: true
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE

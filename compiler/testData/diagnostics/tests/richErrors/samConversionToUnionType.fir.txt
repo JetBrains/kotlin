@@ -9,7 +9,7 @@ FILE: samConversionToUnionType.kt
         }
 
     }
-    public final fun foo(f: R|union(primary=Sam, errors=Foo)|): R|kotlin/Unit| {
+    public final fun foo(f: R|union(Sam | Foo)|): R|kotlin/Unit| {
     }
     public final fun test(): R|kotlin/Unit| {
         R|/foo|(<L> = SAM(foo@fun <anonymous>(): R|kotlin/Unit| <inline=NoInline>  {

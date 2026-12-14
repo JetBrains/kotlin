@@ -11,9 +11,9 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnion.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(errors=Foo | Bar)|
-    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=Foo)|
-    public final [ResolvedTo(BODY_RESOLVE)] typealias SErrs = R|union(primary=kotlin/String, errors=Foo | Bar)|
-    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|{Errs=} union(errors=Foo | Bar)|, [ResolvedTo(BODY_RESOLVE)] b: R|{Res<kotlin/String>?=} union(primary=kotlin/collections/List<kotlin/String>?, errors=Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|{SErrs=} union(primary=kotlin/String, errors=Foo | Bar)|): R|{Res<kotlin/Int>=} union(primary=kotlin/collections/List<kotlin/Int>, errors=Foo)| {
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(Foo | Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(kotlin/collections/List<T> | Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias SErrs = R|union(kotlin/String | Foo | Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] fun foo([ResolvedTo(BODY_RESOLVE)] a: R|{Errs=} union(Foo | Bar)|, [ResolvedTo(BODY_RESOLVE)] b: R|{Res<kotlin/String>?=} union(kotlin/collections/List<kotlin/String>? | Foo)|, [ResolvedTo(BODY_RESOLVE)] c: R|{SErrs=} union(kotlin/String | Foo | Bar)|): R|{Res<kotlin/Int>=} union(kotlin/collections/List<kotlin/Int> | Foo)| {
         ^foo <Unresolved name: listOf>#(Int(1))
     }

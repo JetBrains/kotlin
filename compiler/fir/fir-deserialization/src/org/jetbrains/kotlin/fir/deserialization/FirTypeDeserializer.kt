@@ -267,13 +267,12 @@ class FirTypeDeserializer(
     private fun ConeRigidType.toUnionIfNecessary(proto: Type): ConeRigidType {
         val richErrors = proto.richErrors(typeTable)
         return if (richErrors.isNotEmpty()) {
-            @OptIn(DelicateUnionConstructor::class)
-            ConeUnionType(
-                primaryType = this,
-                richErrorTypes = richErrors.map { type(it) },
+            ConeTypeUnionizer.unionize(
+                components = listOf(this) + richErrors.map { type(it) },
                 attributes = loadAnnotationsFromMetadata(moduleData.session, proto.unionTypeAnnotationList, nameResolver)
-                    .computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false)
-            )
+                    .computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false),
+                typeContext = moduleData.session.typeContext,
+            ).lowerBoundIfFlexible()
         } else {
             this
         }

@@ -188,7 +188,7 @@ private class LLFirSuperTypeTargetResolver(
         }
 
         // 3. Find loops
-        val loopedSuperTypeRefs = supertypeComputationSession.findLoopFor(declaration, supertypeResolver)
+        val loopedSuperTypeRefs = supertypeComputationSession.findLoopFor(declaration)
 
         // 4. Get error type refs or already resolved
         val resultedTypeRefs = loopedSuperTypeRefs ?: resolvedSuperTypeRefs
@@ -239,14 +239,7 @@ private class LLFirSuperTypeTargetResolver(
 
         if (type is ConeUnionType) {
             // A type alias may expand to a union type, whose components may point to further type aliases
-            crawlSupertype(type.primaryType)
-            type.richErrorTypes.forEach(::crawlSupertype)
-        }
-
-        if (type is ConeErrorType) {
-            // An error type may wrap a malformed union type, e.g., with a non-error component in the wrong position,
-            // whose components may point to type aliases which were resolved on demand
-            type.delegatedType?.let(::crawlSupertype)
+            type.components.forEach(::crawlSupertype)
         }
     }
 
@@ -341,16 +334,15 @@ private open class LLFirSupertypeComputationSession(
 
     /**
      * Map from [FirClassLikeDeclaration] to [List<FirResolvedTypeRef>>],
-     * where the list contains at least one [FirErrorTypeRef] for looped references or updated [FirResolvedTypeRef] in case of
-     * typealiases to union types.
+     * where the list contains at least one [FirErrorTypeRef] for looped references
      */
-    private val updatedTypesForDeclarations: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
+    private val updatedTypesForDeclarationsWithLoop: MutableMap<FirClassLikeDeclaration, List<FirResolvedTypeRef>> = hashMapOf()
 
     /**
      * @param declaration declaration to be checked for loops
      * @return list of resolved super type refs if at least one of them is [FirErrorTypeRef] due to cycle hierarchy
      */
-    fun findLoopFor(declaration: FirClassLikeDeclaration, supertypeResolver: FirSupertypeResolverVisitor): List<FirResolvedTypeRef>? {
+    fun findLoopFor(declaration: FirClassLikeDeclaration): List<FirResolvedTypeRef>? {
         breakLoopFor(
             declaration = declaration,
             // Only loops from the declaration site point of view should be processed
@@ -360,12 +352,11 @@ private open class LLFirSupertypeComputationSession(
             pathOrderedSet = pathOrderedSet,
             // LL resolver only works for non-local declarations
             localClassesNavigationInfo = null,
-            supertypeResolver,
         )
 
         visited.clear()
         looped.clear()
-        return updatedTypesForDeclarations[declaration]
+        return updatedTypesForDeclarationsWithLoop[declaration]
     }
 
     /**
@@ -395,8 +386,8 @@ private open class LLFirSupertypeComputationSession(
      * interface NonLoopedInterface : C
      * ```
      */
-    override fun updateSuperType(classLikeDeclaration: FirClassLikeDeclaration, supertypeRefs: List<FirResolvedTypeRef>) {
-        updatedTypesForDeclarations.merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
+    override fun reportLoopErrorRefs(classLikeDeclaration: FirClassLikeDeclaration, supertypeRefs: List<FirResolvedTypeRef>) {
+        updatedTypesForDeclarationsWithLoop.merge(classLikeDeclaration, supertypeRefs) { oldRefs, newRefs ->
             buildList(oldRefs.size) {
                 for ([old, new] in oldRefs.zip(newRefs)) {
                     if (old is FirErrorTypeRef) {

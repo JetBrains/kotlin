@@ -12,5 +12,5 @@ FILE: typealiasToUnionForwardReferenceAnnotated.kt
 
     }
     public final typealias AnnAlias = R|Ann|
-    public final typealias Annotated = R|union(primary={@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String, errors=E1)|
+    public final typealias Annotated = R|union({@R|AnnAlias|()  TB=} @R|AnnAlias|()  kotlin/String | E1)|
     public final typealias TB = R|kotlin/String|

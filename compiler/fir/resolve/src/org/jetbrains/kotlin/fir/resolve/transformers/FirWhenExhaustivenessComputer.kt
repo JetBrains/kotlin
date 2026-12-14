@@ -117,7 +117,7 @@ object FirWhenExhaustivenessComputer {
             exhaustivenessCheckers.filterTo(this) {
                 it.isApplicable(subjectType)
             }
-            // For union types, nullability belongs to the primary component and is checked there.
+            // For union types, nullability belongs to the first component and is checked there.
             if (isNotEmpty() && subjectType.isMarkedNullable && subjectType !is ConeUnionType) {
                 this.add(WhenOnNullableExhaustivenessChecker)
             }
@@ -194,7 +194,7 @@ object FirWhenExhaustivenessComputer {
         return processExhaustivenessCheck(whenExpression).also {
             c.session.enumWhenTracker?.reportEnumUsageInWhen(
                 useSiteFile.sourceFile?.path,
-                getSubjectType(whenExpression)?.minimumBoundIfFlexible()?.primaryTypeIfUnion()
+                getSubjectType(whenExpression)?.minimumBoundIfFlexible()?.nonErrorComponentIfUnion()
             )
         }
     }
@@ -656,7 +656,7 @@ private object WhenOnUnionTypeExhaustivenessChecker : WhenExhaustivenessChecker(
             else -> emptyList()
         }
 
-        for (component in listOf(unionType.primaryType) + unionType.richErrorTypes) {
+        for (component in unionType.components) {
             // The subject is already known to not be of this component's type, e.g., after `if (x is E1) return`.
             if (knownNonTypes.any { component.isSubtypeOf(it) }) continue
             destination += FirWhenExhaustivenessComputer.computeMissingCasesForUnionComponent(component, whenExpression)

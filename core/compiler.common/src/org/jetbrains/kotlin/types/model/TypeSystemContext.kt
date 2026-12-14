@@ -491,8 +491,7 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     fun TypeConstructorMarker.isAnonymous(): Boolean
     fun TypeConstructorMarker.getTypeParameterClassifier(): TypeParameterMarker?
     fun TypeConstructorMarker.isTypeParameterTypeConstructor(): Boolean
-    fun TypeConstructorMarker.getPrimaryTypeOfUnion(): KotlinTypeMarker? = null
-    fun TypeConstructorMarker.getRichErrorsOfUnion(): List<KotlinTypeMarker> = emptyList()
+    fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = emptyList()
 
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 
