@@ -4,6 +4,7 @@ KtCallableReferenceExpression(102,111): 'this::add'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.MutableList<kotlin.String>
       extensionReceiver = null

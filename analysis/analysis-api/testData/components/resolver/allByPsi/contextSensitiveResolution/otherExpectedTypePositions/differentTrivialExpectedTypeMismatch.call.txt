@@ -104,6 +104,7 @@ KtNameReferenceExpression(205,206): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -136,6 +137,7 @@ KtNameReferenceExpression(224,225): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -171,6 +173,7 @@ KtNameReferenceExpression(248,249): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -206,6 +209,7 @@ KtNameReferenceExpression(271,272): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -244,6 +248,7 @@ KtNameReferenceExpression(295,296): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -285,6 +290,7 @@ KtNameReferenceExpression(337,338): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -323,6 +329,7 @@ KtNameReferenceExpression(375,376): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -361,6 +368,7 @@ KtNameReferenceExpression(413,414): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -399,6 +407,7 @@ KtNameReferenceExpression(451,452): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -500,6 +509,7 @@ KtNameReferenceExpression(502,503): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -574,6 +584,7 @@ KtNameReferenceExpression(512,513): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -653,6 +664,7 @@ KtNameReferenceExpression(566,567): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -676,6 +688,7 @@ KtNameReferenceExpression(579,580): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

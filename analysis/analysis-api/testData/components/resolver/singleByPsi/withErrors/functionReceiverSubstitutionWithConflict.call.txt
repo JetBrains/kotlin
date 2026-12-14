@@ -7,6 +7,7 @@ KtDotQualifiedExpression(106,113): 'f.foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo<kotlin.String>
         signature = KaFunctionSignature:
@@ -32,6 +33,7 @@ KtDotQualifiedExpression(106,113): 'f.foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo<kotlin.String>
         signature = KaFunctionSignature:

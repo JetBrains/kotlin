@@ -5,6 +5,7 @@ KtCollectionLiteralExpression(40,45): '["a"]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ["a"]
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

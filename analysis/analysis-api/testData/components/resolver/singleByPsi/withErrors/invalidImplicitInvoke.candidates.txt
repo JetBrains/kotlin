@@ -5,10 +5,12 @@ KtDotQualifiedExpression(53,61): 's.action'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = action
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (kotlin.String.() -> kotlin.Unit)?
       extensionReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

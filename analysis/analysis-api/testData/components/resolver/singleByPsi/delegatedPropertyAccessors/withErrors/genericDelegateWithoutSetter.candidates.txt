@@ -5,6 +5,7 @@ KtPropertyDelegate(74,109): 'by GenericDelegate<String>("hello")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = GenericDelegate<String>("hello")
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = myPack.GenericDelegate<kotlin.String>
       extensionReceiver = null

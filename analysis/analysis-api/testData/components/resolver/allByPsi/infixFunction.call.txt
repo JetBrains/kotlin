@@ -53,6 +53,7 @@ KtBinaryExpression(37,45): 'this - i'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -95,6 +96,7 @@ KtOperationReferenceExpression(42,43): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -173,6 +175,7 @@ KtBinaryExpression(98,117): 'parameter myMinus 5'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = parameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -226,6 +229,7 @@ KtOperationReferenceExpression(108,115): 'myMinus'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = parameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -268,6 +272,7 @@ KtBinaryExpression(145,171): 'newParameter + 1 myMinus 4'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = newParameter + 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -303,6 +308,7 @@ KtBinaryExpression(145,161): 'newParameter + 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = newParameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -356,6 +362,7 @@ KtOperationReferenceExpression(158,159): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = newParameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -396,6 +403,7 @@ KtOperationReferenceExpression(162,169): 'myMinus'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = newParameter + 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -437,6 +445,7 @@ KtDotQualifiedExpression(195,249): 'newParameter.plus(parameter.myMinus(oneMoreP
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = newParameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -490,6 +499,7 @@ KtCallExpression(208,249): 'plus(parameter.myMinus(oneMoreParameter))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = newParameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -526,6 +536,7 @@ KtNameReferenceExpression(208,212): 'plus'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = newParameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -569,6 +580,7 @@ KtDotQualifiedExpression(213,248): 'parameter.myMinus(oneMoreParameter)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = parameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -622,6 +634,7 @@ KtCallExpression(223,248): 'myMinus(oneMoreParameter)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = parameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -658,6 +671,7 @@ KtNameReferenceExpression(223,230): 'myMinus'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = parameter
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

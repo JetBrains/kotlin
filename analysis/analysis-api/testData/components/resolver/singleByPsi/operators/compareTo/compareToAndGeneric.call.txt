@@ -6,6 +6,7 @@ KtNameReferenceExpression(114,123): 'compareTo'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

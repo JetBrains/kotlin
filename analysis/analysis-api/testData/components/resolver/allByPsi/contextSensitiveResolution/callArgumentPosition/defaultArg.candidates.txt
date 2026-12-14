@@ -239,6 +239,7 @@ KtNameReferenceExpression(291,301): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

@@ -57,6 +57,7 @@ KtNameReferenceExpression(78,83): 'FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FIRST
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -86,6 +87,7 @@ KtNameReferenceExpression(93,99): 'SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = SECOND
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

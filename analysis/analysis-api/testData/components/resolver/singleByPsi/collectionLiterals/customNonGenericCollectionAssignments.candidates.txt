@@ -5,6 +5,7 @@ KtCollectionLiteralExpression(136,138): '[]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = []
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyList.Companion
       extensionReceiver = null

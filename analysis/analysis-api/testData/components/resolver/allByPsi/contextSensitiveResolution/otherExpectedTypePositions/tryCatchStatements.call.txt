@@ -720,6 +720,7 @@ KtCallExpression(507,510): 'b()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = () -> T
       extensionReceiver = null
@@ -820,6 +821,7 @@ KtNameReferenceExpression(802,813): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -866,6 +868,7 @@ KtNameReferenceExpression(932,942): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1074,6 +1077,7 @@ KtNameReferenceExpression(1257,1268): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1120,6 +1124,7 @@ KtNameReferenceExpression(1330,1340): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1385,6 +1390,7 @@ KtNameReferenceExpression(1649,1660): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1431,6 +1437,7 @@ KtNameReferenceExpression(1721,1731): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

@@ -26,6 +26,7 @@ KtBinaryExpression(30,45): '"1" + "2" + "3"'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "1" + "2"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -63,6 +64,7 @@ KtBinaryExpression(30,39): '"1" + "2"'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "1"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -106,6 +108,7 @@ KtOperationReferenceExpression(34,35): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "1"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -149,6 +152,7 @@ KtOperationReferenceExpression(40,41): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "1" + "2"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null

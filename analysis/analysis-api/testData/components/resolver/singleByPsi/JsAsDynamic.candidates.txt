@@ -6,6 +6,7 @@ KtNameReferenceExpression(85,94): 'asDynamic'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = "some"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

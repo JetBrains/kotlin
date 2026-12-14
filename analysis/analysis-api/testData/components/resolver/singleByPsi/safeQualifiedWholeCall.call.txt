@@ -5,6 +5,7 @@ KtSafeQualifiedExpression(51,58): 'a?.y(1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = A
       extensionReceiver = null

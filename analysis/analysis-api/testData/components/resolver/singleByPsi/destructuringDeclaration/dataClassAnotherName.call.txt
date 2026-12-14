@@ -5,6 +5,7 @@ KtDestructuringDeclarationEntry(102,112): 'localProp2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = localProp2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.MyDataClass
       extensionReceiver = null

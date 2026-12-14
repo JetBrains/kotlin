@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
@@ -49,8 +50,26 @@ public interface KaExplicitReceiverValue : KaReceiverValue {
      *   s2.length  // The explicit receiver `s2` has `isSafeNavigation = false`
      * }
      * ```
+     *
+     * It is `false` for the receiver of an error-safe call (`|.`), which has [isErrorSafeNavigation] instead.
      */
     public val isSafeNavigation: Boolean
+
+    /**
+     * Whether error-safe navigation (`|.`) of [rich errors](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md)
+     * is used on this receiver.
+     *
+     * #### Example
+     *
+     * ```kotlin
+     * fun test(u1: User | NotFound, u2: User) {
+     *   u1|.name // The explicit receiver `u1` has `isErrorSafeNavigation = true`
+     *   u2.name  // The explicit receiver `u2` has `isErrorSafeNavigation = false`
+     * }
+     * ```
+     */
+    @KaExperimentalApi
+    public val isErrorSafeNavigation: Boolean
 }
 
 /**

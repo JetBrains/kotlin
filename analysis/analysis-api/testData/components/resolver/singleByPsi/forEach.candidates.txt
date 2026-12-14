@@ -6,6 +6,7 @@ KtDotQualifiedExpression(132,159): 'listOf(1, 2, 3).forEach { }'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(1, 2, 3)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -44,6 +45,7 @@ KtDotQualifiedExpression(132,159): 'listOf(1, 2, 3).forEach { }'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(1, 2, 3)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:

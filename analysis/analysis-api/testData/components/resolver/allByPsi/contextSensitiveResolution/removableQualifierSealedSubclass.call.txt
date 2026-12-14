@@ -166,6 +166,7 @@ KtDotQualifiedExpression(188,201): '"".hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ""
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -189,6 +190,7 @@ KtCallExpression(191,201): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ""
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -209,6 +211,7 @@ KtNameReferenceExpression(191,199): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ""
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null

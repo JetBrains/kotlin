@@ -79,6 +79,7 @@ KtNameReferenceExpression(101,107): 'second'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = second
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

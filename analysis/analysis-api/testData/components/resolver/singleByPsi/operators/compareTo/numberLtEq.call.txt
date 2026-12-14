@@ -5,6 +5,7 @@ KtOperationReferenceExpression(20,22): '<='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null

@@ -6,6 +6,7 @@ KtDotQualifiedExpression(107,113): 'a.x(1)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -41,6 +42,7 @@ KtDotQualifiedExpression(107,113): 'a.x(1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

@@ -6,6 +6,7 @@ KtBinaryExpression(75,81): '1 to 2'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

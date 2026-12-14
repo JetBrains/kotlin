@@ -4,6 +4,7 @@ KtNameReferenceExpression(31,37): 'SOURCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationRetention
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

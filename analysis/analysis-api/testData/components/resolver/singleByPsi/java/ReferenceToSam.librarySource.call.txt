@@ -5,6 +5,7 @@ KtNameReferenceExpression(83,94): 'setListener'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = jClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = JavaTest.SomeJavaClass
       extensionReceiver = null

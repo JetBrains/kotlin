@@ -208,6 +208,7 @@ KtDotQualifiedExpression(232,243): 'MyClass.bar'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = MyClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass.Companion
         isContextSensitive = false
@@ -234,6 +235,7 @@ KtNameReferenceExpression(240,243): 'bar'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = MyClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass.Companion
         isContextSensitive = false
@@ -523,6 +525,7 @@ KtDotQualifiedExpression(408,420): 'MyClass2.bar'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass2.Companion
       isContextSensitive = false
@@ -546,6 +549,7 @@ KtNameReferenceExpression(417,420): 'bar'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass2.Companion
       isContextSensitive = false
@@ -638,6 +642,7 @@ KtNameReferenceExpression(431,434): 'bar'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = bar
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass2.Companion
       isContextSensitive = true

@@ -25,6 +25,7 @@ KtDotQualifiedExpression(49,69): 'JavaClass<Int>.field'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass<Int>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -103,6 +104,7 @@ KtNameReferenceExpression(64,69): 'field'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass<Int>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -128,6 +130,7 @@ KtDotQualifiedExpression(81,105): 'JavaClass<Long>.method()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass<Long>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -206,6 +209,7 @@ KtCallExpression(97,105): 'method()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass<Long>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -227,6 +231,7 @@ KtNameReferenceExpression(97,103): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass<Long>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

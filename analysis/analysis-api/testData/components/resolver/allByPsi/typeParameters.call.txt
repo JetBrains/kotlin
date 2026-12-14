@@ -402,6 +402,7 @@ KtDotQualifiedExpression(422,432): 'c1.Inner()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.Child<one.two.Base.NestedClass>
       extensionReceiver = null
@@ -439,6 +440,7 @@ KtCallExpression(425,432): 'Inner()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.Child<one.two.Base.NestedClass>
       extensionReceiver = null
@@ -459,6 +461,7 @@ KtNameReferenceExpression(425,430): 'Inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.Child<one.two.Base.NestedClass>
       extensionReceiver = null

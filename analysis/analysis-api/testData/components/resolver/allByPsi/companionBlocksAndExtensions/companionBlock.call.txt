@@ -156,6 +156,7 @@ KtDotQualifiedExpression(249,256): 'C.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -179,6 +180,7 @@ KtCallExpression(251,256): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -199,6 +201,7 @@ KtNameReferenceExpression(251,254): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -221,6 +224,7 @@ KtDotQualifiedExpression(261,266): 'C.bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -244,6 +248,7 @@ KtNameReferenceExpression(263,266): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -264,6 +269,7 @@ KtDotQualifiedExpression(271,276): 'C.baz'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -287,6 +293,7 @@ KtNameReferenceExpression(273,276): 'baz'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -307,6 +314,7 @@ KtCallableReferenceExpression(282,288): 'C::foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -328,6 +336,7 @@ KtNameReferenceExpression(285,288): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -346,6 +355,7 @@ KtCallableReferenceExpression(293,299): 'C::bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -367,6 +377,7 @@ KtNameReferenceExpression(296,299): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -386,6 +397,7 @@ KtDotQualifiedExpression(305,317): 'test.C.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -415,6 +427,7 @@ KtCallExpression(312,317): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -435,6 +448,7 @@ KtNameReferenceExpression(312,315): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

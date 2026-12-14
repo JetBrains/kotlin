@@ -4,6 +4,7 @@ KtCallableReferenceExpression(87,95): 'obj::foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Foo
       extensionReceiver = null

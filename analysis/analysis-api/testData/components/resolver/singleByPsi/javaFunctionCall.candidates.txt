@@ -5,6 +5,7 @@ KtCallExpression(76,88): 'javaMethod()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = javaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = JavaClass
       extensionReceiver = null

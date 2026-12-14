@@ -6,6 +6,7 @@ KtForExpression(306,355): 'for (i in Progression<String>("a", "z")) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Progression<String>("a", "z")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.String>
         extensionReceiver = null
@@ -24,6 +25,7 @@ KtForExpression(306,355): 'for (i in Progression<String>("a", "z")) {'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Progression<String>("a", "z")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = f.Progression<kotlin.String>
         signature = KaFunctionSignature:
@@ -42,6 +44,7 @@ KtForExpression(306,355): 'for (i in Progression<String>("a", "z")) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Progression<String>("a", "z")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.String>
         extensionReceiver = null

@@ -6,6 +6,7 @@ module1 - main1.kt:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Common()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = library.Common
         extensionReceiver = null
@@ -27,6 +28,7 @@ module2 - main2.kt:
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Common()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = library.Common
         extensionReceiver = null

@@ -6,6 +6,7 @@ KtOperationReferenceExpression(54,56): '+='
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = l
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.MutableList<kotlin.Int>
       signature = KaFunctionSignature:

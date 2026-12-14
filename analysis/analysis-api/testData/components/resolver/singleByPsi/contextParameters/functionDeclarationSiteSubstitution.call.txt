@@ -64,6 +64,7 @@ KtDotQualifiedExpression(203,225): 'another.foo(1L, "str")'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null

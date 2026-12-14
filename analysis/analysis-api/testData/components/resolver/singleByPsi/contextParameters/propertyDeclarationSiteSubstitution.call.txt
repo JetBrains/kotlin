@@ -63,6 +63,7 @@ KtNameReferenceExpression(193,196): 'foo'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null

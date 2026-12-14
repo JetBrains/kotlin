@@ -327,6 +327,7 @@ KtNameReferenceExpression(436,447): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -385,6 +386,7 @@ KtNameReferenceExpression(491,501): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -570,6 +572,7 @@ KtNameReferenceExpression(607,618): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -711,6 +714,7 @@ KtNameReferenceExpression(660,670): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

@@ -7,6 +7,7 @@ KtPropertyDelegate(62,84): 'by Delegates.notNull()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Delegates.notNull()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.properties.ReadWriteProperty<kotlin.Any?, kotlin.Int>
         extensionReceiver = null
@@ -39,6 +40,7 @@ KtPropertyDelegate(62,84): 'by Delegates.notNull()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Delegates.notNull()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.properties.ReadWriteProperty<kotlin.Any?, kotlin.Int>
         extensionReceiver = null

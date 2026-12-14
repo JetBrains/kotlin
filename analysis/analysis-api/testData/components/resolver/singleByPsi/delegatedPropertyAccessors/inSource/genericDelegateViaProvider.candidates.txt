@@ -7,6 +7,7 @@ KtPropertyDelegate(552,588): 'by ProvideDelegateHolder("provided")'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = ProvideDelegateHolder("provided")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.ProvideDelegateHolder
         signature = KaFunctionSignature:
@@ -40,6 +41,7 @@ KtPropertyDelegate(552,588): 'by ProvideDelegateHolder("provided")'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ProvideDelegateHolder("provided")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.GenericDelegate<kotlin.String>
         extensionReceiver = null
@@ -72,6 +74,7 @@ KtPropertyDelegate(552,588): 'by ProvideDelegateHolder("provided")'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ProvideDelegateHolder("provided")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.GenericDelegate<kotlin.String>
         extensionReceiver = null

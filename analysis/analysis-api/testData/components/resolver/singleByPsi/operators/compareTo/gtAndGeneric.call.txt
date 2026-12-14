@@ -6,6 +6,7 @@ KtOperationReferenceExpression(97,98): '>'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

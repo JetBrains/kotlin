@@ -5,6 +5,7 @@ KtDestructuringDeclarationEntry(162,163): 'b'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = a.MyPair
       extensionReceiver = null

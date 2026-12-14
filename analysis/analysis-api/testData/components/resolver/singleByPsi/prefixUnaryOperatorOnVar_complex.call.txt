@@ -9,6 +9,7 @@ KtPrefixExpression(80,83): '++f'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = f
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = Foo
           signature = KaFunctionSignature:

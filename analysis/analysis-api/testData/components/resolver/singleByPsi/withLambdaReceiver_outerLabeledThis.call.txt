@@ -4,6 +4,7 @@ KtDotQualifiedExpression(93,106): 'this@Test.foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this@Test
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Test
       extensionReceiver = null

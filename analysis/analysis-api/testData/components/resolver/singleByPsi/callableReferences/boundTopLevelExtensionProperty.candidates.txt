@@ -5,6 +5,7 @@ KtCallableReferenceExpression(84,92): 'obj::foo'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Foo
       signature = KaVariableSignature:

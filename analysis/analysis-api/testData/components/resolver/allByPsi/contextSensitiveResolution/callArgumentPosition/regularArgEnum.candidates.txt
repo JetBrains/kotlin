@@ -61,6 +61,7 @@ KtDotQualifiedExpression(191,208): 'MyEnum.EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -101,6 +102,7 @@ KtNameReferenceExpression(198,208): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -202,6 +204,7 @@ KtNameReferenceExpression(252,262): 'EnumValue2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

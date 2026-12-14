@@ -6,6 +6,7 @@ KtBinaryExpression(56,71): '4 infixOp "str"'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

@@ -315,6 +315,7 @@ KtDotQualifiedExpression(395,408): 'instance.prop'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = SealedClass.IndirectSealedInheritor
@@ -354,6 +355,7 @@ KtNameReferenceExpression(404,408): 'prop'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = SealedClass.IndirectSealedInheritor

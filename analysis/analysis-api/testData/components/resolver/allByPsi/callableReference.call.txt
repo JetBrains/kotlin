@@ -422,6 +422,7 @@ KtDotQualifiedExpression(590,631): 'MyClass::memberFunction.invoke(MyClass())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.MyClass, kotlin.Int>
       extensionReceiver = null
@@ -491,6 +492,7 @@ KtCallExpression(614,631): 'invoke(MyClass())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.MyClass, kotlin.Int>
       extensionReceiver = null
@@ -527,6 +529,7 @@ KtNameReferenceExpression(614,620): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.MyClass, kotlin.Int>
       extensionReceiver = null
@@ -605,6 +608,7 @@ KtDotQualifiedExpression(635,663): 'MyClass::memberProperty.name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass::memberProperty
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KProperty1<pack.MyClass, kotlin.Int>
       extensionReceiver = null
@@ -658,6 +662,7 @@ KtNameReferenceExpression(659,663): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass::memberProperty
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KProperty1<pack.MyClass, kotlin.Int>
       extensionReceiver = null
@@ -679,6 +684,7 @@ KtDotQualifiedExpression(668,705): 'Child::memberFunction.invoke(Child())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Child::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.Child, kotlin.Int>
       extensionReceiver = null
@@ -748,6 +754,7 @@ KtCallExpression(690,705): 'invoke(Child())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Child::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.Child, kotlin.Int>
       extensionReceiver = null
@@ -784,6 +791,7 @@ KtNameReferenceExpression(690,696): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Child::memberFunction
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.Child, kotlin.Int>
       extensionReceiver = null
@@ -862,6 +870,7 @@ KtDotQualifiedExpression(709,735): 'Child::memberProperty.name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Child::memberProperty
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KProperty1<pack.Child, kotlin.Int>
       extensionReceiver = null
@@ -915,6 +924,7 @@ KtNameReferenceExpression(731,735): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Child::memberProperty
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KProperty1<pack.Child, kotlin.Int>
       extensionReceiver = null
@@ -1091,6 +1101,7 @@ KtDotQualifiedExpression(902,938): 'ChildWithType::functionWithType.name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ChildWithType::functionWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ChildWithType, pack.MyClass?>
       extensionReceiver = null
@@ -1144,6 +1155,7 @@ KtNameReferenceExpression(934,938): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ChildWithType::functionWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ChildWithType, pack.MyClass?>
       extensionReceiver = null
@@ -1165,6 +1177,7 @@ KtDotQualifiedExpression(942,997): 'ChildWithType::propertyWithType.invoke(Child
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ChildWithType::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ChildWithType, pack.MyClass?>
       extensionReceiver = null
@@ -1234,6 +1247,7 @@ KtCallExpression(974,997): 'invoke(ChildWithType())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ChildWithType::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ChildWithType, pack.MyClass?>
       extensionReceiver = null
@@ -1270,6 +1284,7 @@ KtNameReferenceExpression(974,980): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ChildWithType::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ChildWithType, pack.MyClass?>
       extensionReceiver = null
@@ -1515,6 +1530,7 @@ KtCallableReferenceExpression(1143,1174): 'classWithType::functionWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = classWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<T>
       extensionReceiver = null
@@ -1550,6 +1566,7 @@ KtNameReferenceExpression(1158,1174): 'functionWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = classWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<T>
       extensionReceiver = null
@@ -1568,6 +1585,7 @@ KtCallableReferenceExpression(1178,1209): 'classWithType::propertyWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = classWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<T>
       extensionReceiver = null
@@ -1603,6 +1621,7 @@ KtNameReferenceExpression(1193,1209): 'propertyWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = classWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<T>
       extensionReceiver = null
@@ -1654,6 +1673,7 @@ KtCallableReferenceExpression(1251,1272): 't!!::functionWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = t!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<kotlin.Int>
       extensionReceiver = null
@@ -1695,6 +1715,7 @@ KtNameReferenceExpression(1256,1272): 'functionWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = t!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<kotlin.Int>
       extensionReceiver = null
@@ -1713,6 +1734,7 @@ KtCallableReferenceExpression(1276,1297): 't!!::propertyWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = t!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<kotlin.Int>
       extensionReceiver = null
@@ -1754,6 +1776,7 @@ KtNameReferenceExpression(1281,1297): 'propertyWithType'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = t!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.ClassWithType<kotlin.Int>
       extensionReceiver = null
@@ -1782,6 +1805,7 @@ KtDotQualifiedExpression(1343,1406): 'ClassWithType<String>::functionWithType.in
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ClassWithType<String>::functionWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.String>, kotlin.String?>
       extensionReceiver = null
@@ -1869,6 +1893,7 @@ KtCallExpression(1383,1406): 'invoke(ClassWithType())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ClassWithType<String>::functionWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.String>, kotlin.String?>
       extensionReceiver = null
@@ -1905,6 +1930,7 @@ KtNameReferenceExpression(1383,1389): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ClassWithType<String>::functionWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.String>, kotlin.String?>
       extensionReceiver = null
@@ -1988,6 +2014,7 @@ KtDotQualifiedExpression(1410,1475): 'pack.ClassWithType<Int>::propertyWithType.
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ClassWithType<kotlin.Int>, kotlin.Int?>
       extensionReceiver = null
@@ -2081,6 +2108,7 @@ KtCallExpression(1452,1475): 'invoke(ClassWithType())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ClassWithType<kotlin.Int>, kotlin.Int?>
       extensionReceiver = null
@@ -2117,6 +2145,7 @@ KtNameReferenceExpression(1452,1458): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::propertyWithType
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KMutableProperty1<pack.ClassWithType<kotlin.Int>, kotlin.Int?>
       extensionReceiver = null
@@ -2200,6 +2229,7 @@ KtDotQualifiedExpression(1479,1538): 'pack.ClassWithType<Int>::InnerClass.invoke
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::InnerClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.Int>, pack.ClassWithType.InnerClass<kotlin.Int>>
       extensionReceiver = null
@@ -2293,6 +2323,7 @@ KtCallExpression(1515,1538): 'invoke(ClassWithType())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::InnerClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.Int>, pack.ClassWithType.InnerClass<kotlin.Int>>
       extensionReceiver = null
@@ -2329,6 +2360,7 @@ KtNameReferenceExpression(1515,1521): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = pack.ClassWithType<Int>::InnerClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.reflect.KFunction1<pack.ClassWithType<kotlin.Int>, pack.ClassWithType.InnerClass<kotlin.Int>>
       extensionReceiver = null

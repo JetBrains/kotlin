@@ -599,6 +599,7 @@ KtPropertyDelegate(581,593): 'by lazy {""}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = lazy {""}
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Lazy<kotlin.String>
         signature = KaFunctionSignature:
@@ -1330,6 +1331,7 @@ KtNameReferenceExpression(801,812): 'propMyClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1503,6 +1505,7 @@ KtNameReferenceExpression(839,857): 'propInheritorClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1676,6 +1679,7 @@ KtNameReferenceExpression(884,903): 'propInheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2024,6 +2028,7 @@ KtNameReferenceExpression(970,974): 'prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2199,6 +2204,7 @@ KtNameReferenceExpression(1001,1010): 'superProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = superProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2374,6 +2380,7 @@ KtNameReferenceExpression(1037,1045): 'lazyProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lazyProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2549,6 +2556,7 @@ KtNameReferenceExpression(1072,1082): 'lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lambdaProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

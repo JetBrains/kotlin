@@ -96,6 +96,7 @@ KtDotQualifiedExpression(172,180): 'TA.foo()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -119,6 +120,7 @@ KtCallExpression(175,180): 'foo()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -139,6 +141,7 @@ KtNameReferenceExpression(175,178): 'foo'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -161,6 +164,7 @@ KtDotQualifiedExpression(185,192): 'TA.prop'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       isContextSensitive = false
@@ -184,6 +188,7 @@ KtNameReferenceExpression(188,192): 'prop'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       isContextSensitive = false
@@ -204,6 +209,7 @@ KtCallableReferenceExpression(198,205): 'TA::foo'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -225,6 +231,7 @@ KtNameReferenceExpression(202,205): 'foo'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:

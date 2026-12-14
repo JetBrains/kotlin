@@ -6,6 +6,7 @@ KtDotQualifiedExpression(263,332): 'nums.withIndex().groupBy({ (_, value) -> val
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = nums.withIndex()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Iterable<kotlin.collections.IndexedValue<kotlin.Int>>
       signature = KaFunctionSignature:
@@ -60,6 +61,7 @@ KtDotQualifiedExpression(263,332): 'nums.withIndex().groupBy({ (_, value) -> val
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = nums.withIndex()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Iterable<kotlin.collections.IndexedValue<kotlin.Int>>
       signature = KaFunctionSignature:
@@ -100,6 +102,7 @@ KtDotQualifiedExpression(263,332): 'nums.withIndex().groupBy({ (_, value) -> val
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = nums.withIndex()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Iterable<kotlin.collections.IndexedValue<kotlin.Int>>
       signature = KaFunctionSignature:

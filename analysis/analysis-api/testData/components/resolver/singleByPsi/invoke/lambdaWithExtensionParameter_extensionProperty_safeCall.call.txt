@@ -5,6 +5,7 @@ KtNameReferenceExpression(96,102): 'action'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = test.Foo
       isContextSensitive = false

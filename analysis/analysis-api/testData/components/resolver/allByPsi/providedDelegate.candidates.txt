@@ -331,6 +331,7 @@ KtPropertyDelegate(443,463): 'by ResourceID<Int>()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ResourceID<Int>()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.ResourceID<kotlin.Int>
         extensionReceiver = null
@@ -363,6 +364,7 @@ KtPropertyDelegate(443,463): 'by ResourceID<Int>()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ResourceID<Int>()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.properties.ReadOnlyProperty<kotlin.Any?, kotlin.Int>
         extensionReceiver = null

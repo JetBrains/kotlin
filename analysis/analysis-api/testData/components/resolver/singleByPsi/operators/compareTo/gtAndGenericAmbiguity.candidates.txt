@@ -5,6 +5,7 @@ KtOperationReferenceExpression(97,98): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -43,6 +44,7 @@ KtOperationReferenceExpression(97,98): '>'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -81,6 +83,7 @@ KtOperationReferenceExpression(97,98): '>'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

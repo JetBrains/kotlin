@@ -308,6 +308,7 @@ KtDotQualifiedExpression(403,418): 'JavaClass.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -348,6 +349,7 @@ KtCallExpression(413,418): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -369,6 +371,7 @@ KtNameReferenceExpression(413,416): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -408,6 +411,7 @@ KtDotQualifiedExpression(441,446): 'foo.x'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = foo
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MySealed!
         type = MySealed.Left
@@ -449,6 +453,7 @@ KtNameReferenceExpression(445,446): 'x'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = foo
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MySealed!
         type = MySealed.Left
@@ -487,6 +492,7 @@ KtDotQualifiedExpression(467,472): 'foo.y'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = foo
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MySealed!
         type = MySealed.Right
@@ -528,6 +534,7 @@ KtNameReferenceExpression(471,472): 'y'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = foo
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MySealed!
         type = MySealed.Right
@@ -635,6 +642,7 @@ KtDotQualifiedExpression(648,652): 'mg.x'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = mg
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyGeneric<kotlin.Any>
         type = it(MyGenericSealed.Left & MyGeneric<kotlin.Any>)
@@ -676,6 +684,7 @@ KtNameReferenceExpression(651,652): 'x'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = mg
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyGeneric<kotlin.Any>
         type = it(MyGenericSealed.Left & MyGeneric<kotlin.Any>)
@@ -714,6 +723,7 @@ KtDotQualifiedExpression(673,677): 'mg.y'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = mg
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyGeneric<kotlin.Any>
         type = it(MyGenericSealed.Right & MyGeneric<kotlin.Any>)
@@ -755,6 +765,7 @@ KtNameReferenceExpression(676,677): 'y'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = mg
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyGeneric<kotlin.Any>
         type = it(MyGenericSealed.Right & MyGeneric<kotlin.Any>)

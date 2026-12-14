@@ -4,6 +4,7 @@ KtNameReferenceExpression(69,76): 'RUNTIME'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = java.lang.annotation.RetentionPolicy
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

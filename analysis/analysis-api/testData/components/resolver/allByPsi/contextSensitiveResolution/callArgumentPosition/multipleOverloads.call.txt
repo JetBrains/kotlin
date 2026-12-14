@@ -634,6 +634,7 @@ KtDotQualifiedExpression(325,334): 'MyEnum1.X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -657,6 +658,7 @@ KtNameReferenceExpression(333,334): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -825,6 +827,7 @@ KtDotQualifiedExpression(347,356): 'MyEnum1.X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -848,6 +851,7 @@ KtNameReferenceExpression(355,356): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -940,6 +944,7 @@ KtNameReferenceExpression(368,369): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1108,6 +1113,7 @@ KtNameReferenceExpression(382,383): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1613,6 +1619,7 @@ KtDotQualifiedExpression(493,502): 'MyEnum3.X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum3
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1636,6 +1643,7 @@ KtNameReferenceExpression(501,502): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum3
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

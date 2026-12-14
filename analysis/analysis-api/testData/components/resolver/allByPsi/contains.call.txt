@@ -141,6 +141,7 @@ KtBinaryExpression(126,140): '1 in MyClass()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -182,6 +183,7 @@ KtOperationReferenceExpression(128,130): 'in'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -257,6 +259,7 @@ KtDotQualifiedExpression(145,166): 'MyClass().contains(2)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -332,6 +335,7 @@ KtCallExpression(155,166): 'contains(2)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -370,6 +374,7 @@ KtNameReferenceExpression(155,163): 'contains'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -417,6 +422,7 @@ KtBinaryExpression(171,186): '2 !in MyClass()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -458,6 +464,7 @@ KtOperationReferenceExpression(173,176): '!in'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -542,6 +549,7 @@ KtWhenConditionInRange(211,223): 'in MyClass()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -580,6 +588,7 @@ KtOperationReferenceExpression(211,213): 'in'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -670,6 +679,7 @@ KtWhenConditionInRange(270,283): '!in MyClass()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -708,6 +718,7 @@ KtOperationReferenceExpression(270,273): '!in'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

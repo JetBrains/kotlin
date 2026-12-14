@@ -5,6 +5,7 @@ KtNameReferenceExpression(210,218): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Foo.Nested
       extensionReceiver = null

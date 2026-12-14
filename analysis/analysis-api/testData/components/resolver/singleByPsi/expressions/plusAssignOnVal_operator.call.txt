@@ -5,6 +5,7 @@ KtOperationReferenceExpression(75,77): '+='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = l
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

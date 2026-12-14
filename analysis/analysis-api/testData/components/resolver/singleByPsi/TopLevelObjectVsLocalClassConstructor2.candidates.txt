@@ -5,6 +5,7 @@ KtNameReferenceExpression(104,112): 'Conflict'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Conflict
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Conflict
       extensionReceiver = null

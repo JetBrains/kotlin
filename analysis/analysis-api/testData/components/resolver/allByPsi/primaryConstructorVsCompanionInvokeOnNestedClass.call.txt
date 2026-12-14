@@ -194,6 +194,7 @@ KtCallExpression(222,231): 'Nested(1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -242,6 +243,7 @@ KtDotQualifiedExpression(235,248): 'Foo.Nested(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -281,6 +283,7 @@ KtCallExpression(239,248): 'Nested(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -329,6 +332,7 @@ KtDotQualifiedExpression(252,277): 'com.example.Foo.Nested(3)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -380,6 +384,7 @@ KtCallExpression(268,277): 'Nested(3)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Nested
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -428,6 +433,7 @@ KtDotQualifiedExpression(282,301): 'Nested.Companion(4)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -467,6 +473,7 @@ KtCallExpression(289,301): 'Companion(4)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -515,6 +522,7 @@ KtDotQualifiedExpression(305,328): 'Foo.Nested.Companion(5)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -560,6 +568,7 @@ KtCallExpression(316,328): 'Companion(5)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -608,6 +617,7 @@ KtDotQualifiedExpression(332,367): 'com.example.Foo.Nested.Companion(6)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null
@@ -665,6 +675,7 @@ KtCallExpression(355,367): 'Companion(6)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Nested.Companion
       extensionReceiver = null

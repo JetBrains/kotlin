@@ -59,6 +59,7 @@ KtDotQualifiedExpression(79,98): 'super.equals(other)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Any
       extensionReceiver = null
@@ -102,6 +103,7 @@ KtCallExpression(85,98): 'equals(other)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Any
       extensionReceiver = null
@@ -139,6 +141,7 @@ KtNameReferenceExpression(85,91): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Any
       extensionReceiver = null
@@ -320,6 +323,7 @@ KtDotQualifiedExpression(217,236): 'super.equals(other)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -363,6 +367,7 @@ KtCallExpression(223,236): 'equals(other)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -400,6 +405,7 @@ KtNameReferenceExpression(223,229): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -578,6 +584,7 @@ KtBinaryExpression(318,326): 'm1 == m2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -633,6 +640,7 @@ KtOperationReferenceExpression(321,323): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -688,6 +696,7 @@ KtBinaryExpression(331,339): 'm1 != m2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -743,6 +752,7 @@ KtOperationReferenceExpression(334,336): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -798,6 +808,7 @@ KtDotQualifiedExpression(344,357): 'm1.equals(m2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -853,6 +864,7 @@ KtCallExpression(347,357): 'equals(m2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -890,6 +902,7 @@ KtNameReferenceExpression(347,353): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1035,6 +1048,7 @@ KtBinaryExpression(391,399): 'm2 == m1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1090,6 +1104,7 @@ KtOperationReferenceExpression(394,396): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1145,6 +1160,7 @@ KtBinaryExpression(404,412): 'm2 != m1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1200,6 +1216,7 @@ KtOperationReferenceExpression(407,409): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1255,6 +1272,7 @@ KtDotQualifiedExpression(417,430): 'm2.equals(m1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1310,6 +1328,7 @@ KtCallExpression(420,430): 'equals(m1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1347,6 +1366,7 @@ KtNameReferenceExpression(420,426): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1543,6 +1563,7 @@ KtBinaryExpression(530,550): 'another == Another()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1598,6 +1619,7 @@ KtOperationReferenceExpression(538,540): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1674,6 +1696,7 @@ KtBinaryExpression(555,575): 'another != Another()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1729,6 +1752,7 @@ KtOperationReferenceExpression(563,565): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1805,6 +1829,7 @@ KtDotQualifiedExpression(580,605): 'another.equals(Another())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1860,6 +1885,7 @@ KtCallExpression(588,605): 'equals(Another())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -1897,6 +1923,7 @@ KtNameReferenceExpression(588,594): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2147,6 +2174,7 @@ KtBinaryExpression(708,724): 'child == myClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -2202,6 +2230,7 @@ KtOperationReferenceExpression(714,716): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -2257,6 +2286,7 @@ KtDotQualifiedExpression(729,750): 'child.equals(myClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -2312,6 +2342,7 @@ KtCallExpression(735,750): 'equals(myClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -2349,6 +2380,7 @@ KtNameReferenceExpression(735,741): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -2410,6 +2442,7 @@ KtBinaryExpression(755,771): 'myClass != child'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2465,6 +2498,7 @@ KtOperationReferenceExpression(763,765): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2520,6 +2554,7 @@ KtPrefixExpression(776,798): '!myClass.equals(child)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass.equals(child)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Boolean
       extensionReceiver = null
@@ -2541,6 +2576,7 @@ KtOperationReferenceExpression(776,777): '!'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass.equals(child)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Boolean
       extensionReceiver = null
@@ -2562,6 +2598,7 @@ KtDotQualifiedExpression(777,798): 'myClass.equals(child)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2617,6 +2654,7 @@ KtCallExpression(785,798): 'equals(child)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2654,6 +2692,7 @@ KtNameReferenceExpression(785,791): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2715,6 +2754,7 @@ KtBinaryExpression(804,820): 'another == child'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2770,6 +2810,7 @@ KtOperationReferenceExpression(812,814): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2825,6 +2866,7 @@ KtDotQualifiedExpression(825,846): 'another.equals(child)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2880,6 +2922,7 @@ KtCallExpression(833,846): 'equals(child)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2917,6 +2960,7 @@ KtNameReferenceExpression(833,839): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -2978,6 +3022,7 @@ KtBinaryExpression(851,867): 'child == another'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -3033,6 +3078,7 @@ KtOperationReferenceExpression(857,859): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -3088,6 +3134,7 @@ KtDotQualifiedExpression(872,893): 'child.equals(another)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -3143,6 +3190,7 @@ KtCallExpression(878,893): 'equals(another)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -3180,6 +3228,7 @@ KtNameReferenceExpression(878,884): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = child
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Child
       extensionReceiver = null
@@ -3241,6 +3290,7 @@ KtBinaryExpression(899,917): 'another == myClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -3296,6 +3346,7 @@ KtOperationReferenceExpression(907,909): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -3351,6 +3402,7 @@ KtDotQualifiedExpression(922,945): 'another.equals(myClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -3406,6 +3458,7 @@ KtCallExpression(930,945): 'equals(myClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -3443,6 +3496,7 @@ KtNameReferenceExpression(930,936): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = another
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Another
       extensionReceiver = null
@@ -3504,6 +3558,7 @@ KtBinaryExpression(950,968): 'myClass != another'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3559,6 +3614,7 @@ KtOperationReferenceExpression(958,960): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3614,6 +3670,7 @@ KtPrefixExpression(973,997): '!myClass.equals(another)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass.equals(another)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Boolean
       extensionReceiver = null
@@ -3635,6 +3692,7 @@ KtOperationReferenceExpression(973,974): '!'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass.equals(another)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Boolean
       extensionReceiver = null
@@ -3656,6 +3714,7 @@ KtDotQualifiedExpression(974,997): 'myClass.equals(another)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3711,6 +3770,7 @@ KtCallExpression(982,997): 'equals(another)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3748,6 +3808,7 @@ KtNameReferenceExpression(982,988): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null

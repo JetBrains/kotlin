@@ -158,6 +158,7 @@ KtSafeQualifiedExpression(191,205): 's?.itself("1")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = itself
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -213,6 +214,7 @@ KtCallExpression(194,205): 'itself("1")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = itself
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -249,6 +251,7 @@ KtNameReferenceExpression(194,200): 'itself'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = MyClass
       extensionReceiver = null
@@ -283,6 +286,7 @@ KtDotQualifiedExpression(209,224): 's!!.itself("2")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = itself
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -344,6 +348,7 @@ KtCallExpression(213,224): 'itself("2")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = itself
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -380,6 +385,7 @@ KtNameReferenceExpression(213,219): 'itself'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -414,6 +420,7 @@ KtCallExpression(228,234): 's("3")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass?
       extensionReceiver = null
@@ -482,6 +489,7 @@ KtSafeQualifiedExpression(239,268): 's.nullableItself?.invoke("4")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s.nullableItself
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = MyClass
       extensionReceiver = null
@@ -519,6 +527,7 @@ KtDotQualifiedExpression(239,255): 's.nullableItself'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = s
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass?
         type = MyClass
@@ -560,6 +569,7 @@ KtNameReferenceExpression(241,255): 'nullableItself'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = s
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass?
         type = MyClass
@@ -583,6 +593,7 @@ KtCallExpression(257,268): 'invoke("4")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s.nullableItself
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = MyClass
       extensionReceiver = null
@@ -620,6 +631,7 @@ KtNameReferenceExpression(257,263): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s.nullableItself
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = MyClass
       extensionReceiver = null
@@ -669,6 +681,7 @@ KtCallExpression(272,295): 's.nullableItself!!("5")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s.nullableItself!!
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -709,6 +722,7 @@ KtDotQualifiedExpression(272,288): 's.nullableItself'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = s
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass?
         type = MyClass
@@ -750,6 +764,7 @@ KtNameReferenceExpression(274,288): 'nullableItself'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = s
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyClass?
         type = MyClass

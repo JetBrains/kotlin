@@ -4,6 +4,7 @@ KtDestructuringDeclarationEntry(179,188): 'val prop2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.MyDataClass
       extensionReceiver = null

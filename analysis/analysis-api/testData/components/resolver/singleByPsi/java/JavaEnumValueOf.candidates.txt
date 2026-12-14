@@ -5,6 +5,7 @@ KtNameReferenceExpression(74,81): 'valueOf'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = RetentionPolicy
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

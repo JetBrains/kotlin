@@ -5,6 +5,7 @@ KtNameReferenceExpression(35,46): 'invokeLater'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = javax.swing.SwingUtilities
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

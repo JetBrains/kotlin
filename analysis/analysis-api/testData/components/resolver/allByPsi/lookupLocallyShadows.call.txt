@@ -117,6 +117,7 @@ KtBinaryExpression(105,110): 'x + 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -170,6 +171,7 @@ KtOperationReferenceExpression(107,108): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -256,6 +258,7 @@ KtDestructuringDeclarationEntry(178,179): 'x'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Pair<kotlin.Int, kotlin.Int>
       extensionReceiver = null
@@ -276,6 +279,7 @@ KtDestructuringDeclarationEntry(181,182): 'y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Pair<kotlin.Int, kotlin.Int>
       extensionReceiver = null
@@ -297,6 +301,7 @@ KtBinaryExpression(186,192): 'x to 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -353,6 +358,7 @@ KtOperationReferenceExpression(188,190): 'to'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -395,6 +401,7 @@ KtForExpression(197,220): 'for (x in x..y) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x..y
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.IntIterator
         extensionReceiver = null
@@ -412,6 +419,7 @@ KtForExpression(197,220): 'for (x in x..y) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x..y
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.ranges.IntRange
         extensionReceiver = null
@@ -429,6 +437,7 @@ KtForExpression(197,220): 'for (x in x..y) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x..y
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.IntIterator
         extensionReceiver = null
@@ -455,6 +464,7 @@ KtBinaryExpression(207,211): 'x..y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -508,6 +518,7 @@ KtOperationReferenceExpression(208,210): '..'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null

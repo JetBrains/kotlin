@@ -49,6 +49,7 @@ KtDotQualifiedExpression(289,305): 'test.Top.Foo.BAR'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Top.Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -84,6 +85,7 @@ KtNameReferenceExpression(302,305): 'BAR'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Top.Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

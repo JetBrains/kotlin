@@ -36,8 +36,11 @@ import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirEntry
+import org.jetbrains.kotlin.psi.KtErrorSafeQualifiedExpression
+import org.jetbrains.kotlin.psi.KtExperimentalApi
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtPsiUtil.deparenthesize
+import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtSafeQualifiedExpression
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.exceptions.checkWithAttachment
@@ -243,10 +246,16 @@ internal fun FirDiagnosticHolder.createKaDiagnostic(): KaDiagnostic {
         ?: KaNonBoundToPsiErrorDiagnostic(factoryName = FirErrors.OTHER_ERROR.name, diagnostic.reason, resolver.token)
 }
 
+@OptIn(KtExperimentalApi::class)
 private fun KtExpression.toExplicitReceiverValue(type: KaType): KaExplicitReceiverValue =
-    KaFirExplicitReceiverValue(expression = this, backingType = type, isSafeNavigation = isReceiverOfKtSafeQualifiedExpression())
+    KaFirExplicitReceiverValue(
+        expression = this,
+        backingType = type,
+        isSafeNavigation = isReceiverOf<KtSafeQualifiedExpression>(),
+        isErrorSafeNavigation = isReceiverOf<KtErrorSafeQualifiedExpression>(),
+    )
 
-private fun KtExpression.isReceiverOfKtSafeQualifiedExpression(): Boolean {
-    val safeQualifiedExpression = parentOfType<KtSafeQualifiedExpression>() ?: return false
-    return deparenthesize(safeQualifiedExpression.receiverExpression) == deparenthesize(this)
+private inline fun <reified T : KtQualifiedExpression> KtExpression.isReceiverOf(): Boolean {
+    val qualifiedExpression = parentOfType<T>() ?: return false
+    return deparenthesize(qualifiedExpression.receiverExpression) == deparenthesize(this)
 }

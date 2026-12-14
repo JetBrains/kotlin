@@ -5,6 +5,7 @@ KtArrayAccessExpression(182,188): 'm["a"]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyMap<kotlin.String, kotlin.Int>
       extensionReceiver = null

@@ -130,6 +130,7 @@ KtDotQualifiedExpression(23,44): 'AnnotationTarget.TYPE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -153,6 +154,7 @@ KtNameReferenceExpression(40,44): 'TYPE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

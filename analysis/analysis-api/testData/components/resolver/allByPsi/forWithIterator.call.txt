@@ -109,6 +109,7 @@ KtDotQualifiedExpression(147,166): 'this@iterator.start'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this@iterator
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = f.IntProgression
       extensionReceiver = null
@@ -141,6 +142,7 @@ KtNameReferenceExpression(161,166): 'start'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this@iterator
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = f.IntProgression
       extensionReceiver = null
@@ -171,6 +173,7 @@ KtBinaryExpression(196,224): 'current <= this@iterator.end'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = current
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -226,6 +229,7 @@ KtOperationReferenceExpression(204,206): '<='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = current
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -261,6 +265,7 @@ KtDotQualifiedExpression(207,224): 'this@iterator.end'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this@iterator
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = f.IntProgression
       extensionReceiver = null
@@ -293,6 +298,7 @@ KtNameReferenceExpression(221,224): 'end'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this@iterator
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = f.IntProgression
       extensionReceiver = null
@@ -335,6 +341,7 @@ KtPostfixExpression(256,265): 'current++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = current
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -394,6 +401,7 @@ KtOperationReferenceExpression(263,265): '++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = current
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -441,6 +449,7 @@ KtForExpression(287,328): 'for (i in IntProgression(1, 10)) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = IntProgression(1, 10)
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.Int>
         extensionReceiver = null
@@ -459,6 +468,7 @@ KtForExpression(287,328): 'for (i in IntProgression(1, 10)) {'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = IntProgression(1, 10)
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = f.IntProgression
         signature = KaFunctionSignature:
@@ -475,6 +485,7 @@ KtForExpression(287,328): 'for (i in IntProgression(1, 10)) {'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = IntProgression(1, 10)
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.Int>
         extensionReceiver = null

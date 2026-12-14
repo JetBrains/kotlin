@@ -106,6 +106,7 @@ KtDotQualifiedExpression(140,149): 'C.plus(1)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -145,6 +146,7 @@ KtCallExpression(142,149): 'plus(1)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -181,6 +183,7 @@ KtNameReferenceExpression(142,146): 'plus'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:

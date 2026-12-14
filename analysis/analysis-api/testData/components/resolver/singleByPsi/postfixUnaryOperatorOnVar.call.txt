@@ -8,6 +8,7 @@ KtPostfixExpression(31,34): 'i++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = i
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null

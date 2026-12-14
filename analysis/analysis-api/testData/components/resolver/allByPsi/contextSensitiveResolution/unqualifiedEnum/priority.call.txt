@@ -58,6 +58,7 @@ KtDotQualifiedExpression(134,146): 'Second.THREE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Second
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -81,6 +82,7 @@ KtNameReferenceExpression(141,146): 'THREE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Second
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -171,6 +173,7 @@ KtNameReferenceExpression(196,199): 'TWO'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TWO
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -264,6 +267,7 @@ KtNameReferenceExpression(259,263): 'FOUR'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FOUR
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

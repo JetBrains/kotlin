@@ -131,6 +131,7 @@ KtBinaryExpression(304,329): 'settings == BasicSettings'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = settings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings
       extensionReceiver = null
@@ -184,6 +185,7 @@ KtOperationReferenceExpression(313,315): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = settings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings
       extensionReceiver = null
@@ -310,6 +312,7 @@ KtBinaryExpression(354,387): 'basicSettings == SpecificSettings'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings.BasicSettings
       extensionReceiver = null
@@ -363,6 +366,7 @@ KtOperationReferenceExpression(368,370): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings.BasicSettings
       extensionReceiver = null
@@ -489,6 +493,7 @@ KtBinaryExpression(414,456): 'basicSettings == Settings.SpecificSettings'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings.BasicSettings
       extensionReceiver = null
@@ -542,6 +547,7 @@ KtOperationReferenceExpression(428,430): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Settings.BasicSettings
       extensionReceiver = null
@@ -866,6 +872,7 @@ KtBinaryExpression(707,736): 'settings == OpenBasicSettings'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = settings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings
       extensionReceiver = null
@@ -919,6 +926,7 @@ KtOperationReferenceExpression(716,718): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = settings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings
       extensionReceiver = null
@@ -1045,6 +1053,7 @@ KtBinaryExpression(761,798): 'basicSettings == OpenSpecificSettings'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings.OpenBasicSettings
       extensionReceiver = null
@@ -1098,6 +1107,7 @@ KtOperationReferenceExpression(775,777): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings.OpenBasicSettings
       extensionReceiver = null
@@ -1226,6 +1236,7 @@ KtBinaryExpression(825,875): 'basicSettings == OpenSettings.OpenSpecificSettings
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings.OpenBasicSettings
       extensionReceiver = null
@@ -1279,6 +1290,7 @@ KtOperationReferenceExpression(839,841): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = basicSettings
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OpenSettings.OpenBasicSettings
       extensionReceiver = null

@@ -5,6 +5,7 @@ KtNameReferenceExpression(54,57): 'set'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = l
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.MutableList<kotlin.Int>
       extensionReceiver = null

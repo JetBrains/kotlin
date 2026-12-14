@@ -6,6 +6,7 @@ KtOperationReferenceExpression(33,35): '++'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = ERROR CLASS: Unresolved name: obj
       signature = KaFunctionSignature:
@@ -42,6 +43,7 @@ KtOperationReferenceExpression(33,35): '++'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = ERROR CLASS: Unresolved name: obj
       signature = KaFunctionSignature:

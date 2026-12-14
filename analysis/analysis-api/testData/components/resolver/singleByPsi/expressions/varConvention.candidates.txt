@@ -9,6 +9,7 @@ KtBinaryExpression(31,37): 'i += 1'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = i
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null

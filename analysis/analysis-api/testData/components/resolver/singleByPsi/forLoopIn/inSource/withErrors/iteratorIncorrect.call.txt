@@ -11,6 +11,7 @@ KtForExpression(23,37): 'for(i in f) {}'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = f
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = Foo
           signature = KaFunctionSignature:

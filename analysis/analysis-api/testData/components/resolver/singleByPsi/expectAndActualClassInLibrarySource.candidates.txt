@@ -5,6 +5,7 @@ KtNameReferenceExpression(167,175): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Foo
       extensionReceiver = null

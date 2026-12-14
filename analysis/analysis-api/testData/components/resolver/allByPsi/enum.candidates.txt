@@ -352,6 +352,7 @@ KtDotQualifiedExpression(234,244): 'this.baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = <anonymous>
       extensionReceiver = null
@@ -379,6 +380,7 @@ KtCallExpression(239,244): 'baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = <anonymous>
       extensionReceiver = null
@@ -400,6 +402,7 @@ KtNameReferenceExpression(239,242): 'baz'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = <anonymous>
       extensionReceiver = null
@@ -444,6 +447,7 @@ KtDotQualifiedExpression(307,319): 'with.ordinal'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = with
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -483,6 +487,7 @@ KtNameReferenceExpression(312,319): 'ordinal'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = with
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -504,6 +509,7 @@ KtDotQualifiedExpression(325,350): 'EnumWithConstructor.Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -552,6 +558,7 @@ KtNameReferenceExpression(345,350): 'Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -573,6 +580,7 @@ KtDotQualifiedExpression(355,385): 'EnumWithConstructor.Entry.name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor.Entry
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -594,6 +602,7 @@ KtDotQualifiedExpression(355,380): 'EnumWithConstructor.Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -642,6 +651,7 @@ KtNameReferenceExpression(375,380): 'Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -663,6 +673,7 @@ KtNameReferenceExpression(381,385): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor.Entry
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -684,6 +695,7 @@ KtDotQualifiedExpression(390,423): 'EnumWithConstructor.EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -732,6 +744,7 @@ KtNameReferenceExpression(410,423): 'EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -753,6 +766,7 @@ KtDotQualifiedExpression(428,463): 'EnumWithConstructor.EntryWithBody.i'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor.EntryWithBody
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -774,6 +788,7 @@ KtDotQualifiedExpression(428,461): 'EnumWithConstructor.EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -822,6 +837,7 @@ KtNameReferenceExpression(448,461): 'EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -843,6 +859,7 @@ KtNameReferenceExpression(462,463): 'i'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithConstructor.EntryWithBody
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = EnumWithConstructor
       extensionReceiver = null
@@ -864,6 +881,7 @@ KtDotQualifiedExpression(469,499): 'EnumWithoutConstructor.entries'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -904,6 +922,7 @@ KtNameReferenceExpression(492,499): 'entries'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -925,6 +944,7 @@ KtDotQualifiedExpression(504,532): 'EnumWithoutConstructor.Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -965,6 +985,7 @@ KtNameReferenceExpression(527,532): 'Entry'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -986,6 +1007,7 @@ KtDotQualifiedExpression(537,573): 'EnumWithoutConstructor.EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1026,6 +1048,7 @@ KtNameReferenceExpression(560,573): 'EntryWithBody'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumWithoutConstructor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

@@ -6,6 +6,7 @@ KtDotQualifiedExpression(59,66): 'a.foo()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null

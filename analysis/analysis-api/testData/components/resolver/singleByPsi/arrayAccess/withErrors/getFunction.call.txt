@@ -7,6 +7,7 @@ KtArrayAccessExpression(44,48): '1[2]'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = 1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int
         signature = KaFunctionSignature:

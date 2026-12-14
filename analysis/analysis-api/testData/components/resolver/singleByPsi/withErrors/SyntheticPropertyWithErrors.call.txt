@@ -98,6 +98,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null

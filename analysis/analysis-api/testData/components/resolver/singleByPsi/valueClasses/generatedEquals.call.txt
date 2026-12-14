@@ -5,6 +5,7 @@ KtBinaryExpression(119,134): 'first == second'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = first
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Point
       extensionReceiver = null

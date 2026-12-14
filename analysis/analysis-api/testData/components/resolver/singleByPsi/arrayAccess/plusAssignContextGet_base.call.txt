@@ -9,6 +9,7 @@ KtArrayAccessExpression(167,171): 'b[0]'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = B
       extensionReceiver = null

@@ -63,6 +63,7 @@ KtNameReferenceExpression(150,153): 'foo'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = base
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base<kotlin.Long>
       extensionReceiver = null

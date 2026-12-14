@@ -5,10 +5,12 @@ KtCallExpression(72,75): 'f()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = f
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String.() -> kotlin.Unit
       extensionReceiver = KaExplicitReceiverValue:
         expression = ""
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

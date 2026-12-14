@@ -4,6 +4,7 @@ KtNameReferenceExpression(251,255): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(1)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null

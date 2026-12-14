@@ -5,15 +5,18 @@ KtCallExpression(141,186): 'block(str, regularReceiver, regularParameter)'
       contextArguments = [
         KaExplicitReceiverValue:
           expression = str
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.String
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = block
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = context(kotlin.String) kotlin.Int.(kotlin.Boolean) -> kotlin.Unit
       extensionReceiver = KaExplicitReceiverValue:
         expression = regularReceiver
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

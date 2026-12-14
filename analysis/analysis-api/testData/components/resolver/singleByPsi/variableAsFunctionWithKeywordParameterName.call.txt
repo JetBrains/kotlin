@@ -5,6 +5,7 @@ KtCallExpression(66,80): 'x(1, "", true)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(fun))  kotlin.Int, kotlin.String, @R|kotlin.ParameterName|(name = String(class))  kotlin.Boolean) -> kotlin.Unit
       extensionReceiver = null

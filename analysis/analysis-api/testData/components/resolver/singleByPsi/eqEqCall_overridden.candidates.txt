@@ -5,6 +5,7 @@ KtBinaryExpression(121,129): 'a1 == a2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

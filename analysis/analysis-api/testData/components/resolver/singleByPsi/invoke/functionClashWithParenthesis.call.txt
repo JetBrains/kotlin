@@ -5,6 +5,7 @@ KtCallExpression(202,209): '(foo)()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (foo)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null

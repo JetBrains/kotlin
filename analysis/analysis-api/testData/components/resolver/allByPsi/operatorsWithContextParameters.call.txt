@@ -958,6 +958,7 @@ KtPrefixExpression(890,899): '+thisProp'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1016,6 +1017,7 @@ KtOperationReferenceExpression(890,891): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1091,6 +1093,7 @@ KtPrefixExpression(908,910): '+a'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1149,6 +1152,7 @@ KtOperationReferenceExpression(908,909): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1224,6 +1228,7 @@ KtBinaryExpression(919,931): 'thisProp + 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1315,6 +1320,7 @@ KtOperationReferenceExpression(928,929): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1392,6 +1398,7 @@ KtBinaryExpression(940,945): 'a + 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1483,6 +1490,7 @@ KtOperationReferenceExpression(942,943): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1560,6 +1568,7 @@ KtArrayAccessExpression(954,965): 'thisProp[1]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1657,6 +1666,7 @@ KtArrayAccessExpression(974,978): 'a[1]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1754,6 +1764,7 @@ KtBinaryExpression(987,1004): 'thisProp[1] = A()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1842,6 +1853,7 @@ KtArrayAccessExpression(987,998): 'thisProp[1]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -1953,6 +1965,7 @@ KtOperationReferenceExpression(999,1000): '='
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2078,6 +2091,7 @@ KtBinaryExpression(1013,1023): 'a[1] = A()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2166,6 +2180,7 @@ KtArrayAccessExpression(1013,1017): 'a[1]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2277,6 +2292,7 @@ KtOperationReferenceExpression(1018,1019): '='
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2402,6 +2418,7 @@ KtCallExpression(1032,1042): 'thisProp()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2480,6 +2497,7 @@ KtCallExpression(1051,1054): 'a()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2558,6 +2576,7 @@ KtBinaryExpression(1063,1076): 'thisProp += 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2649,6 +2668,7 @@ KtOperationReferenceExpression(1072,1074): '+='
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2726,6 +2746,7 @@ KtBinaryExpression(1085,1091): 'a += 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2817,6 +2838,7 @@ KtOperationReferenceExpression(1087,1089): '+='
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:
@@ -2897,6 +2919,7 @@ KtPostfixExpression(1100,1110): 'thisProp++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = thisProp
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -2990,6 +3013,7 @@ KtOperationReferenceExpression(1108,1110): '++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = thisProp
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -3120,6 +3144,7 @@ KtPostfixExpression(1123,1126): 'a++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = a
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -3213,6 +3238,7 @@ KtOperationReferenceExpression(1124,1126): '++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = a
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -3285,6 +3311,7 @@ KtBinaryExpression(1136,1141): 'b + 1'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3376,6 +3403,7 @@ KtOperationReferenceExpression(1138,1139): '+'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3453,6 +3481,7 @@ KtPrefixExpression(1150,1152): '+b'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3511,6 +3540,7 @@ KtOperationReferenceExpression(1150,1151): '+'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3586,6 +3616,7 @@ KtArrayAccessExpression(1161,1165): 'b[1]'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3683,6 +3714,7 @@ KtBinaryExpression(1174,1184): 'b[1] = A()'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3771,6 +3803,7 @@ KtArrayAccessExpression(1174,1178): 'b[1]'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -3882,6 +3915,7 @@ KtOperationReferenceExpression(1179,1180): '='
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -4007,6 +4041,7 @@ KtCallExpression(1193,1196): 'b()'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -4085,6 +4120,7 @@ KtBinaryExpression(1205,1211): 'b += 1'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -4176,6 +4212,7 @@ KtOperationReferenceExpression(1207,1209): '+='
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SimpleOperators
       extensionReceiver = null
@@ -4256,6 +4293,7 @@ KtPostfixExpression(1220,1223): 'b++'
           ]
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = SimpleOperators
           extensionReceiver = null
@@ -4349,6 +4387,7 @@ KtOperationReferenceExpression(1221,1223): '++'
           ]
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = SimpleOperators
           extensionReceiver = null
@@ -4483,6 +4522,7 @@ KtPrefixExpression(1307,1309): '+a'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4514,6 +4554,7 @@ KtOperationReferenceExpression(1307,1308): '+'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4562,6 +4603,7 @@ KtBinaryExpression(1314,1319): 'a + 1'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4626,6 +4668,7 @@ KtOperationReferenceExpression(1316,1317): '+'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4676,6 +4719,7 @@ KtArrayAccessExpression(1324,1328): 'a[1]'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4746,6 +4790,7 @@ KtBinaryExpression(1333,1343): 'a[1] = A()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4807,6 +4852,7 @@ KtArrayAccessExpression(1333,1337): 'a[1]'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4891,6 +4937,7 @@ KtOperationReferenceExpression(1338,1339): '='
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -4989,6 +5036,7 @@ KtCallExpression(1348,1351): 'a()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -5040,6 +5088,7 @@ KtBinaryExpression(1356,1362): 'a += 1'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -5104,6 +5153,7 @@ KtOperationReferenceExpression(1358,1360): '+='
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         signature = KaFunctionSignature:
@@ -5155,6 +5205,7 @@ KtPostfixExpression(1367,1370): 'a++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = a++
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -5219,6 +5270,7 @@ KtOperationReferenceExpression(1368,1370): '++'
           dispatchReceiver = null
           extensionReceiver = KaExplicitReceiverValue:
             expression = a++
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = A
           signature = KaFunctionSignature:
@@ -5264,6 +5316,7 @@ KtBinaryExpression(1376,1381): 'b + 1'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5328,6 +5381,7 @@ KtOperationReferenceExpression(1378,1379): '+'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5378,6 +5432,7 @@ KtPrefixExpression(1386,1388): '+b'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5409,6 +5464,7 @@ KtOperationReferenceExpression(1386,1387): '+'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5457,6 +5513,7 @@ KtArrayAccessExpression(1393,1397): 'b[1]'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5527,6 +5584,7 @@ KtBinaryExpression(1402,1412): 'b[1] = A()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5588,6 +5646,7 @@ KtArrayAccessExpression(1402,1406): 'b[1]'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5672,6 +5731,7 @@ KtOperationReferenceExpression(1407,1408): '='
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5770,6 +5830,7 @@ KtCallExpression(1417,1420): 'b()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5821,6 +5882,7 @@ KtBinaryExpression(1425,1431): 'b += 1'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5885,6 +5947,7 @@ KtOperationReferenceExpression(1427,1429): '+='
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SimpleOperators
         extensionReceiver = null
@@ -5936,6 +5999,7 @@ KtPostfixExpression(1436,1439): 'b++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b++
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = SimpleOperators
           extensionReceiver = null
@@ -6000,6 +6064,7 @@ KtOperationReferenceExpression(1437,1439): '++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b++
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = SimpleOperators
           extensionReceiver = null

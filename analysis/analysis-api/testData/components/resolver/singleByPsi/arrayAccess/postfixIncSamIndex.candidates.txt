@@ -8,6 +8,7 @@ KtOperationReferenceExpression(186,188): '++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b[fn]
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -26,6 +27,7 @@ KtOperationReferenceExpression(186,188): '++'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = B
         extensionReceiver = null
@@ -62,6 +64,7 @@ KtOperationReferenceExpression(186,188): '++'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = B
         extensionReceiver = null

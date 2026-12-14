@@ -146,6 +146,7 @@ KtPrefixExpression(215,217): '+A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -167,6 +168,7 @@ KtOperationReferenceExpression(215,216): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -207,6 +209,7 @@ KtPrefixExpression(222,224): '-A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -228,6 +231,7 @@ KtOperationReferenceExpression(222,223): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -268,6 +272,7 @@ KtPrefixExpression(229,231): '!A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -289,6 +294,7 @@ KtOperationReferenceExpression(229,230): '!'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -329,6 +335,7 @@ KtPrefixExpression(236,239): '++A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -350,6 +357,7 @@ KtOperationReferenceExpression(236,238): '++'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -374,6 +382,7 @@ KtPrefixExpression(244,247): '--A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -395,6 +404,7 @@ KtOperationReferenceExpression(244,246): '--'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -419,6 +429,7 @@ KtPostfixExpression(252,255): 'A++'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A++
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -443,6 +454,7 @@ KtOperationReferenceExpression(253,255): '++'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A++
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -464,6 +476,7 @@ KtPostfixExpression(260,263): 'A--'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A--
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -488,6 +501,7 @@ KtOperationReferenceExpression(261,263): '--'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A--
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

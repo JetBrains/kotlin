@@ -392,6 +392,7 @@ KtDotQualifiedExpression(386,401): 'instance1.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<*>
         type = SealedGeneric.SGOption1<kotlin.String>
@@ -433,6 +434,7 @@ KtNameReferenceExpression(396,401): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<*>
         type = SealedGeneric.SGOption1<kotlin.String>
@@ -510,6 +512,7 @@ KtDotQualifiedExpression(460,475): 'instance1.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<*>
         type = SealedGeneric.SGOption1<*>
@@ -551,6 +554,7 @@ KtNameReferenceExpression(470,475): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<*>
         type = SealedGeneric.SGOption1<*>
@@ -637,6 +641,7 @@ KtDotQualifiedExpression(545,560): 'instance2.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = SealedGeneric.SGOption2<kotlin.CharSequence>
@@ -678,6 +683,7 @@ KtNameReferenceExpression(555,560): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = SealedGeneric.SGOption2<kotlin.CharSequence>
@@ -767,6 +773,7 @@ KtDotQualifiedExpression(633,648): 'instance2.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = it(SealedGeneric.SGOption2<in kotlin.CharSequence> & SealedGeneric<out kotlin.CharSequence>)
@@ -808,6 +815,7 @@ KtNameReferenceExpression(643,648): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = it(SealedGeneric.SGOption2<in kotlin.CharSequence> & SealedGeneric<out kotlin.CharSequence>)
@@ -897,6 +905,7 @@ KtDotQualifiedExpression(722,737): 'instance2.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = SealedGeneric.SGOption2<out kotlin.CharSequence>
@@ -938,6 +947,7 @@ KtNameReferenceExpression(732,737): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedGeneric<out kotlin.CharSequence>
         type = SealedGeneric.SGOption2<out kotlin.CharSequence>

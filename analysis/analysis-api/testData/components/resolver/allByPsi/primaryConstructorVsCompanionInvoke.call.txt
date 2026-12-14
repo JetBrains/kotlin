@@ -105,6 +105,7 @@ KtCallExpression(145,151): 'Foo(1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -153,6 +154,7 @@ KtDotQualifiedExpression(156,174): 'com.example.Foo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -198,6 +200,7 @@ KtCallExpression(168,174): 'Foo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -246,6 +249,7 @@ KtDotQualifiedExpression(180,196): 'Foo.Companion(3)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -285,6 +289,7 @@ KtCallExpression(184,196): 'Companion(3)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -333,6 +338,7 @@ KtDotQualifiedExpression(201,229): 'com.example.Foo.Companion(4)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null
@@ -384,6 +390,7 @@ KtCallExpression(217,229): 'Companion(4)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Companion
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = com.example.Foo.Companion
       extensionReceiver = null

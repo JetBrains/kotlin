@@ -362,6 +362,7 @@ KtBinaryExpression(479,497): 'oldItem == newItem'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -415,6 +416,7 @@ KtOperationReferenceExpression(487,489): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -678,6 +680,7 @@ KtBinaryExpression(706,724): 'oldItem == newItem'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -731,6 +734,7 @@ KtOperationReferenceExpression(714,716): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -946,6 +950,7 @@ KtBinaryExpression(875,893): 'oldItem == newItem'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -999,6 +1004,7 @@ KtOperationReferenceExpression(883,885): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null
@@ -1085,6 +1091,7 @@ KtBinaryExpression(956,962): 'i == m'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1138,6 +1145,7 @@ KtOperationReferenceExpression(958,960): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1191,6 +1199,7 @@ KtBinaryExpression(967,973): 'i != m'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1244,6 +1253,7 @@ KtOperationReferenceExpression(969,971): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1297,6 +1307,7 @@ KtBinaryExpression(979,985): 'm == i'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1350,6 +1361,7 @@ KtOperationReferenceExpression(981,983): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1403,6 +1415,7 @@ KtBinaryExpression(990,996): 'm != i'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1456,6 +1469,7 @@ KtOperationReferenceExpression(992,994): '!='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1509,6 +1523,7 @@ KtDotQualifiedExpression(1002,1013): 'i.equals(m)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1562,6 +1577,7 @@ KtCallExpression(1004,1013): 'equals(m)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1598,6 +1614,7 @@ KtNameReferenceExpression(1004,1010): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = InterfaceWithEquals
       extensionReceiver = null
@@ -1657,6 +1674,7 @@ KtDotQualifiedExpression(1018,1029): 'm.equals(i)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1710,6 +1728,7 @@ KtCallExpression(1020,1029): 'equals(i)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null
@@ -1746,6 +1765,7 @@ KtNameReferenceExpression(1020,1026): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MessagePreview
       extensionReceiver = null

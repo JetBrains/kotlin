@@ -5,6 +5,7 @@ KtBinaryExpression(17,32): '"dsd" + class A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "dsd"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null

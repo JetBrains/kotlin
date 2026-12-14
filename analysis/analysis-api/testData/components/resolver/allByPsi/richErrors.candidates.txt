@@ -411,6 +411,7 @@ KtErrorSafeQualifiedExpressionImpl(339,359): 'find(id)|.rename("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(id)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null
@@ -540,6 +541,7 @@ KtCallExpression(349,359): 'rename("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(id)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null
@@ -577,6 +579,7 @@ KtNameReferenceExpression(349,355): 'rename'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(id)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null
@@ -662,6 +665,7 @@ KtDotQualifiedExpression(407,419): 'renamed.name'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = renamed
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = union(User | AccessDenied | NotFound)
         type = User
@@ -703,6 +707,7 @@ KtNameReferenceExpression(415,419): 'name'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = renamed
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = union(User | AccessDenied | NotFound)
         type = User

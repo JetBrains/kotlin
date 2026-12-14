@@ -103,6 +103,7 @@ KtDotQualifiedExpression(130,140): 'this.bar()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -129,6 +130,7 @@ KtCallExpression(135,140): 'bar()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -149,6 +151,7 @@ KtNameReferenceExpression(135,138): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -172,6 +175,7 @@ KtDotQualifiedExpression(149,158): 'a.foo("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -225,6 +229,7 @@ KtCallExpression(151,158): 'foo("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -261,6 +266,7 @@ KtNameReferenceExpression(151,154): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -345,6 +351,7 @@ KtDotQualifiedExpression(243,253): 'this.bar()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -371,6 +378,7 @@ KtCallExpression(248,253): 'bar()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -391,6 +399,7 @@ KtNameReferenceExpression(248,251): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base
       extensionReceiver = null
@@ -417,6 +426,7 @@ KtDotQualifiedExpression(273,282): 'a.foo("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -470,6 +480,7 @@ KtCallExpression(275,282): 'foo("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -506,6 +517,7 @@ KtNameReferenceExpression(275,278): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -1446,6 +1458,7 @@ KtCallExpression(611,629): 'funMember(a = A())'
       contextArguments = [
         KaExplicitReceiverValue:
           expression = A()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
       ]
@@ -1512,6 +1525,7 @@ KtNameReferenceExpression(611,620): 'funMember'
       contextArguments = [
         KaExplicitReceiverValue:
           expression = A()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
       ]

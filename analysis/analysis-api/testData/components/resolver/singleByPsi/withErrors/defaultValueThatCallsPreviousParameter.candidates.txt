@@ -5,6 +5,7 @@ KtNameReferenceExpression(270,279): 'getString'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = context
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.pkg.Context
       extensionReceiver = null

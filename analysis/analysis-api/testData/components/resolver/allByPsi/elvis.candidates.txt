@@ -62,6 +62,7 @@ KtSafeQualifiedExpression(79,98): 'other?.equals(this)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = other
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.Any
       extensionReceiver = null
@@ -117,6 +118,7 @@ KtCallExpression(86,98): 'equals(this)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = other
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.Any
       extensionReceiver = null
@@ -154,6 +156,7 @@ KtNameReferenceExpression(86,92): 'equals'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = other
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.Any
       extensionReceiver = null

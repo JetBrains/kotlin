@@ -8,6 +8,7 @@ KtPropertyDelegate(26,37): 'by lazy {1}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = lazy {1}
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Lazy<kotlin.Int>
         signature = KaFunctionSignature:

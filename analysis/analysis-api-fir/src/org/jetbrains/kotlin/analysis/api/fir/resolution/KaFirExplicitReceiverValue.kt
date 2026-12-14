@@ -15,12 +15,15 @@ internal class KaFirExplicitReceiverValue(
     expression: KtExpression,
     private val backingType: KaType,
     isSafeNavigation: Boolean,
+    isErrorSafeNavigation: Boolean,
 ) : KaExplicitReceiverValue {
     private val backingExpression: KtExpression = expression
     private val backingIsSafeNavigation: Boolean = isSafeNavigation
+    private val backingIsErrorSafeNavigation: Boolean = isErrorSafeNavigation
     override val token: KaLifetimeToken get() = backingType.token
 
     override val type: KaType get() = withValidityAssertion { backingType }
     override val expression: KtExpression get() = withValidityAssertion { backingExpression }
     override val isSafeNavigation: Boolean get() = withValidityAssertion { backingIsSafeNavigation }
+    override val isErrorSafeNavigation: Boolean get() = withValidityAssertion { backingIsErrorSafeNavigation }
 }

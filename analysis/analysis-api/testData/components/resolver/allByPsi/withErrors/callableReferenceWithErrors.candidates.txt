@@ -709,6 +709,7 @@ KtCallableReferenceExpression(697,711): 'Holder::method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -738,6 +739,7 @@ KtCallableReferenceExpression(697,711): 'Holder::method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -787,6 +789,7 @@ KtNameReferenceExpression(705,711): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -816,6 +819,7 @@ KtNameReferenceExpression(705,711): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -846,6 +850,7 @@ KtCallableReferenceExpression(716,732): 'Holder()::method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -875,6 +880,7 @@ KtCallableReferenceExpression(716,732): 'Holder()::method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -944,6 +950,7 @@ KtNameReferenceExpression(726,732): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -973,6 +980,7 @@ KtNameReferenceExpression(726,732): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1012,6 +1020,7 @@ KtCallableReferenceExpression(786,809): 'Holder::ambiguousMember'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1033,6 +1042,7 @@ KtCallableReferenceExpression(786,809): 'Holder::ambiguousMember'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1074,6 +1084,7 @@ KtNameReferenceExpression(794,809): 'ambiguousMember'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1095,6 +1106,7 @@ KtNameReferenceExpression(794,809): 'ambiguousMember'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1241,6 +1253,7 @@ KtCallableReferenceExpression(879,909): 'Holder::method(Holder(), true)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1270,6 +1283,7 @@ KtCallableReferenceExpression(879,909): 'Holder::method(Holder(), true)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1319,6 +1333,7 @@ KtNameReferenceExpression(887,893): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1348,6 +1363,7 @@ KtNameReferenceExpression(887,893): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Holder
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Holder
       extensionReceiver = null
@@ -1645,6 +1661,7 @@ KtCallableReferenceExpression(1036,1055): 'Single()::method(1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Single()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Single
       extensionReceiver = null
@@ -1711,6 +1728,7 @@ KtNameReferenceExpression(1046,1052): 'method'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Single()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Single
       extensionReceiver = null
@@ -1843,6 +1861,7 @@ KtCallableReferenceExpression(1091,1109): 'Single()::property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Single()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Single
       extensionReceiver = null
@@ -1901,6 +1920,7 @@ KtNameReferenceExpression(1101,1109): 'property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Single()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = pack.Single
       extensionReceiver = null

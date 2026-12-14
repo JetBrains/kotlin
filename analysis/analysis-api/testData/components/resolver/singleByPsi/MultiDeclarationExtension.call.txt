@@ -6,6 +6,7 @@ KtDestructuringDeclarationEntry(135,136): 'b'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = a.A
       signature = KaFunctionSignature:

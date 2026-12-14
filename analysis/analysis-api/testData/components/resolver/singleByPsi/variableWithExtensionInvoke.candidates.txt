@@ -6,6 +6,7 @@ KtCallExpression(76,81): 'f("")'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = f
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Foo
       signature = KaFunctionSignature:

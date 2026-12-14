@@ -134,6 +134,7 @@ KtDestructuringDeclarationEntry(230,239): 'val first'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val first
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -155,6 +156,7 @@ KtDestructuringDeclarationEntry(241,259): 'var second: String'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = var second: String
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -221,6 +223,7 @@ KtDestructuringDeclarationEntry(285,299): 'var first: Int'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = var first: Int
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -378,6 +381,7 @@ KtForExpression(422,468): 'for ([val first, val second: String,] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<Tuple>
         extensionReceiver = null
@@ -395,6 +399,7 @@ KtForExpression(422,468): 'for ([val first, val second: String,] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.List<Tuple>
         extensionReceiver = null
@@ -412,6 +417,7 @@ KtForExpression(422,468): 'for ([val first, val second: String,] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<Tuple>
         extensionReceiver = null
@@ -439,6 +445,7 @@ KtDestructuringDeclarationEntry(428,437): 'val first'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val first
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -460,6 +467,7 @@ KtDestructuringDeclarationEntry(439,457): 'val second: String'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val second: String
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -518,6 +526,7 @@ KtForExpression(473,503): 'for ([val first: Int] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<Tuple>
         extensionReceiver = null
@@ -535,6 +544,7 @@ KtForExpression(473,503): 'for ([val first: Int] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.List<Tuple>
         extensionReceiver = null
@@ -552,6 +562,7 @@ KtForExpression(473,503): 'for ([val first: Int] in x) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = x
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<Tuple>
         extensionReceiver = null
@@ -579,6 +590,7 @@ KtDestructuringDeclarationEntry(479,493): 'val first: Int'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val first: Int
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -863,6 +875,7 @@ KtDestructuringDeclarationEntry(649,658): 'val first'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val first
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -884,6 +897,7 @@ KtDestructuringDeclarationEntry(660,678): 'val second: String'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val second: String
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null
@@ -1003,6 +1017,7 @@ KtDestructuringDeclarationEntry(697,711): 'val first: Int'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = val first: Int
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Tuple
       extensionReceiver = null

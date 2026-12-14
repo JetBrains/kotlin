@@ -144,6 +144,7 @@ KtNameReferenceExpression(126,127): 'X'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = X
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -239,6 +240,7 @@ KtNameReferenceExpression(137,138): 'Y'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Y
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -334,6 +336,7 @@ KtNameReferenceExpression(148,149): 'Z'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Z
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

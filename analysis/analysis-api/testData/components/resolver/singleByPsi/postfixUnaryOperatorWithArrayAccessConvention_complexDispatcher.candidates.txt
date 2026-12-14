@@ -8,6 +8,7 @@ KtPostfixExpression(182,190): 'm["a"]++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = m["a"]
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -26,6 +27,7 @@ KtPostfixExpression(182,190): 'm["a"]++'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = m
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyMap<kotlin.String, kotlin.Int>
         extensionReceiver = null
@@ -65,6 +67,7 @@ KtPostfixExpression(182,190): 'm["a"]++'
           type = Foo
         extensionReceiver = KaExplicitReceiverValue:
           expression = m
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = MyMap<kotlin.String, kotlin.Int>
         signature = KaFunctionSignature:

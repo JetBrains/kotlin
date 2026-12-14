@@ -5,6 +5,7 @@ KtBinaryExpression(17,24): '"dsd" +'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "dsd"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -34,6 +35,7 @@ KtBinaryExpression(17,24): '"dsd" +'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = "dsd"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

@@ -360,6 +360,7 @@ KtNameReferenceExpression(331,340): 'MAX_VALUE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MAX_VALUE
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int.Companion
       extensionReceiver = null
@@ -452,6 +453,7 @@ KtNameReferenceExpression(361,364): 'FOO'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FOO
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -620,6 +622,7 @@ KtNameReferenceExpression(387,390): 'FOO'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FOO
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -718,6 +721,7 @@ KtNameReferenceExpression(412,429): 'FOR_TYPE_MISMATCH'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FOR_TYPE_MISMATCH
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -892,6 +896,7 @@ KtNameReferenceExpression(452,469): 'FOR_TYPE_MISMATCH'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FOR_TYPE_MISMATCH
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1377,6 +1382,7 @@ KtDotQualifiedExpression(603,638): 'JavaClass.expectJavaClass(INSTANCE)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1416,6 +1422,7 @@ KtCallExpression(613,638): 'expectJavaClass(INSTANCE)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1452,6 +1459,7 @@ KtNameReferenceExpression(613,628): 'expectJavaClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = JavaClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -1493,6 +1501,7 @@ KtNameReferenceExpression(629,637): 'INSTANCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = INSTANCE
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

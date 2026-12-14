@@ -7,6 +7,7 @@ KtPropertyDelegate(160,168): 'by Bar()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Bar()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Bar
         signature = KaFunctionSignature:
@@ -39,6 +40,7 @@ KtPropertyDelegate(160,168): 'by Bar()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Bar()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo
         signature = KaFunctionSignature:

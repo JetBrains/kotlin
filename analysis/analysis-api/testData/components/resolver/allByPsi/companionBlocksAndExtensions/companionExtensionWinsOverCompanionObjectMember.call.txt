@@ -72,6 +72,7 @@ KtDotQualifiedExpression(177,185): 'C.same()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.C.Companion
       signature = KaFunctionSignature:
@@ -95,6 +96,7 @@ KtCallExpression(179,185): 'same()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.C.Companion
       signature = KaFunctionSignature:
@@ -115,6 +117,7 @@ KtNameReferenceExpression(179,183): 'same'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.C.Companion
       signature = KaFunctionSignature:

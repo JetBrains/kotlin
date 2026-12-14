@@ -118,6 +118,7 @@ KtCallExpression(276,293): 'lEnum(EnumValue1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyEnum) -> kotlin.Unit
       extensionReceiver = null
@@ -178,6 +179,7 @@ KtNameReferenceExpression(282,292): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -200,6 +202,7 @@ KtCallExpression(298,315): 'lEnum(EnumValue2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyEnum) -> kotlin.Unit
       extensionReceiver = null
@@ -260,6 +263,7 @@ KtNameReferenceExpression(304,314): 'EnumValue2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -425,6 +429,7 @@ KtNameReferenceExpression(411,421): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -545,6 +550,7 @@ KtNameReferenceExpression(452,462): 'EnumValue3'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue3
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -667,6 +673,7 @@ KtNameReferenceExpression(493,497): 'prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null

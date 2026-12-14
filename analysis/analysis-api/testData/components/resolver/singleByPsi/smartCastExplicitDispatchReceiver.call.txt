@@ -5,6 +5,7 @@ KtNameReferenceExpression(52,58): 'length'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Any
         type = kotlin.String

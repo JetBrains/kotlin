@@ -77,6 +77,7 @@ KtDestructuringDeclarationEntry(60,62): 'a1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -98,6 +99,7 @@ KtDestructuringDeclarationEntry(64,66): 'n1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = n1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -140,6 +142,7 @@ KtDestructuringDeclarationEntry(81,83): 'a2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -161,6 +164,7 @@ KtDestructuringDeclarationEntry(85,87): 'n2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = n2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -184,6 +188,7 @@ KtSafeQualifiedExpression(99,103): 'a?.a'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = A
       extensionReceiver = null
@@ -223,6 +228,7 @@ KtNameReferenceExpression(102,103): 'a'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = A
       extensionReceiver = null
@@ -254,6 +260,7 @@ KtDestructuringDeclarationEntry(123,125): 'a3'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = a3
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null
@@ -275,6 +282,7 @@ KtDestructuringDeclarationEntry(127,129): 'n3'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = n3
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

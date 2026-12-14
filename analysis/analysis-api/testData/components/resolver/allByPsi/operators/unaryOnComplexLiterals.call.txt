@@ -23,6 +23,7 @@ KtPrefixExpression(17,48): '-(l1@ +(@Anno(33) (-(-(+1L)))))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +(@Anno(33) (-(-(+1L))))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -43,6 +44,7 @@ KtOperationReferenceExpression(17,18): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +(@Anno(33) (-(-(+1L))))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -75,6 +77,7 @@ KtPrefixExpression(23,47): '+(@Anno(33) (-(-(+1L))))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(-(+1L))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -95,6 +98,7 @@ KtOperationReferenceExpression(23,24): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(-(+1L))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -238,6 +242,7 @@ KtPrefixExpression(36,45): '-(-(+1L))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(+1L)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -258,6 +263,7 @@ KtOperationReferenceExpression(36,37): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(+1L)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -281,6 +287,7 @@ KtPrefixExpression(38,44): '-(+1L)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +1L
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -301,6 +308,7 @@ KtOperationReferenceExpression(38,39): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +1L
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -324,6 +332,7 @@ KtPrefixExpression(40,43): '+1L'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1L
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -344,6 +353,7 @@ KtOperationReferenceExpression(40,41): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1L
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       extensionReceiver = null
@@ -367,6 +377,7 @@ KtPrefixExpression(54,84): '-(l2@ +(@Anno(44) (-(-(+2)))))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +(@Anno(44) (-(-(+2))))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -387,6 +398,7 @@ KtOperationReferenceExpression(54,55): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +(@Anno(44) (-(-(+2))))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -419,6 +431,7 @@ KtPrefixExpression(60,83): '+(@Anno(44) (-(-(+2))))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(-(+2))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -439,6 +452,7 @@ KtOperationReferenceExpression(60,61): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(-(+2))
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -492,6 +506,7 @@ KtPrefixExpression(73,81): '-(-(+2))'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(+2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -512,6 +527,7 @@ KtOperationReferenceExpression(73,74): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = -(+2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -535,6 +551,7 @@ KtPrefixExpression(75,80): '-(+2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -555,6 +572,7 @@ KtOperationReferenceExpression(75,76): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = +2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -578,6 +596,7 @@ KtPrefixExpression(77,79): '+2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -598,6 +617,7 @@ KtOperationReferenceExpression(77,78): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -737,6 +757,7 @@ KtDotQualifiedExpression(99,125): 'AnnotationRetention.SOURCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationRetention
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -760,6 +781,7 @@ KtNameReferenceExpression(119,125): 'SOURCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationRetention
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -891,6 +913,7 @@ KtDotQualifiedExpression(135,162): 'AnnotationTarget.EXPRESSION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -914,6 +937,7 @@ KtNameReferenceExpression(152,162): 'EXPRESSION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

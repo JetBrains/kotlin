@@ -5,6 +5,7 @@ KtArrayAccessExpression(200,208): 'b["key"]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = B
       extensionReceiver = null
@@ -44,6 +45,7 @@ KtArrayAccessExpression(200,208): 'b["key"]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = B
       signature = KaFunctionSignature:

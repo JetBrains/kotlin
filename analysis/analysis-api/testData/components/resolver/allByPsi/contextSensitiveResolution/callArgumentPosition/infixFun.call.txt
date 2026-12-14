@@ -186,6 +186,7 @@ KtBinaryExpression(310,340): '1 infixEnumConsumer EnumValue1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -225,6 +226,7 @@ KtOperationReferenceExpression(312,329): 'infixEnumConsumer'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -259,6 +261,7 @@ KtNameReferenceExpression(330,340): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -285,6 +288,7 @@ KtBinaryExpression(354,389): '1 infixEnumConsumer InheritorObject'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = 1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int
         signature = KaFunctionSignature:
@@ -327,6 +331,7 @@ KtOperationReferenceExpression(356,373): 'infixEnumConsumer'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = 1
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int
         signature = KaFunctionSignature:
@@ -373,6 +378,7 @@ KtBinaryExpression(403,434): '1 infixConsumer InheritorObject'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -412,6 +418,7 @@ KtOperationReferenceExpression(405,418): 'infixConsumer'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

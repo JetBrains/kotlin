@@ -5,6 +5,7 @@ KtNameReferenceExpression(522,525): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

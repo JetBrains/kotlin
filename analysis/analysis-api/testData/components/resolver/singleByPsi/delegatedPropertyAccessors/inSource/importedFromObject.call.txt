@@ -10,6 +10,7 @@ KtPropertyDelegate(181,199): 'by Holder("hello")'
           type = test.MyObject
         extensionReceiver = KaExplicitReceiverValue:
           expression = Holder("hello")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = dependency.Holder
         signature = KaFunctionSignature:
@@ -44,6 +45,7 @@ KtPropertyDelegate(181,199): 'by Holder("hello")'
           type = test.MyObject
         extensionReceiver = KaExplicitReceiverValue:
           expression = Holder("hello")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = dependency.Holder
         signature = KaFunctionSignature:

@@ -102,6 +102,7 @@ KtBinaryExpression(118,124): '1 in c'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Container
       extensionReceiver = null
@@ -141,6 +142,7 @@ KtOperationReferenceExpression(120,122): 'in'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Container
       extensionReceiver = null
@@ -194,6 +196,7 @@ KtBinaryExpression(129,136): '2 !in c'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Container
       extensionReceiver = null
@@ -233,6 +236,7 @@ KtOperationReferenceExpression(131,134): '!in'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Container
       extensionReceiver = null

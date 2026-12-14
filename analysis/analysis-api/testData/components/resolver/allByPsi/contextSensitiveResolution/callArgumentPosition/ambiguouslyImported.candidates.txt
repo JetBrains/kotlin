@@ -368,6 +368,7 @@ KtNameReferenceExpression(166,167): 'Z'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Z
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

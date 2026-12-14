@@ -5,6 +5,7 @@ KtBinaryExpression(31,36): 'i < j'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null

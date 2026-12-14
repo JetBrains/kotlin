@@ -4,6 +4,7 @@ KtNameReferenceExpression(53,61): 'instance'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ktClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = KtClass
       extensionReceiver = null

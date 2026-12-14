@@ -226,6 +226,7 @@ KtDotQualifiedExpression(204,226): '(((foo)())()).invoke()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ((foo)())()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -249,6 +250,7 @@ KtCallExpression(205,216): '((foo)())()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ((foo)())
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -272,6 +274,7 @@ KtCallExpression(206,213): '(foo)()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (foo)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -318,6 +321,7 @@ KtCallExpression(218,226): 'invoke()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ((foo)())()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -338,6 +342,7 @@ KtNameReferenceExpression(218,224): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = ((foo)())()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -361,6 +366,7 @@ KtDotQualifiedExpression(231,243): 'foo.invoke()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -398,6 +404,7 @@ KtCallExpression(235,243): 'invoke()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -418,6 +425,7 @@ KtNameReferenceExpression(235,241): 'invoke'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null
@@ -441,6 +449,7 @@ KtCallExpression(248,258): 'property()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = property
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.MyClass
       extensionReceiver = null

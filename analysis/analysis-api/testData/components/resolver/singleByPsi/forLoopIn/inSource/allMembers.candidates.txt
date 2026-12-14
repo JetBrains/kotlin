@@ -6,6 +6,7 @@ KtForExpression(23,37): 'for(i in f) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Iterator
         extensionReceiver = null
@@ -23,6 +24,7 @@ KtForExpression(23,37): 'for(i in f) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo
         extensionReceiver = null
@@ -40,6 +42,7 @@ KtForExpression(23,37): 'for(i in f) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Iterator
         extensionReceiver = null

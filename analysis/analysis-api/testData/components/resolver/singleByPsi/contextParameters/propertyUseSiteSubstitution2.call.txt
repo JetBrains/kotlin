@@ -71,6 +71,7 @@ KtNameReferenceExpression(170,173): 'foo'
         type = Base<kotlin.Boolean, T>
       extensionReceiver = KaExplicitReceiverValue:
         expression = param
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       isContextSensitive = false

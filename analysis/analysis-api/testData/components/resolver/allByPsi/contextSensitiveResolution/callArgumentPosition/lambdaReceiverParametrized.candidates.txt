@@ -550,6 +550,7 @@ KtPropertyDelegate(673,685): 'by lazy {""}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = lazy {""}
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Lazy<kotlin.String>
         signature = KaFunctionSignature:
@@ -1155,6 +1156,7 @@ KtBinaryExpression(920,940): 'i == InheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1210,6 +1212,7 @@ KtOperationReferenceExpression(922,924): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1380,6 +1383,7 @@ KtBinaryExpression(998,1014): 'i == propMyClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1435,6 +1439,7 @@ KtOperationReferenceExpression(1000,1002): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1471,6 +1476,7 @@ KtNameReferenceExpression(1003,1014): 'propMyClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1607,6 +1613,7 @@ KtBinaryExpression(1072,1095): 'i == propInheritorClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1662,6 +1669,7 @@ KtOperationReferenceExpression(1074,1076): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1698,6 +1706,7 @@ KtNameReferenceExpression(1077,1095): 'propInheritorClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1834,6 +1843,7 @@ KtBinaryExpression(1153,1177): 'i == propInheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1889,6 +1899,7 @@ KtOperationReferenceExpression(1155,1157): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1925,6 +1936,7 @@ KtNameReferenceExpression(1158,1177): 'propInheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2061,6 +2073,7 @@ KtBinaryExpression(1236,1245): 'i == prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2116,6 +2129,7 @@ KtOperationReferenceExpression(1238,1240): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2152,6 +2166,7 @@ KtNameReferenceExpression(1241,1245): 'prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2288,6 +2303,7 @@ KtBinaryExpression(1303,1317): 'i == superProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2343,6 +2359,7 @@ KtOperationReferenceExpression(1305,1307): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2379,6 +2396,7 @@ KtNameReferenceExpression(1308,1317): 'superProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = superProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2515,6 +2533,7 @@ KtBinaryExpression(1375,1389): 'i == constProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2570,6 +2589,7 @@ KtOperationReferenceExpression(1377,1379): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2606,6 +2626,7 @@ KtNameReferenceExpression(1380,1389): 'constProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = constProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2742,6 +2763,7 @@ KtBinaryExpression(1447,1460): 'i == lazyProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2797,6 +2819,7 @@ KtOperationReferenceExpression(1449,1451): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -2833,6 +2856,7 @@ KtNameReferenceExpression(1452,1460): 'lazyProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lazyProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2969,6 +2993,7 @@ KtBinaryExpression(1519,1536): 'i == NestedObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3024,6 +3049,7 @@ KtOperationReferenceExpression(1521,1523): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3194,6 +3220,7 @@ KtBinaryExpression(1594,1609): 'i == lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3249,6 +3276,7 @@ KtOperationReferenceExpression(1596,1598): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3285,6 +3313,7 @@ KtNameReferenceExpression(1599,1609): 'lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lambdaProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -3421,6 +3450,7 @@ KtBinaryExpression(1668,1679): 'i == func()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3476,6 +3506,7 @@ KtOperationReferenceExpression(1670,1672): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3636,6 +3667,7 @@ KtBinaryExpression(1737,1753): 'i == superFunc()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3691,6 +3723,7 @@ KtOperationReferenceExpression(1739,1741): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3851,6 +3884,7 @@ KtBinaryExpression(1811,1832): 'i == InheritorClass()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -3906,6 +3940,7 @@ KtOperationReferenceExpression(1813,1815): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null

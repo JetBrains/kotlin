@@ -89,6 +89,7 @@ internal fun FirElement.toKaResolutionAttempt(
                         expression = leftArg,
                         backingType = builtinTypes.string,
                         isSafeNavigation = false,
+                        isErrorSafeNavigation = false,
                     ),
                     extensionReceiver = null,
                     contextArguments = emptyList(),
@@ -495,6 +496,7 @@ private fun buildKaCall(
                     expression = explicitReceiverPsi,
                     backingType = dispatchReceiver.resolvedType.asKaType(),
                     isSafeNavigation = false,
+                    isErrorSafeNavigation = false,
                 )
 
                 extensionReceiverValue = if (argumentsHaveExtensionReceiver) {
@@ -523,6 +525,7 @@ private fun buildKaCall(
                     expression = explicitReceiverPsi,
                     backingType = extensionReceiver.resolvedType.asKaType(),
                     isSafeNavigation = false,
+                    isErrorSafeNavigation = false,
                 )
             }
 

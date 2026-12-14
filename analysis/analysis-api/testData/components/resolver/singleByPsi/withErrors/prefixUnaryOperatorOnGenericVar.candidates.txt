@@ -8,6 +8,7 @@ KtPrefixExpression(47,58): '++foo.value'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = foo.value
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -26,6 +27,7 @@ KtPrefixExpression(47,58): '++foo.value'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = foo
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = CInt32VarX<kotlin.Int>
         isContextSensitive = false

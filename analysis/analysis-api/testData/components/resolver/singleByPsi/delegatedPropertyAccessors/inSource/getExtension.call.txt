@@ -8,6 +8,7 @@ KtPropertyDelegate(11,19): 'by Foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Foo()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo
         signature = KaFunctionSignature:

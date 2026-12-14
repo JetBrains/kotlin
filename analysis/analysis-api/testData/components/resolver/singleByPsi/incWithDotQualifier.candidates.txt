@@ -5,6 +5,7 @@ KtCallExpression(78,84): 'peek()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = foo()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = F
       extensionReceiver = null

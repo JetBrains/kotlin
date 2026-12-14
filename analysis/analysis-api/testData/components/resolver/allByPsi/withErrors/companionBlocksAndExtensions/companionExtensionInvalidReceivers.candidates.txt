@@ -153,6 +153,7 @@ KtDotQualifiedExpression(301,321): 'C.nullableReceiver()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -193,6 +194,7 @@ KtCallExpression(303,321): 'nullableReceiver()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -214,6 +216,7 @@ KtNameReferenceExpression(303,319): 'nullableReceiver'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -269,6 +272,7 @@ KtDotQualifiedExpression(349,374): 'G.typeArgumentsReceiver()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = G
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -309,6 +313,7 @@ KtCallExpression(351,374): 'typeArgumentsReceiver()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = G
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:
@@ -330,6 +335,7 @@ KtNameReferenceExpression(351,372): 'typeArgumentsReceiver'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = G
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       signature = KaFunctionSignature:

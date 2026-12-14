@@ -6,6 +6,7 @@ KtWhenConditionInRange(177,190): '!in MyClass()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

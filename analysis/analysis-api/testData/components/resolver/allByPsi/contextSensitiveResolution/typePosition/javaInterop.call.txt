@@ -264,6 +264,7 @@ KtDotQualifiedExpression(322,336): 'instance.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -303,6 +304,7 @@ KtNameReferenceExpression(331,336): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -372,6 +374,7 @@ KtDotQualifiedExpression(391,405): 'instance.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2
@@ -411,6 +414,7 @@ KtNameReferenceExpression(400,405): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2
@@ -501,6 +505,7 @@ KtDotQualifiedExpression(535,549): 'instance.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -540,6 +545,7 @@ KtNameReferenceExpression(544,549): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -577,6 +583,7 @@ KtDotQualifiedExpression(570,584): 'instance.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2
@@ -616,6 +623,7 @@ KtNameReferenceExpression(579,584): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2
@@ -706,6 +714,7 @@ KtDotQualifiedExpression(682,696): 'instance.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -745,6 +754,7 @@ KtNameReferenceExpression(691,696): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption1
@@ -805,6 +815,7 @@ KtDotQualifiedExpression(726,740): 'instance.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2
@@ -844,6 +855,7 @@ KtNameReferenceExpression(735,740): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = instance
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedJClass
         type = SealedJClass.SCOption2

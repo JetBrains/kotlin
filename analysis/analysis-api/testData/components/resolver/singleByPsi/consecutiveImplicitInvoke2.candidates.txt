@@ -6,6 +6,7 @@ KtCallExpression(135,140): 'i()()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = i()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       signature = KaFunctionSignature:
@@ -27,6 +28,7 @@ KtCallExpression(135,140): 'i()()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = i()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       signature = KaFunctionSignature:
@@ -48,6 +50,7 @@ KtCallExpression(135,140): 'i()()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = i()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Long
       signature = KaFunctionSignature:

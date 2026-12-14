@@ -841,6 +841,7 @@ KtPrefixExpression(382,389): '++value'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = value
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null
@@ -880,6 +881,7 @@ KtOperationReferenceExpression(382,384): '++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = value
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = kotlin.Int
           extensionReceiver = null

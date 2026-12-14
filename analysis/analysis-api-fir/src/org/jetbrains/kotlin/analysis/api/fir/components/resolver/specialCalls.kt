@@ -137,6 +137,7 @@ internal fun FirEqualityOperatorCall.toKaResolutionAttempt(psi: KtElement): KaCa
                             expression = leftPsi,
                             backingType = leftOperand.resolvedType.asKaType(),
                             isSafeNavigation = false,
+                            isErrorSafeNavigation = false,
                         ),
                         extensionReceiver = null,
                         contextArguments = emptyList(),

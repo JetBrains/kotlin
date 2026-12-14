@@ -93,6 +93,7 @@ KtNameReferenceExpression(181,186): 'FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FIRST
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -122,6 +123,7 @@ KtNameReferenceExpression(200,206): 'SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = SECOND
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -151,6 +153,7 @@ KtNameReferenceExpression(220,225): 'THIRD'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = THIRD
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -217,6 +220,7 @@ KtBinaryExpression(302,312): 's == FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -270,6 +274,7 @@ KtOperationReferenceExpression(304,306): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -305,6 +310,7 @@ KtNameReferenceExpression(307,312): 'FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = FIRST
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -335,6 +341,7 @@ KtBinaryExpression(326,337): 's == SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -388,6 +395,7 @@ KtOperationReferenceExpression(328,330): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -423,6 +431,7 @@ KtNameReferenceExpression(331,337): 'SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = SECOND
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -453,6 +462,7 @@ KtBinaryExpression(351,361): 's == THIRD'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -506,6 +516,7 @@ KtOperationReferenceExpression(353,355): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Sample
       extensionReceiver = null
@@ -541,6 +552,7 @@ KtNameReferenceExpression(356,361): 'THIRD'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = THIRD
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -579,6 +591,7 @@ KtDotQualifiedExpression(429,447): 'test.Sample.SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -608,6 +621,7 @@ KtNameReferenceExpression(441,447): 'SECOND'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -661,6 +675,7 @@ KtDotQualifiedExpression(504,521): 'test.Sample.THIRD'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -690,6 +705,7 @@ KtNameReferenceExpression(516,521): 'THIRD'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -793,6 +809,7 @@ KtDotQualifiedExpression(607,624): 'test.Sample.FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -822,6 +839,7 @@ KtNameReferenceExpression(619,624): 'FIRST'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = test.Sample
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

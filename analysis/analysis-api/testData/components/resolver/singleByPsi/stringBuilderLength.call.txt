@@ -4,6 +4,7 @@ KtNameReferenceExpression(47,53): 'length'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = out
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = {kotlin.text.StringBuilder=} java.lang.StringBuilder
       extensionReceiver = null

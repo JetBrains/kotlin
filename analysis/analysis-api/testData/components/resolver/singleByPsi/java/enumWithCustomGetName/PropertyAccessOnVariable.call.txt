@@ -4,6 +4,7 @@ KtNameReferenceExpression(62,66): 'name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = enum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = JavaEnum
       extensionReceiver = null

@@ -23,6 +23,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -60,6 +61,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -97,6 +99,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -134,6 +137,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -170,6 +174,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -207,6 +212,7 @@ KtBinaryExpression(18,23): '1 > 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -248,6 +254,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -285,6 +292,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -322,6 +330,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -359,6 +368,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -395,6 +405,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -432,6 +443,7 @@ KtOperationReferenceExpression(20,21): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -473,6 +485,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -510,6 +523,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -547,6 +561,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -584,6 +599,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -620,6 +636,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -657,6 +674,7 @@ KtBinaryExpression(28,46): '1.compareTo(2) > 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -695,6 +713,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -732,6 +751,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -769,6 +789,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -806,6 +827,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -842,6 +864,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -879,6 +902,7 @@ KtDotQualifiedExpression(28,42): '1.compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -920,6 +944,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -957,6 +982,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -994,6 +1020,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1031,6 +1058,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1067,6 +1095,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1104,6 +1133,7 @@ KtCallExpression(30,42): 'compareTo(2)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1142,6 +1172,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1179,6 +1210,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1216,6 +1248,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1253,6 +1286,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1289,6 +1323,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1326,6 +1361,7 @@ KtNameReferenceExpression(30,39): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1373,6 +1409,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1410,6 +1447,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1447,6 +1485,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1484,6 +1523,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1520,6 +1560,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1557,6 +1598,7 @@ KtOperationReferenceExpression(43,44): '>'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1.compareTo(2)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1598,6 +1640,7 @@ KtBinaryExpression(52,61): '"3" < "4"'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "3"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1641,6 +1684,7 @@ KtOperationReferenceExpression(56,57): '<'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = "3"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1732,6 +1776,7 @@ KtBinaryExpression(113,130): 'myClass >= number'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1787,6 +1832,7 @@ KtOperationReferenceExpression(121,123): '>='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1842,6 +1888,7 @@ KtDotQualifiedExpression(135,160): 'myClass.compareTo(number)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1897,6 +1944,7 @@ KtCallExpression(143,160): 'compareTo(number)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -1934,6 +1982,7 @@ KtNameReferenceExpression(143,152): 'compareTo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null

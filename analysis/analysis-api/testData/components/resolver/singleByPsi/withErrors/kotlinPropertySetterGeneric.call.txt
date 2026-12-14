@@ -5,6 +5,7 @@ KtNameReferenceExpression(51,56): 'value'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = CInt32VarX<kotlin.Int>
       isContextSensitive = false

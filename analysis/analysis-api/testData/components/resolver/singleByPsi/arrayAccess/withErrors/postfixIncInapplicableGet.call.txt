@@ -7,6 +7,7 @@ KtOperationReferenceExpression(155,157): '++'
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = b
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = B
           extensionReceiver = null
@@ -43,6 +44,7 @@ KtOperationReferenceExpression(155,157): '++'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b[0]
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = B
         extensionReceiver = null
@@ -61,6 +63,7 @@ KtOperationReferenceExpression(155,157): '++'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = B
         extensionReceiver = null

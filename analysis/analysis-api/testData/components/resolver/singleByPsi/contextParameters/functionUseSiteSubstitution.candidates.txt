@@ -64,6 +64,7 @@ KtCallExpression(168,182): 'foo(1L, "str")'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = base
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Base<kotlin.Long>
       extensionReceiver = null

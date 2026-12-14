@@ -40,6 +40,7 @@ KtPropertyDelegate(74,87): 'by Delegate()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Delegate()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.Delegate
         extensionReceiver = null
@@ -72,6 +73,7 @@ KtPropertyDelegate(74,87): 'by Delegate()'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Delegate()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.Delegate
         extensionReceiver = null

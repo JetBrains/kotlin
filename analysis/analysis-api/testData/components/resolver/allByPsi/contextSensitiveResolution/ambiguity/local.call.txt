@@ -832,6 +832,7 @@ KtDotQualifiedExpression(827,844): 'Sealed.CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null
@@ -855,6 +856,7 @@ KtNameReferenceExpression(834,844): 'CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null
@@ -1276,6 +1278,7 @@ KtDotQualifiedExpression(1479,1494): 'this.CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Test
       extensionReceiver = null
@@ -1302,6 +1305,7 @@ KtNameReferenceExpression(1484,1494): 'CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = this
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Test
       extensionReceiver = null
@@ -1498,6 +1502,7 @@ KtDotQualifiedExpression(1760,1777): 'Sealed.CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null
@@ -1521,6 +1526,7 @@ KtNameReferenceExpression(1767,1777): 'CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null
@@ -1550,6 +1556,7 @@ KtDotQualifiedExpression(1795,1812): 'Sealed.CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null
@@ -1573,6 +1580,7 @@ KtNameReferenceExpression(1802,1812): 'CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = foo.Sealed.Companion
       extensionReceiver = null

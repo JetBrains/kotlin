@@ -6,6 +6,7 @@ KtCallExpression(282,289): 'greet()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = find(1)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       signature = KaFunctionSignature:

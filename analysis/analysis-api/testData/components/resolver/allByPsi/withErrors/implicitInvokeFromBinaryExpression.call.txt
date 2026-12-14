@@ -96,10 +96,12 @@ KtBinaryExpression(66,79): 'n bar (n + 1)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = n bar (n + 1)
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int.(kotlin.Int) -> kotlin.Int
         extensionReceiver = KaExplicitReceiverValue:
           expression = n
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int
         signature = KaFunctionSignature:
@@ -162,10 +164,12 @@ KtOperationReferenceExpression(68,71): 'bar'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = n bar (n + 1)
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int.(kotlin.Int) -> kotlin.Int
         extensionReceiver = KaExplicitReceiverValue:
           expression = n
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int
         signature = KaFunctionSignature:
@@ -213,6 +217,7 @@ KtBinaryExpression(73,78): 'n + 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = n
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -266,6 +271,7 @@ KtOperationReferenceExpression(75,76): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = n
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null

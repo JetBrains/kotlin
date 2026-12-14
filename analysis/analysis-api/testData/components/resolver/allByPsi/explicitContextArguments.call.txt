@@ -530,6 +530,7 @@ KtCallExpression(494,558): 'unnamed/*all explicit*/(explicit = Explicit(), regul
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -594,6 +595,7 @@ KtNameReferenceExpression(494,501): 'unnamed'
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -722,6 +724,7 @@ KtCallExpression(563,625): 'named/*all explicit*/(explicit = Explicit(), regular
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -786,6 +789,7 @@ KtNameReferenceExpression(563,568): 'named'
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -1583,6 +1587,7 @@ KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regul
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -1673,6 +1678,7 @@ KtNameReferenceExpression(800,807): 'unnamed'
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -1827,6 +1833,7 @@ KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]
@@ -1917,6 +1924,7 @@ KtNameReferenceExpression(869,874): 'named'
           type = Implicit,
         KaExplicitReceiverValue:
           expression = Explicit()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Explicit
       ]

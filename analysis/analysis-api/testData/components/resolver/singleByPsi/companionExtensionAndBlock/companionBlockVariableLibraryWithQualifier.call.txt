@@ -4,6 +4,7 @@ KtNameReferenceExpression(90,97): 'static1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = com.example.Foo
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

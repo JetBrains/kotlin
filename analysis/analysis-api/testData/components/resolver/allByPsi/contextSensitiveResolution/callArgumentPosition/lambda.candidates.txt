@@ -550,6 +550,7 @@ KtPropertyDelegate(673,685): 'by lazy {""}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = lazy {""}
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Lazy<kotlin.String>
         signature = KaFunctionSignature:
@@ -1026,6 +1027,7 @@ KtCallExpression(830,855): 'lMyClass(InheritorObject)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1106,6 +1108,7 @@ KtCallExpression(860,881): 'lMyClass(propMyClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1166,6 +1169,7 @@ KtNameReferenceExpression(869,880): 'propMyClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1188,6 +1192,7 @@ KtCallExpression(886,914): 'lMyClass(propInheritorClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1248,6 +1253,7 @@ KtNameReferenceExpression(895,913): 'propInheritorClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1270,6 +1276,7 @@ KtCallExpression(919,948): 'lMyClass(propInheritorObject)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1330,6 +1337,7 @@ KtNameReferenceExpression(928,947): 'propInheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propInheritorObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1352,6 +1360,7 @@ KtCallExpression(954,976): 'lMyClass(NestedObject)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1433,6 +1442,7 @@ KtCallExpression(981,995): 'lMyClass(prop)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1494,6 +1504,7 @@ KtNameReferenceExpression(990,994): 'prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1516,6 +1527,7 @@ KtCallExpression(1000,1019): 'lMyClass(superProp)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1577,6 +1589,7 @@ KtNameReferenceExpression(1009,1018): 'superProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = superProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1599,6 +1612,7 @@ KtCallExpression(1024,1043): 'lMyClass(constProp)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1660,6 +1674,7 @@ KtNameReferenceExpression(1033,1042): 'constProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = constProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1682,6 +1697,7 @@ KtCallExpression(1048,1066): 'lMyClass(lazyProp)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1743,6 +1759,7 @@ KtNameReferenceExpression(1057,1065): 'lazyProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lazyProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1765,6 +1782,7 @@ KtCallExpression(1071,1091): 'lMyClass(lambdaProp)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1826,6 +1844,7 @@ KtNameReferenceExpression(1080,1090): 'lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lambdaProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1848,6 +1867,7 @@ KtCallExpression(1097,1123): 'lMyClass(InheritorClass())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1918,6 +1938,7 @@ KtCallExpression(1128,1144): 'lMyClass(func())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1988,6 +2009,7 @@ KtCallExpression(1149,1170): 'lMyClass(superFunc())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (@R|kotlin.ParameterName|(name = String(arg))  MyClass) -> kotlin.Unit
       extensionReceiver = null

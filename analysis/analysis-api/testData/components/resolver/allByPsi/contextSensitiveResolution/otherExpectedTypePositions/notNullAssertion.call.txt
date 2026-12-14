@@ -433,6 +433,7 @@ KtNameReferenceExpression(513,524): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -556,6 +557,7 @@ KtNameReferenceExpression(549,559): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -868,6 +870,7 @@ KtBinaryExpression(675,699): 'MyClass.myClassProp to 1'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -905,6 +908,7 @@ KtDotQualifiedExpression(675,694): 'MyClass.myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -928,6 +932,7 @@ KtNameReferenceExpression(683,694): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -950,6 +955,7 @@ KtOperationReferenceExpression(695,697): 'to'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -995,6 +1001,7 @@ KtBinaryExpression(702,725): 'MyClass.stringProp to 2'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:
@@ -1032,6 +1039,7 @@ KtDotQualifiedExpression(702,720): 'MyClass.stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1055,6 +1063,7 @@ KtNameReferenceExpression(710,720): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1077,6 +1086,7 @@ KtOperationReferenceExpression(721,723): 'to'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:
@@ -1122,6 +1132,7 @@ KtBinaryExpression(727,755): 'MyClass.NestedInheritor to 3'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.NestedInheritor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.NestedInheritor
       signature = KaFunctionSignature:
@@ -1170,6 +1181,7 @@ KtOperationReferenceExpression(751,753): 'to'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.NestedInheritor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.NestedInheritor
       signature = KaFunctionSignature:
@@ -1215,6 +1227,7 @@ KtBinaryExpression(757,790): 'MyClass.getNestedInheritor() to 4'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.getNestedInheritor()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.NestedInheritor
       signature = KaFunctionSignature:
@@ -1253,6 +1266,7 @@ KtDotQualifiedExpression(757,785): 'MyClass.getNestedInheritor()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1276,6 +1290,7 @@ KtCallExpression(765,785): 'getNestedInheritor()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1296,6 +1311,7 @@ KtNameReferenceExpression(765,783): 'getNestedInheritor'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1320,6 +1336,7 @@ KtOperationReferenceExpression(786,788): 'to'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.getNestedInheritor()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.NestedInheritor
       signature = KaFunctionSignature:
@@ -1364,6 +1381,7 @@ KtArrayAccessExpression(803,819): 'map[myClassProp]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = map
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Map<MyClass, kotlin.Int>
       extensionReceiver = null
@@ -1419,6 +1437,7 @@ KtNameReferenceExpression(807,818): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1445,6 +1464,7 @@ KtArrayAccessExpression(831,846): 'map[stringProp]'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = map
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Map<MyClass, kotlin.Int>
         signature = KaFunctionSignature:
@@ -1504,6 +1524,7 @@ KtNameReferenceExpression(835,845): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1528,6 +1549,7 @@ KtArrayAccessExpression(858,878): 'map[NestedInheritor]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = map
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Map<MyClass, kotlin.Int>
       extensionReceiver = null
@@ -1590,6 +1612,7 @@ KtArrayAccessExpression(890,915): 'map[getNestedInheritor()]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = map
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Map<MyClass, kotlin.Int>
       extensionReceiver = null
@@ -1854,6 +1877,7 @@ KtNameReferenceExpression(1226,1237): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1875,6 +1899,7 @@ KtBinaryExpression(1242,1284): 'a !in MyClass.myClassProp..NestedInheritor'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp..NestedInheritor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.ranges.ClosedFloatingPointRange<MyClass>
       extensionReceiver = null
@@ -1928,6 +1953,7 @@ KtOperationReferenceExpression(1244,1247): '!in'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp..NestedInheritor
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.ranges.ClosedFloatingPointRange<MyClass>
       extensionReceiver = null
@@ -1965,6 +1991,7 @@ KtBinaryExpression(1248,1284): 'MyClass.myClassProp..NestedInheritor'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:
@@ -1999,6 +2026,7 @@ KtDotQualifiedExpression(1248,1267): 'MyClass.myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2022,6 +2050,7 @@ KtNameReferenceExpression(1256,1267): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -2044,6 +2073,7 @@ KtOperationReferenceExpression(1267,1269): '..'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass.myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

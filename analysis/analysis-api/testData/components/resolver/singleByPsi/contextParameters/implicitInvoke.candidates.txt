@@ -36,6 +36,7 @@ KtCallExpression(117,127): 'thisProp()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = thisProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       signature = KaFunctionSignature:

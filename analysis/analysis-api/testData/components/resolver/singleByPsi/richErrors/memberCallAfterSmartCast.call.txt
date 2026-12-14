@@ -6,6 +6,7 @@ KtCallExpression(304,314): 'rename("")'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = user
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = union(User | NotFound)
         type = User

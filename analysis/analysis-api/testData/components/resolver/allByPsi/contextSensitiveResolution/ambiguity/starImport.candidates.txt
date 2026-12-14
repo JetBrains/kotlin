@@ -506,6 +506,7 @@ KtDotQualifiedExpression(429,450): 'bar.Sealed.CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = bar.Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -568,6 +569,7 @@ KtNameReferenceExpression(440,450): 'CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = bar.Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -598,6 +600,7 @@ KtDotQualifiedExpression(460,481): 'bar.Sealed.CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = bar.Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -660,6 +663,7 @@ KtNameReferenceExpression(471,481): 'CompanionB'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = bar.Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -1652,6 +1656,7 @@ KtBinaryExpression(1311,1317): 's == A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -1707,6 +1712,7 @@ KtOperationReferenceExpression(1313,1315): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -1790,6 +1796,7 @@ KtBinaryExpression(1360,1373): 's == Sealed.A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -1845,6 +1852,7 @@ KtOperationReferenceExpression(1362,1364): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -1966,6 +1974,7 @@ KtBinaryExpression(1418,1428): 's == foo.A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2021,6 +2030,7 @@ KtOperationReferenceExpression(1420,1422): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2126,6 +2136,7 @@ KtBinaryExpression(1468,1481): 's == Sealed.C'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2181,6 +2192,7 @@ KtOperationReferenceExpression(1470,1472): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2302,6 +2314,7 @@ KtBinaryExpression(1524,1539): 's == CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2357,6 +2370,7 @@ KtOperationReferenceExpression(1526,1528): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2440,6 +2454,7 @@ KtBinaryExpression(1582,1604): 's == Sealed.CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2495,6 +2510,7 @@ KtOperationReferenceExpression(1584,1586): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2531,6 +2547,7 @@ KtDotQualifiedExpression(1587,1604): 'Sealed.CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -2571,6 +2588,7 @@ KtNameReferenceExpression(1594,1604): 'CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Sealed
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed.Companion
       extensionReceiver = null
@@ -2620,6 +2638,7 @@ KtBinaryExpression(1649,1668): 's == foo.CompanionA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2675,6 +2694,7 @@ KtOperationReferenceExpression(1651,1653): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2780,6 +2800,7 @@ KtBinaryExpression(1708,1714): 's == F'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2835,6 +2856,7 @@ KtOperationReferenceExpression(1710,1712): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2918,6 +2940,7 @@ KtBinaryExpression(1757,1770): 's == Sealed.F'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -2973,6 +2996,7 @@ KtOperationReferenceExpression(1759,1761): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -3094,6 +3118,7 @@ KtBinaryExpression(1815,1825): 's == foo.F'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null
@@ -3149,6 +3174,7 @@ KtOperationReferenceExpression(1817,1819): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = bar.Sealed
       extensionReceiver = null

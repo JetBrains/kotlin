@@ -114,6 +114,7 @@ KtDotQualifiedExpression(292,306): 'MyEnum.Option1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -137,6 +138,7 @@ KtNameReferenceExpression(299,306): 'Option1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyEnum
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -172,6 +174,7 @@ KtNameReferenceExpression(329,336): 'Option1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Option1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -207,6 +210,7 @@ KtNameReferenceExpression(358,366): 'enumProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = enumProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -242,6 +246,7 @@ KtNameReferenceExpression(388,398): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -280,6 +285,7 @@ KtNameReferenceExpression(443,450): 'Option1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Option1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -318,6 +324,7 @@ KtNameReferenceExpression(500,510): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -397,6 +404,7 @@ KtNameReferenceExpression(561,568): 'Option1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Option1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null
@@ -420,6 +428,7 @@ KtNameReferenceExpression(580,587): 'Option2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Option2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyEnum.Companion
       extensionReceiver = null

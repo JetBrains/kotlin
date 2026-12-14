@@ -6,6 +6,7 @@ KtForExpression(141,160): 'for (x in Foo()) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Foo()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.Int>
         extensionReceiver = null
@@ -26,6 +27,7 @@ KtForExpression(141,160): 'for (x in Foo()) {}'
           type = test.MyObject
         extensionReceiver = KaExplicitReceiverValue:
           expression = Foo()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = dependency.Foo
         signature = KaFunctionSignature:
@@ -42,6 +44,7 @@ KtForExpression(141,160): 'for (x in Foo()) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = Foo()
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.Iterator<kotlin.Int>
         extensionReceiver = null

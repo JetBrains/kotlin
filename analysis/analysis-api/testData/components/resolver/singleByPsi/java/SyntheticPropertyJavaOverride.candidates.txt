@@ -5,6 +5,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -27,6 +28,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -50,6 +52,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -72,6 +75,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -94,6 +98,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = javaClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -164,6 +169,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = KotlinClass
         extensionReceiver = null
@@ -185,6 +191,7 @@
         dispatchReceiver = KaSmartCastedReceiverValue:
           original = KaExplicitReceiverValue:
             expression = kotlinClass
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = KotlinClass
           type = JavaClass
@@ -209,6 +216,7 @@
         dispatchReceiver = KaSmartCastedReceiverValue:
           original = KaExplicitReceiverValue:
             expression = kotlinClass
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = KotlinClass
           type = JavaClass
@@ -233,6 +241,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -255,6 +264,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null
@@ -277,6 +287,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = JavaClass
         extensionReceiver = null

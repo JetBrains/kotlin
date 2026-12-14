@@ -6,6 +6,7 @@ KtPropertyDelegate(328,364): 'by ProvideDelegateHolder("provided")'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = ProvideDelegateHolder("provided")
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = myPack.ProvideDelegateHolder
       signature = KaFunctionSignature:

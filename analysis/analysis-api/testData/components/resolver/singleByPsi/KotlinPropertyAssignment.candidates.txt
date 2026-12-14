@@ -5,6 +5,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null
@@ -27,6 +28,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null
@@ -50,6 +52,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null
@@ -72,6 +75,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null
@@ -94,6 +98,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = a
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = A
         extensionReceiver = null

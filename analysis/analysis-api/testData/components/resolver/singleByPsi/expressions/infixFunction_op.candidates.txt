@@ -6,6 +6,7 @@ KtOperationReferenceExpression(58,65): 'infixOp'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:

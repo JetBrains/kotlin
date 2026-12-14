@@ -5,6 +5,7 @@ KtDotQualifiedExpression(90,100): 'c.foo("x")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = C
       extensionReceiver = null
@@ -44,6 +45,7 @@ KtDotQualifiedExpression(90,100): 'c.foo("x")'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = C
       signature = KaFunctionSignature:

@@ -75,6 +75,7 @@ KtDotQualifiedExpression(150,153): 'A.A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -98,6 +99,7 @@ KtNameReferenceExpression(152,153): 'A'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -130,6 +132,7 @@ KtDotQualifiedExpression(169,172): 'A.B'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -153,6 +156,7 @@ KtNameReferenceExpression(171,172): 'B'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = A
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

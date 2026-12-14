@@ -255,6 +255,7 @@ KtCallExpression(404,407): 'b()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = () -> T
       extensionReceiver = null
@@ -334,6 +335,7 @@ KtBinaryExpression(467,473): 'i == 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -387,6 +389,7 @@ KtOperationReferenceExpression(469,471): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -449,6 +452,7 @@ KtBinaryExpression(560,566): 'i == 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -502,6 +506,7 @@ KtOperationReferenceExpression(562,564): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -551,6 +556,7 @@ KtNameReferenceExpression(606,617): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -610,6 +616,7 @@ KtBinaryExpression(693,699): 'i == 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -663,6 +670,7 @@ KtOperationReferenceExpression(695,697): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -712,6 +720,7 @@ KtNameReferenceExpression(738,748): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -894,6 +903,7 @@ KtBinaryExpression(824,830): 'i == 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -947,6 +957,7 @@ KtOperationReferenceExpression(826,828): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1009,6 +1020,7 @@ KtBinaryExpression(941,947): 'i == 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1062,6 +1074,7 @@ KtOperationReferenceExpression(943,945): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1111,6 +1124,7 @@ KtNameReferenceExpression(987,998): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1141,6 +1155,7 @@ KtBinaryExpression(1050,1056): 'i == 2'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1194,6 +1209,7 @@ KtOperationReferenceExpression(1052,1054): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1274,6 +1290,7 @@ KtBinaryExpression(1153,1159): 'i == 3'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1327,6 +1344,7 @@ KtOperationReferenceExpression(1155,1157): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1376,6 +1394,7 @@ KtNameReferenceExpression(1198,1208): 'stringProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1544,6 +1563,7 @@ KtBinaryExpression(1311,1317): 'i == 0'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1597,6 +1617,7 @@ KtOperationReferenceExpression(1313,1315): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1659,6 +1680,7 @@ KtBinaryExpression(1428,1434): 'i == 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1712,6 +1734,7 @@ KtOperationReferenceExpression(1430,1432): '=='
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1761,6 +1784,7 @@ KtNameReferenceExpression(1474,1485): 'myClassProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClassProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

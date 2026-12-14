@@ -6,6 +6,7 @@ KtCallExpression(54,65): 'function(1)'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = "str"
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

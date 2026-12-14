@@ -6,6 +6,7 @@ KtForExpression(15,33): 'for (i in 1..2) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = 1..2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.IntIterator
         extensionReceiver = null
@@ -23,6 +24,7 @@ KtForExpression(15,33): 'for (i in 1..2) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = 1..2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.ranges.IntRange
         extensionReceiver = null
@@ -40,6 +42,7 @@ KtForExpression(15,33): 'for (i in 1..2) {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = 1..2
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.IntIterator
         extensionReceiver = null

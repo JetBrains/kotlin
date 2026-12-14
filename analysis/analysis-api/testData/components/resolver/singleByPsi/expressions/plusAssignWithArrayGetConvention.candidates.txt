@@ -5,6 +5,7 @@ KtBinaryExpression(146,157): 'm["a"] += 1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m["a"]
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = A
       extensionReceiver = null

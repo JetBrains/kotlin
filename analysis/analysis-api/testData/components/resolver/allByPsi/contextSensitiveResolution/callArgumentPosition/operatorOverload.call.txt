@@ -188,6 +188,7 @@ KtBinaryExpression(339,353): 'i + EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OperatorHolder
       extensionReceiver = null
@@ -241,6 +242,7 @@ KtOperationReferenceExpression(341,342): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OperatorHolder
       extensionReceiver = null
@@ -276,6 +278,7 @@ KtNameReferenceExpression(343,353): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -298,6 +301,7 @@ KtBinaryExpression(358,377): 'i + InheritorObject'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = OperatorHolder
         extensionReceiver = null
@@ -354,6 +358,7 @@ KtOperationReferenceExpression(360,361): '+'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = OperatorHolder
         extensionReceiver = null
@@ -397,6 +402,7 @@ KtBinaryExpression(382,401): 'i - InheritorObject'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OperatorHolder
       extensionReceiver = null
@@ -450,6 +456,7 @@ KtOperationReferenceExpression(384,385): '-'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = OperatorHolder
       extensionReceiver = null

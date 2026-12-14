@@ -95,10 +95,12 @@ KtDotQualifiedExpression(80,94): 'prop.action1()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = action1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int.() -> kotlin.Unit
       extensionReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -145,10 +147,12 @@ KtCallExpression(85,94): 'action1()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = action1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int.() -> kotlin.Unit
       extensionReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -198,10 +202,12 @@ KtCallExpression(99,112): 'action1(prop)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = action1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int.() -> kotlin.Unit
       extensionReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -302,6 +308,7 @@ KtCallExpression(151,164): 'action2(prop)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = action2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (kotlin.Int) -> kotlin.Unit
       extensionReceiver = null

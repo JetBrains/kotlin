@@ -6,6 +6,7 @@ KtNameReferenceExpression(216,219): 'inc'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = num
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Int?
         extensionReceiver = null

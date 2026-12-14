@@ -5,6 +5,7 @@ KtCallExpression(263,273): 'rename("")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(1)|.rename("")
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null

@@ -5,6 +5,7 @@ KtNameReferenceExpression(331,351): 'serializeFirstTarget'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = serializer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.Serializer
       extensionReceiver = null

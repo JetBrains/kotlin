@@ -136,6 +136,7 @@ KtDotQualifiedExpression(39,60): 'AnnotationTarget.TYPE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -176,6 +177,7 @@ KtNameReferenceExpression(56,60): 'TYPE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AnnotationTarget
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -396,6 +398,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -433,6 +436,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -470,6 +474,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -507,6 +512,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -543,6 +549,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -580,6 +587,7 @@ KtBinaryExpression(231,240): '0 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -621,6 +629,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -658,6 +667,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -695,6 +705,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -732,6 +743,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -768,6 +780,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -805,6 +818,7 @@ KtOperationReferenceExpression(233,234): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -993,6 +1007,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1030,6 +1045,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1067,6 +1083,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1104,6 +1121,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1140,6 +1158,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1177,6 +1196,7 @@ KtBinaryExpression(253,262): '1 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1218,6 +1238,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1255,6 +1276,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1292,6 +1314,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1329,6 +1352,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1365,6 +1389,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1402,6 +1427,7 @@ KtOperationReferenceExpression(255,256): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1590,6 +1616,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1627,6 +1654,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1664,6 +1692,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1701,6 +1730,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1737,6 +1767,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1774,6 +1805,7 @@ KtBinaryExpression(275,284): '2 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1815,6 +1847,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1852,6 +1885,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1889,6 +1923,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1926,6 +1961,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1962,6 +1998,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1999,6 +2036,7 @@ KtOperationReferenceExpression(277,278): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2203,6 +2241,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2240,6 +2279,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2277,6 +2317,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2314,6 +2355,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2350,6 +2392,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2387,6 +2430,7 @@ KtBinaryExpression(316,325): '4 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2428,6 +2472,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2465,6 +2510,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2502,6 +2548,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2539,6 +2586,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2575,6 +2623,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2612,6 +2661,7 @@ KtOperationReferenceExpression(318,319): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 4
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2800,6 +2850,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2837,6 +2888,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2874,6 +2926,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2911,6 +2964,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2947,6 +3001,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2984,6 +3039,7 @@ KtBinaryExpression(340,349): '5 + outer'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3025,6 +3081,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3062,6 +3119,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3099,6 +3157,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3136,6 +3195,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3172,6 +3232,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3209,6 +3270,7 @@ KtOperationReferenceExpression(342,343): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 5
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3425,6 +3487,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3462,6 +3525,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3499,6 +3563,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3536,6 +3601,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3573,6 +3639,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3610,6 +3677,7 @@ KtBinaryExpression(406,415): '6 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -3648,6 +3716,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3685,6 +3754,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3722,6 +3792,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3759,6 +3830,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3796,6 +3868,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3833,6 +3906,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3870,6 +3944,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3907,6 +3982,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3944,6 +4020,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -3981,6 +4058,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4018,6 +4096,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4055,6 +4134,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4092,6 +4172,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4129,6 +4210,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4166,6 +4248,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4203,6 +4286,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4240,6 +4324,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4277,6 +4362,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4314,6 +4400,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4351,6 +4438,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4388,6 +4476,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4425,6 +4514,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4462,6 +4552,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4499,6 +4590,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4536,6 +4628,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4573,6 +4666,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4610,6 +4704,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4647,6 +4742,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4684,6 +4780,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4721,6 +4818,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4758,6 +4856,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4795,6 +4894,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4832,6 +4932,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4869,6 +4970,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4906,6 +5008,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4943,6 +5046,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -4980,6 +5084,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5017,6 +5122,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5054,6 +5160,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5091,6 +5198,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5128,6 +5236,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5165,6 +5274,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5202,6 +5312,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5239,6 +5350,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5276,6 +5388,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5313,6 +5426,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5350,6 +5464,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5387,6 +5502,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5424,6 +5540,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5461,6 +5578,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5498,6 +5616,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5535,6 +5654,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5572,6 +5692,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5609,6 +5730,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5646,6 +5768,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5683,6 +5806,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5720,6 +5844,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5757,6 +5882,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5794,6 +5920,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5831,6 +5958,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5868,6 +5996,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5905,6 +6034,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5942,6 +6072,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -5979,6 +6110,7 @@ KtBinaryExpression(406,415): '6 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6019,6 +6151,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6056,6 +6189,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6093,6 +6227,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6130,6 +6265,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6167,6 +6303,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6204,6 +6341,7 @@ KtOperationReferenceExpression(408,409): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -6242,6 +6380,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6279,6 +6418,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6316,6 +6456,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6353,6 +6494,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6390,6 +6532,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6427,6 +6570,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6464,6 +6608,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6501,6 +6646,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6538,6 +6684,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6575,6 +6722,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6612,6 +6760,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6649,6 +6798,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6686,6 +6836,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6723,6 +6874,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6760,6 +6912,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6797,6 +6950,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6834,6 +6988,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6871,6 +7026,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6908,6 +7064,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6945,6 +7102,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -6982,6 +7140,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7019,6 +7178,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7056,6 +7216,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7093,6 +7254,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7130,6 +7292,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7167,6 +7330,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7204,6 +7368,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7241,6 +7406,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7278,6 +7444,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7315,6 +7482,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7352,6 +7520,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7389,6 +7558,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7426,6 +7596,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7463,6 +7634,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7500,6 +7672,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7537,6 +7710,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7574,6 +7748,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7611,6 +7786,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7648,6 +7824,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7685,6 +7862,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7722,6 +7900,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7759,6 +7938,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7796,6 +7976,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7833,6 +8014,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7870,6 +8052,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7907,6 +8090,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7944,6 +8128,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -7981,6 +8166,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8018,6 +8204,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8055,6 +8242,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8092,6 +8280,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8129,6 +8318,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8166,6 +8356,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8203,6 +8394,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8240,6 +8432,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8277,6 +8470,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8314,6 +8508,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8351,6 +8546,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8388,6 +8584,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8425,6 +8622,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8462,6 +8660,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8499,6 +8698,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8536,6 +8736,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8573,6 +8774,7 @@ KtOperationReferenceExpression(408,409): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 6
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -8760,6 +8962,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8797,6 +9000,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8834,6 +9038,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8871,6 +9076,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8908,6 +9114,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8945,6 +9152,7 @@ KtBinaryExpression(428,437): '7 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -8983,6 +9191,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9020,6 +9229,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9057,6 +9267,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9094,6 +9305,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9131,6 +9343,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9168,6 +9381,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9205,6 +9419,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9242,6 +9457,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9279,6 +9495,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9316,6 +9533,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9353,6 +9571,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9390,6 +9609,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9427,6 +9647,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9464,6 +9685,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9501,6 +9723,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9538,6 +9761,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9575,6 +9799,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9612,6 +9837,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9649,6 +9875,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9686,6 +9913,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9723,6 +9951,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9760,6 +9989,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9797,6 +10027,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9834,6 +10065,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9871,6 +10103,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9908,6 +10141,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9945,6 +10179,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -9982,6 +10217,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10019,6 +10255,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10056,6 +10293,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10093,6 +10331,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10130,6 +10369,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10167,6 +10407,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10204,6 +10445,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10241,6 +10483,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10278,6 +10521,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10315,6 +10559,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10352,6 +10597,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10389,6 +10635,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10426,6 +10673,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10463,6 +10711,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10500,6 +10749,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10537,6 +10787,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10574,6 +10825,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10611,6 +10863,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10648,6 +10901,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10685,6 +10939,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10722,6 +10977,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10759,6 +11015,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10796,6 +11053,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10833,6 +11091,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10870,6 +11129,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10907,6 +11167,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10944,6 +11205,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -10981,6 +11243,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11018,6 +11281,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11055,6 +11319,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11092,6 +11357,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11129,6 +11395,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11166,6 +11433,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11203,6 +11471,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11240,6 +11509,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11277,6 +11547,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11314,6 +11585,7 @@ KtBinaryExpression(428,437): '7 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11354,6 +11626,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11391,6 +11664,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11428,6 +11702,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11465,6 +11740,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11502,6 +11778,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11539,6 +11816,7 @@ KtOperationReferenceExpression(430,431): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -11577,6 +11855,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11614,6 +11893,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11651,6 +11931,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11688,6 +11969,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11725,6 +12007,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11762,6 +12045,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11799,6 +12083,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11836,6 +12121,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11873,6 +12159,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11910,6 +12197,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11947,6 +12235,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -11984,6 +12273,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12021,6 +12311,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12058,6 +12349,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12095,6 +12387,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12132,6 +12425,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12169,6 +12463,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12206,6 +12501,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12243,6 +12539,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12280,6 +12577,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12317,6 +12615,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12354,6 +12653,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12391,6 +12691,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12428,6 +12729,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12465,6 +12767,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12502,6 +12805,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12539,6 +12843,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12576,6 +12881,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12613,6 +12919,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12650,6 +12957,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12687,6 +12995,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12724,6 +13033,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12761,6 +13071,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12798,6 +13109,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12835,6 +13147,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12872,6 +13185,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12909,6 +13223,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12946,6 +13261,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -12983,6 +13299,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13020,6 +13337,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13057,6 +13375,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13094,6 +13413,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13131,6 +13451,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13168,6 +13489,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13205,6 +13527,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13242,6 +13565,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13279,6 +13603,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13316,6 +13641,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13353,6 +13679,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13390,6 +13717,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13427,6 +13755,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13464,6 +13793,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13501,6 +13831,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13538,6 +13869,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13575,6 +13907,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13612,6 +13945,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13649,6 +13983,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13686,6 +14021,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13723,6 +14059,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13760,6 +14097,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13797,6 +14135,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13834,6 +14173,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13871,6 +14211,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -13908,6 +14249,7 @@ KtOperationReferenceExpression(430,431): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 7
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14095,6 +14437,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14132,6 +14475,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14169,6 +14513,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14206,6 +14551,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14243,6 +14589,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14280,6 +14627,7 @@ KtBinaryExpression(450,459): '8 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -14318,6 +14666,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14355,6 +14704,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14392,6 +14742,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14429,6 +14780,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14466,6 +14818,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14503,6 +14856,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14540,6 +14894,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14577,6 +14932,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14614,6 +14970,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14651,6 +15008,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14688,6 +15046,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14725,6 +15084,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14762,6 +15122,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14799,6 +15160,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14836,6 +15198,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14873,6 +15236,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14910,6 +15274,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14947,6 +15312,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -14984,6 +15350,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15021,6 +15388,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15058,6 +15426,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15095,6 +15464,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15132,6 +15502,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15169,6 +15540,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15206,6 +15578,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15243,6 +15616,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15280,6 +15654,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15317,6 +15692,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15354,6 +15730,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15391,6 +15768,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15428,6 +15806,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15465,6 +15844,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15502,6 +15882,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15539,6 +15920,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15576,6 +15958,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15613,6 +15996,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15650,6 +16034,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15687,6 +16072,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15724,6 +16110,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15761,6 +16148,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15798,6 +16186,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15835,6 +16224,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15872,6 +16262,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15909,6 +16300,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15946,6 +16338,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -15983,6 +16376,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16020,6 +16414,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16057,6 +16452,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16094,6 +16490,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16131,6 +16528,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16168,6 +16566,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16205,6 +16604,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16242,6 +16642,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16279,6 +16680,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16316,6 +16718,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16353,6 +16756,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16390,6 +16794,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16427,6 +16832,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16464,6 +16870,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16501,6 +16908,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16538,6 +16946,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16575,6 +16984,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16612,6 +17022,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16649,6 +17060,7 @@ KtBinaryExpression(450,459): '8 + inner'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16689,6 +17101,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16726,6 +17139,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16763,6 +17177,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16800,6 +17215,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16837,6 +17253,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16874,6 +17291,7 @@ KtOperationReferenceExpression(452,453): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -16912,6 +17330,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16949,6 +17368,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -16986,6 +17406,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17023,6 +17444,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17060,6 +17482,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17097,6 +17520,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17134,6 +17558,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17171,6 +17596,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17208,6 +17634,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17245,6 +17672,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17282,6 +17710,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17319,6 +17748,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17356,6 +17786,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17393,6 +17824,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17430,6 +17862,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17467,6 +17900,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17504,6 +17938,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17541,6 +17976,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17578,6 +18014,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17615,6 +18052,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17652,6 +18090,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17689,6 +18128,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17726,6 +18166,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17763,6 +18204,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17800,6 +18242,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17837,6 +18280,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17874,6 +18318,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17911,6 +18356,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17948,6 +18394,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -17985,6 +18432,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18022,6 +18470,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18059,6 +18508,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18096,6 +18546,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18133,6 +18584,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18170,6 +18622,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18207,6 +18660,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18244,6 +18698,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18281,6 +18736,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18318,6 +18774,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18355,6 +18812,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18392,6 +18850,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18429,6 +18888,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18466,6 +18926,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18503,6 +18964,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18540,6 +19002,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18577,6 +19040,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18614,6 +19078,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18651,6 +19116,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18688,6 +19154,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18725,6 +19192,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18762,6 +19230,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18799,6 +19268,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18836,6 +19306,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18873,6 +19344,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18910,6 +19382,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18947,6 +19420,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -18984,6 +19458,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19021,6 +19496,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19058,6 +19534,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19095,6 +19572,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19132,6 +19610,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19169,6 +19648,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19206,6 +19686,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19243,6 +19724,7 @@ KtOperationReferenceExpression(452,453): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = 8
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       signature = KaFunctionSignature:
@@ -19454,6 +19936,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19491,6 +19974,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19528,6 +20012,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19565,6 +20050,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19601,6 +20087,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19638,6 +20125,7 @@ KtBinaryExpression(565,574): '9 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19679,6 +20167,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19716,6 +20205,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19753,6 +20243,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19790,6 +20281,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19826,6 +20318,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -19863,6 +20356,7 @@ KtOperationReferenceExpression(567,568): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 9
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20070,6 +20564,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20107,6 +20602,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20144,6 +20640,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20181,6 +20678,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20217,6 +20715,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20254,6 +20753,7 @@ KtBinaryExpression(589,599): '10 + inner'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20295,6 +20795,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20332,6 +20833,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20369,6 +20871,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20406,6 +20909,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20442,6 +20946,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -20479,6 +20984,7 @@ KtOperationReferenceExpression(592,593): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 10
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null

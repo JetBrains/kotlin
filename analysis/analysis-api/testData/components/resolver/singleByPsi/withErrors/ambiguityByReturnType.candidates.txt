@@ -6,6 +6,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -47,6 +48,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -88,6 +90,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -129,6 +132,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -170,6 +174,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -211,6 +216,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:
@@ -252,6 +258,7 @@ KtCallExpression(208,319): 'sumOf { c ->'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = listOf(19, 20, 21)
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.List<kotlin.Int>
       signature = KaFunctionSignature:

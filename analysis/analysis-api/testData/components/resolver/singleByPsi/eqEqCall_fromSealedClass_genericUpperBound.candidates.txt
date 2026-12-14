@@ -5,6 +5,7 @@ KtBinaryExpression(357,375): 'oldItem == newItem'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = oldItem
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = T
       extensionReceiver = null

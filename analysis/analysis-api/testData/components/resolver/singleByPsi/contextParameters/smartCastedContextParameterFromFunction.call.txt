@@ -6,6 +6,7 @@ KtCallExpression(96,101): 'foo()'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = p
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = T
         type = it(A & T & Any)

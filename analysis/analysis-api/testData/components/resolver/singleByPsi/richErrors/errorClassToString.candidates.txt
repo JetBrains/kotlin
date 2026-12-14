@@ -5,6 +5,7 @@ KtCallExpression(263,273): 'toString()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = error
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = NotFound
       extensionReceiver = null
@@ -26,6 +27,7 @@ KtCallExpression(263,273): 'toString()'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = error
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = NotFound
       signature = KaFunctionSignature:

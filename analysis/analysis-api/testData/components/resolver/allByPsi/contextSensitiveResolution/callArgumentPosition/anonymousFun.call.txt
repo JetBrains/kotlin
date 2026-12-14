@@ -481,6 +481,7 @@ KtPropertyDelegate(713,725): 'by lazy {""}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = lazy {""}
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Lazy<kotlin.String>
         signature = KaFunctionSignature:
@@ -727,6 +728,7 @@ KtCallExpression(933,966): 'anonymousEnumConsumer(EnumValue1)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = anonymousEnumConsumer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (MyEnum) -> kotlin.Unit
       extensionReceiver = null
@@ -785,6 +787,7 @@ KtNameReferenceExpression(955,965): 'EnumValue1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = EnumValue1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -806,6 +809,7 @@ KtCallExpression(972,1006): 'anonymousConsumer(InheritorObject)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = anonymousConsumer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -868,6 +872,7 @@ KtCallExpression(1011,1041): 'anonymousConsumer(propMyClass)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = anonymousConsumer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -926,6 +931,7 @@ KtNameReferenceExpression(1029,1040): 'propMyClass'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = propMyClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -948,6 +954,7 @@ KtCallExpression(1047,1070): 'anonymousConsumer(prop)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1008,6 +1015,7 @@ KtNameReferenceExpression(1065,1069): 'prop'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = prop
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1030,6 +1038,7 @@ KtCallExpression(1075,1103): 'anonymousConsumer(constProp)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1090,6 +1099,7 @@ KtNameReferenceExpression(1093,1102): 'constProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = constProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1112,6 +1122,7 @@ KtCallExpression(1108,1135): 'anonymousConsumer(lazyProp)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1172,6 +1183,7 @@ KtNameReferenceExpression(1126,1134): 'lazyProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lazyProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1194,6 +1206,7 @@ KtCallExpression(1140,1169): 'anonymousConsumer(lambdaProp)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1254,6 +1267,7 @@ KtNameReferenceExpression(1158,1168): 'lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lambdaProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1276,6 +1290,7 @@ KtCallExpression(1174,1202): 'anonymousConsumer(superProp)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1336,6 +1351,7 @@ KtNameReferenceExpression(1192,1201): 'superProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = superProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null
@@ -1357,6 +1373,7 @@ KtCallExpression(1208,1233): 'anonymousConsumer(func())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = anonymousConsumer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1429,6 +1446,7 @@ KtCallExpression(1238,1268): 'anonymousConsumer(superFunc())'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = anonymousConsumer
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = (MyClass) -> kotlin.Unit
       extensionReceiver = null
@@ -1502,6 +1520,7 @@ KtCallExpression(1273,1302): 'anonymousConsumer(lambdaProp)'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = anonymousConsumer
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = (MyClass) -> kotlin.Unit
         extensionReceiver = null
@@ -1562,6 +1581,7 @@ KtNameReferenceExpression(1291,1301): 'lambdaProp'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = lambdaProp
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass.Companion
       extensionReceiver = null

@@ -5,6 +5,7 @@ KtDotQualifiedExpression(233,246): 'derived.get()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = derived
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Derived
       extensionReceiver = null

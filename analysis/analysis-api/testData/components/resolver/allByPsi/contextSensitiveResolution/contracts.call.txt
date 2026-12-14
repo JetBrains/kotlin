@@ -505,6 +505,7 @@ KtDotQualifiedExpression(369,396): 'InvocationKind.EXACTLY_ONCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = InvocationKind
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -528,6 +529,7 @@ KtNameReferenceExpression(384,396): 'EXACTLY_ONCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = InvocationKind
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -728,6 +730,7 @@ KtDotQualifiedExpression(427,471): 'kotlin.contracts.InvocationKind.EXACTLY_ONCE
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = kotlin.contracts.InvocationKind
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -763,6 +766,7 @@ KtNameReferenceExpression(459,471): 'EXACTLY_ONCE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = kotlin.contracts.InvocationKind
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -784,6 +788,7 @@ KtCallExpression(484,492): 'block1()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = block1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = () -> kotlin.Unit
       extensionReceiver = null
@@ -824,6 +829,7 @@ KtCallExpression(497,505): 'block2()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = block2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = () -> kotlin.Unit
       extensionReceiver = null

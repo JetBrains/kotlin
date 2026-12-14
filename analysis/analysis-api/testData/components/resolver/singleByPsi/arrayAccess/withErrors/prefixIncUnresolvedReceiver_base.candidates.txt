@@ -6,6 +6,7 @@ KtArrayAccessExpression(35,43): 'obj["a"]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = ERROR CLASS: Unresolved name: obj
       signature = KaFunctionSignature:
@@ -44,6 +45,7 @@ KtArrayAccessExpression(35,43): 'obj["a"]'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = obj
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = ERROR CLASS: Unresolved name: obj
       signature = KaFunctionSignature:

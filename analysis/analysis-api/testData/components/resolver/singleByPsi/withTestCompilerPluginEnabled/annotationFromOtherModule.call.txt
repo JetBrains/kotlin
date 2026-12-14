@@ -5,6 +5,7 @@ KtNameReferenceExpression(140,151): 'materialize'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = myClass
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyClass
       extensionReceiver = null

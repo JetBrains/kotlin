@@ -5,6 +5,7 @@ KtOperationReferenceExpression(177,180): '!in'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       extensionReceiver = null
@@ -43,6 +44,7 @@ KtOperationReferenceExpression(177,180): '!in'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = MyClass()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = MyClass
       signature = KaFunctionSignature:

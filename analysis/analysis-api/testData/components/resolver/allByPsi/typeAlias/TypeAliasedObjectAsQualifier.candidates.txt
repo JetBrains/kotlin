@@ -68,6 +68,7 @@ KtDotQualifiedExpression(133,151): 'MyAlias.function()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -108,6 +109,7 @@ KtCallExpression(141,151): 'function()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -129,6 +131,7 @@ KtNameReferenceExpression(141,149): 'function'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -152,6 +155,7 @@ KtDotQualifiedExpression(156,172): 'MyAlias.property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -192,6 +196,7 @@ KtNameReferenceExpression(164,172): 'property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -213,6 +218,7 @@ KtCallableReferenceExpression(178,195): 'MyAlias::function'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -251,6 +257,7 @@ KtNameReferenceExpression(187,195): 'function'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -270,6 +277,7 @@ KtCallableReferenceExpression(200,217): 'MyAlias::property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null
@@ -308,6 +316,7 @@ KtNameReferenceExpression(209,217): 'property'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = MyAlias
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.MyObject
       extensionReceiver = null

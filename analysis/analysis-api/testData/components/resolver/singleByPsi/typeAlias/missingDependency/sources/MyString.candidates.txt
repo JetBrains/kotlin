@@ -5,6 +5,7 @@ KtNameReferenceExpression(146,151): 'check'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = m
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = dependency2.MyInterface
       extensionReceiver = null

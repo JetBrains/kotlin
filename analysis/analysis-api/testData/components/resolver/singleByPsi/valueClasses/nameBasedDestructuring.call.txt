@@ -4,6 +4,7 @@ KtDestructuringDeclarationEntry(178,179): 'x'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = x
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Point
       extensionReceiver = null

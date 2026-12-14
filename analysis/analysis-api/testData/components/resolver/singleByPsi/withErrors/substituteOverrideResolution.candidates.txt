@@ -6,6 +6,7 @@ KtDotQualifiedExpression(162,171): 'b.clear()'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = b
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = main.B?
         type = main.B

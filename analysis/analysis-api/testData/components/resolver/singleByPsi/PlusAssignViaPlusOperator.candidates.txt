@@ -9,6 +9,7 @@ KtOperationReferenceExpression(195,197): '+='
           contextArguments = []
           dispatchReceiver = KaExplicitReceiverValue:
             expression = variable
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = test.WithOperator
           extensionReceiver = null

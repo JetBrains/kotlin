@@ -1184,6 +1184,7 @@ KtDestructuringDeclarationEntry(404,422): '@Anno("a $prop") a'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = @Anno("a $prop") a
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.Pair
       extensionReceiver = null
@@ -1349,6 +1350,7 @@ KtDestructuringDeclarationEntry(424,442): '@Anno("b $prop") b'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = @Anno("b $prop") b
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.Pair
       extensionReceiver = null
@@ -1772,6 +1774,7 @@ KtDestructuringDeclarationEntry(492,510): '@Anno("c $prop") c'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = @Anno("c $prop") c
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.Pair
       extensionReceiver = null
@@ -1937,6 +1940,7 @@ KtDestructuringDeclarationEntry(512,530): '@Anno("d $prop") d'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = @Anno("d $prop") d
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.Pair
       extensionReceiver = null

@@ -51,6 +51,7 @@ KtDotQualifiedExpression(257,274): 's.foo(this@usage)'
         type = Another<kotlin.Int, kotlin.String, kotlin.Boolean>
       extensionReceiver = KaExplicitReceiverValue:
         expression = s
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

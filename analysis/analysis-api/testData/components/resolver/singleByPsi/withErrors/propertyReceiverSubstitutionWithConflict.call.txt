@@ -6,6 +6,7 @@ KtDotQualifiedExpression(118,123): 'f.foo'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo<kotlin.String>
         isContextSensitive = false
@@ -23,6 +24,7 @@ KtDotQualifiedExpression(118,123): 'f.foo'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = f
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = Foo<kotlin.String>
         isContextSensitive = false

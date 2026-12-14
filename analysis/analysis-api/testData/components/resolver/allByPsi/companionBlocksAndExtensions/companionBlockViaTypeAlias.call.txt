@@ -68,6 +68,7 @@ KtDotQualifiedExpression(177,185): 'TA.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -91,6 +92,7 @@ KtCallExpression(180,185): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -111,6 +113,7 @@ KtNameReferenceExpression(180,183): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -133,6 +136,7 @@ KtDotQualifiedExpression(190,196): 'TA.bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -156,6 +160,7 @@ KtNameReferenceExpression(193,196): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -176,6 +181,7 @@ KtCallableReferenceExpression(202,209): 'TA::foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -197,6 +203,7 @@ KtNameReferenceExpression(206,209): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

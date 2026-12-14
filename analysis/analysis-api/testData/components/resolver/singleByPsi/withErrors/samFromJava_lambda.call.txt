@@ -5,6 +5,7 @@ KtDotQualifiedExpression(156,183): 'handler.stash(lambda, list)'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = handler
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = test.pkg.MyHandler
       extensionReceiver = null

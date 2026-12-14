@@ -71,6 +71,7 @@ KtDotQualifiedExpression(165,172): 'C.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -94,6 +95,7 @@ KtCallExpression(167,172): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -114,6 +116,7 @@ KtNameReferenceExpression(167,170): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = C
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

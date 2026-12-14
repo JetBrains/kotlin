@@ -4,6 +4,7 @@ KtErrorSafeQualifiedExpressionImpl(242,255): 'find(1)|.name'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = find(1)
+        isErrorSafeNavigation = true
         isSafeNavigation = false
         type = User
       extensionReceiver = null

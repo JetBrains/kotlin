@@ -5,6 +5,7 @@ KtNameReferenceExpression(82,86): 'copy'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = d
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Data
       extensionReceiver = null

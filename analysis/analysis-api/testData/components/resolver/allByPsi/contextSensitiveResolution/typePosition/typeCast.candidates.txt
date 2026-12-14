@@ -876,6 +876,7 @@ KtDotQualifiedExpression(818,836): 'i.prop1.hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -897,6 +898,7 @@ KtDotQualifiedExpression(818,825): 'i.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = SealedClass.SealedInheritor1
@@ -938,6 +940,7 @@ KtNameReferenceExpression(820,825): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = SealedClass.SealedInheritor1
@@ -961,6 +964,7 @@ KtCallExpression(826,836): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -982,6 +986,7 @@ KtNameReferenceExpression(826,834): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1039,6 +1044,7 @@ KtDotQualifiedExpression(868,881): 'i.prop2.dec()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1060,6 +1066,7 @@ KtDotQualifiedExpression(868,875): 'i.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1101,6 +1108,7 @@ KtNameReferenceExpression(870,875): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1124,6 +1132,7 @@ KtCallExpression(876,881): 'dec()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1145,6 +1154,7 @@ KtNameReferenceExpression(876,879): 'dec'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1202,6 +1212,7 @@ KtDotQualifiedExpression(913,931): 'i.prop1.hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1223,6 +1234,7 @@ KtDotQualifiedExpression(913,920): 'i.prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1264,6 +1276,7 @@ KtNameReferenceExpression(915,920): 'prop1'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1287,6 +1300,7 @@ KtCallExpression(921,931): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1308,6 +1322,7 @@ KtNameReferenceExpression(921,929): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1353,6 +1368,7 @@ KtDotQualifiedExpression(980,1020): '(i as SealedInheritor1).prop1.hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as SealedInheritor1).prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1373,6 +1389,7 @@ KtDotQualifiedExpression(980,1009): '(i as SealedInheritor1).prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i as SealedInheritor1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -1430,6 +1447,7 @@ KtNameReferenceExpression(1004,1009): 'prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i as SealedInheritor1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -1452,6 +1470,7 @@ KtCallExpression(1010,1020): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as SealedInheritor1).prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1473,6 +1492,7 @@ KtNameReferenceExpression(1010,1018): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as SealedInheritor1).prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -1530,6 +1550,7 @@ KtDotQualifiedExpression(1052,1065): 'i.prop2.dec()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1551,6 +1572,7 @@ KtDotQualifiedExpression(1052,1059): 'i.prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1592,6 +1614,7 @@ KtNameReferenceExpression(1054,1059): 'prop2'
       dispatchReceiver = KaSmartCastedReceiverValue:
         original = KaExplicitReceiverValue:
           expression = i
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = SealedClass
         type = it(SealedClass.SealedInheritor1 & SealedClass.SealedInheritor2)
@@ -1615,6 +1638,7 @@ KtCallExpression(1060,1065): 'dec()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -1636,6 +1660,7 @@ KtNameReferenceExpression(1060,1063): 'dec'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i.prop2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -2177,6 +2202,7 @@ KtSafeQualifiedExpression(1436,1479): '(i as? SealedInheritor1)?.prop1?.hashCode
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as? SealedInheritor1)?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null
@@ -2197,6 +2223,7 @@ KtSafeQualifiedExpression(1436,1467): '(i as? SealedInheritor1)?.prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i as? SealedInheritor1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -2254,6 +2281,7 @@ KtNameReferenceExpression(1462,1467): 'prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = i as? SealedInheritor1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -2276,6 +2304,7 @@ KtCallExpression(1469,1479): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as? SealedInheritor1)?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null
@@ -2297,6 +2326,7 @@ KtNameReferenceExpression(1469,1477): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = (i as? SealedInheritor1)?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null
@@ -2426,6 +2456,7 @@ KtSafeQualifiedExpression(1568,1588): 'v?.prop1?.hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = v?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null
@@ -2446,6 +2477,7 @@ KtSafeQualifiedExpression(1568,1576): 'v?.prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = v
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -2485,6 +2517,7 @@ KtNameReferenceExpression(1571,1576): 'prop1'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = v
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = SealedClass.SealedInheritor1
       extensionReceiver = null
@@ -2507,6 +2540,7 @@ KtCallExpression(1578,1588): 'hashCode()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = v?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null
@@ -2528,6 +2562,7 @@ KtNameReferenceExpression(1578,1586): 'hashCode'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = v?.prop1
+        isErrorSafeNavigation = false
         isSafeNavigation = true
         type = kotlin.String
       extensionReceiver = null

@@ -87,6 +87,7 @@ KtNameReferenceExpression(213,223): 'CONNECTION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = CONNECTION
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -119,6 +120,7 @@ KtNameReferenceExpression(244,258): 'AUTHENTICATION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AUTHENTICATION
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -151,6 +153,7 @@ KtNameReferenceExpression(283,291): 'DATABASE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = DATABASE
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -183,6 +186,7 @@ KtNameReferenceExpression(310,317): 'UNKNOWN'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = UNKNOWN
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -268,6 +272,7 @@ KtNameReferenceExpression(403,413): 'CONNECTION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = CONNECTION
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -300,6 +305,7 @@ KtNameReferenceExpression(438,452): 'AUTHENTICATION'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AUTHENTICATION
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -332,6 +338,7 @@ KtNameReferenceExpression(471,479): 'DATABASE'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = DATABASE
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null
@@ -355,6 +362,7 @@ KtNameReferenceExpression(492,499): 'UNKNOWN'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = UNKNOWN
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Unit
       extensionReceiver = null

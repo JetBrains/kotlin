@@ -7,6 +7,7 @@ KtForExpression(363,409): 'for (i in Container<String>("hello")) {'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Container<String>("hello")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = f.MyIterator<kotlin.String>
         signature = KaFunctionSignature:
@@ -26,6 +27,7 @@ KtForExpression(363,409): 'for (i in Container<String>("hello")) {'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Container<String>("hello")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = f.Container<kotlin.String>
         signature = KaFunctionSignature:
@@ -45,6 +47,7 @@ KtForExpression(363,409): 'for (i in Container<String>("hello")) {'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = Container<String>("hello")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = f.MyIterator<kotlin.String>
         signature = KaFunctionSignature:

@@ -8,6 +8,7 @@ KtPropertyDelegate(361,389): 'by NonGenericHolder("world")'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = NonGenericHolder("world")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.NonGenericHolder
         signature = KaFunctionSignature:
@@ -42,6 +43,7 @@ KtPropertyDelegate(361,389): 'by NonGenericHolder("world")'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = NonGenericHolder("world")
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = myPack.NonGenericHolder
         signature = KaFunctionSignature:

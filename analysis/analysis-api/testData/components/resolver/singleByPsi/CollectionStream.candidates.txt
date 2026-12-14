@@ -5,6 +5,7 @@ KtNameReferenceExpression(112,118): 'stream'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = collection
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.Collection<kotlin.String>
       extensionReceiver = null

@@ -5,6 +5,7 @@ KtNameReferenceExpression(93,95): 'AA'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = AA
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = AA.Companion
       extensionReceiver = null

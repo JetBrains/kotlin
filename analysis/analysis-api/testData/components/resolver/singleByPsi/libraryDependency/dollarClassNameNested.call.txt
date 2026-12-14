@@ -5,6 +5,7 @@ KtCallExpression(171,190): 'nestedFoo(1, "foo")'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = nestedBar
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = library.Outer$Bar.Nested$Bar
       extensionReceiver = null

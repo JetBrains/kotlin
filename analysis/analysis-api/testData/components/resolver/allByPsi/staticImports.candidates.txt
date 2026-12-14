@@ -251,6 +251,7 @@ KtDotQualifiedExpression(415,435): 'TopLevelObject.foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject
       extensionReceiver = null
@@ -291,6 +292,7 @@ KtCallExpression(430,435): 'foo()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject
       extensionReceiver = null
@@ -312,6 +314,7 @@ KtNameReferenceExpression(430,433): 'foo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject
       extensionReceiver = null
@@ -384,6 +387,7 @@ KtDotQualifiedExpression(487,505): 'TopLevelObject.bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject
       extensionReceiver = null
@@ -424,6 +428,7 @@ KtNameReferenceExpression(502,505): 'bar'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject
       extensionReceiver = null
@@ -554,6 +559,7 @@ KtDotQualifiedExpression(659,692): 'TopLevelObject.NestedObject.baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject.NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -632,6 +638,7 @@ KtCallExpression(687,692): 'baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject.NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -653,6 +660,7 @@ KtNameReferenceExpression(687,690): 'baz'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject.NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -680,6 +688,7 @@ KtDotQualifiedExpression(721,739): 'NestedObject.baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -720,6 +729,7 @@ KtCallExpression(734,739): 'baz()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -741,6 +751,7 @@ KtNameReferenceExpression(734,737): 'baz'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -813,6 +824,7 @@ KtDotQualifiedExpression(791,822): 'TopLevelObject.NestedObject.doo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject.NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -891,6 +903,7 @@ KtNameReferenceExpression(819,822): 'doo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = TopLevelObject.NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -915,6 +928,7 @@ KtDotQualifiedExpression(851,867): 'NestedObject.doo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null
@@ -955,6 +969,7 @@ KtNameReferenceExpression(864,867): 'doo'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = NestedObject
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = one.two.TopLevelObject.NestedObject
       extensionReceiver = null

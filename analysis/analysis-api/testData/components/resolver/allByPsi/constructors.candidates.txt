@@ -509,6 +509,7 @@ KtDotQualifiedExpression(245,257): 'super.call()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.BaseClass
       extensionReceiver = null
@@ -536,6 +537,7 @@ KtCallExpression(251,257): 'call()'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.BaseClass
       extensionReceiver = null
@@ -557,6 +559,7 @@ KtNameReferenceExpression(251,255): 'call'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = super
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = r.BaseClass
       extensionReceiver = null

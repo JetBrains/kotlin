@@ -6,6 +6,7 @@ KtForExpression(30,46): 'for (i in "") {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ""
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.CharIterator
         extensionReceiver = null
@@ -24,6 +25,7 @@ KtForExpression(30,46): 'for (i in "") {}'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = ""
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.String
         signature = KaFunctionSignature:
@@ -40,6 +42,7 @@ KtForExpression(30,46): 'for (i in "") {}'
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = ""
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.collections.CharIterator
         extensionReceiver = null

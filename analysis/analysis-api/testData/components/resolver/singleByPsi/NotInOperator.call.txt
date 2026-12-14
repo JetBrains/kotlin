@@ -5,6 +5,7 @@ KtOperationReferenceExpression(69,72): '!in'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = Foo()
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = Foo
       extensionReceiver = null

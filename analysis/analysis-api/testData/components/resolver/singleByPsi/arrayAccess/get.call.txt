@@ -5,6 +5,7 @@ KtArrayAccessExpression(70,77): 'list[0]'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = list
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.collections.MutableList<kotlin.Int>
       extensionReceiver = null

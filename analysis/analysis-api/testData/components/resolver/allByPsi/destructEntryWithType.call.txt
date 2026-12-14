@@ -137,6 +137,7 @@ KtDestructuringDeclarationEntry(153,234): 'left: @Anno(0 + constant) List<@Anno(
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = left: @Anno(0 + constant) List<@Anno(1 + constant) List<@Anno(2 + constant) Int>>
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.MyPair
       extensionReceiver = null
@@ -283,6 +284,7 @@ KtBinaryExpression(165,177): '0 + constant'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -322,6 +324,7 @@ KtOperationReferenceExpression(167,168): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 0
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -513,6 +516,7 @@ KtBinaryExpression(190,202): '1 + constant'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -552,6 +556,7 @@ KtOperationReferenceExpression(192,193): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 1
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -743,6 +748,7 @@ KtBinaryExpression(215,227): '2 + constant'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -782,6 +788,7 @@ KtOperationReferenceExpression(217,218): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = 2
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.Int
       extensionReceiver = null
@@ -841,6 +848,7 @@ KtDestructuringDeclarationEntry(236,241): 'right'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = right
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = util.MyPair
       extensionReceiver = null

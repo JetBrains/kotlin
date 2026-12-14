@@ -5,6 +5,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = KotlinClass
         extensionReceiver = null
@@ -26,6 +27,7 @@
         contextArguments = []
         dispatchReceiver = KaExplicitReceiverValue:
           expression = kotlinClass
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = KotlinClass
         extensionReceiver = null
@@ -49,6 +51,7 @@
         dispatchReceiver = KaSmartCastedReceiverValue:
           original = KaExplicitReceiverValue:
             expression = javaClass
+            isErrorSafeNavigation = false
             isSafeNavigation = false
             type = JavaClass<T>
           type = it(KotlinClass & JavaClass<T>)

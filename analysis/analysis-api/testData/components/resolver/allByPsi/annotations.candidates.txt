@@ -2224,6 +2224,7 @@ KtBinaryExpression(800,825): 'stringConstant + " 1.2.3"'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringConstant
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -2261,6 +2262,7 @@ KtBinaryExpression(800,825): 'stringConstant + " 1.2.3"'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = stringConstant
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:
@@ -2315,6 +2317,7 @@ KtOperationReferenceExpression(815,816): '+'
       contextArguments = []
       dispatchReceiver = KaExplicitReceiverValue:
         expression = stringConstant
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       extensionReceiver = null
@@ -2352,6 +2355,7 @@ KtOperationReferenceExpression(815,816): '+'
       dispatchReceiver = null
       extensionReceiver = KaExplicitReceiverValue:
         expression = stringConstant
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = kotlin.String
       signature = KaFunctionSignature:

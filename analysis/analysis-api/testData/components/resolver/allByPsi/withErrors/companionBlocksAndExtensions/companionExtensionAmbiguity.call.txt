@@ -55,6 +55,7 @@ KtDotQualifiedExpression(100,107): 'C.foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:
@@ -72,6 +73,7 @@ KtDotQualifiedExpression(100,107): 'C.foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:
@@ -100,6 +102,7 @@ KtCallExpression(102,107): 'foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:
@@ -117,6 +120,7 @@ KtCallExpression(102,107): 'foo()'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:
@@ -142,6 +146,7 @@ KtNameReferenceExpression(102,105): 'foo'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:
@@ -159,6 +164,7 @@ KtNameReferenceExpression(102,105): 'foo'
         dispatchReceiver = null
         extensionReceiver = KaExplicitReceiverValue:
           expression = C
+          isErrorSafeNavigation = false
           isSafeNavigation = false
           type = kotlin.Unit
         signature = KaFunctionSignature:

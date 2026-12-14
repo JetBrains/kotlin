@@ -9,6 +9,7 @@ KtCallExpression(70,77): 'block()'
       ]
       dispatchReceiver = KaExplicitReceiverValue:
         expression = block
+        isErrorSafeNavigation = false
         isSafeNavigation = false
         type = context(kotlin.String) () -> kotlin.Unit
       extensionReceiver = null
