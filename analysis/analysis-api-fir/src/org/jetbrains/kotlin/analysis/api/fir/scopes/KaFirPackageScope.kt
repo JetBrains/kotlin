@@ -8,10 +8,11 @@ package org.jetbrains.kotlin.analysis.api.fir.scopes
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSessionBoundOwner
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.packages.KaFirPackage
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassifierSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.fir.scopes.impl.FirPackageMemberScope
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
@@ -52,11 +53,11 @@ internal class KaFirPackageScope(
     override val constructors: Sequence<KaConstructorSymbol>
         get() = entryPointImplementation { emptySequence() }
 
-    override fun getPackageSymbols(nameFilter: (Name) -> Boolean): Sequence<KaPackageSymbol> = entryPointImplementation {
+    override fun packages(nameFilter: (Name) -> Boolean): Sequence<KaPackage> = entryPointImplementation {
         sequence {
             analysisSession.useSitePackageProvider.getSubpackageNames(fqName, analysisSession.targetPlatform).forEach { name ->
                 if (nameFilter(name)) {
-                    yield(analysisSession.firSymbolBuilder.createPackageSymbol(fqName.child(name)))
+                    yield(KaFirPackage(fqName.child(name), analysisSession))
                 }
             }
         }

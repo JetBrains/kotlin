@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.analysis.api.fir.types.KaFirType
 import org.jetbrains.kotlin.analysis.api.fir.utils.firSymbol
 import org.jetbrains.kotlin.analysis.api.fir.utils.getAvailableScopesForPosition
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsScopeProvider
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.KaTypeScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
@@ -241,6 +242,11 @@ internal class KaFirScopeProvider(
     override fun packageScope(symbol: KaPackageSymbol): KaScope =
         entryPointImplementation {
             createPackageScope(symbol.fqName)
+        }
+
+    override fun packageScope(kaPackage: KaPackage): KaScope =
+        entryPointImplementation {
+            createPackageScope(kaPackage.fqName)
         }
 
     override fun asCompositeScope(scopes: List<KaScope>): KaScope = entryPointImplementation {

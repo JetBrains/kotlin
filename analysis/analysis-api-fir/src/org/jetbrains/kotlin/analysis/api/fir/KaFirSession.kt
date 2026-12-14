@@ -130,6 +130,9 @@ private constructor(
     override val legacyTypeCreator: KaInternalsTypeCreator =
         KaFirTypeCreator(analysisSessionProvider)
 
+    override val packageProvider: KaInternalsPackageProvider =
+        KaFirPackageProvider(analysisSessionProvider)
+
     override val analysisScopeProvider: KaInternalsAnalysisScopeProvider =
         KaFirAnalysisScopeProviderImpl(analysisSessionProvider, useSiteScope)
 

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.scopes
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.name.Name
 
@@ -181,4 +182,10 @@ public interface KaScope : KaScopeLike {
      */
     @KaExperimentalApi
     public fun getPackageSymbols(nameFilter: (Name) -> Boolean = { true }): Sequence<KaPackageSymbol>
+
+    /**
+     * Returns a sequence of [KaPackage]s matching [nameFilter] which are direct subpackages of the scope's package.
+     */
+    @KaExperimentalApi
+    public fun packages(nameFilter: (Name) -> Boolean = { true }): Sequence<KaPackage>
 }

@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
 import org.jetbrains.kotlin.name.Name
+import kotlin.test.assertEquals
 
 internal object TestScopeRenderer {
     context(session: KaSession)
@@ -196,10 +197,13 @@ internal object TestScopeRenderer {
             }
         }
 
-        scope.getPackageSymbols()
-            .toMutableList()
-            .apply { sortBy { it.fqName.asString() } }
-            .renderAll("packages") { prettyRenderPackage(it) }
+        val packageSymbols = scope.getPackageSymbols().sortedBy { it.fqName.asString() }.toList()
+        assertEquals(
+            packageSymbols.map { it.fqName },
+            scope.packages().map { it.fqName }.sortedBy { it.asString() }.toList(),
+            "`packages()` and `getPackageSymbols()` must return the same packages",
+        )
+        packageSymbols.renderAll("packages") { prettyRenderPackage(it) }
         scope.classifiers.toList().renderAll("classifiers") { prettyRenderDeclaration(it) }
         scope.callables.toList().renderAll("callables") { prettyRenderDeclaration(it) }
         scope.constructors.toList().renderAll("constructors") { prettyRenderDeclaration(it) }

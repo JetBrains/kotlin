@@ -5,11 +5,13 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.scopes
 
+import org.jetbrains.kotlin.analysis.api.fir.packages.KaFirPackage
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassifierSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.name.Name
 
 /**
@@ -54,4 +56,8 @@ internal abstract class KaFirScope : KaScope {
 
     override fun classifiers(vararg names: Name): Sequence<KaClassifierSymbol> =
         classifiers(names.toList())
+
+    override fun getPackageSymbols(nameFilter: (Name) -> Boolean): Sequence<KaPackageSymbol> = withValidityAssertion {
+        packages(nameFilter).map { (it as KaFirPackage).toPackageSymbol() }
+    }
 }

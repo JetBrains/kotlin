@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.scopes
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.internals.internals
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaFileSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
@@ -270,6 +271,16 @@ public val KaFileSymbol.fileScope: KaScope
  */
 context(session: KaSession)
 public val KaPackageSymbol.packageScope: KaScope
+    get() {
+        @OptIn(KaImplementationDetail::class)
+        return internals.scopeProvider.packageScope(this)
+    }
+
+/**
+ * A [KaScope] containing all members of the given [KaPackage], not including members of subpackages.
+ */
+context(session: KaSession)
+public val KaPackage.packageScope: KaScope
     get() {
         @OptIn(KaImplementationDetail::class)
         return internals.scopeProvider.packageScope(this)
