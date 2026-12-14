@@ -109,6 +109,7 @@ ignored:
  - kotlin-native/runtime/src/utfcpp/README.md
  - kotlin-native/samples/README.md
  - kotlin-native/tools/degrade/README.md
+ - kotlin-native/tools/libffi/README.md
  - kotlin-native/tools/llvm_builder/README.md
  - kotlin-native/tools/toolchain_builder/README.md
  - kotlin-native/tools/with-link-args/README.md
