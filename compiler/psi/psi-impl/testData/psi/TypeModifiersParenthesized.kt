@@ -50,3 +50,18 @@ val suspendFunNReturnValueN: (suspend () -> Unit?)?
 
 val suspendExtFunReceiverN: suspend Any?.() -> Unit
 val suspendExtFunNReceiverN: (suspend Any?.() -> Unit)?
+
+val annotatedSuspendFun: @A (suspend () -> Unit)
+val annotatedSuspendFunN: (@A (suspend () -> Unit))?
+val annotatedSuspendFunInnerN: @A (suspend () -> Unit)?
+val annotatedSuspendExtFun: @A (suspend Any.() -> Unit)
+val annotatedSuspendT: @A (suspend T)
+val annotatedSuspendTN: (@A (suspend T))?
+val annotatedAnnotatedSuspendFun: @A (@B suspend () -> Unit)
+val annotatedSuspendFunArgument: B<@A (suspend () -> Unit)>
+val annotatedSuspendFunParameter: (@A (suspend () -> Unit)) -> Unit
+val annotatedSuspendFunReturnValue: () -> @A (suspend () -> Unit)
+val annotatedSuspendFunReceiver: (@A (suspend () -> Unit)).() -> Unit
+val annotatedSuspendFunContext: context(@A (suspend () -> Unit)) () -> Unit
+fun (@A (suspend () -> Unit)).annotatedSuspendFunDeclarationReceiver() {}
+val annotatedWithoutSpaces: suspend@A()Int.() -> Unit

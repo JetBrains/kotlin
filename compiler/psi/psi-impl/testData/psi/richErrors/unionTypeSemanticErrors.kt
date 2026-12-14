@@ -19,6 +19,8 @@ fun functionTypePrecedence(
 
 fun modifiers(
     a: suspend (Int | Foo),
+    b: (suspend (Int | Foo)),
+    c: (suspend (Int | Foo))?,
 )
 
 fun nullable(
