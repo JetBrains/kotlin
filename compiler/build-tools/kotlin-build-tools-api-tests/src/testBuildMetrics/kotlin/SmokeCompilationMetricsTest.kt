@@ -86,7 +86,12 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         project {
             assumeIncrementalCompilationSupported()
             val isJvm = this is JvmProject
-            val klibIncrementalRecompilationMetricNames = if (this is JsProject && icMode == KlibIcMode.SNAPSHOT) {
+            val klibIcMode = when (this) {
+                is JsProject -> icMode
+                is WasmProject -> icMode
+                else -> null
+            }
+            val klibIncrementalRecompilationMetricNames = if (klibIcMode == KlibIcMode.SNAPSHOT) {
                 Klib.snapshotBasedIncrementalRecompilationMetricNames
             } else {
                 Klib.historyBasedIncrementalRecompilationMetricNames

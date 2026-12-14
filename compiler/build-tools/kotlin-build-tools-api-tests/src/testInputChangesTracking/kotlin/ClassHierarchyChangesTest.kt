@@ -34,8 +34,12 @@ class ClassHierarchyChangesTest : BaseCompilationTest() {
                         assertCompiledSources("C.kt", "D.kt", "main.kt")
                     }
                     is JsScenarioDsl, is WasmScenarioDsl -> {
-                        val scenario = this@scenario
-                        if (scenario is JsScenarioDsl && scenario.project.icMode == KlibIcMode.SNAPSHOT) {
+                        val icMode = when (val scenario = this@scenario) {
+                            is JsScenarioDsl -> scenario.project.icMode
+                            is WasmScenarioDsl -> scenario.project.icMode
+                            else -> error("Unsupported scenario type: $scenario")
+                        }
+                        if (icMode == KlibIcMode.SNAPSHOT) {
                             expectFail()
                             assertCompiledSources("C.kt", "D.kt", "main.kt")
                         } else {

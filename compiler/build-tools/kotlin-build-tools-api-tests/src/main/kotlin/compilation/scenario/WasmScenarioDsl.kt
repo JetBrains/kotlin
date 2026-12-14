@@ -5,12 +5,13 @@
 
 package org.jetbrains.kotlin.buildtools.tests.compilation.scenario
 
+import org.jetbrains.kotlin.buildtools.api.BaseIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
-import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.wasm.operations.WasmKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.tests.CompilerExecutionStrategyConfiguration
 import org.jetbrains.kotlin.buildtools.tests.compilation.BaseCompilationTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.KlibIcMode
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.WasmProject
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.assumeWasmIsSupported
 
@@ -18,20 +19,22 @@ class WasmScenarioDsl(
     override val project: WasmProject,
     override val strategyConfig: ExecutionPolicy,
     override val kotlinToolchains: KotlinToolchains,
-) : Scenario<WasmKlibCompilationOperation.Builder, WasmHistoryBasedIncrementalCompilationConfiguration.Builder>
+) : Scenario<WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>
 
 fun BaseCompilationTest.wasmScenario(
     kotlinToolchains: KotlinToolchains,
     strategyConfig: ExecutionPolicy,
-    action: Scenario<WasmKlibCompilationOperation.Builder, WasmHistoryBasedIncrementalCompilationConfiguration.Builder>.() -> Unit,
+    icMode: KlibIcMode = KlibIcMode.HISTORY,
+    action: Scenario<WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>.() -> Unit,
 ) {
     kotlinToolchains.assumeWasmIsSupported()
-    action(WasmScenarioDsl(WasmProject(kotlinToolchains, strategyConfig, workingDirectory), strategyConfig, kotlinToolchains))
+    action(WasmScenarioDsl(WasmProject(kotlinToolchains, strategyConfig, workingDirectory, icMode), strategyConfig, kotlinToolchains))
 }
 
 fun BaseCompilationTest.wasmScenario(
     executionStrategy: CompilerExecutionStrategyConfiguration,
-    action: Scenario<WasmKlibCompilationOperation.Builder, WasmHistoryBasedIncrementalCompilationConfiguration.Builder>.() -> Unit,
+    icMode: KlibIcMode = KlibIcMode.HISTORY,
+    action: Scenario<WasmKlibCompilationOperation.Builder, BaseIncrementalCompilationConfiguration.Builder>.() -> Unit,
 ) {
-    wasmScenario(executionStrategy.first, executionStrategy.second, action)
+    wasmScenario(executionStrategy.first, executionStrategy.second, icMode, action)
 }
