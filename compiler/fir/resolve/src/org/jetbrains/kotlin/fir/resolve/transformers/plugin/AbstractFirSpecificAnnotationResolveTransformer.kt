@@ -91,9 +91,10 @@ abstract class AbstractFirSpecificAnnotationResolveTransformer(
 
         if (namedArgument != null) return [namedArgument]
 
-        // We rely here on the fact that currently vararg compiler-required parameters are always the only ones
+        // We rely here on the fact that currently vararg compiler-required parameters are always the only ones,
+        // so, as in the full argument mapping, the parameter gets the positional arguments before the first named one
         if (parameter.kind.isVararg) {
-            return arguments
+            return arguments.takeWhile { it !is FirNamedArgumentExpression }
         }
 
         return parameter.position?.let(arguments::getOrNull)?.takeIf { it !is FirNamedArgumentExpression }.let(::listOfNotNull)
