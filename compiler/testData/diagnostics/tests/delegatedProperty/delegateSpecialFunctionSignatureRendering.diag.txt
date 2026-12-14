@@ -1,0 +1,17 @@
+/delegateSpecialFunctionSignatureRendering.kt:10:5: error: 'operator' modifier is not applicable to function: must have at most 2 value parameters.
+
+/delegateSpecialFunctionSignatureRendering.kt:24:25: error: Type 'Missing' has no method 'getValue(F, KProperty1<*, *>)', so it cannot serve as a delegate.
+
+/delegateSpecialFunctionSignatureRendering.kt:25:31: error: Property delegate must have a 'getValue(F, KProperty1<F, String>)' method. None of the following functions is applicable:
+fun getValue(thisRef: Any?, property: KProperty<*>, extra: Int): String
+
+/delegateSpecialFunctionSignatureRendering.kt:26:31: error: Property delegate must have a 'setValue(F, KMutableProperty1<F, String>, String)' method. None of the following functions is applicable:
+fun setValue(thisRef: Any?, property: KProperty<*>, value: Int): Unit
+
+/delegateSpecialFunctionSignatureRendering.kt:27:27: error: Overload resolution ambiguity on method 'getValue(F, KProperty1<*, *>)':
+fun getValue(thisRef: Any?, property: KProperty<*>): String
+fun getValue(thisRef: F, property: Any): String
+
+/delegateSpecialFunctionSignatureRendering.kt:30:29: error: Type 'Missing' has no method 'getValue(Nothing?, KProperty0<*>)', so it cannot serve as a delegate.
+
+/delegateSpecialFunctionSignatureRendering.kt:33:30: error: Type 'Missing' has no method 'getValue(Nothing?, KProperty0<*>)', so it cannot serve as a delegate.
