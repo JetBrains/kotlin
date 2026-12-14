@@ -82,9 +82,9 @@
       <scope>runtime</scope>
     </dependency>
     <dependency>
-      <groupId>org.lz4</groupId>
+      <groupId>at.yawk.lz4</groupId>
       <artifactId>lz4-java</artifactId>
-      <version>1.7.1</version>
+      <version>1.11.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>

@@ -17,7 +17,7 @@ dependencies {
     implementation(commonDependency("org.fusesource.jansi", "jansi"))
     implementation(commonDependency("com.google.code.findbugs", "jsr305"))
     implementation(commonDependency("org.jetbrains.kotlinx:kotlinx-collections-immutable-jvm"))
-    implementation(commonDependency("org.lz4:lz4-java"))
+    implementation(commonDependency("at.yawk.lz4:lz4-java"))
     implementation(commonDependency("com.fasterxml:aalto-xml"))
     implementation(commonDependency("org.codehaus.woodstox:stax2-api"))
     implementation(commonDependency("oro:oro"))
