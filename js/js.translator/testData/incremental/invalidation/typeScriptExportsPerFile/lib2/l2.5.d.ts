@@ -3,6 +3,7 @@ declare function KtSingleton<T>(): T & (abstract new() => any);
 export declare class MyClass {
     constructor(stepId: number);
     get stepId(): number;
+    useLib1(value: Lib1Class): Lib1Class;
     baz(): number;
 }
 export declare namespace MyClass {

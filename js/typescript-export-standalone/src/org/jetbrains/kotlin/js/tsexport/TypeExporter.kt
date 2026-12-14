@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.js.tsexport
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
 import org.jetbrains.kotlin.analysis.api.renderer.render
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.*
@@ -200,6 +201,8 @@ internal class TypeExporter(
                 val name = symbol
                     .getExportedFqName(shouldIncludePackage = !isNonExportedExternal && config.generateNamespacesForPackages, config)
 
+                if (isExported && !symbol.isExternal) collectImport(symbol, name)
+
                 val exportedSupertype = if (isImplicitlyExported && superTypeApproximator != null) {
                     val transitiveExportedTypes = superTypeApproximator.collectSuperTypesTransitiveHierarchyFor(type)
                     if (transitiveExportedTypes.isEmpty()) {
@@ -225,8 +228,10 @@ internal class TypeExporter(
             }
             is KaTypeAliasSymbol -> {
                 if (isExported) {
+                    val name = symbol.getExportedFqName(shouldIncludePackage = config.generateNamespacesForPackages, config)
+                    collectImport(symbol, name)
                     ClassType(
-                        name = symbol.getExportedFqName(shouldIncludePackage = config.generateNamespacesForPackages, config),
+                        name = name,
                         arguments = exportAllTypeArguments(type),
                         classId = symbol.classId,
                     )
@@ -237,6 +242,15 @@ internal class TypeExporter(
             }
             is KaAnonymousObjectSymbol -> ErrorType("Anonymous objects are not supported")
         }
+    }
+
+    context(_: KaSession)
+    private fun collectImport(symbol: KaClassLikeSymbol, name: FqName) {
+        val module = symbol.containingModule as? KaLibraryModule ?: return
+        val fileKey = symbol.fileArtifactKey() ?: return
+        context.imports.addImport(
+            name.pathSegments().first().asString(), module, fileKey
+        )
     }
 
     context(_: KaSession)
