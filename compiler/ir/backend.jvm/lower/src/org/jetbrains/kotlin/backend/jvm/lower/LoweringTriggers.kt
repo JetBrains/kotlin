@@ -60,6 +60,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         VarargLowering::class.java,
         JvmStringConcatenationLowering::class.java,
         StaticCallableReferenceLowering::class.java,
+        RecordEnclosingMethodsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -73,6 +74,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         PrepareCallableReferencesForInlining::class.java,
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
+        RecordEnclosingMethodsLowering::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
@@ -82,6 +84,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         AddContinuationLowering::class.java,
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
+        RecordEnclosingMethodsLowering::class.java,
     ),
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
@@ -109,6 +112,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         IndyLambdaMetafactoryLowering::class.java,
         FunctionNVarargBridgeLowering::class.java,
         StaticCallableReferenceLowering::class.java,
+        RecordEnclosingMethodsLowering::class.java,
     ),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java),
