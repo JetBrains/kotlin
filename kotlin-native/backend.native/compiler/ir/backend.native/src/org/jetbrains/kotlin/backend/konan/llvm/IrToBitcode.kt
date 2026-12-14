@@ -177,7 +177,7 @@ private interface CodeContext {
      */
     fun classScope(): CodeContext?
 
-    fun addResumePoint(bbLabel: LLVMBasicBlockRef): Int
+    fun addResumePoint(bbLabel: LLVMBasicBlockRef)
 
     /**
      * Returns owning returnable block scope [ReturnableBlockScope].
@@ -2303,15 +2303,13 @@ internal class CodeGeneratorVisitor(
     //-------------------------------------------------------------------------//
 
     private inner class SuspendableExpressionScope(val resumePoints: MutableList<LLVMBasicBlockRef>) : InnerScopeImpl() {
-        override fun addResumePoint(bbLabel: LLVMBasicBlockRef): Int {
-            val result = resumePoints.size
+        override fun addResumePoint(bbLabel: LLVMBasicBlockRef) {
             resumePoints.add(bbLabel)
-            return result
         }
     }
 
     private fun evaluateSuspendableExpression(expression: IrSuspendableExpression, resultSlot: LLVMValueRef?): LLVMValueRef {
-        val suspensionPointId = evaluateExpression(expression.suspensionPointId)
+        val suspensionPointId = functionGenerationContext.intToPtr(evaluateExpression(expression.suspensionPointId), llvm.pointerType)
         val bbStart = functionGenerationContext.basicBlock("start", expression.result.startLocation)
         val bbDispatch = functionGenerationContext.basicBlock("dispatch", expression.suspensionPointId.startLocation)
 
@@ -2329,12 +2327,13 @@ internal class CodeGeneratorVisitor(
         }
     }
 
-    private inner class SuspensionPointScope(val suspensionPointId: IrVariable,
-                                             val bbResume: LLVMBasicBlockRef,
-                                             val bbResumeId: Int): InnerScopeImpl() {
+    private inner class SuspensionPointScope(
+        val suspensionPointId: IrVariable,
+        val bbResume: LLVMBasicBlockRef
+    ) : InnerScopeImpl() {
         override fun genGetValue(value: IrValueDeclaration, resultSlot: LLVMValueRef?): LLVMValueRef {
             if (value == suspensionPointId) {
-                return functionGenerationContext.blockAddress(bbResume)
+                return functionGenerationContext.ptrToInt(functionGenerationContext.blockAddress(bbResume), llvm.int64Type)
             }
             return super.genGetValue(value, resultSlot)
         }
@@ -2342,9 +2341,9 @@ internal class CodeGeneratorVisitor(
 
     private fun evaluateSuspensionPoint(expression: IrSuspensionPoint): LLVMValueRef {
         val bbResume = functionGenerationContext.basicBlock("resume", expression.resumeResult.startLocation)
-        val id = currentCodeContext.addResumePoint(bbResume)
+        currentCodeContext.addResumePoint(bbResume)
 
-        using (SuspensionPointScope(expression.suspensionPointIdParameter, bbResume, id)) {
+        using (SuspensionPointScope(expression.suspensionPointIdParameter, bbResume)) {
             continuationBlock(expression.type, expression.result.startLocation).run {
                 val normalResult = evaluateExpression(expression.result)
                 functionGenerationContext.jump(this, normalResult)

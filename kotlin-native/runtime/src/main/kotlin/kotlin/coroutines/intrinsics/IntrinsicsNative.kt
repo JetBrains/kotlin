@@ -223,20 +223,18 @@ private inline fun <T> createCoroutineFromSuspendFunction(
         crossinline block: (Continuation<T>) -> Any?
 ): Continuation<Unit> {
     val context = completion.context
-    // label == 0 when coroutine is not started yet (initially) or label == 1 when it was
+    // label == 0 when coroutine is not started yet (initially) or label == 1 when it was.
     return if (context === EmptyCoroutineContext)
         object : RestrictedContinuationImpl(completion as Continuation<Any?>) {
-            private var label = 0
-
             override fun invokeSuspend(result: Result<Any?>): Any? =
                     when (label) {
-                        0 -> {
+                        0L -> {
                             label = 1
                             val _ = result.getOrThrow() // Rethrow exception if trying to start with exception (will be caught by BaseContinuationImpl.resumeWith
                             block(this) // run the block, may return or suspend
                         }
-                        1 -> {
-                            label = 2
+                        1L -> {
+                            label = 2.inv() // inv is a mark of non-trivial exception handler
                             result.getOrThrow() // this is the result if the block had suspended
                         }
                         else -> error("This coroutine had already completed")
@@ -244,17 +242,15 @@ private inline fun <T> createCoroutineFromSuspendFunction(
         }
     else
         object : ContinuationImpl(completion as Continuation<Any?>, context) {
-            private var label = 0
-
             override fun invokeSuspend(result: Result<Any?>): Any? =
                     when (label) {
-                        0 -> {
+                        0L -> {
                             label = 1
                             val _ = result.getOrThrow() // Rethrow exception if trying to start with exception (will be caught by BaseContinuationImpl.resumeWith
                             block(this) // run the block, may return or suspend
                         }
-                        1 -> {
-                            label = 2
+                        1L -> {
+                            label = 2.inv() // inv is a mark of non-trivial exception handler
                             result.getOrThrow() // this is the result if the block had suspended
                         }
                         else -> error("This coroutine had already completed")
@@ -281,14 +277,14 @@ internal inline fun createContinuationArgumentFromCallback(
         completion: Continuation<Unit>,
         crossinline callback: (Result<Any?>) -> Unit
 ): Continuation<Any?> = object : ContinuationImpl(completion as Continuation<Any?>) {
-    private var invoked = false
+    init {
+        label = 0L.inv() // inv is a mark of non-trivial exception handler
+    }
 
     override fun invokeSuspend(result: Result<Any?>): Any? {
-        if (invoked) error("This coroutine had already completed")
-        invoked = true
-
+        if (label != 0L.inv()) error("This coroutine had already completed")
         callback(result)
-
+        label = 1.inv()
         return Unit // Not suspended.
     }
 }

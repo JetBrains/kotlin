@@ -1,4 +1,4 @@
-// TARGET_BACKEND: JVM
+// TARGET_BACKEND: JVM, NATIVE
 // LANGUAGE: +JvmOptimizeImmediateRethrowForSuspend
 // WITH_STDLIB
 // WITH_COROUTINES
