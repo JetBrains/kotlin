@@ -6,7 +6,6 @@ FILE: [ResolvedTo(BODY_RESOLVE)] contextReceivers.kt
         public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int| {
             ^ Int(1)
         }
-    context([ResolvedTo(BODY_RESOLVE)] <ERROR TYPE REF: Symbol not found for A>, [ResolvedTo(BODY_RESOLVE)] <ERROR TYPE REF: Symbol not found for B>)
     public final [ResolvedTo(BODY_RESOLVE)] class C : R|kotlin/Any| {
         public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=C] constructor(): R|C| {
             super<R|kotlin/Any|>()

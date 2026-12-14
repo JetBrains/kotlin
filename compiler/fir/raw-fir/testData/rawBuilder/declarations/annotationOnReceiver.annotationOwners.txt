@@ -37,19 +37,3 @@ context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularPro
 @ContextReceiverAnnotation()
 owner -> FirValueParameterSymbol <local>/<no name provided> from FirRegularPropertySymbol /propertyWithContextReceivers
 context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularPropertySymbol /propertyWithContextReceivers
-
-@ContextReceiverAnnotation(IntegerLiteral(9))
-owner -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClass
-context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClass
-
-@ContextReceiverAnnotation()
-owner -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClass
-context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClass
-
-@ContextReceiverAnnotation(IntegerLiteral(10))
-owner -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClassWithExplicitConstructor
-context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClassWithExplicitConstructor
-
-@ContextReceiverAnnotation()
-owner -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClassWithExplicitConstructor
-context -> FirValueParameterSymbol <local>/<no name provided> from FirRegularClassSymbol MyClassWithExplicitConstructor

@@ -674,12 +674,6 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     }
 
     @Test
-    @TestMetadata("contextReceiver.kt")
-    public void testContextReceiver() {
-      run("contextReceiver.kt");
-    }
-
-    @Test
     @TestMetadata("innerClass.kt")
     public void testInnerClass() {
       run("innerClass.kt");
@@ -2269,12 +2263,6 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
     @TestMetadata("anonymousFunctionTypeParameter.kt")
     public void testAnonymousFunctionTypeParameter() {
       run("anonymousFunctionTypeParameter.kt");
-    }
-
-    @Test
-    @TestMetadata("declaredInClass_fromContextReceiver.kt")
-    public void testDeclaredInClass_fromContextReceiver() {
-      run("declaredInClass_fromContextReceiver.kt");
     }
 
     @Test

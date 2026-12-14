@@ -928,18 +928,6 @@ public class FirIdeNormalAnalysisSourceLikeModuleSingleSymbolByPsiTestGenerated 
     }
 
     @Test
-    @TestMetadata("annotatedContextParameterOnClass.kt")
-    public void testAnnotatedContextParameterOnClass() {
-      run("annotatedContextParameterOnClass.kt");
-    }
-
-    @Test
-    @TestMetadata("annotatedContextParameterOnClass2.kt")
-    public void testAnnotatedContextParameterOnClass2() {
-      run("annotatedContextParameterOnClass2.kt");
-    }
-
-    @Test
     @TestMetadata("annotatedContextParameterOnFunction.kt")
     public void testAnnotatedContextParameterOnFunction() {
       run("annotatedContextParameterOnFunction.kt");
@@ -985,18 +973,6 @@ public class FirIdeNormalAnalysisSourceLikeModuleSingleSymbolByPsiTestGenerated 
     @TestMetadata("anonymousFunctionWithContextReceivers.kt")
     public void testAnonymousFunctionWithContextReceivers() {
       run("anonymousFunctionWithContextReceivers.kt");
-    }
-
-    @Test
-    @TestMetadata("classWithContextParameters.kt")
-    public void testClassWithContextParameters() {
-      run("classWithContextParameters.kt");
-    }
-
-    @Test
-    @TestMetadata("classWithContextReceivers.kt")
-    public void testClassWithContextReceivers() {
-      run("classWithContextReceivers.kt");
     }
 
     @Test

@@ -10,7 +10,7 @@ fun function() {}
 context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>A<!>)
 val property: Int get() = 0
 
-context(A)
+<!SYNTAX!>context(A)<!>
 class Class
 
 class WithConstructor {

@@ -24,11 +24,6 @@ class KtVisitorTest : KotlinTestWithEnvironment() {
     }
 
     @Test
-    fun testClassContextVisiting() {
-        doTestContextReceiverVisiting("""context(String, Int) class Foo""")
-    }
-
-    @Test
     fun testFunctionalParameterContextVisiting() {
         doTestContextReceiverVisiting("""fun foo(fn: context(String, Int) () -> Unit) {}""")
     }

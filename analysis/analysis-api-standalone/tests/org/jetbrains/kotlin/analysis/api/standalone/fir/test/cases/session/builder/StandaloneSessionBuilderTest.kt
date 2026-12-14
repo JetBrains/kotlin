@@ -509,51 +509,6 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         assertEquals(StandardClassIds.Unit, returnTypeClassId)
     }
 
-    @Test
-    fun testDecompiledLibraryClassContextReceiverTypes() {
-        val root = "libraryClassContextReceivers"
-        lateinit var sourceModule: KaSourceModule
-        lateinit var libraryRoot: VirtualFile
-        val session = buildStandaloneAnalysisAPISession(disposable) {
-            buildKtModuleProvider {
-                platform = JvmPlatforms.defaultJvmPlatform
-                val compiledJar = compileToJar(
-                    testDataPath(root).resolve("library"),
-                    tempDir,
-                    additionalArguments = listOf("-XXLanguage:+ContextReceivers", "-XXLanguage:-ContextParameters"),
-                )
-                libraryRoot = StandaloneProjectFactory
-                    .getVirtualFilesForLibraryRoots(listOf(compiledJar), coreApplicationEnvironment)
-                    .single()
-                val library = addModule(
-                    buildKtLibraryModule {
-                        addBinaryRoot(compiledJar)
-                        platform = JvmPlatforms.defaultJvmPlatform
-                        libraryName = "library"
-                    }
-                )
-                sourceModule = addModule(
-                    buildKtSourceModule {
-                        addSourceRoot(testDataPath(root).resolve("main"))
-                        addRegularDependency(library)
-                        platform = JvmPlatforms.defaultJvmPlatform
-                        moduleName = "main"
-                    }
-                )
-            }
-        }
-
-        val ktFile = session.modulesWithFiles.getValue(sourceModule).single() as KtFile
-        val decompiledFile = PsiManager.getInstance(session.project).findFile(libraryRoot.findFileByRelativePath("lib/Foo.class")!!) as KtFile
-        val decompiledClass = decompiledFile.declarations.single() as KtClass
-        val contextParameters = decompiledClass.primaryConstructor?.contextParameters.orEmpty()
-
-        val contextParameterTypeClassIds = analyze(ktFile) {
-            contextParameters.map { (it.symbol.returnType as KaClassType).classId }
-        }
-        assertEquals(listOf(ClassId.fromString("lib/A"), ClassId.fromString("lib/B")), contextParameterTypeClassIds)
-    }
-
     private fun checkOtherModuleUsage(
         session: StandaloneAnalysisAPISession,
         sourceModule: KaSourceModule,
