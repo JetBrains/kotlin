@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.ArrayConstructorLowering
 import org.jetbrains.kotlin.backend.common.lower.RangeContainsLowering
+import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
@@ -46,6 +47,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ARRAY_CONSTRUCTOR_CALL(ArrayConstructorLowering::class.java, JvmReturnableBlockLowering::class.java),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
+    FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
     SAM_CONVERSION(JvmSingleAbstractMethodLowering::class.java),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
@@ -152,6 +154,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns) : IrVisitorVoid()
 
     override fun visitBlock(expression: IrBlock) {
         if (expression.origin == IrStatementOrigin.OBJECT_LITERAL) triggers += LoweringTrigger.OBJECT_LITERAL
+        if (expression.origin == IrStatementOrigin.FOR_LOOP) triggers += LoweringTrigger.FOR_LOOP
         if (expression is IrReturnableBlock) triggers += LoweringTrigger.RETURNABLE_BLOCK
         super.visitBlock(expression)
     }
