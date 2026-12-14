@@ -9,8 +9,13 @@ import com.intellij.lang.LighterASTNode
 import org.jetbrains.kotlin.kmp.infra.LightTreeTestParser
 import org.jetbrains.kotlin.kmp.infra.ParseMode
 import org.jetbrains.kotlin.kmp.infra.TestParseNode
+import org.jetbrains.kotlin.kmp.infra.checkSyntaxElements
 import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
+import java.time.Duration
+import kotlin.test.assertTrue
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
@@ -22,6 +27,23 @@ class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
         lightTreeTestParser.parse(fileName, text)
 
     override val oldRecognizerSuffix: String = " (LightTree)"
+
+    /**
+     * The second parse of the modifier list of a class skips the tokens of its context parameter lists.
+     * If it parsed the lists again, the parsing time would double with every level of nesting, and the test would time out.
+     */
+    @Test
+    fun testDeeplyNestedClassesWithContextParameterLists() {
+        val depth = 40
+        val text = "context(a: A = { ".repeat(depth) + "1" + " }) class C".repeat(depth)
+
+        assertTimeoutPreemptively(Duration.ofMinutes(1)) {
+            assertTrue(
+                checkSyntaxElements(lightTreeTestParser.parse("test.kt", text), recognizeNewSyntaxElement("test.kt", text)),
+                "LightTree and KMP parsers produced different trees for nested context parameter lists"
+            )
+        }
+    }
 
     @AfterAll
     fun cleanup() {
