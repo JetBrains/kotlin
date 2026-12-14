@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.buildtools.api.internal.wrappers
 import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.api.cri.CompilerRefIndexConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.JsPlatformToolchain
+import org.jetbrains.kotlin.buildtools.api.js.JsSnapshotBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsDtsGenerationOperation
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsLinkingOperation
@@ -120,6 +121,17 @@ internal class KotlinWrapperPre2_5_20(
     private class JsKlibCompilationOperationBuilderWrapper(private val base: JsKlibCompilationOperation.Builder) :
         JsKlibCompilationOperation.Builder by base {
         override fun compilerRefIndexConfigurationBuilder(outputDirectory: Path) = compilerRefIndexConfigurationIsUnsupported()
+
+        override fun snapshotBasedIcConfigurationBuilder(
+            workingDirectory: Path,
+            sourcesChanges: SourcesChanges,
+            dependenciesSnapshotFiles: List<Path>,
+        ): JsSnapshotBasedIncrementalCompilationConfiguration.Builder {
+            throw UnsupportedOperationException(
+                "JsSnapshotBasedIncrementalCompilationConfiguration is available from Kotlin compiler version 2.5.20"
+            )
+        }
+
         override fun build(): JsKlibCompilationOperation = JsKlibCompilationOperationWrapper(base.build())
     }
 
