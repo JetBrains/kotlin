@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
+import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
@@ -83,7 +84,7 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
             // Not in the grouping stage, though its handlers are the ones reading most of these directives: they read them
             // from the module structure of a test, which this stage builds.
             defaultDirectivesForJsBackendSecondStageTest(pathToTestDir, testGroupOutputDirPrefix)
-            defaultDiagnosticsDirectivesForJsCodegenTest()
+            defaultDiagnosticsDirectivesForCodegenTest()
             setUpFirstStageForJsBoxTest(FirParser.LightTree)
             configureFirHandlersStep {
                 commonFirHandlersForCodegenTest()

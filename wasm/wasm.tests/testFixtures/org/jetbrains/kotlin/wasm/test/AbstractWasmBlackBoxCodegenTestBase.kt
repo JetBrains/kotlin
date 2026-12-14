@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.test.backend.ir.IrDiagnosticsHandler
 import org.jetbrains.kotlin.test.builders.*
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonIrHandlersForCodegenTest
-import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
+import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.LANGUAGE
 import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
@@ -90,16 +90,7 @@ abstract class AbstractWasmBlackBoxCodegenTestBase<R : ResultingArtifact.Fronten
 
     override fun configure(builder: TestConfigurationBuilder) = with(builder) {
         commonConfigurationForWasmBlackBoxCodegenTest(customIgnoreDirective, additionalIgnoreDirectives)
-
-        forTestsNotMatching(
-            "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                    "compiler/testData/diagnostics/*"
-        ) {
-            defaultDirectives {
-                DIAGNOSTICS with "-warnings"
-            }
-        }
-
+        defaultDiagnosticsDirectivesForCodegenTest()
         enableMetaInfoHandler()
     }
 }

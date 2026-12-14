@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
 import org.jetbrains.kotlin.test.builders.configureLoweredIrHandlersStep
 import org.jetbrains.kotlin.test.builders.klibArtifactsHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonIrHandlersForCodegenTest
-import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
+import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.OPT_IN
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.frontend.objcinterop.ObjCInteropFacade
@@ -102,14 +102,7 @@ abstract class AbstractNativeCodegenBoxCoreTest : AbstractTwoStageNativeCoreTest
                 ::NativeLauncherAdditionalSourceProvider,
             )
 
-            forTestsNotMatching(
-                "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                        "compiler/testData/diagnostics/*"
-            ) {
-                defaultDirectives {
-                    DIAGNOSTICS with "-warnings"
-                }
-            }
+            defaultDiagnosticsDirectivesForCodegenTest()
             enableMetaInfoHandler()
         }
 
