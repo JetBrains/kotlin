@@ -218,7 +218,7 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
     }
 
     @TestMetadata("kotlinBuiltins")
-    @DisplayName("KT-75820: The legacy in-process mode properly reports compilation warnings/errors")
+    @DisplayName("The in-process mode properly reports compilation warnings/errors")
     @GradleTest
     @MustRunOnChangesInCompilerInfrastructure
     fun testInProcessWithCompilationWarning(gradleVersion: GradleVersion) {
@@ -227,7 +227,6 @@ abstract class ExecutionStrategyIT : KGPDaemonsBaseTest() {
             gradleVersion = gradleVersion,
             buildOptions = defaultBuildOptions.copy(
                 compilerExecutionStrategy = KotlinCompilerExecutionStrategy.IN_PROCESS,
-                runViaBuildToolsApi = false,
             )
         ) {
             subProject("app").kotlinSourcesDir().resolve("classes.kt").modify {

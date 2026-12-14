@@ -104,11 +104,6 @@ internal class JvmDefaultIT : KGPBaseTest() {
                 id("kotlin-dsl")
             }
 
-            gradleProperties.appendText(
-                """
-                kotlin.compiler.runViaBuildToolsApi=true
-                """.trimIndent()
-            )
             buildScriptInjection {
                 useCompilerVersion("2.2.0")
             }
@@ -135,12 +130,6 @@ internal class JvmDefaultIT : KGPBaseTest() {
                 kotlin("jvm")
                 id("kotlin-dsl")
             }
-
-            gradleProperties.appendText(
-                """
-                kotlin.compiler.runViaBuildToolsApi=true
-                """.trimIndent()
-            )
 
             overrideOldGradleBoundLanguageVersionsWith23()
             kotlinSourcesDir().also { it.createDirectories() }.writeMainFun()
