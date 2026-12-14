@@ -50,6 +50,17 @@ class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
         assertParsedInTime("context(a: A) @A({ ".repeat(depth) + "1" + " }) class C".repeat(depth))
     }
 
+    /**
+     * A use-site target without a colon is parsed in the same way after a rollback, so the second parse of the modifier list
+     * of a class ends at the class as the first one, and the list is remembered. Otherwise, the parsing time would double
+     * with every level of nesting, and the test would time out.
+     */
+    @Test
+    fun testDeeplyNestedClassesWithContextParameterListsAndUseSiteTargetsWithoutColon() {
+        val depth = 40
+        assertParsedInTime("fun f() {}\n" + "@A(".repeat(depth) + "1" + ") @get B context(a: A) class C".repeat(depth))
+    }
+
     private fun assertParsedInTime(text: String) {
         assertTimeoutPreemptively(Duration.ofMinutes(1)) {
             assertTrue(

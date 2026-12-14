@@ -115,20 +115,28 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersOnClassesRe
                   REFERENCE_EXPRESSION[referencedName=A]
   FUNCTION[fqName=local, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=local]
     VALUE_PARAMETER_LIST
-  MODIFIER_LIST[]
-    ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
-      CONSTRUCTOR_CALLEE
-        TYPE_REFERENCE
-          USER_TYPE
-            REFERENCE_EXPRESSION[referencedName=Ann]
-            TYPE_ARGUMENT_LIST
-              TYPE_PROJECTION[projectionKind=NONE]
-                TYPE_REFERENCE
-                  MODIFIER_LIST[]
-                  USER_TYPE
-                    REFERENCE_EXPRESSION[referencedName=get]
   CLASS[classId=/RemappedTokenBeforeList, fqName=RemappedTokenBeforeList, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RemappedTokenBeforeList, superNames=[]]
     MODIFIER_LIST[private]
+      ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
+        CONSTRUCTOR_CALLEE
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Ann]
+              TYPE_ARGUMENT_LIST
+                TYPE_PROJECTION[projectionKind=NONE]
+                  TYPE_REFERENCE
+                    MODIFIER_LIST[]
+                      ANNOTATION_ENTRY[hasValueArguments=true, shortName=context]
+                        ANNOTATION_TARGET[useSiteTarget=PROPERTY_GETTER]
+                        CONSTRUCTOR_CALLEE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=context]
+                        VALUE_ARGUMENT_LIST
+                          VALUE_ARGUMENT[isSpread=false]
+                            REFERENCE_EXPRESSION[referencedName=A]
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=T]
     CLASS_BODY
   CLASS[classId=/RemappedTokenAfterList, fqName=RemappedTokenAfterList, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RemappedTokenAfterList, superNames=[]]
     MODIFIER_LIST[]
@@ -141,8 +149,15 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersOnClassesRe
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     MODIFIER_LIST[]
-                    USER_TYPE
-                      REFERENCE_EXPRESSION[referencedName=get]
+                      ANNOTATION_ENTRY[hasValueArguments=true, shortName=context]
+                        ANNOTATION_TARGET[useSiteTarget=PROPERTY_GETTER]
+                        CONSTRUCTOR_CALLEE
+                          TYPE_REFERENCE
+                            USER_TYPE
+                              REFERENCE_EXPRESSION[referencedName=context]
+                        VALUE_ARGUMENT_LIST
+                          VALUE_ARGUMENT[isSpread=false]
+                            REFERENCE_EXPRESSION[referencedName=B]
     CLASS_BODY
   CLASS[classId=/RemappedTokenInAnnotationArgument, fqName=RemappedTokenInAnnotationArgument, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RemappedTokenInAnnotationArgument, superNames=[]]
     MODIFIER_LIST[]

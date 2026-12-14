@@ -904,7 +904,9 @@ public class KotlinParsing extends AbstractKotlinParsing {
                 tokenToMatch = lookahead(2);
             }
 
-            if (tokenToMatch == IDENTIFIER) {
+            // `parseAnnotation` remaps a use-site target to a keyword even if no colon follows it, and a rollback doesn't undo
+            // the remap. The next parse of the same tokens must get to `parseAnnotation` again.
+            if (tokenToMatch == IDENTIFIER || !isTargetedAnnotation && ANNOTATION_TARGETS.contains(tokenToMatch)) {
                 return parseAnnotation(mode);
             }
             else if (tokenToMatch == LBRACKET) {
