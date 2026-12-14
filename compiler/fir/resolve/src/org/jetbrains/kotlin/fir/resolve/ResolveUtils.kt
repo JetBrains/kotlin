@@ -985,15 +985,15 @@ fun FirScope.toResolvedSymbolOrigin(): FirResolvedSymbolOrigin? = when (this) {
  * A notable counterexample is `T & NonError` where `T : X | MyError` which is the type of the safe receiver in `t|.someCall()`.
  */
 context(holder: SessionHolder)
-fun ConeKotlinType.isUnsafeUnion(): Boolean {
+fun ConeKotlinType.isUnsafeUnion(superType: ConeKotlinType = StandardTypes.NullableNonError): Boolean {
     return unionSuperTypeOrNull(holder.session) != null &&
-            !isSubtypeOf(StandardTypes.NullableNonError)
+            !isSubtypeOf(superType)
 }
 
 /**
  * True when [canBeNull] or [isUnsafeUnion].
  */
 context(_: SessionHolder)
-fun ConeKotlinType.isUnsafeAsDispatchReceiver(): Boolean {
-    return canBeNull() || isUnsafeUnion()
+fun ConeKotlinType.isUnsafeAsDispatchReceiver(superType: ConeKotlinType = StandardTypes.NullableNonError): Boolean {
+    return canBeNull() || isUnsafeUnion(superType)
 }
