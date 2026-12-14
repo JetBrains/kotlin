@@ -80,29 +80,6 @@ internal fun NativeFirstStagePhaseContext.firSerializerBase(
                 irBuiltIns = fir2IrOutput?.fir2irActualizedResult?.irBuiltIns!!,
             )
         },
-        processCompiledFileData = configuration.incrementalResultsConsumer?.let { icConsumer ->
-            fun SerializedIrFile.processIrFile(ioFile: File, process: ProcessFun) {
-                process(
-                    ioFile,
-                    fileData,
-                    types,
-                    signatures,
-                    strings,
-                    declarations,
-                    bodies,
-                    fqName.toByteArray(),
-                    debugInfo,
-                    fileEntries,
-                )
-            }
-
-            { ioFile, compiledFile, inlineIds ->
-                icConsumer.processPackagePart(ioFile, compiledFile.metadata)
-                compiledFile.irData!!.processIrFile(ioFile, icConsumer::processIrFile)
-                compiledFile.irInlineData?.processIrFile(ioFile, icConsumer::processIrInlineFile)
-                icConsumer.processIrInlineIds(ioFile, inlineIds)
-                compiledFile.signatureIndex?.let { icConsumer.processSignatureIndex(ioFile, it) }
-            }
-        },
+        icConsumer = configuration.incrementalResultsConsumer,
     )
 }
