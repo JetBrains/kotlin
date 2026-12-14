@@ -18,9 +18,9 @@ import pkg.Foo
 // MODULE: m1-jvm()()(m1-common)
 // FILE: jvm.kt
 
-actual val <!EXPECT_ACTUAL_INCOMPATIBLE_RETURN_TYPE!>fooVal<!>: <!UNRESOLVED_REFERENCE!>Foo<!> = <!UNRESOLVED_REFERENCE!>Foo<!>()
-actual fun <!EXPECT_ACTUAL_INCOMPATIBLE_RETURN_TYPE!>fooWithUnimportedReturn<!>(): <!UNRESOLVED_REFERENCE!>Foo<!> { return <!UNRESOLVED_REFERENCE!>Foo<!>() }
-actual fun <!EXPECT_ACTUAL_INCOMPATIBLE_RETURN_TYPE!>barWithUnimportedReturn<!>(): List<<!UNRESOLVED_REFERENCE!>Foo<!>> { return <!UNRESOLVED_REFERENCE!>listOf<!>() }
+actual val fooVal: <!UNRESOLVED_REFERENCE!>Foo<!> = <!UNRESOLVED_REFERENCE!>Foo<!>()
+actual fun fooWithUnimportedReturn(): <!UNRESOLVED_REFERENCE!>Foo<!> { return <!UNRESOLVED_REFERENCE!>Foo<!>() }
+actual fun barWithUnimportedReturn(): List<<!UNRESOLVED_REFERENCE!>Foo<!>> { return <!UNRESOLVED_REFERENCE!>listOf<!>() }
 actual fun <!EXPECT_ACTUAL_INCOMPATIBLE_RETURN_TYPE!>bazWithResolvedReturn<!>(): Int = 1
 
 /* GENERATED_FIR_TAGS: actual, classDeclaration, expect, functionDeclaration, integerLiteral, propertyDeclaration */
