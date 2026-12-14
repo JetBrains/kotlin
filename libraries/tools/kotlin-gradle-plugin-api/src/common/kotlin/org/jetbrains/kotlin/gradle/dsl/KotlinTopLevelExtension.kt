@@ -65,8 +65,6 @@ interface KotlinTopLevelExtension : KotlinTopLevelExtensionConfig, KotlinSourceS
      * Default: The same version as the Kotlin Gradle Plugin.
      *
      * Be careful with reading the property's value as eager reading will finalize the value and prevent it from being configured.
-     *
-     * Note: This value only has an effect if the `kotlin.compiler.runViaBuildToolsApi` Gradle property is set to `true`.
      */
     @ExperimentalKotlinGradlePluginApi
     @ExperimentalBuildToolsApi
