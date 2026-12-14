@@ -8982,6 +8982,13 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface JvmExposeBoxedCannotExposeUnionType : KaFirDiagnostic<PsiElement> {
+        override val diagnosticClass: KClass<JvmExposeBoxedCannotExposeUnionType>
+            get() = JvmExposeBoxedCannotExposeUnionType::class
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JvmExposeBoxedCanBeReplacedWithJvmName : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass: KClass<JvmExposeBoxedCanBeReplacedWithJvmName>
             get() = JvmExposeBoxedCanBeReplacedWithJvmName::class

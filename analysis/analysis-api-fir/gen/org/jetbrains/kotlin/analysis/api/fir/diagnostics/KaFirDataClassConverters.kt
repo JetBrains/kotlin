@@ -5483,6 +5483,12 @@ private fun KaDiagnosticConverterBuilder.addConversions109() {
             token,
         )
     }
+    add(FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_UNION_TYPE) { firDiagnostic ->
+        JvmExposeBoxedCannotExposeUnionTypeImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirJvmErrors.SUBCLASS_CANT_CALL_COMPANION_PROTECTED_NON_STATIC_WARNING) { firDiagnostic ->
         SubclassCantCallCompanionProtectedNonStaticWarningImpl(
             firDiagnostic as KtDiagnosticWithSource,

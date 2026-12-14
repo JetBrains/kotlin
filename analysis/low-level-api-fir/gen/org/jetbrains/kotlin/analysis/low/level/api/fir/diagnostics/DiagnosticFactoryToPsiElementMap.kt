@@ -1102,6 +1102,7 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_REIFIED to PsiElement::class.java,
     FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_PRIVATE to PsiElement::class.java,
     FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_SEALED_CONSTRUCTOR to PsiElement::class.java,
+    FirJvmErrors.JVM_EXPOSE_BOXED_CANNOT_EXPOSE_UNION_TYPE to PsiElement::class.java,
     FirJvmErrors.JVM_EXPOSE_BOXED_CAN_BE_REPLACED_WITH_JVM_NAME to PsiElement::class.java,
     FirJvmErrors.JVM_EXPOSE_BOXED_NAME_IS_NOT_JAVA_IDENTIFIER to PsiElement::class.java,
     FirJvmErrors.WRONG_TYPE_FOR_JAVA_OVERRIDE to PsiElement::class.java,
