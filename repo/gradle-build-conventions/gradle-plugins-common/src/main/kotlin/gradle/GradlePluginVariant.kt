@@ -22,15 +22,17 @@ enum class GradlePluginVariant(
     val bundledKotlinVersion: String,
 
     /**
-     * We want to align the runtimes of kotlinx serialization with the lowest supported stdlib embedded in Gradle. E.g. in Gradle 7.6 the
-     * stdlib in 1.7.10, so we use "org.jetbrains.kotlinx:kotlinx-serialization-json:1.4.0" which had 1.7.10 stdlib dependency
+     * kotlinx-serialization-json version used by all variants.
+     * It must work with the kotlin-stdlib bundled in the minimal supported Gradle version.
+     *
+     * 1.13.0 needs `SpillingKt`, which is missing in Gradle 8.14, so `:kotlin-build-tools-enum-compat` provides it.
      */
     private val kotlinxJsonSerializationVersion: String? = null,
 ) {
     /**
      * Tests rely on these entries being sorted
      */
-    GRADLE_MIN("main", "8.14", "8.14", "https://docs.gradle.org/8.14/javadoc/", "2.0", "1.7.3"),
+    GRADLE_MIN("main", "8.14", "8.14", "https://docs.gradle.org/8.14/javadoc/", "2.0", "1.13.0"),
     GRADLE_96("gradle96", "9.6", "9.6.0", "https://docs.gradle.org/9.6/javadoc/", "2.2"),
     GRADLE_99("gradle99", "9.9", "9.9.0", "https://docs.gradle.org/current/javadoc/", "2.2"),
     ;
