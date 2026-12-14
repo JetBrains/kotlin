@@ -43,11 +43,13 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ANNOTATION_INSTANTIATION(
         JvmAnnotationImplementationLowering::class.java,
         // The implementation constructor can copy default values from another file.
+        FunctionReferenceLowering::class.java,
         JvmArgumentNullabilityAssertionsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
+    RICH_CALLABLE_REFERENCE(FunctionReferenceLowering::class.java),
     SUSPEND(SuspendLambdaLowering::class.java, TailCallOptimizationLowering::class.java, AddContinuationLowering::class.java),
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
@@ -60,13 +62,15 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
-    SAM_CONVERSION(JvmSingleAbstractMethodLowering::class.java),
+    SAM_CONVERSION(FunctionReferenceLowering::class.java, JvmSingleAbstractMethodLowering::class.java),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java),
     RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
     LOCAL_DECLARATIONS(JvmLocalDeclarationsLowering::class.java),
     ALL_DEFAULT_PRIMARY_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
     INTERFACE_OR_ANNOTATION_CLASS(
+        // FunctionReferenceLowering records the members of fun interfaces and suspend function interfaces.
+        FunctionReferenceLowering::class.java,
         JvmInterfacePrivateFieldsLowering::class.java,
         InterfaceLowering::class.java,
         AdditionalClassAnnotationLowering::class.java,
@@ -189,6 +193,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
+        triggers += LoweringTrigger.RICH_CALLABLE_REFERENCE
         val samClass = expression.type.classOrNull?.owner
         if (samClass == null || samClass.isCollectionSubtype()) triggers += LoweringTrigger.COLLECTION_SUBCLASS
         if (samClass == null || samClass.hasNonAbstractMembers()) triggers += LoweringTrigger.INTERFACE_SUPER_CALL
@@ -199,6 +204,8 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitRichPropertyReference(expression: IrRichPropertyReference) {
+        // PrepareCallableReferencesForInlining can turn a property reference into a function reference.
+        triggers += LoweringTrigger.RICH_CALLABLE_REFERENCE
         if ((expression.reflectionTargetSymbol?.owner as? IrProperty)?.getter?.name == SpecialNames.ENUM_GET_ENTRIES) {
             triggers += LoweringTrigger.ENUM_ENTRIES_CALL
         }
