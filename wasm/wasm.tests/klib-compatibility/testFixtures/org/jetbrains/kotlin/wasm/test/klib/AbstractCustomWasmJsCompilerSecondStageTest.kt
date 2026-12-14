@@ -18,8 +18,8 @@ import org.jetbrains.kotlin.test.builders.*
 import org.jetbrains.kotlin.test.checkTestInfrastructure
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
+import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
-import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives
 import org.jetbrains.kotlin.test.directives.WasmEnvironmentConfigurationDirectives
@@ -142,15 +142,7 @@ open class AbstractCustomWasmJsCompilerSecondStageTest(val testDataRoot: String 
                 ::CustomKlibCompilerSecondStageTestSuppressor.bind(customWasmJsCompilerSettings.defaultLanguageVersion),
             )
             useAfterAnalysisCheckers(::KlibOnlyFirstStageStateReleaser)
-
-            forTestsNotMatching(
-                "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                        "compiler/testData/diagnostics/*"
-            ) {
-                defaultDirectives {
-                    DIAGNOSTICS with "-warnings"
-                }
-            }
+            defaultDiagnosticsDirectivesForCodegenTest()
         }
         groupingStage {
             facadeStep(CustomWasmSecondStageFacade::Grouping.bind(customWasmJsCompilerSettings))

@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.test.builders.*
 import org.jetbrains.kotlin.test.builders.CompilerStepsNames.JVM_ARTIFACTS_HANDLERS_STEP_NAME
 import org.jetbrains.kotlin.test.directives.*
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
-import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.REPORT_ONLY_EXPLICITLY_DEFINED_DEBUG_INFO
 import org.jetbrains.kotlin.test.directives.ForeignAnnotationsDirectives.ENABLE_FOREIGN_ANNOTATIONS
 import org.jetbrains.kotlin.test.directives.JvmCodegenDirectives.DUMP_SMAP
@@ -241,16 +240,10 @@ fun TestConfigurationBuilder.configureJvmBoxCodegenSettings(includeAllDumpHandle
         +WITH_STDLIB
     }
 
-    forTestsNotMatching(
-        "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                "compiler/testData/codegen/boxJvm/diagnostics/functions/tailRecursion/*" or
-                "compiler/testData/diagnostics/*" or
-                "compiler/fir/analysis-tests/testData/*"
-    ) {
-        defaultDirectives {
-            DIAGNOSTICS with "-warnings"
-        }
-    }
+    defaultDiagnosticsDirectivesForCodegenTest(
+        "compiler/testData/codegen/boxJvm/diagnostics/functions/tailRecursion/*",
+        "compiler/fir/analysis-tests/testData/*",
+    )
 
     configureModernJavaWhenNeeded()
 

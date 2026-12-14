@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.deserializedIrHandlersStep
 import org.jetbrains.kotlin.test.builders.klibArtifactsHandlersStep
 import org.jetbrains.kotlin.test.builders.loweredIrHandlersStep
-import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
+import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.KlibBasedCompilerTestDirectives.IGNORE_IR_DESERIALIZATION_TEST
 import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.ALLOW_KOTLIN_PACKAGE
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
@@ -57,14 +57,7 @@ open class AbstractNativeIrDeserializationTest : AbstractKotlinCompilerNativeTes
         defaultDirectives {
             +ALLOW_KOTLIN_PACKAGE
         }
-        forTestsNotMatching(
-            "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
-                    "compiler/testData/diagnostics/*"
-        ) {
-            defaultDirectives {
-                DIAGNOSTICS with "-warnings"
-            }
-        }
+        defaultDiagnosticsDirectivesForCodegenTest()
 
         enableMetaInfoHandler()
     }
