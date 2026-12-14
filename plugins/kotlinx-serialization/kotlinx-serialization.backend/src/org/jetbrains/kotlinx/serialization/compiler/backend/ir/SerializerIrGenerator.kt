@@ -107,19 +107,15 @@ open class SerializerIrGenerator(
         val addFuncS = serialDescImplClass.functionByName(CallingConventions.addElement)
 
         val thisAsReceiverParameter = irClass.thisReceiver!!
-        lateinit var prop: IrProperty
 
         // how to (auto)create backing field and getter/setter?
-        @OptIn(ObsoleteDescriptorBasedAPI::class)
-        compilerContext.symbolTable.withReferenceScope(irClass) {
-            prop = generatePropertyMissingParts(desc, desc.name, serialDescImplClass.starProjectedType, irClass, desc.visibility)
+        val prop: IrProperty = generatePropertyMissingParts(desc, desc.name, serialDescImplClass.starProjectedType, irClass, desc.visibility)
 
-            localSerializersFieldsDescriptors = findLocalSerializersFieldDescriptors().mapIndexed { i, prop ->
-                generatePropertyMissingParts(
-                    prop, Name.identifier("${SerialEntityNames.typeArgPrefix}$i"),
-                    compilerContext.getClassFromRuntime(KSERIALIZER_CLASS).starProjectedType, irClass
-                )
-            }
+        localSerializersFieldsDescriptors = findLocalSerializersFieldDescriptors().mapIndexed { i, prop ->
+            generatePropertyMissingParts(
+                prop, Name.identifier("${SerialEntityNames.typeArgPrefix}$i"),
+                compilerContext.getClassFromRuntime(KSERIALIZER_CLASS).starProjectedType, irClass
+            )
         }
 
         irClass.addAnonymousInit {
