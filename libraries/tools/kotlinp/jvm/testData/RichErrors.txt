@@ -75,7 +75,7 @@ public final error class Error2 : kotlin/RichError {
 package {
 
   // signature: bar(Ljava/lang/Object;)V
-  public final fun bar(x: kotlin/Nothing | Error1 | Error2): kotlin/Unit
+  public final fun bar(x: Error1 | Error2): kotlin/Unit
 
   // signature: baz()Ljava/lang/Object;
   public final fun baz(): kotlin/String | Error1 | Error2
@@ -87,7 +87,7 @@ package {
   public final fun foo(x: kotlin/String | Error1 | Error2): kotlin/Unit
 
   // signature: foobar()Ljava/lang/Object;
-  public final fun foobar(): kotlin/Nothing | Error1 | Error2
+  public final fun foobar(): Error1 | Error2
 
   // field: annotatedType:Ljava/lang/Object;
   // getter: getAnnotatedType()Ljava/lang/Object;

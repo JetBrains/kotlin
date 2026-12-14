@@ -6,5 +6,5 @@ FILE: typealiasToUnionWithNestedAlias.kt
 
     }
     public final typealias KA = R|kotlin/String|
-    public final typealias M = R|union(primary=kotlin/collections/Map<KA, kotlin/Int>, errors=E1)|
+    public final typealias M = R|union(kotlin/collections/Map<KA, kotlin/Int> | E1)|
     public final typealias N = R|kotlin/collections/Map<KA, kotlin/Int>|

@@ -1,4 +1,4 @@
-@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)
+@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)
   context -> FirNamedFunctionSymbol /impl
   anchor -> [FirNamedFunctionSymbol /foo]
 
@@ -28,7 +28,7 @@ FILE: [ResolvedTo(IMPORTS)] unionType.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(primary=@R|Anno|(LAZY_EXPRESSION)  kotlin/String, errors=@R|Anno|(LAZY_EXPRESSION)  E)| {
+    public final [ResolvedTo(STATUS)] fun foo(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| { LAZY_BLOCK }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] [PostponedSymbolsForAnnotationResolutionKey=[FirNamedFunctionSymbol /foo]] fun impl(): R|@R|Anno|(LAZY_EXPRESSION)  union(@R|Anno|(LAZY_EXPRESSION)  kotlin/String | @R|Anno|(LAZY_EXPRESSION)  E)| {
         ^impl R|/foo|()
     }

@@ -17,55 +17,55 @@ FILE: typealiasToUnion.kt
         }
 
     }
-    public final typealias Errs = R|union(errors=E1 | E2)|
-    public final typealias R = R|union(primary=kotlin/Int, errors=E1)|
-    public final typealias NR = R|union(primary=kotlin/Int?, errors=E1)|
-    public final typealias NE1 = R|union(primary=kotlin/Nothing?, errors=E1)|
+    public final typealias Errs = R|union(E1 | E2)|
+    public final typealias R = R|union(kotlin/Int | E1)|
+    public final typealias NR = R|union(kotlin/Int? | E1)|
+    public final typealias NE1 = R|union(kotlin/Nothing? | E1)|
     public final typealias NE1x = R|E1?|
-    public final typealias Illegal1 = R|union(primary=kotlin/Nothing?, errors={NE1x=} E1 | E2)|
-    public final fun errs(): R|{Errs=} union(errors=E1 | E2)| {
+    public final typealias Illegal1 = R|union({NE1x=} E1? | E2)|
+    public final fun errs(): R|{Errs=} union(E1 | E2)| {
         ^errs R|/E1.E1|()
     }
-    public final fun r(): R|{R=} union(primary=kotlin/Int, errors=E1)| {
+    public final fun r(): R|{R=} union(kotlin/Int | E1)| {
         ^r Int(1)
     }
-    public final fun nr(): R|{NR=} union(primary=kotlin/Int?, errors=E1)| {
+    public final fun nr(): R|{NR=} union(kotlin/Int? | E1)| {
         ^nr Null(null)
     }
-    public final fun rOrE2(): R|union(primary=kotlin/Int, errors=E1 | E2)| {
+    public final fun rOrE2(): R|union(kotlin/Int | E1 | E2)| {
         ^rOrE2 R|/E2.E2|()
     }
-    public final fun stringOrErrs(): R|union(primary=kotlin/String, errors=E1 | E2)| {
+    public final fun stringOrErrs(): R|union(kotlin/String | E1 | E2)| {
         ^stringOrErrs R|/E2.E2|()
     }
-    public final fun nullableR(): R|{R?=} union(primary=kotlin/Int?, errors=E1)| {
+    public final fun nullableR(): R|{R?=} union(kotlin/Int? | E1)| {
         ^nullableR Null(null)
     }
-    public final fun nullableErrs(): R|{Errs?=} union(primary=kotlin/Nothing?, errors=E1 | E2)| {
+    public final fun nullableErrs(): R|{Errs?=} union(E1? | E2)| {
         ^nullableErrs Null(null)
     }
-    public final fun nullableErrsOrE3(): R|union(primary=kotlin/Nothing?, errors=E1 | E2 | E3)| {
+    public final fun nullableErrsOrE3(): R|union(E1? | E2 | E3)| {
         ^nullableErrsOrE3 R|/E3.E3|()
     }
-    public final fun dedup(): R|union(errors=E1 | E2)| {
+    public final fun dedup(): R|union(E1 | E1 | E2)| {
         ^dedup R|/E2.E2|()
     }
-    public final fun nothingOrErrs(): R|union(errors=E1 | E2)| {
+    public final fun nothingOrErrs(): R|union(kotlin/Nothing | E1 | E2)| {
         ^nothingOrErrs R|/E1.E1|()
     }
-    public final fun ne1OrN2(): R|union(primary=kotlin/Nothing?, errors=E1 | E2)| {
+    public final fun ne1OrN2(): R|union(kotlin/Nothing? | E1 | E2)| {
         ^ne1OrN2 R|/E1.E1|()
     }
-    public final fun ne1xOrN2(): R|union(primary=kotlin/Nothing?, errors={NE1x=} E1 | E2)| {
+    public final fun ne1xOrN2(): R|union({NE1x=} E1? | E2)| {
         ^ne1xOrN2 R|/E1.E1|()
     }
-    public final fun assignability(a: R|{R=} union(primary=kotlin/Int, errors=E1)|, b: R|union(primary=kotlin/Int, errors=E1)|, c: R|union(primary=kotlin/Int, errors=E1 | E2)|, d: R|union(primary=kotlin/Int, errors=E1 | E2)|): R|kotlin/Unit| {
-        lval a1: R|union(primary=kotlin/Int, errors=E1)| = R|<local>/a|
-        lval b1: R|{R=} union(primary=kotlin/Int, errors=E1)| = R|<local>/b|
-        lval c1: R|union(primary=kotlin/Int, errors=E1 | E2)| = R|<local>/c|
-        lval d1: R|union(primary=kotlin/Int, errors=E1 | E2)| = R|<local>/d|
+    public final fun assignability(a: R|{R=} union(kotlin/Int | E1)|, b: R|union(kotlin/Int | E1)|, c: R|union(kotlin/Int | E1 | E2)|, d: R|union(kotlin/Int | E1 | E2)|): R|kotlin/Unit| {
+        lval a1: R|union(kotlin/Int | E1)| = R|<local>/a|
+        lval b1: R|{R=} union(kotlin/Int | E1)| = R|<local>/b|
+        lval c1: R|union(kotlin/Int | E1 | E2)| = R|<local>/c|
+        lval d1: R|union(kotlin/Int | E1 | E2)| = R|<local>/d|
     }
-    public final fun smartCasts(x: R|{R=} union(primary=kotlin/Int, errors=E1)|, e: R|{Errs=} union(errors=E1 | E2)|, u: R|union(primary=kotlin/Int, errors=E1 | E2)|): R|kotlin/Unit| {
+    public final fun smartCasts(x: R|{R=} union(kotlin/Int | E1)|, e: R|{Errs=} union(E1 | E2)|, u: R|union(kotlin/Int | E1 | E2)|): R|kotlin/Unit| {
         when () {
             (R|<local>/x| is R|kotlin/Int|) ->  {
                 ^smartCasts Unit
@@ -78,7 +78,7 @@ FILE: typealiasToUnion.kt
             }
         }
 
-        when (lval <when-subject>: R|{Errs=} union(errors=E1 | E2)| = R|<local>/e|) {
+        when (lval <when-subject>: R|{Errs=} union(E1 | E2)| = R|<local>/e|) {
             ($subj$ is R|E1|) ->  {
             }
             ($subj$ is R|E2|) ->  {
@@ -86,7 +86,7 @@ FILE: typealiasToUnion.kt
         }
 
         when () {
-            (R|<local>/u| is R|{Errs=} union(errors=E1 | E2)|) ->  {
+            (R|<local>/u| is R|{Errs=} union(E1 | E2)|) ->  {
                 R|<local>/u|
             }
         }

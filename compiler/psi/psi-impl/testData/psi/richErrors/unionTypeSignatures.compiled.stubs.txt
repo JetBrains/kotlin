@@ -912,12 +912,6 @@ UnionTypeSignaturesKt.class:
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
-                isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
               REFERENCE_EXPRESSION[referencedName=Foo]
                 isClassRef: true
@@ -937,15 +931,9 @@ UnionTypeSignaturesKt.class:
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=kotlin]
-                REFERENCE_EXPRESSION[referencedName=Nothing]
+                  REFERENCE_EXPRESSION[referencedName=test]
+                REFERENCE_EXPRESSION[referencedName=Foo]
                   isClassRef: true
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=test]
-              REFERENCE_EXPRESSION[referencedName=Foo]
-                isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -1048,12 +1036,6 @@ UnionTypeSignaturesKt.class:
                 isClassRef: true
       TYPE_REFERENCE
         UNION_TYPE
-          TYPE_REFERENCE
-            USER_TYPE
-              USER_TYPE
-                REFERENCE_EXPRESSION[referencedName=kotlin]
-              REFERENCE_EXPRESSION[referencedName=Nothing]
-                isClassRef: true
           TYPE_REFERENCE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=E]

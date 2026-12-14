@@ -95,7 +95,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(SUPER_TYPES)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 TYPES:
@@ -115,7 +115,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(TYPES)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 STATUS:
@@ -135,7 +135,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(STATUS)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 EXPECT_ACTUAL_MATCHING:
@@ -155,7 +155,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONTRACTS:
@@ -175,7 +175,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(CONTRACTS)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -195,7 +195,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 CONSTANT_EVALUATION:
@@ -215,7 +215,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public? [ResolvedTo(RAW_FIR)] [ContainingClassKey=Ann] get(): Array<String>
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union(primary={@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String, errors=E1)|
+    public final [ResolvedTo(CONSTANT_EVALUATION)] typealias ResolveMe = R|union({@R|Ann|(LAZY_EXPRESSION)  TB=} @R|Ann|(LAZY_EXPRESSION)  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 ANNOTATION_ARGUMENTS:
@@ -235,7 +235,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public [ResolvedTo(STATUS)] [ContainingClassKey=Ann] get(): R|kotlin/Array<kotlin/String>|
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|union(primary={@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String, errors=E1)|
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] typealias ResolveMe = R|union({@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 BODY_RESOLVE:
@@ -255,7 +255,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionAnnotationArgumentWithTypeRef.kt
             public [ResolvedTo(STATUS)] [ContainingClassKey=Ann] get(): R|kotlin/Array<kotlin/String>|
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String, errors=E1)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union({@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String | E1)|
     public final [ResolvedTo(SUPER_TYPES)] typealias TB = R|kotlin/String|
 
 FILE RAW TO BODY:
@@ -275,5 +275,5 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionAnnotationArgumentWithTypeRef.k
             public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Ann] get(): R|kotlin/Array<kotlin/String>|
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union(primary={@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String, errors=E1)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias ResolveMe = R|union({@R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  TB=} @R|Ann|(values = <collectionLiteralCall>() [evaluated = <collectionLiteralCall>()])  kotlin/String | E1)|
     public final [ResolvedTo(BODY_RESOLVE)] typealias TB = R|kotlin/String|

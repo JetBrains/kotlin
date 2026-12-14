@@ -108,8 +108,10 @@ internal class LLFirLazyDeclarationResolver : FirLazyDeclarationResolver() {
                 else -> lazyResolveTypeToPhaseWithCallableMembersInSupertypes(expandedType, useSiteSession, toPhase, visited)
             }
 
-            // The scope of a union type is the scope of its primary type
-            is ConeUnionType -> lazyResolveTypeToPhaseWithCallableMembersInSupertypes(type.primaryType, useSiteSession, toPhase, visited)
+            // The scope of a union type is the scope of its non-error component, resolving all components is a safe superset
+            is ConeUnionType -> type.components.forEach {
+                lazyResolveTypeToPhaseWithCallableMembersInSupertypes(it, useSiteSession, toPhase, visited)
+            }
             is ConeTypeParameterType ->
                 lazyResolveBoundsToPhaseWithCallableMembersInSupertypes(type.lookupTag.symbol, useSiteSession, toPhase, visited)
             is ConeFlexibleType -> lazyResolveTypeToPhaseWithCallableMembersInSupertypes(type.lowerBound, useSiteSession, toPhase, visited)

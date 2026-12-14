@@ -28,7 +28,7 @@ fun BodyResolveComponents.computeRepresentativeTypeForBareType(type: ConeClassLi
     }
 
     if (originalType is ConeUnionType) {
-        return computeRepresentativeTypeForBareType(type, originalType.primaryType)
+        return computeRepresentativeTypeForBareType(type, originalType.nonErrorComponent())
     }
 
     session.typeApproximator.approximateToSuperType(

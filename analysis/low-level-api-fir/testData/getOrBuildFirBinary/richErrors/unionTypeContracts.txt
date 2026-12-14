@@ -12,14 +12,14 @@ public final [ResolvedTo(BODY_RESOLVE)] class Contracts : R|kotlin/Any| {
     public final [ResolvedTo(BODY_RESOLVE)] fun isUnion([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/Any?|): R|kotlin/Boolean|
         [R|Contract description]
          <
-            Returns(TRUE) -> x is union(primary=kotlin/String, errors=test/Foo)
+            Returns(TRUE) -> x is union(kotlin/String | test/Foo)
         >
 
 
     public final [ResolvedTo(BODY_RESOLVE)] fun isUnionArgument([ResolvedTo(BODY_RESOLVE)] x: R|kotlin/Any?|): R|kotlin/Boolean|
         [R|Contract description]
          <
-            Returns(TRUE) -> x is kotlin/collections/List<union(primary=kotlin/String, errors=test/Foo)>
+            Returns(TRUE) -> x is kotlin/collections/List<union(kotlin/String | test/Foo)>
         >
 
 

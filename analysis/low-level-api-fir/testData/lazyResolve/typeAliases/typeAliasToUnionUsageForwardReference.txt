@@ -97,7 +97,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 STATUS:
@@ -114,7 +114,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(STATUS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(STATUS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 EXPECT_ACTUAL_MATCHING:
@@ -131,7 +131,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(EXPECT_ACTUAL_MATCHING)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 CONTRACTS:
@@ -148,7 +148,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(CONTRACTS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(CONTRACTS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 IMPLICIT_TYPES_BODY_RESOLVE:
@@ -165,7 +165,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(IMPLICIT_TYPES_BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 CONSTANT_EVALUATION:
@@ -182,7 +182,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(CONSTANT_EVALUATION)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(CONSTANT_EVALUATION)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 ANNOTATION_ARGUMENTS:
@@ -199,7 +199,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union(errors={TA=} E1 | E2)| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun f(): R|union({TA=} E1 | E2)| { LAZY_BLOCK }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
 
 BODY_RESOLVE:
@@ -216,7 +216,7 @@ FILE: [ResolvedTo(IMPORTS)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| {
         ^f R|/E2.E2|()
     }
     public final [ResolvedTo(SUPER_TYPES)] typealias TA = R|E1|
@@ -235,7 +235,7 @@ FILE: [ResolvedTo(BODY_RESOLVE)] typeAliasToUnionUsageForwardReference.kt
         }
 
     }
-    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union(errors={TA=} E1 | E2)| {
+    public final [ResolvedTo(BODY_RESOLVE)] fun f(): R|union({TA=} E1 | E2)| {
         ^f R|/E2.E2|()
     }
     public final [ResolvedTo(BODY_RESOLVE)] typealias TA = R|E1|

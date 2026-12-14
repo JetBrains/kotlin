@@ -180,10 +180,7 @@ private fun ConeUnionType.fullyExpandedUnionType(
 ): ConeSimpleKotlinType {
     var isAnyComponentExpanded = false
 
-    val expandedPrimary = primaryType.fullyExpandedType(useSiteSession, expandedConeType)
-    if (expandedPrimary !== primaryType) isAnyComponentExpanded = true
-
-    val expandedRichErrorTypes = richErrorTypes.map {
+    val expandedComponents = components.map {
         val expandedComponent = it.fullyExpandedType(useSiteSession, expandedConeType)
         if (expandedComponent !== it) isAnyComponentExpanded = true
         expandedComponent
@@ -191,10 +188,10 @@ private fun ConeUnionType.fullyExpandedUnionType(
 
     if (!isAnyComponentExpanded) return this
 
-    val unifiedType = ConeTypeUnionizer.unionize(expandedPrimary, expandedRichErrorTypes, attributes, useSiteSession.typeContext)
-    // Cast should be safe as the only way the result of `unify` is not a `ConeSimpleKotlinType`
+    val unionType = ConeTypeUnionizer.unionize(expandedComponents, attributes, useSiteSession.typeContext)
+    // Cast should be safe as the only way the result of `unionize` is not a `ConeSimpleKotlinType`
     // is when passing `Nothing` and a single flexible error component to `unify` which shouldn't ever happen.
-    return unifiedType as ConeSimpleKotlinType
+    return unionType as? ConeSimpleKotlinType ?: this
 }
 
 fun ConeClassLikeType.directExpansionType(
@@ -212,7 +209,7 @@ fun ConeClassLikeType.directExpansionType(
 
     // A union type has no type arguments of its own, but its components may still use the type parameters of the alias
     if (resultType !is ConeUnionType && resultType.typeArguments.isEmpty()) return resultType
-    return mapTypeAliasArguments(typeAlias, this, resultType, useSiteSession, expandedConeType).asTypeAliasExpansionOrNull()
+    return mapTypeAliasArguments(typeAlias, this, resultType, useSiteSession).asTypeAliasExpansionOrNull()
 }
 
 private fun <T : ConeSimpleKotlinType> T.applyNullabilityFrom(
@@ -236,7 +233,6 @@ fun FirTypeAlias.mapParametersToArgumentsOf(type: ConeKotlinType): List<Pair<Fir
 fun createParametersSubstitutor(
     useSiteSession: FirSession,
     typeAliasMap: Map<FirTypeParameterSymbol, ConeTypeProjection>,
-    expandedConeType: (FirTypeAlias) -> ConeSimpleKotlinType? = FirTypeAlias::expandedConeTypeWithEnsuredPhase,
 ): ConeSubstitutor = object : AbstractConeSubstitutor(useSiteSession.typeContext) {
     override fun substituteType(type: ConeKotlinType): ConeKotlinType? {
         // Regular type arguments are handled by `substituteArgument`,
@@ -254,10 +250,6 @@ fun createParametersSubstitutor(
         return projection
             .updateNullabilityIfNeeded(type)
             .withCombinedAttributesFrom(type)
-    }
-
-    override fun fullyExpand(type: ConeKotlinType): ConeKotlinType {
-        return type.fullyExpandedType(useSiteSession, expandedConeType)
     }
 
     override fun substituteArgument(projection: ConeTypeProjection, index: Int): ConeTypeProjection? {
@@ -290,22 +282,20 @@ fun createParametersSubstitutor(
 private fun FirTypeAlias.createParametersSubstitutor(
     abbreviatedType: ConeClassLikeType,
     useSiteSession: FirSession,
-    expandedConeType: (FirTypeAlias) -> ConeSimpleKotlinType?,
 ): ConeSubstitutor =
-    createParametersSubstitutor(useSiteSession, mapParametersToArgumentsOf(abbreviatedType).toMap(), expandedConeType)
+    createParametersSubstitutor(useSiteSession, mapParametersToArgumentsOf(abbreviatedType).toMap())
 
 private fun mapTypeAliasArguments(
     typeAlias: FirTypeAlias,
     abbreviatedType: ConeClassLikeType,
     resultingType: ConeSimpleKotlinType,
     useSiteSession: FirSession,
-    expandedConeType: (FirTypeAlias) -> ConeSimpleKotlinType?,
 ): ConeKotlinType {
     if (typeAlias.typeParameters.isNotEmpty() && abbreviatedType.typeArguments.isEmpty()) {
         return resultingType.withoutArgumentsForBareTypeAlias(useSiteSession.typeContext)
     }
 
-    return typeAlias.createParametersSubstitutor(abbreviatedType, useSiteSession, expandedConeType).substituteOrSelf(resultingType)
+    return typeAlias.createParametersSubstitutor(abbreviatedType, useSiteSession).substituteOrSelf(resultingType)
 }
 
 /**
@@ -315,8 +305,7 @@ private fun ConeKotlinType.withoutArgumentsForBareTypeAlias(typeContext: ConeTyp
     if (this is ConeClassLikeType) return lookupTag.constructClassType(isMarkedNullable = isMarkedNullable)
     if (this !is ConeUnionType) return this
     return ConeTypeUnionizer.unionize(
-        primaryType.withoutArgumentsForBareTypeAlias(typeContext),
-        richErrorTypes.map { it.withoutArgumentsForBareTypeAlias(typeContext) },
+        components.map { it.withoutArgumentsForBareTypeAlias(typeContext) },
         attributes,
         typeContext,
     )

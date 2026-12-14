@@ -8,7 +8,7 @@ interface I<T>
 // The type aliases of the union in the supertype argument are declared later and expand to each other
 class C : I<E1 | A>
 
-typealias A = B | E2
-typealias B = A | E3
+typealias A = <!RECURSIVE_TYPEALIAS_EXPANSION!>B | E2<!>
+typealias B = <!RECURSIVE_TYPEALIAS_EXPANSION!>A | E3<!>
 
 /* GENERATED_FIR_TAGS: classDeclaration, interfaceDeclaration, nullableType, typeAliasDeclaration, typeParameter */

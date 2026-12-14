@@ -3,7 +3,7 @@ FIR element: FirResolvedTypeRefImpl
 FIR source kind: KtRealSourceElementKind
 
 FIR element rendered:
-R|union(primary=kotlin/String, errors=Foo)|
+R|union(kotlin/String | Foo)|
 
 FIR FILE:
 FILE: [ResolvedTo(IMPORTS)] unionTypeWhole.kt
@@ -13,4 +13,4 @@ FILE: [ResolvedTo(IMPORTS)] unionTypeWhole.kt
         }
 
     }
-    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|union(primary=kotlin/String, errors=Foo)|): R|kotlin/Unit| { LAZY_BLOCK }
+    public? final? [ResolvedTo(TYPES)] fun foo([ResolvedTo(TYPES)] p: R|union(kotlin/String | Foo)|): R|kotlin/Unit| { LAZY_BLOCK }

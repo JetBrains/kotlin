@@ -1,0 +1,45 @@
+FILE: duplicateErrorComponents.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+        public final val detail: R|kotlin/String| = String()
+            public get(): R|kotlin/String|
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public abstract class C : R|kotlin/Any| {
+        public constructor(): R|C| {
+            super<R|kotlin/Any|>()
+        }
+
+        public abstract fun make(): R|E1|
+
+        public abstract fun makeOrInt(): R|union(kotlin/Int | E1)|
+
+    }
+    public final fun inferred(x: R|union(C | E1)|): R|E1| {
+        ^inferred R|<local>/x||.{ $subj$.R|/C.make|() }
+    }
+    public final fun use(x: R|union(C | E1)|): R|kotlin/String| {
+        ^use R|/inferred|(R|<local>/x|).R|/E1.detail|
+    }
+    public final fun inferredOrInt(x: R|union(C | E1)|): R|union(kotlin/Int | E1)| {
+        ^inferredOrInt R|<local>/x||.{ $subj$.R|/C.makeOrInt|() }
+    }
+    public final fun useOrInt(x: R|union(C | E1)|): R|union(kotlin/Int | E1)| {
+        ^useOrInt R|/inferredOrInt|(R|<local>/x|)
+    }
+    public abstract interface Generic<T> : R|kotlin/Any| {
+        public abstract fun produceT(): R|T|
+
+    }
+    public final fun <T : R|union(kotlin/CharSequence | E1)|> generic(t: R|union(Generic<T> | E1)|): R|union(T | E1)| {
+        ^generic R|<local>/t||.{ $subj$.R|SubstitutionOverride</Generic.produceT: R|T|>|() }
+    }

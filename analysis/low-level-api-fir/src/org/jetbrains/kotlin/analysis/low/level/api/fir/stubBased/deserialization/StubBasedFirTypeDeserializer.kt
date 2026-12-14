@@ -179,17 +179,17 @@ internal class StubBasedFirTypeDeserializer(
                 return ConeFlexibleType(lowerBound, upperBound, isTrivial = false)
             }
             is KotlinUnionTypeBean -> {
-                // As a union shares its metadata type with its primary type, the abbreviation of the union gets the attributes of the
-                // primary type
-                val primaryTypeAttributes = attributes.withAnnotations(type.typeAnnotations, source)
+                // As a union shares its metadata type with its first component, the abbreviation of the union gets the attributes of the
+                // first component
+                val firstComponentAttributes = attributes.withAnnotations(type.typeAnnotations, source)
 
-                @OptIn(DelicateUnionConstructor::class)
-                return ConeUnionType(
-                    primaryType = type(type.primaryType, source, attributes) ?: return null,
-                    richErrorTypes = type.errorTypes.map { type(it, source) ?: return null },
+                return ConeTypeUnionizer.unionize(
+                    components = listOf(type(type.primaryType, source, attributes) ?: return null) +
+                            type.errorTypes.map { type(it, source) ?: return null },
                     attributes = ConeAttributes.Empty
                         .withAnnotations(type.annotations, source)
-                        .withAbbreviation(type.abbreviatedType, source, primaryTypeAttributes),
+                        .withAbbreviation(type.abbreviatedType, source, firstComponentAttributes),
+                    typeContext = moduleData.session.typeContext,
                 )
             }
         }
@@ -267,22 +267,21 @@ internal class StubBasedFirTypeDeserializer(
             withPsiEntry("unionType", type)
         }
 
-        val primaryTypeReference = componentTypeReferences.first()
-        // As a union shares its metadata type with its primary type,
-        // its abbreviation and upper bound get the attributes of the primary type
-        val primaryTypeAttributes = loadTypeAnnotations(primaryTypeReference)
+        val firstComponentReference = componentTypeReferences.first()
+        // As a union shares its metadata type with its first component,
+        // its abbreviation and upper bound get the attributes of the first component
+        val firstComponentAttributes = loadTypeAnnotations(firstComponentReference)
             .computeTypeAttributes(moduleData.session, shouldExpandTypeAliases = false)
-            .withFunctionTypeAttributes(primaryTypeReference.typeElement?.unwrapNullability())
+            .withFunctionTypeAttributes(firstComponentReference.typeElement?.unwrapNullability())
 
-        @OptIn(DelicateUnionConstructor::class)
-        val unionType = ConeUnionType(
-            primaryType = type(primaryTypeReference),
-            richErrorTypes = componentTypeReferences.drop(1).map { type(it) },
-            attributes = attributes.withAbbreviation(unionTypeStub.abbreviatedType, type, primaryTypeAttributes),
-        )
+        val unionType = ConeTypeUnionizer.unionize(
+            components = componentTypeReferences.map { type(it) },
+            attributes = attributes.withAbbreviation(unionTypeStub.abbreviatedType, type, firstComponentAttributes),
+            typeContext = moduleData.session.typeContext,
+        ).lowerBoundIfFlexible()
 
         val upperBoundTypeBean = unionTypeStub.upperBound ?: return unionType
-        return ConeFlexibleType(unionType, type(upperBoundTypeBean, type, primaryTypeAttributes).asRigidType, isTrivial = false)
+        return ConeFlexibleType(unionType, type(upperBoundTypeBean, type, firstComponentAttributes).asRigidType, isTrivial = false)
     }
 
     private fun deserializeFunctionType(typeReference: KtTypeReference, type: KtFunctionType, attributes: ConeAttributes): ConeKotlinType {
@@ -557,10 +556,10 @@ private fun ConeKotlinType.findNestedType(
         return originalType.findNestedType(leftTypeReference, nestedTypeReference, path)
     }
 
-    // The components of a compiled union type are its primary type and its error types, as `deserializeUnionType` builds them
+    // The components of a compiled union type correspond to the component type references, as `deserializeUnionType` builds them
     if (typeElement is KtUnionType) {
         val unionType = type as? ConeUnionType ?: return null
-        val componentTypes = listOf(unionType.primaryType) + unionType.richErrorTypes
+        val componentTypes = unionType.components.toList()
         val componentTypeReferences = typeElement.types
         if (componentTypes.size != componentTypeReferences.size) return null
 

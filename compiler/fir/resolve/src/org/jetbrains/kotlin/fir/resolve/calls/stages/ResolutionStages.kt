@@ -622,7 +622,7 @@ private object CheckDslScopeViolation {
             }
             is ConeDefinitelyNotNullType -> collectDslMarkerAnnotations(originalType.original)
             is ConeIntersectionType -> originalType.intersectedTypes.forEach { collectDslMarkerAnnotations(it) }
-            is ConeUnionType -> collectDslMarkerAnnotations(originalType.primaryType)
+            is ConeUnionType -> collectDslMarkerAnnotations(originalType.nonErrorComponent())
             is ConeClassLikeType -> {
                 val classDeclaration = originalType.toSymbol() ?: return
                 collectDslMarkerAnnotations(classDeclaration.resolvedAnnotationsWithClassIds)

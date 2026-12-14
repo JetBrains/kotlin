@@ -237,8 +237,9 @@ object FirExposedVisibilityDeclarationChecker : FirBasicDeclarationChecker(MppCh
             is ConeDefinitelyNotNullType, is ConeTypeParameterType -> return null
             // These types are approximated away in public signatures
             is ConeCapturedType, is ConeIntersectionType -> return null
-            is ConeUnionType -> return primaryType.findVisibilityExposure(base, ignoreInternalExposure, visitedTypes)
-                ?: richErrorTypes.firstNotNullOfOrNull { it.findVisibilityExposure(base, ignoreInternalExposure, visitedTypes) }
+            is ConeUnionType -> return components.firstNotNullOfOrNull {
+                it.findVisibilityExposure(base, ignoreInternalExposure, visitedTypes)
+            }
             else -> return null
         }
 

@@ -1,7 +1,7 @@
 KT element: KtClass
 KT element text:
 public final class Aliases public constructor() {
-    public typealias Errs = kotlin.Nothing | test.Foo | test.Bar
+    public typealias Errs = test.Foo | test.Bar
 
     public typealias Res<T> = kotlin.collections.List<T> | test.Foo
 
@@ -23,23 +23,23 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class Aliases : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] typealias AnnotatedRes = R|@R|test/Ann|()  union(primary=@R|test/Ann|()  kotlin/String, errors=test/Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias AnnotatedRes = R|@R|test/Ann|()  union(@R|test/Ann|()  kotlin/String | test/Foo)|
 
-    public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(errors=test/Foo | test/Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Errs = R|union(test/Foo | test/Bar)|
 
     public final [ResolvedTo(BODY_RESOLVE)] typealias ErrsAlias = R|test/Aliases.Errs|
 
-    public final [ResolvedTo(BODY_RESOLVE)] typealias FunctionRes = R|union(primary=suspend () -> kotlin/Unit, errors=test/Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias FunctionRes = R|union(suspend () -> kotlin/Unit | test/Foo)|
 
     public final [ResolvedTo(BODY_RESOLVE)] typealias NullableErrs = R|test/Aliases.Errs?|
 
-    public final [ResolvedTo(BODY_RESOLVE)] typealias NullableRes = R|union(primary=kotlin/Int?, errors=test/Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias NullableRes = R|union(kotlin/Int? | test/Foo)|
 
-    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(primary=kotlin/collections/List<T>, errors=test/Foo)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias Res<[ResolvedTo(BODY_RESOLVE)] T> = R|union(kotlin/collections/List<T> | test/Foo)|
 
     public final [ResolvedTo(BODY_RESOLVE)] typealias S = R|kotlin/String|
 
-    public final [ResolvedTo(BODY_RESOLVE)] typealias SErrs = R|union(primary={test/Aliases.S=} kotlin/String, errors=test/Foo | test/Bar)|
+    public final [ResolvedTo(BODY_RESOLVE)] typealias SErrs = R|union({test/Aliases.S=} kotlin/String | test/Foo | test/Bar)|
 
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Aliases] constructor(): R|test/Aliases|
 
