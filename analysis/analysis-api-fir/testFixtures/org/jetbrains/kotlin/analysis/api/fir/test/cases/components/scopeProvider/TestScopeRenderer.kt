@@ -7,7 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.scopeProvide
 
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.*
-import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderFrontendIndependentKClassNameOf
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.renderApiClassNameOf
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.stringRepresentation
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.KaRendererAnnotationsFilter
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.impl.KaDeclarationRendererForSource
@@ -39,7 +39,7 @@ internal object TestScopeRenderer {
             appendLine("implicit values:")
             withIndent {
                 printCollectionIfNotEmpty(scopeContext.implicitValues, separator = "\n\n", postfix = "\n\n") { implicitValue ->
-                    append(renderFrontendIndependentKClassNameOf(implicitValue))
+                    append(renderApiClassNameOf(implicitValue))
                     appendLine(':')
                     withIndent {
                         appendLine("${KaScopeImplicitValue::scopeIndexInTower.name} = ${implicitValue.scopeIndexInTower}")
@@ -106,7 +106,7 @@ internal object TestScopeRenderer {
 
     context(_: KaSession)
     private fun appendSymbol(propertyName: String, printer: PrettyPrinter, symbol: KaSymbol): Unit = with(printer) {
-        appendLine("$propertyName = ${renderFrontendIndependentKClassNameOf(symbol)}:")
+        appendLine("$propertyName = ${renderApiClassNameOf(symbol)}:")
         withIndent {
             append(stringRepresentation(symbol))
         }
