@@ -10,6 +10,8 @@ import org.jetbrains.kotlin.build.report.metrics.COMPUTE_CHANGED_AND_IMPACTED_SE
 import org.jetbrains.kotlin.build.report.metrics.COMPUTE_CLASS_CHANGES
 import org.jetbrains.kotlin.build.report.metrics.COMPUTE_IMPACTED_SET
 import org.jetbrains.kotlin.build.report.metrics.measure
+import org.jetbrains.kotlin.incremental.DifferenceCalculatorForClass
+import org.jetbrains.kotlin.incremental.DifferenceCalculatorForPackageFacadeList
 import org.jetbrains.kotlin.incremental.LookupStorage
 import org.jetbrains.kotlin.incremental.classpathDiff.BreadthFirstSearch.findReachableNodes
 import org.jetbrains.kotlin.incremental.classpathDiff.ClassMembers
@@ -18,6 +20,7 @@ import org.jetbrains.kotlin.incremental.classpathDiff.ProgramSymbolSet
 import org.jetbrains.kotlin.incremental.snapshots.LazySnapshotLoadingMetrics
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.resolve.sam.SAM_LOOKUP_NAME
 
 // TODO(KT-92167): Use `ProgramSymbolSet`, `ClassMembers` and `BreadthFirstSearch` from libraryDiff instead of classpathDiff
 /** Computes changes between two klib snapshots. */
@@ -56,7 +59,8 @@ internal object KlibChangesComputer {
      *
      * Classes are compared copy by copy, in classpath order: a class is changed if one of its copies was added or removed, or has
      * a different content hash. Package members are compared per package, in classpath order: if the combined content hashes of
-     * the package's snapshots differ, all members of the package in both builds are changed.
+     * the package's snapshots differ, all members of the package in both builds are changed. If all compared snapshots have
+     * member-level snapshots, only the changed members are changed, unless a class is affected as a whole.
      */
     fun computeChangedAndImpactedSet(
         previousSnapshots: List<KlibFileSnapshot>,
@@ -104,13 +108,16 @@ internal object KlibChangesComputer {
                     val previousSnapshot = previousSnapshots.getOrNull(i)
                     val currentSnapshot = currentSnapshots.getOrNull(i)
 
-                    when {
-                        previousSnapshot == null || currentSnapshot == null -> {
-                            addClass(classId)
-                        }
-                        previousSnapshot.contentHash != currentSnapshot.contentHash -> {
-                            addClass(classId)
-                        }
+                    // An added or removed copy has a null hash on one side, so it never matches.
+                    if (previousSnapshot?.contentHash == currentSnapshot?.contentHash) continue
+
+                    val previousInfo = previousSnapshot?.classMemberLevelSnapshot
+                    val currentInfo = currentSnapshot?.classMemberLevelSnapshot
+
+                    if (previousInfo == null || currentInfo == null) {
+                        addClass(classId)
+                    } else {
+                        addClassMemberLevelChanges(classId, previousInfo, currentInfo)
                     }
                 }
             }
@@ -131,6 +138,22 @@ internal object KlibChangesComputer {
             }
         }
 
+    private fun ProgramSymbolSet.Collector.addClassMemberLevelChanges(
+        classId: ClassId,
+        previousInfo: KlibFileInfo,
+        currentInfo: KlibFileInfo,
+    ) {
+        (val isClassAffected, val changedMembersNames) = DifferenceCalculatorForClass(
+            previousInfo.getClassProtoData(classId),
+            currentInfo.getClassProtoData(classId),
+        ).difference()
+
+        when {
+            isClassAffected -> addClass(classId)
+            changedMembersNames.isNotEmpty() -> addClassMembers(classId, changedMembersNames + SAM_LOOKUP_NAME.asString())
+        }
+    }
+
     private fun computePackageChanges(
         previousSnapshots: List<KlibFileSnapshot>,
         currentSnapshots: List<KlibFileSnapshot>,
@@ -143,14 +166,28 @@ internal object KlibChangesComputer {
                 val previousSnapshots = previousSnapshotsByPackage[packageName].orEmpty()
                 val currentSnapshots = currentSnapshotsByPackage[packageName].orEmpty()
 
-                if (previousSnapshots.combinedHash() != currentSnapshots.combinedHash()) {
-                    addPackageMembers(packageName, previousSnapshots.flatMap { it.packageMemberNames })
-                    addPackageMembers(packageName, currentSnapshots.flatMap { it.packageMemberNames })
+                if (previousSnapshots.combinedHash() == currentSnapshots.combinedHash()) continue
+
+                val previousInfos = previousSnapshots.mapNotNull { it.classMemberLevelSnapshot }
+                val currentInfos = currentSnapshots.mapNotNull { it.classMemberLevelSnapshot }
+
+                if (previousInfos.size != previousSnapshots.size || currentInfos.size != currentSnapshots.size) {
+                    addPackageMembers(packageName, previousSnapshots)
+                    addPackageMembers(packageName, currentSnapshots)
+                } else {
+                    addPackageMemberLevelChanges(packageName, previousInfos, currentInfos)
                 }
             }
             getResult()
         }
     }
+
+    private fun List<KlibFileSnapshot>.associateByPackageName(): Map<FqName, List<KlibFileSnapshot>> =
+        buildMap<FqName, MutableList<KlibFileSnapshot>> {
+            for (snapshot in this@associateByPackageName) {
+                getOrPut(snapshot.packageName) { mutableListOf() }.add(snapshot)
+            }
+        }
 
     /**
      * Combines the content hashes of the snapshots.
@@ -159,12 +196,23 @@ internal object KlibChangesComputer {
     private fun List<KlibFileSnapshot>.combinedHash(): Long =
         fold(0L) { hash, snapshot -> 31 * hash + snapshot.contentHash }
 
-    private fun List<KlibFileSnapshot>.associateByPackageName(): Map<FqName, List<KlibFileSnapshot>> =
-        buildMap<FqName, MutableList<KlibFileSnapshot>> {
-            for (snapshot in this@associateByPackageName) {
-                getOrPut(snapshot.packageName) { mutableListOf() }.add(snapshot)
-            }
-        }
+    private fun ProgramSymbolSet.Collector.addPackageMembers(packageName: FqName, snapshots: List<KlibFileSnapshot>) =
+        addPackageMembers(packageName, snapshots.flatMap { it.packageMemberNames })
+
+    // TODO(KT-92614): If several klibs declare the same top-level member, the compiler uses the first copy, which can change when the klib
+    //  order changes, even if no snapshot changes. Like on the JVM, this is not detected.
+    private fun ProgramSymbolSet.Collector.addPackageMemberLevelChanges(
+        packageName: FqName,
+        previousInfos: List<KlibFileInfo>,
+        currentInfos: List<KlibFileInfo>,
+    ) {
+        (val changedMembersNames) = DifferenceCalculatorForPackageFacadeList(
+            previousInfos.map { it.getPackagePartProtoData() },
+            currentInfos.map { it.getPackagePartProtoData() },
+        ).difference()
+
+        addPackageMembers(packageName, changedMembersNames)
+    }
 
     /**
      * Computes the set of symbols that are *transitively* impacted by [changes], e.g. subclasses of a changed class.

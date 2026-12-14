@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotBuildRepo
 import org.jetbrains.kotlin.incremental.classpathDiff.ProgramSymbolSet
 import org.jetbrains.kotlin.incremental.classpathDiff.toChangesEither
 import org.jetbrains.kotlin.incremental.libraryDiff.klib.util.KlibSnapshotTestCommon
+import org.jetbrains.kotlin.resolve.sam.SAM_LOOKUP_NAME
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedClass
 import org.junit.jupiter.params.provider.EnumSource
@@ -23,7 +24,7 @@ import kotlin.test.fail
 
 /**
  * The testData sources are copied from `KotlinOnlyClasspathChangesComputerTest`. Differences from its expectations:
- *   - Changes are computed per fragment: a changed fragment reports all its classes and all top-level members of its package.
+ *   - With [CLASS_LEVEL] snapshots, a changed fragment reports all its classes and all top-level members of its package.
  *   - Every copy of a duplicate class counts, not only the one the compiler uses, so changes of later copies are reported too.
  */
 @ParameterizedClass(name = "{0}")
@@ -39,6 +40,14 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 lookupSymbols = setOf(LookupSymbol(name = "SomeClass", scope = "com.example")),
                 fqNames = setOf("com.example.SomeClass")
             ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "publicPropertyChangedType", scope = "com.example.SomeClass"),
+                    LookupSymbol(name = "publicFunctionChangedSignature", scope = "com.example.SomeClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.SomeClass"),
+                ),
+                fqNames = setOf("com.example.SomeClass")
+            ),
         ).assertEquals(computeChanges("testAbiVersusNonAbiChanges"))
     }
 
@@ -49,6 +58,26 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 lookupSymbols = setOf(
                     LookupSymbol(name = "ModifiedClassUnchangedMembers", scope = "com.example"),
                     LookupSymbol(name = "ModifiedClassChangedMembers", scope = "com.example"),
+                    LookupSymbol(name = "AddedClass", scope = "com.example"),
+                    LookupSymbol(name = "RemovedClass", scope = "com.example"),
+                ),
+                fqNames = setOf(
+                    "com.example.ModifiedClassUnchangedMembers",
+                    "com.example.ModifiedClassChangedMembers",
+                    "com.example.AddedClass",
+                    "com.example.RemovedClass",
+                )
+            ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "ModifiedClassUnchangedMembers", scope = "com.example"),
+                    LookupSymbol(name = "modifiedProperty", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = "addedProperty", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = "removedProperty", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = "modifiedFunction", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = "addedFunction", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = "removedFunction", scope = "com.example.ModifiedClassChangedMembers"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.ModifiedClassChangedMembers"),
                     LookupSymbol(name = "AddedClass", scope = "com.example"),
                     LookupSymbol(name = "RemovedClass", scope = "com.example"),
                 ),
@@ -73,13 +102,20 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 ),
                 fqNames = setOf("com.example.Action", "com.example")
             ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "run", scope = "com.example.Action"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.Action"),
+                ),
+                fqNames = setOf("com.example.Action")
+            ),
         ).assertEquals(computeChanges("testSamConversion"))
     }
 
-    /** All top-level members of a changed fragment are reported, also the unchanged ones. */
+    /** With [CLASS_LEVEL] snapshots, all top-level members of a changed fragment are reported, also the unchanged ones. */
     @Test
     fun testTopLevelMembers() {
-        expected(classLevel = allTopLevelMembersChanged)
+        expected(classLevel = allTopLevelMembersChanged, classMemberLevel = changedTopLevelMembersChanged)
             .assertEquals(computeChanges("testTopLevelMembers"))
     }
 
@@ -94,6 +130,14 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                     LookupSymbol(name = "unchangedTopLevelProperty", scope = "com.example"),
                 ),
                 fqNames = setOf("com.example.ChangedClass", "com.example.UnchangedClass", "com.example")
+            ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedMember", scope = "com.example.ChangedClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.ChangedClass"),
+                    LookupSymbol(name = "changedTopLevelProperty", scope = "com.example"),
+                ),
+                fqNames = setOf("com.example.ChangedClass", "com.example")
             ),
         ).assertEquals(computeChanges("testClassAndTopLevelMembersInOneFile"))
     }
@@ -113,12 +157,23 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 ),
                 fqNames = setOf("com.example.FirstClass", "com.example.SecondClass", "com.example")
             ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedMember", scope = "com.example.FirstClass"),
+                    LookupSymbol(name = "changedMember", scope = "com.example.SecondClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.FirstClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.SecondClass"),
+                    LookupSymbol(name = "changedFirstTopLevelFunction", scope = "com.example"),
+                    LookupSymbol(name = "changedSecondTopLevelFunction", scope = "com.example"),
+                ),
+                fqNames = setOf("com.example.FirstClass", "com.example.SecondClass", "com.example")
+            ),
         ).assertEquals(computeChanges("testSeveralChangedFilesInOnePackage"))
     }
 
     /**
-     * The same fragments in the same order give no changes. Otherwise all members of the package in both builds are reported, also
-     * the ones that stay on the classpath through `unchangedKlib`.
+     * The same fragments in the same order give no changes. Otherwise, with [CLASS_LEVEL] snapshots, all members of the package in both
+     * builds are reported, also the ones that stay on the classpath through `unchangedKlib`.
      */
     @Test
     fun testDuplicateSnapshotsAcrossKlibs() {
@@ -128,11 +183,11 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
 
         Changes(lookupSymbols = emptySet(), fqNames = emptySet())
             .assertEquals(computeChanges(previous = previous + unchangedKlib, current = unchangedKlib + previous))
-        expected(classLevel = allTopLevelMembersChanged)
+        expected(classLevel = allTopLevelMembersChanged, classMemberLevel = changedTopLevelMembersChanged)
             .assertEquals(computeChanges(previous = previous + unchangedKlib, current = unchangedKlib + current))
     }
 
-    /** Klibs with different fragments of one package swap places: all members of the package are reported, but no classes. */
+    /** Klibs with different fragments of one package swap places. */
     @Test
     fun testPackageMembers_ClasspathOrderChanged() {
         val libA = snapshot("testPackageMembers_ClasspathOrderChanged", "libA")
@@ -146,6 +201,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 ),
                 fqNames = setOf("com.example"),
             ),
+            classMemberLevel = Changes(lookupSymbols = emptySet(), fqNames = emptySet()),
         ).assertEquals(computeChanges(previous = libA + libB, current = libB + libA))
     }
 
@@ -162,6 +218,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
         )
     }
 
+    /** The changed klib has the other granularity, so with [CLASS_MEMBER_LEVEL] the member-level diff would not see it. */
     @Test
     fun testMixedGranularitiesInOnePackage() {
         val unchangedKlib = snapshot("testTopLevelMembers", "previous")
@@ -190,6 +247,17 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
         fqNames = setOf("com.example")
     )
 
+    private val changedTopLevelMembersChanged = Changes(
+        lookupSymbols = setOf(
+            LookupSymbol(name = "modifiedTopLevelProperty", scope = "com.example"),
+            LookupSymbol(name = "addedTopLevelProperty", scope = "com.example"),
+            LookupSymbol(name = "removedTopLevelProperty", scope = "com.example"),
+            LookupSymbol(name = "modifiedTopLevelFunction", scope = "com.example"),
+            LookupSymbol(name = "addedTopLevelFunction", scope = "com.example"),
+            LookupSymbol(name = "removedTopLevelFunction", scope = "com.example"),
+        ),
+        fqNames = setOf("com.example")
+    )
 
     @Test
     fun testImpactComputation_SupertypesInheritors() {
@@ -206,6 +274,24 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                     "com.example.SubSubClassOfChangedSuperClass",
                 )
             ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedProperty", scope = "com.example.ChangedSuperClass"),
+                    LookupSymbol(name = "changedProperty", scope = "com.example.SubClassOfChangedSuperClass"),
+                    LookupSymbol(name = "changedProperty", scope = "com.example.SubSubClassOfChangedSuperClass"),
+                    LookupSymbol(name = "changedFunction", scope = "com.example.ChangedSuperClass"),
+                    LookupSymbol(name = "changedFunction", scope = "com.example.SubClassOfChangedSuperClass"),
+                    LookupSymbol(name = "changedFunction", scope = "com.example.SubSubClassOfChangedSuperClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.ChangedSuperClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.SubClassOfChangedSuperClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.SubSubClassOfChangedSuperClass"),
+                ),
+                fqNames = setOf(
+                    "com.example.ChangedSuperClass",
+                    "com.example.SubClassOfChangedSuperClass",
+                    "com.example.SubSubClassOfChangedSuperClass",
+                )
+            ),
         ).assertEquals(computeChanges("testImpactComputation_SupertypesInheritors"))
     }
 
@@ -214,7 +300,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
     fun testImpactComputation_ShadowedSubclass() {
         val otherKlib = shadowedSubclassKlib("otherKlib")
 
-        expected(classLevel = baseAndSubChanged).assertEquals(
+        expected(classLevel = baseAndSubChanged, classMemberLevel = baseAndSubMemberChanged).assertEquals(
             computeChanges(
                 previous = shadowedSubclassKlib("previous") + otherKlib,
                 current = shadowedSubclassKlib("current") + otherKlib,
@@ -227,7 +313,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
     fun testImpactComputation_ShadowedSubclass_OtherCopyFirst() {
         val otherKlib = shadowedSubclassKlib("otherKlib")
 
-        expected(classLevel = baseAndSubChanged).assertEquals(
+        expected(classLevel = baseAndSubChanged, classMemberLevel = baseAndSubMemberChanged).assertEquals(
             computeChanges(
                 previous = otherKlib + shadowedSubclassKlib("previous"),
                 current = otherKlib + shadowedSubclassKlib("current"),
@@ -242,6 +328,14 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
 
         expected(
             classLevel = baseAndSubChanged,
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedFunction", scope = "com.example.Base"),
+                    LookupSymbol(name = "Sub", scope = "com.example"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.Base"),
+                ),
+                fqNames = setOf("com.example.Base", "com.example.Sub"),
+            ),
         ).assertEquals(
             computeChanges(
                 previous = shadowedSubclassKlib("previous") + otherKlib,
@@ -260,6 +354,15 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
         fqNames = setOf("com.example.Base", "com.example.Sub"),
     )
 
+    private val baseAndSubMemberChanged = Changes(
+        lookupSymbols = setOf(
+            LookupSymbol(name = "changedFunction", scope = "com.example.Base"),
+            LookupSymbol(name = "changedFunction", scope = "com.example.Sub"),
+            LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.Base"),
+            LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.Sub"),
+        ),
+        fqNames = setOf("com.example.Base", "com.example.Sub"),
+    )
 
     /** Both copies change. */
     @Test
@@ -268,6 +371,14 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
             classLevel = Changes(
                 lookupSymbols = setOf(
                     LookupSymbol(name = "DuplicateClass", scope = "com.example"),
+                    LookupSymbol(name = "otherKlibFunction", scope = "com.example"),
+                ),
+                fqNames = setOf("com.example.DuplicateClass", "com.example"),
+            ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedFunction", scope = "com.example.DuplicateClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.DuplicateClass"),
                     LookupSymbol(name = "otherKlibFunction", scope = "com.example"),
                 ),
                 fqNames = setOf("com.example.DuplicateClass", "com.example"),
@@ -285,7 +396,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
         val a1 = duplicateClassKlib("previous")
         val a2 = duplicateClassKlib("current")
 
-        expected(classLevel = duplicateClassChanged)
+        expected(classLevel = duplicateClassChanged, classMemberLevel = duplicateClassMemberChanged)
             .assertEquals(computeChanges(previous = a1 + a2, current = a2 + a1))
     }
 
@@ -299,6 +410,14 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
             classLevel = Changes(
                 lookupSymbols = setOf(
                     LookupSymbol(name = "DuplicateClass", scope = "com.example"),
+                    LookupSymbol(name = "otherKlibFunction", scope = "com.example"),
+                ),
+                fqNames = setOf("com.example.DuplicateClass", "com.example"),
+            ),
+            classMemberLevel = Changes(
+                lookupSymbols = setOf(
+                    LookupSymbol(name = "changedFunction", scope = "com.example.DuplicateClass"),
+                    LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.DuplicateClass"),
                     LookupSymbol(name = "otherKlibFunction", scope = "com.example"),
                 ),
                 fqNames = setOf("com.example.DuplicateClass", "com.example"),
@@ -321,6 +440,7 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
                 ),
                 fqNames = setOf("com.example.DuplicateClass", "com.example"),
             ),
+            classMemberLevel = duplicateClassMemberChanged,
         ).assertEquals(computeChanges(previous = b1 + a1, current = b1 + a2))
     }
 
@@ -359,6 +479,13 @@ class KlibChangesComputerTest(private val granularity: ClassSnapshotGranularity)
         fqNames = setOf("com.example.DuplicateClass"),
     )
 
+    private val duplicateClassMemberChanged = Changes(
+        lookupSymbols = setOf(
+            LookupSymbol(name = "changedFunction", scope = "com.example.DuplicateClass"),
+            LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.DuplicateClass"),
+        ),
+        fqNames = setOf("com.example.DuplicateClass"),
+    )
 
     private val otherGranularity: ClassSnapshotGranularity
         get() = when (granularity) {
@@ -395,7 +522,9 @@ class KlibChangesComputerMixedGranularitiesTest : KlibSnapshotTestCommon() {
                 LookupSymbol(name = "CoarseGrainedFirstBuild_CoarseGrainedSecondBuild_Class", scope = "com.example"),
                 LookupSymbol(name = "CoarseGrainedFirstBuild_FineGrainedSecondBuild_Class", scope = "com.example"),
                 LookupSymbol(name = "FineGrainedFirstBuild_CoarseGrainedSecondBuild_Class", scope = "com.example"),
-                LookupSymbol(name = "FineGrainedFirstBuild_FineGrainedSecondBuild_Class", scope = "com.example"),
+                LookupSymbol(name = "modifiedProperty", scope = "com.example.FineGrainedFirstBuild_FineGrainedSecondBuild_Class"),
+                LookupSymbol(name = "modifiedFunction", scope = "com.example.FineGrainedFirstBuild_FineGrainedSecondBuild_Class"),
+                LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.FineGrainedFirstBuild_FineGrainedSecondBuild_Class"),
             ),
             fqNames = setOf(
                 "com.example.CoarseGrainedFirstBuild_CoarseGrainedSecondBuild_Class",
@@ -415,7 +544,13 @@ class KlibChangesComputerMixedGranularitiesTest : KlibSnapshotTestCommon() {
         coarseGrainedOuterChanges.assertEquals(computeChanges(previous = build1, current = build2))
 
         val build3 = snapshot("testGranularityTransition", "previous", CLASS_MEMBER_LEVEL)
-        coarseGrainedOuterChanges.assertEquals(computeChanges(previous = build2, current = build3))
+        Changes(
+            lookupSymbols = setOf(
+                LookupSymbol(name = "companionFunction", scope = "com.example.Outer.Companion"),
+                LookupSymbol(name = SAM_LOOKUP_NAME.asString(), scope = "com.example.Outer.Companion"),
+            ),
+            fqNames = setOf("com.example.Outer.Companion")
+        ).assertEquals(computeChanges(previous = build2, current = build3))
     }
 
     @Test
