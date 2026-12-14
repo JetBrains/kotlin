@@ -252,6 +252,36 @@ public class SourceLikeLazyAnnotationsResolveTestGenerated extends AbstractSourc
     }
 
     @Test
+    @TestMetadata("varargOmittedParameter.kt")
+    public void testVarargOmittedParameter() {
+      run("varargOmittedParameter.kt");
+    }
+
+    @Test
+    @TestMetadata("varargOmittedParameterFromLibrary.kt")
+    public void testVarargOmittedParameterFromLibrary() {
+      run("varargOmittedParameterFromLibrary.kt");
+    }
+
+    @Test
+    @TestMetadata("varargOmittedParameterInNestedAnnotation.kt")
+    public void testVarargOmittedParameterInNestedAnnotation() {
+      run("varargOmittedParameterInNestedAnnotation.kt");
+    }
+
+    @Test
+    @TestMetadata("varargOmittedParameterWithExpectDefault.kt")
+    public void testVarargOmittedParameterWithExpectDefault() {
+      run("varargOmittedParameterWithExpectDefault.kt");
+    }
+
+    @Test
+    @TestMetadata("varargOmittedParameter_missingArgument.kt")
+    public void testVarargOmittedParameter_missingArgument() {
+      run("varargOmittedParameter_missingArgument.kt");
+    }
+
+    @Test
     @TestMetadata("variableWithAnnotationOnGetter_getter.kt")
     public void testVariableWithAnnotationOnGetter_getter() {
       run("variableWithAnnotationOnGetter_getter.kt");

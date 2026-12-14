@@ -1,0 +1,5 @@
+WithExpectDefault()
+  psi: KtAnnotationEntry
+
+WithoutExpectDefault()
+  psi: KtAnnotationEntry

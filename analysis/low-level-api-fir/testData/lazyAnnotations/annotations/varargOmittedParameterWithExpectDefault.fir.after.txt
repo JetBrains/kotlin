@@ -1,0 +1,1 @@
+@R|WithExpectDefault|[Types]() @R|WithoutExpectDefault|[Types]() public final? [ResolvedTo(TYPES)] class Foo : R|kotlin/Any|
