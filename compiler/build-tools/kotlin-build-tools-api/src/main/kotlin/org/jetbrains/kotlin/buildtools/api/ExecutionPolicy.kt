@@ -254,6 +254,20 @@ public sealed interface ExecutionPolicy {
             public val MAX_HEAP_SIZE: Option<String?> = Option("MAX_HEAP_SIZE", KotlinReleaseVersion(2, 5, 20))
 
             /**
+             * The home directory of the JDK that the native image daemon runs with.
+             *
+             * The native image daemon can only read the class library of the JDK it runs with,
+             * so the `-jdk-home` compiler argument must be either unset or point to the same JDK.
+             * Native image daemon execution policies with different JDK homes use different daemon processes.
+             *
+             * If not set, the `java.home` of the current JVM process is used.
+             *
+             * @since 2.5.20
+             */
+            @JvmField
+            public val JDK_HOME: Option<Path?> = Option("JDK_HOME", KotlinReleaseVersion(2, 5, 20))
+
+            /**
              * Specify a custom path for daemon runtime files.
              *
              * This is mainly useful for tests,

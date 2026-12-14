@@ -921,6 +921,7 @@ class CompileServiceImpl(
 
     override fun checkCompilerId(expectedCompilerId: CompilerId): Boolean =
         compilerId.isNativeImage == expectedCompilerId.isNativeImage &&
+                (compilerId.jdkHome == null || compilerId.jdkHome == expectedCompilerId.jdkHome) &&
                 (compilerId.compilerVersion.isEmpty() || compilerId.compilerVersion == expectedCompilerId.compilerVersion) &&
                 (compilerId.compilerClasspath.all { expectedCompilerId.compilerClasspath.contains(it) }) &&
                 !classpathWatcher.isChanged
