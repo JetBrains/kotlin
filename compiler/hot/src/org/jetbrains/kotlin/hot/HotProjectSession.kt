@@ -68,8 +68,18 @@ class HotProjectSession(
     /** The push target shared by all units; retargetable through the control API. */
     val pushTarget = HotPushTarget(null)
 
-    /** Fingerprint of the KIR artifact last pushed per unit — unchanged artifacts skip the push. */
+    /**
+     * Fingerprint of the KIR artifact last pushed per unit — unchanged artifacts skip
+     * the push. Per RECEIVER: [resetPushedArtifacts] clears it when the push target
+     * changes, because a new application process starts from the KIR files on disk
+     * and has not seen anything the daemon pushed to the previous receiver.
+     */
     private val pushedArtifactHashes = HashMap<String, String>()
+
+    /** Called on target change: the new URL is a fresh receiver that has seen no pushes. */
+    fun resetPushedArtifacts() {
+        pushedArtifactHashes.clear()
+    }
 
     /** Last transaction outcome per unit, for the status document. */
     private val unitStates = LinkedHashMap<String, UnitState>()

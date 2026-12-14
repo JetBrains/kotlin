@@ -102,6 +102,10 @@ fun main(rawArgs: Array<String>) {
                     exitProcess(ExitCode.OK.code)
                 },
                 host = options.host ?: "127.0.0.1",
+                // a new target is a NEW RECEIVER: the app process behind the URL starts
+                // from the KIR files on disk and has seen nothing the daemon pushed to
+                // earlier receivers, so the per-unit "already pushed" dedup must reset
+                onTargetChanged = { session.resetPushedArtifacts() },
                 extraRoutes = controlRoutes(session) { dirty, force -> runWave(dirty, force) },
             )
         }

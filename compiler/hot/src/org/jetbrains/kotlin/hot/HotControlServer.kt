@@ -49,6 +49,8 @@ class HotControlServer(
     private val onExit: () -> Unit,
     host: String = "127.0.0.1",
     port: Int = 0,
+    /** Fired after a successful /hot/target change — the push dedup must reset: the new URL is a fresh receiver. */
+    private val onTargetChanged: () -> Unit = {},
     extraRoutes: List<HotControlRoute> = emptyList(),
 ) {
     private val server: HttpServer = HttpServer.create(InetSocketAddress(host, port), 0)
@@ -74,6 +76,7 @@ class HotControlServer(
                     ""
                 } else {
                     pushTarget.url = url
+                    onTargetChanged()
                     """{"ok":true,"url":"$url"}"""
                 }
             }
@@ -120,10 +123,11 @@ class HotControlServer(
             portFile: File,
             onExit: () -> Unit,
             host: String = "127.0.0.1",
+            onTargetChanged: () -> Unit = {},
             extraRoutes: List<HotControlRoute> = emptyList(),
         ): HotControlServer? {
             return try {
-                val server = HotControlServer(status, compileNow, pushTarget, onExit, host, extraRoutes = extraRoutes)
+                val server = HotControlServer(status, compileNow, pushTarget, onExit, host, onTargetChanged = onTargetChanged, extraRoutes = extraRoutes)
                 portFile.parentFile?.mkdirs()
                 portFile.writeText("""{"port":${server.port}}""" + "\n")
                 System.err.println("[hot] control on $host:${server.port} (handshake: $portFile)")
