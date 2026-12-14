@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.builtins.functions.BuiltInFunctionArity
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -25,6 +26,7 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.irAttribute
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.getPrimitiveType
@@ -53,6 +55,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         PropertyReferenceLowering::class.java,
         PrepareCallableReferencesForInlining::class.java,
         FlattenStringConcatenationLowering::class.java,
+        FunctionNVarargBridgeLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
@@ -64,6 +67,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         IndyLambdaMetafactoryLowering::class.java,
         PropertyReferenceLowering::class.java,
         PrepareCallableReferencesForInlining::class.java,
+        FunctionNVarargBridgeLowering::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
@@ -71,6 +75,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         SuspendLambdaLowering::class.java,
         TailCallOptimizationLowering::class.java,
         AddContinuationLowering::class.java,
+        FunctionNVarargBridgeLowering::class.java,
     ),
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
@@ -85,6 +90,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     INTRODUCED_AT_PARAMETER(JvmVersionOverloadsLowering::class.java),
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java),
+    LARGE_ARITY(FunctionNVarargBridgeLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
     FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
@@ -92,6 +98,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         FunctionReferenceLowering::class.java,
         JvmSingleAbstractMethodLowering::class.java,
         IndyLambdaMetafactoryLowering::class.java,
+        FunctionNVarargBridgeLowering::class.java,
     ),
     TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
     ASSERT_CALL(JvmReturnableBlockLowering::class.java),
@@ -158,6 +165,9 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
             else -> {}
         }
         if (declaration.parent !is IrFile) triggers += LoweringTrigger.NESTED_CLASS
+        if (declaration.superTypes.any { it is IrSimpleType && it.arguments.size >= BuiltInFunctionArity.BIG_ARITY }) {
+            triggers += LoweringTrigger.LARGE_ARITY
+        }
         if (declaration.isInner) triggers += LoweringTrigger.INNER_CLASS
         if (!declaration.isInterface && declaration.isCollectionSubtype()) triggers += LoweringTrigger.COLLECTION_SUBCLASS
         if (declaration.mayGetDefaultConstructor()) triggers += LoweringTrigger.ALL_DEFAULT_PRIMARY_CONSTRUCTOR
@@ -274,6 +284,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitCall(expression: IrCall) {
+        if (expression.arguments.size >= BuiltInFunctionArity.BIG_ARITY) triggers += LoweringTrigger.LARGE_ARITY
         val callee = expression.symbol.owner
         if (LoweringTrigger.JVM_BUILTIN_CALL !in triggers && callee.mayNeedJvmBuiltInsLowering()) {
             triggers += LoweringTrigger.JVM_BUILTIN_CALL
