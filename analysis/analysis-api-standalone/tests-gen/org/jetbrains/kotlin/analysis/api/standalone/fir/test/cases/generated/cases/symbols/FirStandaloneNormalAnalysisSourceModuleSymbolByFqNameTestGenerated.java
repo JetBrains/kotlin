@@ -272,6 +272,18 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("nonError.kt")
+  public void testNonError() {
+    run("nonError.kt");
+  }
+
+  @Test
+  @TestMetadata("nonErrorJs.kt")
+  public void testNonErrorJs() {
+    run("nonErrorJs.kt");
+  }
+
+  @Test
   @TestMetadata("nothing.kt")
   public void testNothing() {
     run("nothing.kt");
