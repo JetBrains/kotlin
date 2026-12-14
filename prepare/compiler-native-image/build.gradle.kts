@@ -218,6 +218,8 @@ fun registerNativeImageTask(
         "--add-opens", "java.base/java.nio=ALL-UNNAMED",
         "--add-opens", "java.base/sun.nio.ch=ALL-UNNAMED",
         "--add-opens", "java.desktop/javax.swing=ALL-UNNAMED",
+        // force GraalVM to apply java.logging fixes (shutdown hooks registration)
+        "-J--add-reads=org.graalvm.nativeimage.builder=java.logging",
     )
 
     val nativeArgs = buildList {

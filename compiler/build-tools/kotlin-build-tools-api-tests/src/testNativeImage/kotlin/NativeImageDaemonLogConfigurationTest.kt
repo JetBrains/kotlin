@@ -16,11 +16,48 @@ import org.junit.jupiter.api.Test
 import java.nio.file.Path
 import kotlin.io.path.name
 import kotlin.io.path.readLines
+import kotlin.io.path.readText
 import kotlin.io.path.useDirectoryEntries
 
 @DisplayName("Log configuration in the native image daemon execution policy")
 class NativeImageDaemonLogConfigurationTest : BaseCompilationTest() {
     val nativeImageDistPath: Path = ForTestCompileRuntime.kotlinNativeImageDistForTests().toPath()
+
+    @Test
+    @DisplayName("Daemon removes the log lock file after shutdown")
+    @TestMetadata("basic-multimodule-project/module-1")
+    fun testLogLockFileIsRemovedAfterShutdown() {
+        val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
+        val logsPath = workingDirectory.resolve("daemon-logs")
+        runSingleShotNativeImageDaemonTest(
+            kotlinToolchains,
+            nativeImageDistPath,
+            additionalDaemonConfiguration = {
+                this[ExecutionPolicy.NativeImageDaemon.LOGS_PATH] = logsPath
+            },
+        ) { daemonPolicy, _ ->
+            jvmProject(kotlinToolchains to daemonPolicy) {
+                val module = module("basic-multimodule-project/module-1")
+                module.compile {}
+            }
+        }
+
+        fun daemonLogFiles() = logsPath.useDirectoryEntries { entries ->
+            entries.filter { it.name.startsWith("kotlin-daemon") }.toList()
+        }
+
+        val deadline = System.currentTimeMillis() + 30_000
+        while (true) {
+            val files = daemonLogFiles()
+            val isShutDown = files.any { it.name.endsWith(".log") && it.readText().contains("Shutdown complete") }
+            val hasLockFile = files.any { it.name.endsWith(".log.lck") }
+            if (isShutDown && !hasLockFile) break
+            assert(System.currentTimeMillis() < deadline) {
+                "Expected the daemon to shut down and remove its log lock file, but $logsPath contains: ${files.map { it.name }}"
+            }
+            Thread.sleep(100)
+        }
+    }
 
     @Test
     @DisplayName("Daemon writes log files to the default logs path")
