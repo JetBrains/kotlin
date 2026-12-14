@@ -139,7 +139,7 @@ kotlin.compiler.generateCompilerRefIndex=true
 
 Set the property to `false` to disable generation.
 
-If the property is `true` but `kotlin.compiler.runViaBuildToolsApi` is `false`, the build reports the
+If the property is `true` but compilation is not performed via the Build Tools API, the build reports the
 `GeneratingCompilerRefIndexWithoutBuildToolsApi` warning for JVM targets and produces no index.
 
 ### Maven
