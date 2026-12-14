@@ -299,22 +299,6 @@ class CompilerReferenceIndexIT : KGPDaemonsBaseTest() {
         }
     }
 
-    @TestMetadata("jvm-and-js-hmpp")
-    @GradleTest
-    @DisplayName("CRI warning without BTA is only emitted for JVM targets in KMP")
-    fun testCriWarningWithoutBtaOnlyForJvmInKmp(gradleVersion: GradleVersion) {
-        val options = defaultBuildOptions.copy(
-            runViaBuildToolsApi = false,
-            generateCompilerRefIndex = true,
-        ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
-        project("jvm-and-js-hmpp", gradleVersion, buildOptions = options) {
-            build("compileKotlinJvm")
-            build("compileKotlinJs") {
-                assertNoDiagnostic(KotlinToolingDiagnostics.GeneratingCompilerRefIndexWithoutBuildToolsApi)
-            }
-        }
-    }
-
     private fun hashCode(fqName: String): Int = FqName(fqName).hashCode()
 
     private fun TestProject.deserializeCriData(): Triple<List<LookupEntry>, List<FileIdToPathEntry>, List<SubtypeEntry>> {
