@@ -3,6 +3,8 @@
 // TODO: muted automatically, investigate should it be ran for JS or not
 // IGNORE_IR_DESERIALIZATION_TEST: JS_IR
 // ^^^ Source code is not compiled in JS.
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Native:2.4,2.5
+// KT-90537: Fixed in 2.5.20-Beta2
 
 val NAN = Double.NaN
 
