@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.mpp.DeclarationSymbolMarker
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.render
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
 import java.text.MessageFormat
@@ -230,17 +231,23 @@ object FirDiagnosticRenderers {
     }
 
     val VARIABLE_NAME = Renderer { symbol: FirVariableSymbol<*> ->
-        symbol.name.asString()
+        symbol.name.asStringForDiagnostic()
     }
 
     val DECLARATION_NAME = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
-            is FirCallableSymbol<*> -> symbol.name.asString()
+            is FirCallableSymbol<*> -> symbol.name.asStringForDiagnostic()
             is FirClassLikeSymbol<*> -> symbol.classId.shortClassName.asString()
             is FirTypeParameterSymbol -> symbol.name.asString()
             else -> return@Renderer "???"
         }
     }
+
+    /**
+     * Renders the name of an unnamed variable or parameter as it is written in the source code, i.e., `_`.
+     */
+    private fun Name.asStringForDiagnostic(): String =
+        if (this == SpecialNames.UNDERSCORE_FOR_UNUSED_VAR) "_" else asString()
 
     val IN_FUNCTION = Renderer { declaration: FirFunction ->
         when (declaration) {
@@ -270,7 +277,7 @@ object FirDiagnosticRenderers {
 
     val DECLARATION_FQ_NAME = Renderer { symbol: FirBasedSymbol<*> ->
         when (symbol) {
-            is FirCallableSymbol<*> -> symbol.name.asString()
+            is FirCallableSymbol<*> -> symbol.name.asStringForDiagnostic()
             is FirClassLikeSymbol<*> -> symbol.classId.asFqNameString()
             else -> return@Renderer "???"
         }
