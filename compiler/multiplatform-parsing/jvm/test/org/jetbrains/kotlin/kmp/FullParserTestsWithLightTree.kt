@@ -35,12 +35,26 @@ class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
     @Test
     fun testDeeplyNestedClassesWithContextParameterLists() {
         val depth = 40
-        val text = "context(a: A = { ".repeat(depth) + "1" + " }) class C".repeat(depth)
+        assertParsedInTime("context(a: A = { ".repeat(depth) + "1" + " }) class C".repeat(depth))
+    }
 
+    /**
+     * The second parse of the modifier list of a class parses its annotations again, but it parses the modifier list of a class
+     * nested in an annotation argument once, not twice. Otherwise, the parsing time would double with every level of nesting,
+     * and the test would time out.
+     */
+    @Test
+    fun testDeeplyNestedClassesWithContextParameterListsInAnnotationArguments() {
+        val depth = 40
+        assertParsedInTime("@A(".repeat(depth) + "1" + ") context(a: A) class C".repeat(depth))
+        assertParsedInTime("context(a: A) @A({ ".repeat(depth) + "1" + " }) class C".repeat(depth))
+    }
+
+    private fun assertParsedInTime(text: String) {
         assertTimeoutPreemptively(Duration.ofMinutes(1)) {
             assertTrue(
                 checkSyntaxElements(lightTreeTestParser.parse("test.kt", text), recognizeNewSyntaxElement("test.kt", text)),
-                "LightTree and KMP parsers produced different trees for nested context parameter lists"
+                "LightTree and KMP parsers produced different trees for nested classes with context parameter lists"
             )
         }
     }
