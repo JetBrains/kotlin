@@ -1,0 +1,37 @@
+FILE: unionErrorsOrder.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Inv<I> : R|kotlin/Any| {
+        public constructor<I>(x: R|I|): R|Inv<I>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val x: R|I| = R|<local>/x|
+            public get(): R|I|
+
+    }
+    public final fun <TA> two(a: R|Inv<TA>|, b: R|Inv<TA>|): R|TA| {
+        ^two Null(null)!!
+    }
+    public final fun <TB> invOf(x: R|TB|): R|Inv<TB>| {
+        ^invOf R|/Inv.Inv|<R|TB|>(R|<local>/x|)
+    }
+    public final fun testAssignment(a: R|Inv<union(kotlin/String | E1 | E2)>|, b: R|Inv<union(kotlin/String | E2 | E1)>|): R|kotlin/Unit| {
+        lval x: R|Inv<union(kotlin/String | E2 | E1)>| = R|<local>/a|
+        lval y: R|Inv<union(kotlin/String | E1 | E2)>| = R|<local>/b|
+    }
+    public final fun testInference(a: R|Inv<union(kotlin/String | E1 | E2)>|, b: R|Inv<union(kotlin/String | E2 | E1)>|, u12: R|union(kotlin/String | E1 | E2)|, u21: R|union(kotlin/String | E2 | E1)|): R|kotlin/Unit| {
+        lval c: <ERROR TYPE REF: Cannot infer argument for type parameter TA> = R|/two<Inapplicable(INAPPLICABLE): /two>#|<<ERROR TYPE REF: Cannot infer argument for type parameter TA>>(R|<local>/a|, R|<local>/b|)
+        lval d: R|union(kotlin/String | E2 | E1)| = R|/two<Inapplicable(INAPPLICABLE): /two>#|<R|union(kotlin/String | E2 | E1)|>(R|<local>/a|, R|/invOf|<R|union(kotlin/String | E2 | E1)|>(R|<local>/u21|))
+        lval f: R|Inv<union(kotlin/String | E2 | E1)>| = R|/invOf|<R|union(kotlin/String | E1 | E2)|>(R|<local>/u12|)
+    }

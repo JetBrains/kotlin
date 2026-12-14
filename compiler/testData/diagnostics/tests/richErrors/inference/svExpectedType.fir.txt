@@ -1,0 +1,102 @@
+FILE: svExpectedType.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Inv<I> : R|kotlin/Any| {
+        public constructor<I>(): R|Inv<I>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final class Out<out O> : R|kotlin/Any| {
+        public constructor<out O>(): R|Out<O>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <MA> materialize(): R|MA| {
+        ^materialize Null(null)!!
+    }
+    public final fun <MB> materializeOrError(): R|union(MB | E1)| {
+        ^materializeOrError Null(null)!!
+    }
+    public final fun <MC : R|kotlin/NonError?|> materializeNonError(): R|MC| {
+        ^materializeNonError Null(null)!!
+    }
+    public final fun <MD : R|kotlin/RichError|> materializeError(): R|MD| {
+        ^materializeError Null(null)!!
+    }
+    public final fun <ME> materializeInv(): R|Inv<ME>| {
+        ^materializeInv Null(null)!!
+    }
+    public final fun <MF> materializeOut(): R|Out<MF>| {
+        ^materializeOut Null(null)!!
+    }
+    public final fun <U> id(x: R|U|): R|U| {
+        ^id R|<local>/x|
+    }
+    public final fun <S> select(a: R|S|, b: R|S|): R|S| {
+        ^select R|<local>/a|
+    }
+    public final fun <TG> errorOnly(x: R|union(TG | E1)|): R|TG| {
+        ^errorOnly Null(null)!!
+    }
+    public final fun <TH, EH : R|kotlin/RichError|> split(x: R|union(TH | EH)|): R|Out<TH>| {
+        ^split Null(null)!!
+    }
+    public final fun <TI : R|kotlin/NonError?|, EI : R|kotlin/RichError|> splitNonError(x: R|union(TI | EI)|): R|Out<TI>| {
+        ^splitNonError Null(null)!!
+    }
+    public final fun takeUnion(x: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
+    }
+    public final fun takeErrors(x: R|union(E1 | E2)|): R|kotlin/Unit| {
+    }
+    public final fun testMaterialize(): R|kotlin/Unit| {
+        lval a: R|union(kotlin/String | E1)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MA>>()
+        lval b: R|union(E1 | E2)| = R|/materialize<CS errors: /materialize>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MA>>()
+        lval c: R|E1| = R|/materialize|<R|E1|>()
+        lval d: R|union(kotlin/String? | E1)| = R|/materialize|<R|kotlin/String?|>()
+        lval f: R|Inv<union(kotlin/String | E1)>| = R|/materializeInv<CS errors: /materializeInv>#|<<ERROR TYPE REF: Cannot infer argument for type parameter ME>>()
+        lval g: R|Out<union(kotlin/String | E1)>| = R|/materializeOut<CS errors: /materializeOut>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MF>>()
+        lval h: R|union(kotlin/String | E1)| = R|/id<CS errors: /id>#|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter MA>>())
+        R|/takeUnion<Inapplicable(INAPPLICABLE): /takeUnion>#|(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter MA>>())
+        R|/takeErrors<Inapplicable(INAPPLICABLE): /takeErrors>#|(R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter MA>>())
+    }
+    public final fun testMaterializeOrError(): R|kotlin/Unit| {
+        lval a: R|union(kotlin/String | E1)| = R|/materializeOrError<CS errors: /materializeOrError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MB>>()
+        lval b: R|union(kotlin/String | E1 | E2)| = R|/materializeOrError<CS errors: /materializeOrError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MB>>()
+        lval c: R|E1| = R|/materializeOrError|<R|E1|>()
+        lval d: R|union(E1 | E2)| = R|/materializeOrError<CS errors: /materializeOrError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MB>>()
+        lval f: R|kotlin/String| = R|/materializeOrError<CS errors: /materializeOrError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MB>>()
+        lval g: R|union(ERROR CLASS: Cannot infer argument for type parameter MB | E1)| = R|/materializeOrError<CS errors: /materializeOrError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MB>>()
+    }
+    public final fun testBounded(): R|kotlin/Unit| {
+        lval a: R|union(kotlin/String | E1)| = R|/materializeNonError<CS errors: /materializeNonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MC>>()
+        lval b: R|union(kotlin/String | E1)| = R|/materializeError<CS errors: /materializeError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MD>>()
+        lval c: R|union(E1 | E2)| = R|/materializeError<CS errors: /materializeError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MD>>()
+        lval d: R|union(E1 | E2)| = R|/materializeNonError<CS errors: /materializeNonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter MC>>()
+        lval f: R|kotlin/String| = R|/materializeNonError|<R|kotlin/String|>()
+        lval g: R|E1| = R|/materializeError|<R|E1|>()
+    }
+    public final fun testNothingPrimary(e1: R|E1|, e2: R|E2|, es: R|union(E1 | E2)|): R|kotlin/Unit| {
+        lval a: R|E1| = R|/errorOnly|<R|E1|>(R|<local>/e1|)
+        lval a1: R|kotlin/Nothing| = R|/errorOnly|<R|E1|>(R|<local>/e1|)
+        lval b: R|kotlin/RichError| = R|/errorOnly|<R|kotlin/RichError|>(R|<local>/es|)
+        lval b1: R|E2| = R|/errorOnly|<R|kotlin/RichError|>(R|<local>/es|)
+        lval c: R|Out<E1>| = R|/split<CS errors: /split>#|<R|E1|, <ERROR TYPE REF: Cannot infer argument for type parameter EH>>(R|<local>/e1|)
+        lval d: R|Out<kotlin/RichError>| = R|/split<CS errors: /split>#|<R|kotlin/RichError|, <ERROR TYPE REF: Cannot infer argument for type parameter EH>>(R|<local>/es|)
+        lval f: R|Out<ERROR CLASS: Cannot infer argument for type parameter TI>| = R|/splitNonError<Inapplicable(INAPPLICABLE): /splitNonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter TI>, <ERROR TYPE REF: Cannot infer argument for type parameter EI>>(R|<local>/e1|)
+        lval g: R|Out<ERROR CLASS: Cannot infer argument for type parameter TI>| = R|/splitNonError<Inapplicable(INAPPLICABLE): /splitNonError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter TI>, <ERROR TYPE REF: Cannot infer argument for type parameter EI>>(R|<local>/es|)
+        lval h: R|E1| = R|/select|<R|E1|>(R|<local>/e1|, Null(null)!!)
+        lval i: R|union(E1 | E2)| = R|/select|<R|union(E1 | E2)|>(R|<local>/es|, R|<local>/e1|)
+        lval i1: R|union(E1 | E2)| = R|/select|<R|union(E1 | E2)|>(R|<local>/es|, R|<local>/e1|)
+    }

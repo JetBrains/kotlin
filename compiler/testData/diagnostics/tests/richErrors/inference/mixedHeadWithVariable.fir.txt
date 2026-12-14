@@ -1,0 +1,77 @@
+FILE: mixedHeadWithVariable.kt
+    public final error object E1 : R|kotlin/RichError| {
+        private constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object E2 : R|kotlin/RichError| {
+        private constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Box<T> : R|kotlin/Any| {
+        public constructor<T>(value: R|T|): R|Box<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val value: R|T| = R|<local>/value|
+            public get(): R|T|
+
+        public final fun <EA : R|kotlin/RichError|> errorsOf(x: R|union(T | EA)|): R|EA| {
+            ^errorsOf Null(null)!!
+        }
+
+        public final fun <GB : R|T|> test(g: R|GB|, tOrE1: R|union(T | E1)|): R|kotlin/Unit| {
+            this@R|/Box|.R|/Box.errorsOf<CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(this@R|/Box|.R|/Box.value|)
+            this@R|/Box|.R|/Box.errorsOf<CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(R|<local>/g|)
+            this@R|/Box|.R|/Box.errorsOf|<R|E1|>(Q|E1|)
+            this@R|/Box|.R|/Box.errorsOf|<R|E1|>(R|<local>/tOrE1|)
+        }
+
+    }
+    public final class BoundedBox<H : R|union(kotlin/String | E1)|> : R|kotlin/Any| {
+        public constructor<H : R|union(kotlin/String | E1)|>(h: R|H|): R|BoundedBox<H>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val h: R|H| = R|<local>/h|
+            public get(): R|H|
+
+        public final fun <EC : R|kotlin/RichError|> errorsOf(x: R|union(H | EC)|): R|EC| {
+            ^errorsOf Null(null)!!
+        }
+
+        public final fun <GD : R|H|> test(g: R|GD|, hOrE2: R|union(H | E2)|): R|kotlin/Unit| {
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf<CS errors: /BoundedBox.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(this@R|/BoundedBox|.R|/BoundedBox.h|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf<CS errors: /BoundedBox.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(R|<local>/g|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E1|>(Q|E1|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E2|>(Q|E2|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf|<R|E2|>(R|<local>/hOrE2|)
+            this@R|/BoundedBox|.R|/BoundedBox.errorsOf<Inapplicable(INAPPLICABLE): /BoundedBox.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EC>>(String())
+        }
+
+    }
+    public final fun testSubstituted(anyBox: R|Box<kotlin/Any?>|, stringBox: R|Box<kotlin/String>|, unionBox: R|Box<union(kotlin/String | E1)>|, errorBox: R|Box<E1>|): R|kotlin/Unit| {
+        R|<local>/anyBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/stringBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E1|>(Q|E1|)
+        R|<local>/unionBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/unionBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E2|>(Q|E2|)
+        R|<local>/errorBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|><CS errors: /Box.errorsOf>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EA>>(Q|E1|)
+        R|<local>/errorBox|.R|SubstitutionOverride</Box.errorsOf: R|EA|>|<R|E2|>(Q|E2|)
+    }
+    public final fun <EE : R|kotlin/RichError|> anyFirst(x: R|union(kotlin/Any | EE)|): R|EE| {
+        ^anyFirst Null(null)!!
+    }
+    public final fun <EF : R|kotlin/RichError|> nullableAnyFirst(x: R|union(kotlin/Any? | EF)|): R|EF| {
+        ^nullableAnyFirst Null(null)!!
+    }
+    public final fun testAny(any: R|kotlin/Any|, stringOrE1: R|union(kotlin/String | E1)|): R|kotlin/Unit| {
+        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(Q|E1|)
+        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(String())
+        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(R|<local>/any|)
+        R|/anyFirst<CS errors: /anyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EE>>(R|<local>/stringOrE1|)
+        R|/nullableAnyFirst<CS errors: /nullableAnyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EF>>(Q|E1|)
+        R|/nullableAnyFirst<CS errors: /nullableAnyFirst>#|<<ERROR TYPE REF: Cannot infer argument for type parameter EF>>(Null(null))
+    }

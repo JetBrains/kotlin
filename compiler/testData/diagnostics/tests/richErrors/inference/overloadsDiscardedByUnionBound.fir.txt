@@ -1,0 +1,63 @@
+FILE: overloadsDiscardedByUnionBound.kt
+    public final error object E1 : R|kotlin/RichError| {
+        private constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object E2 : R|kotlin/RichError| {
+        private constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object E3 : R|kotlin/RichError| {
+        private constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Inv2<A, B> : R|kotlin/Any| {
+        public constructor<A, B>(): R|Inv2<A, B>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <TA : R|union(FA | E1)|, FA : R|kotlin/CharSequence|> makeWithNonErrorVariable(): R|Inv2<TA, FA>| {
+        ^makeWithNonErrorVariable R|kotlin/TODO|()
+    }
+    public final fun <TB : R|union(kotlin/String | EB)|, EB : R|union(E1 | E3)|> makeWithErrorVariable(): R|Inv2<TB, EB>| {
+        ^makeWithErrorVariable R|kotlin/TODO|()
+    }
+    public final fun takeNonError(x: R|Inv2<in kotlin/Int, *>|): R|kotlin/Int| {
+        ^takeNonError Int(1)
+    }
+    public final fun takeNonError(x: R|Inv2<in kotlin/String, *>|): R|kotlin/String| {
+        ^takeNonError String()
+    }
+    public final fun takeRichError(x: R|Inv2<in E2, *>|): R|kotlin/Int| {
+        ^takeRichError Int(1)
+    }
+    public final fun takeRichError(x: R|Inv2<in E1, *>|): R|kotlin/String| {
+        ^takeRichError String()
+    }
+    public final fun testNonErrorVariable(): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = R|/takeNonError|(R|/makeWithNonErrorVariable|<R|kotlin/String|, R|kotlin/String|>())
+        lval b: R|kotlin/String| = <Ambiguity: takeRichError, [/takeRichError, /takeRichError]>#(R|/makeWithNonErrorVariable|<<ERROR TYPE REF: Cannot infer argument for type parameter TA>, <ERROR TYPE REF: Cannot infer argument for type parameter FA>>())
+    }
+    public final fun testErrorVariable(): R|kotlin/Unit| {
+        lval a: R|kotlin/String| = <Ambiguity: takeNonError, [/takeNonError, /takeNonError]>#(R|/makeWithErrorVariable<Inapplicable(INAPPLICABLE): /makeWithErrorVariable>#|<<ERROR TYPE REF: Cannot infer argument for type parameter TB>, <ERROR TYPE REF: Cannot infer argument for type parameter EB>>())
+        lval b: R|kotlin/String| = <Ambiguity: takeRichError, [/takeRichError, /takeRichError]>#(R|/makeWithErrorVariable<Inapplicable(INAPPLICABLE): /makeWithErrorVariable>#|<<ERROR TYPE REF: Cannot infer argument for type parameter TB>, <ERROR TYPE REF: Cannot infer argument for type parameter EB>>())
+    }
+    public final fun <TC : R|union(FC | E1)|, FC : R|kotlin/CharSequence|> wrap(x: R|TC|): R|Inv2<TC, FC>| {
+        ^wrap R|kotlin/TODO|()
+    }
+    public final fun wrap(x: R|kotlin/Any|): R|kotlin/Int| {
+        ^wrap Int(1)
+    }
+    public final fun testOverloadsOfGenericFunction(): R|kotlin/Unit| {
+        lval a: R|kotlin/Int| = R|/wrap|(Int(1))
+        lval b: R|kotlin/Int| = R|/wrap|(Q|E2|)
+        lval c: R|Inv2<kotlin/String, kotlin/String>| = R|/wrap|<R|kotlin/String|, R|kotlin/String|>(String())
+        lval d: R|Inv2<E1, *>| = R|/wrap|(Q|E1|)
+    }

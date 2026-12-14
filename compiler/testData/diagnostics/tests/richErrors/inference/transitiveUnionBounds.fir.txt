@@ -1,0 +1,103 @@
+FILE: transitiveUnionBounds.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E3 : R|kotlin/RichError| {
+        public constructor(): R|E3| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Out<out TA> : R|kotlin/Any| {
+        public constructor<out TA>(): R|Out<TA>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <E : R|kotlin/RichError|> onlyErrors(x: R|E|): R|E| {
+        ^onlyErrors R|kotlin/TODO|()
+    }
+    public final fun <TB : R|kotlin/Any|> notNull(x: R|TB|): R|TB| {
+        ^notNull R|kotlin/TODO|()
+    }
+    public final fun <HC : R|union(E1 | E2)|, FC : R|HC|, GC : R|FC|> errorBounds(h: R|HC|, f: R|FC|, g: R|GC|, outF: R|Out<FC>|, outG: R|Out<GC>|): R|kotlin/Unit| {
+        lval a: R|kotlin/RichError| = R|<local>/h|
+        lval b: R|kotlin/RichError| = R|<local>/f|
+        lval c: R|kotlin/RichError| = R|<local>/g|
+        lval d: R|kotlin/Any| = R|<local>/f|
+        lval e: R|kotlin/Any| = R|<local>/g|
+        lval i: R|union(E1 | E2)| = R|<local>/f|
+        lval j: R|union(E1 | E2 | E3)| = R|<local>/g|
+        lval k: R|Out<kotlin/RichError>| = R|<local>/outF|
+        lval l: R|Out<kotlin/RichError>| = R|<local>/outG|
+        lval m: R|HC| = R|<local>/g|
+        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/h|)
+        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|)
+        R|/onlyErrors<Inapplicable(INAPPLICABLE): /onlyErrors>#|<<ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/g|)
+        R|/notNull|<R|FC|>(R|<local>/f|)
+        R|/notNull|<R|GC|>(R|<local>/g|)
+        lval n: R|kotlin/NonError| = R|<local>/f|
+        lval o: R|E1| = R|<local>/g|
+        lval p: R|kotlin/String| = R|<local>/g|
+    }
+    public final fun <HD : R|union(E1 | E2)|, FD : R|HD?|, GD : R|FD|> nullableErrorBounds(f: R|FD|, g: R|GD|, fn: R|FD?|): R|kotlin/Unit| {
+        lval a: R|kotlin/RichError?| = R|<local>/f|
+        lval b: R|kotlin/RichError?| = R|<local>/g|
+        lval c: R|kotlin/RichError?| = R|<local>/fn|
+        lval d: R|kotlin/Any?| = R|<local>/g|
+        lval i: R|kotlin/RichError| = R|<local>/f|
+        lval j: R|kotlin/RichError| = R|<local>/g|
+        lval k: R|kotlin/Any| = R|<local>/g|
+        when () {
+            !=(R|<local>/g|, Null(null)) ->  {
+                lval l: R|kotlin/RichError| = R|<local>/g|
+                lval m: R|kotlin/Any| = R|<local>/g|
+            }
+        }
+
+    }
+    public final fun <HE : R|union(kotlin/String | E1)|, FE : R|HE|, GE : R|FE|> mixedBounds(f: R|FE|, g: R|GE|): R|kotlin/Unit| {
+        lval a: R|kotlin/Any| = R|<local>/f|
+        lval b: R|kotlin/Any| = R|<local>/g|
+        lval c: R|union(kotlin/String | E1)| = R|<local>/g|
+        lval d: R|union(kotlin/String | kotlin/RichError)| = R|<local>/g|
+        when () {
+            (R|<local>/g| is R|kotlin/RichError|) ->  {
+                lval i: R|kotlin/RichError| = R|<local>/g|
+                lval j: R|E1| = R|<local>/g|
+                lval k: R|kotlin/Any| = R|<local>/g|
+            }
+            else ->  {
+                lval i: R|kotlin/String| = R|<local>/g|
+                lval j: R|kotlin/CharSequence| = R|<local>/g|
+                lval k: R|kotlin/NonError| = R|<local>/g|
+            }
+        }
+
+        lval l: R|kotlin/String| = R|<local>/g|
+        lval m: R|kotlin/RichError| = R|<local>/g|
+    }
+    public final fun <HF : R|E1|, FF : R|union(HF | E1)|, GF : R|FF|> sameClassBound(f: R|FF|, g: R|GF|): R|kotlin/Unit| {
+        lval a: R|kotlin/RichError| = R|<local>/f|
+        lval b: R|union(E1 | E2)| = R|<local>/f|
+        lval c: R|E1| = R|<local>/f|
+        lval d: R|E1| = R|<local>/g|
+        lval i: R|E2| = R|<local>/f|
+    }
+    public final fun <HG : R|E1?|, FG : R|union(HG | E1)|> nullableSameClassBound(f: R|FG|): R|kotlin/Unit| {
+        lval a: R|E1?| = R|<local>/f|
+        lval i: R|E1| = R|<local>/f|
+    }
+    public final fun <HH : R|E1|, FH : R|union(HH | E2)|> differentClassBounds(f: R|FH|): R|kotlin/Unit| {
+        lval a: R|union(E1 | E2)| = R|<local>/f|
+        lval i: R|E1| = R|<local>/f|
+    }

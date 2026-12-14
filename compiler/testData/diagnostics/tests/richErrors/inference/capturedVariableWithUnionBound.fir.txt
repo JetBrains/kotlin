@@ -1,0 +1,24 @@
+FILE: capturedVariableWithUnionBound.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final class Box<X : R|union(kotlin/String | E1)|> : R|kotlin/Any| {
+        public constructor<X : R|union(kotlin/String | E1)|>(): R|Box<X>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    public final fun <U : R|union(kotlin/String | E1)|> boxOut(): R|Box<out U>| {
+        ^boxOut Null(null)!!
+    }
+    public final fun takeBox(b: R|Box<out union(kotlin/String | E1)>|): R|kotlin/Unit| {
+    }
+    public final fun takeStringBox(b: R|Box<out kotlin/String>|): R|kotlin/Unit| {
+    }
+    public final fun test(): R|kotlin/Unit| {
+        R|/takeBox<Inapplicable(INAPPLICABLE): /takeBox>#|(R|/boxOut<Inapplicable(INAPPLICABLE): /boxOut>#|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>())
+        R|/takeStringBox<Inapplicable(INAPPLICABLE): /takeStringBox>#|(R|/boxOut<Inapplicable(INAPPLICABLE): /boxOut>#|<<ERROR TYPE REF: Cannot infer argument for type parameter U>>())
+    }

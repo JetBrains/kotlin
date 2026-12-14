@@ -1,0 +1,71 @@
+FILE: notNullErrorTypeParameters.kt
+    public final error object E1 : R|kotlin/RichError| {
+        private constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error object E2 : R|kotlin/RichError| {
+        private constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <S> select(a: R|S|, b: R|S|): R|S| {
+        ^select R|kotlin/TODO|()
+    }
+    public final fun <U> withoutE1(x: R|union(U | E1)|): R|U| {
+        ^withoutE1 R|kotlin/TODO|()
+    }
+    public final fun <R : R|kotlin/RichError|> richError(x: R|R|): R|R| {
+        ^richError R|<local>/x|
+    }
+    public final fun <T : R|kotlin/NonError?|, E : R|kotlin/RichError|> split(x: R|union(T | E)|, t: R|(T) -> kotlin/Unit|, e: R|(E) -> kotlin/Unit|): R|kotlin/Unit| {
+    }
+    public final fun <F : R|E1?|, G : R|union(E1? | E2)|, H : R|F|> test(f: R|F|, g: R|G|, h: R|H|): R|kotlin/Unit| {
+        R|/withoutE1|<R|F & Any|>(R|<local>/f|)
+        R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(R|<local>/f|)
+        when () {
+            !=(R|<local>/f|, Null(null)) ->  {
+                lval a: R|E1| = R|<local>/f|
+                R|/withoutE1|<R|F & Any|>(R|<local>/f|)
+                R|/richError|<R|F & Any|>(R|<local>/f|)
+                R|/split<Inapplicable(INAPPLICABLE): /split>#|<<ERROR TYPE REF: Cannot infer argument for type parameter T>, <ERROR TYPE REF: Cannot infer argument for type parameter E>>(R|<local>/f|, split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter T>): R|kotlin/Unit| <inline=Unknown>  {
+                    ^@split Unit
+                }
+                , split@fun <anonymous>(it: <ERROR TYPE REF: Cannot infer argument for type parameter E>): R|kotlin/Unit| <inline=Unknown>  {
+                    ^@split Unit
+                }
+                )
+                R|/select|<R|kotlin/RichError|>(R|<local>/f|, Q|E2|)
+            }
+        }
+
+        when () {
+            !=(R|<local>/g|, Null(null)) ->  {
+                lval a: R|union(E1 | E2)| = R|<local>/g|
+                R|/withoutE1|<R|G & Any|>(R|<local>/g|)
+                R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(R|<local>/g|)
+                R|/select|<R|kotlin/Any|>(R|<local>/g|, Q|E2|)
+            }
+        }
+
+        when () {
+            !=(R|<local>/h|, Null(null)) ->  {
+                lval a: R|E1| = R|<local>/h|
+                R|/withoutE1|<R|H & Any|>(R|<local>/h|)
+            }
+        }
+
+    }
+    public final fun <I : R|E1?|, J : R|union(I | E2)|> testUnionBound(j: R|J|): R|kotlin/Unit| {
+        R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(R|<local>/j|)
+        when () {
+            !=(R|<local>/j|, Null(null)) ->  {
+                lval a: R|union(E1 | E2)| = R|<local>/j|
+                R|/withoutE1|<R|J & Any|>(R|<local>/j|)
+                R|/richError<Inapplicable(INAPPLICABLE): /richError>#|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(R|<local>/j|)
+            }
+        }
+
+    }

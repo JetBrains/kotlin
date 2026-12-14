@@ -1,0 +1,47 @@
+FILE: unionSmartCastToRichError.kt
+    public final error class E1 : R|kotlin/RichError| {
+        public constructor(): R|E1| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final error class E2 : R|kotlin/RichError| {
+        public constructor(): R|E2| {
+            super<R|kotlin/RichError|>()
+        }
+
+    }
+    public final fun <T> id(x: R|T|): R|T| {
+        ^id R|<local>/x|
+    }
+    public final fun test(x: R|union(kotlin/String | E1 | E2)|, y: R|union(kotlin/String | E1)|, z: R|union(kotlin/String? | E1)|): R|kotlin/Unit| {
+        when () {
+            (R|<local>/x| is R|kotlin/RichError|) ->  {
+                lval a: R|it(kotlin/RichError & union(kotlin/String | E1 | E2))| = R|/id|<R|it(kotlin/RichError & union(kotlin/String | E1 | E2))|>(R|<local>/x|)
+                lval b: R|kotlin/String| = R|<local>/x|
+                lval c: R|union(E1 | E2)| = R|<local>/x|
+            }
+        }
+
+        when () {
+            (R|<local>/y| is R|kotlin/RichError|) ->  {
+                lval d: R|it(kotlin/RichError & union(kotlin/String | E1))| = R|/id|<R|it(kotlin/RichError & union(kotlin/String | E1))|>(R|<local>/y|)
+                lval e: R|kotlin/String| = R|<local>/y|
+                lval f: R|E1| = R|<local>/y|
+            }
+        }
+
+        when () {
+            (R|<local>/z| is R|kotlin/RichError|) ->  {
+                lval g: R|it(kotlin/RichError & union(kotlin/String | E1))| = R|/id|<R|it(kotlin/RichError & union(kotlin/String | E1))|>(R|<local>/z|)
+            }
+        }
+
+        when () {
+            (R|<local>/x| is R|kotlin/NonError|) ->  {
+                lval h: R|it(kotlin/NonError & union(kotlin/String | E1 | E2))| = R|/id|<R|it(kotlin/NonError & union(kotlin/String | E1 | E2))|>(R|<local>/x|)
+                lval i: R|E1| = R|<local>/x|
+            }
+        }
+
+    }
