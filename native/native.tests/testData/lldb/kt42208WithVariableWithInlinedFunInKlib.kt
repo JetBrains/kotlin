@@ -1,9 +1,9 @@
 // KIND: STANDALONE_LLDB
 // FREE_COMPILER_ARGS: -Xklib-ir-inliner=full
-// IGNORE_NATIVE: cacheMode=INCREMENTAL_PER_FILE&&mode=TWO_STAGE_MULTI_MODULE
-// ^^^ See KT-77365 regarding the `mode=` filter.
+// IGNORE_NATIVE: cacheMode=INCREMENTAL_PER_FILE
 // INPUT_DATA_FILE: kt42208WithVariableWithInlinedFunInKlib.in
 // OUTPUT_DATA_FILE: kt42208WithVariableWithInlinedFunInKlib.out
+
 
 
 // FILE: kt42208-1.kt

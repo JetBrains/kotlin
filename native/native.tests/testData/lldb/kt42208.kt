@@ -1,8 +1,8 @@
 // KIND: STANDALONE_LLDB
-// IGNORE_NATIVE: cacheMode=INCREMENTAL_PER_FILE&&mode=TWO_STAGE_MULTI_MODULE
-// ^^^ See KT-77365 regarding the `mode=` filter.
+// IGNORE_NATIVE: cacheMode=INCREMENTAL_PER_FILE
 // INPUT_DATA_FILE: kt42208.in
 // OUTPUT_DATA_FILE: kt42208.out
+
 
 
 // FILE: kt42208-1.kt
