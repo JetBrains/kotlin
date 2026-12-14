@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.buildtools.tests.compilation
 
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertCompiledSources
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.DefaultStrategyAndPlatformAgnosticScenarioTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.model.KlibIcMode
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.ScenarioCreator
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.JsScenarioDsl
 import org.jetbrains.kotlin.buildtools.tests.compilation.scenario.JvmScenarioDsl
@@ -33,8 +34,14 @@ class ClassHierarchyChangesTest : BaseCompilationTest() {
                         assertCompiledSources("C.kt", "D.kt", "main.kt")
                     }
                     is JsScenarioDsl, is WasmScenarioDsl -> {
-                        // TODO(KT-89004): the indirect usage `main.kt` is not recompiled across the klib dependency, so the build wrongly succeeds
-                        assertCompiledSources("C.kt", "D.kt")
+                        val scenario = this@scenario
+                        if (scenario is JsScenarioDsl && scenario.project.icMode == KlibIcMode.SNAPSHOT) {
+                            expectFail()
+                            assertCompiledSources("C.kt", "D.kt", "main.kt")
+                        } else {
+                            // TODO(KT-89004): the indirect usage `main.kt` is not recompiled across the klib dependency, so the build wrongly succeeds
+                            assertCompiledSources("C.kt", "D.kt")
+                        }
                     }
                     else -> error("Unsupported scenario type: ${this@scenario}")
                 }

@@ -86,6 +86,11 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
         project {
             assumeIncrementalCompilationSupported()
             val isJvm = this is JvmProject
+            val klibIncrementalRecompilationMetricNames = if (this is JsProject && icMode == KlibIcMode.SNAPSHOT) {
+                Klib.snapshotBasedIncrementalRecompilationMetricNames
+            } else {
+                Klib.historyBasedIncrementalRecompilationMetricNames
+            }
             val module1 = module("basic-multimodule-project/module-1")
             val module2 = module("basic-multimodule-project/module-2", listOf(module1))
 
@@ -98,7 +103,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                     }
                     assertOutputs("FooKt.class", "Bar.class", "BazKt.class")
                 } else {
-                    val expectedNames = Klib.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = klibIncrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
                     val klibActualNames = actualNames.withoutNestedPreLoweringMetrics()
                     assertEquals(expectedNames, klibActualNames) {
                         "Unexpected set of metric names for module1 incremental build.\n\nMissing: ${expectedNames - klibActualNames}\nUnexpected: ${klibActualNames - expectedNames}"
@@ -115,7 +120,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                     }
                     assertOutputs("AKt.class", "BKt.class")
                 } else {
-                    val expectedNames = Klib.incrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
+                    val expectedNames = klibIncrementalRecompilationMetricNames + maybeGetDaemonMetricNames()
                     val klibActualNames = actualNames.withoutNestedPreLoweringMetrics()
                     assertEquals(expectedNames, klibActualNames) {
                         "Unexpected set of metric names for module2 incremental build.\n\nMissing: ${expectedNames - klibActualNames}\nUnexpected: ${klibActualNames - expectedNames}"
@@ -380,10 +385,22 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
                 "Run compilation -> Write history file",
             )
 
-            val incrementalRecompilationMetricNames = incrementalMetricNames + setOf(
+            val historyBasedIncrementalRecompilationMetricNames = incrementalMetricNames + setOf(
                 "Unknown inputs changes (Rebuild reason)",
                 "Run compilation -> Clear outputs on rebuild",
             )
+
+            val snapshotBasedIncrementalRecompilationMetricNames =
+                historyBasedIncrementalRecompilationMetricNames - "Run compilation -> Write history file" + setOf(
+                    "Number of times classpath snapshot is shrunk and saved after compilation",
+                    "Number of times classpath snapshot is shrunk and saved after compilation -> Number of classpath entries",
+                    "Number of times classpath snapshot is shrunk and saved after compilation -> Size of classpath snapshot",
+                    "Number of times classpath snapshot is shrunk and saved after compilation -> Size of shrunk classpath snapshot",
+                    "Run compilation -> Shrink and save current classpath snapshot after compilation",
+                    "Run compilation -> Shrink and save current classpath snapshot after compilation -> Save shrunk current classpath snapshot",
+                    "Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally",
+                    "Run compilation -> Shrink and save current classpath snapshot after compilation -> Shrink current classpath snapshot non-incrementally -> Load current classpath snapshot",
+                )
 
             val crossModuleIncrementalMetricNames = incrementalMetricNames + setOf(
                 "Run compilation -> Calculate initial dirty sources set",

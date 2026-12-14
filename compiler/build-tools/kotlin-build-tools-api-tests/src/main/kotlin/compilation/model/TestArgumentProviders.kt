@@ -117,9 +117,13 @@ class BtaV2PlatformAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                 named("$labelPrefix[JVM]") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
                     baseTest.jvmProject(toolchain, policy, action)
                 },
-                if (toolchain.supportsJs()) named("$labelPrefix[JS]") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
-                    baseTest.jsProject(toolchain, policy, action)
-                } else null,
+                *(if (toolchain.supportsJs()) {
+                    toolchain.klibIcModes().map { icMode ->
+                        named("$labelPrefix[JS]${icMode.label}") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
+                            baseTest.jsProject(toolchain, policy, icMode = icMode, action = action)
+                        }
+                    }
+                } else emptyList()).toTypedArray(),
                 if (toolchain.supportsWasm()) named("$labelPrefix[Wasm]") { baseTest: BaseCompilationTest, policy: ExecutionPolicy, action: ProjectAction ->
                     baseTest.wasmProject(toolchain, policy, action)
                 } else null,
@@ -151,15 +155,17 @@ class DefaultStrategyAndPlatformAgnosticProjectTestArgumentProvider : ArgumentsP
                                 baseTest.jvmProject(executionStrategyConfiguration.payload(), testAction)
                             }
                         },
-                        if (temporaryKotlinToolchains.supportsJs()) {
-                            named(
-                                "${executionStrategyConfiguration.name}[JS]"
-                            ) {
-                                { baseTest: BaseCompilationTest, testAction: ProjectAction ->
-                                    baseTest.jsProject(executionStrategyConfiguration.payload(), testAction)
+                        *(if (temporaryKotlinToolchains.supportsJs()) {
+                            temporaryKotlinToolchains.klibIcModes().map { icMode ->
+                                named(
+                                    "${executionStrategyConfiguration.name}[JS]${icMode.label}"
+                                ) {
+                                    { baseTest: BaseCompilationTest, testAction: ProjectAction ->
+                                        baseTest.jsProject(executionStrategyConfiguration.payload(), icMode = icMode, action = testAction)
+                                    }
                                 }
                             }
-                        } else null,
+                        } else emptyList()).toTypedArray(),
                         if (temporaryKotlinToolchains.supportsWasm()) {
                             named(
                                 "${executionStrategyConfiguration.name}[Wasm]"
@@ -211,15 +217,18 @@ class DefaultStrategyAndPlatformAgnosticScenarioTestArgumentProvider : Arguments
                             { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
                                 baseTest.jvmScenario(executionStrategyConfiguration.payload(), testAction)
                             }
-                        }, if (temporaryKotlinToolchains.supportsJs()) {
-                            named(
-                                "${executionStrategyConfiguration.name}[JS]"
-                            ) {
-                                { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
-                                    baseTest.jsScenario(executionStrategyConfiguration.payload(), action = testAction)
+                        },
+                        *(if (temporaryKotlinToolchains.supportsJs()) {
+                            temporaryKotlinToolchains.klibIcModes().map { icMode ->
+                                named(
+                                    "${executionStrategyConfiguration.name}[JS]${icMode.label}"
+                                ) {
+                                    { baseTest: BaseCompilationTest, testAction: ScenarioAction ->
+                                        baseTest.jsScenario(executionStrategyConfiguration.payload(), icMode, testAction)
+                                    }
                                 }
                             }
-                        } else null,
+                        } else emptyList()).toTypedArray(),
                         if (temporaryKotlinToolchains.supportsWasm()) {
                             named(
                                 "${executionStrategyConfiguration.name}[Wasm]"
@@ -276,6 +285,15 @@ typealias ProjectAction = AbstractProject<out BaseCompilationOperation, out Base
 
 typealias ScenarioCreator = BaseCompilationTest.(ScenarioAction) -> Unit
 typealias ScenarioAction = Scenario<out BaseCompilationOperation.Builder, out BaseIncrementalCompilationConfiguration.Builder>.() -> Unit
+
+/**
+ * The incremental compilation modes that the platform-agnostic tests run a klib-producing platform in.
+ */
+private fun KotlinToolchains.klibIcModes(): List<KlibIcMode> =
+    if (isKlibSnapshottingSupported()) KlibIcMode.entries else listOf(KlibIcMode.HISTORY)
+
+private val KlibIcMode.label: String
+    get() = "[${name.lowercase()}]"
 
 fun KotlinToolchains.supportsJs() = KotlinToolingVersion(getCompilerVersion()).toKotlinVersion() >= KotlinVersion(2, 4, 20)
 fun KotlinToolchains.supportsWasm() = KotlinToolingVersion(getCompilerVersion()).toKotlinVersion() >= KotlinVersion(2, 4, 20)
