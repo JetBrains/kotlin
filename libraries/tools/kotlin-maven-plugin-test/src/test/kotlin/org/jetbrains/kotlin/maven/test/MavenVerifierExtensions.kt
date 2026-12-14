@@ -151,6 +151,10 @@ fun Verifier.assertStdlibNotAutoAdded() {
     assertBuildLogDoesNotContain("Added kotlin-stdlib dependency")
 }
 
+fun Verifier.assertPowerAssertRuntimeAutoAdded() {
+    assertBuildLogContains("[INFO] Added kotlin-power-assert-runtime-jvm dependency")
+}
+
 fun Verifier.assertDependencyTreeContains(groupId: String, artifactId: String, version: String, scope: String = "compile") {
     assertBuildLogContains("$groupId:$artifactId:jar:$version:$scope")
 }

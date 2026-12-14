@@ -14,6 +14,7 @@ import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.logging.LogEnabled;
 import org.codehaus.plexus.logging.Logger;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
+import org.jetbrains.kotlin.maven.CompilerPluginSettings.PowerAssertSettings;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -27,6 +28,8 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     private static final String KOTLIN_MAVEN_PLUGIN_GROUP_ID = "org.jetbrains.kotlin";
     private static final String KOTLIN_MAVEN_PLUGIN_ARTIFACT_ID = "kotlin-maven-plugin";
     private static final String KOTLIN_STDLIB_ARTIFACT_ID = "kotlin-stdlib";
+    private static final String KOTLIN_POWER_ASSERT_RUNTIME_ARTIFACT_ID = "kotlin-power-assert-runtime";
+    private static final String KOTLIN_POWER_ASSERT_RUNTIME_JVM_ARTIFACT_ID = "kotlin-power-assert-runtime-jvm";
     private static final String SMART_DEFAULTS_ENABLED_PROPERTY = "kotlin.smart.defaults.enabled";
     private static final String COMPILE_GOAL = "compile";
     private static final String TEST_COMPILE_GOAL = "test-compile";
@@ -55,6 +58,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
                 configureSmartDefaults(project, kotlinMavenPlugin);
             }
             declareBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin);
+            declarePowerAssertRuntimeDependency(project, kotlinMavenPlugin);
         }
     }
 
@@ -385,6 +389,75 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
         for (Dependency dependency : dependencies) {
             if (KOTLIN_MAVEN_PLUGIN_GROUP_ID.equals(dependency.getGroupId()) &&
                 KOTLIN_STDLIB_ARTIFACT_ID.equals(dependency.getArtifactId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adds the power-assert runtime library when the power-assert compiler plugin is enabled.
+     *
+     * <p>Like the other dependency injections of this participant, only the plugin-level configuration is taken
+     * into account: enabling power-assert only in a per-execution {@code <configuration>} does not inject the runtime.
+     */
+    void declarePowerAssertRuntimeDependency(MavenProject project, Plugin kotlinMavenPlugin) {
+        Object configuration = kotlinMavenPlugin.getConfiguration();
+        if (!isPowerAssertEnabled(configuration)) {
+            return;
+        }
+        if (!isAddRuntimeDependencyEnabled(configuration)) {
+            return;
+        }
+        addPowerAssertRuntimeDependency(project, kotlinMavenPlugin.getVersion());
+    }
+
+    static boolean isPowerAssertEnabled(Object configuration) {
+        return Stream.concat(
+                compilerPluginNames(configuration),
+                KotlinCompilerPlugin.dslConfiguredPluginNames(configuration)
+        ).anyMatch(KotlinCompilerPlugin.POWER_ASSERT.pluginName::equals);
+    }
+
+    static boolean isAddRuntimeDependencyEnabled(Object configuration) {
+        if (!(configuration instanceof Xpp3Dom)) {
+            return true;
+        }
+        Xpp3Dom powerAssert = ((Xpp3Dom) configuration).getChild(KotlinCompilerPlugin.POWER_ASSERT.dslTagName);
+        if (powerAssert == null) {
+            return true;
+        }
+        Xpp3Dom addRuntimeDependency = powerAssert.getChild(PowerAssertSettings.ADD_RUNTIME_DEPENDENCY_TAG_NAME);
+        if (addRuntimeDependency == null) {
+            return true;
+        }
+        String value = addRuntimeDependency.getValue();
+        return value == null || value.trim().isEmpty() || Boolean.parseBoolean(value.trim());
+    }
+
+    private void addPowerAssertRuntimeDependency(MavenProject project, String version) {
+        if (hasPowerAssertRuntimeDependency(project)) {
+            return;
+        }
+
+        Dependency runtime = new Dependency();
+        runtime.setGroupId(KOTLIN_MAVEN_PLUGIN_GROUP_ID);
+        runtime.setArtifactId(KOTLIN_POWER_ASSERT_RUNTIME_JVM_ARTIFACT_ID);
+        runtime.setVersion(version);
+        runtime.setScope("compile");
+
+        project.getDependencies().add(runtime);
+        if (logger != null) {
+            logger.info("Added " + KOTLIN_POWER_ASSERT_RUNTIME_JVM_ARTIFACT_ID + " dependency, version " + version);
+        }
+    }
+
+    private static boolean hasPowerAssertRuntimeDependency(MavenProject project) {
+        List<Dependency> dependencies = project.getDependencies();
+        for (Dependency dependency : dependencies) {
+            if (KOTLIN_MAVEN_PLUGIN_GROUP_ID.equals(dependency.getGroupId()) &&
+                    (KOTLIN_POWER_ASSERT_RUNTIME_ARTIFACT_ID.equals(dependency.getArtifactId()) ||
+                            KOTLIN_POWER_ASSERT_RUNTIME_JVM_ARTIFACT_ID.equals(dependency.getArtifactId()))) {
                 return true;
             }
         }

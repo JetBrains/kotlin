@@ -205,8 +205,17 @@ public abstract class CompilerPluginSettings {
      * Settings of the {@code <powerAssert>} tag; enables the power-assert compiler plugin.
      */
     public static final class PowerAssertSettings extends CompilerPluginSettings {
+        public static final String ADD_RUNTIME_DEPENDENCY_TAG_NAME = "addRuntimeDependency";
+
         /** Fully qualified names of the functions to intercept, e.g. "kotlin.assert". */
         public List<String> functions;
+
+        /**
+         * Not a compiler plugin option: when {@code false}, opts out of the automatic injection of the
+         * {@code kotlin-power-assert-runtime-jvm} project dependency performed by {@link KotlinLifecycleParticipant}
+         * (which provides the {@code @PowerAssert} annotation). Defaults to {@code true}.
+         */
+        public Boolean addRuntimeDependency;
 
         @NotNull
         @Override

@@ -327,12 +327,15 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     fun testPowerAssert(mavenVersion: TestVersions.Maven) {
         testProject("test-power-assert", mavenVersion) {
             build(
+                "dependency:tree",
                 "package",
                 expectedToFail = false
             ) {
                 assertPluginApplied("power-assert")
+                assertPowerAssertRuntimeAutoAdded()
                 assertTestsPassed(1)
                 assertJarExistsAndNotEmpty("target/test-power-assert-1.0-SNAPSHOT.jar")
+                assertDependencyTreeContains("org.jetbrains.kotlin", "kotlin-power-assert-runtime-jvm", context.kotlinVersion)
             }
         }
     }
