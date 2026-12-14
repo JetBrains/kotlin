@@ -226,8 +226,6 @@ class ReceiverShadowedByContextParameter(
     val compatibleContextParameters: List<FirValueParameterSymbol>
 ) : ResolutionDiagnostic(RESOLVED_WITH_ERROR)
 
-class MultipleContextReceiversApplicableForExtensionReceivers : ResolutionDiagnostic(INAPPLICABLE)
-
 object NoReceiverAllowed : ResolutionDiagnostic(INAPPLICABLE)
 
 class NoContextArgument(

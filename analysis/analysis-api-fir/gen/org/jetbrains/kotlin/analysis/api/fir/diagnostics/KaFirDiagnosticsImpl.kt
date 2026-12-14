@@ -2672,11 +2672,6 @@ internal class UnsupportedContextualDeclarationCallImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.UnsupportedContextualDeclarationCall
 
-internal class AmbiguousCallWithImplicitContextReceiverImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.AmbiguousCallWithImplicitContextReceiver
-
 internal class CoroutineContextAsContextParameterIsReservedImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
