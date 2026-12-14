@@ -1,0 +1,9 @@
+onA: A.() -> kotlin.Unit
+  ApplicableAsFunctionalVariableCall
+    receiverCastRequired: false
+    substitutor: <empty substitutor>
+
+onB: B.() -> kotlin.Unit
+  ApplicableAsFunctionalVariableCall
+    receiverCastRequired: false
+    substitutor: <empty substitutor>
