@@ -81,6 +81,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
         FakeLocalVariablesForBytecodeInlinerLowering::class.java,
+        PatchLambdaOffsetsLowering::class.java,
     ),
     SUSPEND(
         // Continuations and the wrapper generated for suspend main need local class names.
