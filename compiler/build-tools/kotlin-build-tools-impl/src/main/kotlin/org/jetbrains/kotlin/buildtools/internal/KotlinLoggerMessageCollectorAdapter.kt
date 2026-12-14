@@ -48,9 +48,11 @@ internal class KotlinLoggerMessageCollectorAdapter(
                 }
             ) // TODO: get the original exception properly and avoid duplication of stacktrace in message
             CompilerMessageSeverity.ERROR -> kotlinLogger.error(renderedMessage)
-            CompilerMessageSeverity.STRONG_WARNING, CompilerMessageSeverity.WARNING, CompilerMessageSeverity.FIXED_WARNING -> kotlinLogger.warn(
-                renderedMessage
-            )
+            CompilerMessageSeverity.STRONG_WARNING,
+            CompilerMessageSeverity.WARNING,
+            CompilerMessageSeverity.FIXED_WARNING,
+            CompilerMessageSeverity.FIXED_STRONG_WARNING,
+                -> kotlinLogger.warn(renderedMessage)
             CompilerMessageSeverity.INFO -> kotlinLogger.info(renderedMessage)
             CompilerMessageSeverity.OUTPUT, CompilerMessageSeverity.LOGGING -> kotlinLogger.debug(renderedMessage)
         }
@@ -69,6 +71,7 @@ internal class KotlinLoggerMessageCollectorAdapter(
         CompilerMessageSeverity.WARNING,
         CompilerMessageSeverity.STRONG_WARNING,
         CompilerMessageSeverity.FIXED_WARNING,
+        CompilerMessageSeverity.FIXED_STRONG_WARNING,
             -> this
     }
 

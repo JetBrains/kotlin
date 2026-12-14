@@ -23,6 +23,11 @@ fun warningWithoutSource(): SourcelessDiagnosticFactoryDelegateProvider {
 }
 
 context(container: KtDiagnosticsContainer)
+fun fixedStrongWarningWithoutSource(): SourcelessDiagnosticFactoryDelegateProvider {
+    return SourcelessDiagnosticFactoryDelegateProvider(Severity.FIXED_STRONG_WARNING, container)
+}
+
+context(container: KtDiagnosticsContainer)
 fun infoWithoutSource(): SourcelessDiagnosticFactoryDelegateProvider {
     return SourcelessDiagnosticFactoryDelegateProvider(Severity.INFO, container)
 }

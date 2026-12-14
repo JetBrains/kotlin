@@ -56,7 +56,11 @@ internal class CompilerMessageRendererAdapter(
 
     private fun CompilerMessageSeverity.asCompilerMessageRendererSeverity(): CompilerMessageRenderer.Severity =
         when (this) {
-            CompilerMessageSeverity.WARNING, CompilerMessageSeverity.STRONG_WARNING, CompilerMessageSeverity.FIXED_WARNING -> {
+            CompilerMessageSeverity.WARNING,
+            CompilerMessageSeverity.STRONG_WARNING,
+            CompilerMessageSeverity.FIXED_WARNING,
+            CompilerMessageSeverity.FIXED_STRONG_WARNING,
+                -> {
                 CompilerMessageRenderer.Severity.WARNING
             }
             CompilerMessageSeverity.ERROR, CompilerMessageSeverity.EXCEPTION -> {

@@ -16,7 +16,12 @@ enum class Severity {
      * see [org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.FIXED_WARNING]
      */
     FIXED_WARNING,
-    STRONG_WARNING;
+    STRONG_WARNING,
+
+    /**
+     * see [org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity.FIXED_STRONG_WARNING]
+     */
+    FIXED_STRONG_WARNING;
 
     fun toCompilerMessageSeverity(): CompilerMessageSeverity = when (this) {
         INFO -> CompilerMessageSeverity.INFO
@@ -24,12 +29,13 @@ enum class Severity {
         WARNING -> CompilerMessageSeverity.WARNING
         STRONG_WARNING -> CompilerMessageSeverity.STRONG_WARNING
         FIXED_WARNING -> CompilerMessageSeverity.FIXED_WARNING
+        FIXED_STRONG_WARNING -> CompilerMessageSeverity.FIXED_STRONG_WARNING
     }
 
     val isErrorWhenWError: Boolean
         get() = when (this) {
             INFO, ERROR -> false
-            FIXED_WARNING -> false
+            FIXED_WARNING, FIXED_STRONG_WARNING -> false
             WARNING,
             STRONG_WARNING -> true
         }
@@ -40,6 +46,7 @@ enum class Severity {
             INFO,
             WARNING,
             FIXED_WARNING,
-            STRONG_WARNING -> false
+            STRONG_WARNING,
+            FIXED_STRONG_WARNING -> false
         }
 }

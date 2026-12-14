@@ -11,6 +11,13 @@ enum class CompilerMessageSeverity {
     ERROR,
 
     /**
+     * Combines the semantics of [STRONG_WARNING] and [FIXED_WARNING]:
+     * it is not discarded when there are compilation errors,
+     * and it does not cause the compilation to fail with `-Werror` flag.
+     */
+    FIXED_STRONG_WARNING,
+
+    /**
      * Unlike a normal warning, a strong warning is not discarded when there are compilation errors.
      * Use it for problems related to configuration, not the diagnostics.
      */
@@ -36,7 +43,7 @@ enum class CompilerMessageSeverity {
         get() = this == EXCEPTION || this == ERROR
 
     val isWarning: Boolean
-        get() = this == STRONG_WARNING || this == WARNING || this == FIXED_WARNING
+        get() = this == FIXED_STRONG_WARNING || this == STRONG_WARNING || this == WARNING || this == FIXED_WARNING
 
     val isRegularWarning: Boolean
         get() = this == STRONG_WARNING || this == WARNING
@@ -45,7 +52,7 @@ enum class CompilerMessageSeverity {
         get() = when (this) {
             EXCEPTION -> "exception"
             ERROR -> "error"
-            STRONG_WARNING, WARNING, FIXED_WARNING -> "warning"
+            FIXED_STRONG_WARNING, STRONG_WARNING, WARNING, FIXED_WARNING -> "warning"
             INFO -> "info"
             LOGGING -> "logging"
             OUTPUT -> "output"

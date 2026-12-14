@@ -11,7 +11,11 @@ class GradleStyleMessageRenderer : MessageRenderer {
 
     override fun render(severity: CompilerMessageSeverity, message: String, location: CompilerMessageSourceLocation?): String {
         val prefix = when (severity) {
-            CompilerMessageSeverity.WARNING, CompilerMessageSeverity.STRONG_WARNING, CompilerMessageSeverity.FIXED_WARNING -> "w"
+            CompilerMessageSeverity.WARNING,
+            CompilerMessageSeverity.STRONG_WARNING,
+            CompilerMessageSeverity.FIXED_WARNING,
+            CompilerMessageSeverity.FIXED_STRONG_WARNING,
+                -> "w"
             CompilerMessageSeverity.ERROR, CompilerMessageSeverity.EXCEPTION -> "e"
             CompilerMessageSeverity.LOGGING, CompilerMessageSeverity.OUTPUT -> "v"
             CompilerMessageSeverity.INFO -> "i"
