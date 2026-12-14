@@ -52,6 +52,23 @@ class ImpactTest {
         assertEquals(emptySet(), reverseResolver.getImpactingClasses(base))
     }
 
+    /** Copies of `Sub` in several snapshots extend different classes: the supertypes of all copies count. */
+    @Test
+    fun testSupertypesOfDuplicateClassesAreMerged() {
+        val other = ClassId.fromString("com/example/Other")
+        val snapshots = listOf(
+            snapshot(KlibClassInfo(base, listOf(any)), KlibClassInfo(sub, listOf(base))),
+            snapshot(KlibClassInfo(other, listOf(any)), KlibClassInfo(sub, listOf(other))),
+        )
+
+        val resolver = AllImpacts.getResolver(snapshots)
+        assertEquals(setOf(sub), resolver.getImpactedClasses(base))
+        assertEquals(setOf(sub), resolver.getImpactedClasses(other))
+
+        val reverseResolver = AllImpacts.getReverseResolver(snapshots)
+        assertEquals(setOf(base, other), reverseResolver.getImpactingClasses(sub))
+    }
+
     private fun snapshot(vararg classInfos: KlibClassInfo): KlibFileSnapshot =
         KlibFileSnapshot(
             packageName = FqName("com.example"),
