@@ -62,11 +62,12 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
         MoveOrCopyCompanionObjectFieldsLowering::class.java,
+        UniqueLoopLabelsLowering::class.java,
     ),
     POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     NESTED_CLASS(JvmInventNamesForLocalClasses::class.java),
-    DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java),
+    DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
     RICH_CALLABLE_REFERENCE(
         JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
@@ -92,8 +93,13 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         SingletonOrConstantDelegationLowering::class.java,
         JvmReturnableBlockLowering::class.java,
         MakePropertyDelegateMethodsStaticLowering::class.java,
+        UniqueLoopLabelsLowering::class.java,
     ),
-    ARRAY_CONSTRUCTOR_CALL(ArrayConstructorLowering::class.java, JvmReturnableBlockLowering::class.java),
+    ARRAY_CONSTRUCTOR_CALL(
+        ArrayConstructorLowering::class.java,
+        JvmReturnableBlockLowering::class.java,
+        UniqueLoopLabelsLowering::class.java,
+    ),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
     WHEN_BLOCK(MappedEnumWhenLowering::class.java),
@@ -106,8 +112,14 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     VARARG(VarargLowering::class.java),
     ANNOTATED_TYPE_ALIAS(TypeAliasAnnotationMethodsLowering::class.java),
     OBJECT_DECLARATION(MoveOrCopyCompanionObjectFieldsLowering::class.java),
+    LOOP(UniqueLoopLabelsLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
-    FOR_LOOP(ForLoopsLowering::class.java, FlattenStringConcatenationLowering::class.java, JvmStringConcatenationLowering::class.java),
+    FOR_LOOP(
+        ForLoopsLowering::class.java,
+        FlattenStringConcatenationLowering::class.java,
+        JvmStringConcatenationLowering::class.java,
+        UniqueLoopLabelsLowering::class.java,
+    ),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
     SAM_CONVERSION(
         FunctionReferenceLowering::class.java,
@@ -117,9 +129,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         StaticCallableReferenceLowering::class.java,
         RecordEnclosingMethodsLowering::class.java,
     ),
-    TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
-    ASSERT_CALL(JvmReturnableBlockLowering::class.java),
-    RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
+    TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java, UniqueLoopLabelsLowering::class.java),
+    ASSERT_CALL(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
+    RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
     LOCAL_DECLARATIONS(JvmLocalDeclarationsLowering::class.java),
     ALL_DEFAULT_PRIMARY_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
     INTERFACE_OR_ANNOTATION_CLASS(
@@ -244,6 +256,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
             triggers += LoweringTrigger.CONST_EVALUATION
         }
         super.visitStringConcatenation(expression)
+    }
+
+    override fun visitLoop(loop: IrLoop) {
+        triggers += LoweringTrigger.LOOP
+        super.visitLoop(loop)
     }
 
     override fun visitBlock(expression: IrBlock) {
