@@ -78,20 +78,10 @@ class CustomJsCompilerSecondStageSanity : AbstractCustomJsCompilerSecondStageTes
     }
 
     @Test
-    fun checkRecompileIgnoredLatestLV() {
-        Assumptions.assumeTrue(LanguageVersion.LATEST_STABLE == customJsCompilerSettings.defaultLanguageVersion)
-        // RECOMPILE does not raise exception when testing against 2.4.0
+    fun checkRecompilePasses() {
+        // Like the Wasm and Native sanity checks: `// RECOMPILE` compiles the test data with
+        // the second-stage compiler again and passes when the compiler supports that language version.
         runSanityTest(testDataRoot + "recompile.kt")
-    }
-
-    @Test
-    fun checkRecompileIgnoredOldLV() {
-        Assumptions.assumeFalse(LanguageVersion.LATEST_STABLE == customJsCompilerSettings.defaultLanguageVersion)
-        // RECOMPILE raises exception when testing against 2.3.0
-        val exception = assertThrowsIfNotMuted<TestAbortedException> {
-            runSanityTest(testDataRoot + "recompile.kt")
-        }
-        assertEquals(null, exception.message)
     }
 
     private inline fun <reified T : Throwable> assertThrowsIfNotMuted(executable: () -> Unit): T {
