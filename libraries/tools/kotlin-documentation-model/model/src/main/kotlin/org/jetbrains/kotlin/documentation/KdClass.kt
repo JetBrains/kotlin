@@ -39,8 +39,8 @@ data class KdClass(
     val since: String?,
     val deprecated: KdDeprecated?,
     val annotations: List<KdAnnotation>,
-    val documentation: List<KdDocumentationElement> = emptyList(),
-    val tags: List<KdDocumentationElement.Tag> = emptyList(),
+    val documentation: List<KdDocumentationNode> = emptyList(),
+    val tags: List<KdDocumentationNode.Tag> = emptyList(),
 ) : KdElement()
 
 /** The specific kind of a [KdClass]. */

@@ -23,12 +23,12 @@ import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.SourceSetDependent
 import org.jetbrains.dokka.model.properties.ExtraProperty
 import org.jetbrains.dokka.model.properties.MergeStrategy
-import org.jetbrains.kotlin.documentation.KdDocumentationElement
+import org.jetbrains.kotlin.documentation.KdDocumentationNode
 
 /** Documentation content and block tags produced by the KDM documentation providers. */
 internal data class KdParsedDocumentation(
-    val content: List<KdDocumentationElement> = emptyList(),
-    val tags: List<KdDocumentationElement.Tag> = emptyList(),
+    val content: List<KdDocumentationNode> = emptyList(),
+    val tags: List<KdDocumentationNode.Tag> = emptyList(),
 )
 
 /**
@@ -36,8 +36,8 @@ internal data class KdParsedDocumentation(
  * by the symbols translator in parallel to the fully parsed Dokka documentation.
  */
 internal class KdDocumentationExtra(
-    val content: SourceSetDependent<List<KdDocumentationElement>>,
-    val tags: SourceSetDependent<List<KdDocumentationElement.Tag>>,
+    val content: SourceSetDependent<List<KdDocumentationNode>>,
+    val tags: SourceSetDependent<List<KdDocumentationNode.Tag>>,
 ) : ExtraProperty<Documentable> {
     companion object : ExtraProperty.Key<Documentable, KdDocumentationExtra> {
         override fun mergeStrategyFor(left: KdDocumentationExtra, right: KdDocumentationExtra): MergeStrategy<Documentable> =

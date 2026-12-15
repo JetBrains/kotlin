@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
  * semantics - links, tags, and samples - are represented structurally.
  */
 @Serializable
-sealed class KdDocumentationElement {
+sealed class KdDocumentationNode {
     /**
      * A fragment of verbatim plain text.
      *
@@ -25,7 +25,7 @@ sealed class KdDocumentationElement {
      */
     @Serializable
     @SerialName("text")
-    class Text(val content: String) : KdDocumentationElement()
+    class Text(val content: String) : KdDocumentationNode()
 
     /**
      * A fragment of raw Markdown.
@@ -34,7 +34,7 @@ sealed class KdDocumentationElement {
      */
     @Serializable
     @SerialName("markdown")
-    class Markdown(val content: String) : KdDocumentationElement()
+    class Markdown(val content: String) : KdDocumentationNode()
 
     /**
      * A fragment of raw HTML.
@@ -43,7 +43,7 @@ sealed class KdDocumentationElement {
      */
     @Serializable
     @SerialName("html")
-    class Html(val content: String) : KdDocumentationElement()
+    class Html(val content: String) : KdDocumentationNode()
 
     /**
      * A KDoc or JavaDoc tag, such as `@param`, `@return`, `{@code ...}`, or a custom tag.
@@ -59,8 +59,8 @@ sealed class KdDocumentationElement {
     class Tag(
         val name: String,
         val subject: KdElementId?,
-        val content: List<KdDocumentationElement> = emptyList(),
-    ) : KdDocumentationElement()
+        val content: List<KdDocumentationNode> = emptyList(),
+    ) : KdDocumentationNode()
 
     /**
      * A source-code sample.
@@ -76,7 +76,7 @@ sealed class KdDocumentationElement {
     class Sample(
         val language: String,
         val text: String,
-    ) : KdDocumentationElement()
+    ) : KdDocumentationNode()
 
     /**
      * A semantic link to an API declaration or to one of its parts.
@@ -87,61 +87,7 @@ sealed class KdDocumentationElement {
     @Serializable
     @SerialName("link")
     class Link(
-        val target: Target,
-        val label: List<KdDocumentationElement> = emptyList(),
-    ) : KdDocumentationElement() {
-
-        /** The target of a documentation link: a declaration or one of its parts. */
-        @Serializable
-        sealed class Target {
-            /**
-             * A whole API element.
-             *
-             * This is a complete [KdElement], such as a declaration or package, as opposed to one of the
-             * other [Target] variants that identify a part of the declaration whose documentation contains the link.
-             *
-             * @property elementId the opaque ID of the linked element, resolved in the context of the containing
-             *   [KdFragment] or [KdBundle].
-             */
-            @Serializable
-            @SerialName("element")
-            data class Element(val elementId: KdElementId) : Target()
-
-            /** The extension receiver of the declaration whose documentation contains the link. */
-            @Serializable
-            @SerialName("receiver")
-            data object Receiver : Target()
-
-            /**
-             * A value parameter of the declaration whose documentation contains the link.
-             *
-             * @property index the zero-based index of the parameter in the declaration value-parameter list.
-             */
-            @Serializable
-            @SerialName("valueParameter")
-            data class ValueParameter(val index: Int) : Target()
-
-            /**
-             * A context parameter of the declaration whose documentation contains the link.
-             *
-             * @property index the zero-based index of the parameter in the declaration context-parameter list.
-             */
-            @Serializable
-            @SerialName("contextParameter")
-            data class ContextParameter(val index: Int) : Target()
-
-            /**
-             * A type parameter of an API element.
-             *
-             * @property index the zero-based index of the parameter in the element type-parameter list.
-             * @property containerElementId the element declaring the type parameter.
-             */
-            @Serializable
-            @SerialName("typeParameter")
-            data class TypeParameter(
-                val index: Int,
-                val containerElementId: KdElementId,
-            ) : Target()
-        }
-    }
+        val target: KdDocumentationLinkTarget,
+        val label: List<KdDocumentationNode> = emptyList(),
+    ) : KdDocumentationNode()
 }

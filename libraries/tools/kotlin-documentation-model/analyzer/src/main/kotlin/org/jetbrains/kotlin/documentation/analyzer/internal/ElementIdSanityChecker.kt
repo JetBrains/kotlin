@@ -80,7 +80,7 @@ internal fun visitElementIds(value: Any?, path: String, checkId: (KdElementId, S
         is KdClassLikeType, is KdAnnotation, is KdThrows -> Unit // TODO KT-91717 support external links
         // documentation link and tag targets may reference declarations outside the bundle
         // (e.g. `[Int]`); like types, they can only be validated once external links are supported (KT-91717)
-        is KdDocumentationElement -> Unit
+        is KdDocumentationNode -> Unit
         is KdElementId -> checkId(value, path)
         is Map<*, *> -> value.forEach { entry ->
             visitElementIds(entry.key, "$path.keys", checkId)
