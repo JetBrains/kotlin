@@ -1,5 +1,7 @@
 fun A.onA()
-  NonApplicable
+  ApplicableAsExtensionCallable
+    receiverCastRequired: false
+    substitutor: <empty substitutor>
 
 fun B.onB()
   NonApplicable

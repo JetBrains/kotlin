@@ -32,9 +32,9 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPsiFactory
-import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
+import org.jetbrains.kotlin.psi.psiUtil.getReceiverExpression
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 
@@ -138,12 +138,11 @@ private val KtCallableDeclaration.hasFunctionTypeWithReceiver: Boolean
     get() = (typeReference?.typeElement as? KtFunctionType)?.receiverTypeReference != null
 
 /**
- * The receiver that completion passes as the explicit receiver of the name at the caret, e.g., `a` in `a.<caret>`, `a?.<caret>` and
- * `a::<caret>`.
+ * The receiver that completion passes as the explicit receiver of the name at the caret, e.g., `a` in `a.<caret>`, `a?.<caret>`,
+ * `a.<caret>()` and `a::<caret>`.
  */
 private val KtSimpleNameExpression.explicitReceiver: KtExpression?
     get() = when (val parent = parent) {
-        is KtQualifiedExpression -> parent.receiverExpression.takeIf { parent.selectorExpression == this }
         is KtCallableReferenceExpression -> parent.receiverExpression.takeIf { parent.callableReference == this }
-        else -> null
+        else -> getReceiverExpression()
     }
