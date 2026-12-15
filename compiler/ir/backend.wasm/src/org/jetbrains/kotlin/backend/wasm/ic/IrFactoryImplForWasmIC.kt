@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.wasm.ic
 
+import org.jetbrains.kotlin.backend.common.KlibDAG
 import org.jetbrains.kotlin.backend.common.compilationException
 import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
 import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICMultimodule
@@ -56,6 +57,7 @@ abstract class WasmICContextBase<TModuleArtifact, TFileArtifact, TFragments> :
         irBuiltIns: IrBuiltIns,
         symbolTable: SymbolTable,
         configuration: CompilerConfiguration,
+        klibDag: KlibDAG,
     ): WasmBackendContext {
         // Hack (KT-71039, restored after KT-78040) - pre-load functional interfaces in case if IrLoader cut its count
         // `WasmAddFunctionSupertypeToSuspendFunctionLowering` of Kotlin/Wasm backend
@@ -76,6 +78,7 @@ abstract class WasmICContextBase<TModuleArtifact, TFileArtifact, TFragments> :
             symbolTable,
             mainModule,
             configuration = configuration,
+            klibDag = klibDag,
         )
     }
 }

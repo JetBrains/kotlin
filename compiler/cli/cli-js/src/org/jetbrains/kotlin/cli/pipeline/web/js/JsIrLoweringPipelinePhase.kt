@@ -47,6 +47,7 @@ object JsIrLoweringPipelinePhase : PipelinePhase<WebLoadedIrPipelineArtifact, Js
             irBuiltIns = irBuiltIns,
             symbolTable = symbolTable,
             configuration = configuration,
+            klibDag = input.moduleStructure.klibDag,
             dceRuntimeDiagnostic = RuntimeDiagnostic.resolve(configuration.dceRuntimeDiagnostic, configuration),
             safeExternalBoolean = configuration.safeExternalBoolean,
             safeExternalBooleanDiagnostic = RuntimeDiagnostic.resolve(configuration.safeExternalBooleanDiagnostic, configuration),

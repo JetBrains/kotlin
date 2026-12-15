@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.ir.backend.js
 
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.common.InlineClassesUtils
+import org.jetbrains.kotlin.backend.common.KlibDAG
 import org.jetbrains.kotlin.ir.backend.js.utils.isDispatchReceiver
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -22,6 +23,8 @@ interface JsCommonBackendContext : CommonBackendContext {
 
     val reflectionSymbols: ReflectionSymbols
     val propertyLazyInitialization: PropertyLazyInitialization
+
+    val klibDag: KlibDAG
 
     override val inlineClassesUtils: JsCommonInlineClassesUtils
 
