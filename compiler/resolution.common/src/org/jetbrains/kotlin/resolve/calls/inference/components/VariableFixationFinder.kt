@@ -309,10 +309,11 @@ abstract class AbstractVariableReadinessCalculator<Readiness : Comparable<Readin
 
     context(c: Context)
     protected fun Constraint.isProperArgumentConstraint() =
-        type.isProperType()
-                && position.initialConstraint.position !is DeclaredUpperBoundConstraintPosition<*>
+        // Cheap flag checks go first, as `isProperType` traverses the whole type
+        !isNoInfer
                 && !isNullabilityConstraint
-                && !isNoInfer
+                && position.initialConstraint.position !is DeclaredUpperBoundConstraintPosition<*>
+                && type.isProperType()
 
     context(c: Context)
     private fun KotlinTypeMarker.isProperType(): Boolean =
@@ -385,36 +386,43 @@ inline fun KotlinTypeMarker.isProperTypeForFixation(
 
 context(c: TypeSystemInferenceExtensionContext)
 fun KotlinTypeMarker.extractProjectionsForAllCapturedTypes(): Set<KotlinTypeMarker> {
-    return buildSet {
-        extractProjectionsForAllCapturedTypesInternal(this)
-    }
+    // The set is allocated lazily as most of the types don't contain captured types at all
+    return extractProjectionsForAllCapturedTypesInternal(accumulator = null) ?: emptySet()
 }
 
+/**
+ * @return [accumulator] or a newly created set if [accumulator] was `null` and some projection was found
+ */
 context(c: TypeSystemInferenceExtensionContext)
-private fun KotlinTypeMarker.extractProjectionsForAllCapturedTypesInternal(result: MutableSet<KotlinTypeMarker>) {
+private fun KotlinTypeMarker.extractProjectionsForAllCapturedTypesInternal(
+    accumulator: MutableSet<KotlinTypeMarker>?,
+): MutableSet<KotlinTypeMarker>? {
+    var result = accumulator
     if (isFlexible()) {
         val flexibleType = asFlexibleType()!!
-        flexibleType.lowerBound().extractProjectionsForAllCapturedTypesInternal(result)
+        result = flexibleType.lowerBound().extractProjectionsForAllCapturedTypesInternal(result)
         if (!c.isTriviallyFlexible(flexibleType)) {
-            flexibleType.upperBound().extractProjectionsForAllCapturedTypesInternal(result)
+            result = flexibleType.upperBound().extractProjectionsForAllCapturedTypesInternal(result)
         }
-        return
+        return result
     }
     val simpleBaseType = asRigidType()?.asCapturedTypeUnwrappingDnn()
 
     val projectionType = if (simpleBaseType != null) {
-        val argumentType = simpleBaseType.typeConstructorProjection().getType() ?: return
-        if (!result.add(argumentType)) return
+        val argumentType = simpleBaseType.typeConstructorProjection().getType() ?: return result
+        val nonNullResult = result ?: LinkedHashSet<KotlinTypeMarker>().also { result = it }
+        if (!nonNullResult.add(argumentType)) return result
         argumentType
     } else {
         this@extractProjectionsForAllCapturedTypesInternal
     }
-    val argumentsCount = projectionType.argumentsCount().takeIf { it != 0 } ?: return
+    val argumentsCount = projectionType.argumentsCount().takeIf { it != 0 } ?: return result
 
     for (i in 0 until argumentsCount) {
         val argumentType = projectionType.getArgument(i).getType() ?: continue
-        argumentType.extractProjectionsForAllCapturedTypesInternal(result)
+        result = argumentType.extractProjectionsForAllCapturedTypesInternal(result)
     }
+    return result
 }
 
 context(c: TypeSystemInferenceExtensionContext)
