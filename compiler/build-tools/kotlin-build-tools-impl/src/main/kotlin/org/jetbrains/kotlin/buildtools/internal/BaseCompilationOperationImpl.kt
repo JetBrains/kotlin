@@ -126,7 +126,7 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
     private var compilerMessageCollector: MessageCollectorWithDiagnosticId? = null
 
     // In-process compilation and linking run a CLICompiler, which creates and uses the shared application environment.
-    override val usesApplicationEnvironment: Boolean
+    override val usesSharedCompilerRuntime: Boolean
         get() = true
 
     @Suppress("UNCHECKED_CAST")
