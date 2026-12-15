@@ -30,7 +30,6 @@ object FirLombokBuilderSetterCallChecker : FirFunctionCallChecker(MppCheckerKind
             expression.calleeReference.source,
             LombokFirDiagnostics.LOMBOK_RESOLVED_TO_EXCLUDED_BUILDER_SETTER,
             propertySymbol,
-            context,
         )
     }
 }

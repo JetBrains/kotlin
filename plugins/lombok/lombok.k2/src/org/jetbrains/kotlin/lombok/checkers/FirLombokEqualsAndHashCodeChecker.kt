@@ -53,7 +53,7 @@ object FirLombokEqualsAndHashCodeChecker : FirRegularClassChecker(MppCheckerKind
              * `@Data` only implies `@EqualsAndHashCode`, and Lombok skips the methods it implies silently.
              */
             if (session.lombokService.getData(declaration.symbol)?.annotation !== annotationInfo.annotation) {
-                reporter.reportOn(source, LombokFirDiagnostics.EQUALS_OR_HASH_CODE_FUNCTIONS_ALREADY_EXIST, context)
+                reporter.reportOn(source, LombokFirDiagnostics.EQUALS_OR_HASH_CODE_FUNCTIONS_ALREADY_EXIST)
             }
         } else if (isPlainClass) {
             /**

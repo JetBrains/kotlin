@@ -31,7 +31,6 @@ object FirLombokBuilderClassChecker : FirRegularClassChecker(MppCheckerKind.Plat
                         classBuilder.annotation.source,
                         LombokFirDiagnostics.BUILDER_REQUIRES_PRIMARY_CONSTRUCTOR,
                         annotationName,
-                        context,
                     )
                 }
             }

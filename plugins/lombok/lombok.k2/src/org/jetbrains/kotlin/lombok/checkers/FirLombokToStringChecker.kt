@@ -38,7 +38,7 @@ object FirLombokToStringChecker : FirRegularClassChecker(MppCheckerKind.Platform
              * Mirrors the Java Lombok behavior: "Not generating toString(): A method with that name already exists"
              */
             if (context.session.lombokService.getData(declaration.symbol)?.annotation !== toStringAnnInfo.annotation) {
-                reporter.reportOn(source, LombokFirDiagnostics.TO_STRING_FUNCTION_ALREADY_EXISTS, context)
+                reporter.reportOn(source, LombokFirDiagnostics.TO_STRING_FUNCTION_ALREADY_EXISTS)
             }
         } else {
             /**
@@ -51,7 +51,6 @@ object FirLombokToStringChecker : FirRegularClassChecker(MppCheckerKind.Platform
                     source,
                     LombokFirDiagnostics.TO_STRING_FUNCTION_IS_FINAL_IN_SUPERCLASS,
                     superClassSymbol.name,
-                    context,
                 )
             }
         }

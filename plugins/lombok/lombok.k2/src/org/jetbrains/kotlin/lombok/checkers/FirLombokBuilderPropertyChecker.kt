@@ -57,7 +57,6 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
                     annotation.source,
                     LombokFirDiagnostics.BUILDER_FIELD_ANNOTATION_ON_BODY_PROPERTY,
                     annotationClassId.relativeClassName.asString(),
-                    context,
                 )
             }
         }
@@ -91,14 +90,14 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
             } else {
                 LombokFirDiagnostics.BUILDER_PROPERTY_NOT_INCLUDED
             }
-            reporter.reportOn(declaration.source, diagnostic, name, whyNotIncluded, context)
+            reporter.reportOn(declaration.source, diagnostic, name, whyNotIncluded)
             return
         }
 
         if (declaration.symbol.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID) == null) return
         val initializer = declaration.initializer ?: return
         if (initializer.usesInstanceOf(containingClassSymbol)) {
-            reporter.reportOn(initializer.source, LombokFirDiagnostics.BUILDER_DEFAULT_INITIALIZER_USES_INSTANCE, context)
+            reporter.reportOn(initializer.source, LombokFirDiagnostics.BUILDER_DEFAULT_INITIALIZER_USES_INSTANCE)
         }
     }
 

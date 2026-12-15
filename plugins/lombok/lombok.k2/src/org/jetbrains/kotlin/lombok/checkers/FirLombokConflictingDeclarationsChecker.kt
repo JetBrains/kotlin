@@ -57,7 +57,6 @@ object FirLombokConflictingDeclarationsChecker : FirRegularClassChecker(MppCheck
                     sourceToReport,
                     LOMBOK_GENERATED_DECLARATION_CLASH,
                     group,
-                    context,
                 )
             }
             val potentiallyConflictingVariables = mutableListOf<FirVariableSymbol<*>>()
@@ -71,7 +70,6 @@ object FirLombokConflictingDeclarationsChecker : FirRegularClassChecker(MppCheck
                     sourceToReport,
                     LOMBOK_GENERATED_DECLARATION_CLASH,
                     potentiallyConflictingVariables,
-                    context,
                 )
             }
         }

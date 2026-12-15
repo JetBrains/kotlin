@@ -60,7 +60,7 @@ object FirLombokLogChecker : FirRegularClassChecker(MppCheckerKind.Platform) {
                     if (it.origin.isLogger(log.annotation)) {
                         // Check that the return type and annotations are resolved to prevent crashing on codegen.
                         if (it.resolvedReturnType.toSymbol(context.session) == null) {
-                            reporter.reportOn(log.annotation.source, FirErrors.MISSING_DEPENDENCY_CLASS, it.resolvedReturnType, context)
+                            reporter.reportOn(log.annotation.source, FirErrors.MISSING_DEPENDENCY_CLASS, it.resolvedReturnType)
                         }
                         for (annotation in it.resolvedAnnotationsWithArguments) {
                             if (annotation.annotationTypeRef.toRegularClassSymbol(context.session) == null) {
@@ -68,7 +68,6 @@ object FirLombokLogChecker : FirRegularClassChecker(MppCheckerKind.Platform) {
                                     log.annotation.source,
                                     FirErrors.MISSING_DEPENDENCY_CLASS,
                                     annotation.annotationTypeRef.coneType,
-                                    context
                                 )
                             }
                         }
@@ -80,7 +79,7 @@ object FirLombokLogChecker : FirRegularClassChecker(MppCheckerKind.Platform) {
             if (!hasConflict) continue
 
             // Mirrors the Java Lombok behavior: "Field 'log' already exists."
-            reporter.reportOn(log.annotation.source, LombokFirDiagnostics.LOG_PROPERTY_ALREADY_EXISTS, fieldName, context)
+            reporter.reportOn(log.annotation.source, LombokFirDiagnostics.LOG_PROPERTY_ALREADY_EXISTS, fieldName)
         }
     }
 }
