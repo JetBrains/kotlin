@@ -26,6 +26,8 @@ abstract class AbstractWhenMissingCasesTest : AbstractAnalysisApiBasedTest() {
         val actual = executeOnPooledThreadInReadAction {
             copyAwareAnalyzeForTest(whenExpression) { contextWhenExpression ->
                 val missingCases = contextWhenExpression.missingCases.map { it.render() }
+
+                @Suppress("DEPRECATION")
                 val legacyMissingCases = contextWhenExpression.computeMissingCases().map { it.render() }
                 testServices.assertions.assertEquals(missingCases, legacyMissingCases) {
                     "The legacy 'computeMissingCases' must report the same cases as 'missingCases'"
@@ -47,6 +49,7 @@ abstract class AbstractWhenMissingCasesTest : AbstractAnalysisApiBasedTest() {
         else -> error("Unexpected missing case: $this")
     }
 
+    @Suppress("DEPRECATION")
     private fun KaLegacyWhenMissingCase.render(): String = when (this) {
         is KaLegacyWhenMissingCase.ExpectTypeCase -> "ExpectTypeCase"
         KaLegacyWhenMissingCase.NullCase -> "NullCase"

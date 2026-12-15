@@ -10,6 +10,7 @@ package org.jetbrains.kotlin.analysis.api.components
 import org.jetbrains.kotlin.analysis.api.KaContextParameterApi
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaIdeApi
+import org.jetbrains.kotlin.analysis.api.KaObsoleteComponentApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.name.CallableId
@@ -57,11 +58,11 @@ public interface KaExpressionInformationProvider : KaLifetimeOwner {
      * ```
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.components.computeMissingCases' from the context-parameter API instead.",
+        message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.missingCases' from the context-parameter API instead.",
         replaceWith = ReplaceWith(
-            expression = "this.computeMissingCases()",
+            expression = "this.missingCases",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.components.computeMissingCases",
+                "org.jetbrains.kotlin.analysis.api.expressions.missingCases",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -206,12 +207,25 @@ public interface KaExpressionInformationProvider : KaLifetimeOwner {
  *
  * @see KaExpressionInformationProvider.computeMissingCases
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase' instead.",
+    replaceWith = ReplaceWith(
+        expression = "KaWhenMissingCase",
+        imports = [
+            "org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase",
+        ]
+    ),
+    level = DeprecationLevel.WARNING,
+)
+@KaObsoleteComponentApi
 @KaIdeApi
 public sealed class KaWhenMissingCase {
     /**
      * Represents a missing check for an `expect` declaration.
      * Because `actual` types may define more cases (e.g., additional enum values), exhaustiveness checks are explicitly disabled for those.
      * Also see KT-20306.
+     *
+     * This case is never reported, and `org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase` has no counterpart for it.
      */
     @KaIdeApi
     public sealed class ExpectTypeCase : KaWhenMissingCase() {
@@ -311,6 +325,14 @@ public sealed class KaWhenMissingCase {
  * }
  * ```
  */
+@Deprecated(
+    message = "Use the 'org.jetbrains.kotlin.analysis.api.expressions' endpoint instead.",
+    replaceWith = ReplaceWith(
+        "this.missingCases",
+        "org.jetbrains.kotlin.analysis.api.expressions.missingCases",
+    ),
+    level = DeprecationLevel.WARNING,
+)
 @KaIdeApi
 context(session: KaSession)
 public fun KtWhenExpression.computeMissingCases(): List<KaWhenMissingCase> {
