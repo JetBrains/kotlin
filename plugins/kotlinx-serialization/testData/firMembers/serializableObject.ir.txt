@@ -1,0 +1,89 @@
+FILE fqName:<root> fileName:/serializableObject.kt
+  CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Serializable(with = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.FooBar
+    ANONYMOUS_INITIALIZER isStatic=false
+      BLOCK_BODY
+        SET_FIELD 'FIELD KOTLINX_SERIALIZATION name:$cachedSerializer$delegate type:kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>> visibility:private [final] declared in <root>.FooBar' type=kotlin.Unit origin=null
+          receiver: GET_VAR '<this>: <root>.FooBar declared in <root>.FooBar' type=<root>.FooBar origin=null
+          value: CALL 'public final fun lazy <T> (mode: kotlin.LazyThreadSafetyMode, initializer: kotlin.Function0<T of kotlin.lazy>): kotlin.Lazy<T of kotlin.lazy> declared in kotlin' type=kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>> origin=null
+            TYPE_ARG T: kotlinx.serialization.KSerializer<kotlin.Any>
+            ARG mode: GET_ENUM 'ENUM_ENTRY IR_EXTERNAL_DECLARATION_STUB name:PUBLICATION' type=kotlin.LazyThreadSafetyMode
+            ARG initializer: FUN_EXPR type=kotlin.Function0<kotlinx.serialization.KSerializer<kotlin.Any>> origin=LAMBDA
+              FUN KOTLINX_SERIALIZATION name:<anonymous> visibility:local modality:FINAL returnType:kotlinx.serialization.KSerializer<kotlin.Any>
+                BLOCK_BODY
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (): kotlinx.serialization.KSerializer<kotlin.Any> declared in <root>.FooBar'
+                    CONSTRUCTOR_CALL 'internal constructor <init> (serialName: kotlin.String, objectInstance: T of kotlinx.serialization.internal.ObjectSerializer, classAnnotations: kotlin.Array<kotlin.Annotation>) declared in kotlinx.serialization.internal.ObjectSerializer' type=kotlinx.serialization.internal.ObjectSerializer<<root>.FooBar> origin=null
+                      ARG serialName: CONST String type=kotlin.String value="FooBar"
+                      ARG objectInstance: GET_OBJECT 'CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.FooBar
+                      ARG classAnnotations: CALL 'public final fun arrayOf <T> (vararg elements: T of kotlin.arrayOf): kotlin.Array<T of kotlin.arrayOf> declared in kotlin' type=kotlin.Array<kotlin.Annotation> origin=null
+                        TYPE_ARG T: kotlin.Annotation
+                        ARG elements: VARARG type=kotlin.Array<kotlin.Annotation> varargElementType=kotlin.Annotation
+    CONSTRUCTOR visibility:private returnType:<root>.FooBar [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[org.jetbrains.kotlinx.serialization.compiler.fir.SerializationPluginKey] name:serializer visibility:public modality:FINAL returnType:kotlinx.serialization.KSerializer<<root>.FooBar>
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.FooBar
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun serializer (): kotlinx.serialization.KSerializer<<root>.FooBar> declared in <root>.FooBar'
+          CALL 'private final fun <get-$cachedSerializer> (): kotlinx.serialization.KSerializer<kotlin.Any> declared in <root>.FooBar' type=kotlinx.serialization.KSerializer<kotlin.Any> origin=null
+            ARG <this>: GET_VAR '<this>: <root>.FooBar declared in <root>.FooBar.serializer' type=<root>.FooBar origin=null
+    PROPERTY KOTLINX_SERIALIZATION name:$cachedSerializer visibility:private modality:FINAL [val]
+      FIELD KOTLINX_SERIALIZATION name:$cachedSerializer$delegate type:kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>> visibility:private [final]
+      FUN KOTLINX_SERIALIZATION name:<get-$cachedSerializer> visibility:private modality:FINAL returnType:kotlinx.serialization.KSerializer<kotlin.Any>
+        VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> index:0 type:<root>.FooBar
+        correspondingProperty: PROPERTY KOTLINX_SERIALIZATION name:$cachedSerializer visibility:private modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='private final fun <get-$cachedSerializer> (): kotlinx.serialization.KSerializer<kotlin.Any> declared in <root>.FooBar'
+            CALL 'public abstract fun <get-value> (): T of kotlin.Lazy declared in kotlin.Lazy' type=kotlinx.serialization.KSerializer<kotlin.Any> origin=null
+              ARG <this>: GET_FIELD 'FIELD KOTLINX_SERIALIZATION name:$cachedSerializer$delegate type:kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>> visibility:private [final] declared in <root>.FooBar' type=kotlin.Lazy<kotlinx.serialization.KSerializer<kotlin.Any>> origin=null
+                receiver: GET_VAR '<this>: <root>.FooBar declared in <root>.FooBar.<get-$cachedSerializer>' type=<root>.FooBar origin=null
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:encoded type:kotlin.String [val]
+        CALL 'public final fun encodeToString <T> (serializer: kotlinx.serialization.SerializationStrategy<T of kotlinx.serialization.json.Json.Default.encodeToString>, value: T of kotlinx.serialization.json.Json.Default.encodeToString): kotlin.String declared in kotlinx.serialization.json.Json.Default' type=kotlin.String origin=null
+          TYPE_ARG T: <root>.FooBar
+          ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Default modality:FINAL visibility:public [companion] superTypes:[kotlinx.serialization.json.Json]' type=kotlinx.serialization.json.Json.Default
+          ARG serializer: CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.FooBar> declared in <root>.FooBar' type=kotlinx.serialization.KSerializer<<root>.FooBar> origin=null
+            ARG <this>: GET_OBJECT 'CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.FooBar
+          ARG value: GET_OBJECT 'CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.FooBar
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQ
+            ARG <this>: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQ
+              ARG arg0: GET_VAR 'val encoded: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+              ARG arg1: CONST String type=kotlin.String value="{}"
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            GET_VAR 'val encoded: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+      VAR name:decoded type:<root>.FooBar [val]
+        CALL 'public final fun decodeFromString <T> (deserializer: kotlinx.serialization.DeserializationStrategy<T of kotlinx.serialization.json.Json.Default.decodeFromString>, string: kotlin.String): T of kotlinx.serialization.json.Json.Default.decodeFromString declared in kotlinx.serialization.json.Json.Default' type=<root>.FooBar origin=null
+          TYPE_ARG T: <root>.FooBar
+          ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Default modality:FINAL visibility:public [companion] superTypes:[kotlinx.serialization.json.Json]' type=kotlinx.serialization.json.Json.Default
+          ARG deserializer: CALL 'public final fun serializer (): kotlinx.serialization.KSerializer<<root>.FooBar> declared in <root>.FooBar' type=kotlinx.serialization.KSerializer<<root>.FooBar> origin=null
+            ARG <this>: GET_OBJECT 'CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.FooBar
+          ARG string: GET_VAR 'val encoded: kotlin.String declared in <root>.box' type=kotlin.String origin=null
+      WHEN type=kotlin.Unit origin=IF
+        BRANCH
+          if: CALL 'public final fun not (): kotlin.Boolean declared in kotlin.Boolean' type=kotlin.Boolean origin=EXCLEQEQ
+            ARG <this>: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EXCLEQEQ
+              ARG arg0: GET_VAR 'val decoded: <root>.FooBar declared in <root>.box' type=<root>.FooBar origin=null
+              ARG arg1: GET_OBJECT 'CLASS OBJECT name:FooBar modality:FINAL visibility:public superTypes:[kotlin.Any]' type=<root>.FooBar
+          then: RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+            CONST String type=kotlin.String value="Incorrect object instance"
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CONST String type=kotlin.String value="OK"
