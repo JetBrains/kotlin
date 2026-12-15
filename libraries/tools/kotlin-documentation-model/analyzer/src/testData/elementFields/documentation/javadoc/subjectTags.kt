@@ -37,8 +37,8 @@ public class SubjectTags<T> {
     /**
      * Method with a value parameter.
      *
-     * @param p the value parameter
-     * @throws IllegalStateException when the state is illegal
+     * @param p the value parameter, see {@link SubjectTags the class} for details
+     * @throws IllegalStateException when the state is illegal, see {@link #serialField}
      * @exception IllegalArgumentException when the argument is illegal
      */
     public void m(int p) {

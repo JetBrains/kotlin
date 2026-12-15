@@ -112,34 +112,26 @@ internal fun PsiDocComment.toKdDocumentation(documentedElement: PsiNamedElement?
     }
     if (documentedElement is PsiTypeParameter && documentedElement.parent is PsiTypeParameterList) {
         val name = documentedElement.name ?: return null
-        return KdParsedDocumentation(
-            content = tags.paramTagContent(
-                name = name,
-                isMarkdownComment = isMarkdownComment,
-                stripAngleBrackets = true,
-            )
-        )
+        return KdParsedDocumentation(content = tags.paramTagContent("<$name>", isMarkdownComment))
     }
     return KdParsedDocumentation(
         content = descriptionElements.toList().toKdDocumentationContent(isMarkdownComment),
-        // `@param` tags document a value or type parameter, whose documentation exposes their content
         tags = tags.filter { it.name != "param" }.map { it.toKdDocumentationTag(isMarkdownComment) },
     )
 }
 
-private fun Array<PsiDocTag>.paramTagContent(
-    name: String,
-    isMarkdownComment: Boolean,
-    stripAngleBrackets: Boolean = false,
-): List<KdDocumentationElement> = asSequence()
-    .filter { it.name == "param" }
-    .filter { tag ->
-        val subject = tag.dataElements.firstOrNull()?.kdSubjectText()
-        val normalizedSubject = if (stripAngleBrackets) subject?.removeSurrounding("<", ">") else subject
-        normalizedSubject == name
+/**
+ * The content of the `@param` tags whose subject is [subject]: a value-parameter name, or
+ * a type-parameter name in angle brackets (`<T>`), as the JavaDoc spec requires.
+ */
+private fun Array<PsiDocTag>.paramTagContent(subject: String, isMarkdownComment: Boolean): List<KdDocumentationElement> =
+    buildList {
+        this@paramTagContent.forEach { tag ->
+            if (tag.name == "param" && tag.kdSubjectElement()?.text == subject) {
+                addAll(tag.toKdDocumentationContent(isMarkdownComment))
+            }
+        }
     }
-    .flatMap { it.toKdDocumentationContent(isMarkdownComment).asSequence() }
-    .toList()
 
 /**
  * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
@@ -182,7 +174,11 @@ private fun PsiDocTag.kdSubjectElement(): PsiElement? =
 private fun PsiDocTag.hasKdSubject(): Boolean {
     if (name !in tagsWithSubject) return false
     val firstDataElement = dataElements.firstOrNull() ?: return true
-    return name != "see" || firstDataElement is PsiMarkdownReferenceLink || firstDataElement.isJavaDocReference()
+
+    // For all tags except `@see`, the first word is always the subject
+    if (name != "see") return true
+    // `@see` has a subject only in the reference form, not in `@see "string"` or `@see <a href=...>`
+    return firstDataElement is PsiMarkdownReferenceLink || firstDataElement.isJavaDocReference()
 }
 
 private fun PsiElement?.isJavaDocReference(): Boolean =
@@ -190,13 +186,9 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
             this?.node?.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF
 
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationElement.Tag {
-    val subjectElement = kdSubjectWithText()
-    val subject = when {
-        subjectElement != null -> resolveKdSubjectElementId(subjectElement)
-        // a tag that takes a subject but has none, e.g. a bare `@throws`
-        hasKdSubject() -> throwUnresolvedDocumentationLink("@$name")
-        else -> null
-    }
+    val subject = kdSubjectElement()?.let(::resolveKdSubjectElementId)
+    // a tag that takes a subject but has none, e.g. a bare `@throws`
+        ?: if (hasKdSubject()) throwUnresolvedDocumentationLink("@$name") else null
     return KdDocumentationElement.Tag(
         name = name,
         subject = subject,
@@ -204,14 +196,9 @@ private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocume
     )
 }
 
-/** The subject element of this tag, or `null` if the tag has no subject or the subject has no text. */
-// `dataElements` excludes whitespace, so the subject (e.g. the parameter name of @param) is clean
-private fun PsiDocTag.kdSubjectWithText(): PsiElement? =
-    kdSubjectElement()?.takeIf { it.kdSubjectText() != null }
-
 /** The content of this tag without its name and subject; the subject is not resolved. */
 private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List<KdDocumentationElement> {
-    val subjectElement = kdSubjectWithText()
+    val subjectElement = kdSubjectElement()
     return children
         .filterNot { it.node?.elementType == JavaDocTokenType.DOC_TAG_NAME }
         .filterNot { it == subjectElement }
@@ -220,6 +207,7 @@ private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List
         .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = name == "serialField")
 }
 
+// TODO: do not use DRI
 private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
     (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementDri() }
     val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
@@ -241,6 +229,7 @@ private fun PsiElement.kdUnresolvedLinkText(): String =
         else -> text
     }?.trim().orEmpty()
 
+// TODO: do not use DRI
 private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
     val linkElement = linkElement ?: return null
     val reference = linkElement.text
@@ -250,6 +239,7 @@ private fun PsiMarkdownReferenceLink.resolveKdElementDri(): DRI? {
         ?.let { DRI.from(it) }
 }
 
+// TODO: do not use DRI
 private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
     resolveKdElementDri(dataElements.firstOrNull() ?: return null)
 
@@ -262,12 +252,6 @@ private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationEleme
 private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationElement.Link.Target =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
         ?: throwUnresolvedDocumentationLink(dataElements.firstOrNull()?.text.orEmpty())
-
-/** The subject text of a block tag, or `null` for a tag without a subject (e.g. a bare `@param`). */
-private fun PsiElement.kdSubjectText(): String? = when (this) {
-    is PsiMarkdownReferenceLink -> label?.text
-    else -> text
-}?.trim()?.ifEmpty { null }
 
 private fun String.withoutMarkdownLinePrefixSpacing(): String =
     if (startsWith(" ")) drop(1) else this
@@ -354,7 +338,13 @@ private fun List<PsiElement>.toKdDocumentationContent(
 }
 
 private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean): KdDocumentationElement {
-    val data = dataElements.joinToString("") { it.text }
+    fun PsiInlineDocTag.toKdGeneralTag() =
+        KdDocumentationElement.Tag(
+            name = name,
+            subject = null,
+            content = listOf(KdDocumentationElement.Text(dataElements.joinToString("") { it.text })),
+        )
+
     return when (name) {
         "link", "linkplain" -> {
             // the first data element is the reference, e.g. `Foo#bar()`; the rest is the optional label
@@ -367,25 +357,12 @@ private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean)
                 label = labelElements,
             )
         }
-        "code" -> KdDocumentationElement.Tag(
-            name = name,
-            subject = null,
-            content = listOf(KdDocumentationElement.Text(data)),
-        )
         "inheritDoc" -> KdDocumentationElement.Tag(name = name, subject = null) // TODO: resolve the subject
-        "snippet" -> (this as? PsiSnippetDocTag)?.toKdSample()
-            ?: KdDocumentationElement.Tag(
-                name = name,
-                subject = null,
-                content = listOf(KdDocumentationElement.Text(data)),
-            )
-        else -> KdDocumentationElement.Tag(
-            name = name,
-            subject = null,
-            content = listOf(KdDocumentationElement.Text(data)),
-        )
+        "snippet" -> (this as? PsiSnippetDocTag)?.toKdSample() ?: toKdGeneralTag()
+        else -> toKdGeneralTag()
     }
 }
+
 
 private fun String.toKdRawText(isMarkdownComment: Boolean): KdDocumentationElement =
     if (isMarkdownComment) KdDocumentationElement.Markdown(this) else KdDocumentationElement.Html(this)
@@ -409,8 +386,11 @@ private fun PsiSnippetDocTag.toKdSample(): KdDocumentationElement.Sample {
 /**
  * Removes markup comments from a snippet body, keeping only the code lines.
  */
-private fun List<String>.withoutSnippetMarkupSpecs(): String =
-    asSequence()
-        .map { line -> line.clearSnippetMarkupSpec().trim() }
-        .filter { it.isNotEmpty() }
-        .joinToString("\n")
+private fun List<String>.withoutSnippetMarkupSpecs(): String = buildString {
+    this@withoutSnippetMarkupSpecs.forEach { line ->
+        val code = line.clearSnippetMarkupSpec().trim()
+        if (code.isEmpty()) return@forEach
+        if (isNotEmpty()) append('\n')
+        append(code)
+    }
+}
