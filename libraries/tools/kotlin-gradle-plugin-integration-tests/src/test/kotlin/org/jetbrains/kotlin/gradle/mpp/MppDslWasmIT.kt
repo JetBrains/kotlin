@@ -39,6 +39,7 @@ class MppDslWasmIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @GradleTest
     @TestMetadata("new-mpp-wasm-test")
     fun testWasmNodeTest(gradleVersion: GradleVersion) = testWasmTest(gradleVersion, "nodejs", "Node")

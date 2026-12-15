@@ -14,6 +14,7 @@ enum class Domain {
     AnalysisApi,
     BuildToolsApi,
     BuildToolsLibraries,
+    BuildToolsUtils,
     SwiftExport,
     CompilerPlugins,
     DocumentationModel,
@@ -115,6 +116,14 @@ internal object BuildToolsLibrariesDomainInfo : DomainInfo {
     override val team: String = "Kotlin Build Tools"
 }
 
+internal object BuildToolsUtilsDomainInfo : DomainInfo {
+    override val domain = Domain.BuildToolsUtils
+    override val include: List<String> = listOf("build-tools/utils")
+    override val exclude: List<String> = listOf()
+    override val mustRunAllTestsOnChangesIn: List<DomainInfo> by lazy { listOf() }
+    override val team: String = "Kotlin Build Tools"
+}
+
 internal object SwiftExportDomainInfo : DomainInfo {
     override val domain = Domain.SwiftExport
     override val include: List<String> = listOf("native/swift", "libraries/tools/analysis-api-based-klib-reader")
@@ -143,7 +152,7 @@ internal object GradleDomainInfo : DomainInfo {
     override val domain = Domain.Gradle
     override val include: List<String> = listOf("build-common", "libraries/tools/*gradle*", "libraries/tools/kotlin-import-models", "compiler/build-tools/kotlin-build-statistics")
     override val exclude: List<String> = listOf()
-    override val mustRunAllTestsOnChangesIn: List<DomainInfo> by lazy { listOf() }
+    override val mustRunAllTestsOnChangesIn: List<DomainInfo> by lazy { listOf(BuildToolsUtilsDomainInfo) }
     override val team: String = "Kotlin Build Tools"
 }
 
@@ -193,6 +202,7 @@ val allDomainInfos: List<DomainInfo> by lazy {
         AnalysisApiDomainInfo,
         BuildToolsApiDomainInfo,
         BuildToolsLibrariesDomainInfo,
+        BuildToolsUtilsDomainInfo,
         SwiftExportDomainInfo,
         CompilerPluginsDomainInfo,
         DocumentationModelDomainInfo,

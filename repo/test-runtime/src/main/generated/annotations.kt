@@ -126,6 +126,17 @@ annotation class MustRunOnChangesInBuildToolsApi
 annotation class MustRunOnChangesInBuildToolsLibraries
 
 /**
+* Requires the annotated tests to run and pass before merging to master when [Domain.BuildToolsUtils] contains changed files.
+* The tests still run whenever all tests in their own domain must run.
+* Other test filters, including [NightlyTest], still apply.
+*
+* ### Extra: Contract tests
+* Use this annotation for tests that check behavior another domain relies on.
+*/
+@Tag("contract:BuildToolsUtils")
+annotation class MustRunOnChangesInBuildToolsUtils
+
+/**
 * Requires the annotated tests to run and pass before merging to master when [Domain.SwiftExport] contains changed files.
 * The tests still run whenever all tests in their own domain must run.
 * Other test filters, including [NightlyTest], still apply.
@@ -225,6 +236,7 @@ fun mustRunOnChangesInAnnotationOf(domain: Domain) = when (domain) {
     Domain.AnalysisApi -> MustRunOnChangesInAnalysisApi::class
     Domain.BuildToolsApi -> MustRunOnChangesInBuildToolsApi::class
     Domain.BuildToolsLibraries -> MustRunOnChangesInBuildToolsLibraries::class
+    Domain.BuildToolsUtils -> MustRunOnChangesInBuildToolsUtils::class
     Domain.SwiftExport -> MustRunOnChangesInSwiftExport::class
     Domain.CompilerPlugins -> MustRunOnChangesInCompilerPlugins::class
     Domain.DocumentationModel -> MustRunOnChangesInDocumentationModel::class

@@ -197,6 +197,12 @@ BuildToolsLibraries:
     # Libraries may build on the Build Tools API
     - BuildToolsApi
 
+BuildToolsUtils:
+  team: "Kotlin Build Tools"
+  # Internal utilities for build tools
+  include:
+    - "build-tools/utils"
+
 SwiftExport:
   team: "Kotlin Native"
   include:
@@ -232,6 +238,9 @@ Gradle:
     - "libraries/tools/*gradle*"
     - "libraries/tools/kotlin-import-models"
     - "compiler/build-tools/kotlin-build-statistics"
+  mustRunAllTestsOnChangesIn:
+    # KGP integration tests use the mock npm registry
+    - BuildToolsUtils
 
 Maven:
   team: "Kotlin Build Tools"

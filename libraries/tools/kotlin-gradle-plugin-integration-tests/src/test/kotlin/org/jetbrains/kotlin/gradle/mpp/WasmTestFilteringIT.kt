@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 
+// TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
 @MppGradlePluginTests
 @DisplayName("Tests for Kotlin/Wasm test filtering")
 @MustRunOnChangesInGradle

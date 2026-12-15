@@ -326,6 +326,7 @@ class KotlinArchiveConsumptionIT : KGPBaseTest() {
         )
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry, once the mock can publish files in a tarball, such as source-map-support/register.js.
     @GradleTest
     @DisplayName("A wasmJs executable in the multimodule open world mode runs with a library in the Kotlin Archive format")
     fun consumptionByWasmJsExecutableInMultimoduleOpenWorldMode(gradleVersion: GradleVersion) {

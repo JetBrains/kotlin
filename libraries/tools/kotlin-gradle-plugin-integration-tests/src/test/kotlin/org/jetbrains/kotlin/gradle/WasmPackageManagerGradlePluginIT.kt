@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.setupCustomKgpNpmToolingDependenciesDir
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.junit.jupiter.api.DisplayName
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -70,10 +72,13 @@ class WasmYarnGradlePluginIT : WasmPackageManagerGradlePluginIT() {
     @GradleTest
     @WasmJsGradlePluginTests
     @TestMetadata("kotlin-wasm-package-lock-project")
+    @UseMockNpmRegistry
     fun `given project with npm dependency - when 'store lockfile' task runs - expect task succeeds - and creates yarn lock file`(
         gradleVersion: GradleVersion,
+        registry: MockNpmRegistry,
     ) {
         project("kotlin-wasm-package-lock-project", gradleVersion) {
+            useMockNpmRegistryWithDecamelize(registry)
             assertFileNotExists(defaultYarnLockFile)
 
             addWasmJsNpmDependency()
@@ -88,10 +93,13 @@ class WasmYarnGradlePluginIT : WasmPackageManagerGradlePluginIT() {
     @GradleTest
     @WasmJsGradlePluginTests
     @TestMetadata("kotlin-wasm-package-lock-project")
+    @UseMockNpmRegistry
     fun `given project with npm dependency and non-empty lock file - when npm dependency is removed - expect KGP deletes empty lock file`(
         gradleVersion: GradleVersion,
+        registry: MockNpmRegistry,
     ) {
         project("kotlin-wasm-package-lock-project", gradleVersion) {
+            useMockNpmRegistryWithDecamelize(registry)
 
             // First, store a valid yarn lock file with an NPM dependency
             addWasmJsNpmDependency()
@@ -124,8 +132,10 @@ class WasmYarnGradlePluginIT : WasmPackageManagerGradlePluginIT() {
     @GradleTest
     @WasmJsGradlePluginTests
     @TestMetadata("kotlin-wasm-package-lock-project")
+    @UseMockNpmRegistry
     fun `given project with npm dependency and empty lock file - when npm dependency is removed - expect KGP deletes empty lock file`(
         gradleVersion: GradleVersion,
+        registry: MockNpmRegistry,
     ) {
         val emptyYarnLockFileContent =
             """
@@ -136,6 +146,7 @@ class WasmYarnGradlePluginIT : WasmPackageManagerGradlePluginIT() {
             |""".trimMargin()
 
         project("kotlin-wasm-package-lock-project", gradleVersion) {
+            useMockNpmRegistryWithDecamelize(registry)
 
             // First, create a valid, but empty, lockfile
             defaultYarnLockFile.parent.createDirectories()
@@ -164,6 +175,13 @@ class WasmYarnGradlePluginIT : WasmPackageManagerGradlePluginIT() {
         @Suppress("ConstPropertyName")
         private const val `implementation(npm(decamelize))` =
             """implementation(npm("decamelize", "6.0.0"))"""
+
+        /** Makes the project install from [registry], which serves the tooling of KGP and the dependency of [addWasmJsNpmDependency]. */
+        private fun TestProject.useMockNpmRegistryWithDecamelize(registry: MockNpmRegistry) {
+            registry.publishKgpToolingStubs()
+            registry.publish("decamelize", "6.0.0")
+            useMockNpmRegistry(registry)
+        }
 
         private fun TestProject.addWasmJsNpmDependency() {
             buildGradleKts.append(
@@ -212,8 +230,11 @@ abstract class WasmPackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Check NPM dependencies not installed for empty project")
     @GradleTest
     @TestMetadata("kotlin-wasm-package-lock-project")
-    fun testWasmInstallWithoutTooling(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testWasmInstallWithoutTooling(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
         project("kotlin-wasm-package-lock-project", gradleVersion) {
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
             build(":kotlinWasmNpmInstall") {
                 assertTasksExecuted(":kotlinWasmNpmInstall")
 
@@ -236,8 +257,12 @@ abstract class WasmPackageManagerGradlePluginIT : KGPBaseTest() {
     @DisplayName("Check NPM dependencies installed for external NPM dependency")
     @GradleTest
     @TestMetadata("kotlin-wasm-package-lock-project")
-    fun testWasmInstallExternalNpmDependency(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testWasmInstallExternalNpmDependency(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publish("onigasm", "2.2.5")
         project("kotlin-wasm-package-lock-project", gradleVersion) {
+            registry.publishKgpToolingStubs()
+            useMockNpmRegistry(registry)
             buildGradleKts.modify {
                 it + "\n" +
                         """
@@ -297,6 +322,7 @@ abstract class WasmPackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @DisplayName("Setup tooling for wasm browser tasks")
     @GradleTest
     @TestMetadata("kotlin-wasm-package-lock-project")
@@ -308,6 +334,7 @@ abstract class WasmPackageManagerGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    // TODO KT-92241: install from MockNpmRegistry instead of the real npm registry. Needs its own Wasm tooling directory, because tooling installed under the shared kotlinUserHome is reused by other tests.
     @DisplayName("Npm Install in the project with braces in path")
     @GradleTest
     @TestMetadata("wasm-project-with-(braces)")

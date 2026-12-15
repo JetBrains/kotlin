@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.Distribution
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.fromSrcPackageJson
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.testing.npm.MockNpmRegistry
+import org.jetbrains.kotlin.gradle.testing.npm.UseMockNpmRegistry
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.utils.normalizedAbsolutePath
 import org.jetbrains.kotlin.test.TestMetadata
@@ -35,8 +37,11 @@ class Kotlin2JsIrGradlePluginIT : KGPBaseTest() {
     @TestMetadata("kotlin-js-nodejs-project")
     @DisplayName("stale output is cleaned")
     @GradleTest
-    fun testCleanOutputWithEmptySources(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testCleanOutputWithEmptySources(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
         project("kotlin-js-nodejs-project", gradleVersion) {
+            useMockNpmRegistry(registry)
             build("assemble") {
                 assertTasksExecuted(":compileProductionExecutableKotlinJs")
 
@@ -241,8 +246,11 @@ class Kotlin2JsIrGradlePluginIT : KGPBaseTest() {
     @TestMetadata("simple-js-executable")
     @DisplayName("falsify kotlin js compiler args")
     @GradleTest
-    fun testFalsifyKotlinJsCompilerArgs(gradleVersion: GradleVersion) {
+    @UseMockNpmRegistry
+    fun testFalsifyKotlinJsCompilerArgs(gradleVersion: GradleVersion, registry: MockNpmRegistry) {
+        registry.publishKgpToolingStubs()
         project("simple-js-executable", gradleVersion) {
+            useMockNpmRegistry(registry)
             buildGradleKts.appendText(
                 """
                 |
