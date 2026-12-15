@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.deserialization
 
 import org.jetbrains.kotlin.fir.FirModuleData
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 
 abstract class ModuleDataProvider {
     abstract val allModuleData: Collection<FirModuleData>
@@ -41,7 +42,15 @@ class MultipleModuleDataProvider(
     override val allModuleData: Collection<FirModuleData>
         get() = moduleDataWithFilters.keys
 
+    private val moduleDataByPath = ConcurrentHashMap<Path, Any>()
+
     override fun getModuleData(path: Path?): FirModuleData? {
+        if (path == null) return computeModuleData(null)
+        val result = moduleDataByPath.computeIfAbsent(path) { computeModuleData(path) ?: NoModuleData }
+        return result as? FirModuleData
+    }
+
+    private fun computeModuleData(path: Path?): FirModuleData? {
         val normalizedPath = path?.normalize()
         for ([session, filter] in moduleDataWithFilters.entries) {
             if (filter.accepts(normalizedPath)) {
@@ -50,5 +59,6 @@ class MultipleModuleDataProvider(
         }
         return null
     }
-}
 
+    private object NoModuleData
+}
