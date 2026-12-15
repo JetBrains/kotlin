@@ -49,15 +49,16 @@ sealed class KdDocumentationElement {
      * A KDoc or JavaDoc tag, such as `@param`, `@return`, `{@code ...}`, or a custom tag.
      *
      * @property name the tag name without its `@` or `{@...}` syntax.
-     * @property subject the target of the API element or one of its parts the tag is about, or `null` when the
-     *   tag does not take a subject (e.g. `@return` or `@see "string"`).
+     * @property subject the opaque ID of the API element the tag is about (e.g. the exception of `@throws`),
+     * or `null` when the tag does not take a subject
+     *   (e.g. `@return` or `@see "string"`).
      * @property content the structured body of the tag.
      */
     @Serializable
     @SerialName("tag")
     class Tag(
         val name: String,
-        val subject: Link.Target?,
+        val subject: KdElementId?,
         val content: List<KdDocumentationElement> = emptyList(),
     ) : KdDocumentationElement()
 

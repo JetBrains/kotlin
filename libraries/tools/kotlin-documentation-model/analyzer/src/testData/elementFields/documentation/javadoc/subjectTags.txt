@@ -11,10 +11,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/SubjectTags///PointingToDeclaration/"
-    },
+    "subject": "sample/SubjectTags///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -25,10 +22,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
-    },
+    "subject": "sample/SubjectTags/serialField/#/PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -61,10 +55,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Service///PointingToDeclaration/"
-    },
+    "subject": "sample/Service///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -75,10 +66,7 @@ constructor() [sample/SubjectTags/SubjectTags/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Service///PointingToDeclaration/"
-    },
+    "subject": "sample/Service///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -107,10 +95,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -121,10 +106,7 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalArgumentException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -194,10 +176,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/SubjectTags///PointingToDeclaration/"
-    },
+    "subject": "sample/SubjectTags///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -208,10 +187,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
-    },
+    "subject": "sample/SubjectTags/serialField/#/PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -244,10 +220,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "provides",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Service///PointingToDeclaration/"
-    },
+    "subject": "sample/Service///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -258,10 +231,7 @@ class SubjectTags [sample/SubjectTags///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "uses",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Service///PointingToDeclaration/"
-    },
+    "subject": "sample/Service///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",

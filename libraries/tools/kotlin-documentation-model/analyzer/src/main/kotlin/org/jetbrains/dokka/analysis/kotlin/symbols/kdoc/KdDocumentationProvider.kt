@@ -35,24 +35,6 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  * The documentation is represented as [KdDocumentationElement]s: the description and block-tag
  * contents are kept as raw Markdown as written in the source, with only KDoc links extracted as
  * structured link nodes. Markdown and HTML parsing of the raw text runs is left to the consumer.
- */
-/**
- * Builds the KDM documentation of a symbol, mirroring the origin dispatch of the translator
- * `getDocumentation` (which produces the parsed Dokka documentation in parallel):
- *
- * - `SOURCE_MEMBER_GENERATED` in a Java context: the built-in JavaDoc templates of the synthetic
- *   enum methods (`values`/`valueOf`);
- * - `SOURCE_MEMBER_GENERATED` otherwise: the built-in KDoc templates of the generated enum members
- *   (`values`/`valueOf`/`entries`), or, for a generated constructor, the KDoc resolved by the
- *   Analysis API;
- * - `JAVA_SOURCE`: the raw JavaDoc comment of the declaration (see
- *   [getKdJavaDocDocumentationFrom]), falling back to the KDoc resolved by the Analysis API
- *   (including KDoc inherited from an overridden Kotlin declaration);
- * - `JAVA_LIBRARY` and `LIBRARY`: no raw documentation; raw comments are not extracted from
- *   compiled declarations;
- * - everything else: the KDoc resolved by the Analysis API (including KDoc inherited from
- *   overridden or expect declarations), falling back to the JavaDoc inherited from an overridden
- *   Java declaration.
  *
  * @param isJavaDocEnabled mirrors the availability of Java analysis: JavaDoc is only considered
  *   when it is `true` (i.e., on the JVM platform).
@@ -62,24 +44,34 @@ internal fun getKdDocumentationFrom(
     symbol: KaDeclarationSymbol,
     isJavaDocEnabled: Boolean,
     syntheticJavaDocProvider: SyntheticElementDocumentationProvider?,
-): KdParsedDocumentation? = when (symbol.origin) {
-    SOURCE_MEMBER_GENERATED -> {
-        if (symbol.containingSymbol?.origin?.isFromJava == true) {
-            getGeneratedJavadocKdDocumentationFrom(symbol, syntheticJavaDocProvider)
-        } else {
-            getGeneratedKDocKdDocumentationFrom(symbol)
-                ?: if (symbol is KaConstructorSymbol) getKdKDocDocumentationFrom(symbol) else null
+): KdParsedDocumentation? =
+//Builds the KDM documentation of a symbol, mirroring the origin dispatch of the translator
+// `getDocumentation` (which produces the parsed Dokka documentation in parallel)
+    when (symbol.origin) {
+        SOURCE_MEMBER_GENERATED -> {
+            if (symbol.containingSymbol?.origin?.isFromJava == true) {
+                // the built-in JavaDoc templates of the synthetic enum methods (`values`/`valueOf`)
+                getGeneratedJavadocKdDocumentationFrom(symbol, syntheticJavaDocProvider)
+            } else {
+                // the built-in KDoc templates of the generated enum members (`values`/`valueOf`/`entries`),
+                // or, for a generated constructor, the KDoc resolved by the Analysis API
+                getGeneratedKDocKdDocumentationFrom(symbol)
+                    ?: if (symbol is KaConstructorSymbol) getKdKDocDocumentationFrom(symbol) else null
+            }
         }
+        // the raw JavaDoc comment of the declaration, falling back to the KDoc resolved by the
+        // Analysis API (including KDoc inherited from an overridden Kotlin declaration)
+        JAVA_SOURCE ->
+            (if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null)
+                ?: getKdKDocDocumentationFrom(symbol)
+        // raw comments are not extracted from compiled declarations
+        JAVA_LIBRARY, LIBRARY -> null
+        // the KDoc resolved by the Analysis API (including KDoc inherited from overridden or expect
+        // declarations), falling back to the JavaDoc inherited from an overridden Java declaration
+        else ->
+            getKdKDocDocumentationFrom(symbol)
+                ?: if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null
     }
-    JAVA_SOURCE ->
-        (if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null)
-            ?: getKdKDocDocumentationFrom(symbol)
-    JAVA_LIBRARY, LIBRARY -> null
-    else ->
-        getKdKDocDocumentationFrom(symbol)
-            ?: if (isJavaDocEnabled) getKdJavaDocDocumentationFrom(symbol) else null
-}
-
 
 /** The KDM documentation built from the KDoc resolved for the symbol by the Analysis API. */
 @OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
@@ -162,8 +154,8 @@ context(_: KaSession)
 private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
     val name = name ?: return null
     val subject = if (knownTag?.isReferenceRequired == true) {
-        getSubjectLink()?.resolveKDocLinkToKdDocumentationLinkTarget()
-            ?: throwUnresolvedDocumentationLink("@$name")
+        val subjectLink = getSubjectLink() ?: throwUnresolvedDocumentationLink("@$name")
+        subjectLink.resolveKDocLinkToKdDocumentationLinkTarget().toKdSubjectElementId(subjectLink.getLinkText())
     } else {
         null
     }

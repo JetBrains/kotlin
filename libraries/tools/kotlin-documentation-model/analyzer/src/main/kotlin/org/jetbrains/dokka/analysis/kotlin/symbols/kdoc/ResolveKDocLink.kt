@@ -233,6 +233,18 @@ private var linkCandidatesComparator: Comparator<KaSymbol> = compareBy {
 }
 
 /**
+ * The ID of the whole API element this tag subject target refers to.
+ *
+ * Tags documenting a parameter (`@param`, `@property`) are not block tags in KDM, so the remaining subjects
+ * (e.g. of `@throws` or `@see`) always refer to a whole element.
+ *
+ * @param link the original subject text, for the failure message.
+ */
+internal fun KdDocumentationElement.Link.Target.toKdSubjectElementId(link: String): KdElementId =
+    (this as? KdDocumentationElement.Link.Target.Element)?.elementId
+        ?: error("Documentation tag subject '$link' does not refer to an API element: $this")
+
+/**
  * Fails on a documentation link or tag subject that could not be resolved.
  *
  * @param link the original link text.
