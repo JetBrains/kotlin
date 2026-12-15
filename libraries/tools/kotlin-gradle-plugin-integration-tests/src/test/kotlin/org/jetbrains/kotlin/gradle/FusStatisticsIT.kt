@@ -57,6 +57,10 @@ import kotlin.test.assertTrue
 @DisplayName("FUS statistic")
 @MustRunOnChangesInGradle
 class FusStatisticsIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "FUS metrics of compilation are not collected for tasks loaded from the build cache"
+        )
     private val expectedMetrics = arrayOf(
         "OS_TYPE",
         "OS_VERSION",

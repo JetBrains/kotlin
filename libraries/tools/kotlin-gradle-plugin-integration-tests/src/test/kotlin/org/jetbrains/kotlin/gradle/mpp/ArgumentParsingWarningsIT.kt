@@ -27,6 +27,7 @@ class ArgumentParsingWarningsIT : KGPBaseTest() {
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions
             .disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleTest
     @DisplayName("An argument passed twice through freeCompilerArgs is reported")

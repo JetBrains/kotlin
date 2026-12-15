@@ -32,6 +32,7 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
         project(
             projectName = "simpleProject",
             gradleVersion = gradleVersion,
+            buildOptions = defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT),
         ) {
             build("compileDeployKotlin", "build") {
                 assertOutputContains("Finished executing kotlin compiler using ${KotlinCompilerExecutionStrategy.DAEMON} strategy")
@@ -77,7 +78,7 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
         project(
             "warningLevelUsage",
             gradleVersion,
-            buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Fail),
+            buildOptions = defaultBuildOptions.copy(warningMode = WarningMode.Fail).disableBuildCache(TEST_READS_TASK_OUTPUT),
         ) {
             build("build") {
                 assertTasksExecuted(":compileKotlin")
@@ -144,7 +145,11 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
     @GradleTest
     @DisplayName("Compile task destination dir should be configured on configuration phase")
     fun testDestinationDirReferencedDuringEvaluation(gradleVersion: GradleVersion) {
-        project("destinationDirReferencedDuringEvaluation", gradleVersion) {
+        project(
+            "destinationDirReferencedDuringEvaluation",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT),
+        ) {
             build("build") {
                 assertOutputContains("GreeterTest > testHelloWorld PASSED")
             }
@@ -173,7 +178,7 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
     @GradleTest
     @DisplayName("Should correctly work with Groovy lang modules")
     fun testGroovyInterop(gradleVersion: GradleVersion) {
-        project("groovyInterop", gradleVersion) {
+        project("groovyInterop", gradleVersion, buildOptions = defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
             build("build") {
                 assertTasksExecuted(":test")
                 assertOutputContains("GroovyInteropTest > parametersInInnerClassConstructor PASSED")
@@ -194,6 +199,7 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
         project(
             "interopWithProguarded",
             gradleVersion,
+            buildOptions = defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT),
         ) {
             build("build") {
                 assertTasksExecuted(":test")
@@ -209,7 +215,7 @@ class SimpleKotlinGradleIT : KGPBaseTest() {
     @GradleTest
     @DisplayName("Should correctly work with Scala lang modules")
     fun testScalaInterop(gradleVersion: GradleVersion) {
-        project("scalaInterop", gradleVersion) {
+        project("scalaInterop", gradleVersion, buildOptions = defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
             build("build") {
                 assertTasksExecuted(":test")
                 assertOutputContains("ScalaInteropTest > parametersInInnerClassConstructor PASSED")

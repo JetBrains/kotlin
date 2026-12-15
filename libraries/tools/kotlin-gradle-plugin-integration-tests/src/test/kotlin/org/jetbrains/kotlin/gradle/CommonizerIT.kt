@@ -688,7 +688,7 @@ open class CommonizerIT : KGPBaseTest() {
         ) {
             build("publish")
 
-            build(":consumer:assemble") {
+            build(":consumer:assemble", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 assertTasksExecuted(":consumer:compileCommonMainKotlinMetadata")
                 assertOutputDoesNotContain("Duplicated libraries:")
                 assertOutputDoesNotContain("w: duplicate library name")

@@ -19,6 +19,7 @@ class ExplicitApiExternalAndroidTargetIT : KGPBaseTest() {
     // Uses `com.android.kotlin.multiplatform.library`, requires AGP new DSL.
     override val defaultBuildOptions: BuildOptions
         get() = super.defaultBuildOptions.copy(enableLegacyAgpDsl = false)
+            .disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleAndroidTest
     @MustRunOnChangesInGradle

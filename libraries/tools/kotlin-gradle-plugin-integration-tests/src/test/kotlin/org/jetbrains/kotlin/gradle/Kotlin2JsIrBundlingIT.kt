@@ -34,6 +34,10 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
         // KT-75899 Support Gradle Project Isolation in KGP JS & Wasm
         get() = super.defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
 
+    // TODO: KT-92465 enable the build cache again when source maps are relocatable
+    private val sourceMapsAreNotRelocatable =
+        "Source maps from the build cache keep the source paths of the project directory they were built in"
+
     @TestMetadata("kotlin2JsProjectWithSourceMap")
     @MustRunOnChangesInJs
     @DisplayName("fully qualified names can be used in the sourcemap")
@@ -315,7 +319,11 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @DisplayName("path in source maps are remapped for custom outputFile in executable")
     @GradleTest
     fun testKotlinJsSourceMapCustomOutputFileInExecutable(gradleVersion: GradleVersion) {
-        project("kotlin2JsProjectWithSourceMap", gradleVersion) {
+        project(
+            "kotlin2JsProjectWithSourceMap",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.disableBuildCache(sourceMapsAreNotRelocatable),
+        ) {
             val taskSelector = "named<KotlinJsIrLink>(\"compileDevelopmentExecutableKotlinJs\")"
             buildGradleKts.appendText(
                 """
@@ -560,7 +568,11 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @DisplayName("only sources of external modules are embedded into source map")
     @GradleTest
     fun testKotlinJsSourceMapEmbedSourcesInlining(gradleVersion: GradleVersion) {
-        project("kotlin2JsProjectWithSourceMap", gradleVersion) {
+        project(
+            "kotlin2JsProjectWithSourceMap",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.disableBuildCache(sourceMapsAreNotRelocatable),
+        ) {
             buildGradleKts.appendText(
                 """
                 |project("lib") {

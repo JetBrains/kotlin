@@ -19,6 +19,8 @@ import org.junit.jupiter.api.DisplayName
 @MustRunOnChangesInBuildToolsApi
 @DisplayName("Cross-module type alias KMP incremental compilation")
 class CrossModuleTypeAliasIncrementalIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @GradleTest
     @DisplayName("A change in the expanded class recompiles alias consumers (separate KMP compilation disabled)")
