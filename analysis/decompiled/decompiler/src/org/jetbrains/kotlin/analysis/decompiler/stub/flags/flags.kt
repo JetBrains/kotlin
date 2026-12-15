@@ -10,11 +10,11 @@ import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.Flags
 
-abstract class FlagsToModifiers {
+internal abstract class FlagsToModifiers {
     abstract fun getModifiers(flags: Int): KtModifierKeywordToken?
 }
 
-val MODALITY: FlagsToModifiers = object : FlagsToModifiers() {
+internal val MODALITY: FlagsToModifiers = object : FlagsToModifiers() {
     override fun getModifiers(flags: Int): KtModifierKeywordToken {
         val modality = Flags.MODALITY.get(flags)
         return when (modality) {
@@ -30,14 +30,14 @@ val MODALITY: FlagsToModifiers = object : FlagsToModifiers() {
 /**
  * For interfaces, we only need to remember a `sealed` modifier in the stub, as the interface will be abstract by default.
  */
-val INTERFACE_MODALITY: FlagsToModifiers = object : FlagsToModifiers() {
+internal val INTERFACE_MODALITY: FlagsToModifiers = object : FlagsToModifiers() {
     override fun getModifiers(flags: Int): KtModifierKeywordToken? {
         val modality = Flags.MODALITY.get(flags)
         return KtTokens.SEALED_KEYWORD.takeIf { modality == ProtoBuf.Modality.SEALED }
     }
 }
 
-val VISIBILITY: FlagsToModifiers = object : FlagsToModifiers() {
+internal val VISIBILITY: FlagsToModifiers = object : FlagsToModifiers() {
     override fun getModifiers(flags: Int): KtModifierKeywordToken? {
         val visibility = Flags.VISIBILITY.get(flags)
         return when (visibility) {
@@ -50,29 +50,29 @@ val VISIBILITY: FlagsToModifiers = object : FlagsToModifiers() {
     }
 }
 
-val INNER = createBooleanFlagToModifier(Flags.IS_INNER, KtTokens.INNER_KEYWORD)
-val CONST = createBooleanFlagToModifier(Flags.IS_CONST, KtTokens.CONST_KEYWORD)
-val LATEINIT = createBooleanFlagToModifier(Flags.IS_LATEINIT, KtTokens.LATEINIT_KEYWORD)
-val OPERATOR = createBooleanFlagToModifier(Flags.IS_OPERATOR, KtTokens.OPERATOR_KEYWORD)
-val INFIX = createBooleanFlagToModifier(Flags.IS_INFIX, KtTokens.INFIX_KEYWORD)
-val DATA = createBooleanFlagToModifier(Flags.IS_DATA, KtTokens.DATA_KEYWORD)
-val EXTERNAL_FUN = createBooleanFlagToModifier(Flags.IS_EXTERNAL_FUNCTION, KtTokens.EXTERNAL_KEYWORD)
-val EXTERNAL_PROPERTY = createBooleanFlagToModifier(Flags.IS_EXTERNAL_PROPERTY, KtTokens.EXTERNAL_KEYWORD)
-val EXTERNAL_ACCESSOR = createBooleanFlagToModifier(Flags.IS_EXTERNAL_ACCESSOR, KtTokens.EXTERNAL_KEYWORD)
-val EXTERNAL_CLASS = createBooleanFlagToModifier(Flags.IS_EXTERNAL_CLASS, KtTokens.EXTERNAL_KEYWORD)
-val INLINE = createBooleanFlagToModifier(Flags.IS_INLINE, KtTokens.INLINE_KEYWORD)
-val INLINE_ACCESSOR = createBooleanFlagToModifier(Flags.IS_INLINE_ACCESSOR, KtTokens.INLINE_KEYWORD)
-val VALUE_CLASS = createBooleanFlagToModifier(Flags.IS_VALUE_CLASS, KtTokens.VALUE_KEYWORD)
-val FUN_INTERFACE = createBooleanFlagToModifier(Flags.IS_FUN_INTERFACE, KtTokens.FUN_KEYWORD)
-val RICH_ERROR = createBooleanFlagToModifier(Flags.IS_RICH_ERROR, KtTokens.ERROR_KEYWORD)
-val TAILREC = createBooleanFlagToModifier(Flags.IS_TAILREC, KtTokens.TAILREC_KEYWORD)
-val SUSPEND = createBooleanFlagToModifier(Flags.IS_SUSPEND, KtTokens.SUSPEND_KEYWORD)
+internal val INNER = createBooleanFlagToModifier(Flags.IS_INNER, KtTokens.INNER_KEYWORD)
+internal val CONST = createBooleanFlagToModifier(Flags.IS_CONST, KtTokens.CONST_KEYWORD)
+internal val LATEINIT = createBooleanFlagToModifier(Flags.IS_LATEINIT, KtTokens.LATEINIT_KEYWORD)
+internal val OPERATOR = createBooleanFlagToModifier(Flags.IS_OPERATOR, KtTokens.OPERATOR_KEYWORD)
+internal val INFIX = createBooleanFlagToModifier(Flags.IS_INFIX, KtTokens.INFIX_KEYWORD)
+internal val DATA = createBooleanFlagToModifier(Flags.IS_DATA, KtTokens.DATA_KEYWORD)
+internal val EXTERNAL_FUN = createBooleanFlagToModifier(Flags.IS_EXTERNAL_FUNCTION, KtTokens.EXTERNAL_KEYWORD)
+internal val EXTERNAL_PROPERTY = createBooleanFlagToModifier(Flags.IS_EXTERNAL_PROPERTY, KtTokens.EXTERNAL_KEYWORD)
+internal val EXTERNAL_ACCESSOR = createBooleanFlagToModifier(Flags.IS_EXTERNAL_ACCESSOR, KtTokens.EXTERNAL_KEYWORD)
+internal val EXTERNAL_CLASS = createBooleanFlagToModifier(Flags.IS_EXTERNAL_CLASS, KtTokens.EXTERNAL_KEYWORD)
+internal val INLINE = createBooleanFlagToModifier(Flags.IS_INLINE, KtTokens.INLINE_KEYWORD)
+internal val INLINE_ACCESSOR = createBooleanFlagToModifier(Flags.IS_INLINE_ACCESSOR, KtTokens.INLINE_KEYWORD)
+internal val VALUE_CLASS = createBooleanFlagToModifier(Flags.IS_VALUE_CLASS, KtTokens.VALUE_KEYWORD)
+internal val FUN_INTERFACE = createBooleanFlagToModifier(Flags.IS_FUN_INTERFACE, KtTokens.FUN_KEYWORD)
+internal val RICH_ERROR = createBooleanFlagToModifier(Flags.IS_RICH_ERROR, KtTokens.ERROR_KEYWORD)
+internal val TAILREC = createBooleanFlagToModifier(Flags.IS_TAILREC, KtTokens.TAILREC_KEYWORD)
+internal val SUSPEND = createBooleanFlagToModifier(Flags.IS_SUSPEND, KtTokens.SUSPEND_KEYWORD)
 
-val EXPECT_CLASS = createBooleanFlagToModifier(Flags.IS_EXPECT_CLASS, KtTokens.EXPECT_KEYWORD)
-val EXPECT_FUNCTION = createBooleanFlagToModifier(Flags.IS_EXPECT_FUNCTION, KtTokens.EXPECT_KEYWORD)
-val EXPECT_PROPERTY = createBooleanFlagToModifier(Flags.IS_EXPECT_PROPERTY, KtTokens.EXPECT_KEYWORD)
-val STATIC_FUNCTION = createBooleanFlagToModifier(Flags.IS_STATIC_FUNCTION, KtTokens.COMPANION_KEYWORD)
-val STATIC_PROPERTY = createBooleanFlagToModifier(Flags.IS_STATIC_PROPERTY, KtTokens.COMPANION_KEYWORD)
+internal val EXPECT_CLASS = createBooleanFlagToModifier(Flags.IS_EXPECT_CLASS, KtTokens.EXPECT_KEYWORD)
+internal val EXPECT_FUNCTION = createBooleanFlagToModifier(Flags.IS_EXPECT_FUNCTION, KtTokens.EXPECT_KEYWORD)
+internal val EXPECT_PROPERTY = createBooleanFlagToModifier(Flags.IS_EXPECT_PROPERTY, KtTokens.EXPECT_KEYWORD)
+internal val STATIC_FUNCTION = createBooleanFlagToModifier(Flags.IS_STATIC_FUNCTION, KtTokens.COMPANION_KEYWORD)
+internal val STATIC_PROPERTY = createBooleanFlagToModifier(Flags.IS_STATIC_PROPERTY, KtTokens.COMPANION_KEYWORD)
 
 internal val ACCESSOR_FLAGS = listOf(VISIBILITY, MODALITY, INLINE_ACCESSOR, EXTERNAL_ACCESSOR)
 

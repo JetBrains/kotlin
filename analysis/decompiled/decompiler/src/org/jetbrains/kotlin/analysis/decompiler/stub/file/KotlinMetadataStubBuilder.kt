@@ -42,7 +42,7 @@ abstract class KotlinMetadataStubBuilder : ClsStubBuilder() {
     /**
      * Whether the [file] is supported, so it might have a stub
      */
-    fun isSupported(file: VirtualFile): Boolean {
+    internal fun isSupported(file: VirtualFile): Boolean {
         val supportedType = supportedFileType
         return file.extension == supportedType.defaultExtension || file.fileType == supportedType
     }

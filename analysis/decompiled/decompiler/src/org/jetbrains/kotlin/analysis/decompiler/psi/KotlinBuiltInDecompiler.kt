@@ -28,8 +28,8 @@ class BuiltInDefinitionFile(
     /**
      * Directory where the VirtualFile is situated. Can be null in the case when the builtin file is created in the air.
      */
-    val packageDirectory: VirtualFile?,
-    val isMetadata: Boolean,
+    private val packageDirectory: VirtualFile?,
+    private val isMetadata: Boolean,
     private val filterOutClassesExistingAsClassFiles: Boolean = true,
 ) : KotlinMetadataStubBuilder.FileWithMetadata.Compatible(proto, version, BuiltInSerializerProtocol) {
     override val classesToDecompile: List<ProtoBuf.Class>

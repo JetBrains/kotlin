@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.TypeTable
 import org.jetbrains.kotlin.metadata.deserialization.receiverOrCompanionExtensionReceiverType
 
-sealed class ClsContractOwner {
+internal sealed class ClsContractOwner {
     abstract val contract: ProtoBuf.Contract
 
     abstract fun receiverType(typeTable: TypeTable): ProtoBuf.Type?

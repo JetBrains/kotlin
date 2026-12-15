@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.psi.stubs.impl.KotlinTypeBean
 import org.jetbrains.kotlin.serialization.deserialization.ProtoBufContractDeserializer
 import org.jetbrains.kotlin.serialization.deserialization.getClassId
 
-class ClsContractBuilder(private val c: ClsStubBuilderContext, private val typeStubBuilder: TypeClsStubBuilder) :
+internal class ClsContractBuilder(private val c: ClsStubBuilderContext, private val typeStubBuilder: TypeClsStubBuilder) :
     ProtoBufContractDeserializer<KotlinTypeBean, Nothing?, ClsContractOwner>() {
 
     fun loadContract(contractOwner: ClsContractOwner): List<KtEffectDeclaration<KotlinTypeBean, Nothing?>>? {

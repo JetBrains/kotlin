@@ -19,9 +19,9 @@ import org.jetbrains.kotlin.serialization.deserialization.ClassDataFinder
 import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 import org.jetbrains.kotlin.serialization.deserialization.getName
 
-data class AnnotationWithTarget(val annotationWithArgs: AnnotationWithArgs, val target: AnnotationUseSiteTarget?)
+internal data class AnnotationWithTarget(val annotationWithArgs: AnnotationWithArgs, val target: AnnotationUseSiteTarget?)
 
-class ClsStubBuilderComponents(
+internal class ClsStubBuilderComponents(
     val classDataFinder: ClassDataFinder,
     val annotationLoader: ClsAnnotationLoader,
     val virtualFileForDebug: VirtualFile,
@@ -44,20 +44,20 @@ class ClsStubBuilderComponents(
     )
 }
 
-interface TypeParameters {
+internal interface TypeParameters {
     operator fun get(id: Int): Name
 
     fun child(nameResolver: NameResolver, innerTypeParameters: List<ProtoBuf.TypeParameter>) =
         TypeParametersImpl(nameResolver, innerTypeParameters, parent = this)
 }
 
-object EmptyTypeParameters : TypeParameters {
+internal object EmptyTypeParameters : TypeParameters {
     override fun get(id: Int): Name {
         return Name.identifier("`Unable to load type parameter $id`")
     }
 }
 
-class TypeParametersImpl(
+internal class TypeParametersImpl(
     nameResolver: NameResolver,
     typeParameterProtos: Collection<ProtoBuf.TypeParameter>,
     private val parent: TypeParameters
@@ -67,7 +67,7 @@ class TypeParametersImpl(
     override fun get(id: Int): Name = typeParametersById[id] ?: parent[id]
 }
 
-class ClsStubBuilderContext(
+internal class ClsStubBuilderContext(
     val components: ClsStubBuilderComponents,
     val nameResolver: NameResolver,
     val containerFqName: FqName,

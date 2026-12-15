@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.serialization.deserialization.ClassData
 import org.jetbrains.kotlin.serialization.deserialization.ClassDataFinder
 
-class DirectoryBasedDataFinder(
+internal class DirectoryBasedDataFinder(
     val classFinder: DirectoryBasedClassFinder,
     val log: Logger,
     private val metadataVersion: MetadataVersion

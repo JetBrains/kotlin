@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.kotlin.serialization.deserialization.AnnotatedCallableKind
 import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 
-fun createTopLevelClassStub(
+internal fun createTopLevelClassStub(
     classId: ClassId,
     classProto: ProtoBuf.Class,
     source: SourceElement?,
@@ -47,7 +47,7 @@ fun createTopLevelClassStub(
     return fileStub
 }
 
-fun createPackageFacadeStub(
+internal fun createPackageFacadeStub(
     packageProto: ProtoBuf.Package,
     packageFqName: FqName,
     c: ClsStubBuilderContext,
@@ -62,7 +62,7 @@ fun createPackageFacadeStub(
     return fileStub
 }
 
-fun createFileFacadeStub(
+internal fun createFileFacadeStub(
     packageFqName: FqName,
     packageProto: ProtoBuf.Package,
     facadeFqName: FqName,
@@ -92,7 +92,7 @@ fun createFileFacadeStub(
     return fileStub
 }
 
-fun createMultifileClassStub(
+internal fun createMultifileClassStub(
     packageFqName: FqName,
     partFiles: List<KotlinJvmBinaryClass>,
     jvmFqName: FqName,
@@ -129,13 +129,13 @@ fun createMultifileClassStub(
     return fileStub
 }
 
-fun createIncompatibleAbiVersionFileStub(errorMessage: String): KotlinFileStubImpl {
+internal fun createIncompatibleAbiVersionFileStub(errorMessage: String): KotlinFileStubImpl {
     val fileStub = KotlinFileStubImpl.forInvalid(errorMessage)
     setupFileStub(fileStub)
     return fileStub
 }
 
-fun createFileStub(packageFqName: FqName, isScript: Boolean): KotlinFileStubImpl {
+internal fun createFileStub(packageFqName: FqName, isScript: Boolean): KotlinFileStubImpl {
     val fileStub = if (isScript) {
         KotlinFileStubImpl.forScript(packageFqName)
     } else {
@@ -152,7 +152,7 @@ private fun setupFileStub(fileStub: KotlinFileStubImpl) {
     KotlinPlaceHolderStubImpl<KtImportList>(parent = fileStub, elementType = KtNodeTypes.IMPORT_LIST)
 }
 
-fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStubImpl<KtPackageDirective>, packageFqName: FqName) {
+internal fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStubImpl<KtPackageDirective>, packageFqName: FqName) {
     val segments = packageFqName.pathSegments()
     val iterator = segments.listIterator(segments.size)
 
@@ -195,7 +195,7 @@ fun createStubForPackageName(packageDirectiveStub: KotlinPlaceHolderStubImpl<KtP
  *  Furthermore, an outer type in an already expanded type (e.g. `Map` in `Map.Entry`) cannot have originated from a type alias, because
  *  nested types cannot be accessed from type aliases. (Although this would change with KT-34281.)
  */
-fun createStubForTypeName(
+internal fun createStubForTypeName(
     typeClassId: ClassId,
     parent: StubElement<out PsiElement>,
     abbreviatedType: KotlinClassTypeBean? = null,
@@ -243,7 +243,7 @@ fun createStubForTypeName(
     return recCreateStubForType(parent, level = 0)
 }
 
-fun createModifierListStubForDeclaration(
+internal fun createModifierListStubForDeclaration(
     parent: StubElement<out PsiElement>,
     flags: Int,
     flagsToTranslate: List<FlagsToModifiers>,
@@ -260,7 +260,7 @@ fun createModifierListStubForDeclaration(
     )!!
 }
 
-fun createModifierListStub(
+internal fun createModifierListStub(
     parent: StubElement<out PsiElement>,
     modifiers: Collection<KtModifierKeywordToken>,
     returnValueStatus: ProtoBuf.ReturnValueStatus,
@@ -284,18 +284,18 @@ fun createModifierListStub(
     )
 }
 
-fun createEmptyModifierListStub(parent: KotlinStubBaseImpl<*>): KotlinModifierListStubImpl {
+internal fun createEmptyModifierListStub(parent: KotlinStubBaseImpl<*>): KotlinModifierListStubImpl {
     return KotlinModifierListStubImpl(
         parent = parent,
         mask = ModifierMaskUtils.computeMask { false },
     )
 }
 
-fun createAnnotationStubs(annotations: List<AnnotationWithArgs>, parent: KotlinStubBaseImpl<*>) {
+internal fun createAnnotationStubs(annotations: List<AnnotationWithArgs>, parent: KotlinStubBaseImpl<*>) {
     return createTargetedAnnotationStubs(annotations.map { AnnotationWithTarget(it, null) }, parent)
 }
 
-fun createTargetedAnnotationStubs(
+internal fun createTargetedAnnotationStubs(
     annotations: List<AnnotationWithTarget>,
     parent: KotlinStubBaseImpl<*>,
 ) {
@@ -352,18 +352,18 @@ internal fun createStubOrigin(protoContainer: ProtoContainer, c: ClsStubBuilderC
 internal val KotlinJvmBinaryClass.classFileMajorVersion: Int?
     get() = (this as? JvmClassFileBacked)?.classFileMajorVersion
 
-val MessageLite.annotatedCallableKind: AnnotatedCallableKind
+internal val MessageLite.annotatedCallableKind: AnnotatedCallableKind
     get() = when (this) {
         is ProtoBuf.Property -> AnnotatedCallableKind.PROPERTY
         is ProtoBuf.Function, is ProtoBuf.Constructor -> AnnotatedCallableKind.FUNCTION
         else -> throw IllegalStateException("Unsupported message: $this")
     }
 
-fun Name.ref() = StringRef.fromString(this.asString())!!
+internal fun Name.ref() = StringRef.fromString(this.asString())!!
 
-fun FqName.ref() = StringRef.fromString(this.asString())!!
+internal fun FqName.ref() = StringRef.fromString(this.asString())!!
 
-fun computeParameterName(name: Name): Name = when {
+internal fun computeParameterName(name: Name): Name = when {
     name == SpecialNames.IMPLICIT_SET_PARAMETER -> StandardNames.DEFAULT_VALUE_PARAMETER
     name == SpecialNames.UNDERSCORE_FOR_UNUSED_VAR || SpecialNames.isAnonymousParameterName(name) -> Name.identifier("_")
     else -> name

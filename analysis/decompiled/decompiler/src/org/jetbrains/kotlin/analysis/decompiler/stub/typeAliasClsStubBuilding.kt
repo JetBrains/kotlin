@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.psi.stubs.impl.KotlinTypeAliasStubImpl
 import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 import org.jetbrains.kotlin.serialization.deserialization.getName
 
-fun createTypeAliasStub(
+internal fun createTypeAliasStub(
     parent: StubElement<out PsiElement>,
     typeAliasProto: ProtoBuf.TypeAlias,
     protoContainer: ProtoContainer,

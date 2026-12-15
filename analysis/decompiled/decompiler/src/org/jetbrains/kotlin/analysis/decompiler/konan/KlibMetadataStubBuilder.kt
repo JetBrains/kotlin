@@ -47,7 +47,7 @@ object KlibMetadataStubBuilder : KotlinMetadataStubBuilder() {
         return NearFileClassDataFinder.wrapIfNeeded(original, file) { readFileSafely(it) }
     }
 
-    class KlibFileWithMetadata(
+    private class KlibFileWithMetadata(
         proto: ProtoBuf.PackageFragment,
         version: BinaryVersion,
     ) : FileWithMetadata.Compatible(

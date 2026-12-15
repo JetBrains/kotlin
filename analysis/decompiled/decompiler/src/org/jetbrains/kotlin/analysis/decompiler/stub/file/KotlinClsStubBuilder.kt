@@ -35,7 +35,7 @@ import org.jetbrains.kotlin.serialization.deserialization.getClassId
 import org.jetbrains.kotlin.serialization.deserialization.getName
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
 
-object KotlinClsStubBuilder : ClsStubBuilder() {
+internal object KotlinClsStubBuilder : ClsStubBuilder() {
     override fun getStubVersion(): Int = KotlinStubVersions.CLASSFILE_STUB_VERSION
 
     override fun buildFileStub(content: FileContent): PsiFileStub<*>? {

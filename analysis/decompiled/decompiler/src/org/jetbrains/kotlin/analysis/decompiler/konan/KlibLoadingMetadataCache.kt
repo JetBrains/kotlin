@@ -59,7 +59,7 @@ class KlibLoadingMetadataCache {
      * @param fileContent the current content of [packageFragmentFile] if the caller already has it.
      * Otherwise, the file is read on a cache miss.
      */
-    fun getCachedPackageFragmentWithVersion(
+    internal fun getCachedPackageFragmentWithVersion(
         packageFragmentFile: VirtualFile,
         fileContent: ByteArray?,
     ): Pair<ProtoBuf.PackageFragment?, MetadataVersion?> {

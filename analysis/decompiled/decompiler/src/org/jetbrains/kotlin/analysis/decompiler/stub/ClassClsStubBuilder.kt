@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.serialization.deserialization.getClassId
 import org.jetbrains.kotlin.serialization.deserialization.getName
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 
-fun createClassStub(
+internal fun createClassStub(
     parent: StubElement<out PsiElement>,
     classProto: ProtoBuf.Class,
     nameResolver: NameResolver,
