@@ -9,6 +9,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import org.jetbrains.kotlin.build.report.metrics.DAEMON_INCREASED_MEMORY
 import org.jetbrains.kotlin.build.report.metrics.DAEMON_MEMORY_USAGE
+import org.jetbrains.kotlin.build.report.metrics.BuildMetricsReporter
+import org.jetbrains.kotlin.build.report.metrics.BuildMetricsReporterImpl
+import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
+import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.buildtools.api.*
 import org.jetbrains.kotlin.buildtools.api.trackers.BuildMetricsCollector
 import org.jetbrains.kotlin.buildtools.internal.daemon.LogLineVisitor
@@ -27,6 +31,10 @@ import org.jetbrains.kotlin.daemon.common.CompileService
 import org.jetbrains.kotlin.daemon.common.CompilerServicesFacadeBase
 import org.jetbrains.kotlin.daemon.common.serialization.SupportsNewDaemonMode
 import org.jetbrains.kotlin.daemon.common.serialization.serialize
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
 import java.rmi.Remote
 import java.rmi.server.UnicastRemoteObject
 import kotlin.concurrent.atomics.AtomicBoolean
@@ -164,6 +172,8 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
             val daemon = executionContext.daemonConnectionRegistry.getCompileServiceSession(executionPolicy, logger, loggerAdapter)
                 ?: error(UNABLE_TO_GET_DAEMON)
             val memoryUsageBeforeBuild = daemon.compileService.getUsedMemory(withGC = false).takeIf { it.isGood }?.get()
+            // obtain the reporter once: for KGP metrics collection `getMetricsReporter` creates a new instance on every call
+            val metricsReporter = operationCopy.getMetricsReporter()
 
             val serializedOperation = KotlinToolchainsImpl.serializer.serialize<HasSerializationHooks>(operationCopy)
 
@@ -189,24 +199,42 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
                     if (callResult is CompileService.CallResult.Error) {
                         callResult.cause?.let { throw it }
                     }
-                    kgpMetricsCollectorOut = operationCopy.kgpMetricsCollectorOut
                     callResult.get()
                 } finally {
                     val memoryUsageAfterBuild =
                         operationCopy.runCatching { daemon.compileService.getUsedMemory(withGC = false).takeIf { it.isGood }?.get() }
                             .getOrNull()
-                    operationCopy.getMetricsReporter().let { metricsReporter ->
-                        if (memoryUsageAfterBuild == null || memoryUsageBeforeBuild == null) {
-                            logger.debug("Unable to calculate memory usage")
-                        } else {
-                            metricsReporter.addMetric(DAEMON_INCREASED_MEMORY, memoryUsageAfterBuild - memoryUsageBeforeBuild)
-                            metricsReporter.addMetric(DAEMON_MEMORY_USAGE, memoryUsageAfterBuild)
-                        }
+                    if (memoryUsageAfterBuild == null || memoryUsageBeforeBuild == null) {
+                        logger.debug("Unable to calculate memory usage")
+                    } else {
+                        metricsReporter.addMetric(DAEMON_INCREASED_MEMORY, memoryUsageAfterBuild - memoryUsageBeforeBuild)
+                        metricsReporter.addMetric(DAEMON_MEMORY_USAGE, memoryUsageAfterBuild)
                     }
                 }
             }
+            kgpMetricsCollectorOut = mergeKgpMetrics(operationCopy.kgpMetricsCollectorOut, metricsReporter)
             return deserializeResult(result)
         }
+    }
+
+    /**
+     * Merges the KGP metrics serialized by the daemon with the metrics collected on the client side (e.g., the daemon memory usage),
+     * so that [kgpMetricsCollectorOut] contains both, as it does for the legacy daemon mode.
+     */
+    private fun mergeKgpMetrics(
+        metricsFromDaemon: ByteArray?,
+        clientMetricsReporter: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
+    ): ByteArray? {
+        if (!performKgpMetricsCollection || clientMetricsReporter !is BuildMetricsReporterImpl) return metricsFromDaemon
+        if (metricsFromDaemon != null) {
+            @Suppress("UNCHECKED_CAST")
+            val daemonMetricsReporter = ObjectInputStream(ByteArrayInputStream(metricsFromDaemon)).use { it.readObject() }
+                    as BuildMetricsReporterImpl<BuildTimeMetric, BuildPerformanceMetric>
+            clientMetricsReporter.addMetrics(daemonMetricsReporter.getMetrics())
+        }
+        return ByteArrayOutputStream().also { bos ->
+            ObjectOutputStream(bos).use { it.writeObject(clientMetricsReporter) }
+        }.toByteArray()
     }
 
     /**
