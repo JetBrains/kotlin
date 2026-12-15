@@ -77,7 +77,7 @@ abstract class KaptBaseIT : KGPBaseTest() {
 
     // All Kapt projects require around 2.5g of heap size for Kotlin daemon
     @OptIn(EnvironmentalVariablesOverride::class)
-    protected fun KaptBaseIT.project(
+    protected fun project(
         projectName: String,
         gradleVersion: GradleVersion,
         buildOptions: BuildOptions = defaultBuildOptions,
