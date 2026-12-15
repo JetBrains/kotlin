@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoot
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -35,6 +36,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -98,6 +100,23 @@ class JvmClasspathEnvironmentWithoutProjectTest {
         assertTrue(error.message!!.contains("cannot read"), error.message)
     }
 
+    /** The same holds for a jar added during the compilation; an empty update changes nothing. */
+    @Test
+    fun addedJarWithoutReaderIsRejected() {
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val versionBefore = environment.binaryClassFileIndex.classpathVersion
+        assertEquals(null, environment.updateClasspath(emptyList()))
+        assertEquals(versionBefore, environment.binaryClassFileIndex.classpathVersion)
+
+        val error = assertThrows<IllegalStateException> {
+            environment.updateClasspath(listOf(JvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())))
+        }
+        assertTrue(error.message!!.contains("cannot read"), error.message)
+    }
+
     /** A modular jar on the module path is an archive root like a jar on the classpath, and is rejected before its module is read. */
     @Test
     fun modularJarOnModulePathWithoutReaderIsRejected(@TempDir tmp: Path) {
@@ -114,6 +133,27 @@ class JvmClasspathEnvironmentWithoutProjectTest {
             put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("ALL-MODULE-PATH"))
         }
         val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+        assertTrue(error.message!!.contains("lib.jar"), error.message)
+    }
+
+    /** The same holds for a modular jar added to the module path during the compilation. */
+    @Test
+    fun addedModularJarWithoutReaderIsRejected(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("module-info.java").writeText("module lib { exports lib; }")
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("module-info.java").toString(), sources.resolve("lib/A.java").toString())
+        val jar = zipDir(classes, tmp.resolve("lib.jar"))
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val error = assertThrows<IllegalStateException> {
+            environment.updateClasspath(listOf(JvmModulePathRoot(jar.toFile())))
+        }
         assertTrue(error.message!!.contains("cannot read archives"), error.message)
         assertTrue(error.message!!.contains("lib.jar"), error.message)
     }
@@ -154,6 +194,27 @@ class JvmClasspathEnvironmentWithoutProjectTest {
             put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("ALL-MODULE-PATH"))
         }
         val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+        assertTrue(error.message!!.contains("lib.jar"), error.message)
+    }
+
+    /** The same holds for a jar behind a nonexistent directory added to the classpath during the compilation. */
+    @Test
+    fun addedJarBehindNonexistentDirectoryWithoutReaderIsRejected(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("lib/A.java").toString())
+        zipDir(classes, tmp.resolve("lib.jar"))
+        val jarBehindMissingDirectory = jarBehindMissingDirectory(tmp)
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val error = assertThrows<IllegalStateException> {
+            environment.updateClasspath(listOf(JvmClasspathRoot(jarBehindMissingDirectory)))
+        }
         assertTrue(error.message!!.contains("cannot read archives"), error.message)
         assertTrue(error.message!!.contains("lib.jar"), error.message)
     }
@@ -250,5 +311,65 @@ class JvmClasspathEnvironmentWithoutProjectTest {
         } finally {
             jarArchives.clear()
         }
+    }
+
+    /** Roots added during the compilation reach the index, the package part providers created before and the hooks. */
+    @Test
+    fun classpathGrowsWithoutProject(@TempDir tmp: Path) {
+        // A root with the module mapping of the standard library, which has package parts in `kotlin`.
+        val added = tmp.resolve("added").createDirectories()
+        FileSystems.newFileSystem(ForTestCompileRuntime.runtimeJarForTests().toPath(), null as ClassLoader?).use { stdlib ->
+            Files.copy(
+                stdlib.getPath("META-INF/kotlin-stdlib.kotlin_module"),
+                added.resolve("META-INF").createDirectories().resolve("added.kotlin_module"),
+            )
+        }
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val provider = environment.getPackagePartProvider(JvmClasspath.ProjectLibraries())
+        val versionBefore = environment.binaryClassFileIndex.classpathVersion
+        val addedRootIds = ArrayList<JvmClasspathRootId>()
+        environment.onRootsAdded { addedRootIds += it }
+
+        val rootIds = environment.updateClasspath(listOf(JvmClasspathRoot(added.toFile())))
+
+        assertEquals(listOf(JvmClasspathRootId.of(added)), rootIds)
+        assertEquals(rootIds, addedRootIds)
+        assertTrue(environment.binaryClassFileIndex.classpathVersion != versionBefore)
+        assertTrue(provider.findPackageParts("kotlin").isNotEmpty(), "the provider created before sees the added root")
+        assertTrue(configuration.getList(CLIConfigurationKeys.CONTENT_ROOTS).any { (it as? JvmClasspathRoot)?.file == added.toFile() })
+
+        assertEquals(null, environment.updateClasspath(listOf(JvmClasspathRoot(added.toFile()))))
+        assertEquals(1, addedRootIds.size)
+    }
+
+    /** The package part providers created before and after the classpath grows see the same parts of the added root. */
+    @Test
+    fun providersCreatedBeforeAndAfterAClasspathUpdateSeeTheSameParts(@TempDir tmp: Path) {
+        // A root with the module mapping of the standard library, which has package parts in `kotlin`.
+        val added = tmp.resolve("added").createDirectories()
+        FileSystems.newFileSystem(ForTestCompileRuntime.runtimeJarForTests().toPath(), null as ClassLoader?).use { stdlib ->
+            Files.copy(
+                stdlib.getPath("META-INF/kotlin-stdlib.kotlin_module"),
+                added.resolve("META-INF").createDirectories().resolve("added.kotlin_module"),
+            )
+        }
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val providerCreatedBefore = environment.getPackagePartProvider(JvmClasspath.ProjectLibraries())
+        environment.updateClasspath(listOf(JvmClasspathRoot(added.toFile())))
+        val providerCreatedAfter = environment.getPackagePartProvider(JvmClasspath.ProjectLibraries())
+
+        val partsBefore = providerCreatedBefore.findPackageParts("kotlin")
+        val partsAfter = providerCreatedAfter.findPackageParts("kotlin")
+        assertTrue("kotlin/ExceptionsKt__ExceptionsKt" in partsBefore, "$partsBefore")
+        assertTrue("kotlin/ExceptionsKt__ExceptionsKt" in partsAfter, "$partsAfter")
+        assertEquals(partsBefore, partsAfter)
     }
 }
