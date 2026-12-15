@@ -24,22 +24,18 @@ class NotNullable(
 
 @Builder
 class DefaultAnn(
-    @Builder.Default
     val ann: String = "default",
 )
 
 @Builder
 class ChainedDefaults(
-    @Builder.Default
     val a: Int = 1,
-    @Builder.Default
     val b: Int = a + 1,
 )
 
 @Builder
 class DefaultDependsOnPlain(
     val base: Int,
-    @Builder.Default
     val derived: Int = base * 2,
 )
 

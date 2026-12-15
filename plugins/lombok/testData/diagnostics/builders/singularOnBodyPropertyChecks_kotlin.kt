@@ -13,7 +13,7 @@ import lombok.Singular
 class SingularChecksOnParameters(
     <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> val numbers: IntArray,
     <!CANNOT_SINGULARIZE_NAME!>@Singular<!> val stuff: List<String>,
-    @Singular("item") <!BUILDER_DEFAULT_AND_SINGULAR_MIXED!>@Builder.Default<!> val items: List<String> = emptyList(),
+    @Singular("item") <!BUILDER_DEFAULT_HAS_NO_EFFECT!>@Builder.Default<!> val items: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>emptyList()<!>,
 )
 
 @Builder

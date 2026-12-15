@@ -13,7 +13,7 @@ class ClassBuilderWithNonBuilderFunctions(val items: List<String>) {
 
     fun process(<!CANNOT_SINGULARIZE_NAME!>@Singular<!> sheep: List<String>, <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray) {}
 
-    fun withDefaults(@Singular("value") values: List<String> = listOf("a")) {}
+    fun withDefaults(@Singular("value") values: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("a")<!>) {}
 }
 
 // The same declarations are checked as soon as they are builders themselves.
@@ -30,7 +30,7 @@ class ClassBuilderWithBuilderFunctions(val items: List<String>) {
     fun process(<!CANNOT_SINGULARIZE_NAME!>@Singular<!> sheep: List<String>, <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray) {}
 
     @Builder(builderClassName = "DefaultsBuilder", builderMethodName = "defaultsBuilder")
-    fun withDefaults(@Singular("value") values: List<String> = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>listOf("a")<!>) {}
+    fun withDefaults(@Singular("value") values: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("a")<!>) {}
 }
 
 // The primary constructor of a class-level builder is still checked.
@@ -38,7 +38,7 @@ class ClassBuilderWithBuilderFunctions(val items: List<String>) {
 class PrimaryConstructorStillChecked(
     <!CANNOT_SINGULARIZE_NAME!>@Singular<!> val sheep: List<String>,
     <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> val numbers: IntArray,
-    @Singular("value") val values: List<String> = <!BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION!>listOf("a")<!>,
+    @Singular("value") val values: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("a")<!>,
 )
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, primaryConstructor, propertyDeclaration,

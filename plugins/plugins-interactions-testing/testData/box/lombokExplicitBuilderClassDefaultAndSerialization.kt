@@ -10,8 +10,8 @@ import lombok.Singular
 // while the supertypes of the builder class are still being resolved
 @Builder
 class Dog(
-    @Builder.Default val name: String = "Rex",
-    @field:Builder.Default val age: Int = 3,
+    <!BUILDER_DEFAULT_HAS_NO_EFFECT!>@Builder.Default<!> val name: String = "Rex",
+    <!BUILDER_DEFAULT_HAS_NO_EFFECT!>@field:Builder.Default<!> val age: Int = 3,
     @Singular val toys: List<String>,
 ) {
     class DogBuilder
