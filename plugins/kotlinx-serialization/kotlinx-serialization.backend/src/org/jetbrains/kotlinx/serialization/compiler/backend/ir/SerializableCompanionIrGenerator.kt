@@ -118,6 +118,8 @@ class SerializableCompanionIrGenerator(
             return
         }
 
+        if (irClass.hasAnnotation(SerializationAnnotations.namedCompanionClassId)) return
+
         val annotationClass = compilerContext.finderForBuiltins().findClass(SerializationAnnotations.namedCompanionClassId) ?: return
         val annotationCall = irClass.createAnnotationCallWithoutArgs(annotationClass)
         compilerContext.metadataDeclarationRegistrar.addMetadataVisibleAnnotationsToElement(irClass, annotationCall)
@@ -235,4 +237,3 @@ class SerializableCompanionIrGenerator(
         }
     }
 }
-

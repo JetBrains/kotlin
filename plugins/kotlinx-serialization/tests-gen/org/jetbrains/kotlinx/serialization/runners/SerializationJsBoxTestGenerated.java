@@ -148,6 +148,12 @@ public class SerializationJsBoxTestGenerated extends AbstractSerializationJsBoxT
   }
 
   @Test
+  @TestMetadata("explicitNamedCompanionAnnotation.kt")
+  public void testExplicitNamedCompanionAnnotation() {
+    run("explicitNamedCompanionAnnotation.kt");
+  }
+
+  @Test
   @TestMetadata("externalSerialierJava.kt")
   public void testExternalSerialierJava() {
     run("externalSerialierJava.kt");
