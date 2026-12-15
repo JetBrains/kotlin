@@ -112,6 +112,11 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
             substitutedOriginal.attributes.add(original.attributes),
             preserveAttributes = true,
         )
+        if (substituted is ConeUnionType) {
+            return substituted.makeConeTypeDefinitelyNotNullOrNotNull(
+                typeContext, avoidComprehensiveCheck = true, preserveAttributes = true,
+            )
+        }
         return ConeDefinitelyNotNullType.create(
             substituted, typeContext, avoidComprehensiveCheck = true,
         ) ?: substituted
