@@ -10,9 +10,9 @@ import lombok.Singular
 // the primary constructor, so a default argument of a `@Singular` parameter elsewhere has nothing to do with it.
 @Builder
 class ClassBuilderWithOtherFunctions(val items: List<String>) {
-    constructor(@Singular("other") others: List<String> = listOf("a"), flag: Boolean) : this(others)
+    constructor(@Singular("other") others: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("a")<!>, flag: Boolean) : this(others)
 
-    fun process(@Singular("value") values: List<String> = listOf("b")) {}
+    fun process(@Singular("value") values: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("b")<!>) {}
 }
 
 // A constructor-level builder: properties declared in the class body are not builder fields.
