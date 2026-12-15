@@ -529,6 +529,12 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val usedGlobals = mutableListOf<LLVMValueRef>()
     val compilerUsedGlobals = mutableListOf<LLVMValueRef>()
     val irStaticInitializers = mutableListOf<IrStaticInitializer>()
+    /**
+     * The initializers to run from the constructor of the module this compilation produces. A final binary
+     * re-creates the constructors of its cached libraries from the serialized data alone, so these are only
+     * carried by a compilation whose output runs its own constructor: the module a non-cache build produces,
+     * or a dynamic cache (see [CodeGeneratorVisitor.appendStaticInitializers] for the check enforcing this).
+     */
     val otherStaticInitializers = mutableListOf<LlvmCallable>()
     val initializersGenerationState = InitializersGenerationState()
     val boxCacheGlobals = mutableMapOf<BoxCache, StaticData.Global>()

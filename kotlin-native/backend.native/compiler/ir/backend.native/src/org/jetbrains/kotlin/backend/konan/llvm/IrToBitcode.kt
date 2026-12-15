@@ -2763,6 +2763,20 @@ internal class CodeGeneratorVisitor(
 
     //-------------------------------------------------------------------------//
     fun appendStaticInitializers() {
+        // The constructor a static or header cache build emits is referenced by nothing: a final link
+        // re-creates the constructor of every cached library from the serialized data alone (the else
+        // branch below), so whatever these initializers do would be silently dropped. A dynamic cache
+        // is a library that runs its own constructor, so it may have them.
+        check(
+                !context.config.produce.isCache
+                        || context.config.produce == CompilerOutputKind.DYNAMIC_CACHE
+                        || llvm.otherStaticInitializers.isEmpty()
+        ) {
+            "The initializers emitted alongside the code of a ${context.config.produce} never run: " +
+                    "a final binary re-creates the constructor of every cached library from the serialized data " +
+                    "alone. Serialize what they do instead, the way the deferred interface tables do " +
+                    "(see RTTIGenerator.deferredInterfaceLookupTable)."
+        }
         // Note: the list of libraries is topologically sorted (in order for initializers to be called correctly).
         // The null entry is the module this compilation produces, see [IrStaticInitializer].
         val dependencies = (generationState.dependenciesTracker.allBitcodeDependencies + listOf(null))
