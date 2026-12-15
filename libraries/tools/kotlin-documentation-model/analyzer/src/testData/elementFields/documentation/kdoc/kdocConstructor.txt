@@ -18,10 +18,7 @@ constructor(name: String) [sample/User/User/#kotlin.String/PointingToDeclaration
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/User"
-    }
+    "subject": "sample/User"
   }
 ]
 
@@ -52,10 +49,7 @@ fun getName(): String [sample/User/getName/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/String"
-    }
+    "subject": "kotlin/String"
   }
 ]
 
@@ -71,10 +65,7 @@ val name: String [sample/User/name/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/String"
-    }
+    "subject": "kotlin/String"
   }
 ]
 
@@ -90,17 +81,11 @@ class User [sample/User///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/User"
-    }
+    "subject": "sample/User"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/String"
-    }
+    "subject": "kotlin/String"
   }
 ]

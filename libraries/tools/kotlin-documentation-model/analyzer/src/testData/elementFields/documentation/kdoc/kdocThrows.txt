@@ -11,10 +11,7 @@ fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/IllegalArgumentException"
-    },
+    "subject": "kotlin/IllegalArgumentException",
     "content": [
       {
         "kind": "markdown",
@@ -25,10 +22,7 @@ fun checked(value: Int): Unit [sample//checked/#kotlin.Int/PointingToDeclaration
   {
     "kind": "tag",
     "name": "exception",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/IllegalStateException"
-    },
+    "subject": "kotlin/IllegalStateException",
     "content": [
       {
         "kind": "markdown",

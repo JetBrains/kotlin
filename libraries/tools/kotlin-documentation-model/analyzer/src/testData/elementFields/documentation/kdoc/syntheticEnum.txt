@@ -19,10 +19,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/IllegalArgumentException"
-    },
+    "subject": "kotlin/IllegalArgumentException",
     "content": [
       {
         "kind": "markdown",

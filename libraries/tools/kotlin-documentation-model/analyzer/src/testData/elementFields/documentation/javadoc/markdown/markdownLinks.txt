@@ -143,18 +143,12 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
-    }
+    "subject": "sample/Test///PointingToDeclaration/"
   },
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
     "content": [
       {
         "kind": "markdown",
@@ -343,18 +337,12 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
-    }
+    "subject": "sample/Test///PointingToDeclaration/"
   },
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
     "content": [
       {
         "kind": "markdown",

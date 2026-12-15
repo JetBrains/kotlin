@@ -170,10 +170,7 @@ fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "exception",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalArgumentException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
