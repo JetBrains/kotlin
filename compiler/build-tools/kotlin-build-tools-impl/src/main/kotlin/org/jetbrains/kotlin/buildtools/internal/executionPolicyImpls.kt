@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.buildtools.internal.serializability.cast
 import org.jetbrains.kotlin.buildtools.internal.serializability.throwPropertyNotFound
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
+import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.isWindows
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorWithDiagnosticId
 import org.jetbrains.kotlin.cli.plugins.extractPluginClasspathAndOptions
@@ -123,7 +124,7 @@ internal fun DaemonBasedExecutionPolicy.createCompilerId(): CompilerId = when (t
     is NativeImageDaemonExecutionPolicyImpl -> CompilerId.makeNativeImageCompilerId(
         dist.daemonExecutable.toFile(),
         KotlinCompilerVersion.VERSION,
-        jdkHome?.absolutePathString() ?: CompilerSystemProperties.JAVA_HOME.safeValue,
+        effectiveJdkHome,
     )
 }
 
@@ -333,6 +334,22 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
         logsFileSizeLimit,
         logsFileCountLimit,
     )
+
+    val effectiveJdkHome: String
+        get() = jdkHome?.absolutePathString() ?: CompilerSystemProperties.JAVA_HOME.safeValue
+
+    fun jdkHomeMismatchWarning(arguments: CommonCompilerArguments): String? {
+        val jvmArguments = arguments as? K2JVMCompilerArguments ?: return null
+        if (jvmArguments.noJdk) return null
+        val compilerJdkHome = jvmArguments.jdkHome ?: return null
+        // -jdk-home that does not exist is reported by the compiler itself
+        if (!Path(compilerJdkHome).exists()) return null
+        if (Path(compilerJdkHome).normalized() == Path(effectiveJdkHome).normalized()) return null
+        return "The '-jdk-home' compiler argument '$compilerJdkHome' is ignored because the native image daemon runs with the JDK '$effectiveJdkHome'. " +
+                "Set the JDK_HOME option of the native image daemon execution policy to compile against a different JDK."
+    }
+
+    private fun Path.normalized(): Path = absolute().normalize().toRealPath()
 
     fun verifyJdkHome(): String? {
         val home = jdkHome?.absolute() ?: return null

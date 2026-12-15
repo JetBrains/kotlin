@@ -7,7 +7,10 @@ package org.jetbrains.kotlin.buildtools.tests.compilation
 
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
+import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
+import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogContainsSubstringExactlyTimes
+import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.assertLogDoesNotContainPatterns
 import org.jetbrains.kotlin.buildtools.tests.compilation.assertions.expectFailWithError
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.CompilationOutcome
 import org.jetbrains.kotlin.buildtools.tests.compilation.model.LogLevel
@@ -74,6 +77,42 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
         }
     }
 
+    @Test
+    @DisplayName("Warns when the -jdk-home compiler argument differs from the JDK home of the daemon")
+    @TestMetadata("jdk-home")
+    fun testJdkHomeCompilerArgumentMismatchWarning() {
+        val kotlinToolchains = KotlinToolchains.loadImplementation(btaClassloader)
+        val jdk17Home = KtTestUtil.getJdk17Home().toPath()
+        val jdk21Home = KtTestUtil.getJdk21Home().toPath()
+
+        runSingleShotNativeImageDaemonTest(kotlinToolchains, nativeImageDistPath) { daemonPolicy, _ ->
+            val jdk21Policy = daemonPolicy.withJdkHome(jdk21Home)
+            jvmProject(kotlinToolchains to daemonPolicy) {
+                val module = module("jdk-home")
+
+                module.compile(strategyConfig = jdk21Policy) {
+                    assertLogDoesNotContainPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                }
+
+                module.compile(
+                    strategyConfig = jdk21Policy,
+                    compilationConfigAction = {
+                        it.compilerArguments[JvmCompilerArguments.JDK_HOME] = jdk21Home.resolve("..").resolve(jdk21Home.fileName)
+                    },
+                ) {
+                    assertLogDoesNotContainPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                }
+
+                module.compile(
+                    strategyConfig = jdk21Policy,
+                    compilationConfigAction = { it.compilerArguments[JvmCompilerArguments.JDK_HOME] = jdk17Home },
+                ) {
+                    assertLogContainsPatterns(LogLevel.WARN, JDK_HOME_MISMATCH_WARNING)
+                }
+            }
+        }
+    }
+
     private fun ExecutionPolicy.NativeImageDaemon.withJdkHome(jdkHome: Path): ExecutionPolicy.NativeImageDaemon =
         toBuilder().apply { this[ExecutionPolicy.NativeImageDaemon.JDK_HOME] = jdkHome }.build()
 
@@ -99,5 +138,10 @@ class NativeImageDaemonJdkHomeTest : BaseCompilationTest() {
             "-Djava.home=${javaHome.toRealPath()} ",
             1,
         )
+    }
+
+    private companion object {
+        val JDK_HOME_MISMATCH_WARNING =
+            "(?s).*The '-jdk-home' compiler argument .* is ignored because the native image daemon runs with the JDK .*".toRegex()
     }
 }
