@@ -145,7 +145,7 @@ open class CommonCompilerArgumentsConfigurator {
             // Internal arguments should go last, because it may be useful to override
             // some feature state via -XX (even if some -X flags were passed)
             if (internalArguments.isNotEmpty()) {
-                configureLanguageFeaturesFromInternalArgs(arguments, reporter, languageVersion)
+                configureLanguageFeaturesFromInternalArgs(arguments, reporter)
             }
 
             configureExtraLanguageFeatures(arguments, this, reporter)
@@ -162,18 +162,13 @@ open class CommonCompilerArgumentsConfigurator {
     private fun HashMap<LanguageFeature, LanguageFeature.State>.configureLanguageFeaturesFromInternalArgs(
         arguments: CommonCompilerArguments,
         reporter: Reporter,
-        languageVersion: LanguageVersion,
     ) {
-        val featuresThatForcePreReleaseBinaries = mutableListOf<LanguageFeature>()
         val disabledFeaturesFromUnsupportedVersions = mutableListOf<LanguageFeature>()
 
         var standaloneSamConversionFeaturePassedExplicitly = false
         var functionReferenceWithDefaultValueFeaturePassedExplicitly = false
         for ((val feature = languageFeature, val state) in arguments.internalArguments) {
             put(feature, state)
-            if (state == LanguageFeature.State.ENABLED && feature.forcesPreReleaseBinariesIfEnabled(languageVersion)) {
-                featuresThatForcePreReleaseBinaries += feature
-            }
 
             if (
                 state == LanguageFeature.State.DISABLED &&
@@ -209,13 +204,6 @@ open class CommonCompilerArgumentsConfigurator {
             reporter.reportError(
                 "-XXLanguage:+IrCrossModuleInlinerBeforeKlibSerialization requires -XXLanguage:+IrIntraModuleInlinerBeforeKlibSerialization. " +
                         "Enable the intra-module inliner as well to avoid inconsistent configuration."
-            )
-        }
-
-        if (featuresThatForcePreReleaseBinaries.isNotEmpty()) {
-            reporter.report(
-                CliDiagnostics.PRE_RELEASE_LANGUAGE_FEATURES_ENABLED,
-                "Following manually enabled features will force generation of pre-release binaries: ${featuresThatForcePreReleaseBinaries.joinToString()}"
             )
         }
 
@@ -302,6 +290,7 @@ fun CommonCompilerArguments.toLanguageVersionSettings(
 
     val reporterWithProperWarningLevels = reporter.withLanguageVersionSettings(languageVersionSettings)
     checkApiAndLanguageVersion(languageVersion, apiVersion, reporterWithProperWarningLevels)
+    checkManuallyEnabledPreReleaseFeatures(languageVersion, reporterWithProperWarningLevels)
     checkExplicitApiAndExplicitReturnTypesAtTheSameTime(reporterWithProperWarningLevels)
 
     return languageVersionSettings
@@ -399,6 +388,22 @@ private fun CommonCompilerArguments.checkProgressiveMode(
                     "while this build uses $languageVersion\n" +
                     "Compiler behavior in such mode is undefined; consider moving to the latest stable version " +
                     "or turning off progressive mode."
+        )
+    }
+}
+
+private fun CommonCompilerArguments.checkManuallyEnabledPreReleaseFeatures(
+    languageVersion: LanguageVersion,
+    reporter: CommonCompilerArgumentsConfigurator.Reporter,
+) {
+    val featuresThatForcePreReleaseBinaries = internalArguments.mapNotNull { (val feature = languageFeature, val state) ->
+        feature.takeIf { state == LanguageFeature.State.ENABLED && it.forcesPreReleaseBinariesIfEnabled(languageVersion) }
+    }
+
+    if (featuresThatForcePreReleaseBinaries.isNotEmpty()) {
+        reporter.report(
+            CliDiagnostics.PRE_RELEASE_LANGUAGE_FEATURES_ENABLED,
+            "Following manually enabled features will force generation of pre-release binaries: ${featuresThatForcePreReleaseBinaries.joinToString()}"
         )
     }
 }
