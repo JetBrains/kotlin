@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.platform.codebaseTest
 
-import org.jetbrains.kotlin.AbstractAnalysisApiInternalApiTest
+import org.jetbrains.kotlin.AbstractAnalysisApiPublicDeclarationMarkersTest
 import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.KA_PLATFORM_INTERFACE
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.junit.jupiter.api.Test
@@ -14,11 +14,11 @@ import org.junit.jupiter.api.Test
  * Verifies that every public declaration in `analysis/analysis-api-platform-interface/src` is marked. Suggests `@KaPlatformInterface`
  * for unmarked declarations.
  *
- * See [AbstractAnalysisApiInternalApiTest] for the precise rules and rationale.
+ * See [AbstractAnalysisApiPublicDeclarationMarkersTest] for the precise rules and rationale.
  */
-class AnalysisApiPlatformInterfaceInternalApiTest : AbstractAnalysisApiInternalApiTest() {
+class AnalysisApiPlatformInterfacePublicDeclarationMarkersTest : AbstractAnalysisApiPublicDeclarationMarkersTest() {
     @Test
-    fun testInternalApiMarking() = doTest()
+    fun testPublicDeclarationMarkers() = doTest()
 
     override val sourceDirectories: List<SourceDirectory.ForValidation> =
         listOf(SourceDirectory.ForValidation(sourcePaths = listOf("src")))
