@@ -313,6 +313,7 @@ fun serializeModuleIntoKlib(
             }
             includeMetadata(serializerOutput.serializedMetadata)
             includeIr(fullSerializedIr)
+            includeSignatureIndex(serializerOutput.serializedIr?.signatureIndex)
         }.writeTo(klibPath)
     }
 }
