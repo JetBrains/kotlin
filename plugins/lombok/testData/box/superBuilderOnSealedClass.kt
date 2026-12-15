@@ -15,6 +15,6 @@ public non-sealed class B extends A {}
 
 // FILE: box.kt
 fun box(): String {
-    val m = A.<!UNRESOLVED_REFERENCE!>builder<!>()
+    val m = A.builder()
     return "OK"
 }
