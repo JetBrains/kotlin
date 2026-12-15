@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.completionCa
 
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaCompletionExtensionCandidateChecker
-import org.jetbrains.kotlin.analysis.api.components.KaExtensionApplicabilityResult
 import org.jetbrains.kotlin.analysis.api.components.createExtensionCandidateChecker
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.allDeclarationsRecursively
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.stringRepresentation
@@ -103,23 +102,7 @@ abstract class AbstractCompletionExtensionCandidateCheckerTest : AbstractAnalysi
 
     context(_: KaSession)
     private fun renderCandidate(title: String, candidate: KaCallableSymbol, checker: KaCompletionExtensionCandidateChecker): String =
-        title + "\n" + renderApplicability(checker.computeApplicability(candidate)).prependIndent("  ")
-
-    context(_: KaSession)
-    private fun renderApplicability(result: KaExtensionApplicabilityResult): String = when (result) {
-        is KaExtensionApplicabilityResult.Applicable -> buildString {
-            appendLine(
-                when (result) {
-                    is KaExtensionApplicabilityResult.ApplicableAsExtensionCallable -> "ApplicableAsExtensionCallable"
-                    is KaExtensionApplicabilityResult.ApplicableAsFunctionalVariableCall -> "ApplicableAsFunctionalVariableCall"
-                }
-            )
-            appendLine("  receiverCastRequired: ${result.receiverCastRequired}")
-            append("  substitutor: ${stringRepresentation(result.substitutor)}")
-        }
-
-        is KaExtensionApplicabilityResult.NonApplicable -> "NonApplicable"
-    }
+        title + "\n" + stringRepresentation(checker.computeApplicability(candidate)).prependIndent("  ")
 }
 
 /**

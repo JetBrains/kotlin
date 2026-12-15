@@ -1,12 +1,12 @@
 fun <T> T.onAnything()
-  ApplicableAsExtensionCallable
-    receiverCastRequired: false
-    substitutor: <map substitutor: {T = kotlin/collections/List<kotlin/String>}>
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/collections/List<kotlin/String>}>
 
 fun <T> kotlin.collections.List<T>.onList()
-  ApplicableAsExtensionCallable
-    receiverCastRequired: false
-    substitutor: <map substitutor: {T = kotlin/String}>
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
 
 fun <K, V> kotlin.collections.Map<K, V>.onMap()
   NonApplicable
@@ -15,6 +15,6 @@ fun <T : kotlin.CharSequence> T.onCharSequence()
   NonApplicable
 
 fun <T : kotlin.Comparable<T>> kotlin.collections.List<T>.onListOfComparable()
-  ApplicableAsExtensionCallable
-    receiverCastRequired: false
-    substitutor: <map substitutor: {T = kotlin/String}>
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
