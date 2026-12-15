@@ -67,12 +67,14 @@ fun FirClassLikeSymbol<*>.getAllowedAnnotationTargets(session: FirSession): Set<
 
     return arguments.mapNotNullTo(mutableSetOf()) { argument ->
         val targetName = argument.extractEnumValueArgumentInfo()?.enumEntryName?.asString() ?: return@mapNotNullTo null
-        KotlinTarget.entries.firstOrNull { target -> target.name == targetName }
+        kotlinTargetsByName[targetName]
     }.let {
         // In KT-67014, we decided to allow EXPRESSION targets for Java annotations
         if (isJavaOrEnhancement) it + KotlinTarget.EXPRESSION else it
     }
 }
+
+private val kotlinTargetsByName: Map<String, KotlinTarget> = KotlinTarget.entries.associateBy { it.name }
 
 fun FirDeclaration.getTargetAnnotation(session: FirSession): FirAnnotation? {
     return getAnnotationByClassId(StandardClassIds.Annotations.Target, session)
@@ -126,8 +128,12 @@ context(context: CheckerContext)
 fun FirAnnotationContainer.getDefaultUseSiteTarget(
     annotation: FirAnnotation
 ): AnnotationUseSiteTarget? {
-    return getImplicitUseSiteTargetList().firstOrNull {
-        KotlinTarget.USE_SITE_MAPPING[it] in annotation.getAllowedAnnotationTargets(context.session)
+    val implicitUseSiteTargets = getImplicitUseSiteTargetList()
+    if (implicitUseSiteTargets.isEmpty()) return null
+    // Computed once instead of for each implicit use-site target
+    val allowedTargets = annotation.getAllowedAnnotationTargets(context.session)
+    return implicitUseSiteTargets.firstOrNull {
+        KotlinTarget.USE_SITE_MAPPING[it] in allowedTargets
     }
 }
 
