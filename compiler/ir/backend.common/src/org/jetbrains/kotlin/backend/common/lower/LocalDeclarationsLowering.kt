@@ -165,6 +165,12 @@ open class LocalDeclarationsLowering(
 
     protected open fun processLocalClass(declaration: IrClass, inPublicInlineScope: Boolean) {}
 
+    /**
+     * The name that a captured [declaration] is based on, in the field of a local class
+     * or in the parameter of a lifted local function. [container] is the local class or the local function before the lifting.
+     */
+    protected open fun capturedValueBaseName(declaration: IrValueDeclaration, container: IrDeclaration): Name = declaration.name
+
     protected open fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
         listOfNotNull(primaryConstructor)
 
@@ -900,7 +906,9 @@ open class LocalDeclarationsLowering(
                             newDeclaration is IrConstructor
                         ) BOUND_RECEIVER_PARAMETER
                         else BOUND_VALUE_PARAMETER
-                    name = suggestNameForCapturedValue(p, generatedNames, isExplicitLocalFunction = isExplicitLocalFunction)
+                    name = suggestNameForCapturedValue(
+                        p, generatedNames, isExplicitLocalFunction = isExplicitLocalFunction, baseName = capturedValueBaseName(p, oldDeclaration)
+                    )
                     kind = IrParameterKind.Regular
                     type = localFunctionContext.remapType(p.type)
                     isCrossInline = (capturedValue as? IrValueParameterSymbol)?.owner?.isCrossinline == true
@@ -996,7 +1004,7 @@ open class LocalDeclarationsLowering(
                     startOffset = classDeclaration.startOffset,
                     endOffset = classDeclaration.endOffset,
                     origin = origin,
-                    name = suggestNameForCapturedValue(capturedValue, generatedNames),
+                    name = suggestNameForCapturedValue(capturedValue, generatedNames, baseName = capturedValueBaseName(capturedValue, classDeclaration)),
                     visibility = visibilityPolicy.forCapturedField(capturedValue.symbol),
                     symbol = symbol,
                     type = capturedValue.type,
@@ -1021,6 +1029,7 @@ open class LocalDeclarationsLowering(
             declaration: IrValueDeclaration,
             usedNames: MutableSet<String>,
             isExplicitLocalFunction: Boolean = false,
+            baseName: Name = declaration.name,
         ): Name {
             if (declaration is IrValueParameter) {
                 if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.DispatchReceiver) {
@@ -1040,10 +1049,10 @@ open class LocalDeclarationsLowering(
                 }
             }
 
-            val base = if (declaration.name.isSpecial) {
-                declaration.name.asStringStripSpecialMarkers()
+            val base = if (baseName.isSpecial) {
+                baseName.asStringStripSpecialMarkers()
             } else {
-                declaration.name.asString()
+                baseName.asString()
             }
 
             return if (isExplicitLocalFunction && declaration is IrVariable) {

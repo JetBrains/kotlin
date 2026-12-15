@@ -224,6 +224,7 @@ class JvmCachedDeclarations(
                 typeParametersFromContext = parent.typeParameters,
             ).also {
                 it.copyCorrespondingPropertyFrom(interfaceFun)
+                it.encodeInlineClassIntoReceiverNames(interfaceFun)
 
                 if (forCompatibilityMode && !interfaceFun.resolveFakeOverrideOrFail().origin.isSynthetic) {
                     with(context.createJvmIrBuilder(it.symbol)) {

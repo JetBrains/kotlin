@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.isPublicAbi
+import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
@@ -17,13 +18,18 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedDescriptor
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedKotlinType
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
+import org.jetbrains.kotlin.ir.util.inlineScopeVisibility
 import org.jetbrains.kotlin.ir.util.isAnonymousObject
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.parentDeclarationsWithSelf
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
+import org.jetbrains.kotlin.load.java.ValueClassParameterNames
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 
 /**
@@ -64,6 +70,22 @@ internal class JvmLocalDeclarationsLowering(override val context: JvmBackendCont
             return newParameter.symbol
         }
         return symbol
+    }
+
+    /**
+     * An inliner regenerates a class in an inline function and finds its captured fields by their names.
+     * The parameters of a lifted lambda give the names of the fields that the inliner adds, such as `$u$inlined`.
+     * An inliner of an older compiler does not know the encoded names of [ValueClassParameterNames], so these names get the source name.
+     * A labeled receiver `$this$label` gets the field `$this_label`, as before the encoding.
+     * A receiver without a label had the special name `<this>` before the encoding, so it gets this name again.
+     */
+    override fun capturedValueBaseName(declaration: IrValueDeclaration, container: IrDeclaration): Name {
+        if (container.inlineScopeVisibility == null) return declaration.name
+        val decoded = ValueClassParameterNames.decodeValueClassParameterNameOrNull(declaration.name.asString()) ?: return declaration.name
+        val name = decoded.parameterName
+        if (name.startsWith(AsmUtil.LABELED_THIS_PARAMETER)) return Name.identifier("this_" + name.removePrefix(AsmUtil.LABELED_THIS_PARAMETER))
+        if (name == AsmUtil.RECEIVER_PARAMETER_NAME) return SpecialNames.THIS
+        return Name.identifier(name)
     }
 
     override fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =

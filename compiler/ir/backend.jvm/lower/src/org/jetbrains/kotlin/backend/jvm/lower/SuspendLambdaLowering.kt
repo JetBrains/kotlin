@@ -13,8 +13,10 @@ import org.jetbrains.kotlin.backend.common.lower.LocalDeclarationsLowering
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.hasChild
+import org.jetbrains.kotlin.backend.jvm.ir.holdsUnderlyingInlineClassValue
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.backend.jvm.ir.isReadOfCrossinline
+import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.coroutines.COROUTINE_LABEL_FIELD_NAME
 import org.jetbrains.kotlin.codegen.coroutines.INVOKE_SUSPEND_METHOD_NAME
 import org.jetbrains.kotlin.codegen.coroutines.SUSPEND_FUNCTION_COMPLETION_PARAMETER_NAME
@@ -275,7 +277,14 @@ internal class SuspendLambdaLowering(context: JvmBackendContext) : SuspendLoweri
                         startOffset = UNDEFINED_OFFSET,
                         endOffset = UNDEFINED_OFFSET,
                         origin = JvmLoweredDeclarationOrigin.SUSPEND_LAMBDA_PARAMETER,
-                        name = param.name,
+                        // The local holds the underlying value of an inline class parameter, so it gets the encoded name, see [ValueClassParameterNames]
+                        // A receiver without a label has no source name, so it gets the name of a receiver of an anonymous function
+                        name = if (param.boxedType.holdsUnderlyingInlineClassValue(this@SuspendLambdaLowering.context) &&
+                            (!param.name.isSpecial || param.name == SpecialNames.THIS)
+                        ) {
+                            val baseName = if (param.name.isSpecial) Name.identifier(AsmUtil.RECEIVER_PARAMETER_NAME) else param.name
+                            baseName.withValueClassParameterName(param.boxedType.erasedUpperBound)
+                        } else param.name,
                         type = param.fieldType
                     ).apply {
                         context.createIrBuilder(this@override.symbol).apply {

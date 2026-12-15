@@ -578,6 +578,12 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         return super.visitSetValue(expression)
     }
 
+    // An inline lambda has no replacement, but its slots hold the underlying values. Its bound values are captured, so they keep their names.
+    override fun visitRichFunctionReference(expression: IrRichFunctionReference): IrExpression {
+        replacements.encodeInlineClassIntoNames(expression.invokeFunction.parameters.drop(expression.boundValues.size))
+        return super.visitRichFunctionReference(expression)
+    }
+
     private fun buildPrimaryInlineClassConstructor(valueClass: IrClass, irConstructor: IrConstructor) {
         // Add the default primary constructor
         val primaryConstructor = valueClass.addConstructor {
@@ -922,6 +928,8 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                         if (function.hasUnsignedVararg) createOrdinaryClassExposedConstructor(function, true) else null,
                     )
                     function.annotations = function.annotations.withoutJvmExposeBoxedAnnotation()
+                    // The exposed constructors take boxed values, so they keep the source names
+                    replacements.encodeInlineClassIntoParameterNames(function)
                     return declarations
                 }
 
@@ -935,6 +943,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                 if (function is IrSimpleFunction) {
                     function.overriddenSymbols = replacements.replaceOverriddenSymbols(function)
                 }
+                replacements.encodeInlineClassIntoParameterNames(function)
                 null
             }
             is IrConstructor -> {
