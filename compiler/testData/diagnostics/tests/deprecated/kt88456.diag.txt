@@ -1,0 +1,3 @@
+/test.kt:19:9: warning: 'fun javaFirst(): Unit' is deprecated. Custom Kotlin deprecation.
+
+/test.kt:20:9: warning: 'fun kotlinFirst(): Unit' is deprecated. Custom Kotlin deprecation.
