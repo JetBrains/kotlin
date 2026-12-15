@@ -142,7 +142,7 @@ private fun KotlinMultiplatformExtension.addDummyCinterop(spec: (KotlinNativeTar
                 .getByName(KotlinCompilation.MAIN_COMPILATION_NAME)
                 .cinterops
                 .create("dummy") {
-                    it.defFile("dummy.def")
+                    it.definitionFile.set(target.project.layout.projectDirectory.file("dummy.def"))
                 }
         }
 }
