@@ -287,8 +287,11 @@ private object TypeAliasExpansionImpact : Impact {
 
     private fun getFacadeToExpandedClassesMap(allClasses: Iterable<AccessibleClassSnapshot>): Map<ClassId, Set<ClassId>> =
         buildMap<ClassId, MutableSet<ClassId>> {
-            allClasses.filterIsInstance<PackageFacadeKotlinClassSnapshot>().forEach { snapshot ->
-                getOrPut(snapshot.classId) { mutableSetOf() }.addAll(snapshot.typeAliases.orEmpty().map { it.expandedClassId })
+            for (clazz in allClasses) {
+                // Most facades have no type aliases
+                val typeAliases = (clazz as? PackageFacadeKotlinClassSnapshot)?.typeAliases
+                if (typeAliases.isNullOrEmpty()) continue
+                typeAliases.mapTo(getOrPut(clazz.classId) { mutableSetOf() }) { it.expandedClassId }
             }
         }
 }
