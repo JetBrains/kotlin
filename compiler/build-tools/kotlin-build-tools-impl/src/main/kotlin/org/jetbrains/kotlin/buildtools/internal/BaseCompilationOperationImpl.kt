@@ -295,6 +295,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
                     logger.error(problem)
                     return CompilationResult.COMPILER_INTERNAL_ERROR
                 }
+                executionPolicy.jdkHomeMismatchWarning(arguments)?.let {
+                    logger.warn(it)
+                }
             }
         }
         (val daemon = compileService, val sessionId) = executionContext.daemonConnectionRegistry.getCompileServiceSession(
