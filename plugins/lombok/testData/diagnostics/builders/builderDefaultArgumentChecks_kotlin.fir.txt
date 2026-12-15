@@ -1,0 +1,80 @@
+FILE: builderDefaultArgumentChecks_kotlin.kt
+    @R|lombok/Builder|() public final class ClassBuilderWithOtherFunctions : R|kotlin/Any| {
+        public constructor(items: R|kotlin/collections/List<kotlin/String>|): R|ClassBuilderWithOtherFunctions| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val items: R|kotlin/collections/List<kotlin/String>| = R|<local>/items|
+            public get(): R|kotlin/collections/List<kotlin/String>|
+
+        public constructor(@R|lombok/Singular|(value = String(other) [evaluated = String(other)]) others: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(String(a)), flag: R|kotlin/Boolean|): R|ClassBuilderWithOtherFunctions| {
+            this<R|ClassBuilderWithOtherFunctions|>(R|<local>/others|)
+        }
+
+        public final fun process(@R|lombok/Singular|(value = String(value) [evaluated = String(value)]) values: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(String(b))): R|kotlin/Unit| {
+        }
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|ClassBuilderWithOtherFunctions.ClassBuilderWithOtherFunctionsBuilder|
+
+            private constructor(): R|ClassBuilderWithOtherFunctions.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public open class ClassBuilderWithOtherFunctionsBuilder : R|kotlin/Any| {
+            public open fun build(): R|ClassBuilderWithOtherFunctions|
+
+            public open fun items(items: R|kotlin/collections/List<kotlin/String>|): R|ClassBuilderWithOtherFunctions.ClassBuilderWithOtherFunctionsBuilder|
+
+            private final var items: R|kotlin/collections/List<kotlin/String>|
+                private get(): R|kotlin/collections/List<kotlin/String>|
+                private set(value: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
+
+            internal constructor(): R|ClassBuilderWithOtherFunctions.ClassBuilderWithOtherFunctionsBuilder| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    public final class ConstructorBuilderWithBodyProperties : R|kotlin/Any| {
+        @R|lombok/Builder|() public constructor(id: R|kotlin/Int|): R|ConstructorBuilderWithBodyProperties| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val id: R|kotlin/Int| = R|<local>/id|
+            public get(): R|kotlin/Int|
+
+        field:@R|lombok/Builder.Default|() public final val name: R|kotlin/String| = String(x)
+            public get(): R|kotlin/String|
+
+        field:@R|lombok/Singular|(value = String(tag) [evaluated = String(tag)]) public final val tags: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/emptyList|<R|kotlin/String|>()
+            public get(): R|kotlin/collections/List<kotlin/String>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|ConstructorBuilderWithBodyProperties.ConstructorBuilderWithBodyPropertiesBuilder|
+
+            private constructor(): R|ConstructorBuilderWithBodyProperties.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public open class ConstructorBuilderWithBodyPropertiesBuilder : R|kotlin/Any| {
+            public open fun build(): R|ConstructorBuilderWithBodyProperties|
+
+            public open fun id(id: R|kotlin/Int|): R|ConstructorBuilderWithBodyProperties.ConstructorBuilderWithBodyPropertiesBuilder|
+
+            private final var id: R|kotlin/Int|
+                private get(): R|kotlin/Int|
+                private set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            internal constructor(): R|ConstructorBuilderWithBodyProperties.ConstructorBuilderWithBodyPropertiesBuilder| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
