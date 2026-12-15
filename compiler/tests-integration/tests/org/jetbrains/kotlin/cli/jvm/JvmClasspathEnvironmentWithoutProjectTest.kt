@@ -5,9 +5,15 @@
 
 package org.jetbrains.kotlin.cli.jvm
 
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
+import com.intellij.psi.search.ProjectScope
+import org.jetbrains.kotlin.K1Deprecation
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
+import org.jetbrains.kotlin.cli.common.contentRoots
+import org.jetbrains.kotlin.cli.extensionsStorage
 import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
@@ -15,8 +21,13 @@ import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
 import org.jetbrains.kotlin.cli.jvm.config.VirtualJvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoot
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK
+import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
@@ -371,5 +382,104 @@ class JvmClasspathEnvironmentWithoutProjectTest {
         assertTrue("kotlin/ExceptionsKt__ExceptionsKt" in partsBefore, "$partsBefore")
         assertTrue("kotlin/ExceptionsKt__ExceptionsKt" in partsAfter, "$partsAfter")
         assertEquals(partsBefore, partsAfter)
+    }
+
+    /** The factory builds the classpath without a project environment, and the project environment on request over the same one. */
+    @Test
+    fun factoryCreatesProjectEnvironmentOnDemand() {
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+        }
+        val disposable = Disposer.newDisposable("factoryCreatesProjectEnvironmentOnDemand")
+        try {
+            val factory = JvmCompilerEnvironmentFactory(configuration, disposable)
+            val classpathEnvironment = factory.classpathEnvironment
+            val unit = ClassId.topLevel(FqName("kotlin.Unit"))
+            val classFinder = classpathEnvironment.getKotlinClassFinder(JvmClasspath.ProjectLibraries())
+            assertNotNull(classFinder.findKotlinClassOrContent(unit, MetadataVersion.INSTANCE))
+            assertFalse(factory.isProjectEnvironmentCreated)
+
+            val projectEnvironment = factory.projectEnvironment
+            assertTrue(factory.isProjectEnvironmentCreated)
+            assertSame(classpathEnvironment, projectEnvironment.classpathEnvironment)
+            assertSame(classpathEnvironment, projectEnvironment.project.getService(JvmClasspathEnvironment::class.java))
+        } finally {
+            Disposer.dispose(disposable)
+        }
+    }
+
+    /**
+     * A root added to the classpath before the project environment is created is a library of the project, like the roots of the
+     * initial configuration and those added after.
+     */
+    @Test
+    fun rootAddedBeforeProjectIsALibraryOfTheProject() {
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+        }
+        withFactory(configuration) { factory ->
+            val classpathEnvironment = factory.classpathEnvironment
+            val stdlib = JvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+            val rootId = classpathEnvironment.updateClasspath(listOf(stdlib))!!.single()
+            assertFalse(factory.isProjectEnvironmentCreated)
+
+            val projectEnvironment = factory.projectEnvironment
+            projectEnvironment.ensurePsiClasspathRootsRegistered()
+            val unitClass = classpathEnvironment.classpathIndexes.rootRegistry.findVirtualFile(rootId)
+                ?.findFileByRelativePath("kotlin/Unit.class")
+            assertNotNull(unitClass)
+            assertTrue(ProjectScope.getLibrariesScope(projectEnvironment.project).contains(unitClass!!))
+        }
+    }
+
+    /**
+     * The content roots added by a `CompilerConfigurationExtension` reach the classpath if the project environment is requested first;
+     * requesting it after the classpath is rejected instead of losing them, also on a repeated request, when the extension finds its
+     * root added already.
+     */
+    @Test
+    fun contentRootsChangedByProjectEnvironment() {
+        fun newConfiguration() = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            if (extensionsStorage == null) extensionsStorage = CompilerPluginRegistrar.ExtensionStorage()
+            put(TEST_ONLY_PLUGIN_REGISTRATION_CALLBACK) { storage ->
+                with(storage) { CompilerConfigurationExtension.registerExtension(AddStdlibConfigurationExtension) }
+            }
+        }
+        val unit = ClassId.topLevel(FqName("kotlin.Unit"))
+
+        withFactory(newConfiguration()) { factory ->
+            factory.coreProjectEnvironment
+            val classFinder = factory.classpathEnvironment.getKotlinClassFinder(JvmClasspath.ProjectLibraries())
+            assertNotNull(classFinder.findKotlinClassOrContent(unit, MetadataVersion.INSTANCE))
+        }
+
+        withFactory(newConfiguration()) { factory ->
+            factory.classpathEnvironment
+            val error = assertThrows<IllegalStateException> { factory.coreProjectEnvironment }
+            assertTrue(error.message!!.contains("changed the content roots"), error.message)
+            for (request in listOf({ factory.coreProjectEnvironment }, { factory.projectEnvironment })) {
+                val repeated = assertThrows<IllegalStateException> { val _ = request() }
+                assertTrue(repeated.message!!.contains("changed the content roots"), repeated.message)
+            }
+        }
+    }
+
+    private fun withFactory(configuration: CompilerConfiguration, block: (JvmCompilerEnvironmentFactory) -> Unit) {
+        val disposable = Disposer.newDisposable("JvmClasspathEnvironmentWithoutProjectTest")
+        try {
+            block(JvmCompilerEnvironmentFactory(configuration, disposable))
+        } finally {
+            Disposer.dispose(disposable)
+        }
+    }
+
+    @OptIn(K1Deprecation::class)
+    private object AddStdlibConfigurationExtension : CompilerConfigurationExtension {
+        override fun updateConfiguration(project: Project, configuration: CompilerConfiguration) {
+            val stdlib = ForTestCompileRuntime.runtimeJarForTests()
+            if (configuration.contentRoots.none { it is JvmClasspathRoot && it.file == stdlib }) configuration.addJvmClasspathRoot(stdlib)
+        }
     }
 }
