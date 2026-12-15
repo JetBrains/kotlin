@@ -30,36 +30,32 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.expressions.*
-import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.isNullable
-import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
 
 
 class WasmTypeOperatorLowering(val context: WasmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
         val anchor = irFile.declarations.firstOrNull() ?: return
-        val transformer = WasmBaseTypeOperatorTransformer(context, irFile)
         // A single restrictTo scope gives the per-file CCE helpers distinct, stable IC signatures.
         context.irFactory.stageController.restrictTo(anchor) {
-            irFile.transformChildrenVoid(transformer)
+            irFile.transform(WasmBaseTypeOperatorTransformer(context), null)
         }
-        irFile.declarations += transformer.cceHelpers.values
+        context.applyIfDefined(irFile) { fileContext ->
+            irFile.declarations += fileContext.cceHelpers.values
+            irFile.declarations += fileContext.nullableCceHelpers.values
+        }
     }
 }
 
-class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext, private val irFile: IrFile) : IrElementTransformerVoidWithContext() {
+class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrElementTransformerVoidWithContext() {
     private val symbols = context.wasmSymbols
     private val builtIns = context.irBuiltIns
     private val jsToKotlinAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.jsToKotlinAnyAdapter
     private val kotlinToJsAnyAdapter get() = symbols.jsRelatedSymbols.jsInteropAdapters.kotlinToJsAnyAdapter
     private val unitGetInstance by lazy { context.findUnitGetInstanceFunction() }
-
-    // The failure path of a checked cast to an interface materializes its KClass with a TypeInfoData (including name
-    // strings) inline. Share it per target type within the file; Binaryen merges identical helpers across files.
-    val cceHelpers = mutableMapOf<Pair<IrClassSymbol, Boolean>, IrSimpleFunction>()
 
     private lateinit var builder: DeclarationIrBuilder
 
@@ -131,7 +127,8 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext, private v
         val value = narrowType(fromType, context.irBuiltIns.anyNType, valueProvider())
         val isNullable = toType.isNullable()
 
-        // A class's KClass is just a wrapper of its rtti, so the shared stdlib failure path can build it.
+        // A class's KClass is just a wrapper of its rtti, which is a plain value we can pass along. So a single stdlib
+        // function builds the KClass on the failure path for every class, and no per-type helper is needed.
         if (!klass.isInterface && !klass.isEffectivelyExternal()) {
             return builder.irCall(symbols.throwTypeCastWithRttiException).also { cceCall ->
                 cceCall.arguments[0] = value
@@ -140,18 +137,24 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext, private v
             }
         }
 
-        val helper = cceHelpers.getOrPut(klass.symbol to isNullable) { createCceHelper(klass, isNullable) }
+        // An interface's (or external class's) KClass has to be materialized from its TypeInfoData instead, which is
+        // per-type code. Move it out of the cast site into a helper shared per target type within the file.
+        val fileContext = context.getFileContext(currentFile)
+        val helpers = if (isNullable) fileContext.nullableCceHelpers else fileContext.cceHelpers
+        val helper = helpers.getOrPut(klass.symbol) {
+            createCceHelper(klass, isNullable, index = fileContext.cceHelpers.size + fileContext.nullableCceHelpers.size)
+        }
 
         return builder.irCall(helper).also { it.arguments[0] = value }
     }
 
-    private fun createCceHelper(klass: IrClass, isNullable: Boolean): IrSimpleFunction {
+    private fun createCceHelper(klass: IrClass, isNullable: Boolean, index: Int): IrSimpleFunction {
         val helper = context.irFactory.buildFun {
-            name = Name.identifier("throwCce\$${cceHelpers.size}\$${klass.name.asStringStripSpecialMarkers()}")
+            name = Name.identifier("throwCce\$$index\$${klass.name.asStringStripSpecialMarkers()}")
             returnType = builtIns.nothingType
             visibility = DescriptorVisibilities.PRIVATE
         }
-        helper.parent = irFile
+        helper.parent = currentFile
         val value = helper.addValueParameter("value", builtIns.anyNType)
         val throwCce = context.symbols.throwTypeCastWithInfoException
         val getKClass = context.reflectionSymbols.getKClass
