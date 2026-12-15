@@ -24,6 +24,7 @@ fun AbstractNativeSimpleTest.execute(id: ProgramId) {
     val output = buildProgram(id).translate(
         Config(
             maximumStackDepth = Config.DEFAULT.maximumStackDepth,
+            maximumObjCReferenceDepth = Config.DEFAULT.maximumObjCReferenceDepth,
             mainLoopRepeatCount = Config.DEFAULT.mainLoopRepeatCount,
             maxThreadCount = Config.DEFAULT.maxThreadCount,
             memoryPressureHazardZoneBytes = Config.DEFAULT.memoryPressureHazardZoneBytes,
