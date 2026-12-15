@@ -41,7 +41,7 @@ class IncludedHeadersTests : IndexerTestsBase() {
         return fooH to barH
     }
 
-    private fun IncludedHeadersTests.checkIncludedHeaders(
+    private fun checkIncludedHeaders(
             defFile: File,
             expected: Set<HeaderId>
     ) {
