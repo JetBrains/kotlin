@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.konan.test.cli.AbstractKlibToolCliTest
 import org.jetbrains.kotlin.konan.test.cli.AbstractNativeCliTest
 import org.jetbrains.kotlin.konan.test.ic.AbstractIncrementalNativeKlibCompilerRunnerTest
 import org.jetbrains.kotlin.konan.test.ic.AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest
+import org.jetbrains.kotlin.konan.test.ic.AbstractIncrementalNativeKlibMultiModuleWithKlibSnapshotsCompilerRunnerTest
 
 fun main(args: Array<String>) {
     System.setProperty("java.awt.headless", "true")
@@ -54,6 +55,14 @@ fun main(args: Array<String>) {
 
             testClass<AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest> {
                 modelForDirectoryBasedTest("incremental/multiModule", "common", extension = null, excludeParentDirs = true)
+            }
+
+            testClass<AbstractIncrementalNativeKlibMultiModuleWithKlibSnapshotsCompilerRunnerTest> {
+                modelForDirectoryBasedTest(
+                    "incremental/multiModule", "common", extension = null, excludeParentDirs = true,
+                    // Klib snapshots do not track inline function bodies yet
+                    excludedPattern = "^(inlineFunctionInlined|inlineFunctionTwoPackageParts|transitiveInlining)$",
+                )
             }
         }
     }
