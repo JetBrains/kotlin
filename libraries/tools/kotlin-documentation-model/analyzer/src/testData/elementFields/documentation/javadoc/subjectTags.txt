@@ -80,7 +80,24 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].valuePara
 [
   {
     "kind": "html",
-    "content": "the value parameter"
+    "content": "the value parameter, see "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/SubjectTags///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "the class"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " for details"
   }
 ]
 fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].documentation:
@@ -99,7 +116,20 @@ fun m(p: Int): Unit [sample/SubjectTags/m/#int/PointingToDeclaration/].tags:
     "content": [
       {
         "kind": "html",
-        "content": "when the state is illegal"
+        "content": "when the state is illegal, see "
+      },
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/SubjectTags/serialField/#/PointingToDeclaration/"
+        },
+        "label": [
+          {
+            "kind": "html",
+            "content": "#serialField"
+          }
+        ]
       }
     ]
   },
