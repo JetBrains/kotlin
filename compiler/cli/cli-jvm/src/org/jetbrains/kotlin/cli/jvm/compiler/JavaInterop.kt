@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.cli.jvm.compiler
 
-import com.intellij.core.CoreJavaFileManager
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -13,29 +12,41 @@ import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.fir.session.FirJavaInterop
 import org.jetbrains.kotlin.java.direct.JavaSourceRootEntry
 import org.jetbrains.kotlin.java.direct.createJavaDirectJavaInterop
-import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryClassFileIndex
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClassCache
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleFinder
 import org.jetbrains.kotlin.util.PerformanceManager
+
+/**
+ * The Java view of a compilation: java-direct over [classpathEnvironment], or the PSI Java view of [projectEnvironment] otherwise.
+ */
+fun javaInterop(
+    configuration: CompilerConfiguration,
+    classpathEnvironment: JvmClasspathEnvironment,
+    projectEnvironment: VfsBasedProjectEnvironment?,
+    withJavaSources: Boolean = true,
+    perfManager: PerformanceManager? = null,
+): FirJavaInterop =
+    if (configuration.useJavaDirect) {
+        createJavaDirectJavaInterop(
+            if (withJavaSources) configuration.javaSourceRootEntries() else emptyList(),
+            BinaryJavaClassCache(classpathEnvironment.binaryClassFileIndex),
+            classpathEnvironment.javaModuleFinder,
+            perfManager,
+        )
+    } else {
+        checkNotNull(projectEnvironment) { "The PSI Java view (-Xjava-direct=false) needs a project environment" }
+            .psiJavaInterop(withJavaSources)
+    }
 
 fun VfsBasedProjectEnvironment.javaInterop(
     configuration: CompilerConfiguration,
     withJavaSources: Boolean = true,
     perfManager: PerformanceManager? = null,
-): FirJavaInterop =
-    if (configuration.useJavaDirect) {
-        val classpath = classpathEnvironment
-        createJavaDirectJavaInterop(
-            if (withJavaSources) configuration.javaSourceRootEntries() else emptyList(),
-            BinaryJavaClassCache(classpath?.binaryClassFileIndex ?: binaryClassFileIndex()),
-            classpath?.javaModuleFinder ?: javaModuleFinder(),
-            perfManager,
-        )
-    } else {
-        psiJavaInterop(withJavaSources)
-    }
+): FirJavaInterop {
+    if (!configuration.useJavaDirect) return psiJavaInterop(withJavaSources)
+    val classpath = checkNotNull(classpathEnvironment) { "The project environment has no JvmClasspathEnvironment" }
+    return javaInterop(configuration, classpath, this, withJavaSources, perfManager)
+}
 
 private fun CompilerConfiguration.javaSourceRootEntries(): List<JavaSourceRootEntry> =
     getList(CLIConfigurationKeys.CONTENT_ROOTS)
@@ -47,13 +58,3 @@ private fun CompilerConfiguration.javaSourceRootEntries(): List<JavaSourceRootEn
             val prefix = root.packagePrefix?.takeIf { it.isNotEmpty() }?.let(::FqName) ?: FqName.ROOT
             JavaSourceRootEntry(root.file.toPath(), prefix)
         }
-
-private fun VfsBasedProjectEnvironment.binaryClassFileIndex(): BinaryClassFileIndex {
-    val finderFactory = VirtualFileFinderFactory.getInstance(project) as CliVirtualFileFinderFactory
-    return finderFactory.binaryClassFileIndex()
-}
-
-private fun VfsBasedProjectEnvironment.javaModuleFinder(): JavaModuleFinder {
-    val fileManager = project.getService(CoreJavaFileManager::class.java) as? KotlinCliJavaFileManagerImpl
-    return fileManager?.javaModuleFinder ?: JavaModuleFinder { null }
-}

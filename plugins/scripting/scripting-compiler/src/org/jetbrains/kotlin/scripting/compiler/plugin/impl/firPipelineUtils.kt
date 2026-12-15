@@ -27,7 +27,6 @@ import org.jetbrains.kotlin.fir.backend.jvm.JvmFir2IrExtensions
 import org.jetbrains.kotlin.fir.backend.utils.extractFirDeclarations
 import org.jetbrains.kotlin.fir.pipeline.AllModulesFrontendOutput
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.load.kotlin.VirtualFileFinder
 import org.jetbrains.kotlin.modules.TargetId
 import org.jetbrains.kotlin.util.PhaseType
 import org.jetbrains.kotlin.util.PotentiallyIncorrectPhaseTimeMeasurement
@@ -112,7 +111,7 @@ internal fun generateCodeFromIr(
     environment: ModuleCompilerEnvironment
 ): JvmIrCodegenFactory.BackendOutput {
     val generationState = GenerationState(
-        VirtualFileFinder.getInstance(environment.projectEnvironment.project),
+        checkNotNull(environment.projectEnvironment.classpathEnvironment).kotlinClassFinderFactory.createProjectLibrariesFinder(),
         input.configuration,
         ClassBuilderFactories.BINARIES,
         targetId = input.targetId,
