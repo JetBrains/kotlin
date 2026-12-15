@@ -6,11 +6,14 @@
 package org.jetbrains.kotlin.analysis.decompiler.stub.file
 
 import com.intellij.openapi.vfs.VirtualFile
+import org.jetbrains.kotlin.psi.KtIdeApi
 import java.io.DataInput
 import java.io.DataOutput
 
+@KtIdeApi
 data class CachedAttributeData<out T>(val value: T, val timeStamp: Long)
 
+@KtIdeApi
 interface FileAttributeService {
     fun register(id: String, version: Int, fixedSize: Boolean = true) {}
 
