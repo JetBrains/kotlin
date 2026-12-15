@@ -128,12 +128,12 @@ FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
             SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
               receiver: GET_VAR '<this>: <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder.<set-radius>' type=<root>.Circle.CircleBuilder origin=null
               value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Circle.CircleBuilder.<set-radius>' type=kotlin.Int origin=null
-    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+    CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Circle.Companion
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] visibility:private returnType:<root>.Circle.Companion [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.Circle.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -235,7 +235,7 @@ FILE fqName:<root> fileName:/builderPropertyWithoutBackingField.kt
         CALL 'public open fun build (): <root>.Circle declared in <root>.Circle.CircleBuilder' type=<root>.Circle origin=null
           ARG <this>: CALL 'public open fun radius (radius: kotlin.Int): <root>.Circle.CircleBuilder declared in <root>.Circle.CircleBuilder' type=<root>.Circle.CircleBuilder origin=null
             ARG <this>: CALL 'public final fun builder (): <root>.Circle.CircleBuilder declared in <root>.Circle.Companion' type=<root>.Circle.CircleBuilder origin=null
-              ARG <this>: GET_OBJECT 'CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Circle.Companion
+              ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Circle.Companion
             ARG radius: CONST Int type=kotlin.Int value=1
       VAR name:result type:kotlin.String [val]
         CALL 'public final fun describe (): kotlin.String declared in <root>.Circle' type=kotlin.String origin=null
