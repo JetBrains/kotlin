@@ -23,8 +23,6 @@ import org.jetbrains.kotlin.resolve.jvm.JvmPrimitiveType
 import org.jetbrains.kotlin.resolve.jvm.JvmPrimitiveType.BOOLEAN
 
 class TypeEnhancementInfo(val map: Map<Int, JavaTypeQualifiers>) {
-    constructor(vararg pairs: Pair<Int, JavaTypeQualifiers>) : this(mapOf(*pairs))
-
     fun copyForWarnings(): TypeEnhancementInfo =
         TypeEnhancementInfo(this.map.mapValues {
             it.value.copy(
@@ -54,8 +52,10 @@ class PredefinedFunctionEnhancementInfo(
 
 /** Type is always nullable: `T?` */
 private val NULLABLE = JavaTypeQualifiers(NullabilityQualifier.NULLABLE, null, definitelyNotNull = false)
+
 /** Nullability depends on substitution, but the type is not platform: `T` */
 private val NOT_PLATFORM = JavaTypeQualifiers(NullabilityQualifier.NOT_NULL, null, definitelyNotNull = false)
+
 /** Type is always non-nullable: `T & Any` */
 private val NOT_NULLABLE = JavaTypeQualifiers(NullabilityQualifier.NOT_NULL, null, definitelyNotNull = true)
 
@@ -309,7 +309,7 @@ private class SignatureEnhancementBuilder {
         ClassEnhancementBuilder(internalName).block()
 
     inner class ClassEnhancementBuilder(val className: String) {
-        fun function(
+        inline fun function(
             name: String,
             errorsSinceLanguageVersion: String? = null,
             block: FunctionEnhancementBuilder.() -> Unit
@@ -325,11 +325,6 @@ private class SignatureEnhancementBuilder {
             private var returnType: Pair<String, TypeEnhancementInfo?> = "V" to null
             private var returnValueStatus: ReturnValueStatus? = null
 
-            fun parameter(type: String, vararg pairs: Pair<Int, JavaTypeQualifiers>) {
-                parameters += type to
-                        if (pairs.isEmpty()) null else TypeEnhancementInfo(*pairs)
-            }
-
             fun parameter(type: String, vararg qualifiers: JavaTypeQualifiers) {
                 parameters += type to
                         if (qualifiers.isEmpty()) null else TypeEnhancementInfo(
@@ -337,10 +332,6 @@ private class SignatureEnhancementBuilder {
                                 { it.index },
                                 { it.value })
                         )
-            }
-
-            fun returns(type: String, vararg pairs: Pair<Int, JavaTypeQualifiers>) {
-                returnType = type to TypeEnhancementInfo(*pairs)
             }
 
             fun returns(type: String, vararg qualifiers: JavaTypeQualifiers) {
