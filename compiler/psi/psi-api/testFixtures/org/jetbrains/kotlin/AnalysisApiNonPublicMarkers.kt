@@ -9,8 +9,8 @@ package org.jetbrains.kotlin
  * The object contains the names of the annotations that are used to mark API endpoints as non-public (implementation details, platform
  * interface, IDE API, and so on).
  *
- * These names are recognized by [AbstractAnalysisApiInternalApiTest] when deciding whether a public declaration in an Analysis API
- * implementation module or in the platform interface is properly hidden from the public API surface.
+ * These names are recognized by [AbstractAnalysisApiPublicDeclarationMarkersTest] when deciding whether a public declaration in an
+ * Analysis API implementation module or in the platform interface is properly hidden from the public API surface.
  *
  * String literals are used because this file lives in `compiler/psi/psi-api/testFixtures` and therefore cannot reference annotation
  * classes from the `analysis-api` module without introducing a dependency cycle.
@@ -29,7 +29,7 @@ object AnalysisApiNonPublicMarkers {
 
     const val REQUIRES_OPT_IN: String = "RequiresOptIn"
 
-    val INTERNAL_API_MARKER_ANNOTATIONS: Set<String> = setOf(
+    val NON_PUBLIC_MARKER_ANNOTATIONS: Set<String> = setOf(
         KA_IMPLEMENTATION_DETAIL,
         KA_EXPERIMENTAL_API,
         KA_PLATFORM_INTERFACE,

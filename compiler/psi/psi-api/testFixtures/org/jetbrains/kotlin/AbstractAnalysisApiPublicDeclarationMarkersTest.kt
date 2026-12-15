@@ -6,7 +6,7 @@
 package org.jetbrains.kotlin
 
 import com.intellij.psi.PsiFile
-import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.INTERNAL_API_MARKER_ANNOTATIONS
+import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.NON_PUBLIC_MARKER_ANNOTATIONS
 import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.REQUIRES_OPT_IN
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClass
@@ -24,8 +24,8 @@ import java.io.File
 import kotlin.test.fail
 
 /**
- * When set to `true`, [AbstractAnalysisApiInternalApiTest] writes the suggested fix to the violating source file instead of asserting via
- * [TestDataAssertions.assertEqualsToFile]. The test then throws to signal the iteration loop in the companion skill
+ * When set to `true`, [AbstractAnalysisApiPublicDeclarationMarkersTest] writes the suggested fix to the violating source file instead of
+ * asserting via [TestDataAssertions.assertEqualsToFile]. The test then throws to signal the iteration loop in the companion skill
  * `analysis-api-mark-internal-apis`.
  */
 private val UPDATE_SOURCE_CODE: Boolean
@@ -62,7 +62,7 @@ private val UPDATE_SOURCE_CODE: Boolean
  * On failure, the first violating file encountered during the filesystem walk is reported via `assertEqualsToFile` with all unmarked
  * declarations annotated using [suggestedAnnotation]. Iterating then surfaces the next file.
  */
-abstract class AbstractAnalysisApiInternalApiTest : AbstractAnalysisApiCodebaseValidationTest() {
+abstract class AbstractAnalysisApiPublicDeclarationMarkersTest : AbstractAnalysisApiCodebaseValidationTest() {
     /**
      * Returns the marker annotation text (including the leading `@`) to suggest for [declaration]. Called only for declarations that have
      * been determined to be missing a marker.
@@ -107,12 +107,12 @@ abstract class AbstractAnalysisApiInternalApiTest : AbstractAnalysisApiCodebaseV
         requiredMarkers: Set<String>,
         result: MutableList<CodebaseDeclarationAnnotation>,
     ) {
-        val ownMarkers = INTERNAL_API_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) { declaration.hasAnnotation(it) }
+        val ownMarkers = NON_PUBLIC_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) { declaration.hasAnnotation(it) }
 
         if (isViolationCandidate(declaration)) {
-            // Iterate `INTERNAL_API_MARKER_ANNOTATIONS` so that suggested markers always land in a stable, canonical order regardless of
+            // Iterate `NON_PUBLIC_MARKER_ANNOTATIONS` so that suggested markers always land in a stable, canonical order regardless of
             // how `requiredMarkers` was constructed by the recursion.
-            val missingRequiredMarkers = INTERNAL_API_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) {
+            val missingRequiredMarkers = NON_PUBLIC_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) {
                 it in requiredMarkers && it !in ownMarkers
             }
             when {
@@ -171,7 +171,7 @@ abstract class AbstractAnalysisApiInternalApiTest : AbstractAnalysisApiCodebaseV
     private fun buildErrorMessage(violations: List<CodebaseDeclarationAnnotation>): String {
         val count = violations.size
         val declarations = if (count == 1) "declaration" else "declarations"
-        val markerAnnotations = INTERNAL_API_MARKER_ANNOTATIONS.joinToString(", ") { "`@$it`" }
+        val markerAnnotations = NON_PUBLIC_MARKER_ANNOTATIONS.joinToString(", ") { "`@$it`" }
         return """
             |Found $count unmarked public $declarations in this file. Public declarations in this module must be
             |marked with `internal`, `private`, or one of: $markerAnnotations.

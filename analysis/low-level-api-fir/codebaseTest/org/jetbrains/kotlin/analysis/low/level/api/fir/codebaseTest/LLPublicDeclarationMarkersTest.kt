@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.codebaseTest
 
-import org.jetbrains.kotlin.AbstractAnalysisApiInternalApiTest
+import org.jetbrains.kotlin.AbstractAnalysisApiPublicDeclarationMarkersTest
 import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.KA_IMPLEMENTATION_DETAIL_ANNOTATION
 import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.LL_FIR_INTERNALS_ANNOTATION
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test
  * `org.jetbrains.kotlin.analysis.low.level.api.fir.api` (and its subpackages) get `@KaImplementationDetail`. Everything else gets
  * `@LLFirInternals`.
  *
- * See [AbstractAnalysisApiInternalApiTest] for the precise rules and rationale.
+ * See [AbstractAnalysisApiPublicDeclarationMarkersTest] for the precise rules and rationale.
  */
-class LLInternalApiTest : AbstractAnalysisApiInternalApiTest() {
+class LLPublicDeclarationMarkersTest : AbstractAnalysisApiPublicDeclarationMarkersTest() {
     @Test
-    fun testInternalApiMarking() = doTest()
+    fun testPublicDeclarationMarkers() = doTest()
 
     override val sourceDirectories: List<SourceDirectory.ForValidation> =
         listOf(SourceDirectory.ForValidation(sourcePaths = listOf("src")))

@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.standalone.fir.codebaseTest
 
-import org.jetbrains.kotlin.AbstractAnalysisApiInternalApiTest
+import org.jetbrains.kotlin.AbstractAnalysisApiPublicDeclarationMarkersTest
 import org.jetbrains.kotlin.AnalysisApiNonPublicMarkers.KA_IMPLEMENTATION_DETAIL_ANNOTATION
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.junit.jupiter.api.Test
@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test
  *
  * Declarations inside `org.jetbrains.kotlin.idea.references` package are ignored.
  *
- * See [AbstractAnalysisApiInternalApiTest] for the precise rules and rationale.
+ * See [AbstractAnalysisApiPublicDeclarationMarkersTest] for the precise rules and rationale.
  */
-class AnalysisApiStandaloneInternalApiTest : AbstractAnalysisApiInternalApiTest() {
+class AnalysisApiStandalonePublicDeclarationMarkersTest : AbstractAnalysisApiPublicDeclarationMarkersTest() {
     @Test
-    fun testInternalApiMarking() = doTest()
+    fun testPublicDeclarationMarkers() = doTest()
 
     override val sourceDirectories: List<SourceDirectory.ForValidation> =
         listOf(SourceDirectory.ForValidation(sourcePaths = listOf("src")))

@@ -10,7 +10,7 @@ argument-hint: "[--intellij=<path>]"
 
 Public declarations in Analysis API implementation modules should not be exposed to users. They should be `internal` or
 annotated with a visibility annotation. The codebase test
-[`AbstractAnalysisApiInternalApiTest`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AbstractAnalysisApiInternalApiTest.kt)
+[`AbstractAnalysisApiPublicDeclarationMarkersTest`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AbstractAnalysisApiPublicDeclarationMarkersTest.kt)
 already finds unmarked declarations and chooses a default annotation per module/package. This skill runs that test in
 auto-apply mode, then refines each freshly marked declaration: downgrade to `internal` when it has no callers outside its
 module, upgrade `@LLFirInternals` to `@KaImplementationDetail` when its callers reach outside `analysis/low-level-api-fir/`,
@@ -198,7 +198,7 @@ For each nested classifier in the diff under that newly-`internal` parent: drop 
 import), without adding `internal`.
 
 The skill does **not** need to handle `override` declarations specially: the codebase test's `isViolation` filters them
-out before they reach the diff (see `AbstractAnalysisApiInternalApiTest.isViolation`).
+out before they reach the diff (see `AbstractAnalysisApiPublicDeclarationMarkersTest.isViolation`).
 
 ---
 
