@@ -7,7 +7,6 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
@@ -17,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.types.symbol
 import org.jetbrains.kotlin.analysis.api.visibility.isVisibleInClass
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
+import org.jetbrains.kotlin.documentation.analyzer.internal.DeclarationsMatcher
 
 context(_: KaSession)
 internal fun <T : KaType> Sequence<T>.filterTypes(
@@ -36,6 +36,8 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
 ): Sequence<T> = filterSymbolsByVisibility(filters.visibilities, parentSymbol)
+    .filterExcludedSymbols(filters.excludedDeclarationsMatcher)
+    .filterIncludedSymbols(filters.includedDeclarationsMatcher)
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> T.isNotFiltered(
@@ -57,5 +59,33 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbolsByVisibility(
         declaringSymbol -> true
         is KaClassSymbol if symbol is KaCallableSymbol -> symbol.isVisibleInClass(parentSymbol)
         else -> true
+    }
+}
+
+context(_: KaSession)
+internal fun <T : KaDeclarationSymbol> Sequence<T>.filterExcludedSymbols(
+    matcher: DeclarationsMatcher,
+): Sequence<T> = when {
+    matcher.isEmpty -> this
+    else -> filterNot { symbol ->
+        val name = symbol.fqNameString() ?: return@filterNot false
+        val annotationNames = symbol.annotations.mapNotNullTo(mutableSetOf()) {
+            it.constructorSymbol?.containingDeclaration?.fqNameString()
+        }
+        matcher.matches(name, annotationNames, ifEmpty = true)
+    }
+}
+
+context(_: KaSession)
+internal fun <T : KaDeclarationSymbol> Sequence<T>.filterIncludedSymbols(
+    matcher: DeclarationsMatcher,
+): Sequence<T> = when {
+    matcher.isEmpty -> this
+    else -> filter { symbol ->
+        val name = symbol.fqNameString() ?: return@filter true
+        val annotationNames = symbol.annotations.mapNotNullTo(mutableSetOf()) {
+            it.constructorSymbol?.containingDeclaration?.fqNameString()
+        }
+        matcher.matches(name, annotationNames, ifEmpty = false)
     }
 }
