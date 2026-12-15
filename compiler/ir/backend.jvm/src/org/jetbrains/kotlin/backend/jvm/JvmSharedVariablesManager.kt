@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.backend.common.ir.SharedVariablesManager
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.ir.symbols.impl.IrVariableSymbolImpl
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.createThisReceiverParameter
 import org.jetbrains.kotlin.ir.util.defaultValueForType
+import org.jetbrains.kotlin.load.java.ValueClassParameterNames
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
@@ -84,7 +86,8 @@ class JvmSharedVariablesManager(
 
     override fun declareSharedVariable(originalDeclaration: IrVariable): IrVariable {
         val valueType = originalDeclaration.type
-        val provider = getProvider(valueType.unboxInlineClassOrNull(substituteTypeArguments = false) ?: valueType)
+        val unboxedType = valueType.unboxInlineClassOrNull(substituteTypeArguments = false)
+        val provider = getProvider(unboxedType ?: valueType)
         val typeArguments = provider.refClass.typeParameters.map { valueType }
         val refType = provider.refClass.typeWith(typeArguments)
         val refConstructorCall = IrConstructorCallImpl.fromSymbolOwner(
@@ -94,6 +97,11 @@ class JvmSharedVariablesManager(
                 this.typeArguments[index] = type
             }
         }
+        // The `Ref` keeps the name of the variable. An encoded name tells that `element` holds the underlying value of an inline class,
+        // see [ValueClassParameterNames]. An `ObjectRef` of a type parameter or of a nested inline class holds a box, so it gets the source name.
+        val holdsUnderlyingValue = unboxedType != null && !unboxedType.isInlineClassType()
+        val decoded = if (!holdsUnderlyingValue) ValueClassParameterNames.decodeValueClassParameterNameOrNull(originalDeclaration.name.asString()) else null
+        val name = if (decoded != null) Name.identifier(decoded.parameterName) else originalDeclaration.name
         return with(originalDeclaration) {
             IrVariableImpl(
                 startOffset, endOffset, origin, IrVariableSymbolImpl(), name, refType,
