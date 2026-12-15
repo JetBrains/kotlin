@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
-import org.jetbrains.kotlin.documentation.KdDocumentationElement
+import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
 import org.jetbrains.kotlin.kdoc.parser.KDocKnownTag
 import org.jetbrains.kotlin.kdoc.parser.KDocElementTypes
@@ -32,7 +32,7 @@ import org.jetbrains.kotlin.psi.KtNonPublicApi
  * ([KaKDocProvider.findKDoc][org.jetbrains.kotlin.analysis.api.components.KaKDocProvider.findKDoc]),
  * including KDoc inherited from overridden or expect declarations.
  *
- * The documentation is represented as [KdDocumentationElement]s: the description and block-tag
+ * The documentation is represented as [KdDocumentationNode]s: the description and block-tag
  * contents are kept as raw Markdown as written in the source, with only KDoc links extracted as
  * structured link nodes. Markdown and HTML parsing of the raw text runs is left to the consumer.
  *
@@ -151,7 +151,7 @@ private fun PsiElement.collectKDocTagsInto(into: MutableSet<KDocTag>) {
  * a missing or unresolved subject of a tag that takes one fails, see [throwUnresolvedDocumentationLink].
  */
 context(_: KaSession)
-private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
+private fun KDocTag.toKdDocumentationTag(): KdDocumentationNode.Tag? {
     val name = name ?: return null
     val subject = if (knownTag?.isReferenceRequired == true) {
         val subjectLink = getSubjectLink() ?: throwUnresolvedDocumentationLink("@$name")
@@ -159,7 +159,7 @@ private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
     } else {
         null
     }
-    return KdDocumentationElement.Tag(
+    return KdDocumentationNode.Tag(
         name = name,
         subject = subject,
         content = buildKdDocumentationContent(),
@@ -174,14 +174,14 @@ private fun KDocTag.toKdDocumentationTag(): KdDocumentationElement.Tag? {
  * of inlining its text.
  */
 context(_: KaSession)
-private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> {
+private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationNode> {
     if (this is KDocSection) {
         // a named section's tokens live in its single inner KDocTag, see [KDocSection.getContent];
         // the default section's tokens are its own children
         (firstChild as? KDocTag)?.let { return it.buildKdDocumentationContent() }
     }
 
-    val nodes = mutableListOf<KdDocumentationElement>()
+    val nodes = mutableListOf<KdDocumentationNode>()
     val text = StringBuilder()
     val codeBlockText = StringBuilder()
     var target: StringBuilder = text
@@ -191,7 +191,7 @@ private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> 
 
     fun flushTextNode() {
         if (text.isNotEmpty()) {
-            nodes += KdDocumentationElement.Markdown(text.toString())
+            nodes += KdDocumentationNode.Markdown(text.toString())
             text.setLength(0)
         }
     }
@@ -225,9 +225,9 @@ private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationElement> 
         if (type == KDocTokens.MARKDOWN_LINK) {
             flushTextNode()
             (child.psi as? KDocLink)?.let { link ->
-                val label = listOf(KdDocumentationElement.Markdown(link.getLinkText()))
+                val label = listOf(KdDocumentationNode.Markdown(link.getLinkText()))
                 val target = link.resolveKDocLinkToKdDocumentationLinkTarget()
-                nodes += KdDocumentationElement.Link(
+                nodes += KdDocumentationNode.Link(
                     target = target,
                     label = label,
                 )

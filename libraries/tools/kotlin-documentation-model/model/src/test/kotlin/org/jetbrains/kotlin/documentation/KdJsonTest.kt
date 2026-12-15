@@ -215,75 +215,75 @@ class KdJsonTest {
     fun `documentation with raw markdown, links, tags and samples round-trips through JSON`() {
         val linkTargetId = KdElementId("kotlin/String")
         val content = listOf(
-            KdDocumentationElement.Markdown("First sentence with link "),
-            KdDocumentationElement.Link(
-                target = KdDocumentationElement.Link.Target.Element(linkTargetId),
-                label = listOf(KdDocumentationElement.Markdown("String")),
+            KdDocumentationNode.Markdown("First sentence with link "),
+            KdDocumentationNode.Link(
+                target = KdDocumentationLinkTarget.Element(linkTargetId),
+                label = listOf(KdDocumentationNode.Markdown("String")),
             ),
-            KdDocumentationElement.Markdown(" and `xxx`.\n"),
-            KdDocumentationElement.Html(""" <iframe src="https://example.com"></iframe> """),
-            KdDocumentationElement.Tag(
+            KdDocumentationNode.Markdown(" and `xxx`.\n"),
+            KdDocumentationNode.Html(""" <iframe src="https://example.com"></iframe> """),
+            KdDocumentationNode.Tag(
                 name = "code",
                 subject = null,
-                content = listOf(KdDocumentationElement.Text("create(\"John\")")),
+                content = listOf(KdDocumentationNode.Text("create(\"John\")")),
             ),
-            KdDocumentationElement.Tag(name = "inheritDoc", subject = null),
-            KdDocumentationElement.Tag(
+            KdDocumentationNode.Tag(name = "inheritDoc", subject = null),
+            KdDocumentationNode.Tag(
                 name = "value",
                 subject = null,
-                content = listOf(KdDocumentationElement.Text("#count")),
+                content = listOf(KdDocumentationNode.Text("#count")),
             ),
-            KdDocumentationElement.Sample(language = "kotlin", text = "val x = 1"),
+            KdDocumentationNode.Sample(language = "kotlin", text = "val x = 1"),
         )
         val tags = listOf(
-            KdDocumentationElement.Tag(
+            KdDocumentationNode.Tag(
                 name = "throws",
                 subject = linkTargetId,
                 content = listOf(
-                    KdDocumentationElement.Markdown("of type "),
-                    KdDocumentationElement.Link(
-                        target = KdDocumentationElement.Link.Target.Element(linkTargetId),
+                    KdDocumentationNode.Markdown("of type "),
+                    KdDocumentationNode.Link(
+                        target = KdDocumentationLinkTarget.Element(linkTargetId),
                     ),
                 ),
             ),
-            KdDocumentationElement.Tag(
+            KdDocumentationNode.Tag(
                 name = "return",
                 subject = null,
-                content = listOf(KdDocumentationElement.Markdown("a new instance")),
+                content = listOf(KdDocumentationNode.Markdown("a new instance")),
             ),
-            KdDocumentationElement.Tag(
+            KdDocumentationNode.Tag(
                 name = "see",
                 subject = linkTargetId,
-                content = listOf(KdDocumentationElement.Markdown("the string type")),
+                content = listOf(KdDocumentationNode.Markdown("the string type")),
             ),
         )
 
-        val contentJson = KdJson.encodeToString(ListSerializer(KdDocumentationElement.serializer()), content)
-        val decodedContent = KdJson.decodeFromString(ListSerializer(KdDocumentationElement.serializer()), contentJson)
-        val tagsJson = KdJson.encodeToString(ListSerializer(KdDocumentationElement.Tag.serializer()), tags)
-        val decodedTags = KdJson.decodeFromString(ListSerializer(KdDocumentationElement.Tag.serializer()), tagsJson)
+        val contentJson = KdJson.encodeToString(ListSerializer(KdDocumentationNode.serializer()), content)
+        val decodedContent = KdJson.decodeFromString(ListSerializer(KdDocumentationNode.serializer()), contentJson)
+        val tagsJson = KdJson.encodeToString(ListSerializer(KdDocumentationNode.Tag.serializer()), tags)
+        val decodedTags = KdJson.decodeFromString(ListSerializer(KdDocumentationNode.Tag.serializer()), tagsJson)
 
-        assertEquals("First sentence with link ", assertIs<KdDocumentationElement.Markdown>(decodedContent[0]).content)
-        val link = assertIs<KdDocumentationElement.Link>(decodedContent[1])
-        assertEquals(linkTargetId, assertIs<KdDocumentationElement.Link.Target.Element>(link.target).elementId)
-        assertIs<KdDocumentationElement.Markdown>(link.label.single())
-        assertIs<KdDocumentationElement.Html>(decodedContent[3])
-        val codeTag = assertIs<KdDocumentationElement.Tag>(decodedContent[4])
+        assertEquals("First sentence with link ", assertIs<KdDocumentationNode.Markdown>(decodedContent[0]).content)
+        val link = assertIs<KdDocumentationNode.Link>(decodedContent[1])
+        assertEquals(linkTargetId, assertIs<KdDocumentationLinkTarget.Element>(link.target).elementId)
+        assertIs<KdDocumentationNode.Markdown>(link.label.single())
+        assertIs<KdDocumentationNode.Html>(decodedContent[3])
+        val codeTag = assertIs<KdDocumentationNode.Tag>(decodedContent[4])
         assertEquals("code", codeTag.name)
-        assertEquals("create(\"John\")", assertIs<KdDocumentationElement.Text>(codeTag.content.single()).content)
-        assertEquals("inheritDoc", assertIs<KdDocumentationElement.Tag>(decodedContent[5]).name)
-        val valueTag = assertIs<KdDocumentationElement.Tag>(decodedContent[6])
-        assertEquals("#count", assertIs<KdDocumentationElement.Text>(valueTag.content.single()).content)
-        val sample = assertIs<KdDocumentationElement.Sample>(decodedContent[7])
+        assertEquals("create(\"John\")", assertIs<KdDocumentationNode.Text>(codeTag.content.single()).content)
+        assertEquals("inheritDoc", assertIs<KdDocumentationNode.Tag>(decodedContent[5]).name)
+        val valueTag = assertIs<KdDocumentationNode.Tag>(decodedContent[6])
+        assertEquals("#count", assertIs<KdDocumentationNode.Text>(valueTag.content.single()).content)
+        val sample = assertIs<KdDocumentationNode.Sample>(decodedContent[7])
         assertEquals("kotlin", sample.language)
         assertEquals("val x = 1", sample.text)
 
         val throwsTag = decodedTags.single { it.name == "throws" }
         assertEquals(linkTargetId, throwsTag.subject)
-        assertIs<KdDocumentationElement.Markdown>(throwsTag.content[0])
-        assertIs<KdDocumentationElement.Link>(throwsTag.content[1])
+        assertIs<KdDocumentationNode.Markdown>(throwsTag.content[0])
+        assertIs<KdDocumentationNode.Link>(throwsTag.content[1])
         val returnTag = decodedTags.single { it.name == "return" }
-        assertEquals("a new instance", assertIs<KdDocumentationElement.Markdown>(returnTag.content.single()).content)
+        assertEquals("a new instance", assertIs<KdDocumentationNode.Markdown>(returnTag.content.single()).content)
         val seeTag = decodedTags.single { it.name == "see" }
         assertEquals(linkTargetId, seeTag.subject)
     }

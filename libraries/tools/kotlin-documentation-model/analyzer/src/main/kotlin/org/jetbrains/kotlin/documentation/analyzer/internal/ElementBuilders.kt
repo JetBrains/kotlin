@@ -83,7 +83,7 @@ private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.deprecatedIn(
     return KdDeprecated(
         since = java?.stringArgument("since")
             ?: sinceKotlin?.stringArgument(if (level == KdDeprecationLevel.ERROR) "errorSince" else "warningSince"),
-        message = listOfNotNull(kotlin?.stringArgument("message")?.let { KdDocumentationElement.Text(it) }),
+        message = listOfNotNull(kotlin?.stringArgument("message")?.let { KdDocumentationNode.Text(it) }),
         level = level,
         replaceWith = replacement?.stringArgument("expression")?.let { expression ->
             KdReplaceWith(
