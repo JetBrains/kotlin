@@ -29,7 +29,7 @@ fun VfsBasedProjectEnvironment.javaInterop(
         val classpath = classpathEnvironment
         createJavaDirectJavaInterop(
             if (withJavaSources) configuration.javaSourceRootEntries() else emptyList(),
-            BinaryJavaClassCache(classpath?.kotlinClassFinderFactory?.binaryClassFileIndex() ?: binaryClassFileIndex()),
+            BinaryJavaClassCache(classpath?.binaryClassFileIndex ?: binaryClassFileIndex()),
             classpath?.javaModuleFinder ?: javaModuleFinder(),
             perfManager,
         )

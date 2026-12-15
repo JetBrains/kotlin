@@ -23,7 +23,6 @@ import com.intellij.psi.PsiJavaModule
 import com.intellij.util.io.URLUtil
 import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.cli.CliDiagnostics
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.index.JvmRootEntry
@@ -34,6 +33,7 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.jvm.environment.JvmClasspathRootId
 import org.jetbrains.kotlin.jvm.environment.toAbsoluteRootPath
+import org.jetbrains.kotlin.load.java.structure.impl.classFiles.ClassIdToJavaClass
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleFinder
 import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
@@ -45,14 +45,14 @@ import java.nio.file.Path
 import kotlin.io.path.invariantSeparatorsPathString
 
 /**
- * @param javaFileManager Resolves the annotation classes of a `module-info` anywhere on the classpath, lazily: the
+ * @param findClassOnClasspath Resolves the annotation classes of a `module-info` anywhere on the classpath, lazily: the
  *  classpath index is built after the modules are, so the lookup must not run while a module is being read. `null` leaves
  *  the annotation classes unresolved.
  */
 class CliJavaModuleFinder(
     private val jdkHome: File?,
     private val configuration: CompilerConfiguration,
-    private val javaFileManager: KotlinCliJavaFileManagerImpl?,
+    private val findClassOnClasspath: ClassIdToJavaClass?,
     private val jdkRelease: Int?,
     private val rootRegistry: JavaRootRegistry,
     private val rootEntries: JvmRootEntryFactory = rootRegistry.vfsEntries,
@@ -216,7 +216,7 @@ class CliJavaModuleFinder(
     private fun readModuleInfo(directory: JvmRootEntry, fileName: String, root: JavaRoot): JavaModuleInfo? {
         val handle = directory.findChild(fileName)?.toHandle(root) ?: return null
         return try {
-            readJavaModuleInfo(handle) { javaFileManager?.findClassOnClasspath(it) }
+            readJavaModuleInfo(handle) { findClassOnClasspath?.invoke(it) }
         } catch (e: FileReadingException) {
             reportError(e.message + "\nCaused by: ${e.cause::class.java.name}: ${e.cause.message}")
             throw CompilationErrorException()

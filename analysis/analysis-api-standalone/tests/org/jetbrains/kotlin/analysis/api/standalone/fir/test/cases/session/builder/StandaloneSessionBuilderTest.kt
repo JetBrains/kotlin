@@ -748,7 +748,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val javaModuleFinder = CliJavaModuleFinder(
             Paths.get(System.getProperty("java.home")).toFile(),
             CompilerConfiguration.create(),
-            javaFileManager = null,
+            findClassOnClasspath = null,
             jdkRelease = null,
             rootRegistry,
         )
