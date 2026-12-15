@@ -60,6 +60,7 @@ class AbiTypeArgumentRenderingTest {
             isInner = false,
             isValue = false,
             isFunction = false,
+            isError = false,
             superTypes = superTypes.toList(),
             declarations = emptyList(),
             typeParameters = emptyList()

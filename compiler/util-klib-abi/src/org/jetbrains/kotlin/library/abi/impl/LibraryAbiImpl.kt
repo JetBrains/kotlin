@@ -67,6 +67,7 @@ internal class AbiClassImpl(
     isInner: Boolean,
     isValue: Boolean,
     isFunction: Boolean,
+    isError: Boolean,
     override val superTypes: List<AbiType>,
     override val declarations: List<AbiDeclaration>,
     override val typeParameters: List<AbiTypeParameter>
@@ -74,6 +75,7 @@ internal class AbiClassImpl(
     private val flags = IS_INNER.toFlags(isInner) or
             IS_VALUE.toFlags(isValue) or
             IS_FUNCTION.toFlags(isFunction) or
+            IS_ERROR.toFlags(isError) or
             MODALITY.toFlags(modality) or
             CLASS_KIND.toFlags(kind)
 
@@ -82,12 +84,14 @@ internal class AbiClassImpl(
     override val isInner get() = IS_INNER.get(flags)
     override val isValue get() = IS_VALUE.get(flags)
     override val isFunction get() = IS_FUNCTION.get(flags)
+    override val isError get() = IS_ERROR.get(flags)
 
     companion object {
         private val IS_INNER = FlagField.booleanFirst()
         private val IS_VALUE = FlagField.booleanAfter(IS_INNER)
         private val IS_FUNCTION = FlagField.booleanAfter(IS_VALUE)
-        private val MODALITY = FlagFieldEx.after<AbiModality>(IS_FUNCTION)
+        private val IS_ERROR = FlagField.booleanAfter(IS_FUNCTION)
+        private val MODALITY = FlagFieldEx.after<AbiModality>(IS_ERROR)
         private val CLASS_KIND = FlagFieldEx.after<AbiClassKind>(MODALITY)
     }
 }

@@ -841,7 +841,8 @@ private fun IrClass.renderClassFlags(renderer: FlagsRenderer) =
         "external".takeIf { isExternal },
         "value".takeIf { isValue },
         "expect".takeIf { isExpect },
-        "fun".takeIf { isFun }
+        "fun".takeIf { isFun },
+        "error".takeIf { isError },
     )
 
 private fun IrField.renderFieldFlags(renderer: FlagsRenderer) =

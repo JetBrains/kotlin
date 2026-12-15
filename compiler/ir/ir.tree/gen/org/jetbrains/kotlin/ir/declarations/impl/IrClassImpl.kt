@@ -58,6 +58,8 @@ class IrClassImpl @IrImplementationDetail constructor(
 
     override var isFun: Boolean = false
 
+    override var isError: Boolean = false
+
     override var hasEnumEntries: Boolean = false
 
     override var superTypes: List<IrType> = emptyList()

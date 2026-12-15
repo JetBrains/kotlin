@@ -114,6 +114,10 @@ class Fir2IrLazyClass(
         get() = fir.isFun
         set(_) = mutationNotSupported()
 
+    override var isError: Boolean
+        get() = fir.isRichError
+        set(_) = mutationNotSupported()
+
     override var hasEnumEntries: Boolean
         get() = fir.hasEnumEntries
         set(_) = mutationNotSupported()

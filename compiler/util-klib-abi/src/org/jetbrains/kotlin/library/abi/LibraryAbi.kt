@@ -270,6 +270,7 @@ interface AbiClass : AbiDeclarationWithModality, AbiDeclarationContainer, AbiTyp
     val isInner: Boolean
     val isValue: Boolean
     val isFunction: Boolean
+    val isError: Boolean
     val superTypes: List<AbiType>
 }
 

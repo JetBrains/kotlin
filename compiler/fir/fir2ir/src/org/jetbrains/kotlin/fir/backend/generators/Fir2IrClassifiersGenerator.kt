@@ -102,6 +102,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isValue = regularClass.isValue,
                 isExpect = regularClass.isExpect,
                 isFun = regularClass.isFun,
+                isError = regularClass.isRichError,
                 hasEnumEntries = regularClass.hasEnumEntries,
             ).apply {
                 metadata = FirMetadataSource.Class(regularClass)

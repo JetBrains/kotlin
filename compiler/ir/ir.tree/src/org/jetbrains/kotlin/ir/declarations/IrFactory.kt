@@ -60,6 +60,7 @@ open class IrFactory(
         isValue: Boolean = false,
         isExpect: Boolean = false,
         isFun: Boolean = false,
+        isError: Boolean = false,
         hasEnumEntries: Boolean = false,
         source: SourceElement = SourceElement.NO_SOURCE,
     ): IrClass =
@@ -82,6 +83,7 @@ open class IrFactory(
             this.isValue = isValue
             this.isExpect = isExpect
             this.isFun = isFun
+            this.isError = isError
             this.hasEnumEntries = hasEnumEntries
         }
 

@@ -77,6 +77,7 @@ class KlibDumpParser(klibDump: String, private val filePath: String? = null) {
         val isInner = modifiers.contains("inner")
         val isValue = modifiers.contains("value")
         val isFunction = modifiers.contains("fun")
+        val isError = modifiers.contains("error")
         val kind = cursor.parseClassKind() ?: throw parseException("Failed to parse class kind")
         val typeParams = cursor.parseTypeParams() ?: emptyList()
         // if we are a nested class the name won't be qualified, and we will need to use the
@@ -100,6 +101,7 @@ class KlibDumpParser(klibDump: String, private val filePath: String? = null) {
             isInner = isInner,
             isValue = isValue,
             isFunction = isFunction,
+            isError = isError,
             superTypes = superTypes.toList(),
             declarations = childDeclarations,
             typeParameters = typeParams,
