@@ -23,7 +23,7 @@ companion fun <!COMPANION_EXTENSION_NULLABLE_RECEIVER!>Function1?<!>.a38() {}
 fun t38() { Function0.<!UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER("companion fun Function1?.a38(): Unit; kotlin.Function0")!>a38<!>() }
 
 typealias F17<A, B> = Function1<A, B>
-companion fun F17.a17() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER("(A (of typealias F17<A, B>)) -> B (of typealias F17<A, B>)")!>F17<!>.a17() {}
 fun t17() { Function0.<!UNRESOLVED_REFERENCE_WRONG_COMPANION_RECEIVER("companion fun F17.a17(): Unit; kotlin.Function0")!>a17<!>() }
 
 companion val Function1.p16: Int get() = 1

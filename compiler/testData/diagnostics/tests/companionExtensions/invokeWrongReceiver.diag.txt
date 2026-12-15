@@ -12,6 +12,8 @@
 
 /invokeWrongReceiver.kt:23:23: error: Companion extension 'companion fun Function1?.a38(): Unit' cannot be called on receiver class 'kotlin.Function0'.
 
+/invokeWrongReceiver.kt:26:15: error: Type '(A (of typealias F17<A, B>)) -> B (of typealias F17<A, B>)' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
 /invokeWrongReceiver.kt:27:23: error: Companion extension 'companion fun Function1.a17(): Unit' cannot be called on receiver class 'kotlin.Function0'.
 
 /invokeWrongReceiver.kt:30:23: error: Companion extension 'companion val Function1.p16: Int' cannot be called on receiver class 'kotlin.Function0'.

@@ -12,17 +12,17 @@ typealias ChainedCallback = Callback
 typealias GenericCallback<T> = (T) -> Unit
 typealias FunctionInterfaceAlias = Function0<Unit>
 
-companion fun Callback.function() {}
-companion val Callback.property: Int get() = 1
-companion operator fun Callback.invoke(x: Int) {}
-companion fun SuspendCallback.onSuspend() {}
-companion fun ExtensionCallback.onExtension() {}
-companion fun ContextCallback.onContext() {}
-companion fun NullableCallback.onNullable() {}
-companion fun ChainedCallback.onChained() {}
-companion fun GenericCallback.onGeneric() {}
-companion fun <!COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS!>GenericCallback<Int><!>.withTypeArgument() {}
-companion fun FunctionInterfaceAlias.onFunctionInterface() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>Callback<!>.function() {}
+companion val <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>Callback<!>.property: Int get() = 1
+companion operator fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>Callback<!>.invoke(x: Int) {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>SuspendCallback<!>.onSuspend() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>ExtensionCallback<!>.onExtension() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>ContextCallback<!>.onContext() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>NullableCallback<!>.onNullable() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>ChainedCallback<!>.onChained() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>GenericCallback<!>.onGeneric() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER, COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS!>GenericCallback<Int><!>.withTypeArgument() {}
+companion fun <!COMPANION_EXTENSION_ILLEGAL_RECEIVER!>FunctionInterfaceAlias<!>.onFunctionInterface() {}
 
 companion fun <!COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS!>(() -> Unit)<!>.direct() {}
 companion fun <!COMPANION_EXTENSION_RECEIVER_WITH_TYPE_ARGUMENTS!>(suspend () -> Unit)<!>.directSuspend() {}

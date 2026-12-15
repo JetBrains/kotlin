@@ -1,4 +1,26 @@
+/companionExtensionOnFunctionTypeAlias.kt:15:15: error: Type '() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:16:15: error: Type '() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:17:24: error: Type '() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:18:15: error: Type 'suspend (Int) -> String' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:19:15: error: Type 'String.() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:20:15: error: Type 'context(String) () -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:21:15: error: Type '(() -> Unit)?' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:22:15: error: Type '() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:23:15: error: Type '(T (of typealias GenericCallback<T>)) -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
 /companionExtensionOnFunctionTypeAlias.kt:24:15: error: Companion extension receiver type 'GenericCallback<Int>' cannot have type arguments.
+
+/companionExtensionOnFunctionTypeAlias.kt:24:15: error: Type '(T (of typealias GenericCallback<T>)) -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
+
+/companionExtensionOnFunctionTypeAlias.kt:25:15: error: Type '() -> Unit' cannot be used as a companion extension receiver. Companion extensions can only be declared on classes and interfaces.
 
 /companionExtensionOnFunctionTypeAlias.kt:27:15: error: Companion extension receiver type '() -> Unit' cannot have type arguments.
 

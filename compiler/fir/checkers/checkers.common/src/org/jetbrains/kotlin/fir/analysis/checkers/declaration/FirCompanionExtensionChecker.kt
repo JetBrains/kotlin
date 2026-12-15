@@ -64,7 +64,12 @@ object FirCompanionExtensionChecker : FirCallableDeclarationChecker(MppCheckerKi
 
             is ConeClassLikeType -> {
                 checkWrittenType(typeRef)
-                checkClassifier(typeRef, expandedType)
+                val aliasedFunctionType = typeRef.getAliasedFunctionType()
+                if (aliasedFunctionType != null) {
+                    reportIllegalReceiver(typeRef, aliasedFunctionType)
+                } else {
+                    checkClassifier(typeRef, expandedType)
+                }
             }
 
             is ConeTypeParameterType -> {
@@ -128,5 +133,20 @@ object FirCompanionExtensionChecker : FirCallableDeclarationChecker(MppCheckerKi
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun reportIllegalReceiver(typeRef: FirTypeRef, type: ConeKotlinType) {
         reporter.reportOn(typeRef.source, FirErrors.COMPANION_EXTENSION_ILLEGAL_RECEIVER, type)
+    }
+
+    /**
+     * Returns the function type that the type alias used as the receiver type expands to, or `null` for any other receiver type.
+     *
+     * Function types written directly aren't returned because they always have type arguments, which are reported by [checkWrittenType].
+     * The bare function interface, e.g., `Function0`, is an ordinary interface and a legal receiver.
+     *
+     * The type is taken from the type alias because the expansion of a bare generic type alias has no type arguments to render.
+     */
+    context(context: CheckerContext)
+    private fun FirTypeRef.getAliasedFunctionType(): ConeKotlinType? {
+        val writtenType = coneType.abbreviatedTypeOrSelf as? ConeClassLikeType ?: return null
+        val typeAlias = writtenType.lookupTag.toSymbol() as? FirTypeAliasSymbol ?: return null
+        return typeAlias.resolvedExpandedTypeRef.coneType.fullyExpandedType().takeIf { it.isNonReflectFunctionType(context.session) }
     }
 }
