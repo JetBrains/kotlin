@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
+import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.allReceiverExpressions
@@ -86,12 +87,13 @@ object FirReifiedChecker : FirQualifiedAccessExpressionChecker(MppCheckerKind.Co
         if (calleeReference is FirResolvedErrorReference) return
         if (expression.typeArguments.any { it is FirTypeProjectionWithVariance && it.typeRef is FirErrorTypeRef }) return
         if (expression !is FirFunctionCall) return
-        val hasNestedVisibilityErrorsInParameters = (expression.allReceiverExpressions + expression.arguments)
-            .any { it.resolvedType is ConeErrorType || it.resolvedType.isTypeVisibilityBroken(checkTypeArguments = true) }
-        if (hasNestedVisibilityErrorsInParameters) return
-        if (returnType.isTypeVisibilityBroken(checkTypeArguments = true)) {
-            reporter.reportOn(expression.source, FirErrors.INFERRED_INVISIBLE_RETURN_TYPE_WARNING, callableSymbol, returnType)
-        }
+        // The check of the return type goes first, as it's rarely broken, and checking all the arguments is more expensive
+        if (!returnType.isTypeVisibilityBroken(checkTypeArguments = true)) return
+        fun FirExpression.hasNestedVisibilityErrors(): Boolean =
+            resolvedType is ConeErrorType || resolvedType.isTypeVisibilityBroken(checkTypeArguments = true)
+        if (expression.allReceiverExpressions.any { it.hasNestedVisibilityErrors() }) return
+        if (expression.arguments.any { it.hasNestedVisibilityErrors() }) return
+        reporter.reportOn(expression.source, FirErrors.INFERRED_INVISIBLE_RETURN_TYPE_WARNING, callableSymbol, returnType)
     }
 
     private fun FirTypeParameterSymbol.isReifiedTypeParameterOrFromKotlinArray(): Boolean {
