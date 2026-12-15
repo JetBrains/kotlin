@@ -366,6 +366,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             )
 
             val directorySizeMetricNames = metadataDirectorySizeMetricNames + setOf(
+                "$KLIB_DIRECTORY_SIZE -> $KLIB_DIRECTORY_SIZE/Indices",
                 "$KLIB_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE",
                 "$KLIB_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE/IR bodies",
                 "$KLIB_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE -> $KLIB_IR_DIRECTORY_SIZE/IR declarations",
