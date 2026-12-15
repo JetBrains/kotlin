@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
+import org.jetbrains.kotlin.js.config.artifactConfigurations
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 
@@ -44,13 +45,26 @@ class ObjectDeclarationLowering(val context: JsCommonBackendContext) : Declarati
         }
     }
 
+    // Eagerly initializing objects can cause runtime crashes with circular imports in per-file mode with ES modules when using
+    // a development bundle produced by Webpack: KT-92360.
+    private val isEagerInitializationFriendlyConfiguration: Boolean
+        get() = context !is JsIrBackendContext ||
+                context.configuration.artifactConfigurations.none { (val moduleKind, val granularity) ->
+                    (granularity == PER_FILE || granularity == PER_CLASS) && moduleKind == ES
+                }
+
     override fun transformFlat(declaration: IrDeclaration): List<IrDeclaration>? {
         if (declaration !is IrClass || declaration.kind != ClassKind.OBJECT || declaration.isEffectivelyExternal())
             return null
 
         val getInstanceFun = getOrCreateGetInstanceFunction(declaration)
         val instanceField = getOrCreateInstanceField(declaration)
-        val shouldBeEagerlyInitialized = declaration.isInitializersFreeObject()
+
+        // Eagerly initializing the Unit object can cause runtime crashes in per-file mode with ES modules when using a development bundle
+        // produced by Webpack: KT-92360.
+        // This is why we disable eager initialization in Kotlin/JS, while keeping it enabled in Kotlin/Wasm.
+        val shouldBeEagerlyInitialized = declaration.isInitializersFreeObject() && isEagerInitializationFriendlyConfiguration
+
         if (shouldBeEagerlyInitialized) {
             instanceField.initializer = context.irFactory.createExpressionBody(createObjectConstructorCall(declaration))
         }
