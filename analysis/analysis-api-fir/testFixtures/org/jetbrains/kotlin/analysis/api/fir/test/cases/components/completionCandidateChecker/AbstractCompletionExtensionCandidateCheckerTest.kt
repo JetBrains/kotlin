@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaCompletionExtensionCandidateChecker
 import org.jetbrains.kotlin.analysis.api.components.KaExtensionApplicabilityResult
 import org.jetbrains.kotlin.analysis.api.components.createExtensionCandidateChecker
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.allDeclarationsRecursively
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.stringRepresentation
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaDanglingFileResolutionMode
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.impl.KaDeclarationRendererForDebug
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
+import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
 import org.jetbrains.kotlin.psi.KtCallableDeclaration
 import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
@@ -32,7 +34,6 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
-import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
@@ -52,7 +53,7 @@ private val candidateRenderer = KaDeclarationRendererForDebug.WITH_QUALIFIED_NAM
  * Checks the extension candidates at a completion position with [createExtensionCandidateChecker], as the K2 completion in IntelliJ IDEA
  * does: the test inserts a placeholder identifier at the caret of an in-memory copy of the main file and analyzes the copy.
  *
- * The candidates are the extension callables and the properties of a function type with a receiver that the main file declares outside
+ * The candidates are the extension callables and the properties of a function type with a receiver that the test files declare outside
  * the declaration with the caret, and the receiver parameter of the extension function with the caret.
  */
 abstract class AbstractCompletionExtensionCandidateCheckerTest : AbstractAnalysisApiBasedTest() {
@@ -62,8 +63,10 @@ abstract class AbstractCompletionExtensionCandidateCheckerTest : AbstractAnalysi
         val nameExpression = fileCopy.findElementAt(caretOffset)?.getParentOfType<KtSimpleNameExpression>(strict = false)
             ?: error("No name expression at the caret")
 
-        val candidates = mainFile.collectDescendantsOfType<KtCallableDeclaration> { declaration ->
-            declaration.isExtensionCandidate && caretOffset !in declaration.textRange
+        val candidates = testServices.ktTestModuleStructure.allMainKtFiles.flatMap { file ->
+            file.allDeclarationsRecursively.filterIsInstance<KtCallableDeclaration>().filter { declaration ->
+                declaration.isExtensionCandidate && (file != mainFile || caretOffset !in declaration.textRange)
+            }
         }
 
         val functionWithCaret = mainFile.findElementAt(caretOffset)?.getParentOfType<KtNamedFunction>(strict = false)
