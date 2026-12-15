@@ -27,7 +27,7 @@ FILE: inlineClasses.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Foo.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Foo>|>()
             }
 
         }
@@ -61,7 +61,7 @@ FILE: inlineClasses.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Holder.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Holder>|>()
             }
 
         }

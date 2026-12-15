@@ -47,7 +47,7 @@ FILE: privatePropertiesSerialization.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Parent.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Parent>|>()
             }
 
         }
@@ -78,7 +78,7 @@ FILE: privatePropertiesSerialization.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Derived.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Derived>|>()
             }
 
         }

@@ -1,0 +1,298 @@
+FILE: superBuilderGeneric.kt
+    @R|lombok/experimental/SuperBuilder|() public open class Box<BT> : R|kotlin/Any| {
+        public constructor<BT>(value: R|BT|): R|Box<BT>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val value: R|BT| = R|<local>/value|
+            public get(): R|BT|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun <BT> builder(): R|Box.BoxBuilder<BT, *, *>|
+
+            private constructor(): R|Box.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class BoxBuilder<BT, C : R|Box<BT>|, B : R|Box.BoxBuilder<BT, C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun value(value: R|BT|): R|B|
+
+            protected final var value: R|BT|
+                protected get(): R|BT|
+                protected set(value: R|BT|): R|kotlin/Unit|
+
+            internal constructor<BT, C : R|Box<BT>|, B : R|Box.BoxBuilder<BT, C, B>|>(): R|Box.BoxBuilder<BT, C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        private final class BoxBuilderImpl<BT> : R|Box.BoxBuilder<BT, Box<BT>, Box.BoxBuilderImpl<BT>>| {
+            protected final override fun self(): R|Box.BoxBuilderImpl<BT>|
+
+            public final override fun build(): R|Box<BT>|
+
+            internal constructor<BT>(): R|Box.BoxBuilderImpl<BT>| {
+                super<R|Box.BoxBuilder<BT, Box<BT>, Box.BoxBuilderImpl<BT>>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public open class NamedBox<NT> : R|Box<NT>| {
+        public constructor<NT>(value: R|NT|, name: R|kotlin/String|): R|NamedBox<NT>| {
+            super<R|Box<NT>|>(R|<local>/value|)
+        }
+
+        public final val name: R|kotlin/String| = R|<local>/name|
+            public get(): R|kotlin/String|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun <NT> builder(): R|NamedBox.NamedBoxBuilder<NT, *, *>|
+
+            private constructor(): R|NamedBox.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class NamedBoxBuilder<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|> : R|Box.BoxBuilder<NT, C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun name(name: R|kotlin/String|): R|B|
+
+            protected final var name: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            internal constructor<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|>(): R|NamedBox.NamedBoxBuilder<NT, C, B>| {
+                super<R|Box.BoxBuilder<NT, C, B>|>()
+            }
+
+        }
+
+        private final class NamedBoxBuilderImpl<NT> : R|NamedBox.NamedBoxBuilder<NT, NamedBox<NT>, NamedBox.NamedBoxBuilderImpl<NT>>| {
+            protected final override fun self(): R|NamedBox.NamedBoxBuilderImpl<NT>|
+
+            public final override fun build(): R|NamedBox<NT>|
+
+            internal constructor<NT>(): R|NamedBox.NamedBoxBuilderImpl<NT>| {
+                super<R|NamedBox.NamedBoxBuilder<NT, NamedBox<NT>, NamedBox.NamedBoxBuilderImpl<NT>>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public final class IntBox : R|Box<kotlin/Int>| {
+        public constructor(value: R|kotlin/Int|, doubled: R|kotlin/Int|): R|IntBox| {
+            super<R|Box<kotlin/Int>|>(R|<local>/value|)
+        }
+
+        public final val doubled: R|kotlin/Int| = R|<local>/doubled|
+            public get(): R|kotlin/Int|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|IntBox.IntBoxBuilder<*, *>|
+
+            private constructor(): R|IntBox.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class IntBoxBuilder<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|> : R|Box.BoxBuilder<kotlin/Int, C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun doubled(doubled: R|kotlin/Int|): R|B|
+
+            protected final var doubled: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            internal constructor<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|>(): R|IntBox.IntBoxBuilder<C, B>| {
+                super<R|Box.BoxBuilder<kotlin/Int, C, B>|>()
+            }
+
+        }
+
+        private final class IntBoxBuilderImpl : R|IntBox.IntBoxBuilder<IntBox, IntBox.IntBoxBuilderImpl>| {
+            protected final override fun self(): R|IntBox.IntBoxBuilderImpl|
+
+            public final override fun build(): R|IntBox|
+
+            internal constructor(): R|IntBox.IntBoxBuilderImpl| {
+                super<R|IntBox.IntBoxBuilder<IntBox, IntBox.IntBoxBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public final class PairBox<T, U> : R|NamedBox<T>| {
+        public constructor<T, U>(value: R|T|, name: R|kotlin/String|, second: R|U|): R|PairBox<T, U>| {
+            super<R|NamedBox<T>|>(R|<local>/value|, R|<local>/name|)
+        }
+
+        public final val second: R|U| = R|<local>/second|
+            public get(): R|U|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun <T, U> builder(): R|PairBox.PairBoxBuilder<T, U, *, *>|
+
+            private constructor(): R|PairBox.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class PairBoxBuilder<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|> : R|NamedBox.NamedBoxBuilder<T, C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun second(second: R|U|): R|B|
+
+            protected final var second: R|U|
+                protected get(): R|U|
+                protected set(value: R|U|): R|kotlin/Unit|
+
+            internal constructor<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|>(): R|PairBox.PairBoxBuilder<T, U, C, B>| {
+                super<R|NamedBox.NamedBoxBuilder<T, C, B>|>()
+            }
+
+        }
+
+        private final class PairBoxBuilderImpl<T, U> : R|PairBox.PairBoxBuilder<T, U, PairBox<T, U>, PairBox.PairBoxBuilderImpl<T, U>>| {
+            protected final override fun self(): R|PairBox.PairBoxBuilderImpl<T, U>|
+
+            public final override fun build(): R|PairBox<T, U>|
+
+            internal constructor<T, U>(): R|PairBox.PairBoxBuilderImpl<T, U>| {
+                super<R|PairBox.PairBoxBuilder<T, U, PairBox<T, U>, PairBox.PairBoxBuilderImpl<T, U>>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public open class NumberHolder<N : R|kotlin/Number|> : R|kotlin/Any| {
+        public constructor<N : R|kotlin/Number|>(number: R|N|): R|NumberHolder<N>| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val number: R|N| = R|<local>/number|
+            public get(): R|N|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun <N : R|kotlin/Number|> builder(): R|NumberHolder.NumberHolderBuilder<N, *, *>|
+
+            private constructor(): R|NumberHolder.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class NumberHolderBuilder<N : R|kotlin/Number|, C : R|NumberHolder<N>|, B : R|NumberHolder.NumberHolderBuilder<N, C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun number(number: R|N|): R|B|
+
+            protected final var number: R|N|
+                protected get(): R|N|
+                protected set(value: R|N|): R|kotlin/Unit|
+
+            internal constructor<N : R|kotlin/Number|, C : R|NumberHolder<N>|, B : R|NumberHolder.NumberHolderBuilder<N, C, B>|>(): R|NumberHolder.NumberHolderBuilder<N, C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        private final class NumberHolderBuilderImpl<N : R|kotlin/Number|> : R|NumberHolder.NumberHolderBuilder<N, NumberHolder<N>, NumberHolder.NumberHolderBuilderImpl<N>>| {
+            protected final override fun self(): R|NumberHolder.NumberHolderBuilderImpl<N>|
+
+            public final override fun build(): R|NumberHolder<N>|
+
+            internal constructor<N : R|kotlin/Number|>(): R|NumberHolder.NumberHolderBuilderImpl<N>| {
+                super<R|NumberHolder.NumberHolderBuilder<N, NumberHolder<N>, NumberHolder.NumberHolderBuilderImpl<N>>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public final class ComparableNumberHolder<N : R|kotlin/Number|, R|kotlin/Comparable<N>|> : R|NumberHolder<N>| {
+        public constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|>(number: R|N|, limit: R|N|): R|ComparableNumberHolder<N>| {
+            super<R|NumberHolder<N>|>(R|<local>/number|)
+        }
+
+        public final val limit: R|N| = R|<local>/limit|
+            public get(): R|N|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun <N : R|kotlin/Number|, R|kotlin/Comparable<N>|> builder(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, *, *>|
+
+            private constructor(): R|ComparableNumberHolder.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class ComparableNumberHolderBuilder<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|> : R|NumberHolder.NumberHolderBuilder<N, C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun limit(limit: R|N|): R|B|
+
+            protected final var limit: R|N|
+                protected get(): R|N|
+                protected set(value: R|N|): R|kotlin/Unit|
+
+            internal constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>| {
+                super<R|NumberHolder.NumberHolderBuilder<N, C, B>|>()
+            }
+
+        }
+
+        private final class ComparableNumberHolderBuilderImpl<N : R|kotlin/Number|, R|kotlin/Comparable<N>|> : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, ComparableNumberHolder<N>, ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>>| {
+            protected final override fun self(): R|ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>|
+
+            public final override fun build(): R|ComparableNumberHolder<N>|
+
+            internal constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>| {
+                super<R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, ComparableNumberHolder<N>, ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>>|>()
+            }
+
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval box: R|Box<kotlin/String>| = Q|Box(.<companion>)|.R|/Box.Companion.builder|<R|kotlin/String|>().R|SubstitutionOverride</Box.BoxBuilder.value: R|CapturedType(*)|>|(String(v)).R|SubstitutionOverride</Box.BoxBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(v), R|<local>/box|.R|SubstitutionOverride</Box.value: R|kotlin/String|>|)
+        lval named: R|NamedBox<kotlin/Int>| = Q|NamedBox(.<companion>)|.R|/NamedBox.Companion.builder|<R|kotlin/Int|>().R|SubstitutionOverride</NamedBox.NamedBoxBuilder.value: R|CapturedType(*)|>|(Int(1)).R|SubstitutionOverride</NamedBox.NamedBoxBuilder.name: R|CapturedType(*)|>|(String(one)).R|SubstitutionOverride</NamedBox.NamedBoxBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(1), R|<local>/named|.R|SubstitutionOverride</NamedBox.value: R|kotlin/Int|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(one), R|<local>/named|.R|SubstitutionOverride</NamedBox.name: R|kotlin/String|>|)
+        lval intBox: R|IntBox| = Q|IntBox(.<companion>)|.R|/IntBox.Companion.builder|().R|SubstitutionOverride</IntBox.IntBoxBuilder.value: R|CapturedType(*)|>|(Int(2)).R|SubstitutionOverride</IntBox.IntBoxBuilder.doubled: R|CapturedType(*)|>|(Int(4)).R|SubstitutionOverride</IntBox.IntBoxBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(2), R|<local>/intBox|.R|SubstitutionOverride</IntBox.value: R|kotlin/Int|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(4), R|<local>/intBox|.R|/IntBox.doubled|)
+        lval pair: R|PairBox<kotlin/String, kotlin/Long>| = Q|PairBox(.<companion>)|.R|/PairBox.Companion.builder|<R|kotlin/String|, R|kotlin/Long|>().R|SubstitutionOverride</PairBox.PairBoxBuilder.value: R|CapturedType(*)|>|(String(a)).R|SubstitutionOverride</PairBox.PairBoxBuilder.name: R|CapturedType(*)|>|(String(n)).R|SubstitutionOverride</PairBox.PairBoxBuilder.second: R|CapturedType(*)|>|(Long(3)).R|SubstitutionOverride</PairBox.PairBoxBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(a), R|<local>/pair|.R|SubstitutionOverride</PairBox.value: R|kotlin/String|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(n), R|<local>/pair|.R|SubstitutionOverride</PairBox.name: R|kotlin/String|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/Long|>(Long(3), R|<local>/pair|.R|SubstitutionOverride</PairBox.second: R|kotlin/Long|>|)
+        lval holder: R|ComparableNumberHolder<kotlin/Int>| = Q|ComparableNumberHolder(.<companion>)|.R|/ComparableNumberHolder.Companion.builder|<R|kotlin/Int|>().R|SubstitutionOverride</ComparableNumberHolder.ComparableNumberHolderBuilder.number: R|CapturedType(*)|>|(Int(5)).R|SubstitutionOverride</ComparableNumberHolder.ComparableNumberHolderBuilder.limit: R|CapturedType(*)|>|(Int(10)).R|SubstitutionOverride</ComparableNumberHolder.ComparableNumberHolderBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(5), R|<local>/holder|.R|SubstitutionOverride</ComparableNumberHolder.number: R|kotlin/Int|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(10), R|<local>/holder|.R|SubstitutionOverride</ComparableNumberHolder.limit: R|kotlin/Int|>|)
+        R|kotlin/test/assertEquals|<R|kotlin/Boolean|>(Boolean(true), CMP(<, R|<local>/holder|.R|SubstitutionOverride</ComparableNumberHolder.number: R|kotlin/Int|>|.R|kotlin/Int.compareTo|(R|<local>/holder|.R|SubstitutionOverride</ComparableNumberHolder.limit: R|kotlin/Int|>|)))
+        lval inferred: R|NumberHolder<kotlin/Double>| = Q|NumberHolder(.<companion>)|.R|/NumberHolder.Companion.builder|<R|kotlin/Double|>().R|SubstitutionOverride</NumberHolder.NumberHolderBuilder.number: R|CapturedType(*)|>|(Double(1.5)).R|SubstitutionOverride</NumberHolder.NumberHolderBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Double|>(Double(1.5), R|<local>/inferred|.R|SubstitutionOverride</NumberHolder.number: R|kotlin/Double|>|)
+        ^box String(OK)
+    }
