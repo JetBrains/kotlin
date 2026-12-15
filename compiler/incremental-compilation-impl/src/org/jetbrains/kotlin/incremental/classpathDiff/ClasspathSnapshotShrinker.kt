@@ -10,8 +10,6 @@ import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.incremental.ClasspathChanges
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.IncrementalRun.NoChanges
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.IncrementalRun.ToBeComputedByIncrementalCompiler
-import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.NotAvailableDueToMissingClasspathSnapshot
-import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.NotAvailableForNonIncrementalRun
 import org.jetbrains.kotlin.incremental.LookupStorage
 import org.jetbrains.kotlin.incremental.LookupSymbol
 import org.jetbrains.kotlin.incremental.classpathDiff.BreadthFirstSearch.findReachableNodes
@@ -22,6 +20,8 @@ import org.jetbrains.kotlin.incremental.storage.ListExternalizer
 import org.jetbrains.kotlin.incremental.storage.LookupSymbolKey
 import org.jetbrains.kotlin.incremental.storage.saveToFile
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 
 internal object ClasspathSnapshotShrinker {
 
@@ -157,27 +157,22 @@ internal object ClasspathSnapshotShrinker {
  * duplicate classes, and then remove inaccessible classes.
  */
 internal fun ClasspathSnapshot.removeDuplicateAndInaccessibleClasses(): List<AccessibleClassSnapshot> {
-    return getNonDuplicateClassSnapshots().filterIsInstance<AccessibleClassSnapshot>()
-}
-
-/**
- * Returns all [ClassSnapshot]s in this [ClasspathSnapshot].
- *
- * If there are duplicate classes on the classpath, retain only the first one to match the compiler's behavior.
- *
- * Module descriptors are an exception: every modular entry stores its [ModuleInfoClassSnapshot] under the same `module-info.class` path,
- * but the descriptors of different modules are not duplicates of each other, so they are keyed by the module name instead (two entries
- * declaring the same module are still deduplicated, the first one wins).
- */
-private fun ClasspathSnapshot.getNonDuplicateClassSnapshots(): List<ClassSnapshot> {
-    val classSnapshots = LinkedHashMap<String, ClassSnapshot>(classpathEntrySnapshots.sumOf { it.classSnapshots.size })
+    val classCount = classpathEntrySnapshots.sumOf { it.classSnapshots.size }
+    val nonDuplicateClasses = newHashSetWithExpectedSize<String>(classCount)
+    val nonDuplicateAccessibleClassSnapshots = ArrayList<AccessibleClassSnapshot>(classCount)
     for (classpathEntrySnapshot in classpathEntrySnapshots) {
         for ([unixStyleRelativePath, classSnapshot] in classpathEntrySnapshot.classSnapshots) {
+            // If there are duplicate classes on the classpath, retain only the first one to match the compiler's behavior.
+            // Module descriptors are an exception: every modular entry stores its [ModuleInfoClassSnapshot] under the same
+            // `module-info.class` path, but the descriptors of different modules are not duplicates of each other, so they are keyed by
+            // the module name instead (two entries declaring the same module are still deduplicated, the first one wins).
             val key = if (classSnapshot is ModuleInfoClassSnapshot) "${classSnapshot.classId}" else unixStyleRelativePath
-            classSnapshots.putIfAbsent(key, classSnapshot)
+            if (nonDuplicateClasses.add(key) && classSnapshot is AccessibleClassSnapshot) {
+                nonDuplicateAccessibleClassSnapshots.add(classSnapshot)
+            }
         }
     }
-    return classSnapshots.values.toList()
+    return nonDuplicateAccessibleClassSnapshots
 }
 
 /** Used by [shrinkAndSaveClasspathSnapshot]. */
