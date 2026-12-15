@@ -40,7 +40,6 @@ object FirInlineBodyResolvableExpressionChecker : FirBasicExpressionChecker(MppC
 context(context: CheckerContext, reporter: DiagnosticReporter)
 fun InlinableParameterContext.check(statement: FirStatement, targetSymbol: FirCallableSymbol<*>) {
     val source = statement.source ?: return
-    val inlinableParameters = inlineFunction.valueParameterSymbols.filter { it.isInlinable(context.session) }
 
     if (targetSymbol in inlinableParameters) {
         if (!statement.partOfCall()) {
