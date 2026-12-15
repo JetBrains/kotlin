@@ -205,7 +205,8 @@ abstract class WebStaticInitializersDeclarationLowering : FileLoweringPass {
             // A companion object is initialized together with its container, so the container needs
             // a static_init as soon as the companion has anything observable to initialize. Otherwise, we omit it to
             // not blow up the bundle size.
-            is IrClass if it.isCompanion && !it.isInitializersFreeObject() -> true
+            // This is unless the companion object is eagerly initialized, as determined by ObjectDeclarationLowering.
+            is IrClass if it.isCompanion && it.objectInstanceField?.initializer == null -> true
             else -> false
         }
     }
