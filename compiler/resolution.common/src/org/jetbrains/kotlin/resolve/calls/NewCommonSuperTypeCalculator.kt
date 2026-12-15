@@ -108,22 +108,22 @@ object NewCommonSuperTypeCalculator {
 
         val commonSuperType =
             commonSuperTypeForNotNullTypes(notNullTypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
-        return if (!allNotNull)
-            refineNullabilityForUndefinedNullability(types, commonSuperType) ?: commonSuperType.withNullability(true)
-        else
-            commonSuperType
+        return when {
+            allNotNull || isSupertypeDueToUndefinedNullability(types, commonSuperType) -> commonSuperType
+            else -> commonSuperType.withNullability(true)
+        }
     }
 
+    /**
+     * TODO: review
+     * Whether [commonSuperType] is a supertype of all [types] without being marked nullable, though some of them are nullable,
+     * e.g. `T` for `T` and `T & Any` when `T : Any?`.
+     */
     context(c: TypeSystemCommonSuperTypesContext)
-    private fun refineNullabilityForUndefinedNullability(
-        types: List<RigidTypeMarker>,
-        commonSuperType: RigidTypeMarker,
-    ): RigidTypeMarker? {
-        if (!commonSuperType.canHaveUndefinedNullability()) return null
+    private fun isSupertypeDueToUndefinedNullability(types: List<RigidTypeMarker>, commonSuperType: RigidTypeMarker): Boolean {
+        if (!commonSuperType.canHaveUndefinedNullability()) return false
 
-        val actuallyNotNull =
-            types.all { c.hasPathByNotMarkedNullableNodes(it, commonSuperType.typeConstructor()) }
-        return if (actuallyNotNull) commonSuperType else null
+        return types.all { c.hasPathByNotMarkedNullableNodes(it, commonSuperType.typeConstructor()) }
     }
 
     // Makes representative sample, i.e. (A, B, A) -> (A, B)
