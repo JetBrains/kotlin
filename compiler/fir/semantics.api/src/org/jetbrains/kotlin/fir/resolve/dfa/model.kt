@@ -16,11 +16,35 @@ import kotlin.contracts.contract
 
 // --------------------------------------- Facts ---------------------------------------
 
-data class PersistentTypeStatement(
+class PersistentTypeStatement(
     override val variable: DataFlowVariable,
     override val upperTypes: PersistentSet<ConeKotlinType>,
     override val lowerTypes: PersistentSet<DfaType>,
-) : TypeStatement()
+) : TypeStatement() {
+    fun withVariable(newVariable: DataFlowVariable): PersistentTypeStatement {
+        return if (variable !== newVariable) PersistentTypeStatement(variable = newVariable, upperTypes, lowerTypes) else this
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as PersistentTypeStatement
+
+        if (variable != other.variable) return false
+        if (upperTypes != other.upperTypes) return false
+        if (lowerTypes != other.lowerTypes) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = variable.hashCode()
+        result = 31 * result + upperTypes.hashCode()
+        result = 31 * result + lowerTypes.hashCode()
+        return result
+    }
+}
 
 class MutableTypeStatement(
     override val variable: DataFlowVariable,
