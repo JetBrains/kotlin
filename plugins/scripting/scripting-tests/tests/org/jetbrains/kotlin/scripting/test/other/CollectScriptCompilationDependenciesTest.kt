@@ -10,17 +10,19 @@ import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtSourceFile
+import org.jetbrains.kotlin.cli.common.additionalSourceFilesInput
 import org.jetbrains.kotlin.cli.common.allFiles
 import org.jetbrains.kotlin.cli.common.collectSources
 import org.jetbrains.kotlin.cli.common.config.addKotlinSourceRoot
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
 import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
+import org.jetbrains.kotlin.fir.extensions.AdditionalSourceFilesInput
 import org.jetbrains.kotlin.script.loadScriptingPlugin
+import org.jetbrains.kotlin.scripting.compiler.plugin.fir.CollectAdditionalScriptSourcesExtension
 import org.jetbrains.kotlin.scripting.compiler.test.TestScriptWithRequire
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
@@ -34,6 +36,7 @@ import org.jetbrains.kotlin.test.TestJdkKind
 import org.jetbrains.kotlin.test.testFramework.RunAll
 import org.jetbrains.kotlin.utils.PathUtil
 import java.io.File
+import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.dependencies
@@ -43,6 +46,7 @@ import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 private const val testDataPath = "plugins/scripting/scripting-tests/testData/other/collectDependencies"
@@ -120,9 +124,9 @@ class CollectScriptCompilationDependenciesTest {
         classPath: List<File> = emptyList(),
         useClassLoaderDependency: Boolean = false,
     ) {
-        val updatedClasspath = mutableListOf<File>()
-        val sourceRoot = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + scriptFile).path
-        val sources = collectScriptSources(sourceRoot, useClassLoaderDependency, updatedClasspath = updatedClasspath)
+        val updatedClasspath = mutableListOf<Path>()
+        val script = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + scriptFile).toPath()
+        val sources = collectImportedScriptSources(script, useClassLoaderDependency, updatedClasspath)
 
         val expectedSources = (expectedDependencies + scriptFile).sorted()
         val actualSources = sources.map { it.name }.sorted()
@@ -130,7 +134,8 @@ class CollectScriptCompilationDependenciesTest {
         assertContentEquals(expectedSources, actualSources)
 
         if (classPath.isNotEmpty()) {
-            assertTrue(updatedClasspath.containsAll(classPath), "expect that $updatedClasspath contains $classPath")
+            val expectedClasspath = classPath.map(File::toPath)
+            assertTrue(updatedClasspath.containsAll(expectedClasspath), "expect that $updatedClasspath contains $expectedClasspath")
         }
     }
 
@@ -138,8 +143,34 @@ class CollectScriptCompilationDependenciesTest {
         sourceRoot: String,
         useClassLoaderDependency: Boolean = false,
         parseTreeKind: ParseTreeKind? = null,
-        updatedClasspath: MutableList<File> = mutableListOf(),
     ): List<KtSourceFile> {
+        val environment = createEnvironment(sourceRoot, useClassLoaderDependency, parseTreeKind)
+        return collectSources(environment.configuration, environment.toVfsBasedProjectEnvironment()).allFiles
+    }
+
+    /** Runs the scripting source collector on [script] alone, recording the classpath it adds instead of growing the real one. */
+    private fun collectImportedScriptSources(
+        script: Path,
+        useClassLoaderDependency: Boolean,
+        updatedClasspath: MutableList<Path>,
+    ): List<KtSourceFile> {
+        val environment = createEnvironment(script.toString(), useClassLoaderDependency, parseTreeKind = null)
+        val baseInput = environment.toVfsBasedProjectEnvironment().additionalSourceFilesInput(environment.configuration)
+        val input = object : AdditionalSourceFilesInput by baseInput {
+            override fun updateClasspath(classpath: List<Path>) {
+                updatedClasspath.addAll(classpath)
+            }
+        }
+        val scriptSource = assertNotNull(input.findSourceFile(script), "no source file for $script")
+        return CollectAdditionalScriptSourcesExtension().collectSources(input, listOf(scriptSource)).toList()
+    }
+
+    @OptIn(CoreEnvironmentDeprecation::class)
+    private fun createEnvironment(
+        sourceRoot: String,
+        useClassLoaderDependency: Boolean,
+        parseTreeKind: ParseTreeKind?,
+    ): KotlinCoreEnvironment {
         val configuration = KotlinTestUtils.newConfiguration(ConfigurationKind.NO_KOTLIN_REFLECT, TestJdkKind.MOCK_JDK).apply {
             updateWithBaseCompilerArguments()
             add(
@@ -155,19 +186,7 @@ class CollectScriptCompilationDependenciesTest {
             loadScriptingPlugin(this, testRootDisposable)
         }
 
-        @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
-
-        val baseProjectEnvironment = environment.toVfsBasedProjectEnvironment()
-        val projectEnvironment = object : VfsBasedProjectEnvironment(
-            environment.project, baseProjectEnvironment.knownFileSystems, { environment.createPackagePartProvider(it) }
-        ) {
-            override fun updateClasspath(classpath: List<File>) {
-                updatedClasspath.addAll(classpath)
-            }
-        }
-
-        return collectSources(configuration, projectEnvironment).allFiles
+        return KotlinCoreEnvironment.create(testRootDisposable, configuration)
     }
 
     private fun createScriptDefinition(useClassLoaderDependency: Boolean): ScriptDefinition {

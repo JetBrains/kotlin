@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.allSourceFilesSequence
 import org.jetbrains.kotlin.cli.jvm.compiler.findFileByPath
 import org.jetbrains.kotlin.cli.jvm.compiler.getSourceRootsCheckingForDuplicates
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
@@ -29,12 +30,16 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.dontSortSourceFiles
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
+import org.jetbrains.kotlin.fir.extensions.AdditionalSourceFilesInput
 import org.jetbrains.kotlin.fir.extensions.CollectAdditionalSourceFilesExtension
 import org.jetbrains.kotlin.idea.KotlinFileType
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.utils.FileUtilKt
 import java.io.File
+import java.nio.file.Path
 import java.util.*
+import kotlin.io.path.isRegularFile
 
 data class GroupedKtSources(
     val platformSources: Collection<KtSourceFile>,
@@ -135,7 +140,28 @@ private fun CompilerConfiguration.applySourcesExtensions(
     projectEnvironment: VfsBasedProjectEnvironment,
     sources: List<KtSourceFile>,
 ): Iterable<KtSourceFile> =
-    applyFirProcessSourcesExtension(projectEnvironment, this, projectEnvironment::findVirtualFile, sources) ?: sources
+    applyFirProcessSourcesExtension(projectEnvironment.additionalSourceFilesInput(this), sources)
+
+fun VfsBasedProjectEnvironment.additionalSourceFilesInput(configuration: CompilerConfiguration): AdditionalSourceFilesInput =
+    CliAdditionalSourceFilesInput(configuration, this)
+
+private class CliAdditionalSourceFilesInput(
+    override val configuration: CompilerConfiguration,
+    private val projectEnvironment: VfsBasedProjectEnvironment,
+) : AdditionalSourceFilesInput {
+    private val isPsi = configuration.parseTreeKind.isPsi
+
+    override val compilationEnvironment: JvmCompilationEnvironment
+        get() = projectEnvironment
+
+    override fun updateClasspath(classpath: List<Path>) {
+        projectEnvironment.classpathEnvironment?.updateClasspath(classpath.map { JvmClasspathRoot(it.toFile()) })
+    }
+
+    override fun findSourceFile(file: Path): KtSourceFile? =
+        if (isPsi) projectEnvironment.findVirtualFile(file.toFile())?.let(::KtVirtualFileSourceFile)
+        else file.toAbsolutePath().normalize().takeIf { it.isRegularFile() }?.let { KtIoFileSourceFile(it.toFile()) }
+}
 
 private fun <F> CompilerConfiguration.collectSourceFiles(
     findFile: (File) -> F?,
@@ -220,22 +246,18 @@ private fun GroupedKtSources.toPsiSources(project: Project): GroupedKtSources {
 
 /**
  * Applies [CollectAdditionalSourceFilesExtension] instances to the set of initial sources
- * @param environment the project environment
- * @param configuration compiler configuration
- * @param findVirtualFile a function to find a virtual file by a file
+ * @param input what the extensions get from the compilation
  * @param sources sources to process
- * @return null if no applicable extensions were found or no processing was performed, otherwise returns the updated list of recursively processed sources
+ * @return the sources processed by each applicable extension in turn; [sources] if there is none
  *
  * @see CollectAdditionalSourceFilesExtension.isApplicable
  * @see CollectAdditionalSourceFilesExtension.collectSources
  */
 private fun applyFirProcessSourcesExtension(
-    environment: VfsBasedProjectEnvironment,
-    configuration: CompilerConfiguration,
-    findVirtualFile: (File) -> VirtualFile?,
+    input: AdditionalSourceFilesInput,
     sources: Iterable<KtSourceFile>,
-): Iterable<KtSourceFile>? {
+): Iterable<KtSourceFile> {
+    val configuration = input.configuration
     val extensions = configuration.getCompilerExtensions(CollectAdditionalSourceFilesExtension).filter { it.isApplicable(configuration) }
-    return if (extensions.isEmpty()) sources
-    else extensions.fold(sources) { res, ext -> ext.collectSources(environment, configuration, findVirtualFile, res) }
+    return extensions.fold(sources) { res, ext -> ext.collectSources(input, res) }
 }

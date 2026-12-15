@@ -160,6 +160,20 @@ class JvmClasspathEnvironment(
         rootsAddedHooks += hook
     }
 
+    private class IndexedRootIds(val version: Int, val ids: Set<JvmClasspathRootId>)
+
+    @Volatile
+    private var indexedRootIds: IndexedRootIds? = null
+
+    /** Whether [rootId] is a root of the classpath now, including the roots added by [updateClasspath]. */
+    fun isIndexedRoot(rootId: JvmClasspathRootId): Boolean {
+        val index = classpathIndexes.javaFileManagerIndex
+        val version = index.version
+        val ids = indexedRootIds?.takeIf { it.version == version }?.ids
+            ?: index.indexedRoots.mapTo(HashSet(), JavaRoot::id).also { indexedRootIds = IndexedRootIds(version, it) }
+        return rootId in ids
+    }
+
     override fun getPackagePartProvider(classpath: JvmClasspath): JvmPackagePartProvider =
         JvmPackagePartProvider(classpathIndexes.moduleMappings, classpath).apply {
             addRoots(currentRoots, configuration)
