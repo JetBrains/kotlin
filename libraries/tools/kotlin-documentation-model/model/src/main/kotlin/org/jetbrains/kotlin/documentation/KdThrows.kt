@@ -14,6 +14,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class KdThrows(
     val classLikeId: KdElementId,
-    /** The documentation content of the exception entry, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
 )

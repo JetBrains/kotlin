@@ -44,8 +44,6 @@ data class KdFunction(
     val deprecated: KdDeprecated?,
     val throws: List<KdThrows>,
     val annotations: List<KdAnnotation>,
-    /** The main documentation content of the function, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
-    /** Block tags of the function, such as `@param`, `@return`, and `@throws`. */
     val tags: List<KdDocumentationElement.Tag> = emptyList(),
 ) : KdElement()

@@ -12,9 +12,10 @@ import com.intellij.psi.TokenType
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc as findKDocInKaSession
+import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentationElement
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
@@ -84,8 +85,25 @@ internal fun getKdDocumentationFrom(
 @OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
 context(_: KaSession)
 private fun getKdKDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParsedDocumentation? {
-    val kdoc = symbol.findKDocInKaSession() ?: return null
+    if (symbol is KaReceiverParameterSymbol) return getKdReceiverDocumentationFrom(symbol)
+    val kdoc = symbol.findKDoc() ?: return null
     return buildKdDocumentationFromSections(kdoc.primaryTag, kdoc.additionalSections)
+}
+
+/**
+ * The KDM documentation of an extension receiver: the content of the `@receiver` tag in the KDoc of
+ * the owning callable (including KDoc inherited from overridden or expect declarations).
+ * The Analysis API does not resolve KDoc for receiver parameters themselves, as they have no declaration PSI.
+ */
+// TODO  KT-92772 Analysis API: `findKDoc` doesn't resolve `@receiver` documentation for `KaReceiverParameterSymbol`
+@OptIn(KaNonPublicApi::class, KtNonPublicApi::class)
+context(_: KaSession)
+private fun getKdReceiverDocumentationFrom(symbol: KaReceiverParameterSymbol): KdParsedDocumentation? {
+    val kdoc = symbol.owningCallableSymbol.findKDoc() ?: return null
+    val tags = LinkedHashSet<KDocTag>()
+    (listOf(kdoc.primaryTag) + kdoc.additionalSections).forEach { it.collectKDocTagsInto(tags) }
+    val receiverTag = tags.firstOrNull { it.knownTag == KDocKnownTag.RECEIVER } ?: return null
+    return KdParsedDocumentation(content = receiverTag.buildKdDocumentationContent())
 }
 
 /** Builds the KDM documentation from the primary KDoc section and all additional sections. */
@@ -110,10 +128,15 @@ internal fun buildKdDocumentationFromSections(mainTag: KDocTag, sections: List<K
 }
 
 /**
- * Tags that document another element (a parameter or a property) rather than the commented
- * declaration itself; their content is exposed on that element, so they are not block tags.
+ * Tags that document another element (a parameter, a property, the primary constructor or the extension receiver)
+ * rather than the commented declaration itself; their content is exposed on that element, so they are not block tags.
  */
-private val tagsDocumentingOtherElements = setOf(KDocKnownTag.PARAM, KDocKnownTag.PROPERTY)
+private val tagsDocumentingOtherElements = setOf(
+    KDocKnownTag.PARAM,
+    KDocKnownTag.PROPERTY,
+    KDocKnownTag.CONSTRUCTOR,
+    KDocKnownTag.RECEIVER,
+)
 
 /**
  * Collects the KDoc block tags ([KDOC_TAG][org.jetbrains.kotlin.kdoc.parser.KDocElementTypes.KDOC_TAG]
