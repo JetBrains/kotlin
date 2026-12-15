@@ -26,6 +26,8 @@ class IncrementalNativeCompilerRunner(
     icFeatures: IncrementalCompilationFeatures = IncrementalCompilationFeatures.DEFAULT_CONFIGURATION,
     pluginsLoader: PluginsLoader? = null,
     lookupTrackerDelegate: LookupTracker = DO_NOTHING,
+    // TODO(KT-92172): Use a library-neutral replacement of `ClasspathChanges`
+    classpathChanges: ClasspathChanges = ClasspathChanges.NotAvailableForJSCompiler,
 ) : IncrementalKlibCompilerRunner<K2NativeCompilerArguments>(
     workingDir,
     "caches-native",
@@ -35,6 +37,7 @@ class IncrementalNativeCompilerRunner(
     icFeatures,
     pluginsLoader,
     lookupTrackerDelegate,
+    classpathChanges,
 ) {
     override fun createCacheManager(
         icContext: IncrementalCompilationContext, args: K2NativeCompilerArguments
