@@ -115,6 +115,9 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         functionBuilder: ConeLombokAnnotations.Builder?,
     ) {
         val isPrimaryConstructor = function.isPrimaryConstructor()
+        // The checks here are necessary only for parameters of a Builder-annotated function
+        // or for a primary constructor of an annotated class.
+        if (functionBuilder == null && !isPrimaryConstructor) return
         val declaredPropertyNames = classSymbol.declaredPropertyNames()
         val isPrimaryConstructorInBuilderCapableClass = isPrimaryConstructor && classSymbol.isBuilderCapableClass
         for (parameterSymbol in function.valueParameterSymbols) {

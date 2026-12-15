@@ -9,11 +9,11 @@ import lombok.Singular
 // or of a member function are not builder fields, so '@Singular' on them has no effect and is not checked.
 @Builder
 class ClassBuilderWithNonBuilderFunctions(val items: List<String>) {
-    constructor(<!CANNOT_SINGULARIZE_NAME!>@Singular<!> sheep: List<String>, <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray, flag: Boolean) : this(sheep)
+    constructor(@Singular sheep: List<String>, @Singular("number") numbers: IntArray, flag: Boolean) : this(sheep)
 
-    fun process(<!CANNOT_SINGULARIZE_NAME!>@Singular<!> sheep: List<String>, <!UNSUPPORTED_SINGULAR_TYPE!>@Singular("number")<!> numbers: IntArray) {}
+    fun process(@Singular sheep: List<String>, @Singular("number") numbers: IntArray) {}
 
-    fun withDefaults(@Singular("value") values: List<String> = <!BUILDER_WILL_IGNORE_DEFAULT_ARGUMENT!>listOf("a")<!>) {}
+    fun withDefaults(@Singular("value") values: List<String> = listOf("a")) {}
 }
 
 // The same declarations are checked as soon as they are builders themselves.
