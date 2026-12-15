@@ -135,7 +135,7 @@ class KotlinLifecycleParticipantPowerAssertTest {
     }
 
     @Test
-    fun `declarePowerAssertRuntimeDependency - skips when runtime already declared via common artifact`() {
+    fun `declarePowerAssertRuntimeDependency - skips when runtime already declared in test scope via common artifact`() {
         val project = emptyProject()
         project.dependencies.add(dependency(runtimeArtifactId, "1.9.0", "test"))
         val plugin = kotlinPlugin(config(node("powerAssert")))
@@ -143,13 +143,13 @@ class KotlinLifecycleParticipantPowerAssertTest {
         KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
 
         assertEquals(1, project.dependencies.size)
-        // The user's explicit declaration must win, whatever its version and scope
+        // The user's explicit test-scoped declaration must win, whatever its version
         assertEquals("1.9.0", project.singleDependency().version)
         assertEquals("test", project.singleDependency().scope)
     }
 
     @Test
-    fun `declarePowerAssertRuntimeDependency - skips when runtime already declared via JVM artifact`() {
+    fun `declarePowerAssertRuntimeDependency - skips when runtime already declared in test scope via JVM artifact`() {
         val project = emptyProject()
         project.dependencies.add(dependency(jvmRuntimeArtifactId, "1.9.0", "test"))
         val plugin = kotlinPlugin(config(node("powerAssert")))
@@ -157,9 +157,81 @@ class KotlinLifecycleParticipantPowerAssertTest {
         KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
 
         assertEquals(1, project.dependencies.size)
-        // The user's explicit declaration must win, whatever its version and scope
+        // The user's explicit test-scoped declaration must win, whatever its version
         assertEquals("1.9.0", project.singleDependency().version)
         assertEquals("test", project.singleDependency().scope)
+    }
+
+    @Test
+    fun `declarePowerAssertRuntimeDependency - replaces runtime declared in compile scope`() {
+        val project = emptyProject()
+        project.dependencies.add(dependency(jvmRuntimeArtifactId, "1.9.0", "compile"))
+        val plugin = kotlinPlugin(config(node("powerAssert")))
+
+        KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
+
+        val runtime = project.singleDependency()
+        assertEquals(jvmRuntimeArtifactId, runtime.artifactId)
+        assertEquals("2.5.255-SNAPSHOT", runtime.version)
+        assertEquals("test", runtime.scope)
+    }
+
+    @Test
+    fun `declarePowerAssertRuntimeDependency - replaces runtime declared without scope`() {
+        val project = emptyProject()
+        project.dependencies.add(dependency(jvmRuntimeArtifactId, "1.9.0", "compile").apply { scope = null })
+        val plugin = kotlinPlugin(config(node("powerAssert")))
+
+        KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
+
+        val runtime = project.singleDependency()
+        assertEquals(jvmRuntimeArtifactId, runtime.artifactId)
+        assertEquals("2.5.255-SNAPSHOT", runtime.version)
+        assertEquals("test", runtime.scope)
+    }
+
+    @Test
+    fun `declarePowerAssertRuntimeDependency - replaces common artifact declared outside test scope with JVM runtime`() {
+        val project = emptyProject()
+        project.dependencies.add(dependency(runtimeArtifactId, "1.9.0", "compile"))
+        val plugin = kotlinPlugin(config(node("powerAssert")))
+
+        KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
+
+        val runtime = project.singleDependency()
+        assertEquals(jvmRuntimeArtifactId, runtime.artifactId)
+        assertEquals("2.5.255-SNAPSHOT", runtime.version)
+        assertEquals("test", runtime.scope)
+    }
+
+    @Test
+    fun `declarePowerAssertRuntimeDependency - removes non-test declarations even when a test declaration exists`() {
+        val project = emptyProject()
+        project.dependencies.add(dependency(runtimeArtifactId, "1.9.0", "compile"))
+        project.dependencies.add(dependency(jvmRuntimeArtifactId, "1.8.0", "test"))
+        val plugin = kotlinPlugin(config(node("powerAssert")))
+
+        KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
+
+        val runtime = project.singleDependency()
+        // The compile-scoped declaration is removed; the user's test-scoped declaration wins
+        assertEquals(jvmRuntimeArtifactId, runtime.artifactId)
+        assertEquals("1.8.0", runtime.version)
+        assertEquals("test", runtime.scope)
+    }
+
+    @Test
+    fun `declarePowerAssertRuntimeDependency - keeps user declaration untouched when addRuntimeDependency is false`() {
+        val project = emptyProject()
+        project.dependencies.add(dependency(jvmRuntimeArtifactId, "1.9.0", "compile"))
+        val plugin = kotlinPlugin(config(node("powerAssert", node("addRuntimeDependency", "false"))))
+
+        KotlinLifecycleParticipant().declarePowerAssertRuntimeDependency(project, plugin)
+
+        // With the injection disabled the user manages the runtime manually; nothing is removed or added
+        assertEquals(1, project.dependencies.size)
+        assertEquals("1.9.0", project.singleDependency().version)
+        assertEquals("compile", project.singleDependency().scope)
     }
 
     // -------------------------------------------------------------------------
