@@ -250,12 +250,10 @@ class JvmAtomicSymbols(
         shortName: String,
         classKind: ClassKind,
         classModality: Modality,
-        isValueClass: Boolean = false,
     ): IrClassSymbol = irFactory.buildClass {
         name = Name.identifier(shortName)
         kind = classKind
         modality = classModality
-        isValue = isValueClass
     }.apply {
         parent = irPackage
         createThisReceiverParameter()

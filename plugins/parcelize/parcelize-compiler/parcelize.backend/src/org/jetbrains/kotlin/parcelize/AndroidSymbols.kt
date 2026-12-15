@@ -115,27 +115,27 @@ class AndroidSymbols(
         createClass(javaUtil, "TreeSet", ClassKind.CLASS, Modality.OPEN)
 
     val kotlinUByte: IrClassSymbol =
-        createClass(kotlin, "UByte", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UByte", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.byteType as IrSimpleType)
         }
 
     val kotlinUShort: IrClassSymbol =
-        createClass(kotlin, "UShort", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UShort", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.shortType as IrSimpleType)
         }
 
     val kotlinUInt: IrClassSymbol =
-        createClass(kotlin, "UInt", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UInt", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.intType as IrSimpleType)
         }
 
     val kotlinULong: IrClassSymbol =
-        createClass(kotlin, "ULong", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "ULong", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.longType as IrSimpleType)
         }
 
     val kotlinUByteArray: IrClassSymbol =
-        createClass(kotlin, "UByteArray", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UByteArray", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.byteType).owner.defaultType
@@ -143,7 +143,7 @@ class AndroidSymbols(
         }
 
     val kotlinUShortArray: IrClassSymbol =
-        createClass(kotlin, "UShortArray", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UShortArray", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.shortType).owner.defaultType
@@ -151,7 +151,7 @@ class AndroidSymbols(
         }
 
     val kotlinUIntArray: IrClassSymbol =
-        createClass(kotlin, "UIntArray", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "UIntArray", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.intType).owner.defaultType
@@ -159,7 +159,7 @@ class AndroidSymbols(
         }
 
     val kotlinULongArray: IrClassSymbol =
-        createClass(kotlin, "ULongArray", ClassKind.CLASS, Modality.FINAL, true).apply {
+        createClass(kotlin, "ULongArray", ClassKind.CLASS, Modality.FINAL).apply {
             owner.valueClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.longType).owner.defaultType
@@ -188,7 +188,7 @@ class AndroidSymbols(
     }.symbol
 
     val kotlinTimeDuration: IrClassSymbol = createClass(
-        kotlinTime, "Duration", ClassKind.CLASS, Modality.FINAL, true
+        kotlinTime, "Duration", ClassKind.CLASS, Modality.FINAL
     ).apply {
         owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("rawValue"), irBuiltIns.longType as IrSimpleType)
     }
@@ -566,12 +566,10 @@ class AndroidSymbols(
         shortName: String,
         classKind: ClassKind,
         classModality: Modality,
-        isValueClass: Boolean = false,
     ): IrClassSymbol = irFactory.buildClass {
         name = Name.identifier(shortName)
         kind = classKind
         modality = classModality
-        isValue = isValueClass
     }.apply {
         parent = irPackage
         createThisReceiverParameter()
