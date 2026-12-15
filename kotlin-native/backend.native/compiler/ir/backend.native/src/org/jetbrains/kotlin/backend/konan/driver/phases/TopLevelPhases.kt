@@ -173,6 +173,21 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
             }
 
             runSpecifiedLowering(::IrValidationAfterInliningAllFunctionsKlibSecondStagePhase)
+
+            // KODEE hot-dump, Architecture II: invoke IrGenerationExtensions here — PAST the
+            // cross-module inliner — when the dump pipeline opts in (KODEE_DUMP_AFTER_INLINE=1;
+            // the kodee dump plugin no-ops its FRONTEND invocation then). The system property
+            // marks THIS invocation so the plugin can tell it apart from the frontend one
+            // (the env var alone cannot — both are generate() calls). See PostInlineExtensions.kt.
+            if (System.getenv("KODEE_DUMP_AFTER_INLINE") != null) {
+                System.setProperty("kodee.dump.postInlineHook", "true")
+                try {
+                    runPostInlineIrGenerationExtensions(config.configuration, backendContext, irModules)
+                } finally {
+                    System.clearProperty("kodee.dump.postInlineHook")
+                }
+            }
+
             runSpecifiedLowerings(context.config.getLoweringsAfterInlining())
             runSpecifiedLowering(::StaticInitializersCleanup)
             runSpecifiedLowering(::IrValidationAfterLoweringsSecondStagePhase)
