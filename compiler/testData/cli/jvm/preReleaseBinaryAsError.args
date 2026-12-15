@@ -1,0 +1,5 @@
+-Xallow-no-source-files
+-d
+$TEMP_DIR$
+-XXLanguage\:+LocalTypeAliases
+-Xwarning-level=PRE_RELEASE_LANGUAGE_FEATURES_ENABLED\:error

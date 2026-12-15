@@ -2099,6 +2099,12 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("preReleaseBinaryAsError.args")
+    public void testPreReleaseBinaryAsError() {
+      run("preReleaseBinaryAsError.args");
+    }
+
+    @Test
     @TestMetadata("progressiveModeOff.args")
     public void testProgressiveModeOff() {
       run("progressiveModeOff.args");
