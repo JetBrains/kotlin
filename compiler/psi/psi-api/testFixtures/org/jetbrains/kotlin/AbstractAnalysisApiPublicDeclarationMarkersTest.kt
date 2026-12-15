@@ -32,17 +32,15 @@ private val UPDATE_SOURCE_CODE: Boolean
     get() = System.getProperty("kotlin.analysis.codebaseTest.internalApi.updateSourceCode").toBoolean()
 
 /**
- * A base test for verifying that public declarations in an Analysis API module outside the public Analysis API surface (an implementation
- * module or the platform interface) are marked to keep them out of that surface.
+ * A base test for verifying that public declarations in a module outside a public API surface are marked to keep them out of that surface.
  *
- * While an Analysis API client will not necessarily depend on such a module, it is good practice for avoiding leaks if such a dependency
- * exists.
+ * While a client of the public API will not necessarily depend on such a module, it is good practice for avoiding leaks if such a
+ * dependency exists.
  *
  * A declaration is considered marked when any of the following holds:
  *
  *  - It has visibility `internal` or `private`.
- *  - It is annotated with one of `@KaImplementationDetail`, `@KaExperimentalApi`, `@KaPlatformInterface`, `@KaNonPublicApi`, `@KaIdeApi`,
- *    or `@LLFirInternals`.
+ *  - It is annotated with one of [nonPublicMarkers].
  *  - It is an `annotation class` carrying `@RequiresOptIn` (these must remain public so callers can `@OptIn(...)`).
  *  - An enclosing classifier has `internal` or `private` visibility (the language already prevents external reach).
  *  - When an enclosing classifier carries one or more marker annotations, every nested classifier must carry the **same** markers
@@ -64,6 +62,15 @@ private val UPDATE_SOURCE_CODE: Boolean
  */
 abstract class AbstractAnalysisApiPublicDeclarationMarkersTest : AbstractAnalysisApiCodebaseValidationTest() {
     /**
+     * The names of the annotations that mark a declaration as non-public, without the leading `@`. The iteration order is the order in
+     * which missing markers are suggested.
+     *
+     * The default is the set of the Analysis API markers, [NON_PUBLIC_MARKER_ANNOTATIONS].
+     */
+    protected open val nonPublicMarkers: Set<String>
+        get() = NON_PUBLIC_MARKER_ANNOTATIONS
+
+    /**
      * Returns the marker annotation text (including the leading `@`) to suggest for [declaration]. Called only for declarations that have
      * been determined to be missing a marker.
      */
@@ -71,7 +78,7 @@ abstract class AbstractAnalysisApiPublicDeclarationMarkersTest : AbstractAnalysi
 
     /**
      * Returns `true` if [declaration] should be exempt from the marker requirement. Override this for declarations that intentionally form
-     * a part of the public Analysis API surface despite living in a module checked by this test (and therefore must remain unmarked).
+     * a part of the public API surface despite living in a module checked by this test (and therefore must remain unmarked).
      *
      * The default returns `false`, treating no declaration as exempt.
      */
@@ -107,12 +114,12 @@ abstract class AbstractAnalysisApiPublicDeclarationMarkersTest : AbstractAnalysi
         requiredMarkers: Set<String>,
         result: MutableList<CodebaseDeclarationAnnotation>,
     ) {
-        val ownMarkers = NON_PUBLIC_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) { declaration.hasAnnotation(it) }
+        val ownMarkers = nonPublicMarkers.filterTo(linkedSetOf()) { declaration.hasAnnotation(it) }
 
         if (isViolationCandidate(declaration)) {
-            // Iterate `NON_PUBLIC_MARKER_ANNOTATIONS` so that suggested markers always land in a stable, canonical order regardless of
+            // Iterate `nonPublicMarkers` so that suggested markers always land in a stable, canonical order regardless of
             // how `requiredMarkers` was constructed by the recursion.
-            val missingRequiredMarkers = NON_PUBLIC_MARKER_ANNOTATIONS.filterTo(linkedSetOf()) {
+            val missingRequiredMarkers = nonPublicMarkers.filterTo(linkedSetOf()) {
                 it in requiredMarkers && it !in ownMarkers
             }
             when {
@@ -171,7 +178,7 @@ abstract class AbstractAnalysisApiPublicDeclarationMarkersTest : AbstractAnalysi
     private fun buildErrorMessage(violations: List<CodebaseDeclarationAnnotation>): String {
         val count = violations.size
         val declarations = if (count == 1) "declaration" else "declarations"
-        val markerAnnotations = NON_PUBLIC_MARKER_ANNOTATIONS.joinToString(", ") { "`@$it`" }
+        val markerAnnotations = nonPublicMarkers.joinToString(", ") { "`@$it`" }
         return """
             |Found $count unmarked public $declarations in this file. Public declarations in this module must be
             |marked with `internal`, `private`, or one of: $markerAnnotations.
