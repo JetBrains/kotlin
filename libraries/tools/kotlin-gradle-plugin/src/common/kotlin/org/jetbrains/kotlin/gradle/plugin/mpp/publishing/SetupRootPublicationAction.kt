@@ -15,35 +15,26 @@ import org.jetbrains.kotlin.gradle.dsl.metadataTarget
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation.Companion.MAIN_COMPILATION_NAME
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.archive.defaultKotlinUsageContextMaybeReplacedWithKar
 import org.jetbrains.kotlin.gradle.plugin.mpp.archive.isStoredInKotlinArchive
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.swiftExportMetadataElementsOrNull
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.publication.KmpPublicationStrategy
 import org.jetbrains.kotlin.gradle.plugin.sources.awaitPlatformCompilations
 import org.jetbrains.kotlin.gradle.plugin.sources.defaultImpl
 import org.jetbrains.kotlin.gradle.plugin.sources.internal
 import org.jetbrains.kotlin.gradle.targets.metadata.awaitMetadataCompilationsCreated
 import org.jetbrains.kotlin.gradle.targets.metadata.getCommonSourceSetsForMetadataCompilation
 import org.jetbrains.kotlin.gradle.targets.metadata.getPublishedPlatformCompilations
-import org.jetbrains.kotlin.gradle.utils.dashSeparatedName
 import org.jetbrains.kotlin.gradle.utils.future
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 
 private fun Project.addSourcesJarArtifactToConfiguration(
     configurationName: String,
-    classifierPrefix: String?,
     sourcesJarTask: TaskProvider<Jar>,
 ): PublishArtifact {
     return project.artifacts.add(configurationName, sourcesJarTask) { sourcesJarArtifact ->
-        sourcesJarArtifact.classifier = dashSeparatedName(
-            listOfNotNull(
-                classifierPrefix,
-                "sources",
-            )
-        )
+        sourcesJarArtifact.classifier = "sources"
     }
 }
 
@@ -95,10 +86,6 @@ private suspend fun KotlinMultiplatformExtension.metadataVariantsSoftwareCompone
         if (metadataTarget.isSourcesPublishable) {
             project.addSourcesJarArtifactToConfiguration(
                 sourcesElements,
-                classifierPrefix = when (project.kotlinPropertiesProvider.kmpPublicationStrategy) {
-                    KmpPublicationStrategy.UklibPublicationInASingleComponentWithKMPPublication -> "metadata"
-                    KmpPublicationStrategy.StandardKMPPublication -> null
-                },
                 sourcesJarTask
             )
             add(
