@@ -31,8 +31,8 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.disambiguateName
 import org.jetbrains.kotlin.gradle.tasks.locateTask
 import org.jetbrains.kotlin.gradle.utils.getByType
 import org.jetbrains.kotlin.gradle.utils.newInstance
-import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import org.jetbrains.kotlin.gradle.utils.onlyJars
+import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
 import javax.inject.Inject
 
 // Should be as much close to Gradle 'JavaApplication' spec as possible
@@ -163,11 +163,12 @@ internal fun ObjectFactory.DefaultKotlinJvmBinariesDsl(
 
 internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
     private val objectFactory: ObjectFactory,
-    private val taskContainer: TaskContainer,
-    private val pluginManager: PluginManager,
     private val jvmCompilations: NamedDomainObjectCollection<KotlinJvmCompilation>,
     private val project: Project,
 ) : KotlinJvmBinariesDsl {
+
+    private val taskContainer: TaskContainer get() = project.tasks
+    private val pluginManager: PluginManager get() = project.pluginManager
 
     init {
         pluginManager.apply("distribution")
