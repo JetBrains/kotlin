@@ -99,6 +99,18 @@ public class FirIdeDependentAnalysisSourceLikeModuleScopeContextForPositionTestG
   }
 
   @Test
+  @TestMetadata("companionExtensionImprovedTypeParameterCapturing.kt")
+  public void testCompanionExtensionImprovedTypeParameterCapturing() {
+    run("companionExtensionImprovedTypeParameterCapturing.kt");
+  }
+
+  @Test
+  @TestMetadata("companionExtensionOfEnum.kt")
+  public void testCompanionExtensionOfEnum() {
+    run("companionExtensionOfEnum.kt");
+  }
+
+  @Test
   @TestMetadata("contextReceiver.kt")
   public void testContextReceiver() {
     run("contextReceiver.kt");

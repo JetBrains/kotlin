@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.scopes
 
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirOuterClassTypeParameterRef
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -15,6 +16,12 @@ import org.jetbrains.kotlin.name.Name
 annotation class DelicateScopeAPI
 
 abstract class FirScope {
+    /**
+     * For each classifier with the given [name], calls [processor].
+     *
+     * The [ConeSubstitutor] parameter is used to determine if [FirOuterClassTypeParameterRef]s of `inner` and local classes
+     * are captured and can be inferred or if `OUTER_CLASS_ARGUMENTS_REQUIRED` is reported when they're omitted.
+     */
     open fun processClassifiersByNameWithSubstitution(
         name: Name,
         processor: (FirClassifierSymbol<*>, ConeSubstitutor) -> Unit
