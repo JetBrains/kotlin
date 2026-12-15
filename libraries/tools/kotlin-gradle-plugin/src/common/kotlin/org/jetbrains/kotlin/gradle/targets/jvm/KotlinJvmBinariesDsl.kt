@@ -11,6 +11,8 @@ import org.gradle.api.Project
 import org.gradle.api.distribution.DistributionContainer
 import org.gradle.api.file.CopySpec
 import org.gradle.api.file.FileCollection
+import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.file.ProjectLayout
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.plugins.ApplicationPlugin.APPLICATION_GROUP
 import org.gradle.api.plugins.JavaPluginExtension
@@ -163,6 +165,8 @@ internal fun ObjectFactory.DefaultKotlinJvmBinariesDsl(
 
 internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
     private val objectFactory: ObjectFactory,
+    private val fs: FileSystemOperations,
+    private val layout: ProjectLayout,
     private val jvmCompilations: NamedDomainObjectCollection<KotlinJvmCompilation>,
     private val project: Project,
 ) : KotlinJvmBinariesDsl {
@@ -187,7 +191,7 @@ internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
         val binarySpec = objectFactory.newInstance<KotlinJvmBinaryDsl>()
         binarySpec.applicationName.convention(project.name)
         binarySpec.executableDir.convention("bin")
-        binarySpec.applicationDistribution = project.copySpec()
+        binarySpec.applicationDistribution = fs.copySpec()
         configure(binarySpec)
 
         val jarTask = jvmCompilation.jarTask
@@ -311,15 +315,15 @@ internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
             val distSpec = distribution.contents
             distribution.distributionClassifier.convention(jvmCompilation.disambiguateName(disambiguationSuffix))
 
-            val libChildSpec = project.copySpec().into("lib")
+            val libChildSpec = fs.copySpec().into("lib")
             libChildSpec.from(jarOnlyClasspath(jvmCompilation, compilationJarTask))
 
-            val binChildSpec = project.copySpec()
+            val binChildSpec = fs.copySpec()
             binChildSpec.into(jvmBinarySpec.executableDir)
             binChildSpec.from(createStartScriptsTask)
             binChildSpec.filePermissions { it.unix("rwxr-xr-x") }
-            val childSpec = project.copySpec()
-            childSpec.from(project.file("src/dist"))
+            val childSpec = fs.copySpec()
+            childSpec.from(layout.projectDirectory.file("src/dist"))
             childSpec.with(libChildSpec)
             childSpec.with(binChildSpec)
 
@@ -341,7 +345,7 @@ internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
             task.mainClass.convention(jvmBinarySpec.mainClass)
             task.mainModule.convention(jvmBinarySpec.mainModule)
             task.applicationName = jvmBinarySpec.applicationName.get()
-            task.outputDir = project.layout.buildDirectory.dir("${distributionName}/scripts").get().asFile
+            task.outputDir = layout.buildDirectory.dir("${distributionName}/scripts").get().asFile
             task.executableDir = jvmBinarySpec.executableDir.get()
             task.defaultJvmOpts = jvmBinarySpec.applicationDefaultJvmArgs.get()
 
