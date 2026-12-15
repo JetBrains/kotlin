@@ -105,7 +105,7 @@ class FirebaseCloudXCTestExecutor(
                 "firebase", "test", "ios", "run",
                 "--test=$testsZip",
                 "--no-record-video",
-                "--device=model=iphonese3,version=18.4",
+                "--device=model=iphonese3,version=26.3",
                 "--client-details=matrixLabel=$description"
             ),
             stderr = stderr
