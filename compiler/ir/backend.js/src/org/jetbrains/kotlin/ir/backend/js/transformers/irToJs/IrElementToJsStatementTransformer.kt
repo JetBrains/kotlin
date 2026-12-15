@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2021 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.ir.backend.js.transformers.irToJs
 import org.jetbrains.kotlin.backend.common.ir.isTmpForInline
 import org.jetbrains.kotlin.ir.backend.js.lower.ES6_DELEGATING_CONSTRUCTOR_CALL_REPLACEMENT
 import org.jetbrains.kotlin.ir.backend.js.lower.EXTERNAL_SUPER_ACCESSORS_ORIGIN
+import org.jetbrains.kotlin.ir.backend.js.lower.WebStaticInitializersDeclarationLowering
+import org.jetbrains.kotlin.ir.backend.js.lower.WebStaticInitializersDeclarationLowering.Companion.STATIC_CLASS_INITIALIZER
 import org.jetbrains.kotlin.ir.backend.js.utils.JsGenerationContext
 import org.jetbrains.kotlin.ir.backend.js.utils.emptyScope
 import org.jetbrains.kotlin.ir.backend.js.utils.isTheLastReturnStatementIn
@@ -20,6 +22,7 @@ import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrReturnableBlockSymbol
+import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.isAny
 import org.jetbrains.kotlin.ir.util.constructedClassType
 import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
@@ -134,6 +137,12 @@ class IrElementToJsStatementTransformer : BaseIrElementToJsNodeTransformer<JsSta
     }
 
     override fun visitReturn(expression: IrReturn, context: JsGenerationContext): JsStatement {
+        // A workaround to avoid stack overflow in `Unit$static_init`, which contains `return Unit$getInstance()` statements,
+        // since `Unit$getInstance` contains a call to `Unit$static_init`.
+        // TODO(KT-92841): Implement a generic way to eliminate `return Unit$getInstance()` statements and remove this hack
+        if (context.currentFunction?.origin == STATIC_CLASS_INITIALIZER && expression.returnTargetSymbol == context.currentFunction.symbol) {
+            return JsReturn()
+        }
         val lastStatementTransformer: (() -> JsExpression) -> JsStatement =
             when (val targetSymbol = expression.returnTargetSymbol) {
                 is IrReturnableBlockSymbol -> {
