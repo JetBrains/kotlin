@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinStubVersions
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 
-object KotlinBuiltInMetadataStubBuilder : KotlinMetadataStubBuilder() {
+internal object KotlinBuiltInMetadataStubBuilder : KotlinMetadataStubBuilder() {
     /** This version is used for .kotlin_builtins and is not used for .kotlin_metadata files */
     override fun getStubVersion(): Int = KotlinStubVersions.BUILTIN_STUB_VERSION + 100000
 

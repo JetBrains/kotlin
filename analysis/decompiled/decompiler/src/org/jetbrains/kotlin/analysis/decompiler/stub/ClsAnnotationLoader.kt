@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
  * Extends [AnnotationLoader] with the ability to load property initializers (compile-time constant values
  * and annotation parameter default values).
  */
-interface ClsAnnotationLoader : AnnotationLoader<AnnotationWithArgs> {
+internal interface ClsAnnotationLoader : AnnotationLoader<AnnotationWithArgs> {
     /**
      * Returns the compile-time constant initializer of a property, or `null` if the property has no constant initializer.
      */

@@ -29,9 +29,9 @@ import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 import org.jetbrains.kotlin.serialization.deserialization.getName
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-const val COMPILED_DEFAULT_INITIALIZER = "COMPILED_CODE"
+internal const val COMPILED_DEFAULT_INITIALIZER = "COMPILED_CODE"
 
-fun createPackageDeclarationsStubs(
+internal fun createPackageDeclarationsStubs(
     parentStub: StubElement<out PsiElement>,
     outerContext: ClsStubBuilderContext,
     protoContainer: ProtoContainer.Package,
@@ -41,7 +41,7 @@ fun createPackageDeclarationsStubs(
     createTypeAliasesStubs(parentStub, outerContext, protoContainer, packageProto.typeAliasList)
 }
 
-fun createDeclarationsStubs(
+internal fun createDeclarationsStubs(
     parentStub: StubElement<out PsiElement>,
     outerContext: ClsStubBuilderContext,
     protoContainer: ProtoContainer,
@@ -110,7 +110,7 @@ private fun buildCompanionBlockWithBody(parentStub: StubElement<out PsiElement>)
     return KotlinPlaceHolderStubImpl<KtClassBody>(parent = companionBlockStub, elementType = KtNodeTypes.CLASS_BODY)
 }
 
-fun createTypeAliasesStubs(
+internal fun createTypeAliasesStubs(
     parentStub: StubElement<out PsiElement>,
     outerContext: ClsStubBuilderContext,
     protoContainer: ProtoContainer,
@@ -123,7 +123,7 @@ fun createTypeAliasesStubs(
     }
 }
 
-fun createConstructorStub(
+internal fun createConstructorStub(
     parentStub: StubElement<out PsiElement>,
     constructorProto: ProtoBuf.Constructor,
     outerContext: ClsStubBuilderContext,
@@ -140,7 +140,7 @@ private fun mustNotBeWrittenToStubs(flags: Int): Boolean {
     return Flags.MEMBER_KIND.get(flags) == MemberKind.FAKE_OVERRIDE
 }
 
-abstract class CallableClsStubBuilder(
+internal abstract class CallableClsStubBuilder(
     parent: StubElement<out PsiElement>,
     outerContext: ClsStubBuilderContext,
     protected val protoContainer: ProtoContainer,

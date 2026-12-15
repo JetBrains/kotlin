@@ -43,9 +43,9 @@ private val CONTINUATION_FQ_NAMES = setOf(
     FqName("kotlin.coroutines.experimental.Continuation"),
 )
 
-const val COMPILED_DEFAULT_PARAMETER_VALUE = "COMPILED_CODE"
+internal const val COMPILED_DEFAULT_PARAMETER_VALUE = "COMPILED_CODE"
 
-class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
+internal class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     fun createTypeReferenceStub(
         parent: StubElement<out PsiElement>,
         type: Type,
