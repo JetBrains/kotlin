@@ -58,8 +58,6 @@ data class KdProperty(
     val deprecated: KdDeprecated?,
     val throws: List<KdThrows>,
     val annotations: List<KdAnnotation>,
-    /** The main documentation content of the property, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
-    /** Block tags of the property, such as `@return`, `@throws`, and `@see`. */
     val tags: List<KdDocumentationElement.Tag> = emptyList()
 ) : KdElement()

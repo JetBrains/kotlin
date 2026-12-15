@@ -15,6 +15,13 @@ val adult: Boolean [sample//adult/sample.Person#/PointingToDeclaration/].documen
   }
 ]
 
+fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].extensionReceiver.documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the string to measure"
+  }
+]
 fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
 [
   {
@@ -22,40 +29,19 @@ fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/Pointing
     "content": "An extension property.\n\n"
   }
 ]
-fun getFirstCharacter(): Char [sample//getFirstCharacter/kotlin.String#/PointingToDeclaration/].tags:
+
+val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].extensionReceiver.documentation:
 [
   {
-    "kind": "tag",
-    "name": "receiver",
-    "subject": null,
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the string to measure"
-      }
-    ]
+    "kind": "markdown",
+    "content": "the string to measure"
   }
 ]
-
 val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].documentation:
 [
   {
     "kind": "markdown",
     "content": "An extension property.\n\n"
-  }
-]
-val firstCharacter: Char [sample//firstCharacter/kotlin.String#/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "receiver",
-    "subject": null,
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the string to measure"
-      }
-    ]
   }
 ]
 

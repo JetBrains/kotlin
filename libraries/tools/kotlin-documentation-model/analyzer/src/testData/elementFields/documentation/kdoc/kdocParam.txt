@@ -21,6 +21,13 @@ fun printValue(value: Int, label: String?): Unit [sample//printValue/#kotlin.Int
   }
 ]
 
+fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].extensionReceiver.documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "the number to convert"
+  }
+]
 fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
 [
   {
@@ -33,19 +40,5 @@ fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.I
   {
     "kind": "markdown",
     "content": "An extension with both receiver and value parameters.\n\n"
-  }
-]
-fun toRadixString(radix: Int): String [sample//toRadixString/kotlin.Int#kotlin.Int/PointingToDeclaration/].tags:
-[
-  {
-    "kind": "tag",
-    "name": "receiver",
-    "subject": null,
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "the number to convert"
-      }
-    ]
   }
 ]
