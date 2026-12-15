@@ -87,7 +87,6 @@ object FirLombokUsageChecker : FirRegularClassChecker(MppCheckerKind.Platform) {
                 source,
                 factory,
                 actualLombokAnnotation.annotation.toAnnotationClassId(context.session)!!.shortClassName,
-                context
             )
         }
     }

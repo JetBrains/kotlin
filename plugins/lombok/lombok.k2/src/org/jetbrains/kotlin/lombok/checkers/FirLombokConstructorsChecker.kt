@@ -77,7 +77,6 @@ object FirLombokConstructorsChecker : FirRegularClassChecker(MppCheckerKind.Plat
                     source,
                     FirErrors.MISSING_DEPENDENCY_CLASS,
                     JvmStandardClassIds.Annotations.JvmStatic.createConeType(context.session),
-                    context
                 )
             }
 

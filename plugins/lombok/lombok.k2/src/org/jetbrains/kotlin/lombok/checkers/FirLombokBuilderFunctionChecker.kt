@@ -53,7 +53,6 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                 reporter.reportOn(
                     functionBuilder.annotation.source,
                     LombokFirDiagnostics.BUILDER_WITH_RECEIVER_OR_CONTEXT_PARAMETERS,
-                    context,
                 )
                 return
             }
@@ -61,7 +60,6 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                 reporter.reportOn(
                     functionBuilder.annotation.source,
                     LombokFirDiagnostics.SUSPEND_BUILDER_METHOD,
-                    context,
                 )
                 return
             }
@@ -81,7 +79,6 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                             LombokFirDiagnostics.ANNOTATION_IS_NOT_SUPPORTED_ON_CLASS,
                             annotationName,
                             modifier.name,
-                            context,
                         )
                     }
                 }
@@ -105,7 +102,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
     private fun checkBuilderFunctionHasExplicitTypeRef(function: FirNamedFunctionSymbol, builder: ConeLombokAnnotations.Builder) {
         if (function.resolvedReturnTypeRef.source?.kind != KtFakeSourceElementKind.ImplicitTypeRef) return
 
-        reporter.reportOn(builder.annotation.source, LombokFirDiagnostics.BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE, context)
+        reporter.reportOn(builder.annotation.source, LombokFirDiagnostics.BUILDER_REQUIRES_EXPLICIT_RETURN_TYPE)
     }
 
     /**
@@ -142,11 +139,11 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
             if (explicitInitializerSource != null && (functionBuilder != null || isPrimaryConstructorInBuilderCapableClass && defaultAnnotation == null)) {
                 // Primary constructor properties have to hold `@Builder.Default` to use default values
                 // Function parameters cannot hold `@Builder.Default` at all
-                reporter.reportOn(explicitInitializerSource, LombokFirDiagnostics.BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION, context)
+                reporter.reportOn(explicitInitializerSource, LombokFirDiagnostics.BUILDER_WILL_IGNORE_INITIALIZING_EXPRESSION)
             }
             if (explicitInitializerSource == null && isPrimaryConstructorInBuilderCapableClass && defaultAnnotation != null) {
                 // `@Builder.Default` requires a default value
-                reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_REQUIRES_INITIALIZING_EXPRESSION, context)
+                reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_REQUIRES_INITIALIZING_EXPRESSION)
             }
             if (parameterSymbol.name !in declaredPropertyNames) {
                 // If we don't have a property matching a parameter name, `@Builder(toBuilder = true)` cannot obtain it.
@@ -154,7 +151,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                 if (functionBuilder?.requiresToBuilder == true && !classSymbol.isCompanion ||
                     classBuilder?.requiresToBuilder == true && isPrimaryConstructorInBuilderCapableClass
                 ) {
-                    reporter.reportOn(parameterSymbol.source, LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN, parameterSymbol.name, context)
+                    reporter.reportOn(parameterSymbol.source, LombokFirDiagnostics.TO_BUILDER_CANNOT_OBTAIN, parameterSymbol.name)
                 }
             }
         }

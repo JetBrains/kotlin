@@ -46,7 +46,7 @@ internal fun checkDefaultAndSingular(parameter: FirValueParameterSymbol?, proper
         checkSingular(parameter ?: property!!, singularAnnotation, lombokService)
 
         if (defaultAnnotation != null) {
-            reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_AND_SINGULAR_MIXED, context)
+            reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_AND_SINGULAR_MIXED)
         }
     }
 }
@@ -58,9 +58,9 @@ internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: F
 
     if (singular.singularName == null) {
         if (!lombokService.config.singularAuto) {
-            reporter.reportOn(source, LombokFirDiagnostics.SINGULAR_REQUIRES_EXPLICIT_NAME, context)
+            reporter.reportOn(source, LombokFirDiagnostics.SINGULAR_REQUIRES_EXPLICIT_NAME)
         } else if (Singulars.autoSingularize(variable.name.identifier) == null) {
-            reporter.reportOn(source, LombokFirDiagnostics.CANNOT_SINGULARIZE_NAME, context)
+            reporter.reportOn(source, LombokFirDiagnostics.CANNOT_SINGULARIZE_NAME)
         }
     }
 
@@ -70,13 +70,13 @@ internal fun checkSingular(variable: FirVariableSymbol<*>, singularAnnotation: F
         classId !in LombokNames.SUPPORTED_MAP_IDS &&
         classId !in LombokNames.SUPPORTED_TABLE_IDS
     ) {
-        reporter.reportOn(source, LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE, variable.resolvedReturnType, context)
+        reporter.reportOn(source, LombokFirDiagnostics.UNSUPPORTED_SINGULAR_TYPE, variable.resolvedReturnType)
     } else if (classId != null && lombokService.config.singularUseGuava) {
         // Lombok's Guava singularizers build the field with a Guava immutable collection, so without Guava on the
         // classpath javac rejects what Lombok generates, and this mirrors its error.
         val immutableClassId = useGuavaImmutableClassId(classId)
         if (immutableClassId != null && context.session.symbolProvider.getClassLikeSymbolByClassId(immutableClassId) == null) {
-            reporter.reportOn(source, LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA, immutableClassId.asSingleFqName(), context)
+            reporter.reportOn(source, LombokFirDiagnostics.SINGULAR_REQUIRES_GUAVA, immutableClassId.asSingleFqName())
         }
     }
 }

@@ -292,7 +292,6 @@ fun checkLombokAnnotations(
                         reporter.reportOn(
                             argumentExpression.source,
                             LombokFirDiagnostics.DO_NOT_USE_GETTERS_IRRELEVANT,
-                            context
                         )
                     }
                     ACCESS -> {
@@ -320,7 +319,6 @@ fun checkLombokAnnotations(
                 annotation.source,
                 LombokFirDiagnostics.ANNOTATION_IS_NOT_SUPPORTED,
                 classId.shortClassName,
-                context,
             )
         }
     }
@@ -431,7 +429,6 @@ fun checkCallSuper(
             LombokFirDiagnostics.CALL_SUPER_NOT_CALLED,
             functionNames.joinToString("/"),
             annotationName,
-            context,
         )
     }
 }
