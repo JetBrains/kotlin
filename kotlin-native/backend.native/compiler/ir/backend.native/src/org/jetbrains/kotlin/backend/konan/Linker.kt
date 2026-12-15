@@ -92,7 +92,7 @@ internal class Linker(
         val includedBinariesLibraries = cacheInfo?.let { listOf(it.klib) }
                 ?: nativeDependencies.filterNot { config.cachedLibraries.isLibraryCached(it) }
         val includedBinaries = includedBinariesLibraries
-                .sortedBy { it.uniqueName }
+                .sortedBy { it.canonicalPath.pathString }
                 .flatMap { library ->
                     library.nativeIncludedBinaries(config.target)?.nativeIncludedBinaryFilePaths
                             ?.sortedBy { it.name }
@@ -101,7 +101,7 @@ internal class Linker(
                 }
 
         val libraryProvidedLinkerFlags = dependenciesTrackingResult.allNativeDependencies
-                .sortedBy { it.uniqueName }
+                .sortedBy { it.canonicalPath.pathString }
                 .flatMap { it.linkerOpts }
         return runLinker(outputFile, objectFiles, includedBinaries, libraryProvidedLinkerFlags, extraLinkerFlags, caches)
     }

@@ -6,9 +6,9 @@
 package org.jetbrains.kotlin.backend.konan
 
 import org.jetbrains.kotlin.konan.target.LinkerOutputKind
-import org.jetbrains.kotlin.library.uniqueName
 import kotlin.io.path.Path
 import kotlin.io.path.name
+import kotlin.io.path.pathString
 
 /**
  * Check if we should link static caches into an object file before running full linkage.
@@ -43,7 +43,7 @@ internal fun resolveCacheBinaries(
     val dynamicCaches = mutableListOf<String>()
 
     dependenciesTrackingResult.allCachedBitcodeDependencies
-            .sortedBy { it.library.uniqueName }
+            .sortedBy { it.library.canonicalPath.pathString }
             .forEach { (val library, val kind) ->
                 // Maybe turn it into a warning and continue linkage without caches?
                 val cache = cachedLibraries.getLibraryCache(library) ?: error("Library $library is expected to be cached")
