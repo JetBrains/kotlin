@@ -116,5 +116,27 @@ fun IrAnnotationContainer.getWasmArrayAnnotation(): WasmArrayInfo? =
 fun IrAnnotationContainer.getJsFunAnnotation(): String? =
     getAnnotation(jsFunFqName)?.getConstArgument("code")
 
+/**
+ * The type of WasmFunctionImport we have. These are not emitted with any body.
+ */
+sealed interface WasmFunctionImport {
+    /** `@WasmImport` */
+    class WasmImport(val descriptor: WasmImportDescriptor) : WasmFunctionImport
+
+    /** `@JsBuiltin` */
+    class JsBuiltin(val descriptor: JsBuiltinDescriptor) : WasmFunctionImport
+
+    /** `@JsFun` */
+    class JsFun(val code: String) : WasmFunctionImport
+}
+
+fun IrFunction.getWasmFunctionImport(): WasmFunctionImport? =
+    getWasmImportDescriptor()?.let(WasmFunctionImport::WasmImport)
+        ?: getJsBuiltinDescriptor()?.let(WasmFunctionImport::JsBuiltin)
+        ?: getJsFunAnnotation()?.let(WasmFunctionImport::JsFun)
+
+fun IrFunction.isImportedIntoWasm(): Boolean =
+    getWasmFunctionImport() != null
+
 fun IrAnnotationContainer.getJsPrimitiveType(): String? =
     getAnnotation(jsPrimitiveFqName)?.getConstArgument("type")

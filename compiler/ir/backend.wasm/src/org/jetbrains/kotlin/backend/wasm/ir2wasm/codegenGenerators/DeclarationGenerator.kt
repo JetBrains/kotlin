@@ -8,13 +8,12 @@
 package org.jetbrains.kotlin.backend.wasm.ir2wasm
 
 import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
+import org.jetbrains.kotlin.backend.wasm.utils.WasmFunctionImport
 import org.jetbrains.kotlin.backend.wasm.utils.buildUnreachableForVerifier
 import org.jetbrains.kotlin.backend.wasm.utils.fitsLatin1
 import org.jetbrains.kotlin.backend.wasm.utils.getFunctionalInterfaceSlot
-import org.jetbrains.kotlin.backend.wasm.utils.getJsBuiltinDescriptor
-import org.jetbrains.kotlin.backend.wasm.utils.getJsFunAnnotation
 import org.jetbrains.kotlin.backend.wasm.utils.getReflectionQualifier
-import org.jetbrains.kotlin.backend.wasm.utils.getWasmImportDescriptor
+import org.jetbrains.kotlin.backend.wasm.utils.getWasmFunctionImport
 import org.jetbrains.kotlin.backend.wasm.utils.hasUnpairedSurrogates
 import org.jetbrains.kotlin.backend.wasm.utils.isAbstractOrSealed
 import org.jetbrains.kotlin.config.AnalysisFlags.allowFullyQualifiedNameInKClass
@@ -130,32 +129,29 @@ class DeclarationGenerator(
 
     fun generateFunction(declaration: IrFunction) {
         val functionTypeSymbol = typeCodegenContext.referenceFunctionHeapType(declaration.symbol)
-        val wasmImportModule = declaration.getWasmImportDescriptor()
-        val jsBuiltin = declaration.getJsBuiltinDescriptor()
-        val jsCode = declaration.getJsFunAnnotation()
 
-        val importedName = when {
-            wasmImportModule != null -> {
+        val importedName = when (val import = declaration.getWasmFunctionImport()) {
+            is WasmFunctionImport.WasmImport -> {
+                val wasmImportModule = import.descriptor
                 check(declaration.isExternal) { "Non-external fun with @WasmImport ${declaration.fqNameWhenAvailable}"}
                 linkerDataContext.addJsModuleImport(declaration.symbol, wasmImportModule.moduleName)
                 wasmImportModule
             }
-            jsBuiltin != null -> {
+            is WasmFunctionImport.JsBuiltin -> {
+                val jsBuiltin = import.descriptor
                 check(declaration.isExternal) { "Non-external fun with @JsBuiltin ${declaration.fqNameWhenAvailable}"}
                 linkerDataContext.addJsModuleImport(declaration.symbol, jsBuiltin.moduleName)
                 linkerDataContext.addJsBuiltin(jsBuiltin.declarationName, jsBuiltin.polyfillImpl)
                 WasmImportDescriptor(jsBuiltin.moduleName, WasmSymbol(jsBuiltin.declarationName))
             }
-            jsCode != null -> {
+            is WasmFunctionImport.JsFun -> {
                 // check(declaration.isExternal) { "Non-external fun with @JsFun ${declaration.fqNameWhenAvailable}"}
                 require(declaration is IrSimpleFunction)
                 val jsFunName = WasmSymbol(declaration.fqNameWhenAvailable.toString())
-                linkerDataContext.addJsFun(declaration.symbol, jsFunName, jsCode)
+                linkerDataContext.addJsFun(declaration.symbol, jsFunName, import.code)
                 WasmImportDescriptor("js_code", jsFunName)
             }
-            else -> {
-                null
-            }
+            null -> null
         }
 
         val watName = declaration.fqNameWhenAvailable.toString()
