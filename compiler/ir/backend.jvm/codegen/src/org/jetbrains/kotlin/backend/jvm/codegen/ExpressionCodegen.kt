@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.jvm.intrinsics.IntrinsicMethod
 import org.jetbrains.kotlin.backend.jvm.intrinsics.JavaClassProperty
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.backend.jvm.mapping.*
+import org.jetbrains.kotlin.backend.jvm.withValueClassParameterName
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.*
 import org.jetbrains.kotlin.codegen.AsmUtil.*
@@ -50,6 +51,9 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.load.java.JvmAbi
+import org.jetbrains.kotlin.load.java.ValueClassParameterNames
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes.JAVA_STRING_TYPE
 import org.jetbrains.kotlin.resolve.jvm.AsmTypes.OBJECT_TYPE
@@ -365,7 +369,9 @@ class ExpressionCodegen(
             else param.type
         if (!expandedType.isNullable() && !isPrimitive(asmType)) {
             mv.load(findLocalIndex(param.symbol), asmType)
-            mv.aconst(param.name.asString())
+            // A fixed name has the encoded name of the inline class, and the message must show the source name.
+            val name = param.name.asString()
+            mv.aconst(if (param.hasFixedName) ValueClassParameterNames.originalParameterName(name) else name)
             val methodName = if (config.unifiedNullChecks) "checkNotNullParameter" else "checkParameterIsNotNull"
             mv.invokestatic(JvmSymbols.INTRINSICS_CLASS_NAME, methodName, "(Ljava/lang/Object;Ljava/lang/String;)V", false)
         }
@@ -377,31 +383,49 @@ class ExpressionCodegen(
             mv.visitLocalVariable("this", classCodegen.type.descriptor, null, startLabel, endLabel, 0)
         }
         for (parameter in irFunction.parameters) {
-            fun writeToLVT(isReceiver: Boolean) = writeValueParameterInLocalVariableTable(parameter, startLabel, endLabel, isReceiver)
+            fun writeToLVT(useReceiverNaming: Boolean) =
+                writeValueParameterInLocalVariableTable(parameter, startLabel, endLabel, useReceiverNaming)
             when (parameter.kind) {
                 IrParameterKind.DispatchReceiver -> {}
-                IrParameterKind.Context -> writeToLVT(isReceiver = false)
-                IrParameterKind.ExtensionReceiver -> writeToLVT(isReceiver = true)
+                IrParameterKind.Context -> writeToLVT(useReceiverNaming = false)
+                // A parameter with a fixed name already has the encoded name of its inline class, see `hasFixedName`.
+                IrParameterKind.ExtensionReceiver -> writeToLVT(useReceiverNaming = !parameter.hasFixedName)
                 IrParameterKind.Regular -> when (parameter.origin) {
                     IrDeclarationOrigin.MASK_FOR_DEFAULT_FUNCTION, IrDeclarationOrigin.METHOD_HANDLER_IN_DEFAULT_FUNCTION -> {}
-                    else -> writeToLVT(isReceiver = false)
+                    else -> writeToLVT(useReceiverNaming = false)
                 }
             }
         }
     }
 
-    private fun writeValueParameterInLocalVariableTable(param: IrValueParameter, startLabel: Label, endLabel: Label, isReceiver: Boolean) {
+    private fun writeValueParameterInLocalVariableTable(
+        param: IrValueParameter, startLabel: Label, endLabel: Label, useReceiverNaming: Boolean
+    ) {
         if (!param.isVisibleInLVT) return
 
         // If the parameter is an extension receiver parameter or a captured extension receiver from enclosing,
         // then generate name accordingly.
-        val name = if (param.origin == BOUND_RECEIVER_PARAMETER || param.origin == IrDeclarationOrigin.LAMBDA_EXTENSION_RECEIVER || isReceiver) {
-            getNameForReceiverParameter(irFunction)
+        // A `@JvmExposeBoxed` function gets a boxed value, so its slot keeps the plain name
+        val holdsUnderlyingValue = !isBoxedParameterOfExposedFunction(irFunction, param) && param.type.holdsUnderlyingInlineClassValue(context)
+        val name = if (
+            param.origin == BOUND_RECEIVER_PARAMETER ||
+            param.origin == IrDeclarationOrigin.LAMBDA_EXTENSION_RECEIVER ||
+            useReceiverNaming
+        ) {
+            val receiverName = getNameForReceiverParameter(irFunction)
+            // A receiver gets its name here, so it gets the encoded inline class here too, see [ValueClassParameterNames]
+            if (holdsUnderlyingValue)
+                Name.identifier(receiverName).withValueClassParameterName(param.type.erasedUpperBound).asString()
+            else
+                receiverName
+        } else if (param.name == SpecialNames.THIS && holdsUnderlyingValue) {
+            // A receiver without a label has no source name, so it gets the name of a receiver of an anonymous function
+            Name.identifier(RECEIVER_PARAMETER_NAME).withValueClassParameterName(param.type.erasedUpperBound).asString()
         } else {
             param.name.asString()
         }
 
-        val type = typeMapper.mapType(param)
+        val type = typeMapper.mapType(param.type, wrapInlineClassesForExposedFunctions(irFunction, param))
         // NOTE: we expect all value parameters to be present in the frame.
         mv.visitLocalVariable(
             name, type.descriptor, null, startLabel, endLabel, findLocalIndex(param.symbol)

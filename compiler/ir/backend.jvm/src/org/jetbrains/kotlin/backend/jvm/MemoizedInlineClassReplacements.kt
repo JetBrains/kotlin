@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.kotlin.backend.jvm.ir.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.codegen.state.KotlinTypeMapper
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
@@ -14,6 +15,8 @@ import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.*
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
@@ -33,6 +36,40 @@ import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.utils.addToStdlib.getOrSetIfNull
 
 var IrFunction.originalFunctionOfStaticInlineClassReplacement: IrFunction? by irAttribute(copyByDefault = false)
+
+/**
+ * `true` if the name of the parameter must be used as is, without any further adjustments in the codegen
+ * (in particular, without replacing it with the `$this$callableName` extension receiver name).
+ *
+ * It holds for a parameter that has the encoded name of its inline class, see [withValueClassParameterName].
+ * The property reads the name, so a copy of the parameter keeps it, for example in a suspend function view.
+ */
+val IrValueParameter.hasFixedName: Boolean
+    get() = ValueClassParameterNames.decodeValueClassParameterNameOrNull(name.asString()) != null
+
+/**
+ * Gives the receivers of this static copy of [source] the encoded inline class of the receivers of [source].
+ * A static copy renames the receivers to `$this` and `$receiver`, so it loses the encoded inline class, see [ValueClassParameterNames].
+ *
+ * Codegen names a receiver with a special name, so such a receiver of [source] has no encoded name to copy.
+ * With a [context], the copy then encodes the inline class of the receiver type.
+ */
+fun IrFunction.encodeInlineClassIntoReceiverNames(source: IrFunction, context: JvmBackendContext? = null) {
+    for (pair in source.parameters.zip(parameters)) {
+        val sourceParameter = pair.first
+        val parameter = pair.second
+        if (sourceParameter.kind != IrParameterKind.DispatchReceiver && sourceParameter.kind != IrParameterKind.ExtensionReceiver) continue
+        if (parameter.hasFixedName) continue
+        val decoded = ValueClassParameterNames.decodeValueClassParameterNameOrNull(sourceParameter.name.asString())
+        if (decoded != null) {
+            parameter.name = Name.identifier(ValueClassParameterNames.encode(decoded.classFqName, parameter.name.asString()))
+        } else if (context != null && sourceParameter.name.isSpecial && !parameter.name.isSpecial &&
+            parameter.type.holdsUnderlyingInlineClassValue(context)
+        ) {
+            parameter.name = parameter.name.withValueClassParameterName(parameter.type.erasedUpperBound)
+        }
+    }
+}
 
 private var IrProperty.replacementForValueClasses: IrProperty? by irAttribute(copyByDefault = false)
 
@@ -262,6 +299,7 @@ class MemoizedInlineClassReplacements(
                         Name.identifier(function.extensionReceiverName())
                     } else parameter.name
                 ).also {
+                    encodeInlineClassIntoName(it)
                     // Assuming that constructors and non-override functions are always replaced with the unboxed
                     // equivalent, deep-copying the value here is unnecessary. See `JvmInlineClassLowering`.
                     it.defaultValue = parameter.defaultValue?.patchDeclarationParents(this)
@@ -279,8 +317,9 @@ class MemoizedInlineClassReplacements(
                         // FAKE_OVERRIDEs have broken dispatch receivers
                         function.parentAsClass.thisReceiver!!.copyTo(
                             this,
-                            name = Name.identifier("arg0"),
-                            type = function.parentAsClass.defaultType, origin = IrDeclarationOrigin.MOVED_DISPATCH_RECEIVER,
+                            name = Name.identifier(AsmUtil.THIS),
+                            type = function.parentAsClass.defaultType,
+                            origin = IrDeclarationOrigin.MOVED_DISPATCH_RECEIVER,
                             kind = IrParameterKind.Regular,
                         )
                     }
@@ -306,9 +345,37 @@ class MemoizedInlineClassReplacements(
                             it.defaultValue = parameter.defaultValue?.patchDeclarationParents(this)
                         }
                     }
-                }
+                }.also { encodeInlineClassIntoName(it) }
             }
         }
+
+    /**
+     * Gives [parameter] of a replacement function the encoded name of its inline class, see [ValueClassParameterNames],
+     * if the JVM slot of [parameter] holds the underlying value.
+     * A boxed slot keeps the plain name, because it holds an instance of the inline class.
+     */
+    private fun encodeInlineClassIntoName(parameter: IrValueParameter) {
+        val name = parameter.name
+        if (name.isSpecial || ValueClassParameterNames.decodeValueClassParameterNameOrNull(name.asString()) != null) return
+        if (!parameter.type.holdsUnderlyingInlineClassValue(context)) return
+        parameter.name = name.withValueClassParameterName(parameter.type.erasedUpperBound)
+    }
+
+    /**
+     * Gives the parameters of [function] the encoded name of their inline class, see [ValueClassParameterNames].
+     * Only a constructor of an ordinary class and a local function get it: they have no replacement, but their slots hold the underlying values.
+     * Other functions without a replacement are left as they are, for example `invokeSuspend` with its synthetic `$result: Result<Any?>`.
+     */
+    fun encodeInlineClassIntoParameterNames(function: IrFunction) {
+        val isLocalFunction = function is IrSimpleFunction && function.isLocal && function.overriddenSymbols.isEmpty()
+        if (function !is IrConstructor && !isLocalFunction) return
+        encodeInlineClassIntoNames(function.parameters)
+    }
+
+    /** Gives [parameters] the encoded name of their inline class if their slots hold the underlying values, see [ValueClassParameterNames]. */
+    fun encodeInlineClassIntoNames(parameters: List<IrValueParameter>) {
+        parameters.forEach(::encodeInlineClassIntoName)
+    }
 
     private fun buildReplacement(
         function: IrFunction,

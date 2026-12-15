@@ -153,6 +153,9 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
 
     protected abstract fun accessorModality(parent: IrDeclarationParent): Modality
 
+    /** Adjusts the function [accessor] of [source] after the copy of the parameters, for example the parameter names. */
+    protected open fun adjustFunctionAccessor(accessor: IrSimpleFunction, source: IrSimpleFunction) {}
+
     private fun IrSimpleFunction.makeSimpleFunctionAccessor(
         superQualifierSymbol: IrClassSymbol?, parent: IrDeclarationParent, scopeInfo: ScopeInfo
     ): IrSimpleFunction {
@@ -174,6 +177,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
             accessor.copyTypeParametersFrom(source, IrDeclarationOrigin.SYNTHETIC_ACCESSOR)
             val typeParameterMapping = (capturedTypeParameters + source.typeParameters).zip(accessor.typeParameters).toMap()
             accessor.copyValueParametersToStatic(source, IrDeclarationOrigin.SYNTHETIC_ACCESSOR, (parent as? IrClass)?.defaultType, typeParameterMapping)
+            adjustFunctionAccessor(accessor, source)
             accessor.returnType = source.returnType.remapTypeParameters(source, accessor, typeParameterMapping)
 
             accessor.body = context.irFactory.createBlockBody(
