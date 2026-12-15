@@ -220,6 +220,7 @@ fun AbstractNativeSimpleTest.generateTestCaseWithSingleModule(
     sourcesRoot: File?,
     freeCompilerArgs: TestCompilerArgs = TestCompilerArgs.EMPTY,
     extras: TestCase.Extras = TestCase.WithTestRunnerExtras(TestRunnerType.DEFAULT),
+    testKind: TestKind = TestKind.STANDALONE,
 ): TestCase {
     val moduleName: String = sourcesRoot?.name?.removeSuffix(".kt") ?: LAUNCHER_MODULE_NAME
     val module = TestModule.Exclusive(moduleName, emptySet(), emptySet(), emptySet())
@@ -230,7 +231,7 @@ fun AbstractNativeSimpleTest.generateTestCaseWithSingleModule(
 
     return TestCase(
         id = TestCaseId.Named(moduleName),
-        kind = TestKind.STANDALONE,
+        kind = testKind,
         modules = setOf(module),
         freeCompilerArgs = freeCompilerArgs,
         nominalPackageName = PackageName.EMPTY,
