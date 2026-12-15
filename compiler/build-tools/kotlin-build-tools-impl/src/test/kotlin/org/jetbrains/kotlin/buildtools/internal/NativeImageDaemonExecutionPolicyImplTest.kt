@@ -47,21 +47,22 @@ class NativeImageDaemonExecutionPolicyImplTest {
     }
 
     @Test
-    @DisplayName("MAX_HEAP_SIZE rejects values higher than 32GB")
+    @DisplayName("MAX_HEAP_SIZE rejects values higher than 31GB")
     fun testMaxHeapSizeUpToLimit() {
         val policy = NativeImageDaemonExecutionPolicyImpl(Path("dist"))
 
-        listOf("32g", "32768m", "33554432k", "34359738368").forEach { heapSize ->
+        listOf("31g", "31743m", "32505855k", "33285996543").forEach { heapSize ->
             policy[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = heapSize
             assertEquals(heapSize, policy[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE])
         }
 
-        listOf("33g", "32769m", "33554433k", "34359738369").forEach { heapSize ->
+        listOf("32g", "31745m", "32505857k", "33285996545").forEach { heapSize ->
             val exception = assertThrows<IllegalArgumentException> {
                 policy[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = heapSize
             }
             assertEquals(
-                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB.",
+                "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB, including" +
+                        " the base image heap. Try setting a value up to 31g.",
                 exception.message,
             )
         }
