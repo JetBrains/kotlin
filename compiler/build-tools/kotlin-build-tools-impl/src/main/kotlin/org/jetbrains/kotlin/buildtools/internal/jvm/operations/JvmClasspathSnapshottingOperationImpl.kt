@@ -48,7 +48,7 @@ internal class JvmClasspathSnapshottingOperationImpl : BuildOperationImpl<Classp
         options[key] = value
     }
 
-    override val usesApplicationEnvironment: Boolean
+    override val usesSharedCompilerRuntime: Boolean
         get() = false
 
     override fun executeImpl(

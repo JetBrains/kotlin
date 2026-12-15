@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.buildtools.internal.jvm.JvmPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.konan.NativePlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.metadata.KotlinMetadataPlatformToolchainImpl
 import org.jetbrains.kotlin.buildtools.internal.wasm.WasmPlatformToolchainImpl
+import org.jetbrains.kotlin.cli.jvm.compiler.CompilerRuntimeHandle
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.util.concurrent.*
@@ -97,14 +98,14 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
         private val daemonConnectionRegistry = DaemonConnectionRegistry(sessionIsAliveFlagFile)
 
         /**
-         * Pins the shared application environment to this session so it is reused across build operations and
-         * disposed when the session ends (see [close]).
+         * Holds the shared compiler runtime for this session, so it is reused across build operations and released,
+         * with the open libraries, when the session ends (see [close]).
          *
-         * Initialized lazily on the first in-process operation that uses the environment (see
-         * [BuildOperationImpl.usesApplicationEnvironment]).
+         * Acquired lazily on the first in-process operation that uses the runtime (see
+         * [BuildOperationImpl.usesSharedCompilerRuntime]).
          */
-        private val applicationEnvironmentPin: Lazy<AutoCloseable> = lazy {
-            ApplicationEnvironmentPinProvider.create()
+        private val compilerRuntime: Lazy<CompilerRuntimeHandle> = lazy {
+            CompilerRuntimeHandle.acquire("BTA build session compiler runtime")
         }
 
         override fun <R> executeOperation(operation: BuildOperation<R>): R {
@@ -130,10 +131,10 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
                 )
             }
             return if (executionPolicy is ExecutionPolicy.InProcess) {
-                // For an operation that uses the shared application environment, pin it just before, so that it is kept
+                // For an operation that uses the shared compiler runtime, hold it just before, so that it is kept
                 // alive for reuse by subsequent operations and only disposed when the session ends.
-                if (operation.usesApplicationEnvironment) {
-                    val _ = applicationEnvironmentPin.value
+                if (operation.usesSharedCompilerRuntime) {
+                    val _ = compilerRuntime.value
                 }
                 unwrapExecutionException(executor.submit(operationBody))
             } else {
@@ -155,8 +156,8 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
 
         override fun close() {
             closeableGuard.close {
-                if (applicationEnvironmentPin.isInitialized()) {
-                    applicationEnvironmentPin.value.close()
+                if (compilerRuntime.isInitialized()) {
+                    compilerRuntime.value.close()
                 }
                 if (executorDelegate.isInitialized()) {
                     executor.shutdown()

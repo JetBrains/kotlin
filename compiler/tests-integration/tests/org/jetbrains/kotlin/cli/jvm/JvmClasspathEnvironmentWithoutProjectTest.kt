@@ -459,7 +459,7 @@ class JvmClasspathEnvironmentWithoutProjectTest {
             factory.classpathEnvironment
             val error = assertThrows<IllegalStateException> { factory.coreProjectEnvironment }
             assertTrue(error.message!!.contains("changed the content roots"), error.message)
-            for (request in listOf({ factory.coreProjectEnvironment }, { factory.projectEnvironment })) {
+            for (request in listOf({ factory.coreProjectEnvironment }, { factory.projectEnvironment }, { factory.classpathEnvironment })) {
                 val repeated = assertThrows<IllegalStateException> { val _ = request() }
                 assertTrue(repeated.message!!.contains("changed the content roots"), repeated.message)
             }

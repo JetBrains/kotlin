@@ -36,7 +36,7 @@ private class ExampleCancellableOperation(override val options: Options = Option
         }
     }
 
-    override val usesApplicationEnvironment: Boolean
+    override val usesSharedCompilerRuntime: Boolean
         get() = false
 }
 
