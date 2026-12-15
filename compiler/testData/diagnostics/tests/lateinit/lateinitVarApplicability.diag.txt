@@ -2,9 +2,9 @@
 
 /lateinitVarApplicability.kt:9:1: error: 'lateinit' modifier is not allowed on delegated properties.
 
-/lateinitVarApplicability.kt:14:5: error: 'lateinit' modifier is allowed only on mutable properties.
-
 /lateinitVarApplicability.kt:14:5: error: 'lateinit' modifier is not allowed on properties with initializer.
+
+/lateinitVarApplicability.kt:14:5: error: The feature "lateinit vals" is experimental and should be enabled explicitly. This can be done by supplying the compiler argument '-XXLanguage:+LateinitVals', but note that no stability guarantees are provided.
 
 /lateinitVarApplicability.kt:16:5: error: 'lateinit' modifier is not allowed on properties of a type with nullable upper bound.
 
@@ -20,9 +20,9 @@
 
 /lateinitVarApplicability.kt:22:5: error: 'lateinit' modifier is not allowed on properties of primitive types.
 
-/lateinitVarApplicability.kt:23:5: error: 'lateinit' modifier is allowed only on mutable properties.
-
 /lateinitVarApplicability.kt:23:5: error: 'lateinit' modifier is not allowed on properties with a custom getter or setter.
+
+/lateinitVarApplicability.kt:23:5: error: The feature "lateinit vals" is experimental and should be enabled explicitly. This can be done by supplying the compiler argument '-XXLanguage:+LateinitVals', but note that no stability guarantees are provided.
 
 /lateinitVarApplicability.kt:28:5: error: 'lateinit' modifier is not allowed on properties of a type with nullable upper bound.
 
