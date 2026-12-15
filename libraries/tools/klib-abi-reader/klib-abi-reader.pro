@@ -37,6 +37,7 @@
 -dontwarn org.jetbrains.kotlin.syntax.PsiSyntaxService*
 -dontwarn org.jetbrains.kotlin.library.metadata.impl.**
 -dontwarn org.jetbrains.kotlin.backend.common.serialization.metadata.**
+-dontwarn org.jetbrains.kotlin.backend.common.KlibDAGBuilderImpl**
 -dontwarn com.intellij.**
 -dontwarn org.jetbrains.kotlin.com.google.common.hash.**
 # Guava uses JDK 9+ APIs only when they are available at runtime,
