@@ -20,7 +20,6 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.io.path.Path
 import kotlin.reflect.KClass
-import kotlin.reflect.full.allSuperclasses
 
 private const val ARGUMENT_PARSE_DIAGNOSTICS_CLASS = "ArgumentParseDiagnostics"
 
@@ -34,7 +33,7 @@ internal class BtaImplOptionsGenerator(
     private val kotlinVersion: KotlinReleaseVersion,
 ) : BtaOptionsGenerator {
 
-    private val outputs = mutableListOf<Pair<Path, String>>()
+    private val usedEnums = UsedEnums()
 
     private var currentFileCallsApiEnumValues = false
 
@@ -45,6 +44,7 @@ internal class BtaImplOptionsGenerator(
     ): GeneratorOutputs {
         val apiClassName = level.name.capitalizeAsciiOnly()
         val implClassName = apiClassName + "Impl"
+        val outputs = mutableListOf<Pair<Path, String>>()
         val mainFileAppendable = createGeneratedFileAppendable()
         val arguments = level.transformImplArguments().filter { argument ->
             val name = argument.getOptionId()
@@ -252,6 +252,14 @@ internal class BtaImplOptionsGenerator(
         return GeneratorOutputs(ClassName(targetPackage, implClassName), outputs)
     }
 
+    override fun generateEnumFiles(): List<Pair<Path, String>> = usedEnums.map { type, level, _ ->
+        writeEnumFile(
+            generateEnumTypeBuilder(type, level, type.toBtaImplEnumClassName(targetPackage), kotlinVersion).build(),
+            type,
+            targetPackage,
+        )
+    }
+
     /**
      * Generates the object converting argument values between their API and [targetPackage] representations.
      */
@@ -367,24 +375,16 @@ internal class BtaImplOptionsGenerator(
         apiArgumentIds: Set<String>,
     ): Set<KClass<*>> {
         val knownOptionIds: CodeBlock.Builder = CodeBlock.builder()
-        val enumsToGenerate = mutableMapOf<KClass<*>, TypeSpec.Builder>()
         val mirroredEnums = mutableSetOf<KClass<*>>()
 
         /**
          * Marks enum to be generated and returns its name
          */
         fun generatedEnumType(type: KClass<*>, isExposedByApi: Boolean): ClassName {
-            require(WithStringRepresentation::class in type.allSuperclasses) {
-                "Compiler enum ${type.qualifiedName} must implement ${WithStringRepresentation::class.qualifiedName} to be used with BTA."
-            }
+            usedEnums.register(type, level)
             if (isExposedByApi) {
                 mirroredEnums += type
             }
-            val enumConstants = type.java.enumConstants.filterIsInstance<Enum<*>>()
-            @Suppress("UNCHECKED_CAST")
-            enumConstants as List<WithStringRepresentation>
-            enumsToGenerate[type] =
-                generateEnumTypeBuilder(enumConstants, level, type.toBtaImplEnumClassName(targetPackage), kotlinVersion)
             return type.toBtaImplEnumClassName(targetPackage)
         }
 
@@ -470,10 +470,6 @@ internal class BtaImplOptionsGenerator(
                 }.build())
             }
         }.build())
-
-        enumsToGenerate.forEach { [type, typeSpecBuilder] ->
-            outputs += writeEnumFile(typeSpecBuilder.build(), type, targetPackage)
-        }
         return mirroredEnums
     }
 

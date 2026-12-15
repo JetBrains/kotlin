@@ -118,11 +118,7 @@ private fun generateBtaOptions(arguments: List<Array<String>>, genDir: Path, kot
                 continue
             }
             val output = generator.generateArgumentsForLevel(currentLevel.level, currentLevel.parentName, currentLevel.additionalInterfaces)
-            output.generatedFiles.forEach { [path, content] ->
-                val genFile = genDir.resolve(path)
-                GeneratorsFileUtil.writeFileIfContentChanged(genFile.toFile(), content, logNotChanged = false)
-                generatedFiles.add(genFile)
-            }
+            generatedFiles += writeGeneratedFiles(genDir, output.generatedFiles)
             levelsToProcess += currentLevel.level.nestedLevels.flatMap { level ->
                 // "Skip" the deprecated and soon to be removed Wasm arguments level from the JS arguments hierarchy.
                 // There is a separate Wasm-only level in another arguments branch to avoid mixing JS and Wasm hierarchies.
@@ -135,9 +131,17 @@ private fun generateBtaOptions(arguments: List<Array<String>>, genDir: Path, kot
                 }
             }
         }
+        // The enums are shared between the levels, so they can be generated only after all the levels are processed
+        generatedFiles += writeGeneratedFiles(genDir, generator.generateEnumFiles())
     }
 
     return generatedFiles
+}
+
+private fun writeGeneratedFiles(genDir: Path, files: List<Pair<Path, String>>): List<Path> = files.map { [path, content] ->
+    val genFile = genDir.resolve(path)
+    GeneratorsFileUtil.writeFileIfContentChanged(genFile.toFile(), content, logNotChanged = false)
+    genFile
 }
 
 private fun generateBtaVersion(localArgs: Array<String>, genDir: Path, kotlinVersion: KotlinReleaseVersion): List<Path> {
@@ -181,6 +185,15 @@ internal interface BtaOptionsGenerator {
         parentClass: ClassName? = null,
         additionalInterfaces: List<ClassName> = emptyList(),
     ): GeneratorOutputs
+
+    /**
+     * Generates the enums used by the arguments of the levels processed by [generateArgumentsForLevel].
+     *
+     * Must be called after all the levels are processed: an enum may be used by the arguments of several levels,
+     * and what is generated for it depends on all of them (see [UsedEnums]).
+     * Generating it while processing each level made the result depend on the order of the levels, see KT-93038.
+     */
+    fun generateEnumFiles(): List<Pair<Path, String>>
 }
 
 internal class GeneratorOutputs(val argumentTypeName: ClassName, val generatedFiles: List<Pair<Path, String>>)

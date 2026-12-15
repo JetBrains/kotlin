@@ -23,7 +23,7 @@ internal class BtaApiOptionsGenerator(
     private val skipXX: Boolean,
     private val kotlinVersion: KotlinReleaseVersion,
 ) : BtaOptionsGenerator {
-    private val outputs = mutableListOf<Pair<Path, String>>()
+    private val usedEnums = UsedEnums()
 
     override fun generateArgumentsForLevel(
         level: KotlinCompilerArgumentsLevel,
@@ -85,8 +85,19 @@ internal class BtaApiOptionsGenerator(
             }
         }.build()
         mainFile.writeTo(mainFileAppendable)
-        outputs += Path(mainFile.relativePath) to mainFileAppendable.toString()
-        return GeneratorOutputs(ClassName(targetPackage, className), outputs)
+        return GeneratorOutputs(
+            ClassName(targetPackage, className),
+            listOf(Path(mainFile.relativePath) to mainFileAppendable.toString()),
+        )
+    }
+
+    override fun generateEnumFiles(): List<Pair<Path, String>> = usedEnums.map { type, level, experimental ->
+        val typeSpecBuilder =
+            generateEnumTypeBuilder(type, level, type.toBtaEnumClassName(), kotlinVersion, markDeprecatedEntries = true)
+        if (experimental) {
+            typeSpecBuilder.addAnnotation(ANNOTATION_EXPERIMENTAL)
+        }
+        writeEnumFile(typeSpecBuilder.build(), type, targetPackage)
     }
 
     private fun TypeSpec.Builder.generateOptions(
@@ -94,9 +105,6 @@ internal class BtaApiOptionsGenerator(
         argumentTypeName: ClassName,
         level: KotlinCompilerArgumentsLevel,
     ) {
-        val enumsToGenerate = mutableMapOf<KClass<*>, TypeSpec.Builder>()
-        val enumsExperimental = mutableMapOf<KClass<*>, Boolean>()
-
         arguments.forEach { argument ->
             val name = argument.getOptionId()
             if (skipXX && name.startsWith("XX_")) return@forEach
@@ -106,21 +114,7 @@ internal class BtaApiOptionsGenerator(
              * Marks enum to be generated and returns its name
              */
             fun generatedEnumType(type: KClass<*>): ClassName {
-                require(WithStringRepresentation::class in type.allSuperclasses) {
-                    "Compiler enum ${type.qualifiedName} must implement ${WithStringRepresentation::class.qualifiedName} to be used with BTA."
-                }
-                val enumConstants = type.java.enumConstants.filterIsInstance<Enum<*>>()
-                @Suppress("UNCHECKED_CAST")
-                enumConstants as List<WithStringRepresentation>
-                enumsToGenerate[type] =
-                    generateEnumTypeBuilder(enumConstants, level, type.toBtaEnumClassName(), kotlinVersion, markDeprecatedEntries = true)
-                if (type !in enumsExperimental && experimental) {
-                    enumsExperimental[type] = true
-                } else if (type in enumsExperimental && !experimental) {
-                    // if at least one option that is NOT experimental uses the enum
-                    // then the enum is not experimental itself
-                    enumsExperimental[type] = false
-                }
+                usedEnums.register(type, level, experimental)
                 return type.toBtaEnumClassName()
             }
 
@@ -182,13 +176,6 @@ internal class BtaApiOptionsGenerator(
                     introducedVersion.patch,
                 )
             }
-        }
-
-        enumsToGenerate.forEach { [type, typeSpecBuilder] ->
-            if (enumsExperimental.getOrDefault(type, false)) {
-                typeSpecBuilder.addAnnotation(ANNOTATION_EXPERIMENTAL)
-            }
-            outputs += writeEnumFile(typeSpecBuilder.build(), type, targetPackage)
         }
     }
 
@@ -414,15 +401,16 @@ private fun <T> T.maybeAddDeprecatedAnnotation(
 }
 
 /**
+ * @param sourceEnum the compiler enum to generate the BTA representation for, implementing [WithStringRepresentation]
  * @param markDeprecatedEntries whether to mark the entries deprecated or removed in the [kotlinVersion] as such
  */
-fun <T> generateEnumTypeBuilder(
-    sourceEnum: Collection<T>,
+fun generateEnumTypeBuilder(
+    sourceEnum: KClass<*>,
     level: KotlinCompilerArgumentsLevel,
     className: ClassName,
     kotlinVersion: KotlinReleaseVersion,
     markDeprecatedEntries: Boolean = false,
-): TypeSpec.Builder where T : Enum<*>, T : WithStringRepresentation {
+): TypeSpec.Builder {
     return TypeSpec.enumBuilder(className).apply {
         property<String>("stringValue") {
             initializer("stringValue")
@@ -433,12 +421,12 @@ fun <T> generateEnumTypeBuilder(
             addKdoc(levelsSince[level.name] ?: error("Level ${level.name} is missing in levelSince map"))
         }
         primaryConstructor(FunSpec.constructorBuilder().addParameter("stringValue", String::class).build())
-        val nameAccessor = WithStringRepresentation::stringRepresentation
-        sourceEnum.filterNot { it.isRemovedFor(level, kotlinVersion) }.forEach { entry ->
+        val entries = sourceEnum.java.enumConstants.filterIsInstance<Enum<*>>()
+        entries.filterNot { it.isRemovedFor(level, kotlinVersion) }.forEach { entry ->
             addEnumConstant(
                 entry.name.uppercase(),
                 TypeSpec.anonymousClassBuilder().apply {
-                    addSuperclassConstructorParameter("%S", nameAccessor.get(entry))
+                    addSuperclassConstructorParameter("%S", (entry as WithStringRepresentation).stringRepresentation)
                     val lifecycle = (entry as? WithKotlinReleaseVersionsMetadata)?.releaseVersionsMetadata
                     if (markDeprecatedEntries && lifecycle != null) {
                         maybeAddDeprecatedAnnotation(
@@ -462,4 +450,38 @@ fun writeEnumFile(typeSpec: TypeSpec, sourceEnum: KClass<*>, targetPackage: Stri
     }.build()
     enumFile.writeTo(enumFileAppendable)
     return Path(enumFile.relativePath) to enumFileAppendable.toString()
+}
+
+/**
+ * The compiler enums used by the generated arguments of all the levels.
+ *
+ * An enum may be used by the arguments of several levels, and it's generated once for all of them:
+ * - for the level introduced first, so that its `@since` and its entries suit every level using it;
+ * - as experimental only if all the arguments using it are experimental.
+ */
+internal class UsedEnums {
+    private class Usage(var level: KotlinCompilerArgumentsLevel, var experimental: Boolean)
+
+    private val usages = linkedMapOf<KClass<*>, Usage>()
+
+    fun register(type: KClass<*>, level: KotlinCompilerArgumentsLevel, experimental: Boolean = false) {
+        require(WithStringRepresentation::class in type.allSuperclasses) {
+            "Compiler enum ${type.qualifiedName} must implement ${WithStringRepresentation::class.qualifiedName} to be used with BTA."
+        }
+        val usage = usages[type]
+        if (usage == null) {
+            usages[type] = Usage(level, experimental)
+            return
+        }
+        usage.experimental = usage.experimental && experimental
+        if (level.introducedIn < usage.level.introducedIn) {
+            usage.level = level
+        }
+    }
+
+    fun <R> map(transform: (type: KClass<*>, level: KotlinCompilerArgumentsLevel, experimental: Boolean) -> R): List<R> =
+        usages.map { [type, usage] -> transform(type, usage.level, usage.experimental) }
+
+    private val KotlinCompilerArgumentsLevel.introducedIn: KotlinReleaseVersion
+        get() = levelsIntroducedIn[name] ?: error("Level $name is missing in levelSince map")
 }
