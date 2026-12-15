@@ -100,7 +100,7 @@ interface KotlinJvmBinariesDsl {
      * main compilation.
      */
     fun executable(
-        configure: KotlinJvmBinaryDsl.() -> Unit
+        configure: KotlinJvmBinaryDsl.() -> Unit,
     ): TaskProvider<JavaExec> = executable(KotlinCompilation.MAIN_COMPILATION_NAME, configure = configure)
 
     /**
@@ -108,7 +108,7 @@ interface KotlinJvmBinariesDsl {
      * main compilation.
      */
     fun executable(
-        configure: Action<KotlinJvmBinaryDsl>
+        configure: Action<KotlinJvmBinaryDsl>,
     ): TaskProvider<JavaExec> = executable(KotlinCompilation.MAIN_COMPILATION_NAME, configure = configure)
 
     /**
@@ -117,7 +117,7 @@ interface KotlinJvmBinariesDsl {
      */
     fun executable(
         compilationName: String,
-        configure: KotlinJvmBinaryDsl.() -> Unit
+        configure: KotlinJvmBinaryDsl.() -> Unit,
     ): TaskProvider<JavaExec> = executable(compilationName, disambiguationSuffix = "", configure = configure)
 
     /**
@@ -126,7 +126,7 @@ interface KotlinJvmBinariesDsl {
      */
     fun executable(
         compilationName: String,
-        configure: Action<KotlinJvmBinaryDsl>
+        configure: Action<KotlinJvmBinaryDsl>,
     ): TaskProvider<JavaExec> = executable(compilationName, disambiguationSuffix = "", configure = configure)
 
     /**
@@ -140,7 +140,7 @@ interface KotlinJvmBinariesDsl {
     fun executable(
         compilationName: String,
         disambiguationSuffix: String = "",
-        configure: KotlinJvmBinaryDsl.() -> Unit
+        configure: KotlinJvmBinaryDsl.() -> Unit,
     ): TaskProvider<JavaExec>
 
     /**
@@ -154,7 +154,7 @@ interface KotlinJvmBinariesDsl {
     fun executable(
         compilationName: String,
         disambiguationSuffix: String = "",
-        configure: Action<KotlinJvmBinaryDsl>
+        configure: Action<KotlinJvmBinaryDsl>,
     ): TaskProvider<JavaExec> = executable(compilationName, disambiguationSuffix) { configure.execute(this) }
 }
 
@@ -213,11 +213,11 @@ internal abstract class DefaultKotlinJvmBinariesDsl @Inject constructor(
 
     // null is only used in JS only projects
     private fun KotlinJvmCompilation.runTaskName(
-        disambiguationSuffix: String
+        disambiguationSuffix: String,
     ) = "run${disambiguateName(disambiguationSuffix.capitalizeAsciiOnly()).capitalizeAsciiOnly()}"
 
     private fun KotlinJvmCompilation.distributionName(
-        disambiguationSuffix: String
+        disambiguationSuffix: String,
     ) = disambiguateName(disambiguationSuffix)
 
     private fun registerJvmRunTask(
