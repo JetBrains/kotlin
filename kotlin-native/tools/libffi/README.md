@@ -8,11 +8,8 @@ the distribution name and the platform-specific pre-build hooks to run.
 
 ### Requirements
 * [Python 3](https://www.python.org/)
-* a C toolchain for the target (gcc/clang, mingw-w64 for cross-compiling to Windows)
-* `make`, `tar`, `patch`
-* `autoconf`, `automake` and `libtool`, when the manifest requires regenerating the
-  `configure` script (e.g. when sources are fetched as a git tag archive, or when a
-  hook edits `configure.ac`)
+* Linux / macOS: a C toolchain (`gcc`/`clang`), `make`, `patch`, plus `autoconf`, `automake` and `libtool` when regenerating `configure`
+* Windows: Visual Studio Build Tools (x64 C++ toolset providing `cl.exe`, `ml64.exe`, and `lib.exe`)
 
 ### Pre-build hooks
 
@@ -37,9 +34,9 @@ Build libffi for the current host and pack it into the current directory:
 python3 package.py
 ```
 
-Cross-compile libffi for Windows x64:
+Build libffi for Windows x64 on a Windows host (delegates to [toolchains/msvc.py](toolchains/msvc.py), auto-detects `VsDevCmd.bat` via `vswhere`, or pass `--vsdevcmd`):
 ```
-python3 package.py --target mingw-x64
+python package.py --target windows-x86-64
 ```
 
 Build the Intel macOS distribution on an Apple Silicon host (runs under Rosetta):
@@ -53,6 +50,7 @@ Check `python3 package.py -h` for more options, e.g.:
 * `--output-dir` changes where the archive and its SHA256 are written.
 * `--no-pack` keeps the installed distribution directory instead of archiving it.
 * `--keep-work-dir` keeps the temporary build directory for inspection.
+* `--vsdevcmd` sets an explicit path to Visual Studio `VsDevCmd.bat` on Windows.
 
 ### Supported targets
 
@@ -61,12 +59,12 @@ Distributions are named `libffi-<version>-<arch>-<os>-<build_number>` and refere
 Windows, which is `.zip` (the format the Kotlin/Native dependency downloader requests
 on Windows hosts).
 
-| Target         | libffi version | Distribution name                       | Archive | Pre-build hooks                |
-|----------------|----------------|-----------------------------------------|---------|--------------------------------|
-| `macos-arm64`  | 3.3            | `libffi-3.3-aarch64-macos-<build>`      | tar.gz  | `hooks/macos-arm64-support.sh` |
-| `linux-x86-64` | 3.2.1          | `libffi-3.2.1-x86_64-linux-<build>`     | tar.gz  | —                              |
-| `linux-arm64`  | 3.2.1          | `libffi-3.2.1-aarch64-linux-<build>`    | tar.gz  | —                              |
-| `mingw-x64`    | 3.3            | `libffi-3.3-x86_64-windows-<build>`     | zip     | —                              |
+| Target           | libffi version | Distribution name                    | Archive | Pre-build hooks                |
+|------------------|----------------|--------------------------------------|---------|--------------------------------|
+| `macos-arm64`    | 3.3            | `libffi-3.3-aarch64-macos-<build>`   | tar.gz  | `hooks/macos-arm64-support.sh` |
+| `linux-x86-64`   | 3.2.1          | `libffi-3.2.1-x86_64-linux-<build>`  | tar.gz  | —                              |
+| `linux-arm64`    | 3.2.1          | `libffi-3.2.1-aarch64-linux-<build>` | tar.gz  | —                              |
+| `windows-x86-64` | 3.3            | `libffi-3.3-x86_64-windows-<build>`  | zip     | —                              |
 
 ### Docker
 
@@ -80,12 +78,4 @@ Build libffi for the container architecture (x86-64 or arm64):
 ```shell
 docker build -t kotlin-libffi-builder --file images/linux/Dockerfile .
 docker run --rm -it -v <HOST_PATH>:/output kotlin-libffi-builder
-```
-
-#### Windows
-
-Cross-compile libffi for Windows x64 using mingw-w64:
-```shell
-docker build -t kotlin-libffi-builder-mingw --file images/windows/Dockerfile .
-docker run --rm -it -v <HOST_PATH>:/output kotlin-libffi-builder-mingw
 ```
