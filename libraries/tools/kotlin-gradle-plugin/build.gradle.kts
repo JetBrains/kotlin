@@ -704,9 +704,22 @@ testing {
                 implementation(project(":kotlin-gradle-plugin-arch-test-utils"))
             }
 
+            // The Gradle API (with internal classes) is only required at runtime, so ArchUnit can resolve the members
+            // of the Gradle types referenced by the KGP bytecode, see GradleInternalApiArchTest.
+            val archTestGradleApiDependencyScope = configurations.dependencyScope("archTestGradleApi")
+            val archTestGradleApiClasspath = configurations.resolvable("archTestGradleApiClasspath") {
+                extendsFrom(archTestGradleApiDependencyScope.get())
+                attributes {
+                    attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_API))
+                }
+                useDependenciesCompiledForGradle(GradlePluginVariant.GRADLE_COMMON_COMPILE_API_VERSION, objects)
+            }
+            project.dependencies.addKgpGradleApiDependency("archTestGradleApi")
+
             targets.configureEach {
                 testTask.configure {
                     shouldRunAfter(test)
+                    classpath += archTestGradleApiClasspath.get()
                     configureArchUnit(
                         task = this,
                         sources = files(
