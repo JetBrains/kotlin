@@ -53,7 +53,7 @@ abstract class Printer : Appendable {
         return append(*values).append('\n')
     }
 
-    inline fun <T> Printer.appendCollection(
+    inline fun <T> appendCollection(
         items: Collection<T>,
         separator: String = ", ",
         prefix: String = "",
@@ -68,7 +68,7 @@ abstract class Printer : Appendable {
         append(postfix)
     }
 
-    inline fun <T> Printer.appendCollectionIfNotEmpty(
+    inline fun <T> appendCollectionIfNotEmpty(
         items: Collection<T>,
         separator: String = ", ",
         prefix: String = "",
