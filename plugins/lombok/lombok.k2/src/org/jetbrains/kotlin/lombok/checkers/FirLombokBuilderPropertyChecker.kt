@@ -12,11 +12,13 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.declarations.FirProperty
+import org.jetbrains.kotlin.fir.declarations.getCompilerRequiredAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.declarations.utils.fromPrimaryConstructor
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.lombok.LombokFirDiagnostics
@@ -59,7 +61,7 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
         val lombokService = context.session.lombokService
         if (lombokService.getBuilder(containingClassSymbol) == null && lombokService.getSuperBuilder(containingClassSymbol) == null) return
 
-        checkDefaultAndSingular(parameter = null, declaration.symbol)
+        checkDefaultAndSingular(declaration.symbol)
 
         val primaryConstructor = containingClassSymbol.primaryConstructorIfAny(context.session) ?: return
         val parameterNames = primaryConstructor.valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
@@ -119,5 +121,19 @@ object FirLombokBuilderPropertyChecker : FirPropertyChecker(MppCheckerKind.Platf
             }
         })
         return found
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkDefaultAndSingular(property: FirPropertySymbol) {
+        val singularAnnotation = property.backingFieldSymbol?.getCompilerRequiredAnnotationByClassId(LombokNames.SINGULAR_ID)
+        val defaultAnnotation = property.findAnnotationOnPropertyOrField(LombokNames.BUILDER_DEFAULT_ID)
+
+        if (singularAnnotation != null) {
+            checkSingular(property, singularAnnotation)
+
+            if (defaultAnnotation != null) {
+                reporter.reportOn(defaultAnnotation.source, LombokFirDiagnostics.BUILDER_DEFAULT_AND_SINGULAR_MIXED)
+            }
+        }
     }
 }
