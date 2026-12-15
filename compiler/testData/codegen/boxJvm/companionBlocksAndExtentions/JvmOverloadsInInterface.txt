@@ -1,0 +1,14 @@
+@kotlin.Metadata
+public interface I {
+    // source: 'k.kt'
+    public synthetic static method f$default(p0: java.lang.String, p1: java.lang.String, p2: int, p3: java.lang.Object): java.lang.String
+    public static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method f(): java.lang.String
+    public static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method f(@org.jetbrains.annotations.NotNull p0: java.lang.String): java.lang.String
+    public static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method f(@org.jetbrains.annotations.NotNull p0: java.lang.String, @org.jetbrains.annotations.NotNull p1: java.lang.String): java.lang.String
+}
+
+@kotlin.Metadata
+public final class KKt {
+    // source: 'k.kt'
+    public final static @org.jetbrains.annotations.NotNull method box(): java.lang.String
+}

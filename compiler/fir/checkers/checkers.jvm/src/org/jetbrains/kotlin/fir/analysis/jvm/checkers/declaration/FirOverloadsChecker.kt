@@ -34,7 +34,8 @@ object FirOverloadsChecker : FirFunctionChecker(MppCheckerKind.Common) {
 
         val containingDeclaration = declaration.getContainingClassSymbol()
         when {
-            containingDeclaration?.classKind == ClassKind.INTERFACE ->
+            // Companion block members of an interface are compiled to static methods, so overloads can be generated for them.
+            containingDeclaration?.classKind == ClassKind.INTERFACE && !declaration.isCompanionBlockMember ->
                 reporter.reportOn(annotation.source, FirJvmErrors.OVERLOADS_INTERFACE)
             declaration.isAbstract ->
                 reporter.reportOn(annotation.source, FirJvmErrors.OVERLOADS_ABSTRACT)
