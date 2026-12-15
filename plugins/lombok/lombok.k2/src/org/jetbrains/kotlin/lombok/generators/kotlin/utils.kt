@@ -8,21 +8,19 @@ package org.jetbrains.kotlin.lombok.generators.kotlin
 import org.jetbrains.kotlin.descriptors.isObject
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
-import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.getCompilerRequiredAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.utils.fromPrimaryConstructor
-import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationCall
-import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.references.builder.buildErrorNamedReference
 import org.jetbrains.kotlin.fir.references.builder.buildResolvedNamedReference
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeUnresolvedSymbolError
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.scopes.processAllClassifiers
-import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.lombok.generators.hasJavaOrigin
@@ -30,7 +28,6 @@ import org.jetbrains.kotlin.lombok.generators.isSupportedLombokTarget
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 
 /**
  * Annotations on primary constructor val/var params with @Target(FIELD) end up in the
@@ -84,7 +81,6 @@ fun FirCallableSymbol<*>.buildJvmStaticAnnotationCallOrError(session: FirSession
 
 fun isCompanionNeeded(
     owner: FirClassSymbol<*>,
-    context: NestedClassGenerationContext,
 ): Boolean {
     // Companion objects are only relevant for Kotlin classes
     if (owner.hasJavaOrigin) {
@@ -106,17 +102,5 @@ fun isCompanionNeeded(
         return false
     }
 
-    // A companion object of any name rules one out - the members go into that one instead - and so does a nested
-    // classifier that merely takes the name `Companion` without being a companion object at all: the generated
-    // one would clash with it, and the class was left with a `REDECLARATION` it could not fix short of renaming
-    // that classifier (KT-88276). `FirLombokCompanionObjectChecker` reports what is left ungenerated because
-    // of it.
-    var companionNameIsTaken = false
-    context.declaredScope?.processAllClassifiers {
-        val classLikeSymbol = it as? FirClassLikeSymbol ?: return@processAllClassifiers
-        companionNameIsTaken = companionNameIsTaken ||
-                classLikeSymbol.isCompanion ||
-                classLikeSymbol.name == DEFAULT_NAME_FOR_COMPANION_OBJECT
-    }
-    return !companionNameIsTaken
+    return true
 }
