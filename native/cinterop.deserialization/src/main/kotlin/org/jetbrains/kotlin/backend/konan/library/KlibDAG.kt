@@ -18,7 +18,7 @@ import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_PACKAGE
 import org.jetbrains.kotlin.library.KotlinLibrary
-import org.jetbrains.kotlin.library.isNativeStdlib
+import org.jetbrains.kotlin.library.isAnyPlatformStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
 import org.jetbrains.kotlin.name.FqName
@@ -293,7 +293,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
         for (library in parameters.libraries) {
             // Put the library to the appropriate group.
             when {
-                library.isNativeStdlib -> stdlib = library
+                library.isAnyPlatformStdlib -> stdlib = library
                 parameters.isRoot(library) -> rootsButStdlib += library
                 else -> others += library
             }
