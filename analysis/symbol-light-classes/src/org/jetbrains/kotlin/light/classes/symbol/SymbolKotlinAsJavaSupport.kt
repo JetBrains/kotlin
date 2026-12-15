@@ -430,6 +430,7 @@ internal class SymbolKotlinAsJavaSupport(private val project: Project) : KotlinA
     }
 
 
+    @OptIn(KtPlatformInterface::class)
     override fun getKotlinInternalClasses(fqName: FqName, scope: GlobalSearchScope): Collection<PsiClass> {
         val facadeKtFiles = project.createDeclarationProvider(scope, null).findInternalFilesForFacade(fqName)
         if (facadeKtFiles.isEmpty()) return emptyList()

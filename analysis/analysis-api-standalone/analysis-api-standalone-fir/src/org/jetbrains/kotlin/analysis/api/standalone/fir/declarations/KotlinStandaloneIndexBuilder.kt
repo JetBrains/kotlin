@@ -2,7 +2,7 @@
  * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
-@file:OptIn(KtIdeApi::class, KtImplementationDetail::class)
+@file:OptIn(KtIdeApi::class, KtImplementationDetail::class, KtPlatformInterface::class)
 
 package org.jetbrains.kotlin.analysis.api.standalone.fir.declarations
 
@@ -296,7 +296,6 @@ internal class KotlinStandaloneIndexBuilder private constructor(
 
     private val decompiledFilesFromBuiltins = mutableSetOf<IndexableFile>()
 
-    @OptIn(KtPlatformInterface::class)
     fun collectDecompiledFilesFromBuiltins() {
         val decompilers = ClassFileDecompilers.getInstance().EP_NAME.extensionList
         val decompiler = decompilers.firstIsInstanceOrNull<KotlinBuiltInDecompiler>() ?: return

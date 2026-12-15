@@ -14,8 +14,10 @@ import com.intellij.psi.impl.source.PsiFileImpl
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.idea.KotlinLanguage
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 import org.jetbrains.kotlin.utils.concurrent.block.LockedClearableLazyValue
 
+@KtPlatformInterface
 class KotlinDecompiledFileViewProvider(
     manager: PsiManager,
     file: VirtualFile,
