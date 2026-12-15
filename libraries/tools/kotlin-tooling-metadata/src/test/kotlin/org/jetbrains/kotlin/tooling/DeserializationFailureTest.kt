@@ -72,4 +72,30 @@ class DeserializationFailureTest {
             "Expected bad schemaVersion mentioned in error message\n${exception.message}"
         )
     }
+
+    @Test
+    fun `sample4 too deeply nested json`() {
+        val depth = 100_000
+        val json =
+            """
+            {
+              "schemaVersion": "${SchemaVersion.current}",
+              "buildSystem": "Gradle",
+              "buildSystemVersion": "9.0",
+              "buildPlugin": "org.jetbrains.kotlin.gradle.plugin.KotlinMultiplatformPluginWrapper",
+              "buildPluginVersion": "2.5.0",
+              "projectSettings": {
+                "isHmppEnabled": true,
+                "isCompatibilityMetadataVariantEnabled": false
+              },
+              "projectTargets": [
+                { "target": "jvm", "platformType": "jvm", "unknown": ${"[".repeat(depth)}${"]".repeat(depth)} }
+              ]
+            }
+            """.trimIndent()
+
+        // Must be reported as a failure, not as a StackOverflowError
+        val result = KotlinToolingMetadata.parseJson(json)
+        assertTrue(result is KotlinToolingMetadataParsingResult.Failure, "Expected too deeply nested JSON to produce Failure")
+    }
 }

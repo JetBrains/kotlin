@@ -1,3 +1,4 @@
+import gradle.GradlePluginVariant
 import gradle.enableKotlinSerializationPlugin
 
 plugins {
@@ -17,16 +18,20 @@ enableKotlinSerializationPlugin()
 dependencies {
     val coreDepsVersion = libs.versions.kotlin.`for`.gradle.plugins.compilation.get()
     implementation(kotlin("stdlib", coreDepsVersion))
-    // We have to use earlier serialization version to prevent runtime conflicts
-    // as per https://github.com/Kotlin/kotlinx.serialization/issues/2968
-    // We still have this early version in runtime because of Kotlin 2.4 dependencies
-    // See also KT-87453
+    // The same version as the one embedded into KGP together with this module
+    val serializationVersion = GradlePluginVariant.GRADLE_MIN.compatibleKotlinxJsonSerializationVersion
+    // Compiling against a newer version may cause runtime conflicts,
+    // see https://github.com/Kotlin/kotlinx.serialization/issues/2968
     compileOnly(libs.kotlinx.serialization.core.jvm) {
         version {
-            strictly(libs.versions.kotlinx.serialization.min.get())
+            strictly(serializationVersion)
         }
     }
-    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.serialization.json) {
+        version {
+            require(serializationVersion)
+        }
+    }
     testImplementation(kotlin("test-junit5", coreDepsVersion))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter.api)
