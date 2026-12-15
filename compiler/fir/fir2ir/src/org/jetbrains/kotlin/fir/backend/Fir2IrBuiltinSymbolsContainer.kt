@@ -232,11 +232,13 @@ class Fir2IrBuiltinSymbolsContainer(
         )
     }
 
-    val primitiveArrayElementTypes: Map<IrClassSymbol, IrType?>
-        get() = primitiveArraysToPrimitiveTypes.mapValues { primitiveTypeToIrType[it.value] }
+    val primitiveArrayElementTypes: Map<IrClassSymbol, IrType?> by lazy {
+        primitiveArraysToPrimitiveTypes.mapValues { primitiveTypeToIrType[it.value] }
+    }
 
-    val primitiveArrayForType: Map<IrType?, IrClassSymbol>
-        get() = primitiveArrayElementTypes.asSequence().associate { it.value to it.key }
+    val primitiveArrayForType: Map<IrType?, IrClassSymbol> by lazy {
+        primitiveArrayElementTypes.entries.associate { it.value to it.key }
+    }
 
     private val unsignedTypesToUnsignedArrays: Map<UnsignedType, IrClassSymbol> by lazy {
         UnsignedType.entries.mapNotNull { unsignedType ->
