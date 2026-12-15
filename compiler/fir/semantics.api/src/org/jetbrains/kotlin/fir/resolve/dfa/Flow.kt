@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.DfaType
 import org.jetbrains.kotlin.fir.SessionHolder
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 sealed class Flow(protected val previousFlow: PersistentFlow?) {
     internal abstract val approvedTypeStatements: Map<DataFlowVariable, PersistentTypeStatement>
@@ -57,7 +58,8 @@ sealed class Flow(protected val previousFlow: PersistentFlow?) {
     }
 
     fun getTypeStatement(variable: DataFlowVariable): TypeStatement? {
-        return approvedTypeStatements[unwrapVariable(variable)]?.copy(variable = variable)
+        val unwrapped = unwrapVariable(variable)
+        return approvedTypeStatements[unwrapped]?.withVariable(variable)
     }
 
     fun getImplications(variable: DataFlowVariable): Collection<Implication>? {
@@ -288,9 +290,10 @@ private fun Flow.combineTypeStatements(
 ): TypeStatement? {
     val unwrapped = unwrapVariable(variable)
     val ownStatement = approvedTypeStatements[unwrapped]
-    val oneWayAliasMapStatements = transitiveClosure(over = unwrapped, to = mutableListOf(), approvedTypeStatements, oneWayAliasMap)
-        .takeIf { it.isNotEmpty() }
-        ?: return ownStatement?.copy(variable = variable)
+    val oneWayAliasMapStatements = runIf(unwrapped in oneWayAliasMap) {
+        transitiveClosure(over = unwrapped, to = mutableListOf(), approvedTypeStatements, oneWayAliasMap)
+    }?.takeIf { it.isNotEmpty() }
+        ?: return ownStatement?.withVariable(variable)
 
     val combinedUpper = emptyPersistentHashSetBuilder<ConeKotlinType>()
         .apply { ownStatement?.upperTypes?.let { addAll(it) } }
