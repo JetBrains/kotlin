@@ -165,7 +165,7 @@ class KaptStubConverterHandler(testServices: TestServices) : BaseKaptHandler(tes
         }
     }
 
-    private fun KaptStubConverterHandler.checkErrors(
+    private fun checkErrors(
         module: TestModule,
         kaptContext: KaptContextForStubGeneration,
         actualStubs: String,
