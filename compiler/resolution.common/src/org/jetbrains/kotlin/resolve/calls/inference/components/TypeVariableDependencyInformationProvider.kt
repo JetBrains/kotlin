@@ -28,44 +28,24 @@ class TypeVariableDependencyInformationProvider(
     private val outerTypeVariables: Set<TypeConstructorMarker>? =
         typeSystemContext.outerTypeVariables
 
-    /*
-     * Not oriented edges
-     * TypeVariable(A) has UPPER(Function1<TypeVariable(B), R>) => A and B are related deeply
+    /**
+     * The dependency graph is quite expensive to compute, while the provider may be
+     * created even when it is never actually used (e.g., for a call without postponed
+     * arguments), so the graph is built lazily on the first query.
+     *
+     * NB: The provider is always used locally, so we don't need to worry about thread safety.
      */
-    private val deepTypeVariableDependencies: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
-
-    /*
-     * Not oriented edges
-     * TypeVariable(A) has UPPER(TypeVariable(B)) => A and B are related shallowly
-     */
-    private val shallowTypeVariableDependencies: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
-
-    // Oriented edges
-    private val postponeArgumentsEdges: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
-
-    private val relatedToAllOutputTypes: MutableSet<TypeConstructorMarker> = hashSetOf()
-    private val relatedToTopLevelType: MutableSet<TypeConstructorMarker> = hashSetOf()
-    private val relatedToAtomsWithExpectedTypeAsStaticReceiver: MutableSet<TypeConstructorMarker> = hashSetOf()
-    private var relatedToOuterTypeVariables: MutableSet<TypeConstructorMarker>? = null
-
-    init {
-        computeConstraintEdges()
-        computePostponeArgumentsEdges()
-        computeRelatedToAllOutputTypes()
-        computeRelatedToTopLevelType()
-        computeRelatedToAtomsWithExpectedTypeAsStaticReceiver()
-        computeRelatedToTopOuterTypeVariables()
-    }
+    private val information: DependencyInformation by lazy(LazyThreadSafetyMode.NONE) { DependencyInformation() }
 
     fun isVariableRelatedToTopLevelType(variable: TypeConstructorMarker) =
-        relatedToTopLevelType.contains(variable)
+        information.relatedToTopLevelType.contains(variable)
 
     fun isRelatedToAtomWithExpectedTypeAsStaticReceiver(variable: TypeConstructorMarker) =
-        relatedToAtomsWithExpectedTypeAsStaticReceiver.contains(variable)
+        information.relatedToAtomsWithExpectedTypeAsStaticReceiver.contains(variable)
 
     fun isRelatedToOuterTypeVariable(variable: TypeConstructorMarker): Boolean =
         if (languageVersionSettings.supportsFeature(LanguageFeature.PCLAEnhancementsIn21))
-            relatedToOuterTypeVariables?.contains(variable) == true
+            information.relatedToOuterTypeVariables?.contains(variable) == true
         else
             oldIsRelatedToOuterTypeVariable(variable)
 
@@ -78,133 +58,169 @@ class TypeVariableDependencyInformationProvider(
         return myDependent.any { it in outerTypeVariables }
     }
 
-    fun isVariableRelatedToAnyOutputType(variable: TypeConstructorMarker) = relatedToAllOutputTypes.contains(variable)
+    fun isVariableRelatedToAnyOutputType(variable: TypeConstructorMarker) = information.relatedToAllOutputTypes.contains(variable)
 
-    fun getDeeplyDependentVariables(variable: TypeConstructorMarker) = deepTypeVariableDependencies[variable]
-    fun getShallowlyDependentVariables(variable: TypeConstructorMarker) = shallowTypeVariableDependencies[variable]
+    fun getDeeplyDependentVariables(variable: TypeConstructorMarker) = information.deepTypeVariableDependencies[variable]
+
+    fun getShallowlyDependentVariables(variable: TypeConstructorMarker) = information.shallowTypeVariableDependencies[variable]
 
     fun areVariablesDependentShallowly(a: TypeConstructorMarker, b: TypeConstructorMarker): Boolean {
         if (a == b) return true
 
-        val shallowDependencies = shallowTypeVariableDependencies[a] ?: return false
+        val shallowDependencies = information.shallowTypeVariableDependencies[a] ?: return false
 
         return shallowDependencies.any { it == b } ||
-                shallowTypeVariableDependencies.values.any { dependencies -> a in dependencies && b in dependencies }
+                information.shallowTypeVariableDependencies.values.any { dependencies -> a in dependencies && b in dependencies }
     }
 
-    private fun computeConstraintEdges() {
-        fun addConstraintEdgeForDeepDependency(from: TypeConstructorMarker, to: TypeConstructorMarker) {
-            deepTypeVariableDependencies.getOrPut(from) { linkedSetOf() }.add(to)
-            deepTypeVariableDependencies.getOrPut(to) { linkedSetOf() }.add(from)
+    private inner class DependencyInformation {
+        /*
+         * Not oriented edges
+         * TypeVariable(A) has UPPER(Function1<TypeVariable(B), R>) => A and B are related deeply
+         */
+        val deepTypeVariableDependencies: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
+
+        /*
+         * Not oriented edges
+         * TypeVariable(A) has UPPER(TypeVariable(B)) => A and B are related shallowly
+         */
+        val shallowTypeVariableDependencies: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
+
+        // Oriented edges
+        val postponeArgumentsEdges: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> = hashMapOf()
+
+        val relatedToAllOutputTypes: MutableSet<TypeConstructorMarker> = hashSetOf()
+        val relatedToTopLevelType: MutableSet<TypeConstructorMarker> = hashSetOf()
+        val relatedToAtomsWithExpectedTypeAsStaticReceiver: MutableSet<TypeConstructorMarker> = hashSetOf()
+        var relatedToOuterTypeVariables: MutableSet<TypeConstructorMarker>? = null
+
+        init {
+            computeConstraintEdges()
+            computePostponeArgumentsEdges()
+            computeRelatedToAllOutputTypes()
+            computeRelatedToTopLevelType()
+            computeRelatedToAtomsWithExpectedTypeAsStaticReceiver()
+            computeRelatedToTopOuterTypeVariables()
         }
 
-        fun addConstraintEdgeForShallowDependency(from: TypeConstructorMarker, to: TypeConstructorMarker) {
-            shallowTypeVariableDependencies.getOrPut(from) { linkedSetOf() }.add(to)
-            shallowTypeVariableDependencies.getOrPut(to) { linkedSetOf() }.add(from)
-        }
+        private fun computeConstraintEdges() {
+            fun addConstraintEdgeForDeepDependency(from: TypeConstructorMarker, to: TypeConstructorMarker) {
+                deepTypeVariableDependencies.getOrPut(from) { linkedSetOf() }.add(to)
+                deepTypeVariableDependencies.getOrPut(to) { linkedSetOf() }.add(from)
+            }
 
-        for (variableWithConstraints in notFixedTypeVariables.values) {
-            val from = variableWithConstraints.typeVariable.freshTypeConstructor(typeSystemContext)
+            fun addConstraintEdgeForShallowDependency(from: TypeConstructorMarker, to: TypeConstructorMarker) {
+                shallowTypeVariableDependencies.getOrPut(from) { linkedSetOf() }.add(to)
+                shallowTypeVariableDependencies.getOrPut(to) { linkedSetOf() }.add(from)
+            }
 
-            for (constraint in variableWithConstraints.constraints) {
-                val constraintTypeConstructor = constraint.type.typeConstructor(c = typeSystemContext)
+            for (variableWithConstraints in notFixedTypeVariables.values) {
+                val from = variableWithConstraints.typeVariable.freshTypeConstructor(typeSystemContext)
 
-                constraint.type.forAllMyTypeVariables {
-                    if (isMyTypeVariable(it)) {
-                        addConstraintEdgeForDeepDependency(from, it)
+                for (constraint in variableWithConstraints.constraints) {
+                    val constraintTypeConstructor = constraint.type.typeConstructor(c = typeSystemContext)
+
+                    constraint.type.forAllMyTypeVariables {
+                        if (isMyTypeVariable(it)) {
+                            addConstraintEdgeForDeepDependency(from, it)
+                        }
+                    }
+                    if (isMyTypeVariable(constraintTypeConstructor)) {
+                        addConstraintEdgeForShallowDependency(from, constraintTypeConstructor)
                     }
                 }
-                if (isMyTypeVariable(constraintTypeConstructor)) {
-                    addConstraintEdgeForShallowDependency(from, constraintTypeConstructor)
-                }
             }
         }
-    }
 
-    private fun computePostponeArgumentsEdges() {
-        fun addPostponeArgumentsEdges(from: TypeConstructorMarker, to: TypeConstructorMarker) {
-            postponeArgumentsEdges.getOrPut(from) { hashSetOf() }.add(to)
-        }
+        private fun computePostponeArgumentsEdges() {
+            fun addPostponeArgumentsEdges(from: TypeConstructorMarker, to: TypeConstructorMarker) {
+                postponeArgumentsEdges.getOrPut(from) { hashSetOf() }.add(to)
+            }
 
-        for (argument in postponedKtPrimitives) {
-            if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
+            for (argument in postponedKtPrimitives) {
+                if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
 
-            val typeVariablesInOutputType = SmartSet.create<TypeConstructorMarker>()
-            (argument.outputType ?: continue).forAllMyTypeVariables { typeVariablesInOutputType.add(it) }
-            if (typeVariablesInOutputType.isEmpty()) continue
+                val typeVariablesInOutputType = SmartSet.create<TypeConstructorMarker>()
+                (argument.outputType ?: continue).forAllMyTypeVariables { typeVariablesInOutputType.add(it) }
+                if (typeVariablesInOutputType.isEmpty()) continue
 
-            for (inputType in argument.inputTypes) {
-                inputType.forAllMyTypeVariables { from ->
-                    for (to in typeVariablesInOutputType) {
-                        addPostponeArgumentsEdges(from, to)
+                for (inputType in argument.inputTypes) {
+                    inputType.forAllMyTypeVariables { from ->
+                        for (to in typeVariablesInOutputType) {
+                            addPostponeArgumentsEdges(from, to)
+                        }
                     }
                 }
             }
         }
-    }
 
-    private fun computeRelatedToAllOutputTypes() {
-        for (argument in postponedKtPrimitives) {
-            if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
-            (argument.outputType ?: continue).forAllMyTypeVariables {
-                addAllRelatedNodes(relatedToAllOutputTypes, it, includePostponedEdges = false)
-            }
-        }
-    }
-
-    private fun computeRelatedToTopLevelType() {
-        if (topLevelType == null) return
-        topLevelType.forAllMyTypeVariables {
-            addAllRelatedNodes(relatedToTopLevelType, it, includePostponedEdges = true)
-        }
-    }
-
-    private fun computeRelatedToAtomsWithExpectedTypeAsStaticReceiver() {
-        for (argument in postponedKtPrimitives) {
-            if (argument.analyzed || argument !is ExpectedTypeAsStaticReceiverAtomMarker) continue
-            val expectedType = argument.expectedType ?: continue
-            val expectedTypeConstructor = expectedType.typeConstructor(c = typeSystemContext)
-            if (isMyTypeVariable(expectedTypeConstructor)) {
-                addAllRelatedNodes(relatedToAtomsWithExpectedTypeAsStaticReceiver, expectedTypeConstructor, includePostponedEdges = true)
-            }
-        }
-    }
-
-    private fun computeRelatedToTopOuterTypeVariables() {
-        val outerTypeVariables = outerTypeVariables ?: return
-        relatedToOuterTypeVariables = mutableSetOf()
-        for (outerTypeVariable in outerTypeVariables) {
-            addAllRelatedNodes(relatedToOuterTypeVariables!!, outerTypeVariable, includePostponedEdges = true)
-        }
-    }
-
-    private fun isMyTypeVariable(typeConstructor: TypeConstructorMarker) = notFixedTypeVariables.containsKey(typeConstructor)
-
-    private fun KotlinTypeMarker.forAllMyTypeVariables(action: (TypeConstructorMarker) -> Unit) =
-        with(typeSystemContext) {
-            contains {
-                val typeConstructor = it.typeConstructor()
-                if (isMyTypeVariable(typeConstructor)) action(typeConstructor)
-                false
+        private fun computeRelatedToAllOutputTypes() {
+            for (argument in postponedKtPrimitives) {
+                if (argument.analyzed || argument !is FunctionLikeAtomMarker) continue
+                (argument.outputType ?: continue).forAllMyTypeVariables {
+                    addAllRelatedNodes(relatedToAllOutputTypes, it, includePostponedEdges = false)
+                }
             }
         }
 
-
-    private fun getConstraintEdges(from: TypeConstructorMarker): Set<TypeConstructorMarker> = deepTypeVariableDependencies[from] ?: emptySet()
-    private fun getPostponeEdges(from: TypeConstructorMarker): Set<TypeConstructorMarker> = postponeArgumentsEdges[from] ?: emptySet()
-
-    private fun addAllRelatedNodes(to: MutableSet<TypeConstructorMarker>, node: TypeConstructorMarker, includePostponedEdges: Boolean) {
-        if (to.add(node)) {
-            for (relatedNode in getConstraintEdges(node)) {
-                addAllRelatedNodes(to, relatedNode, includePostponedEdges)
+        private fun computeRelatedToTopLevelType() {
+            if (topLevelType == null) return
+            topLevelType.forAllMyTypeVariables {
+                addAllRelatedNodes(relatedToTopLevelType, it, includePostponedEdges = true)
             }
-            if (includePostponedEdges) {
-                for (relatedNode in getPostponeEdges(node)) {
+        }
+
+        private fun computeRelatedToAtomsWithExpectedTypeAsStaticReceiver() {
+            for (argument in postponedKtPrimitives) {
+                if (argument.analyzed || argument !is ExpectedTypeAsStaticReceiverAtomMarker) continue
+                val expectedType = argument.expectedType ?: continue
+                val expectedTypeConstructor = expectedType.typeConstructor(c = typeSystemContext)
+                if (isMyTypeVariable(expectedTypeConstructor)) {
+                    addAllRelatedNodes(
+                        relatedToAtomsWithExpectedTypeAsStaticReceiver,
+                        expectedTypeConstructor,
+                        includePostponedEdges = true
+                    )
+                }
+            }
+        }
+
+        private fun computeRelatedToTopOuterTypeVariables() {
+            val outerTypeVariables = outerTypeVariables ?: return
+            relatedToOuterTypeVariables = mutableSetOf()
+            for (outerTypeVariable in outerTypeVariables) {
+                addAllRelatedNodes(relatedToOuterTypeVariables!!, outerTypeVariable, includePostponedEdges = true)
+            }
+        }
+
+        private fun isMyTypeVariable(typeConstructor: TypeConstructorMarker) = notFixedTypeVariables.containsKey(typeConstructor)
+
+        private fun KotlinTypeMarker.forAllMyTypeVariables(action: (TypeConstructorMarker) -> Unit) =
+            with(typeSystemContext) {
+                contains {
+                    val typeConstructor = it.typeConstructor()
+                    if (isMyTypeVariable(typeConstructor)) action(typeConstructor)
+                    false
+                }
+            }
+
+
+        private fun getConstraintEdges(from: TypeConstructorMarker): Set<TypeConstructorMarker> =
+            deepTypeVariableDependencies[from] ?: emptySet()
+
+        private fun getPostponeEdges(from: TypeConstructorMarker): Set<TypeConstructorMarker> = postponeArgumentsEdges[from] ?: emptySet()
+
+        private fun addAllRelatedNodes(to: MutableSet<TypeConstructorMarker>, node: TypeConstructorMarker, includePostponedEdges: Boolean) {
+            if (to.add(node)) {
+                for (relatedNode in getConstraintEdges(node)) {
                     addAllRelatedNodes(to, relatedNode, includePostponedEdges)
                 }
+                if (includePostponedEdges) {
+                    for (relatedNode in getPostponeEdges(node)) {
+                        addAllRelatedNodes(to, relatedNode, includePostponedEdges)
+                    }
+                }
             }
         }
     }
-
-
 }
