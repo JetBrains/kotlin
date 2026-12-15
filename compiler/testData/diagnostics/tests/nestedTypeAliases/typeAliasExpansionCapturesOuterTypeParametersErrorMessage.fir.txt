@@ -11,6 +11,6 @@ FILE: typeAliasExpansionCapturesOuterTypeParametersErrorMessage.kt
 
         }
 
-        public final typealias TA = R|C.Inner<T>|
+        public final typealias TA = <ERROR TYPE REF: Type arguments should be specified for an outer class>
 
     }

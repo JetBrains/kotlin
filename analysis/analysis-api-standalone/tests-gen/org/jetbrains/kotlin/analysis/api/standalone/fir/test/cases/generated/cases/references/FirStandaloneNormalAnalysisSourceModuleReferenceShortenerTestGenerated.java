@@ -1260,6 +1260,18 @@ public class FirStandaloneNormalAnalysisSourceModuleReferenceShortenerTestGenera
     }
 
     @Test
+    @TestMetadata("nestedClassConflictInStaticNestedClass.kt")
+    public void testNestedClassConflictInStaticNestedClass() {
+      run("nestedClassConflictInStaticNestedClass.kt");
+    }
+
+    @Test
+    @TestMetadata("nestedClassConflictInStaticNestedClass2.kt")
+    public void testNestedClassConflictInStaticNestedClass2() {
+      run("nestedClassConflictInStaticNestedClass2.kt");
+    }
+
+    @Test
     @TestMetadata("nestedClassFromSupertypes1.kt")
     public void testNestedClassFromSupertypes1() {
       run("nestedClassFromSupertypes1.kt");

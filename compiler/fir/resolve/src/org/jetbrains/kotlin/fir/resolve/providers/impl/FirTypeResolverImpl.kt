@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.types.impl.FirTypeArgumentListImpl
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.calls.tower.CandidateApplicability
+import org.jetbrains.kotlin.util.OnlyForDefaultLanguageFeatureDisabled
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import kotlin.contracts.ExperimentalContracts
@@ -346,19 +347,15 @@ class FirTypeResolverImpl(override val session: FirSession) : FirTypeResolver(),
         val explicitTypeArgumentsNumber = size
         var diagnostic: ConeDiagnostic? = null
 
-        // Inside a companion block, we don't capture type parameters from outside the companion block.
-        val excludedTypeParameterOwners by lazy(NONE) {
-            configuration.lastCompanionBlockOwner?.typeParameters?.mapTo(mutableSetOf()) { it.symbol.containingDeclarationSymbol }
-                ?: emptySet()
-        }
-
         fun addImplicitTypeArgument(typeParameter: FirTypeParameterRef) {
+            @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
             if (typeParameter !is FirOuterClassTypeParameterRef
+                || LanguageFeature.ImprovedTypeParameterCapturing.isEnabled()
                 || isValidTypeParameterFromOuterDeclaration(
                     typeParameter.symbol,
                     configuration.topContainer ?: configuration.containingClassDeclarations.lastOrNull(),
                     session,
-                ) && typeParameter.symbol.containingDeclarationSymbol !in excludedTypeParameterOwners
+                )
             ) {
                 val substituted = substitutor?.substituteOrNull(typeParameter.symbol.defaultType)
                 if (substituted != null) {

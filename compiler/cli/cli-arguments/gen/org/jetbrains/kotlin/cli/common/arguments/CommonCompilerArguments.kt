@@ -251,6 +251,7 @@ They should be a subset of sources passed as free arguments.""",
         value = "-Xcompanion-blocks",
         description = "Enables companion blocks.",
     )
+    @Enables(LanguageFeature.ImprovedTypeParameterCapturing)
     @Enables(LanguageFeature.CompanionBlocks)
     var companionBlocks: Boolean = false
         set(value) {
@@ -262,6 +263,7 @@ They should be a subset of sources passed as free arguments.""",
         value = "-Xcompanion-blocks-and-extensions",
         description = "Enables companion blocks and extensions.",
     )
+    @Enables(LanguageFeature.ImprovedTypeParameterCapturing)
     @Enables(LanguageFeature.CompanionBlocks)
     @Enables(LanguageFeature.CompanionExtensions)
     var companionBlocksAndExtensions: Boolean = false

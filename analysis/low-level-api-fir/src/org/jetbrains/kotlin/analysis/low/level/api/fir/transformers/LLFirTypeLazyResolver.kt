@@ -181,9 +181,14 @@ private class LLFirTypeTargetResolver(target: LLFirResolveTarget) : LLFirTargetR
         firScript.transformReceivers(transformer, null)
     }
 
+    @OptIn(PrivateForInline::class)
     private fun resolveClassTypes(firClass: FirRegularClass) {
         transformer.transformClassTypeParameters(firClass, null)
         transformer.withScopeCleanup {
+            if (transformer.removeOuterTypeParameterScope(firClass)) {
+                transformer.scopes = transformer.staticScopes
+            }
+
             firClass.transformAnnotations(transformer, null)
         }
     }

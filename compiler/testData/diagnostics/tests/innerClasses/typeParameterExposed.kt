@@ -1,9 +1,10 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-84869
+// LANGUAGE_FEATURE_TOGGLED: ImprovedTypeParameterCapturing
 class S<in W: CharSequence> {
     open inner class P
     companion object {
-        fun S<CharSequence>.foo() = object : P() {}
+        fun S<CharSequence>.foo() = object : <!OUTER_CLASS_ARGUMENTS_REQUIRED!>P<!>() {}
     }
 }
 

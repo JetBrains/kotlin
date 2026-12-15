@@ -111,6 +111,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleScopeContextForPositionTestGene
   }
 
   @Test
+  @TestMetadata("companionObjectOfGenericClassWithInner.kt")
+  public void testCompanionObjectOfGenericClassWithInner() {
+    run("companionObjectOfGenericClassWithInner.kt");
+  }
+
+  @Test
   @TestMetadata("contextReceiver.kt")
   public void testContextReceiver() {
     run("contextReceiver.kt");
@@ -192,6 +198,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleScopeContextForPositionTestGene
   @TestMetadata("localTypeScope.kt")
   public void testLocalTypeScope() {
     run("localTypeScope.kt");
+  }
+
+  @Test
+  @TestMetadata("nestedClassOfGenericClassWithInner.kt")
+  public void testNestedClassOfGenericClassWithInner() {
+    run("nestedClassOfGenericClassWithInner.kt");
   }
 
   @Test
