@@ -74,6 +74,8 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
      */
     override fun getBuilderModality(owner: FirClassSymbol<*>): Modality = Modality.OPEN
 
+    override fun getToBuilderModality(owner: FirClassSymbol<*>): Modality = Modality.OPEN
+
     override fun getBuilder(symbol: FirBasedSymbol<*>): Builder? {
         return lombokService.getBuilder(symbol)
     }
