@@ -12,8 +12,12 @@ import org.jetbrains.kotlin.konan.target.SanitizerKind
 import org.jetbrains.kotlin.konan.target.supportedSanitizers
 import org.jetbrains.kotlin.konan.test.blackbox.CachesAutoBuildTest.Companion.TEST_SUITE_PATH
 import org.jetbrains.kotlin.konan.test.blackbox.support.EnforcedHostTarget
+import org.jetbrains.kotlin.konan.test.blackbox.support.TestCase
 import org.jetbrains.kotlin.konan.test.blackbox.support.TestCompilerArgs
+import org.jetbrains.kotlin.konan.test.blackbox.support.TestKind
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact.KLIB
+import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult.Companion.assertSuccess
+import org.jetbrains.kotlin.konan.test.blackbox.support.runner.TestExecutable
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.CacheMode
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.OptimizationMode
@@ -174,6 +178,33 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
         }
     }
 
+    // The friends of an included library must be passed to the build of its cache.
+    @Test
+    @TestMetadata("friendOfIncludedLibrary")
+    fun testFriendOfIncludedLibrary() {
+        val rootDir = ForTestCompileRuntime.transformTestDataPath("$TEST_SUITE_PATH/friendOfIncludedLibrary")
+        val lib = compileToLibrary(rootDir.resolve("lib"), buildDir)
+        val main = compileToLibrary(rootDir.resolve("main"), buildDir, TestCompilerArgs.EMPTY, listOf(lib.asFriendLibraryDependency()))
+
+        autoCacheDir.mkdirs()
+        // No test runner: the cache of an included library with tests is built in its own way.
+        val testCase = generateTestCaseWithSingleModule(
+            sourcesRoot = null, // The entry point is in the included library.
+            freeCompilerArgs = autoCacheArgs(autoCacheFrom = buildDir),
+            extras = TestCase.NoTestRunnerExtras(entryPoint = "main"),
+            testKind = TestKind.STANDALONE_NO_TR,
+        )
+        val compilationResult = compileToExecutableInOneStage(
+            testCase,
+            tryPassSystemCacheDirectory = false, // With auto-cache mode, the compiler chooses the system cache directory itself.
+            listOf(lib.asFriendLibraryDependency(), main.asIncludedLibraryDependency())
+        ).assertSuccess()
+
+        assertTrue(autoCacheDir.resolve(cacheFlavor).resolve("main").exists())
+        // The cached `main` must be able to access the internals of `lib`.
+        runExecutableAndVerify(testCase, TestExecutable.fromCompilationResult(testCase, compilationResult))
+    }
+
     private fun ByteArray.contains(pattern: ByteArray): Boolean =
         (0..size - pattern.size).any { start -> pattern.indices.all { this[start + it] == pattern[it] } }
 
@@ -188,16 +219,22 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
         return compileToExecutableInOneStage(
             sourcesDir,
             tryPassSystemCacheDirectory = false, // With auto-cache mode, the compiler chooses the system cache directory itself.
-            freeCompilerArgs = TestCompilerArgs(
-                listOf(
-                    "-Xauto-cache-from=${autoCacheFrom.absolutePath}",
-                    "-Xauto-cache-dir=${autoCacheDir.absolutePath}",
-                    "-Xbinary=enableReleaseBinaryCache=true"
-                ) + cacheDirectories.map { "-Xcache-directory=${it.absolutePath}" } + additionalArgs
-            ),
+            freeCompilerArgs = autoCacheArgs(autoCacheFrom, cacheDirectories, additionalArgs),
             *dependencies
         )
     }
+
+    private fun autoCacheArgs(
+        autoCacheFrom: File,
+        cacheDirectories: List<File> = emptyList(),
+        additionalArgs: List<String> = emptyList(),
+    ) = TestCompilerArgs(
+        listOf(
+            "-Xauto-cache-from=${autoCacheFrom.absolutePath}",
+            "-Xauto-cache-dir=${autoCacheDir.absolutePath}",
+            "-Xbinary=enableReleaseBinaryCache=true"
+        ) + cacheDirectories.map { "-Xcache-directory=${it.absolutePath}" } + additionalArgs
+    )
 
     private val autoCacheDir: File get() = buildDir.resolve("__auto_cache__")
     private val cacheFlavor: String get() = cacheFlavor()
