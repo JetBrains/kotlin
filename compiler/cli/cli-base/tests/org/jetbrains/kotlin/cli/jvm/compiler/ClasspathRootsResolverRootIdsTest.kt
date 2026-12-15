@@ -188,7 +188,7 @@ class ClasspathRootsResolverRootIdsTest {
             this,
             additionalModules = emptyList(),
             locationToVirtualFile = locationToVirtualFile,
-            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, javaFileManager = null, jdkRelease = 8, rootRegistry),
+            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, findClassOnClasspath = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = null,
             findClassOnClasspath = { null },

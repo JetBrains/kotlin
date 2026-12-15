@@ -35,7 +35,6 @@ class KotlinCoreEnvironment private constructor(
         configuration,
         projectEnvironment.jarFileSystem,
         { it.findVirtualFile(projectEnvironment.environment.localFileSystem, projectEnvironment.jarFileSystem) },
-        javaFileManager,
     )
 
     private val classpathIndexes = classpathEnvironment.classpathIndexes

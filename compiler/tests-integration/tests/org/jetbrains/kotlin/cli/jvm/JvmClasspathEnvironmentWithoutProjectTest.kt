@@ -1,0 +1,254 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.cli.jvm
+
+import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
+import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
+import org.jetbrains.kotlin.cli.common.config.ContentRoot
+import org.jetbrains.kotlin.cli.jvm.compiler.JvmClasspathEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.jvm.config.JavaSourceRoot
+import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
+import org.jetbrains.kotlin.cli.jvm.config.JvmModulePathRoot
+import org.jetbrains.kotlin.cli.jvm.config.VirtualJvmClasspathRoot
+import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoot
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.config.JVMConfigurationKeys
+import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.resolve.jvm.modules.JavaModule
+import org.jetbrains.kotlin.resolve.jvm.modules.JavaModuleInfo
+import org.jetbrains.kotlin.test.KotlinTestUtils
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.invariantSeparatorsPathString
+import kotlin.io.path.writeText
+
+/**
+ * A [JvmClasspathEnvironment] is built without a project: with NIO entries over archives of its own, it reads the classpath and the
+ * module path without asking for a virtual file, and resolves the annotations of a compiled `module-info` through its binary classes.
+ */
+class JvmClasspathEnvironmentWithoutProjectTest {
+    @AfterEach
+    fun releaseJarHandles() {
+        clearJarHandleCaches()
+    }
+
+    @Test
+    fun classpathAndModulesAreReadWithoutVirtualFiles(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("module-info.java").writeText("@Deprecated module lib { exports lib; }")
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("module-info.java").toString(), sources.resolve("lib/A.java").toString())
+        val jar = zipDir(classes, tmp.resolve("lib.jar"))
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            add(CLIConfigurationKeys.CONTENT_ROOTS, JvmModulePathRoot(jar.toFile()))
+            put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("lib"))
+            addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+        }
+        val jarArchives = checkNotNull(FastJarFileSystem.createArchiveCacheIfUnmappingPossible())
+        try {
+            val environment = JvmClasspathEnvironment(configuration, jarArchives = jarArchives)
+
+            val module = environment.javaModuleFinder.findModule("lib") as JavaModule.Explicit
+            val annotation = module.moduleInfo.annotations.single()
+            assertEquals(ClassId.topLevel(FqName("java.lang.Deprecated")), annotation.classId)
+            assertEquals(FqName("java.lang.Deprecated"), annotation.resolve()?.fqName)
+
+            val unit = ClassId.topLevel(FqName("kotlin.Unit"))
+            val classFinder = environment.getKotlinClassFinder(JvmClasspath.ProjectLibraries())
+            assertNotNull(classFinder.findKotlinClassOrContent(unit, MetadataVersion.INSTANCE))
+            assertSame(environment.javaModuleResolver, environment.getJavaModuleResolver())
+
+            assertEquals(emptySet<Any>(), environment.classpathIndexes.rootRegistry.rootsWithResolvedFiles)
+            assertTrue(jarArchives.cachedArchivePaths.any { it.fileName.toString() == "lib.jar" }, "${jarArchives.cachedArchivePaths}")
+        } finally {
+            jarArchives.clear()
+        }
+    }
+
+    /** Without archives of its own and without a virtual file lookup, a jar on the classpath is an error, not an empty root. */
+    @Test
+    fun jarWithoutReaderIsRejected() {
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+        }
+        val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read"), error.message)
+    }
+
+    /** A modular jar on the module path is an archive root like a jar on the classpath, and is rejected before its module is read. */
+    @Test
+    fun modularJarOnModulePathWithoutReaderIsRejected(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("module-info.java").writeText("module lib { exports lib; }")
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("module-info.java").toString(), sources.resolve("lib/A.java").toString())
+        val jar = zipDir(classes, tmp.resolve("lib.jar"))
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            add(CLIConfigurationKeys.CONTENT_ROOTS, JvmModulePathRoot(jar.toFile()))
+            put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("ALL-MODULE-PATH"))
+        }
+        val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+        assertTrue(error.message!!.contains("lib.jar"), error.message)
+    }
+
+    /** A jar behind a nonexistent directory is not a file for `File.isFile`, but the resolver normalizes the path and reads it as an archive. */
+    @Test
+    fun jarBehindNonexistentDirectoryWithoutReaderIsRejected(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("lib/A.java").toString())
+        zipDir(classes, tmp.resolve("lib.jar"))
+        val jarBehindMissingDirectory = jarBehindMissingDirectory(tmp)
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            addJvmClasspathRoot(jarBehindMissingDirectory)
+        }
+        val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+        assertTrue(error.message!!.contains("lib.jar"), error.message)
+    }
+
+    /** The same holds for a modular jar behind a nonexistent directory on the module path. */
+    @Test
+    fun modularJarBehindNonexistentDirectoryWithoutReaderIsRejected(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("module-info.java").writeText("module lib { exports lib; }")
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("module-info.java").toString(), sources.resolve("lib/A.java").toString())
+        zipDir(classes, tmp.resolve("lib.jar"))
+        val jarBehindMissingDirectory = jarBehindMissingDirectory(tmp)
+
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            add(CLIConfigurationKeys.CONTENT_ROOTS, JvmModulePathRoot(jarBehindMissingDirectory))
+            put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("ALL-MODULE-PATH"))
+        }
+        val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+        assertTrue(error.message!!.contains("lib.jar"), error.message)
+    }
+
+    /** `-Xjdk-release` needs the `ct.sym` archive too: it is rejected before `ct.sym` is read and reported missing. */
+    @Test
+    fun jdkReleaseWithoutReaderIsRejectedBeforeCtSymIsRead(@TempDir tmp: Path) {
+        tmp.resolve("lib").createDirectories()
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, tmp.toFile())
+            put(JVMConfigurationKeys.JDK_RELEASE, 11)
+        }
+        val error = assertThrows<IllegalStateException> { JvmClasspathEnvironment(configuration) }
+        assertTrue(error.message!!.contains("ct.sym"), error.message)
+        assertTrue(error.message!!.contains("cannot read archives"), error.message)
+    }
+
+    /** A root with the virtual file of its own is read through that file, without the archive readers of the environment. */
+    @Test
+    fun virtualJarRootWithoutReaderIsRead(@TempDir tmp: Path) {
+        val sources = tmp.resolve("src").createDirectories()
+        sources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val classes = tmp.resolve("classes")
+        javac("-d", classes.toString(), sources.resolve("lib/A.java").toString())
+        val jar = zipDir(classes, tmp.resolve("lib.jar"))
+
+        val jarRootPath = jar.invariantSeparatorsPathString + "!/"
+        val jarRoot = checkNotNull(CoreJarFileSystem().findFileByPath(jarRootPath)) { "not in the VFS: $jarRootPath" }
+        val configuration = KotlinTestUtils.newConfiguration().apply {
+            put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+            add(CLIConfigurationKeys.CONTENT_ROOTS, VirtualJvmClasspathRoot(jarRoot, isSdkRoot = false))
+        }
+        val environment = JvmClasspathEnvironment(configuration)
+        val classFiles = environment.binaryClassFileIndex.findTopLevelClassFiles(ClassId.topLevel(FqName("lib.A")))
+        assertTrue(classFiles.isNotEmpty(), "lib.A is not read through the virtual file of its root")
+    }
+
+    /** The annotation of a compiled `module-info` is read without its class and resolved through the binary classes of the classpath. */
+    @Test
+    fun moduleInfoAnnotationIsResolvedThroughBinaryClasses(@TempDir tmp: Path) {
+        val annSources = tmp.resolve("ann-src").createDirectories()
+        annSources.resolve("module-info.java").writeText("module ann { exports ann; }")
+        annSources.resolve("ann").createDirectories().resolve("Marker.java").writeText(
+            "package ann; import java.lang.annotation.*; " +
+                "@Retention(RetentionPolicy.RUNTIME) @Target(ElementType.MODULE) public @interface Marker {}",
+        )
+        val annClasses = tmp.resolve("ann-classes")
+        javac(
+            "-d", annClasses.toString(),
+            annSources.resolve("module-info.java").toString(), annSources.resolve("ann/Marker.java").toString(),
+        )
+        // The classes of `ann` reach the classpath as a plain jar, without the `module-info.class` of their module.
+        val annJarClasses = tmp.resolve("ann-jar-classes")
+        Files.copy(
+            annClasses.resolve("ann/Marker.class"),
+            annJarClasses.resolve("ann").createDirectories().resolve("Marker.class"),
+        )
+        val annJar = zipDir(annJarClasses, tmp.resolve("ann.jar"))
+
+        val libSources = tmp.resolve("lib-src").createDirectories()
+        libSources.resolve("module-info.java").writeText("@ann.Marker module lib { requires static ann; exports lib; }")
+        libSources.resolve("lib").createDirectories().resolve("A.java").writeText("package lib; public class A {}")
+        val libClasses = tmp.resolve("lib-classes")
+        javac(
+            "--module-path", annClasses.toString(), "-d", libClasses.toString(),
+            libSources.resolve("module-info.java").toString(), libSources.resolve("lib/A.java").toString(),
+        )
+        val libJar = zipDir(libClasses, tmp.resolve("lib.jar"))
+
+        val jarArchives = checkNotNull(FastJarFileSystem.createArchiveCacheIfUnmappingPossible())
+        try {
+            fun moduleInfoOf(annotationRoots: List<ContentRoot>): JavaModuleInfo {
+                val configuration = KotlinTestUtils.newConfiguration().apply {
+                    put(JVMConfigurationKeys.JDK_HOME, File(System.getProperty("java.home")))
+                    add(CLIConfigurationKeys.CONTENT_ROOTS, JvmModulePathRoot(libJar.toFile()))
+                    put(JVMConfigurationKeys.ADDITIONAL_JAVA_MODULES, listOf("lib"))
+                    for (annotationRoot in annotationRoots) add(CLIConfigurationKeys.CONTENT_ROOTS, annotationRoot)
+                    addJvmClasspathRoot(ForTestCompileRuntime.runtimeJarForTests())
+                }
+                val environment = JvmClasspathEnvironment(configuration, jarArchives = jarArchives)
+                return (environment.javaModuleFinder.findModule("lib") as JavaModule.Explicit).moduleInfo
+            }
+
+            val annotation = moduleInfoOf(listOf(JvmClasspathRoot(annJar.toFile()))).annotations.single()
+            assertEquals(ClassId.topLevel(FqName("ann.Marker")), annotation.classId)
+            assertEquals(FqName("ann.Marker"), annotation.resolve()?.fqName)
+
+            // The annotation as a Java source only, in a plain (non-modular) source root.
+            val annPlainSources = tmp.resolve("ann-plain-src").createDirectories()
+            Files.copy(annSources.resolve("ann/Marker.java"), annPlainSources.resolve("ann").createDirectories().resolve("Marker.java"))
+            val unresolved = moduleInfoOf(listOf(JavaSourceRoot(annPlainSources.toFile(), null))).annotations.single()
+            assertEquals(ClassId.topLevel(FqName("ann.Marker")), unresolved.classId, "the annotation is kept without its class")
+            assertNull(unresolved.resolve())
+        } finally {
+            jarArchives.clear()
+        }
+    }
+}

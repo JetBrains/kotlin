@@ -188,7 +188,7 @@ class ClasspathRootsResolverModuleInfoTest {
             this,
             additionalModules = emptyList(),
             locationToVirtualFile = { it.findVirtualFile(localFileSystem, jarFileSystem) },
-            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, javaFileManager = null, jdkRelease = 8, rootRegistry),
+            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, this, findClassOnClasspath = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = outputDirectory,
             findClassOnClasspath = findClassOnClasspath,
