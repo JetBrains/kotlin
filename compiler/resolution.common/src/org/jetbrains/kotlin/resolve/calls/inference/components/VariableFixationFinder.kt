@@ -309,10 +309,10 @@ abstract class AbstractVariableReadinessCalculator<Readiness : Comparable<Readin
 
     context(c: Context)
     protected fun Constraint.isProperArgumentConstraint() =
-        type.isProperType()
-                && position.initialConstraint.position !is DeclaredUpperBoundConstraintPosition<*>
+        !isNoInfer
                 && !isNullabilityConstraint
-                && !isNoInfer
+                && position.initialConstraint.position !is DeclaredUpperBoundConstraintPosition<*>
+                && type.isProperType()
 
     context(c: Context)
     private fun KotlinTypeMarker.isProperType(): Boolean =
