@@ -97,6 +97,7 @@ private fun KaCallableSymbol.findInheritedJavaDocComment(): PsiDocComment? =
         .mapNotNull { overridden -> overridden.findJavaDocComment()?.let { overridden to it } }
         // Priority: a comment inherited from a superclass wins over the ones inherited from interfaces
         // (`false < true`); among comments of the same priority, the first overridden declaration wins.
+        // See https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html#automatic-supertype-search
         .minByOrNull { (it.first.containingSymbol as? KaClassSymbol)?.classKind == KaClassKind.INTERFACE }
         ?.second
 

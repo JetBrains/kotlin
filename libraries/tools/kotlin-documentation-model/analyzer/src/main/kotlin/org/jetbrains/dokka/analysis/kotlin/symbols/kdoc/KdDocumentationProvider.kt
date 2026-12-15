@@ -172,6 +172,8 @@ private fun KDocTag.toKdDocumentationTag(): KdDocumentationNode.Tag? {
  * Mirrors [KDocTag.getContent] (same whitespace, leading-asterisk and indented-code-block
  * handling, which is non-public there), extended to emit a link node for each [KDocLink] instead
  * of inlining its text.
+ *
+ * TODO KT-92788: replace with a callback-based `KDocTag.getContent(onText, onLink)` once it is available
  */
 context(_: KaSession)
 private fun KDocTag.buildKdDocumentationContent(): List<KdDocumentationNode> {
@@ -267,7 +269,7 @@ private const val KDOC_INDENTATION = "    "
 
 private fun String.isIndented(): Boolean = startsWith(KDOC_INDENTATION) || startsWith("\t")
 
-/** copy-paste from the private [KDocTag.trimCommonIndent] */
+/** copy-paste from the private [KDocTag.trimCommonIndent]; TODO KT-92788: remove */
 private fun trimCommonIndent(builder: StringBuilder, prepend4WhiteSpaces: Boolean): String {
     val lines = builder.lines()
     val minIndent = lines.filter { it.isNotBlank() }.minOfOrNull { it.calcIndent() } ?: 0
