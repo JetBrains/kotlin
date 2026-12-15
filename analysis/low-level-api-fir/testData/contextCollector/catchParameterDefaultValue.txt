@@ -19,12 +19,31 @@ Tower Data Context:
         Scope: FirLocalScope
     Element 8
         Scope: FirLocalScope
+    Element 9
+        Scope: FirLocalScope
+    Element 10
+        Scope: FirLocalScope
+Expression Stability: STABLE_VALUE
+Smart Casts:
+    FirValueParameterSymbol text: R|kotlin/Any|
+    Stability: STABLE_VALUE
+    Types:
+        kotlin.String
+        kotlin.Any
 
 FILE: [ResolvedTo(IMPORTS)] catchParameterDefaultValue.kt
     public final [ResolvedTo(BODY_RESOLVE)] fun test([ResolvedTo(BODY_RESOLVE)] text: R|kotlin/Any|): R|kotlin/Unit| {
         try {
         }
-        catch ([ResolvedTo(BODY_RESOLVE)] e: R|{kotlin/Exception=} java/lang/Exception|) {
+        catch ([ResolvedTo(BODY_RESOLVE)] e: R|{kotlin/Exception=} java/lang/Exception| = when () {
+            (R|<local>/text| is R|kotlin/String|) ->  {
+                R|java/lang/Exception.Exception|(R|<local>/text|)
+            }
+            else ->  {
+                R|java/lang/Exception.Exception|()
+            }
+        }
+        ) {
         }
 
     }

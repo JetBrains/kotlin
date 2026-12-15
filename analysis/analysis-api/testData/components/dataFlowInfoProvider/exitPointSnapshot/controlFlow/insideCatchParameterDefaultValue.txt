@@ -1,10 +1,16 @@
 KaDataFlowExitPointSnapshot:
-  defaultExpressionInfo = null
+  defaultExpressionInfo = DefaultExpressionInfo:
+    expression = if (b) return 1 else Exception()
+    type = java.lang.Exception
   hasEscapingJumps = false
-  hasJumps = false
+  hasJumps = true
   hasMultipleJumpKinds = false
   hasMultipleJumpTargets = false
-  jumpExpressions = []
-  returnValueType = null
-  valuedReturnExpressions = []
+  jumpExpressions = [
+    return 1
+  ]
+  returnValueType = kotlin.Int
+  valuedReturnExpressions = [
+    return 1
+  ]
   variableReassignments = []

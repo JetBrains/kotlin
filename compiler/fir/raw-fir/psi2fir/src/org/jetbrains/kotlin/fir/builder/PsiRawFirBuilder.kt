@@ -3108,6 +3108,7 @@ open class PsiRawFirBuilder(
                             isLocal = true
                             this.name = name
                             symbol = FirLocalPropertySymbol(symbolIdFactory.sourceBased(parameterSource))
+                            initializer = ktParameter.defaultValue?.toFirExpression("Should have default value")
                             for (annotationEntry in ktParameter.annotationEntries) {
                                 this.annotations += annotationEntry.convert<FirAnnotation>()
                             }

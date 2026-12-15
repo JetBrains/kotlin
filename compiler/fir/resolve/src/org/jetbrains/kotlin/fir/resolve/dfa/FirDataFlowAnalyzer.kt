@@ -119,6 +119,16 @@ class DataFlowAnalyzerContext private constructor(
     var variableAssignmentAnalyzer: FirLocalVariableAssignmentAnalyzer = variableAssignmentAnalyzer
         private set
 
+    internal fun withDetachedGraph(action: () -> Unit) {
+        val outerGraph = graphBuilder
+        graphBuilder = ControlFlowGraphBuilder()
+        try {
+            action()
+        } finally {
+            graphBuilder = outerGraph
+        }
+    }
+
     fun newAssignmentIndex(): Int {
         return assignmentCounter++
     }
@@ -1138,6 +1148,17 @@ abstract class FirDataFlowAnalyzer(
         graphBuilder.exitTryMainBlock().mergeIncomingFlow()
     }
 
+    internal fun resolveCatchDefaultValue(parameter: FirProperty, action: () -> Unit) {
+        // Preserve smart casts at catch entry, but keep jumps out of the enclosing lambda's return-type inference.
+        val incomingFlow = graphBuilder.lastNode.flow
+        context.withDetachedGraph {
+            checkNotNull(graphBuilder.enterProperty(parameter)).flow = incomingFlow
+            action()
+            val graph = checkNotNull(exitProperty(parameter))
+            parameter.replaceControlFlowGraphReference(FirControlFlowGraphReferenceImpl(graph))
+        }
+    }
+
     fun enterCatchClause(catch: FirCatch) {
         graphBuilder.enterCatchClause(catch).mergeIncomingFlow()
     }
@@ -1547,6 +1568,7 @@ abstract class FirDataFlowAnalyzer(
             // Create and remember local variable even if it isn't initialized yet.
             val variable = flow.getLocal(property.symbol, create = true) ?: return@mergeIncomingFlow
             val initializer = property.initializer ?: return@mergeIncomingFlow
+            if (property.isCatchParameter == true) return@mergeIncomingFlow
             exitVariableInitialization(flow, initializer, property, variable, hadExplicitType, isAssignment = false)
         }
     }

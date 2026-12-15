@@ -416,6 +416,11 @@ internal class KaFirDataFlowProvider(
             element.acceptChildren(this)
         }
 
+        override fun visitCatch(catch: FirCatch) {
+            // The illegal default on the catch parameter never executes.
+            catch.block.accept(this)
+        }
+
         override fun visitAnonymousFunction(anonymousFunction: FirAnonymousFunction) = visitFunction(anonymousFunction)
         override fun visitPropertyAccessor(propertyAccessor: FirPropertyAccessor) = visitFunction(propertyAccessor)
         override fun visitNamedFunction(namedFunction: FirNamedFunction) = visitFunction(namedFunction)

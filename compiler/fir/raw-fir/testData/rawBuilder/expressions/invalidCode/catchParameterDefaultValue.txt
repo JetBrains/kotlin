@@ -2,7 +2,7 @@ FILE: catchParameterDefaultValue.kt
     public? final? fun test(): R|kotlin/Unit| {
         try {
         }
-        catch ([IsCatchParameterProperty=true] e: Exception) {
+        catch ([IsCatchParameterProperty=true] e: Exception = unresolved#()) {
         }
 
     }
