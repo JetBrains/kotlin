@@ -5,7 +5,7 @@
 
 import org.jetbrains.kotlin.buildtools.internal.klib.KlibFileSnapshotImpl
 import org.jetbrains.kotlin.buildtools.internal.klib.KlibSnapshotImpl
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshot
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshot
 import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibFileSnapshot
 import org.jetbrains.kotlin.name.FqName
 import kotlin.test.Test
@@ -132,6 +132,6 @@ class KlibSnapshotImplTest {
                 classMemberLevelSnapshot = null,
             )
         }
-        return KlibSnapshotImpl(KlibEntrySnapshot(fileSnapshots))
+        return KlibSnapshotImpl(KlibSnapshot(fileSnapshots))
     }
 }

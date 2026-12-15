@@ -7,20 +7,19 @@ package org.jetbrains.kotlin.buildtools.internal.klib
 
 import org.jetbrains.kotlin.buildtools.api.klib.KlibFileSnapshot
 import org.jetbrains.kotlin.buildtools.api.klib.KlibSnapshot
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshot
-import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibEntrySnapshotExternalizer
+import org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshotExternalizer
 import org.jetbrains.kotlin.incremental.storage.saveToFile
 import org.jetbrains.kotlin.name.FqName
 import java.nio.file.Path
 
 internal class KlibSnapshotImpl(
-    private val origin: KlibEntrySnapshot,
+    private val origin: org.jetbrains.kotlin.incremental.libraryDiff.klib.KlibSnapshot,
 ) : KlibSnapshot {
     override val klibFileSnapshots: List<KlibFileSnapshot>
         get() = origin.klibFileSnapshots.map { KlibFileSnapshotImpl(it.packageName.asString(), it.contentHash) }
 
     override fun saveSnapshot(path: Path) {
-        KlibEntrySnapshotExternalizer.saveToFile(path.toFile(), origin)
+        KlibSnapshotExternalizer.saveToFile(path.toFile(), origin)
     }
 
     override fun equals(other: Any?): Boolean {
