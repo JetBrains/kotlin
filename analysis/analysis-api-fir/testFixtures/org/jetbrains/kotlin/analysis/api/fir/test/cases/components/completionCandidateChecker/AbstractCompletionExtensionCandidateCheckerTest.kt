@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderers.callabl
 import org.jetbrains.kotlin.analysis.api.renderer.render
 import org.jetbrains.kotlin.analysis.api.session.analyzeCopy
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaValueParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
@@ -71,7 +72,12 @@ abstract class AbstractCompletionExtensionCandidateCheckerTest : AbstractAnalysi
             val checker = createExtensionCandidateChecker(mainFile, nameExpression, nameExpression.explicitReceiver)
 
             val candidateResults = candidates.map { declaration ->
-                val symbol = declaration.symbol as KaCallableSymbol
+                val symbol = when (val declarationSymbol = declaration.symbol) {
+                    is KaValueParameterSymbol -> declarationSymbol.primaryConstructorProperty
+                        ?: error("No property for ${declaration.name}")
+
+                    else -> declarationSymbol as KaCallableSymbol
+                }
                 renderCandidate(symbol.render(candidateRenderer), symbol, checker)
             }
 
