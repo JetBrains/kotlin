@@ -63,7 +63,8 @@ internal class KotlinWasmtime(
         )
 
         val args = mutableListOf<String>().apply {
-            addAll(wasmtimeInvokeArgs("$WASM_WASI_START_UNIT_TESTS_EXPORT()"))
+            addAll(internalWasmtimeArgs(task))
+            addAll(wasmtimeInvokeArgs(WASM_WASI_START_UNIT_TESTS_CALL))
             add(compiledFile.absolutePath)
             addAll(cliArgs.toList())
         }
@@ -83,4 +84,24 @@ internal class KotlinWasmtime(
 
     @Deprecated("No longer used. Scheduled for removal in Kotlin 2.7.")
     override fun getPath(): String = "$testPath:kotlinTestFrameworkStub"
+
+    /**
+     * KT-90272: ad-hoc way to pass arguments to `wasmtime` until there is a proper DSL (KT-92775):
+     * `task.inputs.property("kotlin.internal.wasmtime.cliArgs", listOf("--dir", "path"))`.
+     *
+     * `nodeJsArgs` are deliberately not passed to `wasmtime`: builds may configure Node.js-only options for all [KotlinJsTest] tasks.
+     */
+    private fun internalWasmtimeArgs(task: KotlinJsTest): List<String> {
+        val wasmtimeArgs = task.inputs.properties[WASMTIME_CLI_ARGS_INPUT_PROPERTY] ?: return emptyList()
+        require(wasmtimeArgs is Iterable<*>) {
+            "Input property '$WASMTIME_CLI_ARGS_INPUT_PROPERTY' of task '${task.path}' must be a list of strings, " +
+                    "but it is '${wasmtimeArgs::class.java.name}'"
+        }
+        return wasmtimeArgs.map { it.toString() }
+    }
+
+    companion object {
+        const val WASMTIME_CLI_ARGS_INPUT_PROPERTY = "kotlin.internal.wasmtime.cliArgs"
+        const val WASM_WASI_START_UNIT_TESTS_CALL = "$WASM_WASI_START_UNIT_TESTS_EXPORT()"
+    }
 }
