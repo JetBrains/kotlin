@@ -94,9 +94,9 @@ class Numbers {
 
     @Sample
     fun longRotateLeft() {
-        assertPrints(0x123456789ABCDEF0L.rotateLeft(8), "2596069104")
-        assertPrints((-1L).rotateLeft(8), "-1")
-        assertPrints(0L.rotateLeft(8), "0")
+        assertPrints(0x123456789ABCDEF0L.rotateLeft(8).toHexString(), "3456789abcdef012")
+        assertPrints((-1L).rotateLeft(8).toHexString(), "ffffffffffffffff")
+        assertPrints(0L.rotateLeft(8).toHexString(), "0000000000000000")
     }
 
     @Sample
