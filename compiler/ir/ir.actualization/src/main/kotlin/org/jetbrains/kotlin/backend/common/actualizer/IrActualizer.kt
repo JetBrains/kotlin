@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.backend.common.actualizer
 import org.jetbrains.kotlin.backend.common.actualizer.checker.IrExpectActualChecker
 import org.jetbrains.kotlin.backend.common.actualizer.checker.IrExpectActualCheckers
 import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.config.hmppProvidersEnabled
 import org.jetbrains.kotlin.incremental.components.ExpectActualTracker
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.declarations.*
@@ -39,7 +38,7 @@ class IrActualizer(
     val dependentFragments: List<IrModuleFragment>,
     extraActualClassExtractors: List<IrExtraActualDeclarationExtractor> = emptyList(),
     private val missingActualProvider: IrMissingActualDeclarationProvider?,
-    actualizerMapContributor: IrActualizerMapContributor?,
+    private val actualizerMapContributor: IrActualizerMapContributor?,
 ) {
     private val collector = ExpectActualCollector(
         mainFragment,
@@ -56,10 +55,10 @@ class IrActualizer(
     val classActualizationInfo: ClassActualizationInfo = collector.collectClassActualizationInfo()
 
     fun actualizeClassifiers() {
-        val hmppProvidersEnabled = languageVersionSettings.hmppProvidersEnabled
+        val hasActualizerMapContributor = actualizerMapContributor != null
         val classSymbolRemapper = object : SymbolRemapper.Empty() {
             override fun getReferencedClass(symbol: IrClassSymbol): IrClassSymbol {
-                if (!hmppProvidersEnabled && !symbol.owner.isExpect) return symbol
+                if (!hasActualizerMapContributor && !symbol.owner.isExpect) return symbol
                 if (symbol.owner.containsOptionalExpectation()) return symbol
                 val classId = symbol.owner.classId ?: return symbol
                 classActualizationInfo.actualClasses[classId]?.let { return it }
