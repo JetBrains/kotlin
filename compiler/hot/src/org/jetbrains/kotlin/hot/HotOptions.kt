@@ -72,7 +72,8 @@ data class HotOptions(
                 val name = value.substringBefore('=')
                 val option = value.substringAfter('=', "")
                 when (name) {
-                    "koder" -> koderUrl = option
+                    "koder" -> koderUrl = option   // pre-rename spelling, kept for older callers
+                    "kodee" -> koderUrl = option
                     "status" -> statusFile = File(option)
                     "control" -> controlFile = File(option)
                     "debounce" -> debounceMs = option.toLongOrNull() ?: error("Invalid $arg")

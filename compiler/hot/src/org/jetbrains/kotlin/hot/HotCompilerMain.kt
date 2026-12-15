@@ -32,7 +32,7 @@ import kotlin.system.exitProcess
  * ```
  * java ... org.jetbrains.kotlin.hot.HotCompilerMain \
  *   <sources> -cp <classpath> -module-name <name> \
- *   -Xplugin=<koder-plugin.jar> -P plugin:koder:output-dir=<dir> \
+ *   -Xplugin=<kodee-plugin.jar> -P plugin:kodee:output-dir=<dir> \
  *   [--hot-koder=http://localhost:8090] [--hot-status=<file>] \
  *   [--hot-control=<file>] [--hot-debounce=<ms>] [--hot-poll=<ms>] [--hot-once]
  * ```
@@ -196,13 +196,15 @@ private fun pushArtifact(result: HotResult, pushTarget: HotPushTarget): PushOutc
 
 /**
  * Computes the artifact file the koder plugin is expected to write: output directory from the
- * `plugin:koder:output-dir` option (with the `KODER_DUMP_DIR` env fallback), file name from the
+ * `plugin:kodee:output-dir` option (with the `KODEE_DUMP_DIR` env fallback; the pre-rename
+ * `koder` spellings are still accepted), file name from the
  * module name, sanitized exactly like the dumper sanitizes the IR module fragment name.
  */
 internal fun resolveArtifactFile(arguments: K2JVMCompilerArguments, configuration: org.jetbrains.kotlin.config.CompilerConfiguration): File? {
     val outputDir = arguments.pluginOptions
-        .firstOrNull { it.startsWith("plugin:koder:output-dir=") }
+        .firstOrNull { it.startsWith("plugin:kodee:output-dir=") || it.startsWith("plugin:koder:output-dir=") }
         ?.substringAfter('=')
+        ?: System.getenv("KODEE_DUMP_DIR")
         ?: System.getenv("KODER_DUMP_DIR")
         ?: return null
     val moduleName = sanitizeModuleName(configuration.moduleName ?: return null)
