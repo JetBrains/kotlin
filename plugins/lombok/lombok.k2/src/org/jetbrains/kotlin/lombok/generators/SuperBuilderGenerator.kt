@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildTypeParameter
 import org.jetbrains.kotlin.fir.declarations.toPluginKey
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
+import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -46,7 +48,6 @@ import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.Name.identifier
 import org.jetbrains.kotlin.types.Variance
 
 class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<SuperBuilder>(session) {
@@ -196,12 +197,13 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         builderSymbol: FirClassSymbol<*>,
         builder: SuperBuilder,
         context: NestedClassGenerationContext,
+        typeParametersMapping: Map<FirTypeParameterSymbol, FirTypeParameter>,
         isImplementation: Boolean,
     ) {
         val builderTypeArguments = typeParameters.map { it.toConeType() as ConeTypeProjection }.toTypedArray()
         if (isImplementation) {
             // `ThisClassBuilderImpl` always extends `ThisClassBuilder` of the same entity
-            val builderName = identifier(builderSymbol.name.asString().removeSuffix(IMPL_SUFFIX))
+            val builderName = Name.identifier(builderSymbol.name.asString().removeSuffix(IMPL_SUFFIX))
             val builderClassSymbol = classSymbol.existingBuilder(builderName)
                 ?: builderClassesCache.getValue(BuilderKey(classSymbol, builderName), context)
             superTypeRefs += builderClassSymbol?.constructType(
@@ -251,6 +253,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
             }
         }
 
+        val substitutor = substitutorByMap(typeParametersMapping.entries.associate { it.key to it.value.toConeType() }, session)
         val superTypeRef = classSymbol.resolvedSuperTypeRefs.firstNotNullOfOrNull { superTypeRef ->
             val superTypeSymbol = superTypeRef.toRegularClassSymbol(session) ?: return@firstNotNullOfOrNull null
 
@@ -280,10 +283,13 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
 
             val builderKey = BuilderKey(superTypeSymbol, builderName)
             val existingBuilder = superTypeSymbol.existingBuilder(builderName)
+            val typeArguments = superTypeRef.coneType.typeArguments.mapIndexed { index, projection ->
+                substitutor.substituteArgument(projection, index) ?: projection
+            }.toTypedArray()
             if (existingBuilder != null) {
                 existingBuilder.constructType(
                     typeArguments = arrayOf(
-                        *superTypeRef.coneType.typeArguments,
+                        *typeArguments,
                         classTypeParameterSymbol.defaultType,
                         builderTypeParameterSymbol.defaultType,
                     )
@@ -293,7 +299,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
 
                 superBuilder.constructType(
                     typeArguments = arrayOf(
-                        *superTypeRef.coneType.typeArguments,
+                        *typeArguments,
                         classTypeParameterSymbol.defaultType,
                         builderTypeParameterSymbol.defaultType,
                     )
