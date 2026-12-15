@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.lower.ANNOTATION_IMPLEMENTATION
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.codegen.AnnotationCodegen.Companion.annotationClass
 import org.jetbrains.kotlin.backend.jvm.ir.*
+import org.jetbrains.kotlin.backend.jvm.mapping.IrCallableMethod
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.mapClass
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.builders.declarations.addFunction
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrSetFieldImpl
@@ -64,6 +66,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.org.objectweb.asm.*
 import org.jetbrains.org.objectweb.asm.commons.Method
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 class ClassCodegen private constructor(
     val irClass: IrClass,
@@ -102,6 +105,24 @@ class ClassCodegen private constructor(
     }
 
     val methodSignatureMapper = MethodSignatureMapper(context, typeMapper)
+
+    private val callableMethods = ConcurrentHashMap<IrSimpleFunction, IrCallableMethod>()
+
+    /**
+     * Same as [MethodSignatureMapper.mapToCallableMethod], but caches the result for the callee:
+     * IR is not transformed during codegen anymore, and the same function is usually called from the same class many times.
+     * The cache is per class, because signature mapping records inner classes mentioned in the signature (see [typeMapper]).
+     * It is cleared when the class is generated, because [ClassCodegen] is not released until the end of codegen.
+     */
+    fun mapToCallableMethod(expression: IrCall, caller: IrFunction?): IrCallableMethod {
+        // The result depends only on the callee, unless it's a super call or a call from a bridge.
+        if (expression.superQualifierSymbol != null || caller != null && caller.isBridge()) {
+            return methodSignatureMapper.mapToCallableMethod(expression, caller)
+        }
+        val callee = expression.symbol.owner
+        return callableMethods[callee]
+            ?: methodSignatureMapper.mapToCallableMethod(expression, caller).also { callableMethods[callee] = it }
+    }
 
     val type: Type = typeMapper.mapClass(irClass)
 
@@ -197,6 +218,7 @@ class ClassCodegen private constructor(
         visitor.done(config.generateSmapCopyToAnnotation)
         jvmMethodSignatureClashDetector.reportErrorsTo(context.diagnosticReporter)
         jvmFieldSignatureClashDetector.reportErrorsTo(context.diagnosticReporter)
+        callableMethods.clear()
     }
 
     private fun generatePermittedSubclasses() {
