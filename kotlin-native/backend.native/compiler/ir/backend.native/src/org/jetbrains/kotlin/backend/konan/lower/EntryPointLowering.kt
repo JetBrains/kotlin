@@ -52,6 +52,13 @@ internal val DECLARATION_ORIGIN_ENTRY_POINT = IrDeclarationOriginImpl("ENTRY_POI
  */
 internal class EntryPointLowering(val context: NativeGenerationState) : ModuleLoweringPass {
     override fun lower(irModule: IrModuleFragment) {
+        // KODEE hot-dump: a compile that exists only to produce the KIR dump
+        // (KODEE_DUMP_ABORT) has no codegen, so Konan_start is never consumed — and the
+        // dump hook sits PAST this lowering (post-inline), so a missing entry point must
+        // not abort the pipeline before the dump fires. Corpus modules declare packages
+        // (main not in the root package) and production hot modules may too; without
+        // this they can never reach the post-inline dump position.
+        if (context.symbols.entryPoint == null && System.getenv("KODEE_DUMP_ABORT") != null) return
         val actualMain = context.symbols.entryPoint!!.owner
         val actualMainInCurrentCompilationUnit = context.llvmModuleSpecification.containsDeclaration(actualMain)
 
