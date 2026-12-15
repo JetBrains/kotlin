@@ -5,7 +5,6 @@
 @file:OptIn(
     DelicateKotlinGradlePluginApi::class,
     ExperimentalKotlinGradlePluginApi::class,
-    ExperimentalNodeJsToolchainDsl::class,
     ExperimentalNpmDependencyManagementDsl::class,
     InternalKotlinGradlePluginApi::class,
 )
@@ -15,8 +14,10 @@ package org.jetbrains.kotlin.gradle.ecosystem
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.initialization.Settings
-import org.jetbrains.kotlin.gradle.*
-import org.jetbrains.kotlin.gradle.dsl.npm.NpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.internal.KotlinSharedNpmProjectExtension
 import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin
@@ -62,27 +63,7 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
     ) {
         project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
         val sharedNpmProjectExtension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
-        copyNpmDependencyManagementOptions(
-            source = kotlinEcosystemExt.js.npmDependencyManagement,
-            target = sharedNpmProjectExtension.settingsInput.js,
-        )
-        copyNpmDependencyManagementOptions(
-            source = kotlinEcosystemExt.wasmJs.npmDependencyManagement,
-            target = sharedNpmProjectExtension.settingsInput.wasmJs,
-        )
-    }
-
-    private fun copyNpmDependencyManagementOptions(
-        source: NpmDependencyManagementDsl,
-        target: NpmDependencyManagementDsl,
-    ) {
-        target.ignoreScripts.set(source.ignoreScripts)
-        target.nodeJsVersionForDependencyResolution.set(source.nodeJsVersionForDependencyResolution)
-        target.sharedNpmDependenciesMode.set(source.sharedNpmDependenciesMode)
-        target.overrides.versions.set(source.overrides.versions)
-        target.lockFile.directory.set(source.lockFile.directory)
-        target.lockFile.mismatchReport.set(source.lockFile.mismatchReport)
-        target.lockFile.reportNewLockFile.set(source.lockFile.reportNewLockFile)
-        target.lockFile.autoReplace.set(source.lockFile.autoReplace)
+        sharedNpmProjectExtension.settingsInput.js.set(kotlinEcosystemExt.js.npmDependencyManagement)
+        sharedNpmProjectExtension.settingsInput.wasmJs.set(kotlinEcosystemExt.wasmJs.npmDependencyManagement)
     }
 }

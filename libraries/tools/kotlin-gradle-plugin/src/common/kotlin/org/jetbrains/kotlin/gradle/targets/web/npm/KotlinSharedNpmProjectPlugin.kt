@@ -127,34 +127,34 @@ internal constructor(
      */
     private fun configureNpmDependencyManagementConventions(
         npmDepMgmt: NpmDependencyManagementDsl,
-        npmDepMgmtSettingsInput: NpmDependencyManagementDsl,
+        npmDepMgmtSettingsInput: Provider<out NpmDependencyManagementDsl>,
         defaultNodeJsVersion: Provider<NodeJsVersion>,
         defaultLockFileDirectory: Directory,
     ) {
         npmDepMgmt.ignoreScripts.convention(
-            npmDepMgmtSettingsInput.ignoreScripts.orElse(true)
+            npmDepMgmtSettingsInput.flatMap { it.ignoreScripts }.orElse(true)
         )
         npmDepMgmt.sharedNpmDependenciesMode.convention(
-            npmDepMgmtSettingsInput.sharedNpmDependenciesMode.orElse(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
+            npmDepMgmtSettingsInput.flatMap { it.sharedNpmDependenciesMode }.orElse(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
         )
         npmDepMgmt.nodeJsVersionForDependencyResolution.convention(
-            npmDepMgmtSettingsInput.nodeJsVersionForDependencyResolution.orElse(defaultNodeJsVersion)
+            npmDepMgmtSettingsInput.flatMap { it.nodeJsVersionForDependencyResolution }.orElse(defaultNodeJsVersion)
         )
         npmDepMgmt.overrides.versions.convention(
-            npmDepMgmtSettingsInput.overrides.versions.orElse(emptyMap())
+            npmDepMgmtSettingsInput.flatMap { it.overrides.versions }.orElse(emptyMap())
         )
 
         npmDepMgmt.lockFile.directory.convention(
-            npmDepMgmtSettingsInput.lockFile.directory.orElse(defaultLockFileDirectory)
+            npmDepMgmtSettingsInput.flatMap { it.lockFile.directory }.orElse(defaultLockFileDirectory)
         )
         npmDepMgmt.lockFile.mismatchReport.convention(
-            npmDepMgmtSettingsInput.lockFile.mismatchReport.orElse(NpmLockFileMismatchReport.FAIL)
+            npmDepMgmtSettingsInput.flatMap { it.lockFile.mismatchReport }.orElse(NpmLockFileMismatchReport.FAIL)
         )
         npmDepMgmt.lockFile.reportNewLockFile.convention(
-            npmDepMgmtSettingsInput.lockFile.reportNewLockFile.orElse(false)
+            npmDepMgmtSettingsInput.flatMap { it.lockFile.reportNewLockFile }.orElse(false)
         )
         npmDepMgmt.lockFile.autoReplace.convention(
-            npmDepMgmtSettingsInput.lockFile.autoReplace.orElse(false)
+            npmDepMgmtSettingsInput.flatMap { it.lockFile.autoReplace }.orElse(false)
         )
     }
 
@@ -233,7 +233,7 @@ internal constructor(
         setupPackageLockTasks(
             project = project,
             platform = platform,
-            sharedNpmProjectExtension = sharedNpmProjectExtension,
+            npmDependencyManagement = npmDependencyManagement,
             installTask = platformNpmInstallTask,
             upgradePackageLockLifecycleTask = upgradePackageLockLifecycleTask,
         )
@@ -260,17 +260,12 @@ internal constructor(
     private fun setupPackageLockTasks(
         project: Project,
         platform: KotlinWebPlatformType,
-        sharedNpmProjectExtension: KotlinSharedNpmProjectExtension,
+        npmDependencyManagement: NpmDependencyManagementDsl,
         installTask: TaskProvider<KotlinInstallNpmDependenciesTask>,
         upgradePackageLockLifecycleTask: TaskProvider<DefaultTask>?,
     ) {
         val rootDirectoryName = platform.platformName
         val storedLockFile = installTask.flatMap { it.storedLockFile }
-
-        val npmDependencyManagement = when (platform) {
-            KotlinWebPlatformType.JS -> sharedNpmProjectExtension.js
-            KotlinWebPlatformType.WasmJS -> sharedNpmProjectExtension.wasmJs
-        }
 
         fun LockStoreTask.configureLockFiles() {
             // Carries the dependency on the install task, as lockFileOutput is its output property.

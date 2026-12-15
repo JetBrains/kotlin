@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.dsl.npm.internal
 
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Property
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
@@ -51,15 +52,9 @@ internal constructor(
      * The npm dependency management options set in the `KotlinEcosystemPlugin` settings DSL.
      */
     @InternalKotlinGradlePluginApi
-    abstract class SettingsInput
-    @Inject
-    internal constructor(
-        objects: ObjectFactory,
-    ) {
-        val js: JsNpmDependencyManagementDsl =
-            objects.newInstance(JsNpmDependencyManagementDsl::class.java)
+    abstract class SettingsInput internal constructor() {
+        abstract val js: Property<JsNpmDependencyManagementDsl>
 
-        val wasmJs: WasmJsNpmDependencyManagementDsl =
-            objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
+        abstract val wasmJs: Property<WasmJsNpmDependencyManagementDsl>
     }
 }
