@@ -859,7 +859,10 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      */
     protected val FirClassSymbol<*>.canBeInstantiatedByBuilder: Boolean
         get() = !isInner &&
-                (getBuilderModality(this) == Modality.ABSTRACT || rawStatus.modality.let { it != Modality.ABSTRACT && it != Modality.SEALED })
+                (getBuilderModality(this) == Modality.ABSTRACT || instantiatable)
+
+    protected val FirClassSymbol<*>.instantiatable: Boolean
+        get() = rawStatus.modality.let { it != Modality.ABSTRACT && (hasJavaOrigin || it != Modality.SEALED) }
 
     /**
      * All `@Builder` parts relevant to [classSymbol] as an entity:

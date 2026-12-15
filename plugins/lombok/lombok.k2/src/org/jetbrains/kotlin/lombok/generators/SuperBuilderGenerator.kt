@@ -91,7 +91,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
     override fun getBuilderModality(owner: FirClassSymbol<*>): Modality {
         return when (val modality = owner.rawStatus.modality) {
             null, Modality.FINAL -> Modality.OPEN
-            Modality.SEALED -> Modality.ABSTRACT
+            Modality.SEALED -> if (owner.hasJavaOrigin) Modality.OPEN else Modality.ABSTRACT
             else -> modality
         }
     }
@@ -121,9 +121,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
     }
 
     override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
-        val modality = rawStatus.modality
-        val isInstantiatable = modality != Modality.ABSTRACT && modality != Modality.SEALED
-        return !hasJavaOrigin && isInstantiatable
+        return !hasJavaOrigin && instantiatable
     }
 
     override val builderItemFieldVisibility: Visibility
