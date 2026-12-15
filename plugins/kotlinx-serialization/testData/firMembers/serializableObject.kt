@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
+// DUMP_IR
 
 import kotlinx.serialization.*
 import kotlinx.serialization.json.*
