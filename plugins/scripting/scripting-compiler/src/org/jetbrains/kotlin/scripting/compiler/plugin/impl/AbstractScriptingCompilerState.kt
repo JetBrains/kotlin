@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.deserialization.ModuleDataProvider
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.fir.session.FirJvmSessionFactory
 import org.jetbrains.kotlin.jvm.environment.JvmClasspath
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.*
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
@@ -135,13 +136,13 @@ private fun CompilerConfiguration.addScriptDefinitionAndConfigureHost(
 
 internal fun createScriptingSessionFactoryContext(
     configuration: CompilerConfiguration,
-    projectEnvironment: VfsBasedProjectEnvironment,
+    compilationEnvironment: JvmCompilationEnvironment,
 ): FirJvmSessionFactory.Context =
     FirJvmSessionFactory.Context(
         configuration = configuration,
-        projectEnvironment = projectEnvironment,
+        projectEnvironment = compilationEnvironment,
         librariesClasspath = JvmClasspath.ProjectLibraries(),
-        javaInterop = projectEnvironment.javaInterop(configuration, withJavaSources = false),
+        javaInterop = compilationEnvironment.javaInterop(configuration, withJavaSources = false),
     )
 
 /**

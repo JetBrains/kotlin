@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.fir.session.FirJavaInterop
 import org.jetbrains.kotlin.java.direct.JavaSourceRootEntry
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import org.jetbrains.kotlin.java.direct.createJavaDirectJavaInterop
 import org.jetbrains.kotlin.load.java.structure.impl.classFiles.BinaryJavaClassCache
 import org.jetbrains.kotlin.name.FqName
@@ -46,6 +47,16 @@ fun VfsBasedProjectEnvironment.javaInterop(
     if (!configuration.useJavaDirect) return psiJavaInterop(withJavaSources)
     val classpath = checkNotNull(classpathEnvironment) { "The project environment has no JvmClasspathEnvironment" }
     return javaInterop(configuration, classpath, this, withJavaSources, perfManager)
+}
+
+fun JvmCompilationEnvironment.javaInterop(
+    configuration: CompilerConfiguration,
+    withJavaSources: Boolean = true,
+    perfManager: PerformanceManager? = null,
+): FirJavaInterop = when (this) {
+    is VfsBasedProjectEnvironment -> this.javaInterop(configuration, withJavaSources, perfManager)
+    is JvmClasspathEnvironment -> javaInterop(configuration, this, projectEnvironment = null, withJavaSources, perfManager)
+    else -> error("No Java view for ${this::class.java.name}")
 }
 
 private fun CompilerConfiguration.javaSourceRootEntries(): List<JavaSourceRootEntry> =

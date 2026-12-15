@@ -274,17 +274,19 @@ fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnviron
         override val classpathEnvironment: JvmClasspathEnvironment
             get() = coreEnvironment.classpathEnvironment
 
+        init {
+            registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
+            // The roots added later, also by those who grow the classpath environment directly, e.g. the source collectors.
+            classpathEnvironment.onRootsAdded { rootIds -> registerIndexedClasspathRoots(rootIds, coreEnvironment::findIndexedClasspathRoot) }
+        }
+
         override fun ensurePsiClasspathRootsRegistered() {
             coreEnvironment.ensurePsiClasspathRootsRegistered()
         }
 
         override fun updateClasspath(classpath: List<File>) {
-            if (coreEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot)) != null) {
-                registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
-            }
+            classpathEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot))
         }
-    }.also {
-        it.registerIndexedClasspathRoots(indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
     }
 }
 

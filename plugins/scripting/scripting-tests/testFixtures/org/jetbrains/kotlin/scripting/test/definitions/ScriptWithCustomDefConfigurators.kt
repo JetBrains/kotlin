@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.scripting.test.definitions
 
 import com.intellij.openapi.vfs.StandardFileSystems
 import com.intellij.openapi.vfs.VirtualFileManager
+import org.jetbrains.kotlin.cli.common.additionalSourceFilesInput
 import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.addJvmClasspathRoots
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
@@ -77,7 +78,7 @@ class ScriptWithCustomDefPreRefinementHandler(testServices: TestServices) : PreA
                 VirtualFileManager.getInstance().getFileSystem(StandardFileSystems.FILE_PROTOCOL),
                 compilerConfigurationProvider.getPackagePartProviderFactory(module),
             )
-            CollectAdditionalScriptSourcesExtension().collectSources(projectEnvironment, configuration, { null }, scriptSources)
+            CollectAdditionalScriptSourcesExtension().collectSources(projectEnvironment.additionalSourceFilesInput(configuration), scriptSources)
         }
     }
 }
