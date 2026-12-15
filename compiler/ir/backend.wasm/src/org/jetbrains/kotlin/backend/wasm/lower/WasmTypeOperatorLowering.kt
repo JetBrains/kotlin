@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.isNullable
-import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.ir.backend.js.utils.realOverrideTarget
 
@@ -45,21 +44,6 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
     private val unitGetInstance by lazy { context.findUnitGetInstanceFunction() }
 
     private lateinit var builder: DeclarationIrBuilder
-
-    // Functions of the enclosing inlined function blocks (null for inlined lambdas).
-    private val enclosingInlinedFunctions = ArrayDeque<IrFunction?>()
-
-    // The implicit cast which initializes the compiler temporary currently being visited, if any.
-    private var temporaryInitializer: IrTypeOperatorCall? = null
-
-    override fun visitInlinedFunctionBlock(inlinedBlock: IrInlinedFunctionBlock): IrExpression {
-        enclosingInlinedFunctions.addLast(inlinedBlock.inlinedFunctionSymbol?.owner)
-        try {
-            return super.visitInlinedFunctionBlock(inlinedBlock)
-        } finally {
-            enclosingInlinedFunctions.removeLast()
-        }
-    }
 
     override fun visitTypeOperator(expression: IrTypeOperatorCall): IrExpression {
         // Must be decided before the argument is lowered, as that changes its shape and type.
@@ -86,7 +70,6 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
     override fun visitVariable(declaration: IrVariable): IrStatement {
         // Some IR passes, notable for-loops-lowering assumes implicit cast during variable initialization
         val initializer = declaration.initializer
-        temporaryInitializer = (initializer as? IrTypeOperatorCall)?.takeIf { declaration.origin == IrDeclarationOrigin.IR_TEMPORARY_VARIABLE }
         if (initializer != null &&
             initializer.type != declaration.type
         ) {
@@ -373,9 +356,10 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
         if (toType.isUnit()) return false
 
         if (cast.argument.isProducedAtErasedType()) return true
-        // These depend on where the cast sits, not only on the value.
+        // The values which the inliner narrows back from an inline function's erased types are checked by
+        // WasmAllFunctionInlining already (see WasmInlinerErasureBoundaryCasts).
         val variable = (cast.argument.withoutImplicitCasts() as? IrGetValue)?.symbol?.owner as? IrVariable ?: return false
-        return variable.isSuspendResult() || (cast.isInlinerCastOfErasedValue() && !variable.isProvenToBe(toType))
+        return variable.isSuspendResult()
     }
 
     private fun IrTypeOperator.isTransparentCast(): Boolean =
@@ -410,34 +394,6 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
     // The coroutine state machine reads the result of every suspend call back from this `Any?` variable. Whether the callee
     // returned a type parameter is lost by then, so all of these reads are treated as erasure boundaries.
     private fun IrVariable.isSuspendResult(): Boolean = origin == IrDeclarationOrigin.STATE_MACHINE_SUSPEND_RESULT
-
-    // The inliner binds a value produced by the body of an inline function whose type parameters it erased (e.g. an element
-    // in `forEach`) to a parameter of an inlined lambda through a temporary initialized with an implicit cast (KT-87090).
-    // This also matches smart casts which the inliner re-applies, which then get a redundant check.
-    private fun IrTypeOperatorCall.isInlinerCastOfErasedValue(): Boolean =
-        this === temporaryInitializer &&
-                enclosingInlinedFunctions.any { function -> function != null && function.typeParameters.any { !it.isReified } }
-
-    // The inliner stores the arguments of an inline function in temporaries typed with the erased parameter type. If the value
-    // stored had the target type already, e.g. the receiver of `arrayOfNulls(n).also { cache = it }`, the cast is proven.
-    // Each implicit cast in the initializer is decided on its own, so any of their types can be relied upon. The value may be
-    // copied through several such temporaries (e.g. the inliner's argument temporary, then the inline function's `this`).
-    // Nullability is ignored: the inliner unwraps smart casts (e.g. from a safe call), and like a JVM checkcast, the checks at
-    // the inliner's erasure boundaries let null through anyway.
-    private fun IrVariable.isProvenToBe(type: IrType): Boolean {
-        if (isVar) return false
-        val nullableType = type.makeNullable()
-        var value: IrExpression? = initializer
-        while (value != null) {
-            if (value.type.isSubtypeOf(nullableType, context.typeSystem)) return true
-            value = when (value) {
-                is IrTypeOperatorCall -> value.argument.takeIf { value.operator.isTransparentCast() }
-                is IrGetValue -> (value.symbol.owner as? IrVariable)?.takeIf { !it.isVar }?.initializer
-                else -> null
-            }
-        }
-        return false
-    }
 
     private fun lowerImplicitCast(expression: IrTypeOperatorCall, needsRuntimeCheck: Boolean): IrExpression {
         return if (needsRuntimeCheck) {
