@@ -100,10 +100,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/IllegalStateException"
-    },
+    "subject": "kotlin/IllegalStateException",
     "content": [
       {
         "kind": "markdown",
@@ -114,10 +111,7 @@ fun tagged(p: Int): Test [sample/Test/tagged/#kotlin.Int/PointingToDeclaration/]
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Test"
-    }
+    "subject": "sample/Test"
   }
 ]
 
@@ -141,10 +135,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "kotlin/IllegalArgumentException"
-    },
+    "subject": "kotlin/IllegalArgumentException",
     "content": [
       {
         "kind": "markdown",

@@ -214,7 +214,6 @@ class KdJsonTest {
     @Test
     fun `documentation with raw markdown, links, tags and samples round-trips through JSON`() {
         val linkTargetId = KdElementId("kotlin/String")
-        val parameterTarget = KdDocumentationElement.Link.Target.ValueParameter(0)
         val content = listOf(
             KdDocumentationElement.Markdown("First sentence with link "),
             KdDocumentationElement.Link(
@@ -238,8 +237,8 @@ class KdJsonTest {
         )
         val tags = listOf(
             KdDocumentationElement.Tag(
-                name = "param",
-                subject = parameterTarget,
+                name = "throws",
+                subject = linkTargetId,
                 content = listOf(
                     KdDocumentationElement.Markdown("of type "),
                     KdDocumentationElement.Link(
@@ -254,7 +253,7 @@ class KdJsonTest {
             ),
             KdDocumentationElement.Tag(
                 name = "see",
-                subject = KdDocumentationElement.Link.Target.Element(linkTargetId),
+                subject = linkTargetId,
                 content = listOf(KdDocumentationElement.Markdown("the string type")),
             ),
         )
@@ -279,13 +278,13 @@ class KdJsonTest {
         assertEquals("kotlin", sample.language)
         assertEquals("val x = 1", sample.text)
 
-        val paramTag = decodedTags.single { it.name == "param" }
-        assertEquals(parameterTarget, paramTag.subject)
-        assertIs<KdDocumentationElement.Markdown>(paramTag.content[0])
-        assertIs<KdDocumentationElement.Link>(paramTag.content[1])
+        val throwsTag = decodedTags.single { it.name == "throws" }
+        assertEquals(linkTargetId, throwsTag.subject)
+        assertIs<KdDocumentationElement.Markdown>(throwsTag.content[0])
+        assertIs<KdDocumentationElement.Link>(throwsTag.content[1])
         val returnTag = decodedTags.single { it.name == "return" }
         assertEquals("a new instance", assertIs<KdDocumentationElement.Markdown>(returnTag.content.single()).content)
         val seeTag = decodedTags.single { it.name == "see" }
-        assertEquals(KdDocumentationElement.Link.Target.Element(linkTargetId), seeTag.subject)
+        assertEquals(linkTargetId, seeTag.subject)
     }
 }

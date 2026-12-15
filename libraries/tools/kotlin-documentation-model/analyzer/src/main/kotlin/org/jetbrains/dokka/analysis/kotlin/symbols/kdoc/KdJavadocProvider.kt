@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.directlyOverriddenSymbols
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentationElement
+import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.analyzer.internal.toKdDocumentationLinkTarget
 
 /**
@@ -191,7 +192,7 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationElement.Tag {
     val subjectElement = kdSubjectWithText()
     val subject = when {
-        subjectElement != null -> resolveKdSubjectTarget(subjectElement)
+        subjectElement != null -> resolveKdSubjectElementId(subjectElement)
         // a tag that takes a subject but has none, e.g. a bare `@throws`
         hasKdSubject() -> throwUnresolvedDocumentationLink("@$name")
         else -> null
@@ -227,9 +228,12 @@ private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
     return resolvedElement?.let { DRI.from(it) }
 }
 
-private fun resolveKdSubjectTarget(subjectElement: PsiElement): KdDocumentationElement.Link.Target =
-    resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
-        ?: throwUnresolvedDocumentationLink(subjectElement.kdUnresolvedLinkText())
+private fun resolveKdSubjectElementId(subjectElement: PsiElement): KdElementId {
+    val linkText = subjectElement.kdUnresolvedLinkText()
+    val target = resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
+        ?: throwUnresolvedDocumentationLink(linkText)
+    return target.toKdSubjectElementId(linkText)
+}
 
 private fun PsiElement.kdUnresolvedLinkText(): String =
     when (this) {

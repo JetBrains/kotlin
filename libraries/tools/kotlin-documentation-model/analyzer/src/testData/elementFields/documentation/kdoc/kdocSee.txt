@@ -11,18 +11,12 @@ fun seeAlso(): Unit [sample//seeAlso/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Target"
-    }
+    "subject": "sample/Target"
   },
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample#seeAlso#KK4ERoLQuv0"
-    }
+    "subject": "sample#seeAlso#KK4ERoLQuv0"
   }
 ]
 
@@ -38,10 +32,7 @@ fun getTarget(): Target [sample//getTarget/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Target"
-    }
+    "subject": "sample/Target"
   }
 ]
 
@@ -57,10 +48,7 @@ val target: Target [sample//target/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Target"
-    }
+    "subject": "sample/Target"
   }
 ]
 

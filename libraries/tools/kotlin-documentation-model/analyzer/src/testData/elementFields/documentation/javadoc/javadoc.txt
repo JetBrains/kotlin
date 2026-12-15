@@ -78,10 +78,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": {
-      "kind": "element",
-      "elementId": "java.lang/IllegalStateException///PointingToDeclaration/"
-    },
+    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
     "content": [
       {
         "kind": "html",
@@ -92,10 +89,7 @@ fun m(p: Int): Int [sample/Test/m/#int/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": {
-      "kind": "element",
-      "elementId": "sample/Test///PointingToDeclaration/"
-    }
+    "subject": "sample/Test///PointingToDeclaration/"
   }
 ]
 

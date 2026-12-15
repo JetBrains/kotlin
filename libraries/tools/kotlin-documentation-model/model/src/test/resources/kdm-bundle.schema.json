@@ -1255,13 +1255,9 @@
                     "type": "string"
                 },
                 "subject": {
-                    "oneOf": [
-                        {
-                            "type": "null"
-                        },
-                        {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target"
-                        }
+                    "type": [
+                        "string",
+                        "null"
                     ]
                 },
                 "content": {
@@ -1384,13 +1380,9 @@
                     "type": "string"
                 },
                 "subject": {
-                    "oneOf": [
-                        {
-                            "type": "null"
-                        },
-                        {
-                            "$ref": "#/$defs/org.jetbrains.kotlin.documentation.KdDocumentationElement.Link.Target"
-                        }
+                    "type": [
+                        "string",
+                        "null"
                     ]
                 },
                 "content": {
