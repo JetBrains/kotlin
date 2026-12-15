@@ -2488,6 +2488,12 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
     }
 
     @Test
+    @TestMetadata("contextWithoutParentheses.kt")
+    public void testContextWithoutParentheses() {
+      run("contextWithoutParentheses.kt");
+    }
+
+    @Test
     @TestMetadata("danglingContextInFunctionType.kt")
     public void testDanglingContextInFunctionType() {
       run("danglingContextInFunctionType.kt");
