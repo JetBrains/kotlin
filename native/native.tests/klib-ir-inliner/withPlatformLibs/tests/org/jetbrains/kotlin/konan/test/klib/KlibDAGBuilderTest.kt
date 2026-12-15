@@ -5,12 +5,7 @@
 
 package org.jetbrains.kotlin.konan.test.klib
 
-import org.jetbrains.kotlin.utils.StringUtilsKt.convertLineSeparators
-import org.jetbrains.kotlin.backend.common.LegacyKlibDependencies
-import org.jetbrains.kotlin.backend.konan.library.InternalKlibDAGApi
-import org.jetbrains.kotlin.backend.konan.library.KlibDAG
-import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
-import org.jetbrains.kotlin.backend.konan.library.KlibDAGNode
+import org.jetbrains.kotlin.backend.common.*
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
 import org.jetbrains.kotlin.backend.konan.library.serialize
@@ -33,11 +28,9 @@ import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.loader.reportLoadingProblemsIfAny
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
+import org.jetbrains.kotlin.utils.StringUtilsKt.convertLineSeparators
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -48,12 +41,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import java.io.File
 import java.nio.file.Path
-import kotlin.collections.set
-import kotlin.io.path.Path
-import kotlin.io.path.absolutePathString
-import kotlin.io.path.name
-import kotlin.io.path.pathString
-import kotlin.io.path.relativeTo
+import kotlin.io.path.*
 
 @Tag("klib")
 @Execution(ExecutionMode.SAME_THREAD)

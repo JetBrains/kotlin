@@ -7,6 +7,10 @@ package org.jetbrains.kotlin.backend.konan.library
 
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
+import org.jetbrains.kotlin.backend.common.InternalKlibDAGApi
+import org.jetbrains.kotlin.backend.common.KlibDAG
+import org.jetbrains.kotlin.backend.common.KlibDAGBuilder
+import org.jetbrains.kotlin.backend.common.deserializeFrom
 import org.jetbrains.kotlin.backend.konan.serialization.IdSignaturesExtractorFromCInteropKlib
 import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KotlinLibrary
