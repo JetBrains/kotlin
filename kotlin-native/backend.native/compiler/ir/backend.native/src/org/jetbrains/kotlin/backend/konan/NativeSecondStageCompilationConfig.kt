@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder.Parameters
 import org.jetbrains.kotlin.backend.konan.library.deserialize
+import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.llvm.LlvmTargetSpec
 import org.jetbrains.kotlin.backend.konan.objcexport.ObjCEntryPoints
 import org.jetbrains.kotlin.backend.konan.objcexport.readObjCEntryPoints
@@ -498,6 +499,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
                         libraries = loadedKlibs.all,
                         onWarning = { configuration.report(PartialLinkageDiagnostics.IR_LINKER_WARNING, it) },
                         onError = ::reportDagProblemAndHaltCompilation,
+                        createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
                 ) { it.isExplicitlySpecifiedByUserInCLIArgument }
         ).build()
     }

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.konan.library.InternalKlibDAGApi
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder.Parameters
+import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.konan.library.KlibNativeDistributionLibraryProvider
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
@@ -395,6 +396,7 @@ class KlibDAGBuilderBenchmarkTest : AbstractNativeSimpleTest() {
                     libraries = allLibraries,
                     onWarning = ::fail,
                     onError = ::fail,
+                    createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
                 ) { it in roots }.apply {
                     @OptIn(InternalKlibDAGApi::class)
                     useSignatureIndices = mode.dagMode.useSignatureIndices
