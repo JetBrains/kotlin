@@ -2,6 +2,7 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("test-inputs-check")
 }
 
 dependencies {
@@ -17,6 +18,13 @@ dependencies {
     implementation(project(":kotlin-util-klib-metadata"))
 
     api(intellijCore())
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+
+    testImplementation(testFixtures(project(":compiler:psi:psi-api")))
 }
 
 kotlin {
@@ -37,4 +45,12 @@ kotlin {
 sourceSets {
     "main" { projectDefault() }
     "test" { none() }
+}
+
+projectTests {
+    testCodebaseTask(dumpDirs = emptyList()) {
+        // Forward the source-code-update flag (used by the `analysis-api-mark-internal-apis` skill) from a Gradle property to the test JVM.
+        val updateSourceCode = "kotlin.analysis.codebaseTest.internalApi.updateSourceCode"
+        systemProperty(updateSourceCode, project.providers.gradleProperty(updateSourceCode).orElse("false").get())
+    }
 }

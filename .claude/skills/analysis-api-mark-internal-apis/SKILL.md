@@ -33,6 +33,7 @@ codebase test are listed here:
 | `analysis-api-platform-interface` | `analysis/analysis-api-platform-interface`                     | `:analysis:analysis-api-platform-interface:testCodebase`                     |
 | `analysis-api-standalone-fir`     | `analysis/analysis-api-standalone/analysis-api-standalone-fir` | `:analysis:analysis-api-standalone:analysis-api-standalone-fir:testCodebase` |
 | `low-level-api-fir`               | `analysis/low-level-api-fir`                                   | `:analysis:low-level-api-fir:testCodebase`                                   |
+| `decompiler`                      | `analysis/decompiled/decompiler`                               | `:analysis:decompiled:decompiler:testCodebase`                               |
 
 Throughout this skill, `<module>` and `<gradle-task>` refer to the user's selection.
 
@@ -57,10 +58,15 @@ the `suggestedAnnotation` overrides:
 - `analysis-api-platform-interface` → always `@KaPlatformInterface`. The declarations of this module are the contract for
   platform implementations outside this repository, so their usages here don't decide anything: keep the suggestion and skip
   Phase 2 for this module.
+- `decompiler` → always `@KtImplementationDetail`. The module builds on the Kotlin PSI, so it uses the PSI markers instead of the
+  Analysis API ones; Phase 2 treats `@KtImplementationDetail` like `@KaImplementationDetail`.
 
-The set of annotations the test treats as already-marked (so they're never flagged) lives in
-[`AnalysisApiNonPublicMarkers`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AnalysisApiNonPublicMarkers.kt):
-`@KaImplementationDetail`, `@KaExperimentalApi`, `@KaPlatformInterface`, `@KaNonPublicApi`, `@KaIdeApi`, `@LLFirInternals`.
+The set of annotations the test treats as already-marked (so they're never flagged) is chosen per test through the
+`nonPublicMarkers` override; the sets live in
+[`AnalysisApiNonPublicMarkers`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AnalysisApiNonPublicMarkers.kt).
+The Analysis API modules accept `@KaImplementationDetail`, `@KaExperimentalApi`, `@KaPlatformInterface`, `@KaNonPublicApi`,
+`@KaIdeApi`, `@LLFirInternals`; `decompiler` accepts `@KtImplementationDetail`, `@KtNonPublicApi`, `@KtIdeApi`,
+`@KtExperimentalApi`, `@KtPlatformInterface`.
 The test also skips `internal`/`private` declarations, `annotation class` declarations annotated with `@RequiresOptIn`, and
 declarations carrying `override`. None of those reach this skill.
 
@@ -132,7 +138,7 @@ The test only inserts lines of the form `<indent>@<MarkerName>` directly above a
 `mcp__idea__read_file` on `<file>` and on the HEAD version via `git show HEAD:<file>`) to extract, for each insertion:
 
 - the **declaration** the annotation precedes (kind, name, FQN);
-- the **inserted annotation** — `@KaImplementationDetail` or `@LLFirInternals`.
+- the **inserted annotation** — `@KaImplementationDetail`, `@LLFirInternals` or `@KtImplementationDetail`.
 
 ### Step 2: Classify each declaration's usages
 
@@ -174,6 +180,8 @@ Tools to run the search:
 | `@LLFirInternals`         | Nowhere (only own `src/`)                                                               | **Downgrade.** Remove the inserted annotation line. Add `internal` before the declaration keyword.                                  |
 | `@LLFirInternals`         | Only inside `analysis/low-level-api-fir/` (own tests/testFixtures, no usages outside)   | **Keep.** No change. This is precisely what `@LLFirInternals` is for: making a `src/` declaration accessible to LL FIR's own tests. |
 | `@LLFirInternals`         | Anywhere outside `analysis/low-level-api-fir/`                                          | **Upgrade.** Replace the `@LLFirInternals` line with `@KaImplementationDetail`. Swap imports accordingly.                           |
+
+For `decompiler`, read `@KaImplementationDetail` in this table as `@KtImplementationDetail`.
 
 Apply edits with `mcp__idea__apply_patch`. **Import housekeeping:** when removing or replacing an annotation,
 also remove the corresponding import if no other declaration in the file still uses it. When adding `@KaImplementationDetail`,
