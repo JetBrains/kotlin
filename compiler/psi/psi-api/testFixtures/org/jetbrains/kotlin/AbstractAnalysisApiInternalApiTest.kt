@@ -26,18 +26,17 @@ import kotlin.test.fail
 /**
  * When set to `true`, [AbstractAnalysisApiInternalApiTest] writes the suggested fix to the violating source file instead of asserting via
  * [TestDataAssertions.assertEqualsToFile]. The test then throws to signal the iteration loop in the companion skill
- * `analysis-api-mark-internal-apis`. Combined with `-Pkotlin.test.instrumentation.disable.inputs.check=true`, this lets the skill drive
- * the test through the JVM's security manager.
+ * `analysis-api-mark-internal-apis`.
  */
 private val UPDATE_SOURCE_CODE: Boolean
     get() = System.getProperty("kotlin.analysis.codebaseTest.internalApi.updateSourceCode").toBoolean()
 
 /**
- * A base test for verifying that public declarations in an Analysis API implementation module are marked to keep them out of the public
- * Analysis API surface.
+ * A base test for verifying that public declarations in an Analysis API module outside the public Analysis API surface (an implementation
+ * module or the platform interface) are marked to keep them out of that surface.
  *
- * While an Analysis API client will not necessarily depend on an implementation module, it is good practice for avoiding implementation
- * leaks if such a dependency exists.
+ * While an Analysis API client will not necessarily depend on such a module, it is good practice for avoiding leaks if such a dependency
+ * exists.
  *
  * A declaration is considered marked when any of the following holds:
  *
@@ -72,7 +71,7 @@ abstract class AbstractAnalysisApiInternalApiTest : AbstractAnalysisApiCodebaseV
 
     /**
      * Returns `true` if [declaration] should be exempt from the marker requirement. Override this for declarations that intentionally form
-     * a part of the public Analysis API surface despite living in an implementation module (and therefore must remain unmarked).
+     * a part of the public Analysis API surface despite living in a module checked by this test (and therefore must remain unmarked).
      *
      * The default returns `false`, treating no declaration as exempt.
      */
@@ -174,7 +173,7 @@ abstract class AbstractAnalysisApiInternalApiTest : AbstractAnalysisApiCodebaseV
         val declarations = if (count == 1) "declaration" else "declarations"
         val markerAnnotations = INTERNAL_API_MARKER_ANNOTATIONS.joinToString(", ") { "`@$it`" }
         return """
-            |Found $count unmarked public $declarations in this file. Public declarations in Analysis API implementation modules must be 
+            |Found $count unmarked public $declarations in this file. Public declarations in this module must be
             |marked with `internal`, `private`, or one of: $markerAnnotations.
             |
             |Accepting the suggested change inserts the recommended marker annotation. If a declaration has no callers outside its

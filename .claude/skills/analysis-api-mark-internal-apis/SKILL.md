@@ -27,11 +27,12 @@ for the full annotation guide and placement rules.
 Use `AskUserQuestion` to present a selection of modules. The user must pick one. Only modules that have a per-module
 codebase test are listed here:
 
-| Choice                        | Module path (project-relative)                                 | Gradle codebase test task                                                    |
-|-------------------------------|----------------------------------------------------------------|------------------------------------------------------------------------------|
-| `analysis-api-fir`            | `analysis/analysis-api-fir`                                    | `:analysis:analysis-api-fir:testCodebase`                                    |
-| `analysis-api-standalone-fir` | `analysis/analysis-api-standalone/analysis-api-standalone-fir` | `:analysis:analysis-api-standalone:analysis-api-standalone-fir:testCodebase` |
-| `low-level-api-fir`           | `analysis/low-level-api-fir`                                   | `:analysis:low-level-api-fir:testCodebase`                                   |
+| Choice                            | Module path (project-relative)                                 | Gradle codebase test task                                                    |
+|-----------------------------------|----------------------------------------------------------------|------------------------------------------------------------------------------|
+| `analysis-api-fir`                | `analysis/analysis-api-fir`                                    | `:analysis:analysis-api-fir:testCodebase`                                    |
+| `analysis-api-platform-interface` | `analysis/analysis-api-platform-interface`                     | `:analysis:analysis-api-platform-interface:testCodebase`                     |
+| `analysis-api-standalone-fir`     | `analysis/analysis-api-standalone/analysis-api-standalone-fir` | `:analysis:analysis-api-standalone:analysis-api-standalone-fir:testCodebase` |
+| `low-level-api-fir`               | `analysis/low-level-api-fir`                                   | `:analysis:low-level-api-fir:testCodebase`                                   |
 
 Throughout this skill, `<module>` and `<gradle-task>` refer to the user's selection.
 
@@ -53,6 +54,9 @@ the `suggestedAnnotation` overrides:
   `isExempt` override — that package is a public surface so its declarations are never flagged and never reach this skill.
 - `low-level-api-fir` → `@KaImplementationDetail` for declarations in `org.jetbrains.kotlin.analysis.low.level.api.fir.api`
   (and subpackages); `@LLFirInternals` for everything else.
+- `analysis-api-platform-interface` → always `@KaPlatformInterface`. The declarations of this module are the contract for
+  platform implementations outside this repository, so their usages here don't decide anything: keep the suggestion and skip
+  Phase 2 for this module.
 
 The set of annotations the test treats as already-marked (so they're never flagged) lives in
 [`AnalysisApiNonPublicMarkers`](../../../compiler/psi/psi-api/testFixtures/org/jetbrains/kotlin/AnalysisApiNonPublicMarkers.kt):
@@ -89,15 +93,11 @@ Replace any manual scan. The test discovers and annotates one violating file per
 ### Step 1: Invoke the test with auto-apply enabled
 
 ```bash
-./gradlew <gradle-task> \
-    -Pkotlin.analysis.codebaseTest.internalApi.updateSourceCode=true \
-    -Pkotlin.test.instrumentation.disable.inputs.check=true
+./gradlew <gradle-task> -Pkotlin.analysis.codebaseTest.internalApi.updateSourceCode=true
 ```
 
-- `kotlin.analysis.codebaseTest.internalApi.updateSourceCode=true` flips the abstract test into write-back mode: it writes
-  the suggested fix to the violating source file, then throws to stop iteration.
-- `kotlin.test.instrumentation.disable.inputs.check=true` disables the test-input security manager so the test JVM is
-  allowed to write to source files.
+`kotlin.analysis.codebaseTest.internalApi.updateSourceCode=true` flips the abstract test into write-back mode: it writes
+the suggested fix to the violating source file, then throws to stop iteration.
 
 ### Step 2: Interpret the outcome
 
@@ -211,7 +211,7 @@ the changes (missing imports, opt-in requirements introduced by the new annotati
 
 ## Phase 4: Loop
 
-Re-run **Phase 1 Step 1** with the same flags. There are three outcomes:
+Re-run **Phase 1 Step 1** with the same flag. There are three outcomes:
 
 - **Test passes** → proceed to Phase 5.
 - **Test fails on the same file you just processed** → something went wrong (the downgrade/upgrade may have re-introduced a

@@ -54,5 +54,9 @@ sourceSets {
 }
 
 projectTests {
-    testCodebaseTask(dumpDirs = listOf("api", "api-unstable"))
+    testCodebaseTask(dumpDirs = listOf("api", "api-unstable")) {
+        // Forward the source-code-update flag (used by the `analysis-api-mark-internal-apis` skill) from a Gradle property to the test JVM.
+        val updateSourceCode = "kotlin.analysis.codebaseTest.internalApi.updateSourceCode"
+        systemProperty(updateSourceCode, project.providers.gradleProperty(updateSourceCode).orElse("false").get())
+    }
 }

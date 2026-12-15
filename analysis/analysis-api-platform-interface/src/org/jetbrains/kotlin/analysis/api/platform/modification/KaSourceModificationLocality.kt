@@ -5,13 +5,17 @@
 
 package org.jetbrains.kotlin.analysis.api.platform.modification
 
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
+
 /**
  * [KaSourceModificationLocality] describes the scope of effect of a source modification detected by [KaSourceModificationService].
  */
+@KaPlatformInterface
 public sealed interface KaSourceModificationLocality {
     /**
      * A change that has no effect on cached information.
      */
+    @KaPlatformInterface
     public interface Invisible : KaSourceModificationLocality
 
     /**
@@ -29,6 +33,7 @@ public sealed interface KaSourceModificationLocality {
      * Whitespace modification can occur in any location. Even if it occurs outside a declaration, whitespace modification only affects its
      * containing declaration or the file itself, not the whole module.
      */
+    @KaPlatformInterface
     public interface Whitespace : KaSourceModificationLocality
 
     /**
@@ -55,6 +60,7 @@ public sealed interface KaSourceModificationLocality {
      * This will change the return type of `z` as it does not have an explicit type.
      * So, it is an **out-of-block modification**.
      */
+    @KaPlatformInterface
     public interface InBlock : KaSourceModificationLocality
 
     /**
@@ -90,5 +96,6 @@ public sealed interface KaSourceModificationLocality {
      * Generally, all modifications that happen outside the body of a callable declaration (functions, accessors, or properties) with an
      * explicit type are considered **out-of-block**.
      */
+    @KaPlatformInterface
     public interface OutOfBlock : KaSourceModificationLocality
 }

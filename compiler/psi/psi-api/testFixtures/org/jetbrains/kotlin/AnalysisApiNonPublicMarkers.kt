@@ -10,7 +10,7 @@ package org.jetbrains.kotlin
  * interface, IDE API, and so on).
  *
  * These names are recognized by [AbstractAnalysisApiInternalApiTest] when deciding whether a public declaration in an Analysis API
- * implementation module is properly hidden from the public API surface.
+ * implementation module or in the platform interface is properly hidden from the public API surface.
  *
  * String literals are used because this file lives in `compiler/psi/psi-api/testFixtures` and therefore cannot reference annotation
  * classes from the `analysis-api` module without introducing a dependency cycle.

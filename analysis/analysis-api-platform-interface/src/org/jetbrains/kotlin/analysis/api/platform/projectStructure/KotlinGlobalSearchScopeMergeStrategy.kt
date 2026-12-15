@@ -37,6 +37,7 @@ public interface KotlinGlobalSearchScopeMergeStrategy<T : Any> : KotlinPlatformC
     public fun uniteScopes(scopes: List<T>, project: Project): List<GlobalSearchScope>
 
     @KaPlatformInterface
+    @KaExperimentalApi
     public companion object {
         public val EP_NAME: ExtensionPointName<KotlinGlobalSearchScopeMergeStrategy<*>> =
             ExtensionPointName("org.jetbrains.kotlin.kotlinGlobalSearchScopeMergeStrategy")

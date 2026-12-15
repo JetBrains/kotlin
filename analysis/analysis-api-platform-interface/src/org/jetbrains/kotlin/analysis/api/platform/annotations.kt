@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.analysis.api.platform
 
+import org.jetbrains.kotlin.analysis.api.KaPlatformInterface
+
 /**
  * A property annotated with [KaCachedService] stores a cached IntelliJ project or application service, or an object with a reference to
  * such a service.
@@ -22,5 +24,6 @@ package org.jetbrains.kotlin.analysis.api.platform
  * The [KaCachedService] annotation itself is currently not enforced by any checkers or inspections, but it serves as an anchor for
  * documentation and improves discoverability of cached services.
  */
+@KaPlatformInterface
 @Target(allowedTargets = [AnnotationTarget.PROPERTY, AnnotationTarget.FIELD])
 public annotation class KaCachedService
