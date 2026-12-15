@@ -50,6 +50,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompletionExtensionCandidateChe
   }
 
   @Test
+  @TestMetadata("beforeArgumentList.kt")
+  public void testBeforeArgumentList() {
+    run("beforeArgumentList.kt");
+  }
+
+  @Test
+  @TestMetadata("binaryLibrary.kt")
+  public void testBinaryLibrary() {
+    run("binaryLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("boundCallableReference.kt")
   public void testBoundCallableReference() {
     run("boundCallableReference.kt");
@@ -71,6 +83,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompletionExtensionCandidateChe
   @TestMetadata("constructorPropertyOfFunctionalType.kt")
   public void testConstructorPropertyOfFunctionalType() {
     run("constructorPropertyOfFunctionalType.kt");
+  }
+
+  @Test
+  @TestMetadata("errorSafeCall.kt")
+  public void testErrorSafeCall() {
+    run("errorSafeCall.kt");
   }
 
   @Test
@@ -128,6 +146,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompletionExtensionCandidateChe
   }
 
   @Test
+  @TestMetadata("otherFile.kt")
+  public void testOtherFile() {
+    run("otherFile.kt");
+  }
+
+  @Test
+  @TestMetadata("otherModule.kt")
+  public void testOtherModule() {
+    run("otherModule.kt");
+  }
+
+  @Test
   @TestMetadata("safeCall.kt")
   public void testSafeCall() {
     run("safeCall.kt");
@@ -137,6 +167,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompletionExtensionCandidateChe
   @TestMetadata("severalImplicitReceivers.kt")
   public void testSeveralImplicitReceivers() {
     run("severalImplicitReceivers.kt");
+  }
+
+  @Test
+  @TestMetadata("severalTypeParameters.kt")
+  public void testSeveralTypeParameters() {
+    run("severalTypeParameters.kt");
   }
 
   @Test
@@ -161,5 +197,11 @@ public class FirIdeNormalAnalysisSourceLikeModuleCompletionExtensionCandidateChe
   @TestMetadata("unstableSmartCast.kt")
   public void testUnstableSmartCast() {
     run("unstableSmartCast.kt");
+  }
+
+  @Test
+  @TestMetadata("valueParameters.kt")
+  public void testValueParameters() {
+    run("valueParameters.kt");
   }
 }

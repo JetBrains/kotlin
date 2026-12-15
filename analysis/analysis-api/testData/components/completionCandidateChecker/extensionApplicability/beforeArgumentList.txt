@@ -1,0 +1,5 @@
+fun A.onA()
+  NonApplicable
+
+fun B.onB()
+  NonApplicable

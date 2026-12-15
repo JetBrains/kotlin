@@ -1,0 +1,4 @@
+fun A.onA()
+  ApplicableAsExtensionCallable
+    receiverCastRequired: false
+    substitutor: <empty substitutor>
