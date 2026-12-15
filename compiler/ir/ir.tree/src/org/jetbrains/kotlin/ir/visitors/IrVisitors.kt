@@ -6,9 +6,11 @@
 package org.jetbrains.kotlin.ir.visitors
 
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.IrElementBase
 
 fun IrElement.acceptVoid(visitor: IrVisitorVoid) {
-    accept(visitor, null)
+    // Cast to IrElementBase to avoid invokeinterface, which is slow.
+    (this as IrElementBase).accept(visitor, null)
 }
 
 fun IrElement.acceptVoid(visitor: IrTypeVisitorVoid) {
@@ -20,7 +22,8 @@ fun IrElement.acceptVoid(visitor: IrTypeTransformerVoid) {
 }
 
 fun IrElement.acceptChildrenVoid(visitor: IrVisitorVoid) {
-    acceptChildren(visitor, null)
+    // Cast to IrElementBase to avoid invokeinterface, which is slow.
+    (this as IrElementBase).acceptChildren(visitor, null)
 }
 
 fun IrElement.acceptChildrenVoid(visitor: IrTypeVisitorVoid) {
