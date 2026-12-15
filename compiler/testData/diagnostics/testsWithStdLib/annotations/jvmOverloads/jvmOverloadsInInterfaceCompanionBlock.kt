@@ -1,19 +1,19 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
 // ISSUE: KT-90185
 
 interface I {
     companion {
-        <!OVERLOADS_INTERFACE!>@JvmOverloads<!>
+        @JvmOverloads
         fun withDefaults(a: Int = 1, b: Int = 2) = a + b
 
-        <!OVERLOADS_INTERFACE!>@JvmOverloads<!>
+        @JvmOverloads
         internal fun internalFun(a: Int = 1) = a
 
-        <!OVERLOADS_INTERFACE!>@JvmOverloads<!>
+        <!OVERLOADS_PRIVATE!>@JvmOverloads<!>
         private fun privateFun(a: Int = 1) = a
 
-        <!OVERLOADS_INTERFACE!>@JvmOverloads<!>
+        <!OVERLOADS_WITHOUT_DEFAULT_ARGUMENTS!>@JvmOverloads<!>
         fun withoutDefaults(a: Int) = a
     }
 }
@@ -22,7 +22,7 @@ fun interface FunInterface {
     fun run()
 
     companion {
-        <!OVERLOADS_INTERFACE!>@JvmOverloads<!>
+        @JvmOverloads
         fun withDefaults(a: Int = 1) = a
     }
 }

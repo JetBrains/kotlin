@@ -2,8 +2,6 @@
 // CHECK_BYTECODE_LISTING
 // LANGUAGE: +CompanionBlocks +CompanionExtensions
 // ISSUE: KT-90185
-// IGNORE_BACKEND: JVM
-// ^ OVERLOADS_INTERFACE is reported on companion block members
 
 // FILE: J.java
 
