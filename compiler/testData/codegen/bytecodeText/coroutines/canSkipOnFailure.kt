@@ -24,6 +24,20 @@ suspend fun baz() {
 
 fun builder(c: suspend () -> Unit) {}
 
+// Not generated in the template classes: the inliner can regenerate their state machines.
+inline fun inlineBuilder(crossinline c: suspend () -> Unit) = builder { c(); c() }
+
+interface Runner {
+    suspend fun run()
+}
+
+inline fun inlineRunner(crossinline c: suspend () -> Unit) = object : Runner {
+    override suspend fun run() { c(); c() }
+}
+
+// Not generated: the call site is inline, so the inliner can regenerate the state machine again.
+inline fun nestedInlineBuilder(crossinline c: suspend () -> Unit) = inlineBuilder { foo(); c() }
+
 fun test() {
     // Generated.
     builder {
@@ -38,6 +52,9 @@ fun test() {
         }
         foo()
     }
+    // Generated in the regenerated lambda and in the continuation of the regenerated object.
+    inlineBuilder { foo() }
+    inlineRunner { foo() }
 }
 
-// 3 protected final synthetic canSkipOnFailure\(\)Z
+// 5 protected final synthetic canSkipOnFailure\(\)Z

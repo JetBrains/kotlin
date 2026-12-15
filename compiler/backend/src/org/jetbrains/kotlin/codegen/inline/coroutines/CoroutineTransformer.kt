@@ -34,19 +34,7 @@ class CoroutineTransformer(
     // filled by CoroutineTransformerMethodVisitor when it generates a state machine for a node being transformed
     private val methodsWithGeneratedStateMachine = hashSetOf<MethodKey>()
 
-    fun shouldSkip(node: MethodNode): Boolean = hasForInlineCopy(node) || isRegeneratedWithStateMachine(node)
-
-    private fun hasForInlineCopy(node: MethodNode): Boolean =
-        methods.any { it.name == node.name + FOR_INLINE_SUFFIX && it.desc == node.desc }
-
-    // The state machine generation writes this method again for the new states. A copy would be a duplicate.
-    private fun isRegeneratedWithStateMachine(node: MethodNode): Boolean {
-        if (node.name != CAN_SKIP_ON_FAILURE_METHOD_NAME || node.desc != "()Z") return false
-        // The state machine of a named function is in the outer class, so it is not in `methods`.
-        // Its generation writes this method into the builder of this continuation class.
-        if (isContinuationNotLambda()) return true
-        return methods.any { shouldGenerateStateMachine(it) }
-    }
+    fun shouldSkip(node: MethodNode): Boolean = methods.any { it.name == node.name + FOR_INLINE_SUFFIX && it.desc == node.desc }
 
     fun shouldGenerateStateMachine(node: MethodNode): Boolean {
         // Continuations are similar to lambdas from bird's view, but we should never generate state machine for them
@@ -104,6 +92,7 @@ class CoroutineTransformer(
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
                 sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
                 config = inliningContext.config,
+                canBeRegeneratedByInliner = generateForInline,
             )
 
             if (generateForInline)
@@ -134,6 +123,7 @@ class CoroutineTransformer(
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
                 sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
                 config = inliningContext.config,
+                canBeRegeneratedByInliner = generateForInline,
                 needDispatchReceiver = true,
                 internalNameForDispatchReceiver = classBuilder.thisName,
             )

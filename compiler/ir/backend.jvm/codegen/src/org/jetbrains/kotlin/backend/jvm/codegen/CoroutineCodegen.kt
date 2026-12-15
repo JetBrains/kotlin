@@ -57,6 +57,7 @@ internal fun MethodNode.acceptWithStateMachine(
         lineNumber = lineNumber,
         sourceFile = classCodegen.irClass.file.name, // SuspendLambda.invokeSuspend is not suspend
         config = context.config,
+        canBeRegeneratedByInliner = irFunction.isSuspendCapturingCrossinline(),
         needDispatchReceiver = irFunction.isSuspend && (irFunction.dispatchReceiverParameter != null
                 || irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION),
         internalNameForDispatchReceiver = classCodegen.type.internalName,

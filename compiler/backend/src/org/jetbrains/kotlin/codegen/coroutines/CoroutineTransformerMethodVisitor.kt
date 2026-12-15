@@ -68,6 +68,8 @@ class CoroutineTransformerMethodVisitor(
     private val lineNumber: Int,
     private val sourceFile: String,
     private val config: JvmBackendConfig,
+    // The inliner can generate a new state machine for this method from its `$$forInline` copy.
+    private val canBeRegeneratedByInliner: Boolean,
     // It's only matters for named functions, may differ from '!isStatic(access)' in case of DefaultImpls
     private val needDispatchReceiver: Boolean = false,
     // May differ from containingClassInternalName in case of DefaultImpls
@@ -145,7 +147,7 @@ class CoroutineTransformerMethodVisitor(
 
         shouldHoistThrowOnFailure = !isForNamedFunction && suspensionPoints.none { it.hasEnclosingTryCatch }
 
-        if (config.generateCanSkipOnFailure) {
+        if (config.generateCanSkipOnFailure && !canBeRegeneratedByInliner) {
             generateCanSkipOnFailure(suspensionPoints)
         }
 
@@ -1522,6 +1524,10 @@ class CoroutineTransformerMethodVisitor(
      * }
      * ```
      * The method is not generated if all values are `false` (as it is default implementation already provided by base class).
+     *
+     * The method is also not generated if the inliner can regenerate the state machine, because the new states can differ,
+     * while compiler would copy the existing implementation. The only way to have such a class in non-regenerated way,
+     * is to call it from Java of from super-interface without inlining. It's fine to skip optimization in such cases.
      */
     private fun generateCanSkipOnFailure(suspensionPoints: List<SuspensionPoint>) {
         // State 0 of a lambda is the entry point, which is outside of try blocks.

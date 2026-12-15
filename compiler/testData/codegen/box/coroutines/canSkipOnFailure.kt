@@ -35,7 +35,7 @@ suspend fun suspendInCatch(): String =
     try {
         throw IllegalStateException()
     } catch (e: IllegalStateException) {
-        level2()
+        level2() + "c"
     }
 
 suspend fun suspendInCatchWithFinally(): String {
@@ -121,8 +121,42 @@ suspend fun manyStates(): String {
     return s
 }
 
-fun checkManyStates(name: String, block: suspend () -> String, caughtAt: Set<Int>): String? {
-    for (failAt in 0..6) {
+// Most resume points are outside of try, so canSkipOnFailure returns true by default and checks only state 4.
+suspend fun mostlySkippable(): String {
+    var s = level2() + level2() + level2()
+    s += try {
+        level2()
+    } catch (e: TestException) {
+        "c"
+    }
+    return s + level2() + level2()
+}
+
+// Most resume points are outside of try, so canSkipOnFailure returns true by default and checks states 5 and 6 in a lookupswitch.
+suspend fun mostlySkippableWithFinally(): String {
+    var s = level2() + level2() + level2() + level2()
+    s += try {
+        level2()
+    } catch (e: TestException) {
+        "c"
+    }
+    s += try {
+        level2()
+    } finally {
+        log.append("F")
+    }
+    return s + level2() + level2()
+}
+
+fun checkManyStates(
+    name: String,
+    block: suspend () -> String,
+    resumePoints: Int,
+    caughtAt: Set<Int>,
+    finallyFrom: Int = Int.MAX_VALUE,
+): String? {
+    for (failAt in 0 until resumePoints) {
+        log.clear()
         val ex = TestException()
         val result = runAt(block, failAt, ex)
         if (failAt in caughtAt) {
@@ -130,6 +164,8 @@ fun checkManyStates(name: String, block: suspend () -> String, caughtAt: Set<Int
         } else {
             if (result.exceptionOrNull() !== ex) return "FAIL $name $failAt: $result"
         }
+        val expectedLog = if (failAt >= finallyFrom) "F" else ""
+        if (log.toString() != expectedLog) return "FAIL $name $failAt: log is '$log'"
     }
     return null
 }
@@ -147,7 +183,7 @@ fun box(): String {
     check("catch with finally") { suspendInCatchWithFinally() }?.let { return it }
     if (log.toString() != "FFGG") return "FAIL catch with finally: $log"
 
-    checkManyStates("named", { manyStates() }, setOf(2, 4, 5, 6))?.let { return it }
+    checkManyStates("named", { manyStates() }, 7, setOf(2, 4, 5, 6))?.let { return it }
     checkManyStates("lambda", {
         var s = level2() + level2()
         s += try {
@@ -162,7 +198,33 @@ fun box(): String {
             s += "c2"
         }
         s
-    }, setOf(2, 4, 5, 6))?.let { return it }
+    }, 7, setOf(2, 4, 5, 6))?.let { return it }
+
+    checkManyStates("mostly skippable", { mostlySkippable() }, 6, setOf(3))?.let { return it }
+    checkManyStates("mostly skippable lambda", {
+        var s = level2() + level2() + level2()
+        s += try {
+            level2()
+        } catch (e: TestException) {
+            "c"
+        }
+        s + level2() + level2()
+    }, 6, setOf(3))?.let { return it }
+    checkManyStates("mostly skippable with finally", { mostlySkippableWithFinally() }, 8, setOf(4), finallyFrom = 4)?.let { return it }
+    checkManyStates("mostly skippable with finally lambda", {
+        var s = level2() + level2() + level2() + level2()
+        s += try {
+            level2()
+        } catch (e: TestException) {
+            "c"
+        }
+        s += try {
+            level2()
+        } finally {
+            log.append("F")
+        }
+        s + level2() + level2()
+    }, 8, setOf(4), finallyFrom = 4)?.let { return it }
 
     val ex = TestException()
     val caught = run({
