@@ -54,14 +54,15 @@ internal class ClasspathSnapshotBasedImpactDeterminer (
     }
 }
 
-private fun DirtyData.toChangesEither(): ChangesEither.Known {
+// TODO(KT-92167): Move `toChangesEither` and `toChangeInfoList` to libraryDiff/, they are shared with klibs
+internal fun DirtyData.toChangesEither(): ChangesEither.Known {
     return ChangesEither.Known(
         lookupSymbols = dirtyLookupSymbols,
         fqNames = dirtyClassesFqNames + dirtyClassesFqNamesForceRecompile
     )
 }
 
-private fun ProgramSymbolSet.toChangeInfoList(): List<ChangeInfo> {
+internal fun ProgramSymbolSet.toChangeInfoList(): List<ChangeInfo> {
     val changes = mutableListOf<ChangeInfo>()
     classes.forEach { classId ->
         // It's important to set `areSubclassesAffected = true` when we don't know
