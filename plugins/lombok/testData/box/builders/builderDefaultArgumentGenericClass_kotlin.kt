@@ -1,6 +1,5 @@
 // ISSUE: KT-92742
 // WITH_STDLIB
-// IGNORE_BACKEND: JVM
 import lombok.Builder
 import kotlin.test.assertEquals
 

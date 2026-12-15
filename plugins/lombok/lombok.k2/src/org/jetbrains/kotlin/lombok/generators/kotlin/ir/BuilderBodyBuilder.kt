@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.lombok.generators.kotlin.ir
 
 import org.jetbrains.kotlin.backend.common.ir.ValueRemapper
-import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -20,6 +19,7 @@ import org.jetbrains.kotlin.ir.expressions.IrBranch
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
+import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
@@ -38,9 +38,13 @@ import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.findDeclaration
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
+import org.jetbrains.kotlin.ir.util.IrTypeParameterRemapper
+import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.getSimpleFunction
 import org.jetbrains.kotlin.ir.util.isNullable
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.remapTypes
+import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.LombokNames
@@ -179,14 +183,24 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         val singularFieldNames = builderClass.singularFieldNames()
         val regularParameters = callable.parameters.filter { it.kind == IrParameterKind.Regular }
 
+        val typeRemapper = IrTypeParameterRemapper(
+            (if (callable is IrConstructor) entityClass.typeParameters else callable.typeParameters)
+                .zip(builderClass.typeParameters).toMap()
+        )
         val resolvedValues = mutableMapOf<IrValueSymbol, IrValueSymbol>()
+        val receiverMapping = mutableMapOf<IrValueSymbol, () -> IrExpression>()
+        val receiverSymbol = (callable as? IrSimpleFunction)?.dispatchReceiverParameter?.symbol
+        if (receiverSymbol != null) {
+            receiverMapping[receiverSymbol] = { irEntityFunctionReceiver(callable, entityClass) }
+        }
+        val valueRemapper = DefaultValueRemapper(resolvedValues, receiverMapping)
         val processedNames = mutableSetOf<Name>()
         // Code for constructor parameters: generate values ...
         for (parameter in regularParameters) {
             val value = buildSingularOrRegularValue(
                 builderClass, declaration, thisParameter,
-                parameter.name, parameter.type, parameter.defaultValue,
-                singularFieldNames, build.useGuavaForSingular, resolvedValues
+                parameter.name, typeRemapper.remapType(parameter.type), parameter.defaultValue,
+                singularFieldNames, build.useGuavaForSingular, valueRemapper, typeRemapper
             ) ?: continue
             val temp = irTemporary(value, nameHint = parameter.name.identifier)
             resolvedValues[parameter.symbol] = temp.symbol
@@ -218,9 +232,9 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             val value = buildSingularOrRegularValue(
                 builderClass, declaration, thisParameter,
                 builderProperty.name,
-                entityProperty.backingField?.type ?: entityProperty.getter!!.returnType,
+                typeRemapper.remapType(entityProperty.backingField?.type ?: entityProperty.getter!!.returnType),
                 entityProperty.backingField?.initializer,
-                singularFieldNames, build.useGuavaForSingular, resolvedValues
+                singularFieldNames, build.useGuavaForSingular, valueRemapper, typeRemapper
             ) ?: continue
             entityPropertyValues[entityProperty] = value
         }
@@ -253,7 +267,8 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         itemDefaultValue: IrExpressionBody?,
         singularFieldNames: Set<Name>,
         useGuavaForSingular: Boolean,
-        resolvedValues: Map<IrValueSymbol, IrValueSymbol>,
+        valueRemapper: DefaultValueRemapper,
+        typeRemapper: TypeRemapper,
     ): IrExpression? {
         val field = builderClass.findBuilderField(itemName) ?: return null
         val fieldRead = irGetField(irGet(thisParameter), field)
@@ -262,7 +277,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
                 buildSingularResult(field, thisParameter, itemType, useGuavaForSingular)
             else -> builderClass.defaultFlagField(itemName)?.let { flagField ->
                 buildDefaultOrSetValue(
-                    declaration, itemDefaultValue, itemType, flagField, thisParameter, fieldRead, resolvedValues
+                    declaration, itemDefaultValue, itemType, flagField, thisParameter, fieldRead, valueRemapper, typeRemapper
                 )
             } ?: fieldRead
         }
@@ -272,7 +287,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
      * Generate a value for a non-singular builder item.
      *
      * The generated code looks as follows:
-     * `if ($set) field else <default expression, with earlier-item references resolved to their temps>`.
+     * `if ($set) field else <default expression, relocated into `build()` by [relocation]>`.
      */
     private fun IrBlockBodyBuilder.buildDefaultOrSetValue(
         declaration: IrSimpleFunction,
@@ -281,18 +296,43 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         flagField: IrField,
         thisParameter: IrValueParameter,
         fieldRead: IrExpression,
-        resolvedValues: Map<IrValueSymbol, IrValueSymbol>,
+        valueRemapper: DefaultValueRemapper,
+        typeRemapper: TypeRemapper,
     ): IrExpression {
         val defaultExpression = defaultValue?.expression ?: return fieldRead
-        val copiedDefault = defaultExpression
-            .deepCopyWithSymbols(initialParent = declaration)
-            .transform(ValueRemapper(resolvedValues), null)
+        val copiedDefault = valueRemapper.remap(defaultExpression, declaration).also { it.remapTypes(typeRemapper) }
         return irIfThenElse(
             valueType,
             irGetField(irGet(thisParameter), flagField),
             fieldRead,
             copiedDefault,
         )
+    }
+
+    /**
+     * Moves default values of the callee `build()` invokes (a constructor parameter's or a function parameter's default
+     * argument, or a body property's initializer) into `build()`, where the callee's own declarations are out of scope:
+     *  - its value parameters are replaced via [resolvedValues] with the temporaries holding their already computed values;
+     *  - its dispatch receiver (the entity instance for a member function, the companion object for a companion one)
+     *    is replaced with the expression `build()` reaches the same receiver with, see [receiverMapping].
+     */
+    private class DefaultValueRemapper(
+        private val resolvedValues: Map<IrValueSymbol, IrValueSymbol>,
+        private val receiverMapping: Map<IrValueSymbol, () -> IrExpression>,
+    ) {
+        fun remap(expression: IrExpression, initialParent: IrSimpleFunction): IrExpression {
+            var copy = expression
+                .deepCopyWithSymbols(initialParent)
+                .transform(ValueRemapper(resolvedValues), null)
+            if (receiverMapping.isNotEmpty()) {
+                copy = copy.transform(object : IrElementTransformerVoid() {
+                    override fun visitGetValue(expression: IrGetValue): IrExpression {
+                        return receiverMapping[expression.symbol]?.invoke() ?: super.visitGetValue(expression)
+                    }
+                }, null)
+            }
+            return copy
+        }
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
@@ -966,13 +1006,19 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         if (callable is IrConstructor) return irConstruct(declaration, callable)
 
         val function = callable as IrSimpleFunction
-        val owner = function.parent as IrClass
-        // A companion factory is reached through the companion object itself; a plain member function through
-        // the entity instance `builder()` was called on, which an inner builder class holds as its outer `this`.
-        val receiver = if (owner == entityClass) irGet(entityClass.thisReceiver!!) else irGetObject(owner.symbol)
         return irCall(function.symbol, declaration.returnType, builderClass.typeParameters.map { it.defaultType }).apply {
-            arguments[0] = receiver
+            arguments[0] = irEntityFunctionReceiver(function, entityClass)
         }
+    }
+
+    /**
+     * The receiver `build()` invokes the `@Builder`-annotated [function] on. A companion factory is reached through
+     * the companion object itself; a plain member function through the entity instance `builder()` was called on,
+     * which an inner builder class holds as its outer `this`.
+     */
+    private fun IrBuilderWithScope.irEntityFunctionReceiver(function: IrSimpleFunction, entityClass: IrClass): IrExpression {
+        val owner = function.parent as IrClass
+        return if (owner == entityClass) irGet(entityClass.thisReceiver!!) else irGetObject(owner.symbol)
     }
 
     private val IrMetadataSourceOwner.correspondsToForPropertyWhichIsNotIncludedIntoBuilder: Boolean
