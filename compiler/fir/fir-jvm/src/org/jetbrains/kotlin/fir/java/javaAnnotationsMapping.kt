@@ -65,11 +65,18 @@ internal fun Iterable<JavaAnnotation>.convertAnnotationsToFir(
 ): List<FirAnnotation> {
     var annotationWithJavaTarget: FirAnnotation? = null
     var annotationWithKotlinTarget: FirAnnotation? = null
+    val hasKotlinDeprecated = any { it.classId == StandardClassIds.Annotations.Deprecated }
     val result = buildList {
-        var isDeprecated = false
+        var isDeprecated = hasKotlinDeprecated
 
-        this@convertAnnotationsToFir.mapTo(this) {
-            if (it.isJavaDeprecatedAnnotation()) isDeprecated = true
+        this@convertAnnotationsToFir.mapNotNullTo(this) {
+            if (it.isJavaDeprecatedAnnotation()) {
+                if (hasKotlinDeprecated) {
+                    // Severity of Kotlin deprecation cannot be lesser than the one in Java, so we can always preserve it
+                    return@mapNotNullTo null
+                }
+                isDeprecated = true
+            }
             val firAnnotationCall = it.toFirAnnotation(session, source)
             if (firAnnotationCall.resolvedType.classId == StandardClassIds.Annotations.Target) {
                 val unmappedKotlinAnnotation = it.classId == StandardClassIds.Annotations.Target
