@@ -29,6 +29,6 @@ data class KdConstructor(
     val deprecated: KdDeprecated?,
     val throws: List<KdThrows>,
     val annotations: List<KdAnnotation>,
-    val documentation: List<KdDocumentationElement> = emptyList(),
-    val tags: List<KdDocumentationElement.Tag> = emptyList(),
+    val documentation: List<KdDocumentationNode> = emptyList(),
+    val tags: List<KdDocumentationNode.Tag> = emptyList(),
 ) : KdElement()

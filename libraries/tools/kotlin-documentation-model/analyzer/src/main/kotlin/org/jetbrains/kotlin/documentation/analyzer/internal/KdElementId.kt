@@ -12,7 +12,7 @@ import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.links.PointingToGenericParameters
 import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.kotlin.documentation.KdElementId
-import org.jetbrains.kotlin.documentation.KdDocumentationElement
+import org.jetbrains.kotlin.documentation.KdDocumentationLinkTarget
 
 /**
  * A [DRI] (Dokka Resource Identifier) already uniquely and deterministically identifies a declaration independently
@@ -30,13 +30,13 @@ internal fun DRI.toKdElementId(): KdElementId = KdElementId(toString())
  * Parameter targets are represented structurally instead of being encoded in the opaque [KdElementId] string.
  */
 @OptIn(ExperimentalDokkaApi::class)
-internal fun DRI.toKdDocumentationLinkTarget(): KdDocumentationElement.Link.Target =
+internal fun DRI.toKdDocumentationLinkTarget(): KdDocumentationLinkTarget =
     when (val target = this.target) {
-        is PointingToCallableParameters -> KdDocumentationElement.Link.Target.ValueParameter(target.parameterIndex)
-        is PointingToContextParameters -> KdDocumentationElement.Link.Target.ContextParameter(target.parameterIndex)
-        is PointingToGenericParameters -> KdDocumentationElement.Link.Target.TypeParameter(
+        is PointingToCallableParameters -> KdDocumentationLinkTarget.ValueParameter(target.parameterIndex)
+        is PointingToContextParameters -> KdDocumentationLinkTarget.ContextParameter(target.parameterIndex)
+        is PointingToGenericParameters -> KdDocumentationLinkTarget.TypeParameter(
             index = target.parameterIndex,
             containerElementId = copy(target = PointingToDeclaration).toKdElementId(),
         )
-        else -> KdDocumentationElement.Link.Target.Element(toKdElementId())
+        else -> KdDocumentationLinkTarget.Element(toKdElementId())
     }

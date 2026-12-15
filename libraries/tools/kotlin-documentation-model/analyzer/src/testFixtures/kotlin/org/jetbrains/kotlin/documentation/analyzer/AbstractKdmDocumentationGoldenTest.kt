@@ -14,30 +14,30 @@ import org.jetbrains.kotlin.documentation.*
  * type, value, receiver, and context parameters with their paths relative to the element.
  * Empty documentation lists are omitted.
  */
-abstract class AbstractKdmDocumentationGoldenTest : AbstractElementDumpGoldenTest<List<KdDocumentationElement>>(
-    serializer = ListSerializer(KdDocumentationElement.serializer()),
+abstract class AbstractKdmDocumentationGoldenTest : AbstractElementDumpGoldenTest<List<KdDocumentationNode>>(
+    serializer = ListSerializer(KdDocumentationNode.serializer()),
     fieldName = "documentation",
 ) {
-    private fun DumpScope<List<KdDocumentationElement>>.putDocumented(documentation: List<KdDocumentationElement>) {
+    private fun DumpScope<List<KdDocumentationNode>>.putDocumented(documentation: List<KdDocumentationNode>) {
         if (documentation.isNotEmpty()) put(documentation)
     }
 
-    override fun DumpScope<List<KdDocumentationElement>>.element(element: KdElement) {
+    override fun DumpScope<List<KdDocumentationNode>>.element(element: KdElement) {
         putDocumented(element.elementDocumentation())
         val tags = element.elementTags()
         if (tags.isNotEmpty()) put("tags", tags)
     }
 
-    override fun DumpScope<List<KdDocumentationElement>>.typeParameter(parameter: KdTypeParameter) =
+    override fun DumpScope<List<KdDocumentationNode>>.typeParameter(parameter: KdTypeParameter) =
         putDocumented(parameter.documentation)
 
-    override fun DumpScope<List<KdDocumentationElement>>.extensionReceiver(receiver: KdExtensionReceiver) =
+    override fun DumpScope<List<KdDocumentationNode>>.extensionReceiver(receiver: KdExtensionReceiver) =
         putDocumented(receiver.documentation)
 
-    override fun DumpScope<List<KdDocumentationElement>>.contextParameter(parameter: KdContextParameter) =
+    override fun DumpScope<List<KdDocumentationNode>>.contextParameter(parameter: KdContextParameter) =
         putDocumented(parameter.documentation)
 
-    override fun DumpScope<List<KdDocumentationElement>>.valueParameter(parameter: KdValueParameter) =
+    override fun DumpScope<List<KdDocumentationNode>>.valueParameter(parameter: KdValueParameter) =
         putDocumented(parameter.documentation)
 }
 
@@ -51,13 +51,13 @@ abstract class AbstractKdmDocumentationLinksGoldenTest : AbstractElementDumpGold
 ) {
     override fun DumpScope<List<String>>.element(element: KdElement) {
         val nodes = element.elementDocumentation() + element.elementTags().flatMap { it.content }
-        val addresses = nodes.filterIsInstance<KdDocumentationElement.Link>()
+        val addresses = nodes.filterIsInstance<KdDocumentationNode.Link>()
             .map { it.target.render() }
         if (addresses.isNotEmpty()) put(addresses)
     }
 }
 
-private fun KdElement.elementDocumentation(): List<KdDocumentationElement> = when (this) {
+private fun KdElement.elementDocumentation(): List<KdDocumentationNode> = when (this) {
     is KdModule -> documentation
     is KdPackage -> documentation
     is KdClass -> documentation
@@ -68,7 +68,7 @@ private fun KdElement.elementDocumentation(): List<KdDocumentationElement> = whe
     is KdRefinedElement, is KdInheritedMember -> emptyList()
 }
 
-private fun KdElement.elementTags(): List<KdDocumentationElement.Tag> = when (this) {
+private fun KdElement.elementTags(): List<KdDocumentationNode.Tag> = when (this) {
     is KdModule -> tags
     is KdPackage -> tags
     is KdClass -> tags
@@ -79,10 +79,10 @@ private fun KdElement.elementTags(): List<KdDocumentationElement.Tag> = when (th
     is KdRefinedElement, is KdInheritedMember -> emptyList()
 }
 
-private fun KdDocumentationElement.Link.Target.render(): String = when (this) {
-    is KdDocumentationElement.Link.Target.Element -> elementId.value
-    KdDocumentationElement.Link.Target.Receiver -> "receiver"
-    is KdDocumentationElement.Link.Target.ValueParameter -> "valueParameter[$index]"
-    is KdDocumentationElement.Link.Target.ContextParameter -> "contextParameter[$index]"
-    is KdDocumentationElement.Link.Target.TypeParameter -> "typeParameter[$index of ${containerElementId.value}]"
+private fun KdDocumentationLinkTarget.render(): String = when (this) {
+    is KdDocumentationLinkTarget.Element -> elementId.value
+    KdDocumentationLinkTarget.Receiver -> "receiver"
+    is KdDocumentationLinkTarget.ValueParameter -> "valueParameter[$index]"
+    is KdDocumentationLinkTarget.ContextParameter -> "contextParameter[$index]"
+    is KdDocumentationLinkTarget.TypeParameter -> "typeParameter[$index of ${containerElementId.value}]"
 }
