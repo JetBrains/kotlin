@@ -484,7 +484,6 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
             configuration,
             projectEnvironment.jarFileSystem,
             { it.findVirtualFile(localFileSystem, projectEnvironment.jarFileSystem) },
-            javaFileManager,
         )
 
         val classpathIndexes = classpathEnvironment.classpathIndexes

@@ -114,7 +114,7 @@ class CliJavaModuleFinderRootsTest {
         try {
             val indexes = JvmClasspathIndexes(useNioEntries = true, jarArchives, LanguageVersionSettingsImpl.DEFAULT)
             val finder = CliJavaModuleFinder(
-                jdkHome, configuration, javaFileManager = null, jdkRelease, indexes.rootRegistry, indexes.rootEntryFactory,
+                jdkHome, configuration, findClassOnClasspath = null, jdkRelease, indexes.rootRegistry, indexes.rootEntryFactory,
             )
             val modules = finder.systemModules.toList()
             assertEquals(emptySet<JvmClasspathRootId>(), indexes.rootRegistry.rootsWithResolvedFiles)
@@ -174,7 +174,7 @@ class CliJavaModuleFinderRootsTest {
             try {
                 val indexes = JvmClasspathIndexes(useNioEntries, jarArchives, LanguageVersionSettingsImpl.DEFAULT)
                 val _ = CliJavaModuleFinder(
-                    jdkHome, configuration, javaFileManager = null, CT_SYM_RELEASE, indexes.rootRegistry, indexes.rootEntryFactory,
+                    jdkHome, configuration, findClassOnClasspath = null, CT_SYM_RELEASE, indexes.rootRegistry, indexes.rootEntryFactory,
                 ).systemModules.toList()
             } finally {
                 jarArchives.clear()
@@ -211,7 +211,7 @@ class CliJavaModuleFinderRootsTest {
         KotlinCoreEnvironment.create(testRootDisposable, configuration)
 
         val registry = JavaRootRegistry()
-        val finder = CliJavaModuleFinder(jdkHome, configuration, javaFileManager = null, jdkRelease, registry)
+        val finder = CliJavaModuleFinder(jdkHome, configuration, findClassOnClasspath = null, jdkRelease, registry)
         return registry to finder.systemModules.flatMap { it.moduleRoots }.map { it.id }.toList()
     }
 
