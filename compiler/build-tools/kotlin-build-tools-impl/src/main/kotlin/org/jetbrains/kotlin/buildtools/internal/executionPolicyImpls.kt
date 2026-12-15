@@ -163,7 +163,12 @@ internal fun DaemonBasedExecutionPolicy.createDaemonConnection(
         is NativeImageDaemonExecutionPolicyImpl -> configureDaemonJVMOptions(
             inheritMemoryLimits = true, inheritOtherJvmOptions = false, inheritAdditionalProperties = false
         ).apply {
-            maxHeapSize?.let { maxMemory = it }
+            val userProvidedHeapValue = maxHeapSize
+            maxMemory = when {
+                userProvidedHeapValue != null -> userProvidedHeapValue
+                NativeImageDaemonExecutionPolicyImpl.isHeapSizeWithinLimit(maxMemory) -> maxMemory
+                else -> NativeImageDaemonExecutionPolicyImpl.DEFAULT_MAX_HEAP_SIZE
+            }
             maxMetaspaceSize = ""
             reservedCodeCacheSize = ""
         }
@@ -304,7 +309,8 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
                     "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Expected a number optionally followed by 'k', 'm' or 'g', for example, '512m' or '4g'."
                 }
                 require(isHeapSizeWithinLimit(heapSize)) {
-                    "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB."
+                    "Invalid value for MAX_HEAP_SIZE: '$heapSize'. Native images can't have max heap size greater than 32GB," +
+                            " including the base image heap. Try setting a value up to 31g."
                 }
                 maxHeapSize = heapSize
             }
@@ -342,13 +348,15 @@ internal data class NativeImageDaemonExecutionPolicyImpl(
 
     companion object {
         /**
-         * Native images can't have max heap size greater than 32GB.
+         * Native images only have 32GB addressable memory, including the image itself. Therefore, the max heap size must be
+         * less than (32g - base image). 31g is a safe value.
          */
-        private const val MAX_HEAP_SIZE_BYTES = 32L * 1024L * 1024L * 1024L
+        const val DEFAULT_MAX_HEAP_SIZE = "31g"
+        private const val MAX_HEAP_SIZE_BYTES = 31L * 1024L * 1024L * 1024L
 
         private val heapSizeRegex = Regex("""(\d+)([kmgKMG]?)""")
 
-        private fun isHeapSizeWithinLimit(heapSize: String?): Boolean {
+        internal fun isHeapSizeWithinLimit(heapSize: String?): Boolean {
             if (heapSize == null) return true
             val match = heapSizeRegex.matchEntire(heapSize) ?: return false
             val amount = match.groupValues[1].toLongOrNull() ?: return false
