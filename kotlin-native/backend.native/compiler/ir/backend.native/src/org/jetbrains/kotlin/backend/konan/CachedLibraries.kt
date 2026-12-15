@@ -65,6 +65,7 @@ class CachedLibraries(
         val serializedTrivialGetters by lazy { computeSerializedTrivialGetters() }
         val serializedObjCAdapters by lazy { computeSerializedObjCAdapters() }
         val serializedClassHierarchy by lazy { computeSerializedClassHierarchy() }
+        val serializedDeferredItableLays by lazy { computeSerializedDeferredItableLays() }
 
         protected abstract fun computeBitcodeDependencies(): List<DependenciesTracker.UnresolvedDependency>
         protected abstract fun computeBinariesPaths(): List<String>
@@ -74,6 +75,7 @@ class CachedLibraries(
         protected abstract fun computeSerializedTrivialGetters(): List<SerializedTrivialGetter>
         protected abstract fun computeSerializedObjCAdapters(): List<SerializedObjCAdapter>
         protected abstract fun computeSerializedClassHierarchy(): List<SerializedClassHierarchyRecord>
+        protected abstract fun computeSerializedDeferredItableLays(): List<String>
 
         protected fun Kind.toCompilerOutputKind(): CompilerOutputKind = when (this) {
             Kind.DYNAMIC -> CompilerOutputKind.DYNAMIC_CACHE
@@ -154,6 +156,14 @@ class CachedLibraries(
                 val file = directory.resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(CLASS_HIERARCHY_FILE_NAME)
                 ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
             }
+
+            override fun computeSerializedDeferredItableLays(): List<String> {
+                // Most caches lay no interface tables out late, so the file exists for the caches that do only.
+                val file = Path(path).absolute().parent.parent
+                        .resolve(PER_FILE_CACHE_IR_LEVEL_DIR_NAME).resolve(DEFERRED_ITABLES_FILE_NAME)
+                if (!file.exists()) return emptyList()
+                return mutableListOf<String>().also { StringListSerializer.deserializeTo(file.readBytes(), it) }
+            }
         }
 
         class PerFile(target: KonanTarget, kind: Kind, path: String, fileDirs: List<Path>, val complete: Boolean)
@@ -228,6 +238,12 @@ class CachedLibraries(
                     ClassHierarchySerializer.deserializeTo(file.readBytes(), it)
                 }
             }
+
+            // A per-file cache is linked in file by file, so calling the layout functions of all of its files
+            // would leave some of the symbols undefined; the per-file caches are forbidden in release builds
+            // (see checkNoPerFileCachesInReleaseMode) anyway, and the ObjC blocks that need the tables come
+            // with the stdlib, whose cache is monolithic.
+            override fun computeSerializedDeferredItableLays(): List<String> = emptyList()
         }
     }
 
@@ -368,5 +384,6 @@ class CachedLibraries(
         const val OBJC_ADAPTERS_FILE_NAME = "objc_adapters"
         const val PARTIAL_LINKAGE_ISSUES_FILE_NAME = "pl_issues"
         const val CLASS_HIERARCHY_FILE_NAME = "class_hierarchy"
+        const val DEFERRED_ITABLES_FILE_NAME = "deferred_itables"
     }
 }

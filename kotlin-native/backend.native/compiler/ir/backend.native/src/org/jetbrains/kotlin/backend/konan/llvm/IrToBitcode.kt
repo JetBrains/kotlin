@@ -370,6 +370,7 @@ internal class CodeGeneratorVisitor(
             overrideRuntimeGlobals()
             // has to happen before llvm.used is appended
             codegen.createGlobalHierarchyStructures()
+            codegen.layOutDeferredItablesFromCaches()
             appendLlvmUsed("llvm.used", llvm.usedFunctions.map { it.toConstPointer().llvm } + llvm.usedGlobals)
             appendLlvmUsed("llvm.compiler.used", llvm.compilerUsedGlobals)
             if (context.config.produceCInterface) {

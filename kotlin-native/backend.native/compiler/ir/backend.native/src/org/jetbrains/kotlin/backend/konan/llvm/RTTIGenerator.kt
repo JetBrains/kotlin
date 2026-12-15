@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.konan.*
 import org.jetbrains.kotlin.backend.konan.ir.*
 import org.jetbrains.kotlin.backend.konan.ir.isArray
 import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.classHierarchyIdsSymbolName
+import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.deferredItableLaySymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.interfaceTableSymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.KonanBinaryInterface.interfaceVTableSymbolName
 import org.jetbrains.kotlin.backend.konan.llvm.objcexport.WritableTypeInfoPointer
@@ -23,6 +24,7 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.objcinterop.*
 import org.jetbrains.kotlin.ir.util.*
+import org.jetbrains.kotlin.konan.target.isCache
 
 internal class RTTIGenerator(
         override val generationState: NativeGenerationState,
@@ -489,19 +491,27 @@ internal class RTTIGenerator(
 
     /**
      * Emits an interface lookup table whose layout this compilation cannot compute, because the slot of a record
-     * is picked by the id of its interface and the final link is the one that numbers the interfaces. [records]
-     * holds the entries of the table without their ids, in the order of [interfacesPtr]; the runtime lays them
-     * out into the table at startup, before any Kotlin code runs.
+     * is picked by the id of its interface and the ids are assigned by the compilation producing the final binary.
+     * [records] holds the entries of the table without their ids, in the order of [interfaces]; a separate function
+     * laying the table out by calling `Kotlin_layOutInterfaceTable` is emitted alongside.
+     *
+     * When this compilation is itself a cache build, that function goes under a name derived from [interfaceName]
+     * and is recorded in the cache (see [NativeGenerationState.deferredItableLays]): the initializers of a cache
+     * are not carried into the final binary on their own, so it is the final link that calls the recorded
+     * functions from its own constructor (see [layOutDeferredItablesFromCaches]). The function's symbol is then
+     * hidden by the passes a static cache build runs over its module, like every other symbol of the cache.
+     * Otherwise the function is private and lands in the initializers of this very compilation, which a final
+     * binary keeps.
      */
     private fun deferredInterfaceLookupTable(
             codegen: CodeGenerator,
             records: List<InterfaceTableRecord>,
             interfacesPtr: ConstPointer,
+            interfaceName: String,
     ): ConstPointer {
         val recordsPtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, records)
         // Room for every shape the table may take:
         // a perfect hash table of at most 1 shl MAX_BITS_PER_COLOR slots, or one slot per record where no such table exists.
-        // The slots follow the header in the same global, and the constructor places the records into them.
         val slotsSize = maxOf(1 shl MAX_BITS_PER_COLOR, records.size)
         val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, slotsSize)!!)
         val table = staticData.placeGlobal("", Struct(
@@ -511,9 +521,7 @@ internal class RTTIGenerator(
                         List(slotsSize) { emptyInterfaceTableRecord() })
         ))
 
-        val initializerProto = LlvmFunctionSignature(LlvmRetType(llvm.voidType, isObjectType = false))
-                .toProto(name = "", origin = null, linkage = LLVMLinkage.LLVMPrivateLinkage)
-        llvm.otherStaticInitializers += generateFunctionNoRuntime(codegen, initializerProto) {
+        val layBody: FunctionGenerationContext.() -> Unit = {
             call(
                     llvm.layOutInterfaceTable,
                     listOf(
@@ -530,6 +538,14 @@ internal class RTTIGenerator(
                     verbatim = true,
             )
             ret(null)
+        }
+        val layProto = LlvmFunctionSignature(LlvmRetType(llvm.voidType, isObjectType = false))
+        if (context.config.produce.isCache) {
+            val symbolName = generationState.recordDeferredItableLay(deferredItableLaySymbolName(interfaceName))
+            generateFunctionNoRuntime(codegen, layProto.toProto(symbolName, origin = null, linkage = LLVMLinkage.LLVMExternalLinkage), layBody)
+        } else {
+            llvm.otherStaticInitializers += generateFunctionNoRuntime(
+                    codegen, layProto.toProto(name = "", origin = null, linkage = LLVMLinkage.LLVMPrivateLinkage), layBody)
         }
         return table.pointer
     }
@@ -565,21 +581,20 @@ internal class RTTIGenerator(
         val result = typeInfoWithVtableGlobal.pointer.getElementPtr(llvm, typeInfoWithVtableType, 0)
         // TODO: interfaces (e.g. FunctionN and Function) should have different colors.
         val layoutBuilders = interfaces.map { context.getLayoutBuilder(it) }
-        // Same representation split as in interfaceLookupTable. The synthetic implementations are not
-        // known to the compilation laying the hierarchy out by name, so their tables are not re-laid
-        // out there (KT-87320) - this compilation emits the records unordered, and the runtime
-        // constructor places them before any Kotlin code runs.
+        // Same representation split as in interfaceLookupTable (see getInterfaceTableRecord).
         val interfaceTableSize: Int
         val interfaceTableRecordsPtr: ConstPointer
         val interfaceTablePtr: ConstPointer
         if (context.hierarchyWillBeLaidOutByFinalLink) {
             interfaceTableSize = 0
             interfaceTableRecordsPtr = llvm.nullPointer
-            // This compilation knows none of the ids the table is keyed by, so it only emits its contents.
+            // This compilation knows none of the ids the table is keyed by, so it only emits its contents;
+            // the table itself is laid out by the function emitted alongside (see deferredInterfaceLookupTable).
             interfaceTablePtr = deferredInterfaceLookupTable(
                     codegen,
                     layoutBuilders.map { interfaceTableRecord(it, methodImpls, id = 0) },
-                    interfacesPtr
+                    interfacesPtr,
+                    irClass.crossModuleName(),
             )
         } else {
             val [slots, itableSize] = layOutInterfaceLookupTable(layoutBuilders) { it.emittedInterfaceId }

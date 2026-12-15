@@ -81,6 +81,23 @@ internal class NativeGenerationState(
     // KT-89121: `@BindClassToObjCName` adapters of the library being cached, for the final binary to use them.
     val objCAdapters = mutableListOf<SerializedObjCAdapter>()
     var classHierarchy: List<SerializedClassHierarchyRecord> = emptyList()
+    /**
+     * The symbols of the functions that lay out the deferred interface tables of the synthetic interface
+     * impls this compilation emits (see RTTIGenerator.deferredInterfaceLookupTable), for the cache to store
+     * and the final binary to call from its constructor.
+     */
+    val deferredItableLays = mutableListOf<String>()
+
+    /** Records one such function under [baseName], or the first `baseName.N` that is not taken yet. */
+    fun recordDeferredItableLay(baseName: String): String {
+        var symbolName = baseName
+        var index = 2
+        while (symbolName in deferredItableLays) {
+            symbolName = "$baseName.${index++}"
+        }
+        deferredItableLays += symbolName
+        return symbolName
+    }
     var coroutinesLivenessAnalysisPhasePerformed = false
 
     lateinit var fileLowerState: FileLowerState

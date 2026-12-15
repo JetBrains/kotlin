@@ -239,15 +239,19 @@ internal object VirtualTablesLookup {
             return gep(runtime.interfaceTableRecordType, interfaceTable, interfaceTableIndex)
         }
 
-        // Known only where the coloring itself was computed; a cache has to test the shape at run time.
+        // Known only where the coloring itself was computed. A cache has to test the shape at run time as
+        // well: the deferred tables of the synthetic interface impls are laid out at startup and may take
+        // the sorted shape, for the coloring does not separate an interface from its supertypes (see the
+        // TODO in RTTIGenerator.generateSyntheticInterfaceImpl).
         val bitsPerColor = if (context.hasGlobalHierarchyAnalysis()) context.globalHierarchyAnalysisResult.bitsPerColor else null
 
         // See the explanation of the scheme on GlobalHierarchyAnalysis.
         return if (bitsPerColor != null
                 && bitsPerColor <= MAX_BITS_PER_COLOR
+                && !context.hierarchyWillBeLaidOutByFinalLink
                 && context.config.produce != CompilerOutputKind.FRAMEWORK
         ) {
-            // All interface tables are small and no unknown interface inheritance.
+            // All interface tables are laid out here at compile time and are small.
             fastPath()
         } else {
             val startLocationInfo = position()?.start

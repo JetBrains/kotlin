@@ -52,6 +52,7 @@ object KonanBinaryInterface {
     internal const val MANGLE_CLASS_IDS_PREFIX = "kclassids"
     internal const val MANGLE_ITABLE_PREFIX = "kifacetable"
     internal const val MANGLE_IFACE_VTABLE_PREFIX = "kifacevtable"
+    internal const val MANGLE_DEFERRED_ITABLE_LAY_PREFIX = "kdeferreditablelay"
 
     private val mangler = object : AbstractKonanIrMangler(withReturnType = true, allowOutOfScopeTypeParameters = true) {}
 
@@ -97,6 +98,10 @@ object KonanBinaryInterface {
     /** The vtable of the methods of one interface as implemented by one class. */
     internal fun interfaceVTableSymbolName(className: String, interfaceName: String): String =
             globalHierarchySymbolName("$className#$interfaceName", MANGLE_IFACE_VTABLE_PREFIX)
+
+    /** The function laying out the deferred interface table of the synthetic interface impl of [name]'s interface. */
+    internal fun deferredItableLaySymbolName(name: String): String =
+            globalHierarchySymbolName(name, MANGLE_DEFERRED_ITABLE_LAY_PREFIX)
 
     internal fun globalHierarchySymbolName(crossModuleName: String, prefix: String): String = withPrefix(prefix, crossModuleName)
 

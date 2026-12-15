@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.konan.llvm
 
 import llvm.LLVMSetVisibility
+import llvm.LLVMLinkage
 import llvm.LLVMTypeRef
 import llvm.LLVMVisibility
 import org.jetbrains.kotlin.backend.konan.CachedLibraries
@@ -445,5 +446,37 @@ internal fun ContextUtils.createGlobalHierarchyStructures() {
             is ClassOrigin.PerFileCache -> {}
         }
         createInterfaceLookupTable(className, context.interfaceTableEntries(className))
+    }
+}
+
+/**
+ * Calls, from the constructor of this binary, the functions that lay out the deferred interface tables of
+ * the synthetic interface impls the linked caches contain (see [RTTIGenerator.deferredInterfaceLookupTable]):
+ * the initializers of a cache are not carried into the final binary on their own, so this constructor is
+ * where they run - before any Kotlin code, so that the first probe of such a table finds it laid out.
+ */
+internal fun CodeGenerator.layOutDeferredItablesFromCaches() {
+    if (!context.hierarchyWillBeLaidOutByFinalLink || context.config.produce.isCache) return
+    // A cache that is not linked in contributes no code, so calling its layout functions would leave the
+    // symbols undefined; a header cache contributes none at all (see resolveCacheBinaries).
+    val linkedLibraries = generationState.dependenciesTracker.allCachedBitcodeDependencies.mapTo(mutableSetOf()) { it.library }
+    val lays = context.config.loadedCaches
+            .filter { it.first in linkedLibraries && it.second.kind != CachedLibraries.Kind.HEADER }
+            .flatMap { it.second.serializedDeferredItableLays }
+            .distinct()
+    if (lays.isEmpty()) return
+
+    val layProto = LlvmFunctionSignature(LlvmRetType(llvm.voidType, isObjectType = false))
+            .toProto(name = "", origin = null, linkage = LLVMLinkage.LLVMPrivateLinkage)
+    llvm.otherStaticInitializers += generateFunctionNoRuntime(this, layProto) {
+        for (lay in lays) {
+            call(
+                    llvm.externalNativeRuntimeFunction(lay, LlvmRetType(llvm.voidType, isObjectType = false)),
+                    emptyList(),
+                    exceptionHandler = ExceptionHandler.Caller,
+                    verbatim = true,
+            )
+        }
+        ret(null)
     }
 }

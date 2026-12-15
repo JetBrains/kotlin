@@ -775,3 +775,23 @@ internal object ClassHierarchySerializer {
     }
 }
 
+/**
+ * A list of strings for a cache payload: a string table followed by an index per string.
+ */
+internal object StringListSerializer {
+    fun serialize(strings: List<String>): ByteArray {
+        val stringTable = buildStringTable { strings.forEach { +it } }
+        val stream = ByteArrayStream(ByteArray(stringTable.sizeBytes + strings.size * Int.SIZE_BYTES))
+        stringTable.serialize(stream)
+        strings.forEach { stream.writeInt(stringTable.indices[it]!!) }
+        return stream.buf
+    }
+
+    fun deserializeTo(data: ByteArray, result: MutableList<String>) {
+        val stream = ByteArrayStream(data)
+        val stringTable = StringTable.deserialize(stream)
+        while (stream.hasData()) {
+            result.add(stringTable[stream.readInt()])
+        }
+    }
+}

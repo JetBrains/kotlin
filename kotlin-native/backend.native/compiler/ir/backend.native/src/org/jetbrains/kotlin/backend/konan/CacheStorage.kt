@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.backend.konan.serialization.EagerInitializedProperty
 import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionBodyReferenceSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ObjCAdapterSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.PartialLinkageIssuesSerializer
+import org.jetbrains.kotlin.backend.konan.serialization.StringListSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.TrivialGettersSerializer
 import org.jetbrains.kotlin.backend.konan.util.compilerFingerprint
 import org.jetbrains.kotlin.backend.konan.util.runtimeFingerprint
@@ -93,6 +94,7 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         saveObjCAdapters()
         savePartialLinkageIssues()
         saveClassHierarchy()
+        saveDeferredItableLays()
     }
 
     private fun saveMetadata() {
@@ -184,6 +186,13 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
     private fun saveClassHierarchy() {
         outputFiles.classHierarchyFile!!.writeBytes(
                 ClassHierarchySerializer.serialize(generationState.classHierarchy))
+    }
+
+    private fun saveDeferredItableLays() {
+        val lays = generationState.deferredItableLays
+        // Most caches lay no interface tables out late, so don't bother creating a file for them.
+        if (lays.isEmpty()) return
+        outputFiles.deferredItableLaysFile!!.writeBytes(StringListSerializer.serialize(lays))
     }
 
     private val NativeSecondStageCompilationConfig.isCompilingSingleCacheUnit: Boolean
