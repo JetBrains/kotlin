@@ -151,6 +151,12 @@ public class LLReversedSerializationBlackBoxTestGenerated extends AbstractLLReve
     }
 
     @Test
+    @TestMetadata("explicitNamedCompanionAnnotation.kt")
+    public void testExplicitNamedCompanionAnnotation() {
+      run("explicitNamedCompanionAnnotation.kt");
+    }
+
+    @Test
     @TestMetadata("externalSerialierJava.kt")
     public void testExternalSerialierJava() {
       run("externalSerialierJava.kt");
