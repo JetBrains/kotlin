@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.*
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
-import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.consumption.isFromUklib
 import org.jetbrains.kotlin.gradle.plugin.mpp.uklibs.publication.KmpPublicationStrategy
 import org.jetbrains.kotlin.gradle.plugin.sources.*
 import org.jetbrains.kotlin.gradle.plugin.statistics.KotlinMetadataConfigurationMetrics
@@ -254,7 +253,6 @@ internal suspend fun KotlinSourceSet.retrieveExternalDependencies(transitive: Bo
 
 private val ResolvedArtifactResult.isMpp: Boolean
     get() = variant.attributes.containsMultiplatformAttributes
-            || isFromUklib
 
 internal fun Project.locateOrRegisterGenerateProjectStructureMetadataTask(): TaskProvider<GenerateProjectStructureMetadata> =
     project.locateOrRegisterTask(lowerCamelCaseName("generateProjectStructureMetadata")) { task ->
