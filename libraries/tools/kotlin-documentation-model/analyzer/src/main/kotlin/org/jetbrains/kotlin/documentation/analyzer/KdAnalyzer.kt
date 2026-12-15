@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.documentation.analyzer
 import org.jetbrains.kotlin.documentation.KdBundle
 import org.jetbrains.kotlin.documentation.KDM_SCHEMA_VERSION
 import org.jetbrains.kotlin.documentation.KdVisibility
+import org.jetbrains.kotlin.documentation.analyzer.internal.DeclarationsMatcher
 import org.jetbrains.kotlin.documentation.analyzer.internal.DocumentableConverter
 import org.jetbrains.kotlin.documentation.analyzer.internal.buildDokkaConfiguration
 import org.jetbrains.kotlin.documentation.analyzer.internal.runDokkaAnalysis
@@ -41,9 +42,55 @@ public fun generateDocumentationBundle(
         ?: KdBundle(schemaVersion = KDM_SCHEMA_VERSION, fragments = emptyList(), expectActualMappings = emptyList())
 }
 
+/**
+ * Filters declarations of the whole documentation bundle.
+ *
+ * A declaration is included when it passes [visibilities] and the pattern filters below.
+ * Exclusion filters have priority over inclusion filters. If no inclusion filters are configured,
+ * every declaration that is not excluded is included.
+ *
+ * Declaration names are fully qualified and use dots as separators, including nested class names.
+ * A member also considers the names and annotations of its containing declarations, so a class-level pattern
+ * or annotation includes all members of that class.
+ *
+ * If an inclusion filter matches a member but not its class-like container, the container is retained so that
+ * the member can be represented in the model. Other members of that container are filtered as usual.
+ *
+ * Declaration and annotation filters support the following wildcards:
+ * - `**` - any number of characters, including dots;
+ * - `*` - any number of characters, excluding dots;
+ * - `?` - exactly one character.
+ */
 public class KdAnalyzerFilters(
+    /**
+     * Visibilities of declarations to include in the bundle.
+     */
     public val visibilities: Set<KdVisibility> = defaultVisibilities,
+    /**
+     * Fully qualified declaration name patterns to include.
+     *
+     * A declaration is included if it matches one of these patterns, one of
+     * [includedAnnotatedWith], or a declaration in its containing hierarchy matches one of these patterns.
+     */
+    public val includedDeclarations: Set<String> = emptySet(),
+    /**
+     * Fully qualified declaration name patterns to exclude.
+     *
+     * A declaration is excluded if it or a declaration in its containing hierarchy matches one of these patterns.
+     */
+    public val excludedDeclarations: Set<String> = emptySet(),
+    /**
+     * Fully qualified annotation name patterns that include declarations annotated with them.
+     */
+    public val includedAnnotatedWith: Set<String> = emptySet(),
+    /**
+     * Fully qualified annotation name patterns that exclude declarations annotated with them.
+     */
+    public val excludedAnnotatedWith: Set<String> = emptySet(),
 ) {
+    internal val includedDeclarationsMatcher = DeclarationsMatcher(includedDeclarations, includedAnnotatedWith)
+    internal val excludedDeclarationsMatcher = DeclarationsMatcher(excludedDeclarations, excludedAnnotatedWith)
+
     public companion object {
         internal val defaultVisibilities = setOf(
             KdVisibility.PUBLIC,
