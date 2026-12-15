@@ -5,6 +5,10 @@
 
 package org.jetbrains.kotlin.incremental.libraryDiff.klib
 
+import org.jetbrains.kotlin.incremental.ClassProtoData
+import org.jetbrains.kotlin.incremental.PackagePartProtoData
+import org.jetbrains.kotlin.library.metadata.parsePackageFragment
+import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 
@@ -32,10 +36,25 @@ class KlibFileSnapshot(
 class KlibFileInfo(
     val packageName: FqName,
     val packageFragmentProto: ByteArray,
-)
+) {
+
+    private val packageFragment by lazy {
+        parsePackageFragment(packageFragmentProto)
+    }
+
+    /** Like [KlibFileSnapshot.classInfos], includes only accessible classes. */
+    val classProtoData: Map<ClassId, ClassProtoData> by lazy {
+        val nameResolver = NameResolverImpl(packageFragment.strings, packageFragment.qualifiedNames)
+        packageFragment.getAccessibleClasses(nameResolver).mapValues { ClassProtoData(it.value, nameResolver) }
+    }
+
+    val packagePartProtoData: PackagePartProtoData by lazy {
+        val nameResolver = NameResolverImpl(packageFragment.strings, packageFragment.qualifiedNames)
+        PackagePartProtoData(packageFragment.`package`, nameResolver, packageName)
+    }
+}
 
 class KlibClassInfo(
     val classId: ClassId,
     val supertypes: List<ClassId>,
 )
-
