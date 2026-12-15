@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.internal.utils
 
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -12,7 +13,7 @@ import kotlin.contracts.contract
 /** DSL marker for [IndentedTextBuilder] scope, preventing implicit receiver leaking into nested lambdas. */
 @DslMarker
 @Target(AnnotationTarget.CLASS)
-annotation class IndentingPrinterDsl
+internal annotation class IndentingPrinterDsl
 
 /**
  * An indentation-aware text builder with a DSL interface.
@@ -27,6 +28,7 @@ annotation class IndentingPrinterDsl
  */
 @IndentingPrinterDsl
 @OptIn(ExperimentalContracts::class)
+@KtImplementationDetail
 class IndentedTextBuilder(
     private val indentation: String = FOUR_SPACES,
     private val lineSeparator: String = "\n",
@@ -200,6 +202,7 @@ class IndentedTextBuilder(
         return result.toString()
     }
 
+    @KtImplementationDetail
     companion object {
         const val TWO_SPACES: String = "  "
         const val FOUR_SPACES: String = "    "
@@ -209,6 +212,7 @@ class IndentedTextBuilder(
 /**
  * Creates a [IndentedTextBuilder], runs [body] on it, and returns the resulting string.
  */
+@KtImplementationDetail
 inline fun buildIndentedText(
     indentation: String = IndentedTextBuilder.FOUR_SPACES,
     lineSeparator: String = "\n",
