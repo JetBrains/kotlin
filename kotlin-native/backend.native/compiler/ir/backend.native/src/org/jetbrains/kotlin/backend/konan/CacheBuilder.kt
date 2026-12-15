@@ -70,7 +70,16 @@ class CacheBuilder(
     private val icEnabled = configuration[CommonConfigurationKeys.INCREMENTAL_COMPILATION]!!
     private val includedLibraries = configuration.konanIncludedLibraries
             .map { Path(it).canonicalPathString() }.toSet()
+    private val friendLibraryPaths = config.loadedKlibs.friends.map { it.canonicalPath.pathString }
     private val generateTestRunner = configuration.getNotNull(NativeConfigurationKeys.GENERATE_TEST_RUNNER)
+
+    /**
+     * The friends and the test runner of the compilation are bound to its [includedLibraries]. But a cache build applies them
+     * to all the libraries it caches, so an included library having any of these gets a dedicated cache build.
+     */
+    private val KotlinLibrary.needsDedicatedCacheBuild: Boolean
+        get() = (friendLibraryPaths.isNotEmpty() || generateTestRunner != TestRunnerKind.NONE)
+                && canonicalPath.pathString in includedLibraries
 
     fun needToBuild() = config.ignoreCacheReason == null
             && (config.isFinalBinary || config.produce.isFullCache)
@@ -466,12 +475,10 @@ class CacheBuilder(
             dirtyFilesToCache: Map<KotlinLibrary, List<String>>,
             rebuiltLibraries: Set<KotlinLibrary>,
     ): Pair<List<KotlinLibrary>, List<Path>>? {
-        // The test runner is generated in a dedicated compilation of each of the [includedLibraries],
-        // so these are left to the per-library builds.
         val candidates = libraries.filter {
             it.isCachedPerFile
                     && (it !in caches || it in needFullRebuild || it in dirtyFilesToCache)
-                    && (generateTestRunner == TestRunnerKind.NONE || it.canonicalPath.pathString !in includedLibraries)
+                    && !it.needsDedicatedCacheBuild // Left to the per-library builds.
         }
         if (candidates.size < 2) return null // No benefit from batching build.
         val candidatesSet = candidates.toSet()
@@ -795,12 +802,14 @@ class CacheBuilder(
         ) {
             val libraryPath = library.canonicalPath.pathString
             konanLibraryToAddToCache = libraryPath
-            val generateTestRunner = this@CacheBuilder.generateTestRunner
-            if (generateTestRunner != TestRunnerKind.NONE && libraryPath in this@CacheBuilder.includedLibraries) {
-                konanFriendLibraries = config.loadedKlibs.friends.map { it.canonicalPath.pathString }
-                this.generateTestRunner = generateTestRunner
-                konanIncludedLibraries = listOf(libraryPath)
-                configuration.testDumpOutputPath?.let { testDumpOutputPath = it }
+            if (libraryPath in this@CacheBuilder.includedLibraries) {
+                konanFriendLibraries = friendLibraryPaths
+                val generateTestRunner = this@CacheBuilder.generateTestRunner
+                if (generateTestRunner != TestRunnerKind.NONE) {
+                    this.generateTestRunner = generateTestRunner
+                    konanIncludedLibraries = listOf(libraryPath)
+                    configuration.testDumpOutputPath?.let { testDumpOutputPath = it }
+                }
             }
             if (library.isSubjectOfIC) {
                 cachedLibraryDependenciesFingerprint = computeDependenciesFingerprint(library).toString()

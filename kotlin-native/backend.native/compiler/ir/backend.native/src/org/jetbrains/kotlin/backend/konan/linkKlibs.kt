@@ -157,7 +157,9 @@ private fun LinkKlibsContext.createIrLinker(): KonanIrLinker {
             cachedLibraries = config.cachedLibraries,
     )
 
-    val friendModulesMap = config.loadedKlibs.included.associateWith { config.loadedKlibs.friends }
+    // The friends are those of the libraries compiled as the main module: the included ones and the ones being cached
+    // (see [CacheBuilder.needsDedicatedCacheBuild])
+    val friendModulesMap = (config.loadedKlibs.included + config.librariesToCache.keys).associateWith { config.loadedKlibs.friends }
 
     val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
             config.configuration.diagnosticsCollector,
