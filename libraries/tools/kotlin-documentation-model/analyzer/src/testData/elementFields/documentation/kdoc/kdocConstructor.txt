@@ -89,17 +89,6 @@ class User [sample/User///PointingToDeclaration/].tags:
 [
   {
     "kind": "tag",
-    "name": "constructor",
-    "subject": null,
-    "content": [
-      {
-        "kind": "markdown",
-        "content": "Creates a user with the provided name."
-      }
-    ]
-  },
-  {
-    "kind": "tag",
     "name": "see",
     "subject": {
       "kind": "element",

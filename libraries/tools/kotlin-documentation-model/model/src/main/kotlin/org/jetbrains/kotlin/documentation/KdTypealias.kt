@@ -27,8 +27,6 @@ data class KdTypealias(
     val since: String?,
     val deprecated: KdDeprecated?,
     val annotations: List<KdAnnotation>,
-    /** The main documentation content of the type alias, without block tags. */
     val documentation: List<KdDocumentationElement> = emptyList(),
-    /** Block tags of the type alias, such as `@see` and custom tags. */
     val tags: List<KdDocumentationElement.Tag> = emptyList(),
 ) : KdElement()
