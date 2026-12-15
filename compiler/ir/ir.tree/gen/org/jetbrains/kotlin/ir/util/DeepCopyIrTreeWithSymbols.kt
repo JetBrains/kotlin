@@ -94,6 +94,7 @@ open class DeepCopyIrTreeWithSymbols(
             isValue = declaration.isValue
             isExpect = declaration.isExpect
             isFun = declaration.isFun
+            isError = declaration.isError
             hasEnumEntries = declaration.hasEnumEntries
             superTypes = declaration.superTypes.memoryOptimizedMap { it.remapType() }
             thisReceiver = declaration.thisReceiver?.transform()

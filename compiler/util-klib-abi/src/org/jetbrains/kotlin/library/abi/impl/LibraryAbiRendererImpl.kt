@@ -257,6 +257,7 @@ internal class AbiRendererImpl(
             if (declaration.isInner) append("inner ")
             if (declaration.isValue) append("value ")
             if (declaration.isFunction) append("fun ")
+            if (declaration.isError) append("error ")
             appendClassKind(declaration.kind)
 
             // Note: Type parameters are rendered before the class name, exactly as it is done for functions.

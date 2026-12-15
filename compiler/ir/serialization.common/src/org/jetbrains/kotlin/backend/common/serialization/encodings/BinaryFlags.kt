@@ -34,6 +34,7 @@ value class ClassFlags(val flags: Long) {
     val isExpect: Boolean get() = IrFlags.IS_EXPECT_CLASS.get(flags.toInt())
     val isExternal: Boolean get() = IrFlags.IS_EXTERNAL_CLASS.get(flags.toInt())
     val isFun: Boolean get() = IrFlags.IS_FUN_INTERFACE.get(flags.toInt())
+    val isError: Boolean get() = IrFlags.IS_RICH_ERROR.get(flags.toInt())
     val hasEnumEntries: Boolean get() = IrFlags.HAS_ENUM_ENTRIES.get(flags.toInt())
     val isFullValue: Boolean get() = IrFlags.IS_FULL_VALUE_CLASS.get(flags.toInt())
 
@@ -59,7 +60,7 @@ value class ClassFlags(val flags: Long) {
                     isValue,
                     isFun,
                     hasEnumEntries,
-                    /*isRichError =*/ false,
+                    isError,
                     // TODO: when KT-91360 is implemented, we can set it correctly as `valueClassKind == FULL`
                     /*isFullValue =*/ false,
                 )

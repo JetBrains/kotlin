@@ -380,6 +380,7 @@ class IrDeclarationDeserializer(
                     isValue = flags.isValue,
                     isExpect = flags.isExpect,
                     isFun = flags.isFun,
+                    isError = flags.isError,
                     hasEnumEntries = flags.hasEnumEntries,
                 )
             }.usingDeclarationParent {

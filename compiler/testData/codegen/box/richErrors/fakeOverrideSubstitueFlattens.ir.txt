@@ -88,12 +88,12 @@ FILE fqName:<root> fileName:/fakeOverrideSubstitueFlattens.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in <root>.A
-  CLASS CLASS name:E1 modality:FINAL visibility:public superTypes:[kotlin.RichError]
+  CLASS CLASS name:E1 modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.E1
     CONSTRUCTOR visibility:public returnType:<root>.E1 [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E1 modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E1 modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]' type=kotlin.Unit
     FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E1
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -134,12 +134,12 @@ FILE fqName:<root> fileName:/fakeOverrideSubstitueFlattens.kt
           STRING_CONCATENATION type=kotlin.String
             CONST String type=kotlin.String value="E1("
             CONST String type=kotlin.String value=")"
-  CLASS CLASS name:E2 modality:FINAL visibility:public superTypes:[kotlin.RichError]
+  CLASS CLASS name:E2 modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.E2
     CONSTRUCTOR visibility:public returnType:<root>.E2 [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E2 modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:E2 modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]' type=kotlin.Unit
     FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.E2
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?

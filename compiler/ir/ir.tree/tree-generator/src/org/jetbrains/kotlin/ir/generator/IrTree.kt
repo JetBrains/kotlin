@@ -297,6 +297,7 @@ object IrTree : AbstractTreeBuilder() {
         +field("isValue", boolean)
         +field("isExpect", boolean)
         +field("isFun", boolean)
+        +field("isError", boolean)
         +field("hasEnumEntries", boolean) {
             kDoc = """
             Returns true iff this is a class loaded from dependencies which has the `HAS_ENUM_ENTRIES` metadata flag set.

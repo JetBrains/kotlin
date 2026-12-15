@@ -1,10 +1,10 @@
 FILE fqName:<root> fileName:/errorSafeCall.kt
-  CLASS CLASS name:Foo modality:FINAL visibility:public superTypes:[kotlin.RichError]
+  CLASS CLASS name:Foo modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Foo
     CONSTRUCTOR visibility:public returnType:<root>.Foo [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Foo modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Foo modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]' type=kotlin.Unit
     FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Foo
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?

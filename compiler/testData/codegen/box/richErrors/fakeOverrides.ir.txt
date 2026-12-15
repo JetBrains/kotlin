@@ -14,12 +14,12 @@ FILE fqName:<root> fileName:/fakeOverrides.kt
       BLOCK_BODY
         SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:result type:kotlin.String visibility:private [static]' type=kotlin.Unit origin=null
           value: GET_VAR '<set-?>: kotlin.String declared in <root>.<set-result>' type=kotlin.String origin=null
-  CLASS CLASS name:Err modality:FINAL visibility:public superTypes:[kotlin.RichError]
+  CLASS CLASS name:Err modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Err
     CONSTRUCTOR visibility:public returnType:<root>.Err [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.RichError'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Err modality:FINAL visibility:public superTypes:[kotlin.RichError]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Err modality:FINAL visibility:public [error] superTypes:[kotlin.RichError]' type=kotlin.Unit
     FUN name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Err
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?

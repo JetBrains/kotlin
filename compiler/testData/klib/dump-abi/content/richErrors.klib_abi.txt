@@ -4,7 +4,7 @@
 // - Show declarations: true
 
 // Library unique name: <rich_errors_library>
-final class rich_errors.test/Err : kotlin/RichError { // rich_errors.test/Err|null[0]
+final error class rich_errors.test/Err : kotlin/RichError { // rich_errors.test/Err|null[0]
     constructor <init>() // rich_errors.test/Err.<init>|<init>(){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // rich_errors.test/Err.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // rich_errors.test/Err.hashCode|hashCode(){}[0]

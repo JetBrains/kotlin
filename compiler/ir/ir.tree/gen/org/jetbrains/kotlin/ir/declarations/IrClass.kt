@@ -42,6 +42,8 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
 
     abstract var isFun: Boolean
 
+    abstract var isError: Boolean
+
     /**
      * Returns true iff this is a class loaded from dependencies which has the `HAS_ENUM_ENTRIES` metadata flag set.
      * This flag is useful for Kotlin/JVM to determine whether an enum class from dependency actually has the `entries` property

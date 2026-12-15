@@ -265,6 +265,7 @@ private class LibraryDeserializer(
                 isInner = flags.isInner,
                 isValue = flags.isValue,
                 isFunction = flags.isFun,
+                isError = flags.isError,
                 superTypes = deserializeTypes(proto.superTypeList, thisClassTypeParameterResolver) { type ->
                     !isKotlinBuiltInType(type, KOTLIN_ANY_QUALIFIED_NAME, DEFINITELY_NOT_NULL) && typeDeserializer.isPubliclyVisible(type)
                 },
