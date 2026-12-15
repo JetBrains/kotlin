@@ -478,7 +478,7 @@ internal class JvmCompilationOperationImpl : BaseCompilationOperationImpl<JvmCom
         }
     }
 
-    private fun JvmCompilationOperationImpl.getNonFirRunner(
+    private fun getNonFirRunner(
         workingDirectory: Path,
         buildReporter: BuildReporter<BuildTimeMetric, BuildPerformanceMetric>,
         aggregatedIcConfigurationOptions: HasSnapshotBasedIcOptionsAccessor,
@@ -500,7 +500,7 @@ internal class JvmCompilationOperationImpl : BaseCompilationOperationImpl<JvmCom
             pluginsLoader = executionContext.classloadersCache?.asPluginsLoader()
         )
 
-    private fun JvmCompilationOperationImpl.getFirRunner(
+    private fun getFirRunner(
         workingDirectory: Path,
         buildReporter: BuildReporter<BuildTimeMetric, BuildPerformanceMetric>,
         aggregatedIcConfigurationOptions: HasSnapshotBasedIcOptionsAccessor,
