@@ -8,10 +8,12 @@ package org.jetbrains.kotlin.fir.analysis.checkers.declaration
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.diagnostics.PositioningStrategyKinds
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.isInlineClass
+import org.jetbrains.kotlin.fir.analysis.checkers.requireFeatureSupport
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyGetter
@@ -20,7 +22,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInstanceExtension
 import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
-import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.symbols.impl.FirLocalPropertySymbol
 import org.jetbrains.kotlin.fir.types.*
@@ -32,10 +33,12 @@ object FirInapplicableLateinitChecker : FirPropertyChecker(MppCheckerKind.Common
             return
         }
 
-        val isSupportedVal = declaration.isVal && LanguageFeature.LateinitVals.isEnabled()
-
-        if (declaration.isVal && !LanguageFeature.LateinitVals.isEnabled()) {
-            reporter.reportError(declaration.source, "is allowed only on mutable properties")
+        // Local `lateinit val`s are prohibited regardless of the language feature, see the end of the function.
+        if (declaration.isVal && declaration.symbol !is FirLocalPropertySymbol) {
+            declaration.requireFeatureSupport(
+                LanguageFeature.LateinitVals,
+                positioningStrategyKind = PositioningStrategyKinds.LATEINIT_MODIFIER,
+            )
         }
 
         if (declaration.initializer != null) {
@@ -50,11 +53,11 @@ object FirInapplicableLateinitChecker : FirPropertyChecker(MppCheckerKind.Common
             reporter.reportError(declaration.source, "is not allowed on delegated properties")
         }
 
-        if (!isSupportedVal && declaration.returnTypeRef.coneType.canBeNull()) {
+        if (declaration.isVar && declaration.returnTypeRef.coneType.canBeNull()) {
             reporter.reportError(declaration.source, "is not allowed on properties of a type with nullable upper bound")
         }
 
-        if (!isSupportedVal && declaration.returnTypeRef.coneType.isPrimitive) {
+        if (declaration.isVar && declaration.returnTypeRef.coneType.isPrimitive) {
             if (declaration.symbol is FirLocalPropertySymbol) {
                 reporter.reportError(declaration.source, "is not allowed on local variables of primitive types")
             } else {
@@ -97,7 +100,7 @@ object FirInapplicableLateinitChecker : FirPropertyChecker(MppCheckerKind.Common
             }
         }
 
-        if (isSupportedVal && declaration.symbol is FirLocalPropertySymbol) {
+        if (declaration.isVal && declaration.symbol is FirLocalPropertySymbol) {
             reporter.reportError(declaration.source, "is only allowed on mutable local variables")
         }
     }
