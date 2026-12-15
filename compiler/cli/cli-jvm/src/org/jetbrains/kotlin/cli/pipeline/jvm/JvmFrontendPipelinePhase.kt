@@ -497,8 +497,6 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
         return ProjectEnvironmentWithCoreEnvironmentEmulation(
             project,
             listOfNotNull(projectEnvironment.jarFileSystem, projectEnvironment.environment.jrtFileSystem, localFileSystem),
-            { JvmPackagePartProvider(classpathIndexes.moduleMappings, it) },
-            configuration,
             projectEnvironment,
             classpathEnvironment,
         ).also {
@@ -518,53 +516,29 @@ object JvmFrontendPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, J
     private class ProjectEnvironmentWithCoreEnvironmentEmulation(
         project: Project,
         knownFileSystems: List<VirtualFileSystem>,
-        getPackagePartProviderFn: (JvmClasspath) -> PackagePartProvider,
-        val configuration: CompilerConfiguration,
-        val projectEnvironment: KotlinCoreProjectEnvironment,
+        projectEnvironment: KotlinCoreProjectEnvironment,
         override val classpathEnvironment: JvmClasspathEnvironment,
-    ) : VfsBasedProjectEnvironment(project, knownFileSystems, getPackagePartProviderFn) {
-        private val classpathRootsResolver = classpathEnvironment.classpathRootsResolver
-        private val classpathIndexes = classpathEnvironment.classpathIndexes
-        private val initialRoots = classpathEnvironment.initialRoots
-
-        private val currentRoots = initialRoots.toMutableList()
-        private val psiClasspathRoots = classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)
+    ) : VfsBasedProjectEnvironment(project, knownFileSystems, classpathEnvironment::getPackagePartProvider) {
+        private val psiClasspathRoots =
+            classpathEnvironment.classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)
 
         val packagePartProviders = mutableListOf<JvmPackagePartProvider>()
 
         init {
-            psiClasspathRoots.addRoots(initialRoots.map(JavaRoot::id))
+            psiClasspathRoots.addRoots(classpathEnvironment.initialRoots.map(JavaRoot::id))
+            classpathEnvironment.onRootsAdded { rootIds ->
+                psiClasspathRoots.addRoots(rootIds)
+                registerIndexedClasspathRoots(rootIds, classpathEnvironment.classpathIndexes.rootRegistry::findVirtualFile)
+            }
         }
 
         override fun ensurePsiClasspathRootsRegistered() = psiClasspathRoots.ensureRegistered()
 
-        override fun getPackagePartProvider(classpath: JvmClasspath): PackagePartProvider {
-            return super.getPackagePartProvider(classpath).also {
-                (it as? JvmPackagePartProvider)?.run {
-                    addRoots(currentRoots, configuration)
-                    packagePartProviders += this
-                }
-            }
-        }
+        override fun getPackagePartProvider(classpath: JvmClasspath): PackagePartProvider =
+            classpathEnvironment.getPackagePartProvider(classpath).also { packagePartProviders += it }
 
         override fun updateClasspath(classpath: List<File>) {
-            val contentRoots = classpath.map { JvmClasspathRoot(it) }
-            val newRoots = classpathRootsResolver.convertClasspathRoots(contentRoots).roots - currentRoots
-            val unindexedRoots = classpathIndexes.javaFileManagerIndex.getUnindexedRoots(newRoots)
-            if (unindexedRoots.isEmpty()) return
-
-            val newIndex = classpathIndexes.addRoots(unindexedRoots)
-            val rootRegistry = classpathIndexes.rootRegistry
-            val rootIds = newIndex.indexedRoots.map(JavaRoot::id).toList()
-            psiClasspathRoots.addRoots(rootIds)
-            registerIndexedClasspathRoots(rootIds, rootRegistry::findVirtualFile)
-
-            currentRoots.addAll(newRoots)
-            for (packagePartProvider in packagePartProviders) {
-                packagePartProvider.addRoots(newRoots, configuration)
-            }
-
-            configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.getList(CLIConfigurationKeys.CONTENT_ROOTS))
+            classpathEnvironment.updateClasspath(classpath.map { JvmClasspathRoot(it) })
         }
     }
 }
