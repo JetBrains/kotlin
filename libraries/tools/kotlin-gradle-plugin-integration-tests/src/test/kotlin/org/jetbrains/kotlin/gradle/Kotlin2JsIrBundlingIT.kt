@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.gradle.kotlin.dsl.kotlin
+import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.targets.js.dsl.Distribution
 import org.jetbrains.kotlin.gradle.targets.js.ir.Library
@@ -734,6 +735,82 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
 
             build("assemble") {
                 assertTasksExecuted(":jsBrowserProductionWebpack")
+            }
+        }
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2015)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testDevelopmentWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        target.set("es2015")
+                    }
+                }
+            }
+            buildAndFail("runDevelopmentBundle") {
+                assertOutputContains("TypeError: Cannot read properties of undefined")
+            }
+        }
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Production webpack bundle with per-file granularity executes normally (ES2015)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testProductionWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        target.set("es2015")
+                    }
+                }
+            }
+            build("runProductionBundle") {
+                assertOutputContains("Hello, world!")
+            }
+        }
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2020)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testDevelopmentWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        target.set("es2020")
+                    }
+                }
+            }
+            buildAndFail("runDevelopmentBundle") {
+                assertOutputContains("TypeError: Cannot read properties of undefined")
+            }
+        }
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Production webpack bundle with per-file granularity executes normally (ES2020)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testProductionWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        target.set("es2020")
+                    }
+                }
+            }
+            build("runProductionBundle") {
+                assertOutputContains("Hello, world!")
             }
         }
     }
