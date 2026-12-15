@@ -1302,6 +1302,7 @@ Warning: this flag is not intended for production use. If you want to configure 
         """.trimIndent().asReleaseDependent()
         valueType = BooleanType.defaultFalse
         additionalAnnotations(
+            Enables(LanguageFeature.ImprovedTypeParameterCapturing),
             Enables(LanguageFeature.CompanionBlocks),
             Enables(LanguageFeature.CompanionExtensions),
         )
@@ -1318,6 +1319,7 @@ Warning: this flag is not intended for production use. If you want to configure 
         """.trimIndent().asReleaseDependent()
         valueType = BooleanType.defaultFalse
         additionalAnnotations(
+            Enables(LanguageFeature.ImprovedTypeParameterCapturing),
             Enables(LanguageFeature.CompanionBlocks),
         )
 

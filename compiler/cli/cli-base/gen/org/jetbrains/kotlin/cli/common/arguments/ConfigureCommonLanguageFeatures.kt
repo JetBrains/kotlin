@@ -54,10 +54,12 @@ internal fun MutableMap<LanguageFeature, LanguageFeature.State>.configureCommonL
     }
 
     if (arguments.companionBlocks) {
+        put(LanguageFeature.ImprovedTypeParameterCapturing, LanguageFeature.State.ENABLED)
         put(LanguageFeature.CompanionBlocks, LanguageFeature.State.ENABLED)
     }
 
     if (arguments.companionBlocksAndExtensions) {
+        put(LanguageFeature.ImprovedTypeParameterCapturing, LanguageFeature.State.ENABLED)
         put(LanguageFeature.CompanionBlocks, LanguageFeature.State.ENABLED)
         put(LanguageFeature.CompanionExtensions, LanguageFeature.State.ENABLED)
     }
