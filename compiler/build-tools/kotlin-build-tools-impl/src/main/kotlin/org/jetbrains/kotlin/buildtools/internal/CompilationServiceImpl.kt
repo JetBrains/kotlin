@@ -7,9 +7,6 @@
 
 package org.jetbrains.kotlin.buildtools.internal
 
-import com.intellij.openapi.vfs.impl.ZipHandler
-import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.build.DEFAULT_KOTLIN_SOURCE_FILES_EXTENSIONS
 import org.jetbrains.kotlin.build.report.BuildReporter
 import org.jetbrains.kotlin.build.report.metrics.DoNothingBuildMetricsReporter
@@ -22,9 +19,8 @@ import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
+import org.jetbrains.kotlin.cli.jvm.compiler.CompilerRuntimeHandle
 import org.jetbrains.kotlin.cli.jvm.compiler.setupIdeaStandaloneExecution
-import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerRunnerUtils
 import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.config.LanguageVersion
@@ -135,15 +131,7 @@ internal object CompilationServiceImpl : CompilationService {
         file.delete()
     }
 
-    private fun clearJarCaches() {
-        ZipHandler.clearFileAccessorCache()
-        @OptIn(CoreEnvironmentDeprecation::class)
-        KotlinCoreApplicationEnvironment.instance?.apply {
-            (jarFileSystem as? CoreJarFileSystem)?.clearHandlersCache()
-            (jrtFileSystem as? CoreJrtFileSystem)?.clearRoots()
-            idleCleanup()
-        }
-    }
+    private fun clearJarCaches() = CompilerRuntimeHandle.releaseOpenLibraries()
 
     override fun getCustomKotlinScriptFilenameExtensions(classpath: List<File>): Collection<String> {
         val definitions = ScriptDefinitionsFromClasspathDiscoverySource(

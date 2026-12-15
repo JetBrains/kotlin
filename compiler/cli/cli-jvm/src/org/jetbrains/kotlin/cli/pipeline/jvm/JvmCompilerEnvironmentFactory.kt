@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.cli.pipeline.jvm
 import com.intellij.core.CoreJavaFileManager
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.vfs.VirtualFileSystem
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
@@ -23,7 +24,7 @@ import org.jetbrains.kotlin.config.usePsiClassFilesReading
 import java.io.File
 
 /**
- * Creates the environments of a JVM compilation, each on the first request: the IntelliJ application environment, the classpath
+ * Creates the environments of a JVM compilation, each on the first request, on top of the shared compiler runtime: the classpath
  * ([JvmClasspathEnvironment]) and the project environment. A compilation which needs no project (java-direct, a parser without PSI)
  * asks for [classpathEnvironment] only; the PSI Java view (`-Xjava-direct=false`), the PSI parse kind, the light-tree parser and
  * plugins which read the project area ask for [projectEnvironment].
@@ -31,15 +32,29 @@ import java.io.File
  * The project environment registers the compiler plugins and runs `CompilerConfigurationExtension.updateConfiguration`, which may
  * change the content roots. A compilation whose plugins do so must request the project environment before the classpath: creating it
  * after the classpath fails if the content roots change, since the classpath is already built from them.
+ *
+ * The factory owns the environments it created: [close] disposes the project environment and, unless the runtime is held through the given
+ * [runtime] handle, releases its own handle on the runtime (which is disposed when no other compilation holds it).
  */
 class JvmCompilerEnvironmentFactory(
     val configuration: CompilerConfiguration,
-    private val parentDisposable: Disposable,
-) {
-    val applicationEnvironment: KotlinCoreApplicationEnvironment by lazy(LazyThreadSafetyMode.NONE) {
-        setupIdeaStandaloneExecution()
-        @OptIn(CoreEnvironmentDeprecation::class)
-        KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(parentDisposable)
+    parentDisposable: Disposable? = null,
+    private val runtime: CompilerRuntimeHandle? = null,
+) : AutoCloseable {
+    @Volatile
+    private var isClosed = false
+
+    private val disposable = Disposer.newDisposable("JvmCompilerEnvironmentFactory").also { disposable ->
+        Disposer.register(disposable) { isClosed = true }
+        if (parentDisposable != null) Disposer.register(parentDisposable, disposable)
+    }
+
+    @OptIn(CoreEnvironmentDeprecation::class)
+    private val applicationEnvironment: KotlinCoreApplicationEnvironment by lazy(LazyThreadSafetyMode.NONE) {
+        runtime?.applicationEnvironment ?: run {
+            setupIdeaStandaloneExecution()
+            KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(disposable)
+        }
     }
 
     private val jarFileSystem: VirtualFileSystem by lazy(LazyThreadSafetyMode.NONE) {
@@ -51,29 +66,43 @@ class JvmCompilerEnvironmentFactory(
         JvmClasspathEnvironment(configuration, jarFileSystem, { it.findVirtualFile(localFileSystem, jarFileSystem) })
     }
 
-    val classpathEnvironment: JvmClasspathEnvironment by classpathEnvironmentDelegate
+    val classpathEnvironment: JvmClasspathEnvironment
+        get() = open(classpathEnvironmentDelegate).value
 
     /** Why the project environment could not be created after the classpath; set once, it fails every later request. */
     @Volatile
     private var contentRootsChanged: IllegalStateException? = null
 
     private val coreProjectEnvironmentDelegate = lazy(LazyThreadSafetyMode.NONE) {
-        contentRootsChanged?.let { throw IllegalStateException(it.message, it) }
         val contentRootsOfClasspath = if (classpathEnvironmentDelegate.isInitialized()) configuration.contentRoots.toList() else null
-        KotlinCoreProjectEnvironment(parentDisposable, applicationEnvironment, configuration, jarFileSystem)
+        KotlinCoreProjectEnvironment(disposable, applicationEnvironment, configuration, jarFileSystem)
             .also { checkContentRootsUnchanged(contentRootsOfClasspath) }
     }
 
     /** The bare project environment: plugins registered, no classpath services. */
-    val coreProjectEnvironment: KotlinCoreProjectEnvironment by coreProjectEnvironmentDelegate
+    val coreProjectEnvironment: KotlinCoreProjectEnvironment
+        get() = open(coreProjectEnvironmentDelegate).value
 
     /** Whether a project environment was created, by [coreProjectEnvironment] or [projectEnvironment]. */
     val isProjectEnvironmentCreated: Boolean
         get() = coreProjectEnvironmentDelegate.isInitialized()
 
     /** The project environment with the services of [classpathEnvironment] and the PSI Java view over its classpath. */
-    val projectEnvironment: VfsBasedProjectEnvironment by lazy(LazyThreadSafetyMode.NONE) {
+    val projectEnvironment: VfsBasedProjectEnvironment
+        get() = open(projectEnvironmentDelegate).value
+
+    private val projectEnvironmentDelegate = lazy(LazyThreadSafetyMode.NONE) {
         createProjectEnvironment(coreProjectEnvironment, classpathEnvironment)
+    }
+
+    override fun close() {
+        Disposer.dispose(disposable)
+    }
+
+    private fun <T> open(value: T): T {
+        check(!isClosed) { "The JvmCompilerEnvironmentFactory is closed" }
+        contentRootsChanged?.let { throw IllegalStateException(it.message, it) }
+        return value
     }
 
     private fun checkContentRootsUnchanged(contentRootsOfClasspath: List<ContentRoot>?) {

@@ -36,7 +36,7 @@ internal class CompareAbiTextFilesOperationImpl private constructor(
         initializeOptions(this::class, options)
     }
 
-    override val usesApplicationEnvironment: Boolean
+    override val usesSharedCompilerRuntime: Boolean
         get() = false
 
     override fun executeImpl(

@@ -111,7 +111,7 @@ internal class JsDtsGenerationOperationImpl private constructor(
         return if (messageCollector.hasErrors()) CompilationResult.COMPILATION_ERROR else CompilationResult.COMPILATION_SUCCESS
     }
 
-    override val usesApplicationEnvironment: Boolean
+    override val usesSharedCompilerRuntime: Boolean
         get() = true
 
     private fun transformKlibsIntoKlibInputModule(klibs: List<Path>): List<KlibInputModule<TypeScriptModuleConfig>> =
