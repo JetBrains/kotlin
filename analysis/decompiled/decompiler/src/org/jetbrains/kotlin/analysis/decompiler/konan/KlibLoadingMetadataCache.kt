@@ -17,9 +17,11 @@ import org.jetbrains.kotlin.library.metadata.parsePackageFragment
 import org.jetbrains.kotlin.library.readKonanLibraryVersioning
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.MetadataVersion
+import org.jetbrains.kotlin.psi.KtIdeApi
 import java.io.IOException
 import java.util.*
 
+@KtIdeApi
 class KlibLoadingMetadataCache {
     // Use special CacheKey class instead of VirtualFile for cache keys. Certain types of VirtualFiles (for example, obtained from JarFileSystem)
     // do not compare path (url) and modification stamp in equals() method.
@@ -112,6 +114,7 @@ class KlibLoadingMetadataCache {
         null
     }
 
+    @KtIdeApi
     companion object {
         @JvmStatic
         fun getInstance(): KlibLoadingMetadataCache =

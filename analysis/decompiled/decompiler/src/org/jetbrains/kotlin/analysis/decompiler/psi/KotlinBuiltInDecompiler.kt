@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.decompiler.stub.file.KotlinMetadataStubBuil
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.builtins.BuiltInsBinaryVersion
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.psi.KtIdeApi
 import org.jetbrains.kotlin.serialization.deserialization.METADATA_FILE_EXTENSION
 import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.serialization.deserialization.getClassId
@@ -22,6 +23,7 @@ class KotlinBuiltInDecompiler : KotlinMetadataDecompiler() {
     override fun createFile(viewProvider: KotlinDecompiledFileViewProvider): KtDecompiledFile = KotlinBuiltinsDecompiledFile(viewProvider)
 }
 
+@KtIdeApi
 class BuiltInDefinitionFile(
     proto: ProtoBuf.PackageFragment,
     version: BuiltInsBinaryVersion,
@@ -51,6 +53,7 @@ class BuiltInDefinitionFile(
         return packageDirectory.findChild(realJvmClassFileName) == null
     }
 
+    @KtIdeApi
     companion object {
         @JvmOverloads
         fun read(
