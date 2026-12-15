@@ -12,15 +12,12 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor.ExtractedSignatures
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndices
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
-import org.jetbrains.kotlin.backend.konan.serialization.IdSignaturesExtractorFromCInteropKlib
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_PACKAGE
 import org.jetbrains.kotlin.library.KotlinLibrary
-import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
@@ -269,6 +266,7 @@ class KlibDAGBuilder(parameters: Parameters) {
         val libraries: List<KotlinLibrary>,
         val onWarning: (String) -> Unit,
         val onError: (String) -> Nothing,
+        val createSignaturesExtractor: (KotlinLibrary) -> IdSignaturesExtractor,
         val isRoot: (KotlinLibrary) -> Boolean,
     ) {
         @InternalKlibDAGApi
@@ -488,11 +486,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
         getSignatureExtractor().extractOnlyTopLevelPublicSignatures()
 
     private fun KotlinLibrary.getSignatureExtractor(): IdSignaturesExtractor {
-        val extractor = when {
-            isCInteropLibrary() -> IdSignaturesExtractorFromCInteropKlib(this)
-            ir != null -> IdSignaturesExtractorFromRegularKlib(this)
-            else -> error("This library does not have IR and is not a C-interop library: $path")
-        }
+        val extractor = parameters.createSignaturesExtractor(this)
         @OptIn(InternalKlibDAGApi::class)
         return if (parameters.useSignatureIndices) IdSignaturesExtractorFromKlibWithIndices(this, extractor) else extractor
     }

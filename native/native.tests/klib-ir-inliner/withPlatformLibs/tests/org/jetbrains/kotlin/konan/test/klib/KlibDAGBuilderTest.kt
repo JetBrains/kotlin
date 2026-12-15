@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.konan.library.InternalKlibDAGApi
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGNode
+import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
 import org.jetbrains.kotlin.io.readProperties
 import org.jetbrains.kotlin.io.writeProperties
@@ -1082,6 +1083,7 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         libraries = libraries,
         onWarning = onWarning,
         onError = KlibDAGCyclicDependencyException::createAndThrow,
+        createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
         isRoot = isRoot,
     ).apply {
         @OptIn(InternalKlibDAGApi::class)
