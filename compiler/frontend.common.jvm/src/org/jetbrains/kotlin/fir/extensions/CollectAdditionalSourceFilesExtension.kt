@@ -5,11 +5,11 @@
 
 package org.jetbrains.kotlin.fir.extensions
 
-import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.extensions.ExtensionPointDescriptor
-import java.io.File
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
+import java.nio.file.Path
 
 // Replaces PSI-specific CollectAdditionalSourcesExtension
 abstract class CollectAdditionalSourceFilesExtension {
@@ -27,14 +27,19 @@ abstract class CollectAdditionalSourceFilesExtension {
 
     /**
      * Process sources potentially converting, adding, or removing initial ones
-     * @param configuration compiler configuration
+     * @param input what the extension can use from the compilation: its configuration, classpath and source lookup
      * @param sources sources to process
-     * @return null if no applicable extensions were found or no processing was performed, otherwise returns processed sources
+     * @return processed sources
      */
-    abstract fun collectSources(
-        environment: Any, // TODO: (KT-83944) actually the VfsBasedProjectEnvironment is needed here, so we need to refactor dependencies to allow it
-        configuration: CompilerConfiguration,
-        findVirtualFile: (File) -> VirtualFile?,
-        sources: Iterable<KtSourceFile>,
-    ): Iterable<KtSourceFile>
+    abstract fun collectSources(input: AdditionalSourceFilesInput, sources: Iterable<KtSourceFile>): Iterable<KtSourceFile>
+}
+
+interface AdditionalSourceFilesInput {
+    val configuration: CompilerConfiguration
+
+    val compilationEnvironment: JvmCompilationEnvironment
+
+    fun updateClasspath(classpath: List<Path>)
+
+    fun findSourceFile(file: Path): KtSourceFile?
 }
