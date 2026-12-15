@@ -67,51 +67,18 @@ abstract class KotlinCoreProjectEnvironmentBase(
 class KotlinCoreProjectEnvironment(
     disposable: Disposable,
     applicationEnvironment: KotlinCoreApplicationEnvironment,
-    configuration: CompilerConfiguration
+    configuration: CompilerConfiguration,
+    val jarFileSystem: VirtualFileSystem,
 ) : KotlinCoreProjectEnvironmentBase(disposable, applicationEnvironment) {
-
-    val jarFileSystem: VirtualFileSystem
+    @Deprecated("Kept for the binary compatibility of the hosts compiled against it", level = DeprecationLevel.HIDDEN)
+    constructor(
+        disposable: Disposable,
+        applicationEnvironment: KotlinCoreApplicationEnvironment,
+        configuration: CompilerConfiguration,
+    ) : this(disposable, applicationEnvironment, configuration, applicationEnvironment.jarFileSystemFor(configuration))
 
     init {
         setIdeaIoUseFallback()
-
-        val useFastJarFS: Boolean = configuration.useFastJarFileSystem
-        if (!useFastJarFS) {
-            configuration.reportInfo("Using outdated version of JAR FS: it might make your build slower")
-        }
-
-        jarFileSystem = when {
-            configuration.usePsiClassFilesReading -> applicationEnvironment.jarFileSystem
-            useFastJarFS -> {
-                val fastJarFs = applicationEnvironment.fastJarFileSystem
-                if (fastJarFs == null) {
-                    configuration.report(
-                        INITIALIZATION_WARNING,
-                        "Your JDK doesn't seem to support mapped buffer unmapping, so the slower (old) version of JAR FS will be used"
-                    )
-                    applicationEnvironment.jarFileSystem
-                } else {
-                    val outputJar = configuration.get(JVMConfigurationKeys.OUTPUT_JAR)
-                    if (outputJar == null) {
-                        fastJarFs
-                    } else {
-                        val contentRoots = configuration.get(CLIConfigurationKeys.CONTENT_ROOTS)
-                        if (contentRoots?.any { it is JvmClasspathRoot && it.file.path == outputJar.path } == true) {
-                            // See KT-61883
-                            configuration.report(
-                                INITIALIZATION_WARNING,
-                                "JAR from the classpath ${outputJar.path} is reused as output JAR, so the slower (old) version of JAR FS will be used"
-                            )
-                            applicationEnvironment.jarFileSystem
-                        } else {
-                            fastJarFs
-                        }
-                    }
-                }
-            }
-
-            else -> applicationEnvironment.jarFileSystem
-        }
 
         registerExtensionsFromPlugins(configuration)
         configureProjectEnvironment(configuration)
@@ -196,5 +163,45 @@ class KotlinCoreProjectEnvironment(
             registerExtensionPoint(area, PsiElementFinder.EP.name, PsiElementFinder::class.java)
             registerExtensionPoint(area, JvmElementProvider.EP_NAME, JvmElementProvider::class.java)
         }
+    }
+}
+
+fun KotlinCoreApplicationEnvironment.jarFileSystemFor(configuration: CompilerConfiguration): VirtualFileSystem {
+    val useFastJarFS: Boolean = configuration.useFastJarFileSystem
+    if (!useFastJarFS) {
+        configuration.reportInfo("Using outdated version of JAR FS: it might make your build slower")
+    }
+
+    return when {
+        configuration.usePsiClassFilesReading -> jarFileSystem
+        useFastJarFS -> {
+            val fastJarFs = fastJarFileSystem
+            if (fastJarFs == null) {
+                configuration.report(
+                    INITIALIZATION_WARNING,
+                    "Your JDK doesn't seem to support mapped buffer unmapping, so the slower (old) version of JAR FS will be used"
+                )
+                jarFileSystem
+            } else {
+                val outputJar = configuration.get(JVMConfigurationKeys.OUTPUT_JAR)
+                if (outputJar == null) {
+                    fastJarFs
+                } else {
+                    val contentRoots = configuration.get(CLIConfigurationKeys.CONTENT_ROOTS)
+                    if (contentRoots?.any { it is JvmClasspathRoot && it.file.path == outputJar.path } == true) {
+                        // See KT-61883
+                        configuration.report(
+                            INITIALIZATION_WARNING,
+                            "JAR from the classpath ${outputJar.path} is reused as output JAR, so the slower (old) version of JAR FS will be used"
+                        )
+                        jarFileSystem
+                    } else {
+                        fastJarFs
+                    }
+                }
+            }
+        }
+
+        else -> jarFileSystem
     }
 }

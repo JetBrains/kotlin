@@ -100,7 +100,12 @@ class KotlinCoreEnvironment private constructor(
         fun create(projectDisposable: Disposable, configuration: CompilerConfiguration): KotlinCoreEnvironment {
             setupIdeaStandaloneExecution()
             val appEnv = KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(projectDisposable)
-            val projectEnv = KotlinCoreProjectEnvironment(projectDisposable, appEnv, configuration)
+            val projectEnv = KotlinCoreProjectEnvironment(
+                projectDisposable,
+                appEnv,
+                configuration,
+                appEnv.jarFileSystemFor(configuration),
+            )
             val environment = KotlinCoreEnvironment(projectEnv, configuration)
 
             return environment
