@@ -202,6 +202,7 @@ class JvmClasspathEnvironment(
 
     /** Registers the objects as the project services read by the PSI Java view and the code shared with the Analysis API. */
     fun registerProjectServices(project: MockProject) {
+        project.registerService(JvmClasspathEnvironment::class.java, this)
         project.registerService(JavaModuleResolver::class.java, javaModuleResolver)
         project.registerService(VirtualFileFinderFactory::class.java, kotlinClassFinderFactory)
         project.registerService(MetadataFinderFactory::class.java, CliMetadataFinderFactory(kotlinClassFinderFactory))

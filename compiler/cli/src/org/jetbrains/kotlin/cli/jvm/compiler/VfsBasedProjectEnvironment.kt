@@ -76,9 +76,12 @@ open class VfsBasedProjectEnvironment(
         }
     }
 
-    /** The classpath this environment was created with; `null` if it was set up through the project services only. */
+    /**
+     * The classpath this environment was created with; by default, the one registered in the project (see
+     * [JvmClasspathEnvironment.registerProjectServices]), `null` if the project has none.
+     */
     open val classpathEnvironment: JvmClasspathEnvironment?
-        get() = null
+        get() = project.getService(JvmClasspathEnvironment::class.java)
 
     override fun getKotlinClassFinder(classpath: JvmClasspath): KotlinClassFinder =
         (classpathEnvironment?.kotlinClassFinderFactory

@@ -41,7 +41,9 @@ class CliVirtualFileFinderFactory(
     fun create(classpath: JvmClasspath): JvmIndexKotlinClassFinder =
         JvmIndexKotlinClassFinder(index, classpath, enableSearchInCtSym, perfManager)
 
-    override fun create(project: Project): VirtualFileFinder =
+    override fun create(project: Project): VirtualFileFinder = createProjectLibrariesFinder()
+
+    fun createProjectLibrariesFinder(): VirtualFileFinder =
         CliVirtualFileFinder(
             create(JvmClasspath.ProjectLibraries()),
             JvmIndexKotlinClassFinder(vfsIndex, JvmClasspath.ProjectLibraries(), enableSearchInCtSym, perfManager),
