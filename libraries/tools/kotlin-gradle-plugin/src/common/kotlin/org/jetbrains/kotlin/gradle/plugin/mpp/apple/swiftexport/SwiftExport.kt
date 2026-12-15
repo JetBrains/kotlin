@@ -302,13 +302,12 @@ private fun Project.registerSwiftExportRun(
         task.parameters.swiftExportSettings.set(customSetting)
 
         // The exported modules are resolved from these Configuration-Cache-safe holders at execution time (see
-        // SwiftExportTask.run), not here. Up-to-date checking is provided by the raw configurations wired as task
-        // inputs above.
+        // SwiftExportTask.run), not here. Only the file inputs for up-to-date checks exclude IR.
         task.exportConfiguration.set(provider { LazyResolvedConfigurationWithArtifacts(exportConfiguration) })
-        task.exportConfigurationFiles.from(exportConfiguration)
+        task.exportConfigurationFiles.from(exportConfiguration.swiftExportInputs())
         if (apiConfiguration != null) {
             task.apiConfiguration.set(provider { LazyResolvedConfigurationWithArtifacts(apiConfiguration) })
-            task.apiConfigurationFiles.from(apiConfiguration)
+            task.apiConfigurationFiles.from(apiConfiguration.swiftExportInputs())
             // Dependency-graph resolution only (no artifacts), so this stays cheap and Configuration-Cache-safe
             // even though, unlike exportConfiguration/apiConfiguration above, it's read eagerly as a task @Input.
             task.apiDirectDependencyIdentities.set(apiConfiguration.directDependencyIdentities())

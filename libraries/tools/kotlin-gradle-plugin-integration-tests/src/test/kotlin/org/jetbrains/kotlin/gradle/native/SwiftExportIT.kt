@@ -214,6 +214,15 @@ class SwiftExportIT : KGPBaseTest() {
                 assertTasksUpToDate(":copyDebugSPMIntermediates")
             }
 
+            source.replaceText("4444", "5555")
+            build(
+                ":embedSwiftExportForXcode",
+                environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir)
+            ) {
+                assertTasksExecuted(":compileKotlinIosArm64", ":linkSwiftExportBinaryDebugStaticIosArm64")
+                assertTasksUpToDate(":iosArm64SwiftExport")
+            }
+
             source.appendText(
                 """
 
@@ -221,13 +230,13 @@ class SwiftExportIT : KGPBaseTest() {
                 """.trimIndent()
             )
 
-            source.replaceText("fun functionToRemove(): Int = 4444", "")
+            source.replaceText("fun functionToRemove(): Int = 5555", "")
 
             build(
                 ":embedSwiftExportForXcode",
                 environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir)
             ) {
-                assertTasksExecuted(":copyDebugSPMIntermediates")
+                assertTasksExecuted(":iosArm64SwiftExport", ":copyDebugSPMIntermediates")
             }
 
             val builtProductsDir = projectPath.resolve("build/builtProductsDir")
