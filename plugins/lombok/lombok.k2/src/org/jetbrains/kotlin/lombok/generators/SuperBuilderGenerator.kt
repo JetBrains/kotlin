@@ -96,6 +96,17 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         }
     }
 
+    override fun getToBuilderModality(owner: FirClassSymbol<*>): Modality {
+        val ownerModality = owner.rawStatus.modality
+        return if (!owner.hasJavaOrigin && (ownerModality == Modality.ABSTRACT || ownerModality == Modality.SEALED)) {
+            // An abstract class has no builder implementation to return,
+            // so its `toBuilder()` is left for the subclasses to implement.
+            Modality.ABSTRACT
+        } else {
+            Modality.OPEN
+        }
+    }
+
     override fun getBuilder(symbol: FirBasedSymbol<*>): SuperBuilder? {
         return lombokService.getSuperBuilder(symbol)
     }

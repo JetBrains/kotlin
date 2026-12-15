@@ -318,6 +318,11 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         )
     }
 
+    private fun IrBlockBodyBuilder.buildBuilderFactory(declaration: IrSimpleFunction) {
+        val classToInstantiate = findClassToInstantiate(declaration)
+        +irReturn(irConstructBuilder(declaration, classToInstantiate))
+    }
+
     /**
      * Moves default values of the callee `build()` invokes (a constructor parameter's or a function parameter's default
      * argument, or a body property's initializer) into `build()`, where the callee's own declarations are out of scope:
@@ -345,14 +350,26 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrBlockBodyBuilder.buildBuilderFactory(declaration: IrSimpleFunction) {
+    private fun findClassToInstantiate(declaration: IrSimpleFunction): IrClass {
         val builderClass = declaration.returnType.classOrNull!!.owner
-        val classToInstantiate = builderClass.takeIf {
+        return builderClass.takeIf {
             it.modality != Modality.ABSTRACT && it.modality != Modality.SEALED
-        } ?: declaration.parentClassOrNull?.parentClassOrNull?.declarations?.filterIsInstance<IrClass>()?.find {
-            it.name.asString() == "${builderClass.name}Impl"
+        } ?: run {
+            var parent = declaration.parentClassOrNull
+            while (parent != null) {
+                val candidate = parent.declarations.filterIsInstance<IrClass>().find {
+                    it.name.asString() == "${builderClass.name}Impl"
+                }
+                if (candidate != null) {
+                    val key = (candidate.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey
+                    if (key?.type is BuilderDeclarationType.Class.BuilderImpl) {
+                        return@run candidate
+                    }
+                }
+                parent = parent.parentClassOrNull
+            }
+            null
         } ?: builderClass
-        +irReturn(irConstructBuilder(declaration, classToInstantiate))
     }
 
     /**
@@ -378,12 +395,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     private fun IrBlockBodyBuilder.buildToBuilder(declaration: IrSimpleFunction) {
         val entityClass = declaration.parent as IrClass
         val thisParameter = declaration.dispatchReceiverParameter!!
-        val builderClass = declaration.returnType.classOrNull!!.owner
+        val builderClass = findClassToInstantiate(declaration)
         val singularFieldNames = builderClass.singularFieldNames()
 
         val builder = irTemporary(irConstructBuilder(declaration, builderClass), nameHint = "builder")
-        val fields = builderClass.declarations.mapNotNull {
-            if (it is IrProperty && !it.isDefaultFlagField()) {
+        val fields = builderClass.builderProperties().mapNotNull {
+            if (!it.isDefaultFlagField()) {
                 it.backingField
             } else {
                 null
@@ -392,13 +409,22 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         for (field in fields) {
             val property = entityClass.findDeclaration<IrProperty> { it.name == field.name } ?: continue
             val getter = property.getter ?: continue
+            val builderProperty = builderClass.builderProperties().firstOrNull { it.backingField == field } ?: continue
             val entityValue = irCall(getter.symbol).apply { arguments[0] = irGet(thisParameter) }
             val newValue = if (field.name in singularFieldNames) {
                 copySingularValue(field, entityValue)
             } else {
                 entityValue
             }
-            +irSetField(irGet(builder), field, newValue)
+            if (builderProperty.parentClassOrNull == builderClass) {
+                +irSetField(irGet(builder), field, newValue)
+            } else {
+                +irCall(builderProperty.setter!!.symbol).apply {
+                    arguments[0] = irGet(builder)
+                    arguments[1] = newValue
+                }
+            }
+
             // The entity's current value must be preserved verbatim on `build()`, not silently re-defaulted.
             builderClass.defaultFlagField(field.name)?.let { flagField ->
                 +irSetField(irGet(builder), flagField, irTrue())
@@ -412,17 +438,23 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         return findBuilderProperty(name)?.backingField
     }
 
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
     private fun IrClass.findBuilderProperty(name: Name): IrProperty? {
-        var klass: IrClass? = this
-        while (klass != null) {
-            val result = klass.declarations.firstNotNullOfOrNull { declaration ->
-                (declaration as? IrProperty)?.takeIf { it.name == name }
+        return builderProperties().find { it.name == name }
+    }
+
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun IrClass.builderProperties(): Sequence<IrProperty> {
+        return sequence {
+            var klass: IrClass? = this@builderProperties
+            while (klass != null) {
+                klass.declarations.forEach { declaration ->
+                    if (declaration is IrProperty) {
+                        yield(declaration)
+                    }
+                }
+                klass = klass.superClass
             }
-            if (result != null) return result
-            klass = klass.superClass
         }
-        return null
     }
 
     @OptIn(UnsafeDuringIrConstructionAPI::class)

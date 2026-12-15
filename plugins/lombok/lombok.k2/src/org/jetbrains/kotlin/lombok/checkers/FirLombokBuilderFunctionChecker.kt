@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isSuspend
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.processAllProperties
+import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
@@ -118,7 +119,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         // The checks here are necessary only for parameters of a Builder-annotated function
         // or for a primary constructor of an annotated class.
         if (functionBuilder == null && !isPrimaryConstructor) return
-        val declaredPropertyNames = classSymbol.declaredPropertyNames()
+        val accessiblePropertyNames = classSymbol.accessiblePropertyNames(classBuilder)
         val isPrimaryConstructorInBuilderCapableClass = isPrimaryConstructor && classSymbol.isBuilderCapableClass
         for (parameterSymbol in function.valueParameterSymbols) {
             // See the same guard in `checkClassProperties`: a parameter without a name is left alone.
@@ -147,7 +148,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
                 }
             }
 
-            if (parameterSymbol.name !in declaredPropertyNames) {
+            if (parameterSymbol.name !in accessiblePropertyNames) {
                 // If we don't have a property matching a parameter name, `@Builder(toBuilder = true)` cannot obtain it.
                 // TODO: implement `@Builder.ObtainVia` as another way to obtain a value (KT-89186)
                 if (functionBuilder?.requiresToBuilder == true && !classSymbol.isCompanion ||
@@ -165,9 +166,19 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
      * has a value to copy.
      */
     context(context: CheckerContext)
-    private fun FirRegularClassSymbol.declaredPropertyNames(): Set<Name> = buildSet {
-        context.session.declaredMemberScope(this@declaredPropertyNames, memberRequiredPhase = null).processAllProperties { variableSymbol ->
-            if (variableSymbol is FirPropertySymbol) add(variableSymbol.name)
+    private fun FirRegularClassSymbol.accessiblePropertyNames(classBuilder: ConeLombokAnnotations.AbstractBuilder?): Set<Name> {
+        return buildSet {
+            if (classBuilder is ConeLombokAnnotations.Builder) {
+                context.session.declaredMemberScope(this@accessiblePropertyNames, memberRequiredPhase = null)
+                    .processAllProperties { variableSymbol ->
+                        if (variableSymbol is FirPropertySymbol) add(variableSymbol.name)
+                    }
+            } else {
+                unsubstitutedScope(withForcedTypeCalculator = false, memberRequiredPhase = null)
+                    .processAllProperties { variableSymbol ->
+                        if (variableSymbol is FirPropertySymbol) add(variableSymbol.name)
+                    }
+            }
         }
     }
 }
