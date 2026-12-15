@@ -92,6 +92,18 @@ object ValueClassParameterNames {
         return codePoint.takeIf { Character.isValidCodePoint(it) }
     }
 
+    /**
+     * Returns the index of the original parameter name in [name] if [name] was produced by [encode], or 0 otherwise.
+     * A captured value has the prefix `$` before the encoded name.
+     * A suffix that the compiler adds to the name, for example for an inlined variable, starts at this index or later.
+     */
+    fun sourceNameStart(name: String): Int {
+        val decoded = decodeValueClassParameterNameOrNull(name)
+            ?: name.takeIf { it.startsWith("$") }?.let { decodeValueClassParameterNameOrNull(it.substring(1)) }
+            ?: return 0
+        return name.length - decoded.parameterName.length
+    }
+
     /** Returns the original parameter name if [name] was produced by [encode], or [name] itself otherwise. */
     fun originalParameterName(name: String): String = decodeValueClassParameterNameOrNull(name)?.parameterName ?: name
 }
