@@ -9,6 +9,8 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
+import org.jetbrains.kotlin.psi.psiUtil.getTrailingCommaByClosingElement
 import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer
 import org.jetbrains.kotlin.psi.renderer.KtStubPsiRenderer.TypeReferencePosition
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
@@ -127,7 +129,30 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      */
     @Suppress("unused") // Used in IntelliJ IDEA
     fun getTypeText(): String {
-        return if (stub != null) qualifiedTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR) else text
+        return if (stub != null)
+            qualifiedTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR)
+        else
+            getTextWithoutTrailingCommas()
+    }
+
+    private fun getTextWithoutTrailingCommas(): String {
+        val typeText = text
+        if (',' !in typeText) return typeText
+
+        val trailingCommas = collectDescendantsOfType<PsiElement> {
+            when (it.node.elementType) {
+                KtTokens.RPAR, KtTokens.GT, KtTokens.RBRACKET -> true
+                else -> false
+            }
+        }.mapNotNull(::getTrailingCommaByClosingElement)
+        if (trailingCommas.isEmpty()) return typeText
+
+        val startOffset = textRange.startOffset
+        return StringBuilder(typeText).apply {
+            for (comma in trailingCommas.asReversed()) {
+                deleteCharAt(comma.textRange.startOffset - startOffset)
+            }
+        }.toString()
     }
 
     /**
@@ -137,7 +162,10 @@ class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeRefe
      * [getTypeText]. Otherwise, the result is the [text] of the type reference, with the names as written.
      */
     fun getShortTypeText(): String {
-        return if (stub != null) shortTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR) else text
+        return if (stub != null)
+            shortTypeRenderer.renderTypeReference(this, TypeReferencePosition.REGULAR)
+        else
+            getTextWithoutTrailingCommas()
     }
 
     companion object {
