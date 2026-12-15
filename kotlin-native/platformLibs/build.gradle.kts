@@ -39,14 +39,20 @@ private fun cacheTaskName(target: String, name: String, withOptimizations: Boole
 private abstract class CompilePlatformLibsSemaphore : BuildService<BuildServiceParameters.None>
 private abstract class CachePlatformLibsSemaphore : BuildService<BuildServiceParameters.None>
 
+// Properties are read outside `registerIfAbsent` actions: those run under the build services registry lock,
+// and reading a Gradle property there can deadlock with the configuration cache fingerprint writer.
+// See https://github.com/gradle/gradle/issues/36578
+private val limitPlatformLibsCompilationConcurrency = kotlinBuildProperties.limitPlatformLibsCompilationConcurrency
+private val limitPlatformLibsCacheBuildingConcurrency = kotlinBuildProperties.limitPlatformLibsCacheBuildingConcurrency
+
 private val compilePlatformLibsSemaphore = gradle.sharedServices.registerIfAbsent("compilePlatformLibsSemaphore", CompilePlatformLibsSemaphore::class.java) {
-    if (kotlinBuildProperties.limitPlatformLibsCompilationConcurrency) {
+    if (limitPlatformLibsCompilationConcurrency) {
         maxParallelUsages.set(1)
     }
 }
 
 private val cachePlatformLibsSemaphore = gradle.sharedServices.registerIfAbsent("cachePlatformLibsSemaphore", CachePlatformLibsSemaphore::class.java) {
-    if (kotlinBuildProperties.limitPlatformLibsCacheBuildingConcurrency) {
+    if (limitPlatformLibsCacheBuildingConcurrency) {
         maxParallelUsages.set(1)
     }
 }

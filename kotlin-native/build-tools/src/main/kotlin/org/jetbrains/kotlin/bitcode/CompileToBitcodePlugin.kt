@@ -533,12 +533,17 @@ open class CompileToBitcodeExtension @Inject constructor(val project: Project) :
             maxParallelUsages.set(1)
         }
 
-        private val compileTestsSemaphore = project.gradle.sharedServices.registerIfAbsent("compileTestsSemaphore", CompileTestsSemaphore::class.java) {
+        private val compileTestsSemaphore = run {
+            // Properties are read outside the `registerIfAbsent` action: it runs under the build services registry lock,
+            // and reading a Gradle property there can deadlock with the configuration cache fingerprint writer.
+            // See https://github.com/gradle/gradle/issues/36578
             // TODO: Make the default always null when tests compilation stops consuming so much memory.
             val defaultParallelism = if (project.kotlinBuildProperties.isTeamcityBuild.get()) 2 else null
             val parallelism = project.kotlinBuildProperties.intProperty("kotlin.native.runtimeTestsCompilationParallelism").orNull ?: defaultParallelism
-            parallelism?.let {
-                maxParallelUsages.set(it)
+            project.gradle.sharedServices.registerIfAbsent("compileTestsSemaphore", CompileTestsSemaphore::class.java) {
+                parallelism?.let {
+                    maxParallelUsages.set(it)
+                }
             }
         }
 
