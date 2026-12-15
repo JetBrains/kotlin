@@ -15,14 +15,12 @@ import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndi
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.render
-import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_PACKAGE
 import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isAnyPlatformStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 import org.jetbrains.kotlin.utils.softRefCached
 import java.nio.file.Path
@@ -54,14 +52,6 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
                 }
             }
         }
-    }
-
-    private val serializedDag: SerializedKlibDAG by lazy {
-        SerializedKlibDAG(
-            dag.values.associate { node ->
-                node.library.canonicalPath to node.directDependencies.mapToSetOrEmpty { it.canonicalPath }
-            }
-        )
     }
 
     /**
@@ -99,11 +89,6 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
 
     fun getDirectDependencies(library: KotlinLibrary): Set<KotlinLibrary> = this[library].directDependencies
     fun getAllDependencies(library: KotlinLibrary): Set<KotlinLibrary> = this[library].allDependencies
-
-    /**
-     * Serialize this DAG to [SerializedKlibDAG].
-     */
-    fun serialize(): SerializedKlibDAG = serializedDag
 
     companion object {
         /**
@@ -200,15 +185,17 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
 }
 
 /**
- * Deserialize [SerializedKlibDAG] to [KlibDAG]:
- * - [this] is used as the source of information about dependencies (via paths).
- * - [librariesUsedInCurrentCompilation] is the list of [KotlinLibrary]s used in the current compilation.
+ * Restore a [KlibDAG] for [librariesUsedInCurrentCompilation] from the serialized (library path -> paths of its direct dependencies) mapping.
  *
- * Note: The returned [KlibDAG] must include all libraries from [librariesUsedInCurrentCompilation].
- * Which means that all libraries from [librariesUsedInCurrentCompilation] should be represented in
- * the deserialized [SerializedKlibDAG].
+ * Important: This is an internal implementation detail. Do not call it directly, use the `deserialize` extension of `SerializedKlibDAG` instead.
  */
-fun SerializedKlibDAG.deserialize(librariesUsedInCurrentCompilation: List<KotlinLibrary>, onError: (String) -> Nothing): KlibDAG {
+@InternalKlibDAGApi
+fun deserializeFrom(
+    dag: Map<Path, Set<Path>>,
+    librariesUsedInCurrentCompilation:
+    List<KotlinLibrary>,
+    onError: (String) -> Nothing,
+): KlibDAG {
     val pathToLibrary: Map<Path, KotlinLibrary> = librariesUsedInCurrentCompilation.associateByCanonicalPathPreventingDuplicates()
 
     val librariesMissingInSerializedDag = pathToLibrary.keys - dag.keys
@@ -249,6 +236,7 @@ interface KlibDAGNode {
     val directDependencies: Set<KotlinLibrary>
     val allDependencies: Set<KotlinLibrary>
 }
+
 
 @RequiresOptIn("Direct access to the internal Klib DAG API is discouraged.")
 annotation class InternalKlibDAGApi
