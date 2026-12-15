@@ -144,7 +144,7 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val escapeAnalysisPropagateExiledToHeapObjects by booleanOption(CachePolicy.AFFECTS_CODEGEN)
 
-    val perFileCacheForStdlib by booleanOption(CachePolicy.AFFECTS_CODEGEN)
+    val perFileCacheForStdlib by booleanOption(CachePolicy.AFFECTS_RUNTIME)
 
     /**
      * When `true`, the per-file caches of the libraries that need a full rebuild are
