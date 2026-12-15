@@ -101,7 +101,7 @@ class KotlinLifecycleParticipantPowerAssertTest {
         assertEquals(kotlinGroupId, runtime.groupId)
         assertEquals(jvmRuntimeArtifactId, runtime.artifactId)
         assertEquals("2.5.255-SNAPSHOT", runtime.version)
-        assertEquals("compile", runtime.scope)
+        assertEquals("test", runtime.scope)
     }
 
     @Test

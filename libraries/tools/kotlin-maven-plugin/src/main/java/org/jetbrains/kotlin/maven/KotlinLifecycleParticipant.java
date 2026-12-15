@@ -444,7 +444,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
         runtime.setGroupId(KOTLIN_MAVEN_PLUGIN_GROUP_ID);
         runtime.setArtifactId(KOTLIN_POWER_ASSERT_RUNTIME_JVM_ARTIFACT_ID);
         runtime.setVersion(version);
-        runtime.setScope("compile");
+        runtime.setScope("test");
 
         project.getDependencies().add(runtime);
         if (logger != null) {
