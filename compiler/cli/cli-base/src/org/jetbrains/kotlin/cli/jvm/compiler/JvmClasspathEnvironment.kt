@@ -86,7 +86,11 @@ class JvmClasspathEnvironment(
     val binaryClassFileIndex: BinaryClassFileIndex
 
     private val currentRoots = ArrayList<JavaRoot>()
-    private val packagePartProviders = ArrayList<JvmPackagePartProvider>()
+
+    val packagePartProviders: List<JvmPackagePartProvider>
+        field = ArrayList<JvmPackagePartProvider>()
+
+    private val rootsAddedHooks = ArrayList<(List<JvmClasspathRootId>) -> Unit>()
 
     private val classesOnClasspath = BinaryJavaClasses()
     private val signatureParser = BinaryClassSignatureParser()
@@ -118,6 +122,43 @@ class JvmClasspathEnvironment(
     override fun getKotlinClassFinder(classpath: JvmClasspath): KotlinClassFinder = kotlinClassFinderFactory.create(classpath)
 
     override fun getJavaModuleResolver(): JavaModuleResolver = javaModuleResolver
+
+    /**
+     * Adds the roots of [contentRoots] which are not on the classpath yet: indexes them, adds them to the package part providers and adds
+     * [contentRoots] to the configuration. Used for the classpath which grows during a compilation, e.g. by the dependencies of scripts.
+     *
+     * It does not update the Java module graph: [javaModuleResolver] does not see the modules of the added roots.
+     *
+     * @return the ids of the added roots, in classpath order; `null` if all roots were on the classpath already.
+     */
+    fun updateClasspath(contentRoots: List<ContentRoot>): List<JvmClasspathRootId>? {
+        if (contentRoots.isEmpty()) return null
+        checkArchivesReadable(contentRoots, atCreation = false)
+        val convertedRoots = classpathRootsResolver.convertClasspathRoots(contentRoots).roots
+        if (convertedRoots.isEmpty()) return null
+        val newRoots = convertedRoots - currentRoots.toSet()
+        if (newRoots.isEmpty()) return null
+
+        val unindexedRoots = classpathIndexes.javaFileManagerIndex.getUnindexedRoots(newRoots)
+        if (unindexedRoots.isEmpty()) return null
+
+        val newIndex = classpathIndexes.addRoots(unindexedRoots)
+        currentRoots.addAll(newRoots)
+        for (packagePartProvider in packagePartProviders) {
+            packagePartProvider.addRoots(newRoots, configuration)
+        }
+        configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.contentRoots.toSet())
+
+        val rootIds = newIndex.indexedRoots.map(JavaRoot::id).toList()
+        for (hook in rootsAddedHooks) {
+            hook(rootIds)
+        }
+        return rootIds
+    }
+
+    fun onRootsAdded(hook: (List<JvmClasspathRootId>) -> Unit) {
+        rootsAddedHooks += hook
+    }
 
     override fun getPackagePartProvider(classpath: JvmClasspath): JvmPackagePartProvider =
         JvmPackagePartProvider(classpathIndexes.moduleMappings, classpath).apply {
