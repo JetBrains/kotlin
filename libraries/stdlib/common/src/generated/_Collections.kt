@@ -3564,9 +3564,9 @@ public fun <T> Iterable<T>.chunked(size: Int): List<List<T>> {
 
 /**
  * Splits this collection into several lists each not exceeding the given [size]
- * and applies the given [transform] function to an each.
+ * and applies the given [transform] function to each.
  * 
- * @return list of results of the [transform] applied to an each list.
+ * @return list of results of the [transform] applied to each list.
  * 
  * Note that the list passed to the [transform] function is ephemeral and is valid only inside that function.
  * You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -3760,7 +3760,7 @@ public inline fun <T> Collection<T>.plusElement(element: T): List<T> {
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this collection.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -3791,7 +3791,7 @@ public fun <T> Iterable<T>.windowed(size: Int, step: Int = 1, partialWindows: Bo
 
 /**
  * Returns a list of results of applying the given [transform] function to
- * an each list representing a view over the window of the given [size]
+ * each list representing a view over the window of the given [size]
  * sliding along this collection with the given [step].
  * 
  * Note that the list passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -3800,7 +3800,7 @@ public fun <T> Iterable<T>.windowed(size: Int, step: Int = 1, partialWindows: Bo
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this collection.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -3900,7 +3900,7 @@ public fun <T> Iterable<T>.zipWithNext(): List<Pair<T, T>> {
 
 /**
  * Returns a list containing the results of applying the given [transform] function
- * to an each pair of two adjacent elements in this collection.
+ * to each pair of two adjacent elements in this collection.
  * 
  * The returned list is empty if this collection contains less than two elements.
  * 

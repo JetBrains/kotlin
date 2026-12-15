@@ -3027,9 +3027,9 @@ public fun <T> Sequence<T>.chunked(size: Int): Sequence<List<T>> {
 
 /**
  * Splits this sequence into several lists each not exceeding the given [size]
- * and applies the given [transform] function to an each.
+ * and applies the given [transform] function to each.
  * 
- * @return sequence of results of the [transform] applied to an each list.
+ * @return sequence of results of the [transform] applied to each list.
  * 
  * Note that the list passed to the [transform] function is ephemeral and is valid only inside that function.
  * You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -3213,7 +3213,7 @@ public inline fun <T> Sequence<T>.plusElement(element: T): Sequence<T> {
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -3226,7 +3226,7 @@ public fun <T> Sequence<T>.windowed(size: Int, step: Int = 1, partialWindows: Bo
 
 /**
  * Returns a sequence of results of applying the given [transform] function to
- * an each list representing a view over the window of the given [size]
+ * each list representing a view over the window of the given [size]
  * sliding along this sequence with the given [step].
  * 
  * Note that the list passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -3235,7 +3235,7 @@ public fun <T> Sequence<T>.windowed(size: Int, step: Int = 1, partialWindows: Bo
  * 
  * Both [size] and [step] must be positive and can be greater than the number of elements in this sequence.
  * @param size the number of elements to take in each window
- * @param step the number of elements to move the window forward by on an each step, by default 1
+ * @param step the number of elements to move the window forward by on each step, by default 1
  * @param partialWindows controls whether or not to keep partial windows in the end if any,
  * by default `false` which means partial windows won't be preserved
  * 
@@ -3287,7 +3287,7 @@ public fun <T> Sequence<T>.zipWithNext(): Sequence<Pair<T, T>> {
 
 /**
  * Returns a sequence containing the results of applying the given [transform] function
- * to an each pair of two adjacent elements in this sequence.
+ * to each pair of two adjacent elements in this sequence.
  * 
  * The returned sequence is empty if this sequence contains less than two elements.
  *

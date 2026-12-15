@@ -620,7 +620,7 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Returns a ${f.mapResult} of results of applying the given [transform] function to
-            an each ${f.viewResult} representing a view over the window of the given [size]
+            each ${f.viewResult} representing a view over the window of the given [size]
             sliding along this ${f.collection} with the given [step].
 
             Note that the ${f.viewResult} passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -629,7 +629,7 @@ object Generators : TemplateGroupBase() {
 
             Both [size] and [step] must be positive and can be greater than the number of elements in this ${f.collection}.
             @param size the number of elements to take in each window
-            @param step the number of elements to move the window forward by on an each step, by default 1
+            @param step the number of elements to move the window forward by on each step, by default 1
             @param partialWindows controls whether or not to keep partial windows in the end if any,
             by default `false` which means partial windows won't be preserved
             """
@@ -711,7 +711,7 @@ object Generators : TemplateGroupBase() {
 
             Both [size] and [step] must be positive and can be greater than the number of elements in this ${f.collection}.
             @param size the number of elements to take in each window
-            @param step the number of elements to move the window forward by on an each step, by default 1
+            @param step the number of elements to move the window forward by on each step, by default 1
             @param partialWindows controls whether or not to keep partial windows in the end if any,
             by default `false` which means partial windows won't be preserved
             """
@@ -756,7 +756,7 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Returns a sequence of results of applying the given [transform] function to
-            an each ${f.viewResult} representing a view over the window of the given [size]
+            each ${f.viewResult} representing a view over the window of the given [size]
             sliding along this ${f.collection} with the given [step].
 
             Note that the ${f.viewResult} passed to the [transform] function is ephemeral and is valid only inside that function.
@@ -765,7 +765,7 @@ object Generators : TemplateGroupBase() {
 
             Both [size] and [step] must be positive and can be greater than the number of elements in this ${f.collection}.
             @param size the number of elements to take in each window
-            @param step the number of elements to move the window forward by on an each step, by default 1
+            @param step the number of elements to move the window forward by on each step, by default 1
             @param partialWindows controls whether or not to keep partial windows in the end if any,
             by default `false` which means partial windows won't be preserved
             """
@@ -801,7 +801,7 @@ object Generators : TemplateGroupBase() {
 
             Both [size] and [step] must be positive and can be greater than the number of elements in this ${f.collection}.
             @param size the number of elements to take in each window
-            @param step the number of elements to move the window forward by on an each step, by default 1
+            @param step the number of elements to move the window forward by on each step, by default 1
             @param partialWindows controls whether or not to keep partial windows in the end if any,
             by default `false` which means partial windows won't be preserved
             """
@@ -819,9 +819,9 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Splits this ${f.collection} into several ${f.viewResult.pluralize()} each not exceeding the given [size]
-            and applies the given [transform] function to an each.
+            and applies the given [transform] function to each.
 
-            @return ${f.mapResult} of results of the [transform] applied to an each ${f.viewResult}.
+            @return ${f.mapResult} of results of the [transform] applied to each ${f.viewResult}.
 
             Note that the ${f.viewResult} passed to the [transform] function is ephemeral and is valid only inside that function.
             You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -875,9 +875,9 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Splits this ${f.collection} into several ${f.viewResult.pluralize()} each not exceeding the given [size]
-            and applies the given [transform] function to an each.
+            and applies the given [transform] function to each.
 
-            @return sequence of results of the [transform] applied to an each ${f.viewResult}.
+            @return sequence of results of the [transform] applied to each ${f.viewResult}.
 
             Note that the ${f.viewResult} passed to the [transform] function is ephemeral and is valid only inside that function.
             You should not store it or allow it to escape in some way, unless you made a snapshot of it.
@@ -925,7 +925,7 @@ object Generators : TemplateGroupBase() {
         doc {
             """
             Returns a ${f.mapResult} containing the results of applying the given [transform] function
-            to an each pair of two adjacent ${f.element.pluralize()} in this ${f.collection}.
+            to each pair of two adjacent ${f.element.pluralize()} in this ${f.collection}.
 
             The returned ${f.mapResult} is empty if this ${f.collection} contains less than two ${f.element.pluralize()}.
             """
