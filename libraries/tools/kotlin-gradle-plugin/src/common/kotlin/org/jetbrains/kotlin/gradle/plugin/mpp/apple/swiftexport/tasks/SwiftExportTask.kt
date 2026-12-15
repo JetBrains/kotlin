@@ -9,6 +9,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.FileSystemOperations
+import org.gradle.api.file.FileTree
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.ListProperty
@@ -37,7 +38,15 @@ import org.jetbrains.kotlin.gradle.utils.chainedFinalizeValueOnRead
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listProperty
 import org.jetbrains.kotlin.konan.target.Distribution
+import org.jetbrains.kotlin.library.KlibConstants.KLIB_DEFAULT_COMPONENT_NAME
+import org.jetbrains.kotlin.library.components.KlibIrConstants.KLIB_IR_FOLDER_NAME
 import javax.inject.Inject
+
+// Standalone analysis reads declarations from KLIB metadata, not serialized IR. Keep the manifest
+// and all other files, and track packed KLIBs in full (asFileTree doesn't expand archives).
+internal fun FileCollection.swiftExportInputs(): FileTree = asFileTree.matching {
+    it.exclude("$KLIB_DEFAULT_COMPONENT_NAME/$KLIB_IR_FOLDER_NAME/**")
+}
 
 /**
  * Translates the klibs into Swift and Kotlin bridge sources. The output has no absolute paths, so it can be cached.
@@ -51,7 +60,7 @@ internal abstract class SwiftExportTask @Inject constructor(
     objectFactory: ObjectFactory,
 ) : DefaultTask(), UsesKotlinToolingDiagnostics {
 
-    internal abstract class ModuleInput {
+    internal abstract class ModuleInput @Inject constructor(objects: ObjectFactory) {
         @get:Input
         abstract val moduleName: Property<String>
 
@@ -59,11 +68,14 @@ internal abstract class SwiftExportTask @Inject constructor(
         @get:Optional
         abstract val flattenPackage: Property<String>
 
-        /** The klib to translate. Wired from the compile task, so the dependency on it comes with the file. */
+        /** The worker needs the original KLIB root. [artifactInputs] carries the compile task dependency. */
+        @get:Internal
+        abstract val artifact: RegularFileProperty
+
         @get:InputFiles
         @get:NormalizeLineEndings
         @get:PathSensitive(PathSensitivity.RELATIVE)
-        abstract val artifact: RegularFileProperty
+        val artifactInputs: FileTree = objects.fileCollection().from(artifact).swiftExportInputs()
     }
 
     @get:Nested
@@ -93,8 +105,7 @@ internal abstract class SwiftExportTask @Inject constructor(
      * The complete compilation dependency graph the exported modules are resolved from.
      *
      * Held as Configuration-Cache-safe [LazyResolvedConfigurationWithArtifacts] rather than a precomputed module list
-     * so that the resolution happens at execution time (see [run]); up-to-date checking is provided by the raw
-     * configurations wired as task inputs in `registerSwiftExportRun`.
+     * so that the resolution happens at execution time (see [run]); [exportConfigurationFiles] tracks its inputs.
      */
     @get:Internal
     abstract val exportConfiguration: Property<LazyResolvedConfigurationWithArtifacts>
@@ -111,8 +122,7 @@ internal abstract class SwiftExportTask @Inject constructor(
      * dependencies. Used for identifying direct api dependencies of an exported module.
      *
      * Held as Configuration-Cache-safe [LazyResolvedConfigurationWithArtifacts] rather than a precomputed module list
-     * so that the resolution happens at execution time (see [run]); up-to-date checking is provided by the raw
-     * configurations wired as task inputs in `registerSwiftExportRun`.
+     * so that the resolution happens at execution time (see [run]); [apiConfigurationFiles] tracks its inputs.
      */
     @get:Internal
     abstract val apiConfiguration: Property<LazyResolvedConfigurationWithArtifacts>
