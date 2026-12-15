@@ -13990,7 +13990,13 @@
                                                 "deprecatedName": null,
                                                 "description": {
                                                     "current": "Emit WebAssembly tail call instructions (return_call / return_call_ref) for calls in tail position. Frames of tail-calling functions are omitted from stack traces. Ignored with -Xwasm-debug-friendly.",
-                                                    "valueInVersions": []
+                                                    "valueInVersions": [
+                                                        {
+                                                            "minReleaseVersion": "2.4.20",
+                                                            "maxReleaseVersion": "2.5.0",
+                                                            "value": "Emit WebAssembly tail call instructions (return_call / return_call_indirect)."
+                                                        }
+                                                    ]
                                                 },
                                                 "delimiter": null,
                                                 "affectsCompilationOutcome": true,
@@ -16414,7 +16420,13 @@
                                                 "deprecatedName": null,
                                                 "description": {
                                                     "current": "Emit WebAssembly tail call instructions (return_call / return_call_ref) for calls in tail position. Frames of tail-calling functions are omitted from stack traces. Ignored with -Xwasm-debug-friendly.",
-                                                    "valueInVersions": []
+                                                    "valueInVersions": [
+                                                        {
+                                                            "minReleaseVersion": "2.4.20",
+                                                            "maxReleaseVersion": "2.5.0",
+                                                            "value": "Emit WebAssembly tail call instructions (return_call / return_call_indirect)."
+                                                        }
+                                                    ]
                                                 },
                                                 "delimiter": null,
                                                 "affectsCompilationOutcome": true,
