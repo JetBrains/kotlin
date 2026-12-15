@@ -283,8 +283,8 @@ internal inline fun createContinuationArgumentFromCallback(
 
     override fun invokeSuspend(result: Result<Any?>): Any? {
         if (label != 0L.inv()) error("This coroutine had already completed")
-        callback(result)
         label = 1.inv()
+        callback(result)
         return Unit // Not suspended.
     }
 }

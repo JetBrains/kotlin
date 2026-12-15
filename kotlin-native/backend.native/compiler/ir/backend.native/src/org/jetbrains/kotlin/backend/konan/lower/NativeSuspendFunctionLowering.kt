@@ -178,7 +178,7 @@ internal class NativeSuspendFunctionsLowering(
             irCall(symbols.longInv).apply { arguments[0] = expression }
 
     /**
-     * Generates equivalent of `if (isInideTry) label.inv() else label` (only one branch as isInsideTry known compile-time)
+     * Generates equivalent of `if (isInsideTry) label.inv() else label` (only one branch as isInsideTry known compile-time)
      */
     private fun IrBuilderWithScope.irSetLabel(receiver: IrValueParameter, value: IrExpression, isInsideTry: Boolean): IrExpression {
         return irCall(symbols.baseContinuationImplLabelSetter).apply {
