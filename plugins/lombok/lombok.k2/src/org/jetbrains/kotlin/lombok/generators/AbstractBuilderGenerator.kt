@@ -173,6 +173,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      */
     protected abstract fun getBuilderModality(owner: FirClassSymbol<*>): Modality
 
+    protected abstract fun getToBuilderModality(owner: FirClassSymbol<*>): Modality
+
     protected abstract fun getBuilder(symbol: FirBasedSymbol<*>): T?
 
     protected abstract fun getExtraTypeArguments(): List<ConeTypeProjection>
@@ -693,7 +695,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                         valueParameters = emptyList(),
                         returnTypeRef = @OptIn(SymbolInternals::class) createBuilderType(entitySymbol.typeParameterSymbols.map { it.fir }).toFirResolvedTypeRef(),
                         visibility = visibility,
-                        modality = Modality.OPEN,
+                        modality = getToBuilderModality(entitySymbol),
                         key = BuilderGeneratorKey(BuilderDeclarationType.Function.ToBuilder),
                     )
                 }
