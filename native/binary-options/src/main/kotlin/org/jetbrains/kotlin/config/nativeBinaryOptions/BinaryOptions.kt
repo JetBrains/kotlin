@@ -23,7 +23,7 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val freezing by option<Freezing>(CachePolicy.NOT_PROPAGATED)
 
-    val stripDebugInfoFromNativeLibs by booleanOption(CachePolicy.AFFECTS_RUNTIME)
+    val stripDebugInfoFromNativeLibs by booleanOption(CachePolicy.AFFECTS_CODEGEN)
 
     val sourceInfoType by option<SourceInfoType>(CachePolicy.NOT_PROPAGATED)
     val coreSymbolicationImageListType by option<CoreSymbolicationImageListType>(CachePolicy.NOT_PROPAGATED)
