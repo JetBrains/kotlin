@@ -42,10 +42,11 @@ fun <F : FirClassLikeDeclaration> F.runAllPhasesForLocalClassLikeDeclarations(
         components.containingDeclarations,
     )
     runCompanionGenerationPhaseForLocalClass(components.session)
+    val currentScopeList = components.createCurrentScopeList()
     runSupertypeResolvePhaseForLocalClass(
         components.session,
         components.scopeSession,
-        components.createCurrentScopeList(),
+        currentScopeList,
         localClassesNavigationInfo,
         components.file,
         components.containingDeclarations,
@@ -53,7 +54,7 @@ fun <F : FirClassLikeDeclaration> F.runAllPhasesForLocalClassLikeDeclarations(
     runTypeResolvePhaseForLocalClass(
         components.session,
         components.scopeSession,
-        components.createCurrentScopeList(),
+        currentScopeList,
         components.file,
         components.containingDeclarations,
     )
