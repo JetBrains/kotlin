@@ -207,6 +207,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         builderSymbol: FirClassSymbol<*>,
         builder: T,
         context: NestedClassGenerationContext,
+        typeParametersMapping: Map<FirTypeParameterSymbol, FirTypeParameter>,
         isImplementation: Boolean,
     )
 
@@ -1337,7 +1338,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 containingClass.typeParameterSymbols.mapTo(typeParameters) { buildOuterClassTypeParameterRef { symbol = it } }
             }
 
-            completeBuilder(this@createEmptyBuilderClass, builderSymbol, builder, context, isImplementation)
+            completeBuilder(this@createEmptyBuilderClass, builderSymbol, builder, context, typeParametersMapping, isImplementation)
         }.build()
     }
 
