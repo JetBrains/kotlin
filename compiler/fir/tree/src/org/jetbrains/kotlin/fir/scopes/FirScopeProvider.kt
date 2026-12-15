@@ -50,9 +50,10 @@ abstract class FirScopeProvider {
     fun getStaticScope(
         klass: FirClass,
         useSiteSession: FirSession,
-        scopeSession: ScopeSession
+        scopeSession: ScopeSession,
+        transformNestedClassifierScope: (FirContainingNamesAwareScope) -> FirContainingNamesAwareScope = { it }
     ): FirContainingNamesAwareScope? {
-        return getStaticScopeImpl(klass, useSiteSession, scopeSession, this::getStaticCallableMemberScope)
+        return getStaticScopeImpl(klass, useSiteSession, scopeSession, this::getStaticCallableMemberScope, transformNestedClassifierScope)
     }
 
     fun getStaticScopeForBackend(
@@ -67,9 +68,10 @@ abstract class FirScopeProvider {
         klass: FirClass,
         useSiteSession: FirSession,
         scopeSession: ScopeSession,
-        callableMemberScope: (FirClass, FirSession, ScopeSession) -> FirContainingNamesAwareScope?
+        callableMemberScope: (FirClass, FirSession, ScopeSession) -> FirContainingNamesAwareScope?,
+        transformNestedClassifierScope: (FirContainingNamesAwareScope) -> FirContainingNamesAwareScope = { it },
     ): FirContainingNamesAwareScope? {
-        val nestedClassifierScope = getNestedClassifierScope(klass, useSiteSession, scopeSession)
+        val nestedClassifierScope = getNestedClassifierScope(klass, useSiteSession, scopeSession)?.let(transformNestedClassifierScope)
         val callableScope = callableMemberScope(klass, useSiteSession, scopeSession)
 
         return when {

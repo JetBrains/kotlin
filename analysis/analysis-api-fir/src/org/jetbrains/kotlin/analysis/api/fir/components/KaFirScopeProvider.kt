@@ -433,6 +433,7 @@ internal class KaFirScopeProvider(
 
         is FirNestedClassifierScope -> KaScopeKinds.StaticMemberScope(indexInTower)
         is FirNestedClassifierScopeWithSubstitution -> KaScopeKinds.StaticMemberScope(indexInTower)
+        is FirNestedClassifierScopeWithoutSubstitution -> KaScopeKinds.StaticMemberScope(indexInTower)
         is FirLazyNestedClassifierScope -> KaScopeKinds.StaticMemberScope(indexInTower)
         is FirStaticScope -> KaScopeKinds.StaticMemberScope(indexInTower)
 
