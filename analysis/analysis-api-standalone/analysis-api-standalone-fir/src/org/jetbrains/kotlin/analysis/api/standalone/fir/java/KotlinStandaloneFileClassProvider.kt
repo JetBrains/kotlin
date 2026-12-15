@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtClsFile
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtFileClassProvider
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 
 /**
  * Provides Java classes for decompiled Kotlin class files.
@@ -27,6 +28,7 @@ import org.jetbrains.kotlin.psi.KtFileClassProvider
  * [JavaElementFinder][org.jetbrains.kotlin.asJava.finder.JavaElementFinder].
  */
 internal class KotlinStandaloneFileClassProvider(private val project: Project) : KtFileClassProvider {
+    @OptIn(KtPlatformInterface::class)
     override fun getFileClasses(file: KtFile): Array<PsiClass> {
         if (file !is KtClsFile) return PsiClass.EMPTY_ARRAY
         val virtualFile = file.virtualFile ?: return PsiClass.EMPTY_ARRAY

@@ -6,8 +6,10 @@
 package org.jetbrains.kotlin.analysis.decompiler.psi.file
 
 import org.jetbrains.kotlin.analysis.decompiler.psi.KotlinDecompiledFileViewProvider
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 
 /**
  * The file represents a decompiled .class (Kotlin/JVM)
  */
+@KtPlatformInterface
 class KtClsFile(provider: KotlinDecompiledFileViewProvider) : KtDecompiledFile(provider)

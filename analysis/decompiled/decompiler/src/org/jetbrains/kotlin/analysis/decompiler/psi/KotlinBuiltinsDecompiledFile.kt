@@ -6,10 +6,12 @@
 package org.jetbrains.kotlin.analysis.decompiler.psi
 
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 
 /**
  * The file represents decompiled .kotlin_builtins/.kotlin_metadata files
  *
  * @see KotlinBuiltInFileType
  */
+@KtPlatformInterface
 class KotlinBuiltinsDecompiledFile(viewProvider: KotlinDecompiledFileViewProvider) : KtDecompiledFile(viewProvider)

@@ -13,6 +13,11 @@ dependencies {
     implementation(intellijCore())
 }
 
+kotlin {
+    // The module builds light classes for the decompiled files of the decompiler.
+    compilerOptions.optIn.add("org.jetbrains.kotlin.psi.KtPlatformInterface")
+}
+
 sourceSets {
     "main" { projectDefault() }
     "test" { none() }

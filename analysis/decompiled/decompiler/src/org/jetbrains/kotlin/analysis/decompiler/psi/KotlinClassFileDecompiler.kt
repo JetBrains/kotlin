@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.analysis.decompiler.stub.file.ClsClassFinder
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.ClsClassFinder.MultifileClassPartKindStrategy
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.ClsKotlinBinaryClassCache
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.KotlinClsStubBuilder
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 
+@KtPlatformInterface
 class KotlinClassFileDecompiler : ClassFileDecompilers.Full() {
     override fun accepts(file: VirtualFile): Boolean = ClsKotlinBinaryClassCache.getInstance().isKotlinJvmCompiledFile(file)
 

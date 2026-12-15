@@ -10,7 +10,9 @@ import com.intellij.psi.PsiManager
 import com.intellij.psi.compiled.ClassFileDecompilers
 import org.jetbrains.kotlin.analysis.decompiler.psi.file.KtDecompiledFile
 import org.jetbrains.kotlin.analysis.decompiler.stub.file.KotlinMetadataStubBuilder
+import org.jetbrains.kotlin.psi.KtPlatformInterface
 
+@KtPlatformInterface
 abstract class KotlinMetadataDecompiler : ClassFileDecompilers.Full() {
     final override fun accepts(file: VirtualFile): Boolean = stubBuilder.isSupported(file)
 
