@@ -138,7 +138,7 @@ internal class JsIrLinkerLoader(
     private val mainLibrary: KotlinLibrary,
 ) {
     // The DAG depends only on the libraries. So, it is computed just once and is shared between all [loadIr] invocations.
-    private val klibDag: KlibDAG by lazy { buildWebKlibDAG(orderedLibraries, compilerConfiguration) }
+    internal val klibDag: KlibDAG by lazy { buildWebKlibDAG(orderedLibraries, compilerConfiguration) }
 
     private fun createLinker(): JsIrLinker {
         val symbolTable = SymbolTable(signaturer = null, icContext.createIrFactory())
@@ -244,7 +244,7 @@ internal class JsIrLinkerLoader(
 
         // This should be done because referenced declaration from the compiler should be loaded as well
         val mainModuleFragment = loadedIr.orderedFragments[mainLibraryFile] ?: notFoundIcError("main module fragment", mainLibraryFile)
-        icContext.createBackendContext(mainModuleFragment, loadedIr.irBuiltIns, loadedIr.symbolTable, compilerConfiguration)
+        icContext.createBackendContext(mainModuleFragment, loadedIr.irBuiltIns, loadedIr.symbolTable, compilerConfiguration, klibDag)
 
         loadedIr.loadUnboundSymbols()
         return loadedIr

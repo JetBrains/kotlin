@@ -27,6 +27,7 @@ object WasmIrLinkingPipelinePhase : PipelinePhase<WebLoadedIrPipelineArtifact, W
             symbolTable = symbolTable,
             irModuleFragment = moduleFragment,
             configuration = configuration,
+            klibDag = input.moduleStructure.klibDag,
         )
         // Create stubs
         irLinker.drainDeserializationQueue()
