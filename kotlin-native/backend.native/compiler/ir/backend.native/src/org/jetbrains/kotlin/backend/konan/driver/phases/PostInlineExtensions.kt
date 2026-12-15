@@ -60,6 +60,12 @@ internal fun runPostInlineIrGenerationExtensions(
 ) {
     val extensions = configuration.getCompilerExtensions(IrGenerationExtension)
     if (extensions.isEmpty()) return
+    if (System.getenv("KODEE_DEBUG_DUMP") != null) {
+        System.err.println(
+            "[kodee] post-inline hook: ${extensions.size} extension(s), modules=" +
+                    modules.joinToString(",") { "<${it.name.asString()}>files=${it.files.size}" }
+        )
+    }
     val pluginContext = PostInlinePluginContext(context)
     for (extension in extensions) {
         for (module in modules) {

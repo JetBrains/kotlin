@@ -182,7 +182,14 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
             if (System.getenv("KODEE_DUMP_AFTER_INLINE") != null) {
                 System.setProperty("kodee.dump.postInlineHook", "true")
                 try {
-                    runPostInlineIrGenerationExtensions(config.configuration, backendContext, irModules)
+                    // For PROGRAM compiles the job fragments wrap an EMPTY synthetic main
+                    // module — the app's files live among the LINKER's fragments
+                    // (backendContext.irModules) and merge only at finalizeLowerings,
+                    // which runs after this point. The dump plugin records the app's files
+                    // at its no-op frontend invocation and filters to exactly those, so
+                    // iterating all linked fragments dumps precisely the compiled module.
+                    runPostInlineIrGenerationExtensions(
+                            config.configuration, backendContext, backendContext.irModules)
                 } finally {
                     System.clearProperty("kodee.dump.postInlineHook")
                 }
