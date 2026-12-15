@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.konan.llvm
 import llvm.LLVMSetVisibility
 import llvm.LLVMTypeRef
 import llvm.LLVMVisibility
+import org.jetbrains.kotlin.backend.konan.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.NativeBackendContext
 import org.jetbrains.kotlin.backend.konan.ir.getSuperClassNotAny
 import org.jetbrains.kotlin.backend.konan.ir.isAbstract
@@ -26,12 +27,28 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.objcinterop.isExternalObjCClass
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.isCache
+import org.jetbrains.kotlin.library.KotlinLibrary
+
+/** Where a class of the hierarchy was declared. */
+sealed interface ClassOrigin {
+    /** In the module being compiled. */
+    object CurrentModule : ClassOrigin
+
+    /** In a library whose monolithic cache recorded it: such a cache is linked into a binary as a whole. */
+    class MonolithicCache(val library: KotlinLibrary) : ClassOrigin
+
+    /** In a library whose per-file cache recorded it: such a cache is linked into a binary file by file. */
+    class PerFileCache(val library: KotlinLibrary) : ClassOrigin
+}
+
+/** The piece of the class hierarchy one compilation contributed, along with where its classes were declared. */
+class ClassHierarchyPiece(val origin: ClassOrigin, val records: List<SerializedClassHierarchyRecord>)
 
 /**
  * The class hierarchy of the whole program, assembled from the pieces the separate compilations contributed:
- * every cache it is linked against brings its own [records], and the module being compiled brings the rest.
+ * every cache loaded into this compilation brings its own piece, and the module being compiled brings the rest.
  */
-class ClassHierarchy(records: List<SerializedClassHierarchyRecord>, anyName: String) {
+class ClassHierarchy(pieces: List<ClassHierarchyPiece>, anyName: String) {
 
     val any: ClassEntry
 
@@ -44,6 +61,8 @@ class ClassHierarchy(records: List<SerializedClassHierarchyRecord>, anyName: Str
             val interfaceVTableSize: Int = 0,
             /** Whether this class owns an interface lookup table. */
             val hasInterfaceLookupTable: Boolean = false,
+            /** Where this class was declared; see [createGlobalHierarchyStructures] for what it decides. */
+            val origin: ClassOrigin,
     ) {
         var superClass: ClassEntry? = null
             internal set
@@ -61,19 +80,19 @@ class ClassHierarchy(records: List<SerializedClassHierarchyRecord>, anyName: Str
 
     init {
         val entriesByName = mutableMapOf<String, ClassEntry>()
-        for (record in records) {
+        for (piece in pieces) for (record in piece.records) {
             // Two classes of the program can still carry the same name: one declared in two libraries has the same
             // qualified name in both, and the pieces are stitched together by name alone, so the two inevitably
             // become one entry here and share the ids. Telling them apart needs the name to carry the identity of the
             // library as well, which is what KT-81760 is about; until then the first record of a name wins.
             if (record.className in entriesByName) continue
             entriesByName[record.className] =
-                    ClassEntry(record.className, record.isInterface, record.interfaceVTableSize, record.hasInterfaceLookupTable)
+                    ClassEntry(record.className, record.isInterface, record.interfaceVTableSize, record.hasInterfaceLookupTable, piece.origin)
         }
 
         // Any is never recorded as a superclass, so it is materialized here instead, and every class
         // that has no superclass of its own ends up inheriting from it. Interfaces stay parentless.
-        any = entriesByName.getOrPut(anyName) { ClassEntry(anyName, isInterface = false) }
+        any = entriesByName.getOrPut(anyName) { ClassEntry(anyName, isInterface = false, origin = ClassOrigin.CurrentModule) }
 
         fun entryOf(name: String) = entriesByName[name]
                 ?: error("No class hierarchy record for $name, referenced as a supertype. " +
@@ -81,7 +100,7 @@ class ClassHierarchy(records: List<SerializedClassHierarchyRecord>, anyName: Str
                         "cache built without them and linked into an optimized binary leaves gaps like this one")
 
         // One pass suffices: every name a record refers to is itself recorded, and so already in the map.
-        for (record in records) {
+        for (piece in pieces) for (record in piece.records) {
             val entry = entriesByName.getValue(record.className)
             entry.superClass = when {
                 record.superClassName != null -> entryOf(record.superClassName)
@@ -130,6 +149,8 @@ internal class GlobalHierarchyAnalysisResult(
         val classIds: Map<String, ClassIdInterval>,
         val interfaces: Map<String, InterfaceInfo>,
         val implementedInterfaces: Map<String, List<String>>,
+        /** Where each class owning an interface lookup table was declared. */
+        val tableOrigins: Map<String, ClassOrigin>,
         val bitsPerColor: Int,
 )
 
@@ -173,13 +194,15 @@ internal class GlobalHierarchyAnalysis(val context: NativeBackendContext, val ir
         val hierarchy = context.buildWholeProgramClassHierarchy(irModule)
         val [interfaces, bitsPerColor] = numberInterfaces(hierarchy)
 
+        val tableOwners = hierarchy.entries.filter { it.hasInterfaceLookupTable }
         context.globalHierarchyAnalysisResult = GlobalHierarchyAnalysisResult(
                 classIds = numberClasses(hierarchy),
                 interfaces = interfaces,
                 // The layout of an interface table is keyed by the ids above, so it can only be decided here, once.
-                implementedInterfaces = hierarchy.entries.filter { it.hasInterfaceLookupTable }.associate { entry ->
+                implementedInterfaces = tableOwners.associate { entry ->
                     entry.name to hierarchy.allSupertypes(entry).filter { it.isInterface }.map { it.name }
                 },
+                tableOrigins = tableOwners.associate { it.name to it.origin },
                 bitsPerColor = bitsPerColor,
         )
     }
@@ -364,11 +387,15 @@ internal fun IrModuleFragment.buildClassHierarchyRecords(context: NativeBackendC
     return records
 }
 
-/** The hierarchy of the whole program: this module, plus the piece every linked cache contributed. */
-internal fun NativeBackendContext.buildWholeProgramClassHierarchy(irModule: IrModuleFragment) = ClassHierarchy(
-        irModule.buildClassHierarchyRecords(this) + config.linkedCaches.flatMap { it.serializedClassHierarchy },
-        anyName = irBuiltIns.anyClass.owner.crossModuleName(),
-)
+/** The hierarchy of the whole program: this module, plus the piece every loaded cache contributed. */
+internal fun NativeBackendContext.buildWholeProgramClassHierarchy(irModule: IrModuleFragment): ClassHierarchy {
+    val pieces = mutableListOf(ClassHierarchyPiece(ClassOrigin.CurrentModule, irModule.buildClassHierarchyRecords(this)))
+    for ([library, cache] in config.loadedCaches) {
+        val origin = if (cache is CachedLibraries.Cache.PerFile) ClassOrigin.PerFileCache(library) else ClassOrigin.MonolithicCache(library)
+        pieces += ClassHierarchyPiece(origin, cache.serializedClassHierarchy)
+    }
+    return ClassHierarchy(pieces, anyName = irBuiltIns.anyClass.owner.crossModuleName())
+}
 
 /** The entries of the interface lookup table of [className], as the numbering of this compilation laid it out. */
 internal fun NativeBackendContext.interfaceTableEntries(className: String): List<InterfaceTableEntry> {
@@ -400,7 +427,23 @@ internal fun ContextUtils.createGlobalHierarchyStructures() {
         // An interface has a single id rather than an interval
         emitNumbering(interfaceName, info.id, info.id)
     }
-    result.implementedInterfaces.forEach { [className, _] ->
+    // The caches whose binaries the linker really gets: the hierarchy above brings the records of every
+    // loaded cache, and a table pointing at the vtables of a cache that is not linked in cannot resolve.
+    val linkedLibraries = generationState.dependenciesTracker.allCachedBitcodeDependencies.mapTo(mutableSetOf()) { it.library }
+    for ([className, origin] in result.tableOrigins) {
+        when (origin) {
+            // A class of the current module has its table emitted together with its type info (see
+            // RTTIGenerator.interfaceLookupTable); the classes pruned as dead code own no code to point
+            // the table at - and no type info that could refer to one.
+            ClassOrigin.CurrentModule -> continue
+            // The vtables a table points at are emitted by the class's own cache, so it must be linked in.
+            is ClassOrigin.MonolithicCache -> if (origin.library !in linkedLibraries) continue
+            // A per-file cache is linked in file by file, and no record tells which file a class came
+            // from, so a linked class is indistinguishable from an absent one: the table is emitted for
+            // every recorded class, and interfaceVTable stands a placeholder in for the vtables of the
+            // classes whose files did not make it into the binary.
+            is ClassOrigin.PerFileCache -> {}
+        }
         createInterfaceLookupTable(className, context.interfaceTableEntries(className))
     }
 }

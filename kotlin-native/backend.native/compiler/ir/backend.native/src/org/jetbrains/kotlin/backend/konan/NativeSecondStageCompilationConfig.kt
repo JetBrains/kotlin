@@ -409,9 +409,9 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         ).build()
     }
 
-    /** The caches this compilation links against. */
-    val linkedCaches: List<CachedLibraries.Cache>
-        get() = loadedKlibs.all.mapNotNull { cachedLibraries.getLibraryCache(it) }
+    /** Every cache loaded into this compilation, with the library each of them was built from; the linker gets only the ones the program depends on. */
+    val loadedCaches: List<Pair<KotlinLibrary, CachedLibraries.Cache>>
+        get() = loadedKlibs.all.mapNotNull { library -> cachedLibraries.getLibraryCache(library)?.let { library to it } }
 
     internal val externalDependenciesFile = configuration.externalDependencies?.let(::Path)
 
