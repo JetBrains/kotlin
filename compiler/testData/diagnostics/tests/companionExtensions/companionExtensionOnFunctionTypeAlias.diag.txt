@@ -1,0 +1,5 @@
+/companionExtensionOnFunctionTypeAlias.kt:24:15: error: Companion extension receiver type 'GenericCallback<Int>' cannot have type arguments.
+
+/companionExtensionOnFunctionTypeAlias.kt:27:15: error: Companion extension receiver type '() -> Unit' cannot have type arguments.
+
+/companionExtensionOnFunctionTypeAlias.kt:28:15: error: Companion extension receiver type 'suspend () -> Unit' cannot have type arguments.
