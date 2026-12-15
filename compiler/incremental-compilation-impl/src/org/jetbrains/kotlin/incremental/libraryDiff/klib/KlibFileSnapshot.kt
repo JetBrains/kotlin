@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 
-class KlibEntrySnapshot(
+class KlibSnapshot(
     val klibFileSnapshots: List<KlibFileSnapshot>,
 )
 
