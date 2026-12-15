@@ -147,6 +147,17 @@ fun ConeKotlinType.makeConeTypeDefinitelyNotNullOrNotNull(
                 withUpperBound(null)
             }
     }
+
+    if (this is ConeUnionType) {
+        val notNullFirstComponent =
+            components.first().makeConeTypeDefinitelyNotNullOrNotNull(typeContext, avoidComprehensiveCheck, preserveAttributes)
+        return ConeTypeUnionizer.unionize(
+            [notNullFirstComponent] + components.drop(1),
+            attributes,
+            typeContext,
+        )
+    }
+
     return ConeDefinitelyNotNullType.create(this, typeContext, avoidComprehensiveCheck)
         ?: this.withNullability(nullable = false, typeContext, preserveAttributes = preserveAttributes)
 }
