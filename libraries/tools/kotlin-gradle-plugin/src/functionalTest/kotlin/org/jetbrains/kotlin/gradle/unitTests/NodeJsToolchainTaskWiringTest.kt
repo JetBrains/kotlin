@@ -90,6 +90,35 @@ class NodeJsToolchainTaskWiringTest {
     }
 
     @Test
+    fun `js test tasks use the node js toolchain service and request node js`() {
+        val project = buildProjectWithMPP(
+            preApplyCode = {
+                propertiesExtension.set(PropertiesProvider.PropertyNames.KOTLIN_JS_NODEJS_TOOLCHAIN_MODE, "download")
+            }
+        ) {
+            with(multiplatformExtension) {
+                js {
+                    nodejs()
+                    browser()
+                }
+                wasmJs { nodejs() }
+            }
+        }
+        project.evaluate()
+
+        val testTasks = project.tasks.withType(KotlinJsTest::class.java).toList()
+        assertEquals(
+            setOf("jsNodeTest", "jsBrowserTest", "wasmJsNodeTest"),
+            testTasks.map { it.name }.toSet(),
+        )
+        testTasks.forEach { task ->
+            assertIs<UsesNodeJsToolchainService>(task)
+            assertIs<DefaultNodeJsToolchainServiceImpl>(task.nodeJsToolchainService.get(), "Expected ${task.name} to use the toolchain")
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsRequest.get().version.get().version)
+        }
+    }
+
+    @Test
     fun `node js exec does not resolve the executable at configuration time`() {
         val project = buildProjectWithMPP(
             preApplyCode = {

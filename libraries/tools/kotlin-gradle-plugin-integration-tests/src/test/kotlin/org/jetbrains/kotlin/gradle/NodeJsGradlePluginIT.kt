@@ -7,7 +7,10 @@ package org.jetbrains.kotlin.gradle
 
 import org.gradle.api.Action
 import org.gradle.api.initialization.resolve.RepositoriesMode
+import org.gradle.api.tasks.StopExecutionException
 import org.gradle.kotlin.dsl.kotlin
+import org.gradle.testkit.runner.BuildResult
+import org.gradle.testkit.runner.TaskOutcome
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.PreInstalledNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
@@ -22,6 +25,9 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
 import java.io.File
 import kotlin.io.path.appendText
+import kotlin.io.path.createDirectories
+import kotlin.io.path.writeText
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 
@@ -246,6 +252,92 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("KT-92513: Mocha tests with the downloading Node.js toolchain do not need Node.js on PATH")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    @OptIn(EnvironmentalVariablesOverride::class)
+    fun testMochaTestsWithDownloadingNodeJsToolchainWithoutHostNodeJs(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.jsTest.dependencies { implementation(kotlin("test")) }
+                }
+            }
+            kotlinSourcesDir("jsTest").createDirectories().resolve("SimpleTest.kt").writeText(
+                """
+                |import kotlin.test.Test
+                |import kotlin.test.assertEquals
+                |
+                |class SimpleTest {
+                |    @Test
+                |    fun sum() = assertEquals(4, 2 + 2)
+                |}
+                |""".trimMargin()
+            )
+
+            build(
+                ":jsNodeTest",
+                "-Pkotlin.js.nodeJsToolchainMode=download",
+                environmentVariables = EnvironmentalVariables { it.withPathWithoutNodeJs() },
+            ) {
+                assertTasksExecuted(":jsNodeTest")
+            }
+        }
+    }
+
+    @DisplayName("KT-92513: JS test tasks re-run when the requested Node.js version changes")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    fun testJsTestTaskTracksRequestedNodeJsAsInput(gradleVersion: GradleVersion) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.jsTest.dependencies { implementation(kotlin("test")) }
+                }
+                // Only the up-to-date check of the task is tested, so don't run the tests
+                project.tasks.named("jsNodeTest") { task ->
+                    task.doFirst { throw StopExecutionException() }
+                }
+            }
+            kotlinSourcesDir("jsTest").createDirectories().resolve("SimpleTest.kt").writeText(
+                """
+                |import kotlin.test.Test
+                |import kotlin.test.assertEquals
+                |
+                |class SimpleTest {
+                |    @Test
+                |    fun sum() = assertEquals(4, 2 + 2)
+                |}
+                """.trimMargin()
+            )
+
+            fun BuildResult.jsNodeTestOutcome() = tasks.single { it.path == ":jsNodeTest" }.outcome
+            val toolchain = "-Pkotlin.js.nodeJsToolchainMode=download"
+
+            build(":jsNodeTest", toolchain) {
+                assertEquals(TaskOutcome.SUCCESS, jsNodeTestOutcome())
+            }
+            build(":jsNodeTest", toolchain) {
+                assertEquals(TaskOutcome.UP_TO_DATE, jsNodeTestOutcome())
+            }
+            build(":jsNodeTest", toolchain, "-Pkotlin.defaultNodeJsVersion=22.12.0") {
+                assertEquals(TaskOutcome.SUCCESS, jsNodeTestOutcome())
+                assertEquals(
+                    listOf("Value of input property 'nodeJsRequest\$kotlin_gradle_plugin_common.version.version' has changed for task ':jsNodeTest'"),
+                    notUpToDateReasons(":jsNodeTest"),
+                )
+            }
+        }
+    }
+
     @OptIn(EnvironmentalVariablesOverride::class)
     private fun testPackageManagerInstallWithDownloadingNodeJsToolchainWithoutHostNodeJs(
         gradleVersion: GradleVersion,
@@ -277,6 +369,16 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
         }
     }
 }
+
+/**
+ * The reasons Gradle logs at info level for running [taskPath] instead of considering it up to date.
+ */
+private fun BuildResult.notUpToDateReasons(taskPath: String): List<String> =
+    output.lines()
+        .dropWhile { it != "Task '$taskPath' is not up-to-date because:" }
+        .drop(1)
+        .takeWhile { it.startsWith("  ") }
+        .map { it.trim() }
 
 private fun Map<String, String>.withPathWithoutNodeJs(): Map<String, String> {
     // On Windows the variable is usually named `Path`, and the map returned by `System.getenv()` is case-sensitive

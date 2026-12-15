@@ -11,16 +11,22 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.internal.tasks.testing.TestExecuter
 import org.gradle.api.internal.tasks.testing.TestExecutionSpec
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
 import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
@@ -28,6 +34,7 @@ import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions.Companio
 import javax.inject.Inject
 
 @DisableCachingByDefault
+@OptIn(ExperimentalNodeJsToolchainDsl::class)
 abstract class KotlinJsTest
 @Inject
 internal constructor(
@@ -37,7 +44,13 @@ internal constructor(
     private val objects: ObjectFactory,
     execOps: ExecOperations,
 ) : KotlinTest(execOps),
-    RequiresNpmDependenciesTask, UsesKotlinToolingDiagnostics {
+    RequiresNpmDependenciesTask, UsesKotlinToolingDiagnostics, UsesNodeJsToolchainService {
+
+    /**
+     * The Node.js requested from the toolchain service to run the tests with.
+     */
+    @get:Nested
+    internal val nodeJsRequest: Provider<NodeJsRequest> = project.requestDefaultNodeJs()
 
     @Input
     var environment = mutableMapOf<String, String>()
@@ -149,9 +162,11 @@ internal constructor(
     }
 
     override fun createTestExecutionSpec(): TestExecutionSpec {
+        // The executable of the test framework is the old (non-toolchain) one, so it is used only when the toolchain is disabled
+        val nodeJsExecutable = nodeJsToolchainService.get().resolveNodeJsExecutable(testFramework!!.executable, nodeJsRequest)
         val launchOpts = objects.processLaunchOptions {
             workingDir.set(this@KotlinJsTest.testFramework!!.workingDir)
-            executable.set(this@KotlinJsTest.testFramework!!.executable)
+            executable.set(nodeJsExecutable)
             environment.putAll(this@KotlinJsTest.environment)
         }
 
