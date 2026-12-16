@@ -41,7 +41,7 @@ object ConeTypeUnionizer {
 
         when (flattened.size) {
             0 -> return StandardTypes.Nothing.withAttributes(attributes)
-            1 -> return flattened.single().withAttributes(attributes)
+            1 -> return flattened.single().let { it.withAttributes(it.attributes.add(attributes)) }
         }
 
         val unionType = ConeUnionType(flattened.toList(), attributes)
@@ -60,7 +60,7 @@ object ConeTypeUnionizer {
             val filteredAttributes = component.attributes.removeIf { it is ConeAttributeWithConeType }
             for (nestedComponent in component.components) {
                 // According to ConeUnionType contract, components cannot be union types themselves.
-                add(nestedComponent.withAttributes(filteredAttributes))
+                add(nestedComponent.withAttributes(nestedComponent.attributes.add(filteredAttributes)))
             }
             return
         }
