@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     implementation(project(":analysis:analysis-api"))
+    implementation(project(":analysis:analysis-api-platform-interface"))
     implementation(project(":analysis:low-level-api-fir"))
     implementation(project(":compiler:cli-base"))
     implementation(project(":compiler:fir:plugin.api"))
