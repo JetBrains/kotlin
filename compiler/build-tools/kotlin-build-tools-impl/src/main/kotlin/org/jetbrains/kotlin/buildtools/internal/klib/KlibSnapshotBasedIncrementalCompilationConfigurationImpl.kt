@@ -30,7 +30,7 @@ internal abstract class KlibSnapshotBasedIncrementalCompilationConfigurationImpl
 
     @Serializable(SourcesChangesSerializer::class)
     final override val sourcesChanges: SourcesChanges
-    final override val dependenciesSnapshotFiles: List<Path>
+    final override val dependenciesSnapshotFiles: List<@Serializable(AbsolutePathAsStringSerializer::class) Path>
 
     internal var assuredNoDependencySnapshotChanges: Boolean = false
 
