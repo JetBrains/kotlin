@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.incremental.ChangedFiles
 import org.jetbrains.kotlin.incremental.ClasspathChanges
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.testingUtils.BuildLogFinder
-import org.jetbrains.kotlin.incremental.withIC
+import org.jetbrains.kotlin.incremental.withIncrementalCompilation
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestSupport.createSimpleTestRunSettings
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.NativeTestInstances
@@ -94,7 +94,7 @@ abstract class AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest :
 
         val buildReporter = BuildReporter(icReporter = reporter, buildMetricsReporter = DoNothingBuildMetricsReporter)
 
-        withIC(args) {
+        withIncrementalCompilation(args) {
             val compiler = IncrementalNativeCompilerRunner(
                 moduleCacheDir, buildReporter,
                 buildHistoryFile = buildHistoryFile(moduleCacheDir),
