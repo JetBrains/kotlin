@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.resolution.KaCallableReferenceCall
@@ -16,7 +15,6 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 
-@KaExperimentalApi
 internal class KaFirCallableReferenceCall<S : KaCallableSymbol, C : KaCallableSignature<S>>(
     internal val backingPartiallyAppliedSymbol: KaPartiallyAppliedSymbol<S, C>,
     private val backingTypeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,

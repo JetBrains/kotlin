@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.internals.internals
@@ -58,7 +57,6 @@ import org.jetbrains.kotlin.resolution.KtResolvable
  * @see KaSimpleSymbolResolutionSuccess
  * @see KaSimpleSymbolResolutionError
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvable.tryResolveSymbols(): KaSymbolResolutionAttempt? {
     @OptIn(KaImplementationDetail::class)
@@ -87,7 +85,6 @@ public fun KtResolvable.tryResolveSymbols(): KaSymbolResolutionAttempt? {
  * @see resolveSuccessfulSymbol
  * @see KaSimpleSymbolResolutionSuccess
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvable.resolveSuccessfulSymbols(): Collection<KaSymbol> {
     @OptIn(KaImplementationDetail::class)
@@ -115,7 +112,6 @@ public fun KtResolvable.resolveSuccessfulSymbols(): Collection<KaSymbol> {
  * @see resolveSuccessfulSymbols
  * @see KaSimpleSymbolResolutionSuccess
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvable.resolveSuccessfulSymbol(): KaSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -142,7 +138,6 @@ public fun KtResolvable.resolveSuccessfulSymbol(): KaSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtAnnotationEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -169,7 +164,6 @@ public fun KtAnnotationEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtSuperTypeCallEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -202,7 +196,6 @@ public fun KtSuperTypeCallEntry.resolveSuccessfulSymbol(): KaConstructorSymbol? 
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorDelegationCall.resolveSuccessfulSymbol(): KaConstructorSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -235,7 +228,6 @@ public fun KtConstructorDelegationCall.resolveSuccessfulSymbol(): KaConstructorS
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulSymbol(): KaConstructorSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -264,7 +256,6 @@ public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulSymbol():
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCallElement.resolveSuccessfulSymbol(): KaFunctionSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -291,7 +282,6 @@ public fun KtCallElement.resolveSuccessfulSymbol(): KaFunctionSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCallableReferenceExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -334,7 +324,6 @@ public fun KtCallableReferenceExpression.resolveSuccessfulSymbol(): KaCallableSy
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtArrayAccessExpression.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -363,7 +352,6 @@ public fun KtArrayAccessExpression.resolveSuccessfulSymbol(): KaNamedFunctionSym
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCollectionLiteralExpression.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -393,7 +381,6 @@ public fun KtCollectionLiteralExpression.resolveSuccessfulSymbol(): KaNamedFunct
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulSymbol(): KaNamedClassSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -426,7 +413,6 @@ public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulSymbol(): K
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtLabelReferenceExpression.resolveSuccessfulSymbol(): KaDeclarationSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -461,7 +447,6 @@ public fun KtLabelReferenceExpression.resolveSuccessfulSymbol(): KaDeclarationSy
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtReturnExpression.resolveSuccessfulSymbol(): KaFunctionSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -494,7 +479,6 @@ public fun KtReturnExpression.resolveSuccessfulSymbol(): KaFunctionSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtWhenConditionInRange.resolveSuccessfulSymbol(): KaNamedFunctionSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -525,7 +509,6 @@ public fun KtWhenConditionInRange.resolveSuccessfulSymbol(): KaNamedFunctionSymb
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtDestructuringDeclarationEntry.resolveSuccessfulSymbol(): KaCallableSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -550,7 +533,6 @@ public fun KtDestructuringDeclarationEntry.resolveSuccessfulSymbol(): KaCallable
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtQualifiedExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -577,7 +559,6 @@ public fun KtQualifiedExpression.resolveSuccessfulSymbol(): KaCallableSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorCalleeExpression.resolveSuccessfulSymbol(): KaConstructorSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -619,7 +600,6 @@ public fun KtConstructorCalleeExpression.resolveSuccessfulSymbol(): KaConstructo
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtInstanceExpressionWithLabel.resolveSuccessfulSymbol(): KaDeclarationSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -648,7 +628,6 @@ public fun KtInstanceExpressionWithLabel.resolveSuccessfulSymbol(): KaDeclaratio
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtNullableType.resolveSuccessfulSymbol(): KaClassifierSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -676,7 +655,6 @@ public fun KtNullableType.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtFunctionType.resolveSuccessfulSymbol(): KaClassSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -712,7 +690,6 @@ public fun KtFunctionType.resolveSuccessfulSymbol(): KaClassSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtTypeReference.resolveSuccessfulSymbol(): KaClassifierSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -741,7 +718,6 @@ public fun KtTypeReference.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtClassLiteralExpression.resolveSuccessfulSymbol(): KaClassifierSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -769,7 +745,6 @@ public fun KtClassLiteralExpression.resolveSuccessfulSymbol(): KaClassifierSymbo
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {
     @OptIn(KaImplementationDetail::class)
@@ -795,7 +770,6 @@ public fun KtSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {
  * @see tryResolveSymbols
  * @see KtResolvable.resolveSuccessfulSymbol
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtDelegatedSuperTypeEntry.resolveSuccessfulSymbol(): KaClassifierSymbol? {
     @OptIn(KaImplementationDetail::class)

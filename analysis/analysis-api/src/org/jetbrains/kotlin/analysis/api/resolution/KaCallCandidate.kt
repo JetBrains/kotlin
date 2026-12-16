@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostic
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
@@ -17,9 +16,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  * In contrast to [KaSimpleCallResolutionError.candidateCalls], retrieving a call candidate represented by [KaCallCandidate] doesn't imply that the
  * call is erroneous or ambiguous. Rather, resolving all call candidates is helpful when analyzing all possible options at the call site.
  *
- * @see org.jetbrains.kotlin.analysis.api.components.KaResolver.collectCallCandidates
+ * @see collectCallCandidates
  */
-@KaExperimentalApi
 public sealed interface KaCallCandidate : KaLifetimeOwner {
     /**
      * The [KaSimpleOrMultiCall] representing the call candidate.
@@ -43,7 +41,6 @@ public sealed interface KaCallCandidate : KaLifetimeOwner {
  *
  * In other words, given the arguments and type arguments, the candidate *could* be called at that specific call site.
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaApplicableCallCandidate : KaCallCandidate
 
@@ -57,7 +54,6 @@ public interface KaApplicableCallCandidate : KaCallCandidate
  *
  * In other words, given the arguments and type arguments, the candidate *could not* be called at that specific call site.
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaInapplicableCallCandidate : KaCallCandidate {
     /**

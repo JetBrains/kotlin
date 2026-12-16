@@ -7,9 +7,7 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.components.KaResolver
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostic
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.resolution.KtResolvableCall
@@ -23,10 +21,9 @@ import kotlin.contracts.contract
  * [KaCallResolutionAttempt] represents either a [simple call attempt][KaSimpleCallResolutionAttempt]
  * or a [multi-call attempt][KaMultiCallResolutionAttempt].
  *
- * @see KaResolver.tryResolveCall
- * @see KaResolver.resolveCall
+ * @see tryResolveCall
+ * @see resolveSuccessfulCall
  **/
-@KaExperimentalApi
 public sealed interface KaCallResolutionAttempt : KaLifetimeOwner
 
 /**
@@ -35,7 +32,6 @@ public sealed interface KaCallResolutionAttempt : KaLifetimeOwner
  *
  * Both [KaSimpleCallResolutionSuccess.call] and [KaSimpleCallResolutionError.candidateCalls] always contain [KaSimpleCall]s.
  */
-@KaExperimentalApi
 public sealed interface KaSimpleCallResolutionAttempt : KaCallResolutionAttempt
 
 /**
@@ -60,9 +56,8 @@ public sealed interface KaSimpleCallResolutionAttempt : KaCallResolutionAttempt
  * `bar()` will be resolved to [KaSimpleCallResolutionError] with `INVISIBLE_REFERENCE` diagnostic and the `bar` call
  *
  * @see errors
- * @see KaResolver.tryResolveCall
+ * @see tryResolveCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCallResolutionError : KaSimpleCallResolutionAttempt {
     /**
@@ -85,10 +80,9 @@ public interface KaSimpleCallResolutionError : KaSimpleCallResolutionAttempt {
  * It does not mean that the element is free of diagnostics, as they may be attached elsewhere in the call, e.g. to an
  * argument. Use [diagnostics][org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics] to check the element itself.
  *
- * @see KaResolver.tryResolveCall
- * @see KaResolver.resolveCall
+ * @see tryResolveCall
+ * @see resolveSuccessfulCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCallResolutionSuccess : KaSimpleCallResolutionAttempt {
     /**
@@ -104,7 +98,6 @@ public interface KaSimpleCallResolutionSuccess : KaSimpleCallResolutionAttempt {
  * Contains individual [KaSimpleCallResolutionAttempt]s for each sub-call, preserving resolution results
  * independently — even if one sub-call fails, the results of other sub-calls are still available.
  */
-@KaExperimentalApi
 public sealed interface KaMultiCallResolutionAttempt : KaCallResolutionAttempt {
     /**
      * The assembled multi-call, or `null` if any sub-call failed.
@@ -132,7 +125,6 @@ public sealed interface KaMultiCallResolutionAttempt : KaCallResolutionAttempt {
  *
  * @see KaForLoopCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
     /** The assembled [KaForLoopCall], or `null` if any sub-call failed. */
@@ -169,7 +161,6 @@ public interface KaForLoopCallResolutionAttempt : KaMultiCallResolutionAttempt {
  *
  * @see KaDelegatedPropertyCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutionAttempt {
     /** The assembled [KaDelegatedPropertyCall], or `null` if any sub-call failed. */
@@ -205,7 +196,6 @@ public interface KaDelegatedPropertyCallResolutionAttempt : KaMultiCallResolutio
  *
  * @see KaCompoundVariableAccessCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallResolutionAttempt {
     /**
@@ -238,7 +228,6 @@ public interface KaCompoundVariableAccessCallResolutionAttempt : KaMultiCallReso
  *
  * @see KaCompoundArrayAccessCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolutionAttempt {
     /**
@@ -274,10 +263,9 @@ public interface KaCompoundArrayAccessCallResolutionAttempt : KaMultiCallResolut
  * [KaMultiCallResolutionAttempt] represents a bunch of unrelated compound calls,
  * so the client typically is not expected to handle all possible cases.
  *
- * The usual way to work with compound calls is to get them using a special [KaResolver.resolveCall] overload
+ * The usual way to work with compound calls is to get them using a special [resolveSuccessfulCall] overload
  */
 @Suppress("unused")
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 private interface KaMultiUnknownCallResolutionAttempt : KaMultiCallResolutionAttempt
 
@@ -289,7 +277,6 @@ private interface KaMultiUnknownCallResolutionAttempt : KaMultiCallResolutionAtt
  * - [KaMultiCallResolutionAttempt]: the assembled [call][KaMultiCallResolutionAttempt.call] if all sub-calls
  *   succeeded, or the combined calls from individual [simpleAttempts][KaMultiCallResolutionAttempt.simpleAttempts] otherwise.
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.calls: List<KaSimpleOrMultiCall>
     get() = when (this) {
         is KaSimpleCallResolutionError -> candidateCalls
@@ -325,7 +312,6 @@ public val KaCallResolutionAttempt.calls: List<KaSimpleOrMultiCall>
  * @see calls
  * @see successful
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.single: KaSimpleOrMultiCall?
     get() = calls.singleOrNull()
 
@@ -337,7 +323,6 @@ public val KaCallResolutionAttempt.single: KaSimpleOrMultiCall?
  *
  * The list is never empty.
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.simpleAttempts: List<KaSimpleCallResolutionAttempt>
     get() = when (this) {
         is KaSimpleCallResolutionAttempt -> listOf(this)
@@ -359,7 +344,6 @@ public val KaCallResolutionAttempt.simpleAttempts: List<KaSimpleCallResolutionAt
  * @see simpleAttempts
  * @see successful
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.errors: List<KaSimpleCallResolutionError>
     get() = when (this) {
         is KaSimpleCallResolutionSuccess -> emptyList()
@@ -375,7 +359,6 @@ public val KaCallResolutionAttempt.errors: List<KaSimpleCallResolutionError>
  * - [KaMultiCallResolutionAttempt]: the assembled [call][KaMultiCallResolutionAttempt.call]
  *   if all sub-calls succeeded, or `null` otherwise.
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.successful: KaSimpleOrMultiCall?
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -399,7 +382,6 @@ public val KaCallResolutionAttempt.successful: KaSimpleOrMultiCall?
  * @see successful
  * @see errors
  */
-@KaExperimentalApi
 public val KaCallResolutionAttempt.isSuccessful: Boolean
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -417,7 +399,6 @@ public val KaCallResolutionAttempt.isSuccessful: Boolean
  *   [call][KaMultiCallResolutionAttempt.call]; otherwise invokes [onFailure] with the [errors] of the failed
  *   sub-calls. The successful sub-calls are not passed to [onFailure]; use [simpleAttempts] to reach them.
  */
-@KaExperimentalApi
 @OptIn(ExperimentalContracts::class)
 public inline fun <T> KaCallResolutionAttempt.fold(
     onSuccess: (KaSimpleOrMultiCall) -> T,
