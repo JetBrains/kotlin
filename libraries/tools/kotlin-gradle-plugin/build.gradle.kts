@@ -223,9 +223,8 @@ dependencies {
     commonCompileOnly(libs.apache.commons.compress)
     embedded(libs.apache.commons.compress)
 
-    // Adding workaround KT-57317 for Gradle versions where Kotlin runtime <1.8.0
-    // and `SpillingKt` for Gradle versions where Kotlin runtime <2.1.21
-    "mainEmbedded"(project(":kotlin-build-tools-enum-compat"))
+    // Stdlib declarations that may be missing in the Kotlin runtime bundled with Gradle
+    "mainEmbedded"(project(":kotlin-stdlib-compat"))
 
     commonCompileOnly(libs.bouncycastle.bcpkix.jdk18on)
     commonCompileOnly(libs.bouncycastle.bcpg.jdk18on)

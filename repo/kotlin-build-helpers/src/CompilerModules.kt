@@ -431,7 +431,7 @@ object CompilerModules {
 // They are embedded just because we don't publish those dependencies as separate Maven artifacts (yet)
     val kotlinJpsPluginEmbeddedDependencies = listOf(
     ":compiler:cli-base",
-    ":kotlin-build-tools-enum-compat",
+    ":kotlin-stdlib-compat",
     ":kotlin-compiler-runner-unshaded",
     ":daemon-common",
     ":core:names",

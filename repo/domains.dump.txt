@@ -306,7 +306,6 @@ Unknown:
  - libraries/tools/kotlin-allopen
  - libraries/tools/kotlin-assignment
  - libraries/tools/kotlin-bom
- - libraries/tools/kotlin-build-tools-enum-compat
  - libraries/tools/kotlin-compose-compiler
  - libraries/tools/kotlin-dataframe
  - libraries/tools/kotlin-dist-for-jps-meta
@@ -318,6 +317,7 @@ Unknown:
  - libraries/tools/kotlin-sam-with-receiver
  - libraries/tools/kotlin-serialization
  - libraries/tools/kotlin-serialization-unshaded
+ - libraries/tools/kotlin-stdlib-compat
  - libraries/tools/kotlin-stdlib-docs
  - libraries/tools/kotlin-stdlib-gen
  - libraries/tools/kotlin-tooling-core
