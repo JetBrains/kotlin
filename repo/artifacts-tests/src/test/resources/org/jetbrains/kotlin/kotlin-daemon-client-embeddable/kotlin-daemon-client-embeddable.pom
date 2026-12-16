@@ -6,7 +6,7 @@
   <artifactId>kotlin-daemon-client-embeddable</artifactId>
   <version>ArtifactsTest.version</version>
   <name>Kotlin Daemon Client Embeddable</name>
-  <description>Kotlin Daemon (for using with embeddable compiler)</description>
+  <description>Kotlin Daemon client (for using with embeddable daemon)</description>
   <url>https://kotlinlang.org/</url>
   <licenses>
     <license>
@@ -26,4 +26,12 @@
     <developerConnection>scm:git:https://github.com/JetBrains/kotlin.git</developerConnection>
     <url>https://github.com/JetBrains/kotlin</url>
   </scm>
+  <dependencies>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-daemon-embeddable</artifactId>
+      <version>ArtifactsTest.version</version>
+      <scope>runtime</scope>
+    </dependency>
+  </dependencies>
 </project>
