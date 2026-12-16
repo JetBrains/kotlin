@@ -161,9 +161,10 @@ private fun createAnnotationResolutionSession(
         put(JVMConfigurationKeys.NO_JDK, true)
         scriptingHostConfiguration = hostConfiguration
     }
-    val fileManager = VirtualFileManager.getInstance()
-    val jarFileSystem = fileManager.getFileSystem(StandardFileSystems.JAR_PROTOCOL)
-    val localFileSystem = fileManager.getFileSystem(StandardFileSystems.FILE_PROTOCOL)
+    // the file systems are needed only if the `VirtualFile` of a root is requested, which needs an application
+    val fileManager by lazy(LazyThreadSafetyMode.NONE) { VirtualFileManager.getInstance() }
+    val jarFileSystem by lazy(LazyThreadSafetyMode.NONE) { fileManager.getFileSystem(StandardFileSystems.JAR_PROTOCOL) }
+    val localFileSystem by lazy(LazyThreadSafetyMode.NONE) { fileManager.getFileSystem(StandardFileSystems.FILE_PROTOCOL) }
     val rootRegistry = JavaRootRegistry()
     val roots = classpath.mapNotNull { path ->
         val location = JvmRootLocation.fromLocalPath(path, fileIsArchive = true) ?: return@mapNotNull null
