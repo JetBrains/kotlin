@@ -61,7 +61,6 @@ class FirJvmBackendExtension(
                 context.state,
                 // annotation can't have local delegated properties, it is safe to pass empty list
                 localDelegatedProperties = emptyList(),
-                typeApproximator,
                 components,
                 stringTable = object : FirElementAwareStringTable {
                     override fun getQualifiedClassNameIndex(className: String, isLocal: Boolean): Int =
