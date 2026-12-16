@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.LLSour
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiExecutionTest
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.idea.KotlinFileType
+import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
 import org.jetbrains.kotlin.psi.KtBlockExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtImplementationDetail
@@ -58,12 +59,8 @@ class SourceStubsTest : AbstractAnalysisApiExecutionTest("testData/source/custom
 
     @Test
     fun codeBlocksAreParsedOnlyIfNecessary(file: KtFile, testServices: TestServices) {
-        // The test infrastructure has already parsed the original file completely, so a fresh file with collapsed code blocks is required
-        val virtualFile = LightVirtualFile(file.name, KotlinFileType.INSTANCE, file.text)
-        val freshFile = PsiManager.getInstance(file.project).findFile(virtualFile) as KtFile
+        val freshFile = createFreshFile(file)
         freshFile.calcStubTree()
-
-        fun isParsed(node: ASTNode?): Boolean = (node as LazyParseableElement).isParsed
 
         val functions = freshFile.node.getChildren(null)
             .filter { it.elementType == KtNodeTypes.FUN }
@@ -83,4 +80,40 @@ class SourceStubsTest : AbstractAnalysisApiExecutionTest("testData/source/custom
         val lambda = PsiTreeUtil.findChildOfType(freshFile, KtLambdaExpression::class.java, /* strict = */ true)
         testServices.assertions.assertFalse(isParsed(lambda?.node))
     }
+
+    @Test
+    fun kdocIsNotParsed(file: KtFile, testServices: TestServices) {
+        val freshFile = createFreshFile(file)
+        freshFile.calcStubTree()
+
+        val kdocs = buildList {
+            fun collect(node: ASTNode) {
+                when {
+                    node.elementType == KDocTokens.KDOC -> add(node)
+                    node is LazyParseableElement && !node.isParsed -> {}
+                    else -> node.getChildren(null).forEach(::collect)
+                }
+            }
+
+            collect(freshFile.node)
+        }
+
+        testServices.assertions.assertEquals(11, kdocs.size)
+
+        // Nothing inside KDoc is stubbed, but each KDoc is still parsed
+        for (kdoc in kdocs) {
+            testServices.assertions.assertTrue(isParsed(kdoc)) { kdoc.text }
+        }
+    }
+
+    /**
+     * The test infrastructure has already parsed the original file completely,
+     * so a fresh file with collapsed lazy elements is required.
+     */
+    private fun createFreshFile(file: KtFile): KtFile {
+        val virtualFile = LightVirtualFile(file.name, KotlinFileType.INSTANCE, file.text)
+        return PsiManager.getInstance(file.project).findFile(virtualFile) as KtFile
+    }
+
+    private fun isParsed(node: ASTNode?): Boolean = (node as LazyParseableElement).isParsed
 }
