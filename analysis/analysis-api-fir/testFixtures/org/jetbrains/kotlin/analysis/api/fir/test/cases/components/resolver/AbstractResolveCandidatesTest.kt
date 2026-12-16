@@ -116,7 +116,7 @@ private fun collectCallCandidates(element: KtElement): List<*> = if (element is 
 /**
  * Converts to [List]<[KaCallCandidate]> for consistency checking.
  */
-@Suppress("UNCHECKED_CAST")
+@Suppress("UNCHECKED_CAST", "DEPRECATION")
 private fun List<*>.asKaCallCandidates(): List<KaCallCandidate> = when (val first = firstOrNull()) {
     null -> emptyList()
     is KaCallCandidate -> this as List<KaCallCandidate>
@@ -124,6 +124,7 @@ private fun List<*>.asKaCallCandidates(): List<KaCallCandidate> = when (val firs
     else -> error("Unknown type: ${first::class.simpleName}")
 }
 
+@Suppress("DEPRECATION")
 context(_: KaSession)
 private fun sortCandidates(candidates: List<*>): List<*> = candidates.sortedWith { a, b ->
     val call1 = when (a) {

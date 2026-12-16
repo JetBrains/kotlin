@@ -17,6 +17,7 @@ internal class KaFirCompoundVariableAccessCall(
     override val token: KaLifetimeToken get() = backingVariableCall.token
 
     @Deprecated("Use 'variableCall' instead")
+    @Suppress("DEPRECATION")
     override val variablePartiallyAppliedSymbol: KaPartiallyAppliedVariableSymbol<KaVariableSymbol>
         get() = withValidityAssertion { backingVariableCall.asPartiallyAppliedSymbol }
 

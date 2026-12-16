@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
  *
  * @see KaMultiCall
  */
+@Suppress("DEPRECATION")
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDelegatedPropertyCall : KaMultiCall, KaCall {
     /** The `getValue()` operator call on the delegate object. */

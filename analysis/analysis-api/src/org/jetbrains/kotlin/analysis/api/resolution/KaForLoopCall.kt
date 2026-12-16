@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
  *
  * @see KaMultiCall
  */
+@Suppress("DEPRECATION")
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaForLoopCall : KaMultiCall, KaCall {
     /** The `iterator()` call on the loop range expression. */

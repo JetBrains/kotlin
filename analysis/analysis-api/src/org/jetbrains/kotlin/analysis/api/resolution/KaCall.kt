@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.resolution
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
@@ -19,16 +21,31 @@ import org.jetbrains.kotlin.psi.KtExpression
 /**
  * A call to a function, a simple/compound access to a property, or a simple/compound access through `get` and `set` convention.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleOrMultiCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCall : KaLifetimeOwner
 
 /**
  * A call to a function, or a simple/compound access to a property.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCallableMemberCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaCall {
     /**
      * A symbol wrapper for the callee, containing a substituted declaration signature (parameter types for functions, return type for
      * functions and properties), and the actual dispatch receiver.
      */
+    @Deprecated(
+        message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+                " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+        level = DeprecationLevel.WARNING,
+    )
     public val partiallyAppliedSymbol: KaPartiallyAppliedSymbol<S, C>
 
     /**
@@ -43,6 +60,13 @@ public sealed interface KaCallableMemberCall<S : KaCallableSymbol, C : KaCallabl
 /**
  * The [KaCallableSymbol] of the [KaCallableMemberCall]'s callee.
  */
+@Deprecated(
+    message = "Use the 'symbol' of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("INVISIBLE_REFERENCE")
+@kotlin.internal.LowPriorityInOverloadResolution
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaCallableMemberCall<S, C>.symbol: S
     get() = partiallyAppliedSymbol.symbol
 

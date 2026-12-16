@@ -26,6 +26,7 @@ internal class KaFirCompoundArrayAccessCall(
         get() = withValidityAssertion { backingIndexArguments }
 
     @Deprecated("Use 'getterCall' instead")
+    @Suppress("DEPRECATION")
     override val getPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { getterCall.asPartiallyAppliedSymbol }
 
@@ -33,6 +34,7 @@ internal class KaFirCompoundArrayAccessCall(
         get() = withValidityAssertion { backingGetterCall }
 
     @Deprecated("Use 'setterCall' instead")
+    @Suppress("DEPRECATION")
     override val setPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { setterCall.asPartiallyAppliedSymbol }
 
