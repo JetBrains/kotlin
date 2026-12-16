@@ -313,9 +313,12 @@ class CacheBatchTest : AbstractNativeSimpleTest() {
         val batches = output.lines().filter { "CACHING BATCH:" in it }
             .map { line -> line.substringAfter("CACHING BATCH:").split(",").map { it.trim() }.toSet() }
         assertTrue(Regex("SPLITTING BATCH: lib[12] and lib[12] share a top-level signature").containsMatchIn(output)) { output }
+        // lib2 depends on lib1, because they have clashing declarations and lib1 goes first in the CLI order (KT-91417).
+        // So, the compilation of lib2 loads the clashing pair, and no other library may join its batch.
+        assertTrue(Regex("SEALING BATCH: lib2 loads lib[12] and lib[12] sharing a top-level signature").containsMatchIn(output)) { output }
         // main depends on both lib1 and lib2, so its compilation loads the clashing pair whatever the batch is;
         // it must not be batched with either of them being deserialized exhaustively.
-        assertTrue(Regex("SPLITTING BATCH: main and lib[12] share a top-level signature.*\\(via lib[12] and lib[12]\\)").containsMatchIn(output)) { output }
+        assertTrue(Regex("SEALING BATCH: main loads lib[12] and lib[12] sharing a top-level signature").containsMatchIn(output)) { output }
         assertEquals(listOf(setOf("core", "lib1"), setOf("lib2"), setOf("main")), batches) { output }
         verifyOutput(executable, "5")
     }
@@ -356,7 +359,8 @@ class CacheBatchTest : AbstractNativeSimpleTest() {
         }
         compileKlib(lib2Source.path, "-o", lib2.path)
         // Referencing marker() puts both conflicting libraries in consumer1's dependency closure, but only
-        // lib1's tagged() body is needed to compile consumer1 on its own. Consumer2 needs lib2's body instead.
+        // lib1's tagged() body is needed to compile consumer1 on its own. Consumer2 always has both of them in its closure:
+        // lib2 depends on lib1, because they have clashing declarations and lib1 goes first in the CLI order (KT-91417).
         val consumer1Source = buildDir.resolve("consumer1.kt").apply {
             writeText("package app\nfun consumeLeft() = left()${if (overlappingClosures) " + marker() - 1" else ""}")
         }
@@ -379,10 +383,11 @@ class CacheBatchTest : AbstractNativeSimpleTest() {
         )
 
         link()
-        verifyOutput(executable, "10\n20")
+        // The declarations from lib1 take precedence, so right() from lib2 calls tagged() from lib1 as well.
+        verifyOutput(executable, "10\n10")
 
-        // Keep both conflicting libraries cached. The consumers have distinct declarations, but rebuilding them
-        // together must still keep the two tagged() bodies separate when deserializing their cached inline dependencies.
+        // Keep both conflicting libraries cached. The consumers have distinct declarations, but they still must not be
+        // rebuilt together, because their closures have two tagged() bodies. The result must be the same as in the clean build.
         for (libraryName in listOf("consumer1", "consumer2")) {
             val libraryCaches = cacheDir.walkTopDown().filter { it.isDirectory && it.name == "$libraryName-per-file-cache" }.toList()
             assertEquals(1, libraryCaches.size)
@@ -390,7 +395,7 @@ class CacheBatchTest : AbstractNativeSimpleTest() {
         }
 
         val output = link()
-        verifyOutput(executable, "10\n20")
+        verifyOutput(executable, "10\n10")
         if (overlappingClosures) {
             // consumer1 alone loads both lib1 and lib2: the clash is pre-existing, but no other library may join its batch.
             assertTrue(Regex("SEALING BATCH: consumer1 loads lib[12] and lib[12] sharing a top-level signature").containsMatchIn(output)) { output }

@@ -679,8 +679,15 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
 
             // Non-clashing declarations are not affected by the load order.
             assertEquals(setOf(stdlib, a2), dag[c].directDependencies)
-            assertEquals(setOf(stdlib, a2, m), dag[c].allDependencies)
-            assertEquals(setOf(stdlib, m), dag[a2].directDependencies)
+
+            // The second library depends on the first one, because they have clashing declarations.
+            if (firstA == "A1") {
+                assertEquals(setOf(stdlib, m, a1), dag[a2].directDependencies)
+                assertEquals(setOf(stdlib, a2, m, a1, n), dag[c].allDependencies)
+            } else {
+                assertEquals(setOf(stdlib, m), dag[a2].directDependencies)
+                assertEquals(setOf(stdlib, a2, m), dag[c].allDependencies)
+            }
 
             val expectedLibrariesInDag: Set<KotlinLibrary> = if (contractedDag && firstA == "A2") {
                 // Nobody uses A1, so neither A1 nor N are in the contracted DAG.
@@ -689,7 +696,9 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
                 setOf(stdlib, b, c, a1, a2, n, m)
             }
             assertEquals(expectedLibrariesInDag, dag.librariesReverseTopoSorted.toSet())
-            if (a1 in expectedLibrariesInDag) assertEquals(setOf(stdlib, n), dag[a1].directDependencies)
+            if (a1 in expectedLibrariesInDag) {
+                assertEquals(if (firstA == "A1") setOf(stdlib, n) else setOf(stdlib, n, a2), dag[a1].directDependencies)
+            }
 
             val firstAFullPath = moduleNameToLibrary.getValue(firstA).path
             val secondAFullPath = moduleNameToLibrary.getValue(secondA).path
@@ -745,11 +754,11 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
 
         val dag = KlibDAGBuilder(buildParams(libraries, onWarning = {})).build()
         assertEquals(setOf(stdlib, n), dag[x1].directDependencies)
-        assertEquals(setOf(stdlib), dag[x2].directDependencies)
-        assertEquals(setOf(stdlib), dag[x2].allDependencies)
+        assertEquals(setOf(stdlib, x1), dag[x2].directDependencies)
+        assertEquals(setOf(stdlib, x1, n), dag[x2].allDependencies)
 
-        // X1 has to wait for N, which comes the last in the load order. X2 does not wait for anything, so it goes before X1.
-        assertEquals(listOf(stdlib, x2, n, x1), dag.librariesReverseTopoSorted)
+        // X1 has to wait for N, which comes the last in the load order. X2 has to wait for X1, because X1 goes first in the load order.
+        assertEquals(listOf(stdlib, n, x1, x2), dag.librariesReverseTopoSorted)
 
         assertLosslessDeserialization(dag)
     }
@@ -769,8 +778,8 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
 
             val dag = KlibDAGBuilder(buildParams(libraries, onWarning = {})).build()
             assertEquals(setOf(stdlib), dag[first].directDependencies)
-            assertEquals(setOf(stdlib), dag[second].directDependencies)
-            assertEquals(setOf(stdlib), dag[third].directDependencies)
+            assertEquals(setOf(stdlib, first), dag[second].directDependencies)
+            assertEquals(setOf(stdlib, first, second), dag[third].directDependencies)
             assertEquals(listOf(stdlib, first, second, third), dag.librariesReverseTopoSorted)
 
             assertLosslessDeserialization(dag)
@@ -800,7 +809,7 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         // X1 is not a root, but it goes before X2 in the load order.
         val dag = KlibDAGBuilder(buildParams(libraries, onWarning = {}) { it == x2 || it == c }).build()
         assertEquals(setOf(stdlib), dag[x1].directDependencies)
-        assertEquals(setOf(stdlib), dag[x2].directDependencies)
+        assertEquals(setOf(stdlib, x1), dag[x2].directDependencies)
         assertEquals(setOf(stdlib, x1), dag[c].directDependencies)
         assertEquals(listOf(stdlib, x1, x2, c), dag.librariesReverseTopoSorted)
 
@@ -856,17 +865,13 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         }
 
         // The used library goes last in the load order.
-        run {
-            val libraries = loadLibraries(others = listOf(x1Path, x2Path))
-            val [stdlib, x1, x2] = libraries
-
-            val dag = KlibDAGBuilder(buildParams(libraries, onWarning = {})).build()
-            assertEquals(setOf(stdlib), dag[x2].directDependencies)
-            assertEquals(setOf(stdlib, x2), dag[x1].directDependencies)
-            assertEquals(listOf(stdlib, x2, x1), dag.librariesReverseTopoSorted)
-
-            assertLosslessDeserialization(dag)
-        }
+        // X1 depends on X2, because it uses `x2()`. X2 depends on X1, because they have clashing declarations and X1 goes first.
+        assertCycleReported(
+            moduleNameToLibraryPath = mapOf("X1" to x1Path, "X2" to x2Path),
+            loadOrder = listOf("X1", "X2"),
+            expectedCycle = listOf("X1", "X2"),
+            onWarning = {},
+        )
     }
 
     @Test
@@ -1146,11 +1151,12 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         moduleNameToLibraryPath: Map</* name of test module */ String, /* path of KLIB */ Path>,
         loadOrder: List</* name of test module */ String>,
         expectedCycle: List</* name of test module */ String>,
+        onWarning: (String) -> Unit = ::fail,
     ) {
         val libraries = loadLibraries(stdlib = false, others = loadOrder.map(moduleNameToLibraryPath::getValue))
 
         val exception = assertThrows<KlibDAGCyclicDependencyException> {
-            KlibDAGBuilder(buildParams(libraries)).build()
+            KlibDAGBuilder(buildParams(libraries, onWarning)).build()
         }
 
         val expectedMessage = (expectedCycle + expectedCycle.first()).joinToString(
