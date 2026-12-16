@@ -93,6 +93,9 @@ Every part of the Analysis API falls under one of these stability categories:
 New APIs follow a three-phase lifecycle designed to prevent premature stabilization while gathering real-world feedback.
 This process protects both API designers and users from the cost of breaking changes.
 
+The exception is an API that fills a gap in a stable API (a missing overload or counterpart) or whose contract is
+certain to stay: it can be introduced as stable right away.
+
 ### 1. Introduction Phase
 
 **Goal**: Ship the API to early adopters while explicitly communicating its experimental nature.
