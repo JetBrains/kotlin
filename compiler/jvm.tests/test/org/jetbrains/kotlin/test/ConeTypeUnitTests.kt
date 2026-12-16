@@ -155,6 +155,50 @@ class ConeTypeUnitTests {
         }
     }
 
+    @OptIn(DelicateUnionConstructor::class)
+    @Test
+    fun `unionize preserves attributes`() {
+        runWithSession { session ->
+            val union = ConeUnionType(
+                [
+                    StandardClassIds.Nothing.constructClassLikeType(attributes = ConeAttributes.create([CompilerConeAttributes.EnhancedNullability])),
+                    StandardClassIds.RichError.constructClassLikeType()
+                ],
+                Empty
+            )
+
+            val unionized = ConeTypeUnionizer.unionize(
+                [union, StandardClassIds.RichError.constructClassLikeType()],
+                Empty,
+                session.typeContext
+            ) as ConeUnionType
+
+            assertTrue(CompilerConeAttributes.EnhancedNullability in unionized.components.first().attributes)
+        }
+    }
+
+    @OptIn(DelicateUnionConstructor::class)
+    @Test
+    fun `unionize preserves attributes2`() {
+        runWithSession { session ->
+            val union = ConeUnionType(
+                [
+                    StandardClassIds.Nothing.constructClassLikeType(),
+                    StandardClassIds.RichError.constructClassLikeType()
+                ],
+                ConeAttributes.create([CompilerConeAttributes.EnhancedNullability])
+            )
+
+            val unionized = ConeTypeUnionizer.unionize(
+                [union, StandardClassIds.RichError.constructClassLikeType()],
+                Empty,
+                session.typeContext
+            ) as ConeUnionType
+
+            assertTrue(CompilerConeAttributes.EnhancedNullability in unionized.components.first().attributes)
+        }
+    }
+
     private fun runWithSession(f: (FirSession) -> Unit) {
         val disposable = Disposer.newDisposable("FirApproximationTest")
         try {
