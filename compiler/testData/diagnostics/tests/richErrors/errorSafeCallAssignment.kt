@@ -17,42 +17,42 @@ var User.nick: String
     set(v) { name = v }
 
 fun simple() {
-    find()|.<!VARIABLE_EXPECTED!>name<!> = ""
+    find()|.name = ""
     find()|.name += ""
     find()|.age++
 }
 
 fun variable(r: User | NotFound) {
-    r|.<!VARIABLE_EXPECTED!>name<!> = ""
+    r|.name = ""
 }
 
 fun <T : User | NotFound> typeParameter(r: T) {
-    r|.<!VARIABLE_EXPECTED!>name<!> = ""
+    r<!UNSAFE_CALL!>|.<!>name = "" // TODO(KT-89099)
 }
 
 fun chained() {
-    findBox()|.<!VARIABLE_EXPECTED!>user<!> = User("", 0)
-    findBox()|.user|.<!VARIABLE_EXPECTED!>name<!> = ""
+    findBox()|.user = User("", 0)
+    findBox()|.user|.name = ""
 }
 
 fun extensionProperty() {
-    find()|.<!VARIABLE_EXPECTED!>nick<!> = ""
+    find()|.nick = ""
 }
 
 fun valProperty() {
-    find()|.<!VARIABLE_EXPECTED!>id<!> = 2
+    find()|.<!VAL_REASSIGNMENT!>id<!> = 2
     find()|.<!VAL_REASSIGNMENT!>id<!> += 2
 }
 
 fun nonUnionReceiver(u: User) {
-    u<!UNNECESSARY_SAFE_CALL!>|.<!><!VARIABLE_EXPECTED!>name<!> = ""
+    u<!UNNECESSARY_SAFE_CALL!>|.<!>name = ""
 }
 
 fun parenthesized() {
     <!WRAPPED_LHS_IN_ASSIGNMENT_WARNING!>(find()|.<!VARIABLE_EXPECTED!>name<!>)<!> = ""
 }
 
-fun inLambda() = run { find()|.<!VARIABLE_EXPECTED!>name<!> = "" }
+fun inLambda() = run { find()|.name = "" }
 
 fun nullableSafeCall(u: User?) {
     u?.name = ""
