@@ -22,9 +22,7 @@ import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isData
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirStatement
-import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -563,15 +561,6 @@ object FirOptInUsageBaseChecker {
             }
         }
         return false
-    }
-
-    private fun FirAnnotationCall.getMarkerArgumentsSources(): List<KtSourceElement?> {
-        val annotationClasses = this.findArgumentByName(OPT_IN_ANNOTATION_CLASS)
-        val markerArgumentsSources =
-            if (annotationClasses is FirVarargArgumentsExpression) annotationClasses.arguments.map { it.source } else listOfNotNull(
-                annotationClasses?.source
-            )
-        return markerArgumentsSources
     }
 
     private val LEVEL = Name.identifier("level")

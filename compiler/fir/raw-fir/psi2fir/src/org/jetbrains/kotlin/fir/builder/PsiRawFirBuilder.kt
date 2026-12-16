@@ -86,10 +86,6 @@ open class PsiRawFirBuilder(
         }
     }
 
-    fun buildTypeReference(reference: KtTypeReference): FirTypeRef {
-        return reference.accept(Visitor(), null) as FirTypeRef
-    }
-
     /**
      * The raw FIR of the first [psiStatementCount] statements of a block, available without converting them again.
      */
