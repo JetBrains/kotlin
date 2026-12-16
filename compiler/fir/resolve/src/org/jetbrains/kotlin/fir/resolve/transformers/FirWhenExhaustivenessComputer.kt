@@ -158,6 +158,8 @@ object FirWhenExhaustivenessComputer {
         var result: List<WhenMissingCase>? = null
 
         component.forEachExhaustibleComponent {
+            // A `Nothing` component has no values, so it needs no branch, even in a `when` without branches.
+            if (it.isNothing) return emptyList()
             val missingCases = mutableListOf<WhenMissingCase>()
             missingCases.collectMissingCases(getCheckers(it), whenExpression, it)
             if (missingCases.isEmpty()) return emptyList()

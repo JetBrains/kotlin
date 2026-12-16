@@ -2,19 +2,19 @@
 
 /module_main_nothingComponent.kt:22:36: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
-/module_main_nothingComponent.kt:25:66: error: 'when' expression must be exhaustive. Add the 'is Nothing', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
+/module_main_nothingComponent.kt:25:66: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
-/module_main_nothingComponent.kt:28:41: error: 'when' expression must be exhaustive. Add the 'is Nothing', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
+/module_main_nothingComponent.kt:28:41: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
-/module_main_nothingComponent.kt:31:70: error: 'when' expression must be exhaustive. Add the 'is Nothing', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
+/module_main_nothingComponent.kt:31:70: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
-/module_main_nothingComponent.kt:34:48: error: 'when' expression must be exhaustive. Add the 'is Nothing', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
+/module_main_nothingComponent.kt:34:48: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
 /module_main_nothingComponent.kt:37:67: error: 'when' expression must be exhaustive. Add the 'null', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
 /module_main_nothingComponent.kt:40:10: warning: Type 'Nothing' is final, so the value of the type parameter is predetermined.
 
-/module_main_nothingComponent.kt:40:88: error: 'when' expression must be exhaustive. Add the 'is Nothing', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
+/module_main_nothingComponent.kt:40:88: error: 'when' expression must be exhaustive. Add the 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
 /module_main_nothingComponent.kt:43:84: error: 'when' expression must be exhaustive. Add the 'is WithoutInheritors', 'is NotFound', 'AccessDenied' branches or an 'else' branch.
 
