@@ -25,6 +25,10 @@ dependencies {
     implementation(libs.diff.utils)
 
     compileOnly(libs.shadow.gradlePlugin)
+    constraints {
+        // Bump a transitive Ant version from the Shadow plugin
+        compileOnly(libs.ant)
+    }
 
     testImplementation(kotlin("test"))
     testImplementation(gradleTestKit())
