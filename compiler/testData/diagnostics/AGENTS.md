@@ -27,6 +27,21 @@ Comment lines at the top of the file control test behavior:
 
 stdlib is not available by default: functions like `println` produce `UNRESOLVED_REFERENCE` without `// WITH_STDLIB`.
 
+### Java in Tests
+
+Java files of a test (`// FILE: Name.java`) are analyzed as sources by default. The Java model is created by java-direct in the compiler
+tests that use LightTree, and from PSI in the LL tests, so a test that both run covers both implementations.
+
+| Directive                                                  | Description                                                                                            |
+|------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|
+| `// USE_PSI_JAVA_FACADE` / `// USE_PSI_JAVA_FACADE: false` | Forces the PSI-based Java model or java-direct in a compiler test                                      |
+| `// JDK_KIND: <kind>`, `// FULL_JDK`                       | The JDK of the test; don't use them where the directory sets the JDK already, e.g., `testsWithJava17/` |
+
+To check that Java sources and compiled Java classes behave the same, put the test into `foreignAnnotationsTests/`, even if it isn't about
+nullability annotations. Its suites run each test with the Java files as sources and with the Java files compiled by `javac`
+(`PROVIDE_JAVA_AS_BINARIES`), and a difference ends up in a `.compiledJava.kt`, see [Variant Files](#variant-files). `javac` doesn't see
+the Kotlin files of the test, so the Java files can't use them: e.g., an annotation on a Java declaration has to be a Java file, too.
+
 ### Inline Diagnostic Markers
 
 Diagnostic assertions are placed inline around the code that should produce them:
