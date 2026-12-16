@@ -69,8 +69,8 @@ object FirOptInUsageAccessChecker : FirBasicExpressionChecker(MppCheckerKind.Com
                             getterSymbol.loadExperimentalities(fromSetter = false) - experimentalities,
                             expression,
                             source,
-                            reportErrorsAsDeprecationWarnings =
-                                LanguageFeature.ReportOptInUsageOnJavaSyntheticPropertyGetters.isDisabled(),
+//                            reportErrorsAsDeprecationWarnings =
+//                                LanguageFeature.ReportOptInUsageOnJavaSyntheticPropertyGetters.isDisabled(),
                         )
                     }
                 }
