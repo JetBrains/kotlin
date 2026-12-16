@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmWasiTargetDsl
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
-import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileCommon
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.gradle.tasks.UsesKotlinJavaToolchain
@@ -1104,8 +1103,8 @@ for (name in listOf("sources", "distSources")) {
     artifacts.add(sourcesConfiguration.name, tasks["jvmSourcesJar"])
 }
 
-// Disabling IC for JS tasks as they may produce false-positive compilation failure
-tasks.withType<Kotlin2JsCompile>().configureEach {
+// Disabled due to KT-74596
+tasks.withType<AbstractKotlinCompile<*>>().configureEach {
     incremental = false
 }
 
