@@ -5,8 +5,26 @@
 
 package kotlin.reflect.jvm.internal.types
 
+import org.jetbrains.kotlin.types.AbstractTypeChecker
+import org.jetbrains.kotlin.types.AbstractTypePreparator
+import org.jetbrains.kotlin.types.AbstractTypeRefiner
+import org.jetbrains.kotlin.types.TypeCheckerState
 import kotlin.reflect.KType
 import kotlin.reflect.full.isSubtypeOf
+import kotlin.reflect.jvm.internal.useK1Implementation
 
-internal fun areEqualKTypes(a: KType, b: KType): Boolean =
-    a.isSubtypeOf(b) && b.isSubtypeOf(a)
+internal fun areEqualKTypes(a: KType, b: KType): Boolean {
+    if (useK1Implementation) {
+        return a.isSubtypeOf(b) && b.isSubtypeOf(a)
+    }
+    val state = TypeCheckerState(
+        isErrorTypeEqualsToAnything = false,
+        isStubTypeEqualsToAnything = false,
+        isDnnTypesEqualToFlexible = false,
+        allowedTypeVariable = false,
+        typeSystemContext = ReflectTypeSystemContext,
+        kotlinTypePreparator = AbstractTypePreparator.Default,
+        kotlinTypeRefiner = AbstractTypeRefiner.Default,
+    )
+    return AbstractTypeChecker.equalTypes(state, a as AbstractKType, b as AbstractKType)
+}
