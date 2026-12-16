@@ -7,6 +7,8 @@ package kotlin.reflect.jvm.internal
 
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.types.model.TypeConstructorMarker
+import java.lang.reflect.Field
+import java.lang.reflect.Method
 import kotlin.metadata.ClassKind
 import kotlin.metadata.KmClass
 import kotlin.reflect.KClass
@@ -23,6 +25,10 @@ internal abstract class MemberContainer<T : Any> : KDeclarationContainerImpl(), 
     abstract val declaredMemberNames: Set<String>
 
     abstract val additionalFunctions: Collection<ReflectKCallable<*>>
+
+    abstract val declaredJavaMethods: List<Method>
+
+    abstract val declaredJavaFields: List<Field>
 
     abstract fun getDeclaredMembersByName(name: String): Collection<ReflectKCallable<*>>
 

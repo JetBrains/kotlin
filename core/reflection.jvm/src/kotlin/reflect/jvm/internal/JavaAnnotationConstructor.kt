@@ -25,7 +25,7 @@ internal class JavaAnnotationConstructor(
     private val klass: KClassImpl<*>,
 ) : ReflectKCallableImpl<Any?>(KCallableOverriddenStorage.EMPTY), ReflectKFunction, FunctionBase<Any?>, FunctionWithAllInvokes {
     // Java annotations do not impose any order of methods inside them, so we consider them lexicographic here for stability
-    private val methods = klass.java.declaredMethods.sortedBy { it.name }
+    private val methods = klass.declaredJavaMethods.sortedBy { it.name }
 
     override val container: KDeclarationContainerImpl get() = klass
     override val rawBoundReceiver: Any? get() = null

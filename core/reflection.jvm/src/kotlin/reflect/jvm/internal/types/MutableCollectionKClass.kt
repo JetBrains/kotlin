@@ -14,6 +14,8 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.descriptorUtil.fqNameSafe
 import org.jetbrains.kotlin.types.model.TypeConstructorMarker
+import java.lang.reflect.Field
+import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.LazyThreadSafetyMode.PUBLICATION
 import kotlin.metadata.ClassKind
@@ -77,6 +79,9 @@ internal class MutableCollectionKClassImpl<T : Any>(
             it.toKType(readonlyClass.java.safeClassLoader, typeParameterTable)
         }
     }
+
+    override val declaredJavaMethods: List<Method> by lazy(PUBLICATION) { jClass.declaredMethods.asList() }
+    override val declaredJavaFields: List<Field> by lazy(PUBLICATION) { jClass.declaredFields.asList() }
 
     override val functionsMetadata get() = mutableKmClass.functions
     override val propertiesMetadata get() = mutableKmClass.properties

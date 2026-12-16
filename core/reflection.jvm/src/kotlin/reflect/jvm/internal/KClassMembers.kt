@@ -89,13 +89,13 @@ internal fun KClassImpl<*>.computeDeclaredMembersByName(name: String): Collectio
         if (Name.identifier(name).isSpecialBuiltinName) {
             addOverriddenSpecialMethods(name, this, this, ::searchMethodsByNameWithoutBuiltinMagic)
         }
-        for (method in jClass.declaredMethods) {
+        for (method in declaredJavaMethods) {
             if (method.name == name && Modifier.isStatic(method.modifiers) && !method.isSynthetic) {
                 add(JavaKNamedFunction(kClass, method, NO_RECEIVER, KCallableOverriddenStorage.EMPTY))
             }
         }
 
-        for (field in jClass.declaredFields) {
+        for (field in declaredJavaFields) {
             if (field.isEnumConstant || field.isSynthetic || field.name != name) continue
             when {
                 Modifier.isStatic(field.modifiers) -> when {
@@ -126,7 +126,7 @@ internal fun KClassImpl<*>.computeDeclaredMembersByName(name: String): Collectio
         }
 
         if (jClass.isAnnotation) {
-            for (method in jClass.declaredMethods) {
+            for (method in declaredJavaMethods) {
                 if (method.name == name && !method.isSynthetic) {
                     add(JavaAnnotationMethodKProperty1<Any?, Any?>(kClass, method, NO_RECEIVER, KCallableOverriddenStorage.EMPTY))
                 }
@@ -206,10 +206,10 @@ internal fun KClassImpl<*>.computeDeclaredMemberNames(): Set<String> =
     } else if (kmClass != null) {
         computeDeclaredMemberNamesFromMetadata()
     } else buildSet {
-        for (method in jClass.declaredMethods) {
+        for (method in declaredJavaMethods) {
             if (!method.isSynthetic) add(method.name)
         }
-        for (field in jClass.declaredFields) {
+        for (field in declaredJavaFields) {
             if (!field.isEnumConstant && !field.isSynthetic) add(field.name)
         }
         val visited = hashSetOf<MemberContainer<*>>()
@@ -443,7 +443,7 @@ private fun obtainOverrideForBuiltinWithDifferentJvmName(
 private fun MemberContainer<*>.searchMethodsByNameWithoutBuiltinMagic(name: String? = null): List<JavaKNamedFunction> {
     require(kmClass == null) { "Should be called only for Java classes: $this" }
     if (jClass.isAnnotation) return emptyList()
-    return jClass.declaredMethods.mapNotNull { method ->
+    return declaredJavaMethods.mapNotNull { method ->
         if ((name != null && method.name != name) || Modifier.isStatic(method.modifiers) || method.isSynthetic) null
         else JavaKNamedFunction(this, method, NO_RECEIVER, KCallableOverriddenStorage.EMPTY)
     }
@@ -532,7 +532,8 @@ internal fun MemberContainer<*>.getAdditionalFunctions(): List<ReflectKFunction>
         it.mapSignature(kmClass).toString()
     }
 
-    return methodOwner.declaredMethods.mapNotNull { method ->
+    val declaredMethods = if (methodOwner == jClass) declaredJavaMethods else methodOwner.declaredMethods.asList()
+    return declaredMethods.mapNotNull { method ->
         if (Modifier.isStatic(method.modifiers) || method.isSynthetic) return@mapNotNull null
         if (!Modifier.isPublic(method.modifiers) && !Modifier.isProtected(method.modifiers)) return@mapNotNull null
         if (method.isAnnotationPresent(JavaLangDeprecated::class.java)) return@mapNotNull null

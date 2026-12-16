@@ -44,10 +44,7 @@ import org.jetbrains.kotlin.serialization.deserialization.descriptors.Deserializ
 import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.compact
 import java.io.Serializable
-import java.lang.reflect.Constructor
-import java.lang.reflect.GenericDeclaration
-import java.lang.reflect.Modifier
-import java.lang.reflect.ParameterizedType
+import java.lang.reflect.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.LazyThreadSafetyMode.PUBLICATION
 import kotlin.jvm.internal.CallableReference.NO_RECEIVER
@@ -459,6 +456,9 @@ internal class KClassImpl<T : Any>(
                     )
         }
 
+        val declaredJavaMethods: List<Method> by lazy(PUBLICATION) { jClass.declaredMethods.asList() }
+        val declaredJavaFields: List<Field> by lazy(PUBLICATION) { jClass.declaredFields.asList() }
+
         val declaredMemberNames: Set<String> by lazy(PUBLICATION, ::computeDeclaredMemberNames)
 
         private val declaredMembersByName: ConcurrentHashMap<String, Collection<ReflectKCallable<*>>>
@@ -491,6 +491,10 @@ internal class KClassImpl<T : Any>(
     val descriptor: ClassDescriptor get() = data.value.descriptor
 
     override val kmClass: KmClass? get() = data.value.kmClass
+
+    override val declaredJavaMethods: List<Method> get() = data.value.declaredJavaMethods
+
+    override val declaredJavaFields: List<Field> get() = data.value.declaredJavaFields
 
     override val annotations: List<Annotation> get() = data.value.annotations
 
