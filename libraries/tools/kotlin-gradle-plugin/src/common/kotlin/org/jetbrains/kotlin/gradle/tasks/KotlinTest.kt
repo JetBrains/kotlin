@@ -29,18 +29,15 @@ internal constructor(
     @Optional
     var targetName: String? = null
 
-    protected val filterExt: DefaultTestFilter
-        @Internal get() = filter as DefaultTestFilter
-
     init {
-        filterExt.isFailOnNoMatchingTests = false
+        filter.isFailOnNoMatchingTests = false
     }
 
     val includePatterns: Set<String>
-        @Input get() = filterExt.includePatterns + filterExt.commandLineIncludePatterns
+        @Input get() = filter.includePatterns + (filter as DefaultTestFilter).commandLineIncludePatterns
 
     val excludePatterns: Set<String>
-        @Input get() = filterExt.excludePatterns
+        @Input get() = filter.excludePatterns
 
     private val runListeners = mutableListOf<KotlinTestRunnerListener>()
 

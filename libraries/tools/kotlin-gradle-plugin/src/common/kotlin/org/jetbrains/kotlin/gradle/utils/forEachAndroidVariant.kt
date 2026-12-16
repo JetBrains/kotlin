@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle.utils
 import com.android.build.api.variant.AndroidComponentsExtension
 import com.android.build.api.variant.Component
 import com.android.build.gradle.*
+import org.gradle.api.DomainObjectSet
 import org.gradle.api.Project
 
 /**
@@ -18,18 +19,20 @@ internal fun Project.forAllAndroidVariants(
 ) {
     val androidExtension = this.extensions.getByName("android")
     when (androidExtension) {
-        is AppExtension -> androidExtension.applicationVariants.all(action)
-        is LibraryExtension -> {
-            androidExtension.libraryVariants.all(action)
-        }
-
-        is TestExtension -> androidExtension.applicationVariants.all(action)
+        is AppExtension -> androidExtension.applicationVariants.allVariants(action)
+        is LibraryExtension -> androidExtension.libraryVariants.allVariants(action)
+        is TestExtension -> androidExtension.applicationVariants.allVariants(action)
     }
     if (androidExtension is TestedExtension) {
-        androidExtension.testVariants.all(action)
-        androidExtension.unitTestVariants.all(action)
+        androidExtension.testVariants.allVariants(action)
+        androidExtension.unitTestVariants.allVariants(action)
     }
 }
+
+@Suppress("TYPEALIAS_EXPANSION_DEPRECATION")
+private fun <T : DeprecatedAndroidBaseVariant> DomainObjectSet<T>.allVariants(
+    action: (DeprecatedAndroidBaseVariant) -> Unit,
+) = all(action)
 
 /**
  * Uses the new Variant API
