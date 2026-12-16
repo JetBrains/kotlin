@@ -85,6 +85,7 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
     )
 }
 
+@Deprecated("Use ScriptJvmK2CompilerIsolated")
 fun createCompilationContextFromEnvironment(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     environment: KotlinCoreEnvironment,

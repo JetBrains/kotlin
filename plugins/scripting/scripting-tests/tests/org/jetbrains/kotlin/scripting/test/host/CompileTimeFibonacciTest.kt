@@ -127,6 +127,7 @@ class CompileTimeFibonacciTest {
 
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
+        @Suppress("DEPRECATION")
         val scriptCompiler = ScriptJvmCompilerFromEnvironment(environment)
         val scriptDefinition = environment.configuration.getCompilerExtensions(ScriptDefinitionProvider).first().findDefinition(script)!!
 

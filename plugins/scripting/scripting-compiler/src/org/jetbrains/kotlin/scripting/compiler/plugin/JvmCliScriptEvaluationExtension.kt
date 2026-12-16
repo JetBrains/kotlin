@@ -55,6 +55,7 @@ class JvmCliScriptEvaluationExtension : AbstractScriptEvaluationExtension() {
 
     @Deprecated("Use and implement createScriptCompiler(KotlinCoreEnvironment, ScriptCompilationConfiguration) method instead")
     override fun createScriptCompiler(environment: KotlinCoreEnvironment): ScriptCompilerProxy {
+        @Suppress("DEPRECATION")
         return ScriptJvmCompilerFromEnvironment(environment)
     }
 
@@ -64,6 +65,7 @@ class JvmCliScriptEvaluationExtension : AbstractScriptEvaluationExtension() {
     ): ScriptCompilerProxy {
         val configuration = environment.configuration
         return if (configuration.useFir && !configuration.parseTreeKind.isPsi) {
+            @Suppress("DEPRECATION")
             ScriptJvmK2CompilerFromEnvironment(
                 environment,
                 ((configuration.scriptingHostConfiguration as? ScriptingHostConfiguration) ?: defaultJvmScriptingHostConfiguration).with {

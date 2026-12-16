@@ -66,6 +66,7 @@ fun compileScript(
     environment: KotlinCoreEnvironment,
     parentClassLoader: ClassLoader? = null
 ): Pair<KClass<*>?, ExitCode> {
+    @Suppress("DEPRECATION")
     val scriptCompiler = ScriptJvmCompilerFromEnvironment(environment)
     val scriptDefinition =
         environment.configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()?.findDefinition(script)

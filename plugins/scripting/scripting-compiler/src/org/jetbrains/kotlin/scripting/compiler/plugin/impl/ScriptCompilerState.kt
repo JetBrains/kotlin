@@ -133,6 +133,7 @@ fun createIsolatedCompilerState(
 /**
  * The scripting compiler plugin should be already registered in the [environment].
  */
+@Deprecated("Use createIsolatedCompilerState")
 fun createCompilerStateFromEnvironment(
     environment: KotlinCoreEnvironment,
     messageCollector: ScriptDiagnosticsMessageCollector,

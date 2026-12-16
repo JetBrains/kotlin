@@ -239,6 +239,7 @@ class ConstructAnnotationTest {
 
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(testRootDisposable, compilationConfiguration)
+        @Suppress("DEPRECATION")
         val context = createCompilationContextFromEnvironment(configuration, environment, messageCollector)
         val ktFile = getScriptKtFile(source, configuration, context.environment.project, messageCollector).valueOr { return it }
         if (messageCollector.hasErrors()) {

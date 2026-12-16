@@ -55,6 +55,7 @@ import kotlin.script.experimental.impl._languageVersion
 import kotlin.script.experimental.jvm.*
 import kotlin.script.experimental.jvm.impl.KJvmCompiledScript
 
+@Deprecated("Use ScriptJvmK2CompilerIsolated")
 class ScriptJvmCompilerFromEnvironment(val environment: KotlinCoreEnvironment) : ScriptCompilerProxy {
 
     @OptIn(MessageCollectorAccess::class) // write access
@@ -69,6 +70,7 @@ class ScriptJvmCompilerFromEnvironment(val environment: KotlinCoreEnvironment) :
                     return@withScriptCompilationCache it
                 }
 
+                @Suppress("DEPRECATION")
                 val context = createCompilationContextFromEnvironment(initialConfiguration, environment, messageCollector)
 
                 val previousMessageCollector = environment.configuration[CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY]
