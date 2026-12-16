@@ -1,0 +1,124 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " - link\n[label]"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Foo"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " - labeled link\n`[notALink]` - code span, not a link\n\n[Kotlin](https://kotlinlang.org) - url, not a link\n[JetBrains][1] - reference url, not a link\n<https://kotlinlang.org> - autolink, not a link\n\n[1]: https://www.jetbrains.com/"
+  }
+]
+
+fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " - link in a tag"
+  }
+]
+fun f(p: Int): Unit [sample/Test/f/#kotlin.Int/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "link",
+        "target": {
+          "kind": "element",
+          "elementId": "sample/Foo"
+        },
+        "label": [
+          {
+            "kind": "markdown",
+            "content": "Foo"
+          }
+        ]
+      },
+      {
+        "kind": "markdown",
+        "content": " - link in a tag"
+      }
+    ]
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " - link\n[label]"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Foo"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " - labeled link\n`[notALink]` - code span, not a link\n\n[Kotlin](https://kotlinlang.org) - url, not a link\n[JetBrains][1] - reference url, not a link\n<https://kotlinlang.org> - autolink, not a link\n\n[1]: https://www.jetbrains.com/"
+  }
+]
