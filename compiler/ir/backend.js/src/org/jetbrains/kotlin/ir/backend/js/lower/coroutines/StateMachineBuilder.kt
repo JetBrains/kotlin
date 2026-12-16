@@ -42,7 +42,9 @@ class SuspendState(type: IrType) {
 
 private var IrComposite.suspendState: SuspendState? by irAttribute(copyByDefault = false)
 
-data class LoopBounds(val headState: SuspendState, val exitState: SuspendState)
+class LoopBounds(val headState: SuspendState, val exitState: SuspendState, val continueState: SuspendState) {
+    var hasContinue = false
+}
 
 data class TryState(val tryState: SuspendState, val catchState: SuspendState)
 
@@ -228,7 +230,7 @@ class StateMachineBuilder(
 
     }
 
-    private fun transformLoop(loop: IrLoop, transformer: (IrLoop, SuspendState /*head*/, SuspendState /*exit*/) -> Unit) {
+    private fun transformLoop(loop: IrLoop, separateContinueState: Boolean, transformer: (IrLoop, LoopBounds) -> Unit) {
 
         if (loop !in suspendableNodes) return addStatement(loop)
 
@@ -236,12 +238,14 @@ class StateMachineBuilder(
 
         val loopHeadState = currentState
         val loopExitState = SuspendState(unit)
+        val loopContinueState = if (separateContinueState) SuspendState(unit) else loopHeadState
 
-        loopMap[loop] = LoopBounds(loopHeadState, loopExitState)
+        val loopBounds = LoopBounds(loopHeadState, loopExitState, loopContinueState)
+        loopMap[loop] = loopBounds
 
         tryLoopStack.push(loop)
 
-        transformer(loop, loopHeadState, loopExitState)
+        transformer(loop, loopBounds)
 
         tryLoopStack.pop().also { assert(it === loop) }
 
@@ -250,31 +254,37 @@ class StateMachineBuilder(
         updateState(loopExitState)
     }
 
-    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop) { l, head, exit ->
+    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop, separateContinueState = false) { l, bounds ->
         l.condition.acceptVoid(this)
 
         transformLastExpression {
             val exitCond = JsIrBuilder.buildCall(booleanNotSymbol).apply { dispatchReceiver = it }
-            val irBreak = buildDispatchBlock(exit)
+            val irBreak = buildDispatchBlock(bounds.exitState)
             JsIrBuilder.buildIfElse(unit, exitCond, irBreak)
         }
 
         l.body?.acceptVoid(this)
 
-        doDispatch(head)
+        doDispatch(bounds.headState)
     }
 
-    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop) { l, head, exit ->
+    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop, separateContinueState = true) { l, bounds ->
         l.body?.acceptVoid(this)
+
+        if (bounds.hasContinue) {
+            // The body falls through to the condition, which starts the state `continue` jumps to.
+            maybeDoDispatch(bounds.continueState)
+            updateState(bounds.continueState)
+        }
 
         l.condition.acceptVoid(this)
 
         transformLastExpression {
-            val irContinue = buildDispatchBlock(head)
+            val irContinue = buildDispatchBlock(bounds.headState)
             JsIrBuilder.buildIfElse(unit, it, irContinue)
         }
 
-        doDispatch(exit)
+        doDispatch(bounds.exitState)
     }
 
     private fun implicitCast(value: IrExpression, toType: IrType) = JsIrBuilder.buildImplicitCast(value, toType)
@@ -321,9 +331,10 @@ class StateMachineBuilder(
     }
 
     override fun visitContinue(jump: IrContinue) {
-        val headState = loopMap[jump.loop]!!.headState
+        val loopBounds = loopMap[jump.loop]!!
+        loopBounds.hasContinue = true
         resetExceptionStateIfNeeded(jump.loop)
-        doDispatch(headState)
+        doDispatch(loopBounds.continueState)
     }
 
     private fun resetExceptionStateIfNeeded(loop: IrLoop) {
