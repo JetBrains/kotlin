@@ -225,8 +225,10 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         return null
     }
 
-    private fun Class<*>.tryGetMethod(name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>?): Method? =
-        try {
+    private fun Class<*>.tryGetMethod(name: String, parameterTypes: Array<Class<*>>, returnType: Class<*>?): Method? {
+        val kClass = this.kotlin
+        if (kClass is KClassImpl<*> && name !in kClass.declaredJavaMethodNames) return null
+        return try {
             val result = getDeclaredMethod(name, *parameterTypes)
 
             if (returnType == null || result.returnType == returnType) result
@@ -242,6 +244,7 @@ internal abstract class KDeclarationContainerImpl : ClassBasedDeclarationContain
         } catch (_: NoSuchMethodException) {
             null
         }
+    }
 
     private fun Class<*>.tryGetConstructor(parameterTypes: List<Class<*>>): Constructor<*>? =
         try {

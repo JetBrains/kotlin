@@ -457,6 +457,7 @@ internal class KClassImpl<T : Any>(
         }
 
         val declaredJavaMethods: List<Method> by lazy(PUBLICATION) { jClass.declaredMethods.asList() }
+        val declaredJavaMethodNames: Set<String> by lazy(PUBLICATION) { declaredJavaMethods.mapTo(HashSet()) { it.name } }
         val declaredJavaFields: List<Field> by lazy(PUBLICATION) { jClass.declaredFields.asList() }
 
         val declaredMemberNames: Set<String> by lazy(PUBLICATION, ::computeDeclaredMemberNames)
@@ -493,6 +494,8 @@ internal class KClassImpl<T : Any>(
     override val kmClass: KmClass? get() = data.value.kmClass
 
     override val declaredJavaMethods: List<Method> get() = data.value.declaredJavaMethods
+
+    val declaredJavaMethodNames: Set<String> get() = data.value.declaredJavaMethodNames
 
     override val declaredJavaFields: List<Field> get() = data.value.declaredJavaFields
 
