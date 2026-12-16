@@ -501,7 +501,7 @@ internal class KClassImpl<T : Any>(
 
     override val annotations: List<Annotation> get() = data.value.annotations
 
-    override val classId: ClassId get() = RuntimeTypeMapper.mapJvmClassToKotlinClassId(jClass)
+    override val classId: ClassId by lazy(PUBLICATION) { RuntimeTypeMapper.mapJvmClassToKotlinClassId(jClass) }
 
     override val classKind: ClassKind
         get() = kmClass?.kind ?: when {

@@ -75,7 +75,7 @@ internal fun KClassImpl<*>.computeDeclaredMembersByName(name: String): Collectio
     //  Otherwise, `Array::class.members` fails with `java.lang.ClassNotFoundException: kotlin.Array`.
     //  This explicit check hides that particular case. Direct usages of `Array::of`, `List::of` etc.
     //  are still broken.
-    val isOperatorOfInArray = classId == StandardClassIds.Array && name == OperatorNameConventions.OF.asString()
+    val isOperatorOfInArray = name == OperatorNameConventions.OF.asString() && classId == StandardClassIds.Array
     if (isOperatorOfInArray) return@buildList
     if (useK1Implementation || isComplicatedBuiltinSubclass) {
         addAll(getDescriptorBasedFunctions(memberScope, DECLARED, name))
