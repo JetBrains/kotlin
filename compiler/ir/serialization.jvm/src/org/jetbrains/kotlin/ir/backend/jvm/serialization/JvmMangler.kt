@@ -23,7 +23,7 @@ object JvmIrMangler : IrBasedKotlinManglerImpl() {
         override fun IrDeclaration.isPlatformSpecificExported() = false
     }
 
-    open class JvmIrManglerComputer(builder: StringBuilder, mode: MangleMode, compatibleMode: Boolean, useEffectiveTypeVariances: Boolean = false) :
+    class JvmIrManglerComputer(builder: StringBuilder, mode: MangleMode, compatibleMode: Boolean, useEffectiveTypeVariances: Boolean = false) :
         IrMangleComputer(builder, mode, compatibleMode, useEffectiveTypeVariances = useEffectiveTypeVariances) {
         override fun copy(newMode: MangleMode): IrMangleComputer =
             JvmIrManglerComputer(builder, newMode, compatibleMode)
