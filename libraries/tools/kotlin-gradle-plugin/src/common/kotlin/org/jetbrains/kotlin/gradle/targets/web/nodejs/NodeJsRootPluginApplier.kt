@@ -349,10 +349,10 @@ internal class NodeJsRootPluginApplier(
             it.tasks.withType<RequiresNpmDependenciesTask>()
                 .forEach { _ -> }
         }
-        rootPackageJson.configure {
+        rootPackageJson.configure { task: Task ->
             project.allprojects
                 .forEach { project ->
-                    if (it.state.executed) {
+                    if (task.state.executed) {
                         fn(project)
                     }
                 }
