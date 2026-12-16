@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.ir.util.resolveFakeOverride
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmMemberSignature
 import org.jetbrains.kotlin.renderer.DescriptorRenderer
 import org.jetbrains.kotlin.resolve.MemberComparator
+import org.jetbrains.kotlin.resolve.jvm.jvmSignature.JvmMethodSignature
 
 class JvmMethodSignatureClashDetector(
     private val classCodegen: ClassCodegen
@@ -41,17 +42,25 @@ class JvmMethodSignatureClashDetector(
     fun trackFakeOverrideMethod(irFunction: IrFunction) {
         if (irFunction.dispatchReceiverParameter != null) {
             for (overriddenFunction in getOverriddenFunctions(irFunction as IrSimpleFunction)) {
-                if (!overriddenFunction.isFakeOverride) trackDeclaration(irFunction, mapRawSignature(overriddenFunction))
+                if (!overriddenFunction.isFakeOverride) trackDeclaration(irFunction, mapRawSignatureOfOverridden(overriddenFunction))
             }
         } else {
             trackDeclaration(irFunction, mapRawSignature(irFunction))
         }
     }
 
-    private fun mapRawSignature(irFunction: IrFunction): JvmMemberSignature.Method {
-        val jvmSignature = classCodegen.methodSignatureMapper.mapFakeOverrideSignatureSkipGeneric(irFunction)
-        return JvmMemberSignature.Method(jvmSignature.asmMethod.name, jvmSignature.asmMethod.descriptor)
+    private fun mapRawSignature(irFunction: IrFunction): JvmMemberSignature.Method =
+        classCodegen.methodSignatureMapper.mapFakeOverrideSignatureSkipGeneric(irFunction).toRawSignature()
+
+    // The same function is usually overridden by fake overrides in many classes, so its signature is taken from the cache.
+    private fun mapRawSignatureOfOverridden(irFunction: IrFunction): JvmMemberSignature.Method {
+        val signature = classCodegen.context.signatureCache.mapFakeOverrideSignatureSkipGeneric(irFunction)
+        signature.innerClasses.forEach(classCodegen::addInnerClassInfo)
+        return signature.value.toRawSignature()
     }
+
+    private fun JvmMethodSignature.toRawSignature(): JvmMemberSignature.Method =
+        JvmMemberSignature.Method(asmMethod.name, asmMethod.descriptor)
 
     private fun getOverriddenFunctions(irFunction: IrSimpleFunction): Set<IrFunction> {
         val result = LinkedHashSet<IrFunction>()
