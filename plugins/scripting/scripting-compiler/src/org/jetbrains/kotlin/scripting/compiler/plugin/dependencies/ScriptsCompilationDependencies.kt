@@ -42,7 +42,7 @@ fun collectScriptsCompilationDependencies(
     val collectedSources = ArrayList<SourceCode>()
     val collectedSourceDependencies = ArrayList<ScriptsCompilationDependencies.SourceDependencies>()
     var remainingSources = initialSources
-    val knownSourcePaths = initialSources.mapNotNullTo(HashSet()) { it.locationId }
+    val knownSourcePaths = initialSources.mapTo(HashSet()) { it.uniqueLocationId() }
     while (true) {
         val newRemainingSources = ArrayList<SourceCode>()
         for (source in remainingSources) {
@@ -63,11 +63,11 @@ fun collectScriptsCompilationDependencies(
                             )
                         )
 
-                        val newSources = sourceDependencies.filterNot { knownSourcePaths.contains(it.locationId) }
-                        for (newSource in newSources) {
-                            collectedSources.add(newSource)
-                            newRemainingSources.add(newSource)
-                            knownSourcePaths.add(newSource.locationId!!)
+                        for (newSource in sourceDependencies) {
+                            if (knownSourcePaths.add(newSource.uniqueLocationId())) {
+                                collectedSources.add(newSource)
+                                newRemainingSources.add(newSource)
+                            }
                         }
                     }
                 }
@@ -95,7 +95,7 @@ fun collectScriptsCompilationDependenciesRecursively(
     val collectedSources = ArrayList<SourceCode>()
     val collectedSourceDependencies = ArrayList<ScriptsCompilationDependencies.SourceDependencies>()
     var remainingSources = initialSources
-    val knownSourcePaths = initialSources.mapNotNullTo(HashSet()) { it.locationId }
+    val knownSourcePaths = initialSources.mapTo(HashSet()) { it.uniqueLocationId() }
     var hasErrors = false
     val diagnostics = ArrayList<ScriptDiagnostic>()
     while (true) {
@@ -121,11 +121,11 @@ fun collectScriptsCompilationDependenciesRecursively(
                             )
                         )
 
-                        val newSources = sourceDependencies.filterNot { knownSourcePaths.contains(it.uniqueLocationId()) }
-                        for (newSource in newSources) {
-                            collectedSources.add(newSource)
-                            newRemainingSources.add(newSource)
-                            knownSourcePaths.add(newSource.uniqueLocationId())
+                        for (newSource in sourceDependencies) {
+                            if (knownSourcePaths.add(newSource.uniqueLocationId())) {
+                                collectedSources.add(newSource)
+                                newRemainingSources.add(newSource)
+                            }
                         }
                     }
                 }
@@ -164,7 +164,7 @@ fun collectScriptsCompilationDependenciesRecursively(
     }
 }
 
-private fun SourceCode.uniqueLocationId(): String =
+internal fun SourceCode.uniqueLocationId(): String =
     when (this) {
         is FileScriptSource -> file.normalize().absolutePath.toSystemIndependentScriptPath()
         is VirtualFileScriptSource -> (virtualFile.originalFile() ?: virtualFile).path.toSystemIndependentScriptPath()
