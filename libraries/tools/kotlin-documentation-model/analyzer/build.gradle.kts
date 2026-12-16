@@ -24,12 +24,6 @@ kotlin {
     }
 }
 
-// This module was written against a stable Kotlin release and relies on plain component1()/component2()
-// destructuring semantics. Override the repo-wide "-Xname-based-destructuring=complete" (set in
-// common-configuration.gradle.kts) back down to "only-syntax" so short-form destructuring by variable
-// name doesn't change behavior here. Registered after the `plugins {}` block applies common-configuration,
-// so this action runs after (and therefore overrides) the one added there.
-//
 // It also disables "ErrorAboutDataClassCopyVisibilityChange", another language-version-2.5 deprecation-phase-2
 // diagnostic that turns pre-existing data classes with non-public constructors (copied as-is from this
 // module's original codebase) from a warning into a compile error.
@@ -39,7 +33,6 @@ kotlin {
 // for this module only (common-configuration otherwise enables it repo-wide).
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     compilerOptions {
-        freeCompilerArgs.add("-Xname-based-destructuring=only-syntax")
         freeCompilerArgs.add("-XXLanguage:-ErrorAboutDataClassCopyVisibilityChange")
         allWarningsAsErrors.set(false)
     }

@@ -76,7 +76,7 @@ class SourceRootChecker {
             pluginOverrides = listOf()
         )
 
-        val (preGenerationCheckResult, checkMessages) = context[CoreExtensions.preGenerationCheck].fold(
+        val [preGenerationCheckResult, checkMessages] = context[CoreExtensions.preGenerationCheck].fold(
             Pair(true, emptyList<String>())
         ) { acc, checker -> checker() + acc }
 
@@ -97,7 +97,7 @@ class SourceRootChecker {
             pluginOverrides = listOf()
         )
 
-        val (preGenerationCheckResult, checkMessages) = context[CoreExtensions.preGenerationCheck].fold(
+        val [preGenerationCheckResult, checkMessages] = context[CoreExtensions.preGenerationCheck].fold(
             Pair(true, emptyList<String>())
         ) { acc, checker -> checker() + acc }
 

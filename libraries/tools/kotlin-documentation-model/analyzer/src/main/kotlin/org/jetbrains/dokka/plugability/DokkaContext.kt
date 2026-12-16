@@ -116,7 +116,7 @@ private class DokkaContextConfigurationImpl(
 
     private fun processOverrides(): Map<Extension<*, *, *>, Set<Extension<*, *, *>>> {
         val buckets = rawExtensions.associateWithTo(mutableMapOf()) { setOf(it) }
-        suppressedExtensions.forEach { (extension, suppressions) ->
+        suppressedExtensions.forEach { [extension, suppressions] ->
             val mergedBucket = suppressions.filterIsInstance<Suppression.ByExtension>()
                 .map { it.extension }
                 .plus(extension)
@@ -140,8 +140,8 @@ private class DokkaContextConfigurationImpl(
     private fun translateAdjacencyList(
         overridesInfo: Map<Extension<*, *, *>, Set<Extension<*, *, *>>>
     ): Map<Extension<*, *, *>, List<Extension<*, *, *>>> {
-        val reverseOverrideInfo = overridesInfo.flatMap { (ext, set) -> set.map { it to ext } }.toMap()
-        return rawAdjacencyList.mapNotNull { (ext, list) ->
+        val reverseOverrideInfo = overridesInfo.flatMap { [ext, set] -> set.map { it to ext } }.toMap()
+        return rawAdjacencyList.mapNotNull { [ext, list] ->
             reverseOverrideInfo[ext]?.to(list.mapNotNull { reverseOverrideInfo[it] })
         }.toMap()
     }

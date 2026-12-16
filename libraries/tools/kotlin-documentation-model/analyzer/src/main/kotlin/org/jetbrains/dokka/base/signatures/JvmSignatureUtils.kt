@@ -29,7 +29,7 @@ internal interface JvmSignatureUtils {
     @Suppress("UNCHECKED_CAST")
     operator fun <T : Iterable<*>> SourceSetDependent<T>.plus(other: SourceSetDependent<T>): SourceSetDependent<T> {
         return LinkedHashMap(this).apply {
-            for ((k, v) in other) {
+            for ([k, v] in other) {
                 put(k, get(k).let { if (it != null) (it + v) as T else v })
             }
         }

@@ -34,7 +34,7 @@ internal class DefaultDocumentableMerger(context: DokkaContext) : DocumentableMe
                 packages = merge(
                     list.flatMap { it.packages }
                 ) { pck1, pck2 -> pck1.mergeWith(pck2) },
-                documentation = list.map { it.documentation }.flatMap { it.entries }.associate { (k, v) -> k to v },
+                documentation = list.map { it.documentation }.flatMap { it.entries }.associate { [k, v] -> k to v },
                 expectPresentInSet = list.firstNotNullOfOrNull { it.expectPresentInSet },
                 sourceSets = list.flatMap { it.sourceSets }.toSet()
             ).mergeExtras(left, right)
@@ -63,7 +63,7 @@ internal class DefaultDocumentableMerger(context: DokkaContext) : DocumentableMe
 
         fun mergeClashingElements(elements: List<Pair<T, Set<DokkaConfiguration.DokkaSourceSet>>>): List<T> =
             elements.groupBy { it.first.name }.values.flatMap { listOfDocumentableToSSIds ->
-                val merged = listOfDocumentableToSSIds.map { (documentable, sourceSets) ->
+                val merged = listOfDocumentableToSSIds.map { [documentable, sourceSets] ->
                     when (documentable) {
                         is DClass -> documentable.copy(
                             extra = documentable.extra + ClashingDriIdentifier(
@@ -114,7 +114,7 @@ internal class DefaultDocumentableMerger(context: DokkaContext) : DocumentableMe
 
 
         fun analyzeExpectActual(sameDriElements: List<T>): List<T> {
-            val (expects, actuals) = sameDriElements.partition { it.expectPresentInSet != null }
+            val [expects, actuals] = sameDriElements.partition { it.expectPresentInSet != null }
             // It's possible that there are no `expect` declarations, but there are `actual` declarations,
             // e.g. in case `expect` is `internal` or filtered previously for some other reason.
             // In this case we just merge `actual` declarations without `expect`
@@ -139,7 +139,7 @@ internal class DefaultDocumentableMerger(context: DokkaContext) : DocumentableMe
 
         return elements.partition {
             (it as? WithIsExpectActual)?.isExpectActual ?: false
-        }.let { (expectActuals, notExpectActuals) ->
+        }.let { [expectActuals, notExpectActuals] ->
             notExpectActuals.map { it to it.sourceSets }
                 .groupBy { it.first.dri }.values.flatMap(::mergeClashingElements) +
                     expectActuals.groupBy { it.dri }.values.flatMap(::analyzeExpectActual)

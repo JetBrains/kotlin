@@ -52,8 +52,8 @@ internal class Timer internal constructor(startTime: Long, private val logger: D
         val msg = buildString {
             appendLine(prefix)
             val namePad = steps.maxOfOrNull { it.first.length } ?: 0
-            val timePad = steps.windowed(2).maxOfOrNull { (p1, p2) -> p2.second - p1.second }?.toString()?.length ?: 0
-            steps.windowed(2).forEach { (p1, p2) ->
+            val timePad = steps.windowed(2).maxOfOrNull { [p1, p2] -> p2.second - p1.second }?.toString()?.length ?: 0
+            steps.windowed(2).forEach { [p1, p2] ->
                 if (p1.first.isNotBlank()) {
                     appendLine("${p1.first.padStart(namePad)}: ${(p2.second - p1.second).toString().padStart(timePad)}")
                 }

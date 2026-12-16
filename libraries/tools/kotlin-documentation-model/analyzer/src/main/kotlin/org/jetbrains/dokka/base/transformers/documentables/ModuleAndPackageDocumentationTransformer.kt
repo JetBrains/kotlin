@@ -42,6 +42,6 @@ internal class ModuleAndPackageDocumentationTransformer(
         (asSequence() + other.asSequence())
             .distinct()
             .groupBy({ it.key }, { it.value })
-            .mapValues { (_, values) -> DocumentationNode(values.flatMap { it.children }) }
+            .mapValues { [_, values] -> DocumentationNode(values.flatMap { it.children }) }
 
 }

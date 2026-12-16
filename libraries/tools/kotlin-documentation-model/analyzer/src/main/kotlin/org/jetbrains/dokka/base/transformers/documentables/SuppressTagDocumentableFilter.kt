@@ -13,5 +13,5 @@ internal class SuppressTagDocumentableFilter(
     val dokkaContext: DokkaContext
 ) : SuppressedByConditionDocumentableFilterTransformer(dokkaContext) {
     override fun shouldBeSuppressed(d: Documentable): Boolean =
-        d.documentation.any { (_, docs) -> docs.dfs { it is Suppress } != null }
+        d.documentation.any { [_, docs] -> docs.dfs { it is Suppress } != null }
 }

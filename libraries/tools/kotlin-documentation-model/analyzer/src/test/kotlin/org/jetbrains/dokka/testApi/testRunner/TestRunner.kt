@@ -158,7 +158,7 @@ public abstract class AbstractTest<M : TestMethods, T : TestBuilder<M>, D : Dokk
     private fun Map<String, String>.materializeFiles(
         root: Path = Paths.get("."),
         charset: Charset = Charset.forName("utf-8"),
-    ) = this.map { (path, content) ->
+    ) = this.map { [path, content] ->
         val file = root.resolve(path)
         Files.createDirectories(file.parent)
         Files.write(file, content.toByteArray(charset))

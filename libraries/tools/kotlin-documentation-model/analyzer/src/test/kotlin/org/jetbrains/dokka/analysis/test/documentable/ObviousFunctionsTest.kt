@@ -248,7 +248,7 @@ class ObviousFunctionsTest {
         expectedNonObviousFunctions: Set<String>,
         actualFunctions: List<DFunction>
     ) {
-        val (notObviousFunctions, obviousFunctions) = actualFunctions.partition {
+        val [notObviousFunctions, obviousFunctions] = actualFunctions.partition {
             it.extra[ObviousMember] == null
         }
 

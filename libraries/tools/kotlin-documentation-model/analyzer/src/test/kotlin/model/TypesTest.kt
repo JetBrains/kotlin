@@ -205,7 +205,7 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
             with((this / "types" / "nonNullableParameters").cast<DFunction>()) {
                 name equals "nonNullableParameters"
                 parameters.size equals 2
-                val (nullable, nonNullable) = parameters
+                val [nullable, nonNullable] = parameters
 
                 with(nullable.type) {
                     assertIsInstance<TypeAliased>()
@@ -231,7 +231,7 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
             with((this / "types" / "nullableParameters").cast<DFunction>()) {
                 name equals "nullableParameters"
                 parameters.size equals 2
-                val (nullable, nonNullable) = parameters
+                val [nullable, nonNullable] = parameters
 
                 with(nullable.type) {
                     assertIsInstance<TypeAliased>()

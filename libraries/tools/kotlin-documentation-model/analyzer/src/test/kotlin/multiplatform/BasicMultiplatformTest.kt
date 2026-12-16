@@ -91,12 +91,12 @@ class BasicMultiplatformTest : BaseAbstractTest() {
                 fun DProperty.hasModifier(modifier: ExtraModifiers.KotlinOnlyModifiers): Boolean =
                     extra[AdditionalModifiers]
                         ?.content
-                        ?.any { (_, modifiers) -> modifier in modifiers } == true
+                        ?.any { [_, modifiers] -> modifier in modifiers } == true
 
                 fun DFunction.hasModifier(modifier: ExtraModifiers.KotlinOnlyModifiers): Boolean =
                     extra[AdditionalModifiers]
                         ?.content
-                        ?.any { (_, modifiers) -> modifier in modifiers } == true
+                        ?.any { [_, modifiers] -> modifier in modifiers } == true
 
                 val fn = it.dfs { it is DFunction && it.name == "fn" } as DFunction
                 assertTrue(fn.hasModifier(ExtraModifiers.KotlinOnlyModifiers.External))
