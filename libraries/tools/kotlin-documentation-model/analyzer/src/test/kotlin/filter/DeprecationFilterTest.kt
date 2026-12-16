@@ -25,7 +25,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                             "example.*",
                             true,
                             false,
-                            false,
                         )
                     )
                 }
@@ -191,7 +190,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                             matchingRegex = "example.*",
                             reportUndocumented = false,
                             skipDeprecated = true,
-                            suppress = false,
                         )
                     )
                 }
@@ -227,7 +225,6 @@ class DeprecationFilterTest : BaseAbstractTest() {
                     skipDeprecated = true
                     perPackageOptions = mutableListOf(
                         PackageOptionsImpl("example",
-                            false,
                             false,
                             false,
                         )
