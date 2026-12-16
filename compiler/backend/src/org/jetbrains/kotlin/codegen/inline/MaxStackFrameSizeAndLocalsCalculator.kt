@@ -48,7 +48,6 @@ package org.jetbrains.kotlin.codegen.inline
 import org.jetbrains.kotlin.utils.SmartIdentityTable
 import org.jetbrains.kotlin.utils.SmartList
 import org.jetbrains.org.objectweb.asm.*
-import java.util.*
 import kotlin.math.max
 
 /**
@@ -62,7 +61,7 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
     MaxLocalsCalculator(api, access, descriptor, mv) {
 
     private val basicBlocks = SmartIdentityTable<Label, BasicBlock>()
-    private val stack = Stack<BasicBlock>()
+    private val stack = ArrayList<BasicBlock>()
 
     private var currentBlockStackDelta = 0
     private var currentBlock: BasicBlock? = BasicBlock().apply { fixInputStackSize(0) }
@@ -183,8 +182,8 @@ class MaxStackFrameSizeAndLocalsCalculator(api: Int, access: Int, descriptor: St
         // Blocks should be entered with a consistent stack state, otherwise the frame map
         // will not be valid. This means we can use a simple DFS/BFS because the moment
         // we reach a block through any path we know the size of the stack for all paths.
-        while (!stack.empty()) {
-            val current = stack.pop()
+        while (stack.isNotEmpty()) {
+            val current = stack.removeAt(stack.lastIndex)
             val start = current.inputStackSize
             max = max(max, start + current.maxStackDelta)
             for ([successor, deltaAtJump] in current.successors) {
