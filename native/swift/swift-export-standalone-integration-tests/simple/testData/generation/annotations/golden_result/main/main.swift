@@ -287,14 +287,14 @@ open class PublicClassImplHiddenInterface: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func bar() -> Swift.Void {
-        if Self.self == main.PublicClassImplHiddenInterface.self {
+        if Self.self == main.PublicClassImplHiddenInterface.self || Self.__kotlinIsDynamicWrapper {
             return { PublicClassImplHiddenInterface_bar(self.__externalRCRef()); return () }()
         } else {
             return { PublicClassImplHiddenInterface_bar_direct(self.__externalRCRef()); return () }()
         }
     }
     open func foo() -> Swift.Void {
-        if Self.self == main.PublicClassImplHiddenInterface.self {
+        if Self.self == main.PublicClassImplHiddenInterface.self || Self.__kotlinIsDynamicWrapper {
             return { PublicClassImplHiddenInterface_foo(self.__externalRCRef()); return () }()
         } else {
             return { PublicClassImplHiddenInterface_foo_direct(self.__externalRCRef()); return () }()
@@ -550,7 +550,7 @@ open class deprecatedT: KotlinRuntime.KotlinBase {
     }
     open var deprecationInheritedV: Swift.Void {
         get {
-            if Self.self == main.deprecatedT.self {
+            if Self.self == main.deprecatedT.self || Self.__kotlinIsDynamicWrapper {
                 return { deprecatedT_deprecationInheritedV_get(self.__externalRCRef()); return () }()
             } else {
                 return { deprecatedT_deprecationInheritedV_get_direct(self.__externalRCRef()); return () }()
@@ -566,7 +566,7 @@ open class deprecatedT: KotlinRuntime.KotlinBase {
     @available(*, deprecated, message: "Deprecated")
     open var deprecationRestatedV: Swift.Void {
         get {
-            if Self.self == main.deprecatedT.self {
+            if Self.self == main.deprecatedT.self || Self.__kotlinIsDynamicWrapper {
                 return { deprecatedT_deprecationRestatedV_get(self.__externalRCRef()); return () }()
             } else {
                 return { deprecatedT_deprecationRestatedV_get_direct(self.__externalRCRef()); return () }()
@@ -591,7 +591,7 @@ open class deprecatedT: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func deprecationInheritedF() -> Swift.Void {
-        if Self.self == main.deprecatedT.self {
+        if Self.self == main.deprecatedT.self || Self.__kotlinIsDynamicWrapper {
             return { deprecatedT_deprecationInheritedF(self.__externalRCRef()); return () }()
         } else {
             return { deprecatedT_deprecationInheritedF_direct(self.__externalRCRef()); return () }()
@@ -603,7 +603,7 @@ open class deprecatedT: KotlinRuntime.KotlinBase {
     }
     @available(*, deprecated, message: "Deprecated")
     open func deprecationRestatedF() -> Swift.Void {
-        if Self.self == main.deprecatedT.self {
+        if Self.self == main.deprecatedT.self || Self.__kotlinIsDynamicWrapper {
             return { deprecatedT_deprecationRestatedF(self.__externalRCRef()); return () }()
         } else {
             return { deprecatedT_deprecationRestatedF_direct(self.__externalRCRef()); return () }()
@@ -785,14 +785,14 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var deprecatedInFutureP: Swift.Int32 {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return normalT_deprecatedInFutureP_get(self.__externalRCRef())
             } else {
                 return normalT_deprecatedInFutureP_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_deprecatedInFutureP_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { normalT_deprecatedInFutureP_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -801,7 +801,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var deprecatedInFutureV: Swift.Void {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_deprecatedInFutureV_get(self.__externalRCRef()); return () }()
             } else {
                 return { normalT_deprecatedInFutureV_get_direct(self.__externalRCRef()); return () }()
@@ -811,7 +811,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     open var deprecatedP: Swift.Int32 {
         @available(*, deprecated, message: "Deprecated")
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return normalT_deprecatedP_get(self.__externalRCRef())
             } else {
                 return normalT_deprecatedP_get_direct(self.__externalRCRef())
@@ -819,7 +819,7 @@ open class normalT: KotlinRuntime.KotlinBase {
         }
         @available(*, deprecated, message: "Deprecated")
         set {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_deprecatedP_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { normalT_deprecatedP_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -829,7 +829,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     @available(*, deprecated, message: "Deprecated")
     open var deprecatedV: Swift.Void {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_deprecatedV_get(self.__externalRCRef()); return () }()
             } else {
                 return { normalT_deprecatedV_get_direct(self.__externalRCRef()); return () }()
@@ -838,14 +838,14 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var normalP: Swift.Int32 {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return normalT_normalP_get(self.__externalRCRef())
             } else {
                 return normalT_normalP_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_normalP_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { normalT_normalP_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -854,7 +854,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var normalV: Swift.Void {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_normalV_get(self.__externalRCRef()); return () }()
             } else {
                 return { normalT_normalV_get_direct(self.__externalRCRef()); return () }()
@@ -863,14 +863,14 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var obsoletedInFutureP: Swift.Int32 {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return normalT_obsoletedInFutureP_get(self.__externalRCRef())
             } else {
                 return normalT_obsoletedInFutureP_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_obsoletedInFutureP_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { normalT_obsoletedInFutureP_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -879,7 +879,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var obsoletedInFutureV: Swift.Void {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_obsoletedInFutureV_get(self.__externalRCRef()); return () }()
             } else {
                 return { normalT_obsoletedInFutureV_get_direct(self.__externalRCRef()); return () }()
@@ -904,14 +904,14 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var removedInFutureP: Swift.Int32 {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return normalT_removedInFutureP_get(self.__externalRCRef())
             } else {
                 return normalT_removedInFutureP_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_removedInFutureP_set__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { normalT_removedInFutureP_set__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), newValue); return () }()
@@ -920,7 +920,7 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     open var removedInFutureV: Swift.Void {
         get {
-            if Self.self == main.normalT.self {
+            if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
                 return { normalT_removedInFutureV_get(self.__externalRCRef()); return () }()
             } else {
                 return { normalT_removedInFutureV_get_direct(self.__externalRCRef()); return () }()
@@ -958,21 +958,21 @@ open class normalT: KotlinRuntime.KotlinBase {
     }
     @available(*, deprecated, message: "Deprecated")
     open func deprecatedF() -> Swift.Void {
-        if Self.self == main.normalT.self {
+        if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
             return { normalT_deprecatedF(self.__externalRCRef()); return () }()
         } else {
             return { normalT_deprecatedF_direct(self.__externalRCRef()); return () }()
         }
     }
     open func deprecatedInFutureF() -> Swift.Void {
-        if Self.self == main.normalT.self {
+        if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
             return { normalT_deprecatedInFutureF(self.__externalRCRef()); return () }()
         } else {
             return { normalT_deprecatedInFutureF_direct(self.__externalRCRef()); return () }()
         }
     }
     open func normalF() -> Swift.Void {
-        if Self.self == main.normalT.self {
+        if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
             return { normalT_normalF(self.__externalRCRef()); return () }()
         } else {
             return { normalT_normalF_direct(self.__externalRCRef()); return () }()
@@ -983,14 +983,14 @@ open class normalT: KotlinRuntime.KotlinBase {
         fatalError()
     }
     open func obsoletedInFutureF() -> Swift.Void {
-        if Self.self == main.normalT.self {
+        if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
             return { normalT_obsoletedInFutureF(self.__externalRCRef()); return () }()
         } else {
             return { normalT_obsoletedInFutureF_direct(self.__externalRCRef()); return () }()
         }
     }
     open func removedInFutureF() -> Swift.Void {
-        if Self.self == main.normalT.self {
+        if Self.self == main.normalT.self || Self.__kotlinIsDynamicWrapper {
             return { normalT_removedInFutureF(self.__externalRCRef()); return () }()
         } else {
             return { normalT_removedInFutureF_direct(self.__externalRCRef()); return () }()

@@ -66,14 +66,14 @@ open class AbstractBase: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func abstractMethod() -> Swift.String {
-        if Self.self == main.AbstractBase.self {
+        if Self.self == main.AbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return AbstractBase_abstractMethod(self.__externalRCRef())
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'main.AbstractBase.abstractMethod': a Swift subclass must override it and must not call super.")
         }
     }
     open func concreteMethod() -> Swift.Int32 {
-        if Self.self == main.AbstractBase.self {
+        if Self.self == main.AbstractBase.self || Self.__kotlinIsDynamicWrapper {
             return AbstractBase_concreteMethod(self.__externalRCRef())
         } else {
             return AbstractBase_concreteMethod_direct(self.__externalRCRef())
@@ -83,14 +83,14 @@ open class AbstractBase: KotlinRuntime.KotlinBase {
 open class Base: KotlinRuntime.KotlinBase {
     open var name: Swift.String {
         get {
-            if Self.self == main.Base.self {
+            if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
                 return Base_name_get(self.__externalRCRef())
             } else {
                 return Base_name_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.Base.self {
+            if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
                 return { Base_name_set__TypesOfArguments__Swift_String__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { Base_name_set__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), newValue); return () }()
@@ -104,7 +104,7 @@ open class Base: KotlinRuntime.KotlinBase {
     }
     open var size: Swift.Int32 {
         get {
-            if Self.self == main.Base.self {
+            if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
                 return Base_size_get(self.__externalRCRef())
             } else {
                 return Base_size_get_direct(self.__externalRCRef())
@@ -128,7 +128,7 @@ open class Base: KotlinRuntime.KotlinBase {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func count() -> Swift.Int32 {
-        if Self.self == main.Base.self {
+        if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
             return Base_count(self.__externalRCRef())
         } else {
             return Base_count_direct(self.__externalRCRef())
@@ -137,7 +137,7 @@ open class Base: KotlinRuntime.KotlinBase {
     open func greet(
         name: Swift.String
     ) -> Swift.String {
-        if Self.self == main.Base.self {
+        if Self.self == main.Base.self || Self.__kotlinIsDynamicWrapper {
             return Base_greet__TypesOfArguments__Swift_String__(self.__externalRCRef(), name)
         } else {
             return Base_greet__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), name)
@@ -150,14 +150,14 @@ open class Base: KotlinRuntime.KotlinBase {
 open class GreeterBase: KotlinRuntime.KotlinBase, main.Greeter, main.__Greeter {
     open var mood: Swift.String {
         get {
-            if Self.self == main.GreeterBase.self {
+            if Self.self == main.GreeterBase.self || Self.__kotlinIsDynamicWrapper {
                 return GreeterBase_mood_get(self.__externalRCRef())
             } else {
                 return GreeterBase_mood_get_direct(self.__externalRCRef())
             }
         }
         set {
-            if Self.self == main.GreeterBase.self {
+            if Self.self == main.GreeterBase.self || Self.__kotlinIsDynamicWrapper {
                 return { GreeterBase_mood_set__TypesOfArguments__Swift_String__(self.__externalRCRef(), newValue); return () }()
             } else {
                 return { GreeterBase_mood_set__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), newValue); return () }()
@@ -183,14 +183,14 @@ open class GreeterBase: KotlinRuntime.KotlinBase, main.Greeter, main.__Greeter {
     open func greet(
         name: Swift.String
     ) -> Swift.String {
-        if Self.self == main.GreeterBase.self {
+        if Self.self == main.GreeterBase.self || Self.__kotlinIsDynamicWrapper {
             return GreeterBase_greet__TypesOfArguments__Swift_String__(self.__externalRCRef(), name)
         } else {
             return GreeterBase_greet__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), name)
         }
     }
     open func salutation() -> Swift.String {
-        if Self.self == main.GreeterBase.self {
+        if Self.self == main.GreeterBase.self || Self.__kotlinIsDynamicWrapper {
             return GreeterBase_salutation(self.__externalRCRef())
         } else {
             return GreeterBase_salutation_direct(self.__externalRCRef())
@@ -217,7 +217,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
     open func nullable(
         arg: Swift.String?
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_nullable__TypesOfArguments__Swift_Optional_Swift_String___(self.__externalRCRef(), arg ?? nil)
         } else {
             return Overloaded_nullable__TypesOfArguments__Swift_Optional_Swift_String____direct(self.__externalRCRef(), arg ?? nil)
@@ -226,7 +226,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
     open func nullable(
         arg: Swift.String
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_nullable__TypesOfArguments__Swift_String__(self.__externalRCRef(), arg)
         } else {
             return Overloaded_nullable__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), arg)
@@ -238,7 +238,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
     open func pick(
         arg1: Swift.String
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_pick__TypesOfArguments__Swift_String__(self.__externalRCRef(), arg1)
         } else {
             return Overloaded_pick__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), arg1)
@@ -248,7 +248,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
         arg1: Swift.String,
         arg2: Swift.Int32
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_pick__TypesOfArguments__Swift_String_Swift_Int32__(self.__externalRCRef(), arg1, arg2)
         } else {
             return Overloaded_pick__TypesOfArguments__Swift_String_Swift_Int32___direct(self.__externalRCRef(), arg1, arg2)
@@ -257,7 +257,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
     open func same(
         arg: Swift.Int32
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_same__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), arg)
         } else {
             return Overloaded_same__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), arg)
@@ -266,7 +266,7 @@ open class Overloaded: KotlinRuntime.KotlinBase {
     open func same(
         arg: Swift.String
     ) -> Swift.String {
-        if Self.self == main.Overloaded.self {
+        if Self.self == main.Overloaded.self || Self.__kotlinIsDynamicWrapper {
             return Overloaded_same__TypesOfArguments__Swift_String__(self.__externalRCRef(), arg)
         } else {
             return Overloaded_same__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), arg)
@@ -293,7 +293,7 @@ open class ThrowingMembers: KotlinRuntime.KotlinBase {
     open func compute(
         x: Swift.Int32
     ) throws -> Swift.String {
-        if Self.self == main.ThrowingMembers.self {
+        if Self.self == main.ThrowingMembers.self || Self.__kotlinIsDynamicWrapper {
             var _out_error: UnsafeMutableRawPointer? = nil
             let _result = ThrowingMembers_compute__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), x, &_out_error)
             try KotlinRuntimeSupport.raiseKotlinError(_out_error)

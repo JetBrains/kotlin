@@ -17,7 +17,11 @@ func testKotlinObjectSurvivesObjCRoundTrip() throws {
 /// class hierarchy, rather than through `protocolWrapperFor()`, which would yield an existential.
 @Test
 func testWrapperClassFollowsKotlinHierarchy() throws {
+#if KOTLIN_DYNAMIC_RUNTIME_EXTENSIONS
+    try #require(hiddenChildWrapperClassInheritsExported())
+#else
     try #require(hiddenChildSharesWrapperClassWithExported())
+#endif
     try #require(hiddenUsesDistinctWrapperClass())
 }
 

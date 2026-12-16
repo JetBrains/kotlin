@@ -8,6 +8,7 @@ import kotlinx.cinterop.convert
 import kotlinx.cinterop.objcPtr
 import platform.Foundation.NSMutableArray
 import platform.Foundation.NSStringFromClass
+import platform.objc.class_getSuperclass
 import platform.objc.object_getClass
 
 
@@ -17,7 +18,8 @@ open class Exported
 // `_KotlinExistential` wrapper.
 private class Hidden
 
-// Not exported, but with an exported ancestor, so it resolves to `Exported`'s bound wrapper class instead.
+// Not exported, but with an exported ancestor. It resolves to a class the runtime makes for it, which inherits
+// `Exported`'s bound wrapper class, or, with `swiftExportDynamicRuntimeExtensions` off, to that bound class itself.
 private class HiddenChild : Exported()
 
 // Handing a Kotlin object to Objective-C goes through `Kotlin_Interop_refToObjC`
@@ -41,6 +43,13 @@ fun unitRoundTripsThroughObjC(): Boolean = roundTripThroughObjC(Unit) === Unit
 // `conformsTo:` predicate in `+_createRetainedWrapperForKotlinObject:` being always-true rather than `nil`.
 fun hiddenChildSharesWrapperClassWithExported(): Boolean =
     HiddenChild().objCClassName == Exported().objCClassName
+
+// With `swiftExportDynamicRuntimeExtensions` on, the class is one of its own, and its superclass is `Exported`'s.
+fun hiddenChildWrapperClassInheritsExported(): Boolean {
+    val exportedClass = object_getClass(Exported())
+    val hiddenChildClass = object_getClass(HiddenChild())
+    return hiddenChildClass != exportedClass && class_getSuperclass(hiddenChildClass) == exportedClass
+}
 
 // The negative control: without it the assertion above would also hold if everything resolved to `Exported`.
 // `Hidden` has no exported ancestor, so it is the one case that does legitimately get an existential.

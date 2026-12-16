@@ -1,0 +1,4 @@
+# Vendored swift/ABI headers use upstream's formatting.
+DisableFormat: true
+SortIncludes:
+  Enabled: false

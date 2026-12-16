@@ -18,7 +18,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
         open func hasNext() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.BooleanIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.BooleanIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_BooleanIterator_hasNext(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.BooleanIterator.hasNext': a Swift subclass must override it and must not call super.")
@@ -28,7 +28,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             return kotlin_collections_BooleanIterator_next(self.__externalRCRef())
         }
         open func nextBoolean() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.BooleanIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.BooleanIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_BooleanIterator_nextBoolean(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.BooleanIterator.nextBoolean': a Swift subclass must override it and must not call super.")
@@ -49,7 +49,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
         open func hasNext() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_IntIterator_hasNext(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.IntIterator.hasNext': a Swift subclass must override it and must not call super.")
@@ -59,7 +59,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             return kotlin_collections_IntIterator_next(self.__externalRCRef())
         }
         open func nextInt() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_IntIterator_nextInt(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.IntIterator.nextInt': a Swift subclass must override it and must not call super.")
@@ -178,7 +178,7 @@ extension ExportedKotlinPackages.kotlin {
             super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
         }
         open func toByte() -> Swift.Int8 {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toByte(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toByte': a Swift subclass must override it and must not call super.")
@@ -190,42 +190,42 @@ If you override toChar() function in your Number inheritor, it's recommended to 
 See https://youtrack.jetbrains.com/issue/KT-46465 for details about the migration. Replacement: this.toInt().toChar()
 """)
         open func toChar() -> Swift.Unicode.UTF16.CodeUnit {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toChar(self.__externalRCRef())
             } else {
                 return kotlin_Number_toChar_direct(self.__externalRCRef())
             }
         }
         open func toDouble() -> Swift.Double {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toDouble(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toDouble': a Swift subclass must override it and must not call super.")
             }
         }
         open func toFloat() -> Swift.Float {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toFloat(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toFloat': a Swift subclass must override it and must not call super.")
             }
         }
         open func toInt() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toInt(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toInt': a Swift subclass must override it and must not call super.")
             }
         }
         open func toLong() -> Swift.Int64 {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toLong(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toLong': a Swift subclass must override it and must not call super.")
             }
         }
         open func toShort() -> Swift.Int16 {
-            if Self.self == ExportedKotlinPackages.kotlin.Number.self {
+            if Self.self == ExportedKotlinPackages.kotlin.Number.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_Number_toShort(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.Number.toShort': a Swift subclass must override it and must not call super.")

@@ -6,7 +6,7 @@ import overrides
 open class Cousin: overrides.Parent {
     open override var primitiveTypeVar: Swift.Int32 {
         get {
-            if Self.self == overrides_across_modules.Cousin.self {
+            if Self.self == overrides_across_modules.Cousin.self || Self.__kotlinIsDynamicWrapper {
                 return Cousin_primitiveTypeVar_get(self.__externalRCRef())
             } else {
                 return Cousin_primitiveTypeVar_get_direct(self.__externalRCRef())
@@ -37,7 +37,7 @@ open class Cousin: overrides.Parent {
     open override func primitiveTypeFunc(
         arg: Swift.Int32
     ) -> Swift.Int32 {
-        if Self.self == overrides_across_modules.Cousin.self {
+        if Self.self == overrides_across_modules.Cousin.self || Self.__kotlinIsDynamicWrapper {
             return Cousin_primitiveTypeFunc__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), arg)
         } else {
             return Cousin_primitiveTypeFunc__TypesOfArguments__Swift_Int32___direct(self.__externalRCRef(), arg)

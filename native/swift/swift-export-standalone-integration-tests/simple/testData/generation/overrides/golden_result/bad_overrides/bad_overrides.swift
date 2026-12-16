@@ -7,7 +7,7 @@ extension ExportedKotlinPackages.weird {
     open class A: KotlinRuntime.KotlinBase {
         open var bar: Swift.Int32 {
             get {
-                if Self.self == ExportedKotlinPackages.weird.A.self {
+                if Self.self == ExportedKotlinPackages.weird.A.self || Self.__kotlinIsDynamicWrapper {
                     return weird_A_bar_get(self.__externalRCRef())
                 } else {
                     return weird_A_bar_get_direct(self.__externalRCRef())
@@ -38,7 +38,7 @@ extension ExportedKotlinPackages.weird {
             fatalError()
         }
         open func `throws`() throws -> Swift.Void {
-            if Self.self == ExportedKotlinPackages.weird.A.self {
+            if Self.self == ExportedKotlinPackages.weird.A.self || Self.__kotlinIsDynamicWrapper {
                 var _out_error: UnsafeMutableRawPointer? = nil
                 let _result = weird_A_throws(self.__externalRCRef(), &_out_error)
                 try KotlinRuntimeSupport.raiseKotlinError(_out_error)

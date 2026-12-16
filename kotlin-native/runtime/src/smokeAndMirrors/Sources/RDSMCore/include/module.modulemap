@@ -1,0 +1,21 @@
+// Only the pure-C rdsm/ surface; the core's C++ headers stay out.
+module RDSMCore {
+    header "rdsm/core.h"
+    header "rdsm/reflect.h"
+    header "rdsm/sweep.h"
+    header "rdsm/allocator.h"
+    header "rdsm/conformance.h"
+    header "rdsm/class.h"
+    header "rdsm/actor.h"
+    header "rdsm/struct.h"
+    header "rdsm/enum.h"
+    header "rdsm/protocol.h"
+    header "rdsm/trampoline.h"
+    export *
+
+    // Reached as `import RDSMCore.Testing`, outside the default import.
+    explicit module Testing {
+        header "rdsm/testing.h"
+        export *
+    }
+}

@@ -1,0 +1,20 @@
+// The shared C11 prelude, the error type, and the reference-counted object, which uses the Objective-C runtime
+// where one exists.
+module RDSMCommon {
+    header "rdsm/defines.h"
+    header "rdsm/error.h"
+    header "rdsm/object.h"
+    export *
+
+    // Preprocessor metaprogramming nothing needs by default.
+    explicit module Macros {
+        header "rdsm/macros.h"
+        export *
+    }
+
+    // Minting objects, for the cores and their tests, as `import RDSMCommon.Internal`.
+    explicit module Internal {
+        header "rdsm/internal.h"
+        export *
+    }
+}

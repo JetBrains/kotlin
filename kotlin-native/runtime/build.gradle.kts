@@ -163,9 +163,15 @@ bitcode {
                 "-Wno-unused-parameter",  // False positives with polymorphic functions.
         ) + clangArgsSpecificForKonanSources)
 
+        val supportsSmokeAndMirrors = Spec<KonanTarget> { it.family.isAppleFamily && it.pointerBits() == 64 }
+        val smokeAndMirrorsModules = listOf("smokeAndMirrorsCommon", "smokeAndMirrorsManglingCore", "smokeAndMirrorsCore")
+                .takeIf { supportsSmokeAndMirrors.isSatisfiedBy(target) }
+                .orEmpty()
+
         module("runtime") {
             srcRoot.set(layout.projectDirectory.dir("src/main"))
             headersDirs.from("src/utfcpp/cpp")
+            headersDirs.from("src/smokeAndMirrors/Sources/RDSMCore/include", "src/smokeAndMirrors/Sources/RDSMCommon/include")
             sourceSets {
                 main {}
                 testFixtures {}
@@ -176,6 +182,7 @@ bitcode {
         testsGroup("runtime_test") {
             testedModules.addAll("runtime")
             testSupportModules.addAll("noop_externalCallsChecker", "custom_alloc", "noop_gc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         // Headers from here get reused by Swift Export, so this module should not depend on anything in the runtime
@@ -280,6 +287,78 @@ bitcode {
             onlyIf { it.supportsLibBacktrace() }
         }
 
+        val smokeAndMirrorsSources = layout.projectDirectory.dir("src/smokeAndMirrors/Sources")
+        val smokeAndMirrorsArgs = listOfNotNull(
+                "-gdwarf-2".takeIf { kotlinBuildProperties.isNativeRuntimeDebugInfoEnabled },
+                "-O2",
+                "-DNDEBUG",
+                // Only the runtime calls the library, from inside the same binary, so none of its symbols needs to be
+                // exported, including those the vendored demangler marks `used`.
+                "-fvisibility=hidden",
+        ) + fixBrokenMacroExpansionInXcode15_3 + ignoreUnknownSdkAttributesInXcode27
+
+        module("smokeAndMirrorsCommon") {
+            srcRoot.set(smokeAndMirrorsSources.dir("RDSMCommon"))
+            headersDirs.setFrom(srcRoot.dir("include"))
+            sourceSets {
+                main {
+                    inputFiles.from(srcRoot)
+                    inputFiles.setIncludes(listOf("*.c"))
+                }
+            }
+            compiler.set("clang")
+            compilerArgs.set(smokeAndMirrorsArgs)
+            onlyIf(supportsSmokeAndMirrors)
+        }
+
+        module("smokeAndMirrorsManglingCore") {
+            srcRoot.set(smokeAndMirrorsSources.dir("RDSMManglingCore"))
+            headersDirs.setFrom(
+                    srcRoot.dir("include"),
+                    srcRoot.dir("vendored/include"),
+                    srcRoot.dir("vendored/stdlib/include"),
+                    srcRoot.dir("vendored/stdlib/public/SwiftShims"),
+                    smokeAndMirrorsSources.dir("RDSMCommon/include"),
+            )
+            sourceSets {
+                main {
+                    inputFiles.from(srcRoot)
+                    // Each file in compile/ includes one vendored source; the vendored tree is never compiled directly.
+                    inputFiles.setIncludes(listOf("*.cpp", "compile/*.cpp"))
+                }
+            }
+            compilerArgs.set(listOf(
+                    "-std=gnu++17",
+                    "-DSWIFT_INLINE_NAMESPACE=__rdsm_demangling",
+                    "-DSWIFT_SUPPORT_OLD_MANGLING=1",
+                    "-DSWIFT_STDLIB_HAS_TYPE_PRINTING=1",
+            ) + smokeAndMirrorsArgs)
+            onlyIf(supportsSmokeAndMirrors)
+        }
+
+        module("smokeAndMirrorsCore") {
+            srcRoot.set(smokeAndMirrorsSources.dir("RDSMCore"))
+            headersDirs.setFrom(
+                    srcRoot.dir("include"),
+                    smokeAndMirrorsSources.dir("ABI/include"),
+                    smokeAndMirrorsSources.dir("RDSMCommon/include"),
+                    smokeAndMirrorsSources.dir("RDSMManglingCore/include"),
+            )
+            sourceSets {
+                main {
+                    inputFiles.from(srcRoot)
+                    inputFiles.setIncludes(listOf("**/*.cpp"))
+                }
+            }
+            compilerArgs.set(listOf(
+                    "-std=gnu++17",
+                    // The <ptrauth.h> of our clang, unlike Apple clang's, leaves this undefined without pointer
+                    // authentication, which no Kotlin/Native target uses.
+                    "-D__ptrauth_objc_method_list_pointer=",
+            ) + smokeAndMirrorsArgs)
+            onlyIf(supportsSmokeAndMirrors)
+        }
+
         module("compiler_interface") {
             headersDirs.from(files("src/main/cpp"))
             sourceSets {
@@ -314,6 +393,7 @@ bitcode {
         testsGroup("custom_alloc_test") {
             testedModules.addAll("custom_alloc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "noop_gc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("legacy_alloc") {
@@ -329,6 +409,7 @@ bitcode {
         testsGroup("legacy_alloc_test") {
             testedModules.addAll("legacy_alloc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "noop_gc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("exceptionsSupport") {
@@ -452,11 +533,13 @@ bitcode {
         testsGroup("stms_gc_test") {
             testedModules.addAll("same_thread_ms_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "legacy_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         testsGroup("stms_gc_custom_test") {
             testedModules.addAll("same_thread_ms_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "custom_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("pmcs_gc") {
@@ -472,11 +555,13 @@ bitcode {
         testsGroup("pmcs_gc_test") {
             testedModules.addAll("pmcs_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "legacy_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         testsGroup("pmcs_gc_custom_test") {
             testedModules.addAll("pmcs_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "custom_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("concurrent_ms_gc") {
@@ -492,11 +577,13 @@ bitcode {
         testsGroup("cms_gc_test") {
             testedModules.addAll("concurrent_ms_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "legacy_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         testsGroup("cms_gc_custom_test") {
             testedModules.addAll("concurrent_ms_gc")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "custom_alloc", "manual_gcScheduler", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("manual_gcScheduler") {
@@ -519,6 +606,7 @@ bitcode {
         testsGroup("adaptive_gcScheduler_test") {
             testedModules.addAll("adaptive_gcScheduler")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "custom_alloc", "noop_gc", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("aggressive_gcScheduler") {
@@ -533,6 +621,7 @@ bitcode {
         testsGroup("aggressive_gcScheduler_test") {
             testedModules.addAll("aggressive_gcScheduler")
             testSupportModules.addAll("runtime", "noop_externalCallsChecker", "custom_alloc", "noop_gc", "objc", "noop_crashHandler")
+            testSupportModules.addAll(smokeAndMirrorsModules)
         }
 
         module("impl_externalCallsChecker") {

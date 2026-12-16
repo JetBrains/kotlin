@@ -35,6 +35,7 @@ RUNTIME_WEAK int32_t Kotlin_objcDisposeOnMain = 0;
 RUNTIME_WEAK int32_t Kotlin_objcDisposeWithRunLoop = 1;
 RUNTIME_WEAK int32_t Kotlin_enableSafepointSignposts = 0;
 RUNTIME_WEAK int32_t Kotlin_swiftExport = 0;
+RUNTIME_WEAK int32_t Kotlin_swiftExportDynamicRuntimeExtensions = 0;
 RUNTIME_WEAK int32_t Kotlin_latin1Strings = 0;
 RUNTIME_WEAK uint8_t Kotlin_mmapTag = 0;
 RUNTIME_WEAK const char* Kotlin_minidumpLocation = nullptr;
@@ -93,6 +94,10 @@ ALWAYS_INLINE bool compiler::enableSafepointSignposts() noexcept {
 
 ALWAYS_INLINE bool compiler::swiftExport() noexcept {
     return Kotlin_swiftExport != 0;
+}
+
+ALWAYS_INLINE bool compiler::swiftExportDynamicRuntimeExtensions() noexcept {
+    return Kotlin_swiftExportDynamicRuntimeExtensions != 0;
 }
 
 ALWAYS_INLINE bool compiler::latin1Strings() noexcept {

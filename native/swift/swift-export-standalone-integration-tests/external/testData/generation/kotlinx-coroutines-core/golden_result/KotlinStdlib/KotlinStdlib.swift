@@ -190,7 +190,7 @@ extension ExportedKotlinPackages.kotlin {
     open class Throwable: KotlinRuntime.KotlinBase, Swift.Error {
         open var message: Swift.String? {
             get {
-                if Self.self == ExportedKotlinPackages.kotlin.Throwable.self {
+                if Self.self == ExportedKotlinPackages.kotlin.Throwable.self || Self.__kotlinIsDynamicWrapper {
                     return kotlin_Throwable_message_get(self.__externalRCRef())
                 } else {
                     return kotlin_Throwable_message_get_direct(self.__externalRCRef())
@@ -199,7 +199,7 @@ extension ExportedKotlinPackages.kotlin {
         }
         open var cause: ExportedKotlinPackages.kotlin.Throwable? {
             get {
-                if Self.self == ExportedKotlinPackages.kotlin.Throwable.self {
+                if Self.self == ExportedKotlinPackages.kotlin.Throwable.self || Self.__kotlinIsDynamicWrapper {
                     return { switch kotlin_Throwable_cause_get(self.__externalRCRef()) { case nil: .none; case let res?: ExportedKotlinPackages.kotlin.Throwable.__createClassWrapper(externalRCRef: res); } }()
                 } else {
                     return { switch kotlin_Throwable_cause_get_direct(self.__externalRCRef()) { case nil: .none; case let res?: ExportedKotlinPackages.kotlin.Throwable.__createClassWrapper(externalRCRef: res); } }()
@@ -796,7 +796,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             return kotlin_collections_IntIterator_next(self.__externalRCRef())
         }
         open func nextInt() -> Swift.Int32 {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_IntIterator_nextInt(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.IntIterator.nextInt': a Swift subclass must override it and must not call super.")
@@ -809,7 +809,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             { kotlin_collections_IntIterator_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt); return () }()
         }
         open func hasNext() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.IntIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_IntIterator_hasNext(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.IntIterator.hasNext': a Swift subclass must override it and must not call super.")
@@ -827,7 +827,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             return kotlin_collections_LongIterator_next(self.__externalRCRef())
         }
         open func nextLong() -> Swift.Int64 {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.LongIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.LongIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_LongIterator_nextLong(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.LongIterator.nextLong': a Swift subclass must override it and must not call super.")
@@ -840,7 +840,7 @@ extension ExportedKotlinPackages.kotlin.collections {
             { kotlin_collections_LongIterator_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer__(__kt); return () }()
         }
         open func hasNext() -> Swift.Bool {
-            if Self.self == ExportedKotlinPackages.kotlin.collections.LongIterator.self {
+            if Self.self == ExportedKotlinPackages.kotlin.collections.LongIterator.self || Self.__kotlinIsDynamicWrapper {
                 return kotlin_collections_LongIterator_hasNext(self.__externalRCRef())
             } else {
                 fatalError("Cannot invoke the inherited implementation of abstract member 'ExportedKotlinPackages.kotlin.collections.LongIterator.hasNext': a Swift subclass must override it and must not call super.")
@@ -910,7 +910,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
     open class AbstractCoroutineContextElement: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element {
         open var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
             get {
-                if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self {
+                if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self || Self.__kotlinIsDynamicWrapper {
                     return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
                 } else {
                     return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_key_get_direct(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
@@ -928,7 +928,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
         open func get(
             key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
         ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
-            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self {
+            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlin_coroutines_AbstractCoroutineContextElement_get__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element; } }()
             } else {
                 return { switch kotlin_coroutines_AbstractCoroutineContextElement_get__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element; } }()
@@ -938,7 +938,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
             initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
             operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
-            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self {
+            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self || Self.__kotlinIsDynamicWrapper {
                 return { switch kotlin_coroutines_AbstractCoroutineContextElement_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
             } else {
                 return { switch kotlin_coroutines_AbstractCoroutineContextElement_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____direct(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
@@ -947,7 +947,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
         open func minusKey(
             key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
         ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
-            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self {
+            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key___direct(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
@@ -956,7 +956,7 @@ extension ExportedKotlinPackages.kotlin.coroutines {
         open func plus(
             context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
         ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
-            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self {
+            if Self.self == ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement.self || Self.__kotlinIsDynamicWrapper {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_plus__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext__(self.__externalRCRef(), context.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
             } else {
                 return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_AbstractCoroutineContextElement_plus__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext___direct(self.__externalRCRef(), context.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext

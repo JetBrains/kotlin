@@ -1,0 +1,5 @@
+module ABI {
+    header "ReflectionABI.h"
+    requires cplusplus
+    export *
+}

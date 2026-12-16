@@ -75,7 +75,7 @@ open class ClassC: KotlinRuntime.KotlinBase, edge_cases.InterfaceB, edge_cases._
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
     open func bar() -> Swift.Void {
-        if Self.self == edge_cases.ClassC.self {
+        if Self.self == edge_cases.ClassC.self || Self.__kotlinIsDynamicWrapper {
             return { ClassC_bar(self.__externalRCRef()); return () }()
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'edge_cases.ClassC.bar': a Swift subclass must override it and must not call super.")
@@ -85,7 +85,7 @@ open class ClassC: KotlinRuntime.KotlinBase, edge_cases.InterfaceB, edge_cases._
         return { ClassC_baz(self.__externalRCRef()); return () }()
     }
     open func foo() -> Swift.Void {
-        if Self.self == edge_cases.ClassC.self {
+        if Self.self == edge_cases.ClassC.self || Self.__kotlinIsDynamicWrapper {
             return { ClassC_foo(self.__externalRCRef()); return () }()
         } else {
             fatalError("Cannot invoke the inherited implementation of abstract member 'edge_cases.ClassC.foo': a Swift subclass must override it and must not call super.")

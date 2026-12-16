@@ -64,7 +64,7 @@ open class BaseDriver: KotlinRuntime.KotlinBase {
     open func addInts(
         queryKeys: Swift.Int32...
     ) -> Swift.Void {
-        if Self.self == main.BaseDriver.self {
+        if Self.self == main.BaseDriver.self || Self.__kotlinIsDynamicWrapper {
             return { BaseDriver_addInts__TypesOfArguments__Swift_Array_Swift_Int32__Vararg___(self.__externalRCRef(), queryKeys.map { it in NSNumber(value: it) }); return () }()
         } else {
             return { BaseDriver_addInts__TypesOfArguments__Swift_Array_Swift_Int32__Vararg____direct(self.__externalRCRef(), queryKeys.map { it in NSNumber(value: it) }); return () }()
@@ -73,7 +73,7 @@ open class BaseDriver: KotlinRuntime.KotlinBase {
     open func addListener(
         queryKeys: Swift.String...
     ) -> Swift.Void {
-        if Self.self == main.BaseDriver.self {
+        if Self.self == main.BaseDriver.self || Self.__kotlinIsDynamicWrapper {
             return { BaseDriver_addListener__TypesOfArguments__Swift_Array_Swift_String__Vararg___(self.__externalRCRef(), queryKeys); return () }()
         } else {
             return { BaseDriver_addListener__TypesOfArguments__Swift_Array_Swift_String__Vararg____direct(self.__externalRCRef(), queryKeys); return () }()
@@ -82,7 +82,7 @@ open class BaseDriver: KotlinRuntime.KotlinBase {
     open func addOptionalInts(
         queryKeys: Swift.Int32?...
     ) -> Swift.Void {
-        if Self.self == main.BaseDriver.self {
+        if Self.self == main.BaseDriver.self || Self.__kotlinIsDynamicWrapper {
             return { BaseDriver_addOptionalInts__TypesOfArguments__Swift_Array_Swift_Optional_Swift_Int32___Vararg___(self.__externalRCRef(), queryKeys.map { it in it as! NSObject? ?? NSNull() }); return () }()
         } else {
             return { BaseDriver_addOptionalInts__TypesOfArguments__Swift_Array_Swift_Optional_Swift_Int32___Vararg____direct(self.__externalRCRef(), queryKeys.map { it in it as! NSObject? ?? NSNull() }); return () }()

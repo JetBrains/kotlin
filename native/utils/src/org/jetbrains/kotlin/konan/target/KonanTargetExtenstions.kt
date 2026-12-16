@@ -33,6 +33,10 @@ fun KonanTarget.supportsLibBacktrace(): Boolean =
                 this.family == Family.LINUX ||
                 this.family == Family.ANDROID
 
+// arm64_32 is not supported by the library
+fun KonanTarget.supportsSmokeAndMirrors(): Boolean =
+        this.family.isAppleFamily && this.pointerBits() == 64
+
 // TODO: Add explicit WATCHOS_DEVICE_ARM64 after compiler update.
 fun KonanTarget.supportsCoreSymbolication(): Boolean =
         this in listOf(

@@ -1,0 +1,16 @@
+// The hand-written @encode engine; the ARC entry points and the parse-failure kinds are explicit submodules outside
+// the default import.
+module RDSMTypeEncodingCore {
+    header "rdsm/encoding.h"
+    export *
+
+    explicit module ARC {
+        header "rdsm/arc.h"
+        export *
+    }
+
+    explicit module Internal {
+        header "rdsm/encoding_status.h"
+        export *
+    }
+}

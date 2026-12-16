@@ -125,6 +125,24 @@ class SwiftExportUnitTests {
     }
 
     @Test
+    fun `test swift export dynamicRuntimeExtensions setting becomes a binary option of the static library`() {
+        val project = swiftExportProject(swiftExport = {
+            configure { settings.put(SwiftExportConstants.DYNAMIC_RUNTIME_EXTENSIONS_SETTING, "false") }
+        })
+        project.evaluate()
+
+        assertEquals(listOf("-Xbinary=swiftExportDynamicRuntimeExtensions=false"), project.swiftExportDynamicRuntimeExtensionsArgs())
+    }
+
+    @Test
+    fun `test swift export leaves dynamic runtime extensions to the compiler default without the setting`() {
+        val project = swiftExportProject()
+        project.evaluate()
+
+        assertEquals(emptyList(), project.swiftExportDynamicRuntimeExtensionsArgs())
+    }
+
+    @Test
     fun `test swift export embed and sign`() {
         val project = swiftExportProject()
         project.evaluate()
@@ -1588,6 +1606,11 @@ private fun ProjectInternal.setupForSwiftExport(
             swiftExport()
         }
     }
+}
+
+private fun ProjectInternal.swiftExportDynamicRuntimeExtensionsArgs(): List<String> {
+    val linkTask = tasks.getByName("linkSwiftExportBinaryDebugStaticIosSimulatorArm64") as KotlinNativeLink
+    return linkTask.toolOptions.freeCompilerArgs.get().filter { it.startsWith("-Xbinary=swiftExportDynamicRuntimeExtensions=") }
 }
 
 private fun ProjectInternal.subProject(

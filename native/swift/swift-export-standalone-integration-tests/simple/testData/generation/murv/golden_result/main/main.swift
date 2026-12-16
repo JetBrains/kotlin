@@ -130,7 +130,7 @@ open class LoudGreeter: KotlinRuntime.KotlinBase, main.MarkedGreeter, main.__Mar
     open func greet(
         name: Swift.String
     ) -> Swift.String {
-        if Self.self == main.LoudGreeter.self {
+        if Self.self == main.LoudGreeter.self || Self.__kotlinIsDynamicWrapper {
             return LoudGreeter_greet__TypesOfArguments__Swift_String__(self.__externalRCRef(), name)
         } else {
             return LoudGreeter_greet__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), name)
@@ -140,7 +140,7 @@ open class LoudGreeter: KotlinRuntime.KotlinBase, main.MarkedGreeter, main.__Mar
     open func greetIgnorable(
         name: Swift.String
     ) -> Swift.String {
-        if Self.self == main.LoudGreeter.self {
+        if Self.self == main.LoudGreeter.self || Self.__kotlinIsDynamicWrapper {
             return LoudGreeter_greetIgnorable__TypesOfArguments__Swift_String__(self.__externalRCRef(), name)
         } else {
             return LoudGreeter_greetIgnorable__TypesOfArguments__Swift_String___direct(self.__externalRCRef(), name)
