@@ -7,7 +7,7 @@ enum class EntriesProperty {
     A;
 
     companion {
-        val entries: List<String> = listOf("custom")
+        val <!REDECLARATION!>entries<!>: List<String> = listOf("custom")
     }
 }
 
@@ -15,7 +15,7 @@ enum class EntriesGetter {
     A;
 
     companion {
-        val entries: Int get() = 1
+        val <!REDECLARATION!>entries<!>: Int get() = 1
     }
 }
 
@@ -23,7 +23,7 @@ enum class PrivateEntries {
     A;
 
     companion {
-        private val entries = 1
+        private val <!REDECLARATION!>entries<!> = 1
     }
 }
 
@@ -31,7 +31,7 @@ enum class ValuesWithOtherReturnType {
     A;
 
     companion {
-        fun values(): List<String> = listOf()
+        <!CONFLICTING_OVERLOADS!>fun values(): List<String><!> = listOf()
     }
 }
 
@@ -39,7 +39,7 @@ enum class ValueOfWithOtherReturnType {
     A;
 
     companion {
-        fun valueOf(value: String): Int = 0
+        <!CONFLICTING_OVERLOADS!>fun valueOf(value: String): Int<!> = 0
     }
 }
 
@@ -47,8 +47,8 @@ enum class SameSignatures {
     A;
 
     companion {
-        fun values(): Array<SameSignatures> = arrayOf()
-        fun valueOf(value: String): SameSignatures = A
+        <!CONFLICTING_OVERLOADS!>fun values(): Array<SameSignatures><!> = arrayOf()
+        <!CONFLICTING_OVERLOADS!>fun valueOf(value: String): SameSignatures<!> = A
     }
 }
 
@@ -82,7 +82,7 @@ enum class InstanceProperty {
 enum class NestedClassifier {
     A;
 
-    class entries
+    class <!REDECLARATION!>entries<!>
 }
 
 enum class CompanionObjectMember {
