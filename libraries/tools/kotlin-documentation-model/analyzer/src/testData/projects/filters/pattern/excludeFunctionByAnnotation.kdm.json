@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/SuppressMe/SuppressMe/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/SuppressMe///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "SuppressMe",
+          "classKind": "ANNOTATION_CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/SuppressMe/SuppressMe/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Container/Container/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Container/notAnnotated/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "notAnnotated",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Container///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Container",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Container/Container/#/PointingToDeclaration/",
+            "test/Container/notAnnotated/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/SuppressMe///PointingToDeclaration/",
+            "test/Container///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "excludeFunctionByAnnotation",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

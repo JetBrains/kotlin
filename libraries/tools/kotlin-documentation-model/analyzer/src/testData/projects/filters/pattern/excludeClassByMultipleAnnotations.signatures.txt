@@ -1,0 +1,7 @@
+main:
+  annotation class SuppressMe1 (declared)
+    constructor() (declared)
+  annotation class SuppressMe2 (declared)
+    constructor() (declared)
+  class NotSuppressed (declared)
+    constructor() (declared)
