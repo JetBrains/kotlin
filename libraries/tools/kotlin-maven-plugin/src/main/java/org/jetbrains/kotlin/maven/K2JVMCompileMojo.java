@@ -358,6 +358,35 @@ public class K2JVMCompileMojo extends KotlinCompileMojoBase<K2JVMCompilerArgumen
         return fileName.substring(lastDotIndex + 1);
     }
 
+    /**
+     * Source roots can overlap, so the same file may be listed more than once. This method removes repeated paths,
+     * and also removes a {@code module-info.java} listed under a second path, because kotlinc fails if it gets more than one.
+     * Any other file listed under a second path is kept, because kotlinc may compile it differently:
+     * it generates a separate facade class for a symlinked Kotlin file, and it resolves ".." without following symlinks.
+     */
+    private static List<Path> filterNonUniqueSources(List<Path> sources) throws IOException {
+        // Compare strings, because Path.equals() ignores case on Windows
+        Set<String> seenPaths = new HashSet<>();
+        List<Path> moduleInfoFiles = new ArrayList<>();
+        List<Path> uniqueSources = new ArrayList<>();
+        for (Path file : sources) {
+            if (!seenPaths.add(file.toString())) continue;
+            if (file.getFileName().toString().equals(PsiJavaModule.MODULE_INFO_FILE)) {
+                if (containsSameFile(moduleInfoFiles, file)) continue;
+                moduleInfoFiles.add(file);
+            }
+            uniqueSources.add(file);
+        }
+        return uniqueSources;
+    }
+
+    private static boolean containsSameFile(List<Path> files, Path file) throws IOException {
+        for (Path other : files) {
+            if (Files.isSameFile(other, file)) return true;
+        }
+        return false;
+    }
+
     @Override
     @NotNull
     protected ExitCode execCompiler(
@@ -408,7 +437,8 @@ public class K2JVMCompileMojo extends KotlinCompileMojoBase<K2JVMCompilerArgumen
             }
 
             Path destination = getEffectiveDestinationDirectory(arguments);
-            JvmCompilationOperation.Builder compilationOperation = jvmToolchain.jvmCompilationOperationBuilder(allSources, destination);
+            JvmCompilationOperation.Builder compilationOperation =
+                    jvmToolchain.jvmCompilationOperationBuilder(filterNonUniqueSources(allSources), destination);
 
             boolean isIncrementalCompilationEnabled = isIncremental();
             // Same default as in the Kotlin Gradle plugin: generate CRI unless running on CI
