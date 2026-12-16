@@ -57,8 +57,6 @@ import org.jetbrains.kotlin.test.services.transitiveRegularDependencies
 import org.jetbrains.kotlin.test.utils.TestDisposable
 import java.io.File
 import java.nio.file.Path
-import kotlin.collections.toSet
-import kotlin.text.uppercase
 
 /**
  * Wrapper class for test data parsed from a single test data source file.
@@ -199,23 +197,13 @@ private fun TestModuleStructure.filters(): KdAnalyzerFilters {
         else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
     }
 
-    val includedClasses = allDirectives.getOrElse(KdmTestDirectives.INCLUDE, emptySet())
-    val excludedClasses = allDirectives.getOrElse(KdmTestDirectives.EXCLUDE, emptySet())
-    val includedAnnotations = allDirectives.getOrElse(KdmTestDirectives.INCLUDE_ANNOTATED_WITH, emptySet())
-    val excludedAnnotations = allDirectives.getOrElse(KdmTestDirectives.EXCLUDE_ANNOTATED_WITH, emptySet())
-
     return KdAnalyzerFilters(
         visibilities = visibilities,
-        includedDeclarations = includedClasses,
-        excludedDeclarations = excludedClasses,
-        includedAnnotatedWith = includedAnnotations,
-        excludedAnnotatedWith = excludedAnnotations
+        includedDeclarations = allDirectives[KdmTestDirectives.INCLUDE].toSet(),
+        excludedDeclarations = allDirectives[KdmTestDirectives.EXCLUDE].toSet(),
+        includedAnnotatedWith = allDirectives[KdmTestDirectives.INCLUDE_ANNOTATED_WITH].toSet(),
+        excludedAnnotatedWith = allDirectives[KdmTestDirectives.EXCLUDE_ANNOTATED_WITH].toSet(),
     )
-}
-
-private fun RegisteredDirectives.getOrElse(directive: StringDirective, default: Set<String>) = when {
-    directive in this -> this[directive].toSet()
-    else -> default
 }
 
 /**

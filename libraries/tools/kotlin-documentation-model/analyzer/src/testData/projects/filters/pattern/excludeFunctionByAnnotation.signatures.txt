@@ -1,0 +1,6 @@
+main:
+  annotation class SuppressMe (declared)
+    constructor() (declared)
+  class Container (declared)
+    constructor() (declared)
+    fun notAnnotated(): Unit (declared)

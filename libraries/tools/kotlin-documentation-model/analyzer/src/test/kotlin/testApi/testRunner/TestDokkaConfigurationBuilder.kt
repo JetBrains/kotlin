@@ -107,7 +107,6 @@ internal class DokkaSourceSetBuilder(
     public var suppressedFiles: List<String> = emptyList(),
     public var analysisPlatform: String = "jvm",
     public var perPackageOptions: List<PackageOptionsImpl> = emptyList(),
-    public var suppressAnnotatedWith: Set<String> = DokkaDefaults.suppressAnnotatedWith
 ) {
     @Suppress("DEPRECATION")
     public fun build(): DokkaSourceSetImpl {
@@ -127,7 +126,6 @@ internal class DokkaSourceSetBuilder(
             languageVersion = languageVersion,
             apiVersion = apiVersion,
             suppressedFiles = suppressedFiles.map(::File).toSet(),
-            suppressAnnotatedWith = suppressAnnotatedWith,
             analysisPlatform = Platform.fromString(analysisPlatform)
         )
     }

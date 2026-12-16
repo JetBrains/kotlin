@@ -32,12 +32,6 @@ internal object DokkaDefaults {
     val documentedVisibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
 
     val pluginsConfiguration: List<PluginConfigurationImpl> = mutableListOf()
-
-    /**
-     * Default value for [DokkaConfiguration.DokkaSourceSet.suppressAnnotatedWith].
-     */
-    val suppressAnnotatedWith: Set<String> = emptySet()
-
 }
 
 internal enum class Platform(
@@ -167,10 +161,6 @@ internal interface DokkaConfiguration : Serializable {
         val suppressedFiles: Set<File>
         val skipEmptyPackages: Boolean
         val skipDeprecated: Boolean
-        /**
-         * A set of annotation fully qualified names (FQNs) to suppress declarations annotated with.
-         */
-        val suppressAnnotatedWith: Set<String>
     }
 
     interface DokkaModuleDescription : Serializable {

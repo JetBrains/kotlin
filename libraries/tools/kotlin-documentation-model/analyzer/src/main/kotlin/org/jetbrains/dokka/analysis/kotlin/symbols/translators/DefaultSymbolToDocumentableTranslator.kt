@@ -444,12 +444,9 @@ internal class DokkaSymbolVisitor(
                     visibility = namedClassSymbol.kdVisibility().toSourceSetDependent(),
                     supertypes = supertypes,
                     documentation = documentation,
-                    companion = namedClassSymbol.companionObject?.let {
-                        visitClassSymbol(
-                            it,
-                            dri
-                        )
-                    } as? DObject,
+                    companion = namedClassSymbol.companionObject
+                        ?.takeIf { it.isNotFiltered(filters, namedClassSymbol) }
+                        ?.let { visitClassSymbol(it, dri) } as? DObject,
                     sourceSets = setOf(sourceSet),
                     isExpectActual = (isExpect || isActual),
                     extra = PropertyContainer.withAll(
