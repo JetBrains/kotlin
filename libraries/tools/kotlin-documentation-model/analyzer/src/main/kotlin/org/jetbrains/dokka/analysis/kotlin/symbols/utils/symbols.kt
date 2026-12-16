@@ -7,6 +7,7 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
@@ -21,6 +22,7 @@ import org.jetbrains.kotlin.documentation.KdVisibility.PUBLIC
 
 internal fun KaDeclarationSymbol?.fqNameString(): String? = when (this) {
     is KaClassLikeSymbol -> classId?.asFqNameString()
+    is KaConstructorSymbol -> containingClassId?.asFqNameString()
     is KaCallableSymbol -> callableId?.asSingleFqName()?.asString()
     else -> null
 }

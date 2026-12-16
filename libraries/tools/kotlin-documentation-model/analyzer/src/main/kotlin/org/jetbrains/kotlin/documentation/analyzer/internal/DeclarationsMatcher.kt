@@ -14,8 +14,9 @@ internal class DeclarationsMatcher(
 
     val isEmpty: Boolean = this.declarationPatterns.isEmpty && this.annotationPatterns.isEmpty
 
-    fun matches(declarationName: String, annotationNames: Sequence<String>): Boolean =
-        declarationPatterns.matches(declarationName) || annotationPatterns.matchesAny(annotationNames)
+    fun matchesDeclaration(declarationName: String): Boolean = declarationPatterns.matches(declarationName)
+
+    fun matchesAnnotations(annotationNames: Sequence<String>): Boolean = annotationPatterns.matchesAny(annotationNames)
 }
 
 private class PatternMatcher(patterns: Set<String>) {

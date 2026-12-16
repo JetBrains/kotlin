@@ -4,7 +4,7 @@
     {
       "name": "main",
       "elements": {
-        "test/SuppressMe/SuppressMe/#/PointingToDeclaration/": {
+        "test/Outer.Inner.Included/Included/#/PointingToDeclaration/": {
           "kind": "constructor",
           "isPrimary": true,
           "isExternal": false,
@@ -17,45 +17,9 @@
           "throws": [],
           "annotations": []
         },
-        "test/SuppressMe///PointingToDeclaration/": {
+        "test/Outer.Inner.Included///PointingToDeclaration/": {
           "kind": "class",
-          "name": "SuppressMe",
-          "classKind": "ANNOTATION_CLASS",
-          "isCompanion": false,
-          "isData": false,
-          "isValue": false,
-          "isFun": false,
-          "isInner": false,
-          "isExternal": false,
-          "isError": false,
-          "mappedTo": null,
-          "typeParameters": [],
-          "superTypes": [],
-          "declarations": [
-            "test/SuppressMe/SuppressMe/#/PointingToDeclaration/"
-          ],
-          "visibility": "PUBLIC",
-          "modality": "FINAL",
-          "since": null,
-          "deprecated": null,
-          "annotations": []
-        },
-        "test/Annotated/Annotated/#/PointingToDeclaration/": {
-          "kind": "constructor",
-          "isPrimary": true,
-          "isExternal": false,
-          "mappedTo": null,
-          "typeParameters": [],
-          "valueParameters": [],
-          "visibility": "PUBLIC",
-          "since": null,
-          "deprecated": null,
-          "throws": [],
-          "annotations": []
-        },
-        "test/Annotated///PointingToDeclaration/": {
-          "kind": "class",
-          "name": "Annotated",
+          "name": "Included",
           "classKind": "CLASS",
           "isCompanion": false,
           "isData": false,
@@ -68,7 +32,53 @@
           "typeParameters": [],
           "superTypes": [],
           "declarations": [
-            "test/Annotated/Annotated/#/PointingToDeclaration/"
+            "test/Outer.Inner.Included/Included/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Outer.Inner///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Inner",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Outer.Inner.Included///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Outer///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Outer",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Outer.Inner///PointingToDeclaration/"
           ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
@@ -80,14 +90,13 @@
           "kind": "package",
           "name": "test",
           "declarations": [
-            "test/SuppressMe///PointingToDeclaration/",
-            "test/Annotated///PointingToDeclaration/"
+            "test/Outer///PointingToDeclaration/"
           ],
           "annotations": []
         },
         "////PointingToDeclaration/": {
           "kind": "module",
-          "name": "excludeAnnotatedWithEmpty",
+          "name": "includeNestedMemberRetainsContainers",
           "packages": [
             "test////PointingToDeclaration/"
           ],

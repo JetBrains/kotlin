@@ -426,9 +426,10 @@ internal class DokkaSymbolVisitor(
                 }
 
                 val entries =
-                    namedClassSymbol.staticDeclaredMemberScope.callables.filterIsInstance<KaEnumEntrySymbol>().map {
-                        visitEnumEntrySymbol(it, enumEntryScope.value)
-                    }.toList()
+                    namedClassSymbol.staticDeclaredMemberScope.callables.filterIsInstance<KaEnumEntrySymbol>()
+                        .filterSymbols(filters, namedClassSymbol)
+                        .map { visitEnumEntrySymbol(it, enumEntryScope.value) }
+                        .toList()
 
                 DEnum(
                     dri = dri,
