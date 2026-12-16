@@ -737,6 +737,8 @@ val IrTypeParametersContainer.classIfConstructor get() = if (this is IrConstruct
  * Pass [typeParametersMapping] when this mapping is not correct, that is, when the type parameters of [irFunction] are not
  * a copy of the source ones in the same order. For example, when `thisReceiver` is copied to a function
  * that has its own type parameters, but not the copies of the class ones.
+ * Also pass it for the own type parameters of a constructor (only Java constructors can have them),
+ * and when a parameter of a function is copied to a constructor.
  */
 fun IrValueParameter.copyTo(
     irFunction: IrFunction,
@@ -752,7 +754,7 @@ fun IrValueParameter.copyTo(
     isAssignable: Boolean = this.isAssignable,
     kind: IrParameterKind = this.kind,
     typeParametersMapping: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
-    valueParametersMapping: Map<IrValueParameterSymbol, IrValueParameterSymbol> = mapOf(),
+    valueParametersMapping: Map<IrValueParameterSymbol, IrValueParameterSymbol> = emptyMap(),
 ): IrValueParameter {
     val sourceContainer = (parent as IrTypeParametersContainer).classIfConstructor
     fun remapTypeParameter(typeParameter: IrTypeParameter): IrTypeParameter {
@@ -762,7 +764,7 @@ fun IrValueParameter.copyTo(
         return irFunction.classIfConstructor.typeParameters.getOrNull(typeParameter.index) ?: typeParameter
     }
 
-    val symbol = IrValueParameterSymbolImpl()
+    val symbol = valueParametersMapping[symbol] ?: IrValueParameterSymbolImpl()
     val defaultValueCopy = defaultValue?.let { originalDefault ->
         val symbolRemapper = object : DeepCopySymbolRemapper() {
             override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol {
@@ -814,10 +816,11 @@ fun IrTypeParameter.copyToWithoutSuperTypes(
  */
 fun IrFunction.copyParametersFrom(
     from: IrFunction,
-    typeParameterMap: Map<IrTypeParameter, IrTypeParameter> = from.typeParameters.zip(typeParameters).toMap(),
+    typeParameterMap: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
 ) {
+    val valueParametersMap = from.parameters.associate { it.symbol to IrValueParameterSymbolImpl() }
     parameters = parameters memoryOptimizedPlus from.parameters.map {
-        it.copyTo(this, typeParametersMapping = typeParameterMap)
+        it.copyTo(this, typeParametersMapping = typeParameterMap, valueParametersMapping = valueParametersMap)
     }
 }
 
