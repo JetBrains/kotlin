@@ -62,10 +62,12 @@ class KotlinImportModelProducerTest {
             listOf(
                 KotlinImportModelIds.BASE,
                 KotlinImportModelIds.PROJECT_INFORMATION,
-                // One compilationUnit and one dependencies request per unit, units ordered by id
+                // One compilationUnit and two dependencies requests per unit, units ordered by id
                 KotlinImportModelIds.COMPILATION_UNIT,
                 KotlinImportModelIds.DEPENDENCIES,
+                KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.COMPILATION_UNIT,
+                KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.DEPENDENCIES,
             ),
             producer.enumerateRequests().map { it.modelId },
@@ -114,15 +116,13 @@ class KotlinImportModelProducerTest {
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
             producer.serveRequest(KotlinImportModelIds.COMPILATION_UNIT, parameters),
         )
+        val dependenciesParameters = dependenciesRequestParameters(
+            project.importModelUnits().singleNamed("main"),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+        )
         assertContentEquals(
-            producer.serveRequest(
-                KotlinImportModelIds.DEPENDENCIES,
-                dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
-            ),
-            producer.serveRequest(
-                KotlinImportModelIds.DEPENDENCIES,
-                dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
-            ),
+            producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, dependenciesParameters),
+            producer.serveRequest(KotlinImportModelIds.DEPENDENCIES, dependenciesParameters),
         )
     }
 
@@ -794,10 +794,10 @@ class KotlinImportModelProducerTest {
 
         // The test unit serves its own configuration's resolution: the main compilation's
         // outputs are on the compiler's classpath outside the configuration
-        val testModel = KotlinImportModelProducer(consumer).serveRequest(
-            KotlinImportModelIds.DEPENDENCIES,
-            dependenciesRequestParameters(consumer.importModelUnits().singleNamed("test")),
-        ).dependenciesModel()
+        val testModel = KotlinImportModelProducer(consumer).serveDependencies(
+            consumer.importModelUnits().singleNamed("test"),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+        )
         val testConfigurationFiles = consumer.kotlinJvmExtension.target.compilations.getByName("test")
             .internal.configurations.compileDependencyConfiguration
             .incoming.artifactView { view -> view.isLenient = true }.artifacts
@@ -807,6 +807,54 @@ class KotlinImportModelProducerTest {
             testModel.classpathEntriesList.none { entry ->
                 Paths.get(testModel.artifactFileOf(entry)).invariantSeparatorsPathString.endsWith("build/classes/kotlin/main")
             },
+        )
+    }
+
+    @Test
+    fun `serves the compile and runtime scopes from their own resolutions`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
+        val implementationJar = project.rootDir.resolve("implementation.jar").also { it.writeBytes(byteArrayOf()) }
+        val compileOnlyJar = project.rootDir.resolve("compile-only.jar").also { it.writeBytes(byteArrayOf()) }
+        val runtimeOnlyJar = project.rootDir.resolve("runtime-only.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("implementation", project.files(implementationJar))
+        project.dependencies.add("compileOnly", project.files(compileOnlyJar))
+        project.dependencies.add("runtimeOnly", project.files(runtimeOnlyJar))
+        project.dependencies.add("runtimeOnly", "org.jetbrains.missing:absent:1.0")
+        project.evaluate()
+
+        val producer = KotlinImportModelProducer(project)
+        val mainUnit = project.importModelUnits().singleNamed("main")
+        val compile = producer.serveDependencies(mainUnit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE)
+        val runtime = producer.serveDependencies(mainUnit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME)
+
+        assertEquals(listOf("compile-only.jar", "implementation.jar"), compile.sortedBinaryRelativePaths())
+        assertEquals(listOf("implementation.jar", "runtime-only.jar"), runtime.sortedBinaryRelativePaths())
+        // The compile classpath never resolves the runtime-only module, so only the runtime model reports it
+        assertEquals(0, compile.unresolvedDependenciesCount)
+        val unresolved = runtime.unresolvedDependenciesList.single()
+        assertEquals("org.jetbrains.missing", unresolved.coordinates.group)
+        assertEquals("absent", unresolved.coordinates.module)
+    }
+
+    @Test
+    fun `serves the testFixtures unit's runtime classpath from its runtime-only dependencies`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { plugins.apply("java-test-fixtures") }
+        val fixturesOnlyJar = project.rootDir.resolve("fixtures-only.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("testFixturesRuntimeOnly", project.files(fixturesOnlyJar))
+        project.evaluate()
+
+        val producer = KotlinImportModelProducer(project)
+        val fixturesUnit = project.importModelUnits().singleNamed("testFixtures")
+
+        assertTrue(
+            "fixtures-only.jar" in producer
+                .serveDependencies(fixturesUnit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME)
+                .sortedBinaryRelativePaths()
+        )
+        assertFalse(
+            "fixtures-only.jar" in producer
+                .serveDependencies(fixturesUnit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE)
+                .sortedBinaryRelativePaths()
         )
     }
 
@@ -939,7 +987,10 @@ class KotlinImportModelProducerTest {
 
         val result = KotlinImportModelProducer(project).serveRequest(
             KotlinImportModelIds.DEPENDENCIES,
-            dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
+            dependenciesRequestParameters(
+                project.importModelUnits().singleNamed("main"),
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+            ),
         )
 
         assertAnswersInternalError(result, KotlinImportModelIds.DEPENDENCIES, "resolution hook failure")
@@ -1096,10 +1147,13 @@ class KotlinImportModelProducerTest {
         }.toByteArray()
 
         val unsupported = listOf(
-            parametersOf(DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL),
             parametersOf(
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
                 DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+            ),
+            parametersOf(
+                DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL,
             ),
             parametersOf(DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE, DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL),
             parametersOf(
@@ -1158,7 +1212,7 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `enumerates the compile scope at full coverage for every unit`() {
+    fun `enumerates the compile and runtime scopes at full coverage for every unit`() {
         val project = buildProjectWithJvm { }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
@@ -1169,8 +1223,14 @@ class KotlinImportModelProducerTest {
             .filter { it.modelId == KotlinImportModelIds.DEPENDENCIES }
             .map { DependenciesModel.Parameters.parseFrom(it.parameters!!) }
 
-        assertEquals(servedUnits, requests.map { it.compilationUnitId.value })
-        assertTrue(requests.all { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE })
+        assertEquals(
+            servedUnits,
+            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE }.map { it.compilationUnitId.value },
+        )
+        assertEquals(
+            servedUnits,
+            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME }.map { it.compilationUnitId.value },
+        )
         assertTrue(requests.all { it.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
     }
 
@@ -1267,11 +1327,19 @@ private fun KotlinImportModelProducer.serveCompilationUnit(project: Project, nam
 private fun KotlinImportModelProducer.serveMainCompilationUnit(project: Project): CompilationUnitModel =
     serveCompilationUnit(project, "main")
 
+private fun KotlinImportModelProducer.serveDependencies(
+    unit: ImportModelUnit,
+    scope: DependenciesModel.Scope,
+): DependenciesModel = serveRequest(
+    KotlinImportModelIds.DEPENDENCIES,
+    dependenciesRequestParameters(unit, scope),
+).dependenciesModel()
+
 private fun KotlinImportModelProducer.serveMainDependencies(project: Project): DependenciesModel =
-    serveRequest(
-        KotlinImportModelIds.DEPENDENCIES,
-        dependenciesRequestParameters(project.importModelUnits().singleNamed("main")),
-    ).dependenciesModel()
+    serveDependencies(
+        project.importModelUnits().singleNamed("main"),
+        DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE,
+    )
 
 private fun CompilationUnitModel.kindOf(path: String): SourceRoot.Kind =
     sourceRootsList.single { it.path == path }.kind
@@ -1287,6 +1355,9 @@ private fun ByteArray.compilationUnitModel(): CompilationUnitModel =
 
 private fun ByteArray.dependenciesModel(): DependenciesModel =
     Result.parseFrom(this).model.unpack(DependenciesModel::class.java)
+
+private fun DependenciesModel.sortedBinaryRelativePaths(): List<String> =
+    classpathEntriesList.filter { it.hasBinary() }.map { it.binary.artifactPath.relativePath }.sorted()
 
 private fun DependenciesModel.artifactFileOf(entry: DependenciesModel.ClasspathEntry): String {
     val path = when {
