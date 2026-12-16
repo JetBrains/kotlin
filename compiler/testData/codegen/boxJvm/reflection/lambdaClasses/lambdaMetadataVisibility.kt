@@ -1,5 +1,6 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
+// FULL_JDK
 
 // FILE: util.kt
 
@@ -11,6 +12,13 @@ inline fun fooInline(): Class<*> {
     val lambda = @JvmSerializableLambda { "OK" }
     return lambda::class.java
 }
+
+private inline fun escapedPrivateLambdaInline(): Class<*> {
+    val lambda = @JvmSerializableLambda { "OK" }
+    return lambda::class.java
+}
+
+internal inline fun internalLambdaInline(): Class<*> = escapedPrivateLambdaInline()
 
 // FILE: test.kt
 
@@ -65,6 +73,18 @@ fun box(): String {
     }
     if (isPublicAbi(privateLambdaInline())) {
         return "Fail: expected non-escaped (private inline function) lambda to NOT be public ABI"
+    }
+
+    val escapedLambdaClass = internalLambdaInline()
+    if (!java.lang.reflect.Modifier.isPublic(escapedLambdaClass.modifiers)) {
+        return "Fail: expected escaped private inline lambda class to have public JVM access"
+    }
+    visibility = syntheticClassVisibility(escapedLambdaClass)
+    if (visibility != PUBLIC_VISIBILITY) {
+        return "Fail: expected PUBLIC visibility (3) for escaped private inline lambda, got $visibility"
+    }
+    if (!isPublicAbi(escapedLambdaClass)) {
+        return "Fail: expected escaped private inline lambda to be public ABI, extraInt=${metadataExtraInt(escapedLambdaClass)}"
     }
 
     return lambda()

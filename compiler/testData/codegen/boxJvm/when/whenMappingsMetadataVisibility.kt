@@ -1,5 +1,6 @@
 // TARGET_BACKEND: JVM
 // WITH_STDLIB
+// ISSUE: KT-92657
 
 // FILE: util.kt
 
@@ -15,6 +16,17 @@ inline fun fooInline(): Int = when (globalE) {
     E.A -> 1
     E.B -> 2
 }
+
+// FILE: privateInline.kt
+
+package util
+
+private inline fun fooPrivateInline(e: E): Int = when (e) {
+    E.A -> 1
+    E.B -> 2
+}
+
+internal inline fun fooInternalInline(e: E): Int = fooPrivateInline(e)
 
 // FILE: test.kt
 
@@ -63,6 +75,18 @@ fun box(): String {
     }
     if (!isPublicAbi(whenMappingsEscaped)) {
         return "Fail: expected WhenMappings from public inline function to be public ABI"
+    }
+
+    if (fooInternalInline(E.A) != 1) return "Fail: first branch in escaped private inline function"
+    if (fooInternalInline(E.B) != 2) return "Fail: second branch in escaped private inline function"
+    val whenMappingsEscapedPrivateInline =
+        Class.forName("util.PrivateInlineKt").declaredClasses.single { it.simpleName == "WhenMappings" }
+    visibility = syntheticClassVisibility(whenMappingsEscapedPrivateInline)
+    if (visibility != LOCAL_VISIBILITY) {
+        return "Fail: expected LOCAL visibility (5) for WhenMappings from escaped private inline function, got $visibility"
+    }
+    if (!isPublicAbi(whenMappingsEscapedPrivateInline)) {
+        return "Fail: expected WhenMappings from escaped private inline function to be public ABI"
     }
 
     return "OK"
