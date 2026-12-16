@@ -15,16 +15,12 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildConstructor
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
-import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
-import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.IrEnumEntrySymbol
-import org.jetbrains.kotlin.ir.symbols.IrValueParameterSymbol
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
-import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.utils.memoryOptimizedPlus
 import java.util.*
 
@@ -131,46 +127,8 @@ open class VersionOverloadsLowering(val irFactory: IrFactory, val irBuiltIns: Ir
             parent = original.parent
             copyAnnotationsFrom(original)
             annotations = annotations memoryOptimizedPlus buildDeprecationCall(version)
-            val newParameters = copyTypeParametersFrom(original)
-            val typeParameterSubstitution = original.typeParameters.zip(newParameters).toMap()
-            returnType = original.returnType.remapTypeParameters(original, this, typeParameterSubstitution)
-            generateNewValueParameters(original, includedParams, typeParameterSubstitution)
-        }
-    }
-
-    private fun IrFunction.generateNewValueParameters(
-        original: IrFunction,
-        includedParams: BooleanArray,
-        typeParameterSubstitution: Map<IrTypeParameter, IrTypeParameter>
-    ) {
-        val oldToNewParameterMap = mutableMapOf<IrValueParameterSymbol, IrValueParameter>()
-
-        for ([i, originalParam] in original.parameters.withIndex()) {
-            if (!includedParams[i]) continue
-
-            val newParam = originalParam.copyTo(this, defaultValue = null, typeParametersMapping = typeParameterSubstitution)
-
-            val originalDefault = originalParam.defaultValue
-            if (originalDefault != null) {
-                newParam.defaultValue = factory.createExpressionBody(
-                    startOffset = originalDefault.startOffset,
-                    endOffset = originalDefault.endOffset,
-                    expression = originalDefault.expression.deepCopyWithSymbols(
-                        initialParent = this,
-                        createTypeRemapper = { IrTypeParameterRemapper(typeParameterSubstitution) }
-                    ).transform(ParameterRemapper, oldToNewParameterMap),
-                )
-            }
-
-            parameters = parameters + newParam
-            oldToNewParameterMap[originalParam.symbol] = newParam
-        }
-    }
-
-    private object ParameterRemapper : IrTransformer<Map<IrValueParameterSymbol, IrValueParameter>>() {
-        override fun visitGetValue(expression: IrGetValue, data: Map<IrValueParameterSymbol, IrValueParameter>): IrExpression {
-            val newSymbol = data[expression.symbol] ?: return expression
-            return IrGetValueImpl(expression.startOffset, expression.endOffset, newSymbol.type, newSymbol.symbol, expression.origin)
+            copyFunctionSignatureFrom(original)
+            parameters = parameters.filter { includedParams[it.indexInParameters] }
         }
     }
 
