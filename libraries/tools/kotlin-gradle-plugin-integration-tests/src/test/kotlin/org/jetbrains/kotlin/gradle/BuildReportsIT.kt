@@ -909,17 +909,29 @@ class BuildReportsIT : KGPBaseTest() {
                 buildExecutionData.findTaskRecordsForSubprojects(listOfSubprojects, "compileKotlin")
                     .forEach { buildOperationRecord ->
                         assertEquals(KotlinVersion.DEFAULT, buildOperationRecord.kotlinLanguageVersion)
+
+                        val buildPerformanceMetrics = buildOperationRecord.buildMetrics.buildPerformanceMetrics.asMap().keys
+                        val buildTimeMeasurements = buildOperationRecord.buildMetrics.buildTimes.measurements()
+
                         baseExpectedBuildTimeMetrics.forEach {
-                            assertContains(buildOperationRecord.buildMetrics.buildTimes.buildTimesMapMs().keys, it)
+                            assertContains(buildTimeMeasurements.keys, it)
+                            assertTrue(
+                                buildTimeMeasurements.getValue(it).all { measurement -> measurement.startTimeMs != null },
+                                "Start time is expected to be reported for each measurement of $it"
+                            )
                         }
                         baseExpectedPerformanceBuildMetrics.forEach {
-                            assertContains(buildOperationRecord.buildMetrics.buildPerformanceMetrics.asMap().keys, it)
+                            assertContains(buildPerformanceMetrics, it)
                         }
                     }
                 buildExecutionData.findTaskRecordsForSubprojects(listOfSubprojects, "configuration")
                     .forEach {
                         assertContains(it.buildMetrics.buildTimes.buildTimesMapMs().keys, GRADLE_CONFIGURATION_TIME)
                     }
+                buildExecutionData.aggregatedMetrics.buildTimes.measurements().forEach { (metric, measurements) ->
+                    assertEquals(1, measurements.size, "Aggregated metric $metric is expected to have a single measurement")
+                    assertNull(measurements.single().startTimeMs, "Start time is not expected for aggregated metric $metric")
+                }
                 assertOutputDoesNotContain("Skipping duplicate message with")
             }
         }

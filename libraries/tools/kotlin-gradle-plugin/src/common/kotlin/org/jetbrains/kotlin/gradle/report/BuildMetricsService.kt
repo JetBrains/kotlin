@@ -126,7 +126,7 @@ abstract class BuildMetricsService : BuildService<BuildMetricsService.Parameters
         val totalTimeMs = result.endTime - result.startTime
 
         val buildMetrics = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>()
-        buildMetrics.buildTimes.addTimeMs(GRADLE_TASK, totalTimeMs)
+        buildMetrics.buildTimes.addTimeMs(GRADLE_TASK, totalTimeMs, startTimeMs = result.startTime)
         taskPathToMetricsReporter[taskPath]?.let {
             buildMetrics.addAll(it.getMetrics())
         }
@@ -191,7 +191,11 @@ abstract class BuildMetricsService : BuildService<BuildMetricsService.Parameters
             }
 
             val buildMetrics: BuildMetrics<BuildTimeMetric, BuildPerformanceMetric> = BuildMetrics()
-            buildMetrics.buildTimes.addTimeMs(GRADLE_CONFIGURATION_TIME, event.endTime - event.startTime)
+            buildMetrics.buildTimes.addTimeMs(
+                GRADLE_CONFIGURATION_TIME,
+                event.endTime - event.startTime,
+                startTimeMs = event.startTime,
+            )
             addConfigurationRecord(
                 getPath(details),
                 OperationFinishEvent::class.java,
