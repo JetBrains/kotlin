@@ -1,0 +1,11 @@
+main:
+  annotation class Hidden (declared)
+    constructor() (declared)
+  enum class Color (declared)
+    fun valueOf(value: String): Color (declared)
+    fun values(): Array<Color> (declared)
+    val GREEN: Color (declared)
+    val RED: Color (declared)
+    val entries: EnumEntries<Color> (declared)
+    val name: String (external)
+    val ordinal: Int (external)

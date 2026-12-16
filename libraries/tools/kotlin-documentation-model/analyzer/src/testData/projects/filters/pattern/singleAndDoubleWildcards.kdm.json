@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "a////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "a",
+          "declarations": [],
+          "annotations": []
+        },
+        "a.nested/ANested/ANested/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "a.nested/ANested///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "ANested",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "a.nested/ANested/ANested/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "a.nested////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "a.nested",
+          "declarations": [
+            "a.nested/ANested///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "b////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "b",
+          "declarations": [],
+          "annotations": []
+        },
+        "b.nested////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "b.nested",
+          "declarations": [],
+          "annotations": []
+        },
+        "c/Class22/Class22/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "c/Class22///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Class22",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "c/Class22/Class22/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "c/Class/Class/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "c/Class///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Class",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "c/Class/Class/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "c////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "c",
+          "declarations": [
+            "c/Class22///PointingToDeclaration/",
+            "c/Class///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "singleAndDoubleWildcards",
+          "packages": [
+            "a////PointingToDeclaration/",
+            "a.nested////PointingToDeclaration/",
+            "b////PointingToDeclaration/",
+            "b.nested////PointingToDeclaration/",
+            "c////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

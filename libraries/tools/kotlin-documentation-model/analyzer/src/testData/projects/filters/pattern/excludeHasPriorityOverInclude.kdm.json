@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/Public/Public/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Public///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Public",
+          "classKind": "ANNOTATION_CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Public/Public/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Hidden/Hidden/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Hidden///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Hidden",
+          "classKind": "ANNOTATION_CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Hidden/Hidden/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/PublicOnly/PublicOnly/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/PublicOnly///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "PublicOnly",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/PublicOnly/PublicOnly/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/Public///PointingToDeclaration/",
+            "test/Hidden///PointingToDeclaration/",
+            "test/PublicOnly///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "excludeHasPriorityOverInclude",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

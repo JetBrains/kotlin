@@ -50,10 +50,15 @@ public fun generateDocumentationBundle(
  * every declaration that is not excluded is included.
  *
  * Declaration names are fully qualified and use dots as separators, including nested class names.
- * A member also considers the names and annotations of its containing declarations, so a class-level pattern
- * or annotation includes all members of that class.
+ * Declaration name patterns match only class-like declarations (classes, objects, interfaces, type aliases),
+ * including nested ones, and top-level declarations. Members of class-like declarations are never matched by name.
+ * Annotation patterns match all declarations, including members.
  *
- * If an inclusion filter matches a member but not its class-like container, the container is retained so that
+ * A member also considers the names and annotations of the class-like declaration it is documented in and of
+ * the containers of that declaration, so a class-level pattern or annotation includes all members of that class.
+ * Inherited members are considered in the context of the class that inherits them, not the class that declares them.
+ *
+ * If an included annotation matches a member but not its class-like container, the container is retained so that
  * the member can be represented in the model. Other members of that container are filtered as usual.
  *
  * Declaration and annotation filters support the following wildcards:
@@ -67,14 +72,14 @@ public class KdAnalyzerFilters(
      */
     public val visibilities: Set<KdVisibility> = defaultVisibilities,
     /**
-     * Fully qualified declaration name patterns to include.
+     * Fully qualified name patterns of class-like and top-level declarations to include.
      *
      * A declaration is included if it matches one of these patterns, one of
      * [includedAnnotatedWith], or a declaration in its containing hierarchy matches one of these patterns.
      */
     public val includedDeclarations: Set<String> = emptySet(),
     /**
-     * Fully qualified declaration name patterns to exclude.
+     * Fully qualified name patterns of class-like and top-level declarations to exclude.
      *
      * A declaration is excluded if it or a declaration in its containing hierarchy matches one of these patterns.
      */

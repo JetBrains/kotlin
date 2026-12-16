@@ -1,0 +1,7 @@
+main:
+  class Kept (declared)
+    constructor() (declared)
+  fun String.includedExtension(): Unit (declared)
+  fun includedFunction(): Unit (declared)
+  typealias includedAlias = String (declared)
+  val includedProperty: Int (declared)

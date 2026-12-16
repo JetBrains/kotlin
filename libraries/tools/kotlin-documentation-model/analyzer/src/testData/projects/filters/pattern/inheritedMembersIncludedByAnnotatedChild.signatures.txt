@@ -1,0 +1,6 @@
+main:
+  class Child : Base (declared)
+    constructor() (declared)
+    fun inheritedFunction(): Int (external)
+    fun own(): Int (declared)
+    val inheritedProperty: Int (external)

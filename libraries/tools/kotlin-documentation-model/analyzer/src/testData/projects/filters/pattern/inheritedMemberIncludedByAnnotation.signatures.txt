@@ -1,0 +1,6 @@
+main:
+  class Child : Base (declared)
+    fun inherited(): Unit (inherited)
+  open class Base (declared)
+    fun inherited(): Unit (declared)
+    open fun inheritedAndOverriden(): Unit (declared)
