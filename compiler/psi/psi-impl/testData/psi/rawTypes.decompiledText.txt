@@ -1,0 +1,12 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+public abstract class RawTypes public constructor() {
+    public abstract val javaClass: JavaClass
+
+    public final fun rawList(): kotlin.collections.MutableList<kotlin.Any?> /* platform type */ { /* compiled code */ }
+
+    public final fun rawListAsTypeArgument(): kotlin.collections.MutableList<kotlin.collections.MutableList<kotlin.Any?> /* platform type */> /* platform type */ { /* compiled code */ }
+
+    public final fun rawMapEntry(): kotlin.collections.MutableMap.MutableEntry<kotlin.Any?, kotlin.Any?> /* platform type */ { /* compiled code */ }
+}
