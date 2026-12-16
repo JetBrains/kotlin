@@ -21,8 +21,11 @@ internal sealed interface Impact {
 
     /**
      * Provides an [ImpactingClassesResolver] to compute the set of classes impacting a given set of classes (the reverse of [getResolver]).
+     *
+     * A classpath has a lot more classes than what [ImpactingClassesResolver] is asked about, so the resolver must find the impacting
+     * classes of a class through the given [ClasspathShrinkIndex] lazily, when it is asked for them.
      */
-    fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver
+    fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver
 }
 
 /**
@@ -77,7 +80,7 @@ internal object AllImpacts : Impact {
         }
     }
 
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
         val reverseResolvers = allImpacts.map { it.getReverseResolver(allClasses) }
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
@@ -110,11 +113,19 @@ private object SupertypesInheritorsImpact : Impact {
         }
     }
 
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
-        val classIdToSupertypesMap: Map<ClassId, Set<ClassId>> = getClassIdToSupertypesMap(allClasses)
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
-                return classIdToSupertypesMap[classId] ?: emptySet()
+                var supertypes: Set<ClassId> = emptySet()
+                allClasses.forEachClassWithId(classId) { clazz ->
+                    // Find only supertypes that are within allClasses, skip things like `java/lang/Object`
+                    val supertypesOfClass = clazz.impactingSupertypes.mapNotNullTo(mutableSetOf()) { allClasses.findClassId(it) }
+                    // If there are duplicate classes, the last one that has supertypes wins, as in `getClassIdToSupertypesMap`
+                    if (supertypesOfClass.isNotEmpty()) {
+                        supertypes = supertypesOfClass
+                    }
+                }
+                return supertypes
             }
         }
     }
@@ -132,24 +143,29 @@ private object SupertypesInheritorsImpact : Impact {
     private fun getClassIdToSupertypesMap(allClasses: Iterable<AccessibleClassSnapshot>): Map<ClassId, Set<ClassId>> {
         val classNameToClassId = allClasses.associate { JvmClassName.byClassId(it.classId) to it.classId }
         return allClasses.mapNotNull { clazz ->
-            // Find supertypes that are within `allClasses`, we don't care about those outside `allClasses` (e.g., `java/lang/Object`)
-            val supertypes = when (clazz) {
-                is RegularKotlinClassSnapshot -> clazz.supertypes.mapNotNullTo(mutableSetOf()) { classNameToClassId[it] }
-                is PackageFacadeKotlinClassSnapshot, is MultifileClassKotlinClassSnapshot -> {
-                    // These classes may have supertypes (e.g., kotlin/collections/ArraysKt (MULTIFILE_CLASS) extends
-                    // kotlin/collections/ArraysKt___ArraysKt (MULTIFILE_CLASS_PART)), but we don't have to use that info during impact
-                    // analysis because those inheritors and supertypes should have the same package names, and in package facades only the
-                    // package names and member names matter.
-                    emptySet()
-                }
-                is JavaClassSnapshot -> clazz.supertypes.mapNotNullTo(mutableSetOf()) { classNameToClassId[it] }
-                is PackageInfoClassSnapshot, is ModuleInfoClassSnapshot -> emptySet()
-            }
+            // Find only supertypes that are within allClasses, skip things like `java/lang/Object`
+            val supertypes = clazz.impactingSupertypes.mapNotNullTo(mutableSetOf()) { classNameToClassId[it] }
             if (supertypes.isNotEmpty()) {
                 clazz.classId to supertypes
-            } else null
+            } else {
+                null
+            }
         }.toMap()
     }
+
+    private val AccessibleClassSnapshot.impactingSupertypes: List<JvmClassName>
+        get() = when (this) {
+            is RegularKotlinClassSnapshot -> supertypes
+            is PackageFacadeKotlinClassSnapshot, is MultifileClassKotlinClassSnapshot -> {
+                // These classes may have supertypes (e.g., kotlin/collections/ArraysKt (MULTIFILE_CLASS) extends
+                // kotlin/collections/ArraysKt___ArraysKt (MULTIFILE_CLASS_PART)), but we don't have to use that info during impact
+                // analysis because those inheritors and supertypes should have the same package names, and in package facades only the
+                // package names and member names matter.
+                emptyList()
+            }
+            is JavaClassSnapshot -> supertypes
+            is PackageInfoClassSnapshot, is ModuleInfoClassSnapshot -> emptyList()
+        }
 }
 
 /**
@@ -209,20 +225,21 @@ private object ConstantsInCompanionObjectsImpact : Impact {
         }
     }
 
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
-        val companionObjects: Set<ClassId> = allClasses.mapNotNullTo(mutableSetOf()) { clazz ->
-            (clazz as? RegularKotlinClassSnapshot)?.constantsInCompanionObject?.let { constants ->
-                // We only care about companion objects that define some constants
-                if (constants.isNotEmpty()) clazz.classId else null
-            }
-        }
-
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
-                return if (classId in companionObjects) {
+                var isCompanionObjectWithConstants = false
+                allClasses.forEachClassWithId(classId) { clazz ->
+                    // We only care about companion objects that define some constants
+                    val constants = (clazz as? RegularKotlinClassSnapshot)?.constantsInCompanionObject
+                    if (!constants.isNullOrEmpty()) isCompanionObjectWithConstants = true
+                }
+                return if (isCompanionObjectWithConstants) {
                     // classId.outerClassId should be present in `allClasses` as this is a companion object
                     setOf(classId.outerClassId!!)
-                } else emptySet()
+                } else {
+                    emptySet()
+                }
             }
         }
     }
@@ -275,25 +292,17 @@ private object TypeAliasExpansionImpact : Impact {
      * it must also retain B, otherwise a later change in B could not be detected. This is deliberately not the exact inverse of the
      * forward map above.
      */
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
-        val facadeToExpandedClasses: Map<ClassId, Set<ClassId>> = getFacadeToExpandedClassesMap(allClasses)
-
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
-                return facadeToExpandedClasses[classId] ?: emptySet()
+                val expandedClasses = mutableSetOf<ClassId>()
+                allClasses.forEachClassWithId(classId) { clazz ->
+                    (clazz as? PackageFacadeKotlinClassSnapshot)?.typeAliases?.mapTo(expandedClasses) { it.expandedClassId }
+                }
+                return expandedClasses
             }
         }
     }
-
-    private fun getFacadeToExpandedClassesMap(allClasses: Iterable<AccessibleClassSnapshot>): Map<ClassId, Set<ClassId>> =
-        buildMap<ClassId, MutableSet<ClassId>> {
-            for (clazz in allClasses) {
-                // Most facades have no type aliases
-                val typeAliases = (clazz as? PackageFacadeKotlinClassSnapshot)?.typeAliases
-                if (typeAliases.isNullOrEmpty()) continue
-                typeAliases.mapTo(getOrPut(clazz.classId) { mutableSetOf() }) { it.expandedClassId }
-            }
-        }
 }
 
 /**
@@ -319,9 +328,8 @@ private object PackageInfoImpact : Impact {
         }
     }
 
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
-        val packageToPackageInfoClassId: Map<FqName, ClassId> =
-            allClasses.filterIsInstance<PackageInfoClassSnapshot>().associate { it.classId.packageFqName to it.classId }
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
+        val packageToPackageInfoClassId: Map<FqName, ClassId> = allClasses.packageInfos.associate { it.classId.packageFqName to it.classId }
 
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
@@ -392,8 +400,8 @@ private object ModuleInfoImpact : Impact {
         }
     }
 
-    override fun getReverseResolver(allClasses: Iterable<AccessibleClassSnapshot>): ImpactingClassesResolver {
-        val moduleGraph = ModuleGraph(allClasses)
+    override fun getReverseResolver(allClasses: ClasspathShrinkIndex): ImpactingClassesResolver {
+        val moduleGraph = ModuleGraph(allClasses.moduleInfos)
 
         return object : ImpactingClassesResolver {
             override fun getImpactingClasses(classId: ClassId): Set<ClassId> {
