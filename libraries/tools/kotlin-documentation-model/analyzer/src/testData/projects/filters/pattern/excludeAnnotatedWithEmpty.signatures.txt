@@ -1,5 +1,0 @@
-main:
-  annotation class SuppressMe (declared)
-    constructor() (declared)
-  class Annotated (declared)
-    constructor() (declared)

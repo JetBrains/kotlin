@@ -1,0 +1,7 @@
+main:
+  annotation class Hidden (declared)
+    constructor() (declared)
+  class Container (declared)
+    constructor(x: Int) (declared)
+  class SecondaryHidden (declared)
+    constructor(x: Int) (declared)

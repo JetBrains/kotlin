@@ -7,8 +7,10 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.utils
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
+import org.jetbrains.kotlin.analysis.api.scopes.combinedMemberScope
+import org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
@@ -30,7 +32,7 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterOverridenSymbols(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
 ): Sequence<T> = filter { it.containingDeclaration?.isNotFiltered(filters, parentSymbol) == true }
-    .filterSymbolsByVisibility(filters.visibilities, parentSymbol)
+    .filterSymbols(filters, parentSymbol)
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(
@@ -71,7 +73,7 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterExcludedSymbols(
     val matcher = filters.excludedDeclarationsMatcher
     return when {
         matcher.isEmpty -> this
-        else -> filterNot { it.isMatchedInHierarchy(matcher, stopAt = parentSymbol) }
+        else -> filterNot { it.isMatchedInHierarchy(matcher, parentSymbol, stopAt = parentSymbol) }
     }
 }
 
@@ -85,7 +87,7 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterIncludedSymbols(
         matcher.isEmpty -> this
         parentSymbol?.isMatchedBy(matcher) == true -> this
         else -> filter { symbol ->
-            symbol.isMatchedInHierarchy(matcher) ||
+            symbol.isMatchedInHierarchy(matcher, parentSymbol) ||
                     (symbol as? KaClassSymbol)?.hasIncludedDeclaration(filters) == true
         }
     }
@@ -94,19 +96,30 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterIncludedSymbols(
 context(_: KaSession)
 private fun KaDeclarationSymbol.isMatchedInHierarchy(
     matcher: DeclarationsMatcher,
+    parentSymbol: KaDeclarationSymbol?,
     stopAt: KaDeclarationSymbol? = null,
-): Boolean = generateSequence(this) { it.containingDeclaration }
+): Boolean = (sequenceOf(this) + containers(parentSymbol))
     .takeWhile { it != stopAt }
     .any { it.isMatchedBy(matcher) }
 
 context(_: KaSession)
-private fun KaDeclarationSymbol.isMatchedBy(matcher: DeclarationsMatcher): Boolean {
-    val name = fqNameString() ?: return false
-    return matcher.matches(name, annotations.asSequence().mapNotNull { it.classId?.asFqNameString() })
+private fun KaDeclarationSymbol.containers(parentSymbol: KaDeclarationSymbol?): Sequence<KaDeclarationSymbol> {
+    val first = if (this is KaCallableSymbol && parentSymbol is KaClassSymbol) parentSymbol else containingDeclaration
+    return generateSequence(first) { it.containingDeclaration }
 }
 
 context(_: KaSession)
-private fun KaClassSymbol.hasIncludedDeclaration(filters: KdAnalyzerFilters): Boolean =
-    combinedDeclaredMemberScope.declarations
+private fun KaDeclarationSymbol.isMatchedBy(matcher: DeclarationsMatcher): Boolean {
+    if (matcher.matchesAnnotations(annotations.asSequence().mapNotNull { it.classId?.asFqNameString() })) return true
+    if (this !is KaClassLikeSymbol && containingDeclaration != null) return false
+    val name = fqNameString() ?: return false
+    return matcher.matchesDeclaration(name)
+}
+
+context(_: KaSession)
+private fun KaClassSymbol.hasIncludedDeclaration(filters: KdAnalyzerFilters): Boolean {
+    val scope = combinedMemberScope
+    return (scope.callables + scope.constructors + staticMemberScope.classifiers)
         .filterSymbols(filters, this)
         .any()
+}

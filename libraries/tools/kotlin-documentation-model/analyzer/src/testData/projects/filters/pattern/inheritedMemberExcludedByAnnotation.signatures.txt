@@ -1,0 +1,9 @@
+main:
+  annotation class Annotation (declared)
+    constructor() (declared)
+  class Child : Base (declared)
+    constructor() (declared)
+    open fun inheritedAndOverriden(): Unit (declared)
+    fun own(): Unit (declared)
+  open class Base (declared)
+    constructor() (declared)

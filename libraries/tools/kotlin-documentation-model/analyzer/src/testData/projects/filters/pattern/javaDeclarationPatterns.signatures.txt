@@ -1,0 +1,9 @@
+main:
+  class KotlinSubclass : JavaContainer (declared)
+    constructor() (declared)
+    open fun visibleMethod(): Unit (inherited)
+    var field: Int (inherited)
+  open class JavaContainer (declared)
+    constructor() (declared)
+    open fun visibleMethod(): Unit (declared)
+    var field: Int (declared)
