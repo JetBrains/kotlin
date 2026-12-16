@@ -331,9 +331,56 @@ class NodeJsGradlePluginIT : KGPBaseTest() {
             build(":jsNodeTest", toolchain, "-Pkotlin.defaultNodeJsVersion=22.12.0") {
                 assertEquals(TaskOutcome.SUCCESS, jsNodeTestOutcome())
                 assertEquals(
-                    listOf("Value of input property 'nodeJsRequest\$kotlin_gradle_plugin_common.version.version' has changed for task ':jsNodeTest'"),
+                    listOf("Value of input property 'nodeJsRequestInput\$kotlin_gradle_plugin_common.version.version' has changed for task ':jsNodeTest'"),
                     notUpToDateReasons(":jsNodeTest"),
                 )
+            }
+        }
+    }
+
+    @DisplayName("KT-92513: D8 and Wasmtime test tasks stay up to date when the requested Node.js version changes")
+    @GradleTest
+    @GradleTestVersions(minVersion = TestVersions.Gradle.MAX_SUPPORTED)
+    @OptIn(ExperimentalWasmDsl::class)
+    fun testTestTasksNotRunningOnNodeJsDoNotTrackRequestedNodeJs(gradleVersion: GradleVersion) {
+        val testTasks = listOf(":wasmJsD8Test", ":wasmWasiWasmtimeTest")
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    wasmJs { d8() }
+                    wasmWasi { wasmtime() }
+                    sourceSets.commonTest.dependencies { implementation(kotlin("test")) }
+                }
+                // Only the up-to-date checks of the tasks are tested, so don't run the tests
+                testTasks.forEach { testTask ->
+                    project.tasks.named(testTask.removePrefix(":")) { task ->
+                        task.doFirst { throw StopExecutionException() }
+                    }
+                }
+            }
+            kotlinSourcesDir("commonTest").createDirectories().resolve("SimpleTest.kt").writeText(
+                """
+                |import kotlin.test.Test
+                |import kotlin.test.assertEquals
+                |
+                |class SimpleTest {
+                |    @Test
+                |    fun sum() = assertEquals(4, 2 + 2)
+                |}
+                |""".trimMargin()
+            )
+
+            fun BuildResult.testTaskOutcomes() = testTasks.associateWith { path -> tasks.single { it.path == path }.outcome }
+            val toolchain = "-Pkotlin.js.nodeJsToolchainMode=download"
+
+            build(*testTasks.toTypedArray(), toolchain) {
+                assertEquals(testTasks.associateWith { TaskOutcome.SUCCESS }, testTaskOutcomes())
+            }
+            build(*testTasks.toTypedArray(), toolchain, "-Pkotlin.defaultNodeJsVersion=22.12.0") {
+                assertEquals(testTasks.associateWith { TaskOutcome.UP_TO_DATE }, testTaskOutcomes())
             }
         }
     }

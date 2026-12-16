@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions.Companion.processLaunchOptions
+import org.jetbrains.kotlin.gradle.utils.property
 import javax.inject.Inject
 
 @DisableCachingByDefault
@@ -47,11 +48,16 @@ internal constructor(
 ) : KotlinTest(execOps),
     RequiresNpmDependenciesTask, UsesKotlinToolingDiagnostics, UsesNodeJsToolchainService {
 
+    private val nodeJsRequest: Provider<NodeJsRequest> = project.requestDefaultNodeJs()
+
     /**
-     * The Node.js requested from the toolchain service to run the tests with.
+     * Only used for Gradle input tracking when the test framework runs on Node.js.
+     * @see runsOnNodeJs
      */
     @get:Nested
-    internal val nodeJsRequest: Provider<NodeJsRequest> = project.requestDefaultNodeJs()
+    @get:Optional
+    internal val nodeJsRequestInput: Provider<NodeJsRequest>
+        get() = if (testFramework?.runsOnNodeJs == true) nodeJsRequest else objects.property()
 
     @Input
     var environment = mutableMapOf<String, String>()

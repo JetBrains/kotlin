@@ -114,7 +114,7 @@ class NodeJsToolchainTaskWiringTest {
         testTasks.forEach { task ->
             assertIs<UsesNodeJsToolchainService>(task)
             assertIs<DefaultNodeJsToolchainServiceImpl>(task.nodeJsToolchainService.get(), "Expected ${task.name} to use the toolchain")
-            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsRequest.get().version.get().version)
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsRequestInput.orNull?.version?.orNull?.version)
         }
     }
 
