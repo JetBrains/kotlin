@@ -30,6 +30,9 @@ import java.io.Serializable
  * Also, we cannot test that operations returning a new value always return values which haven't been cleaned up yet, because the value
  * might be cleaned up by another thread between the return point of the operation and cleanup checking.
  *
+ * Lincheck checks the results of concurrent executions against [SequentialSpecification], not against the cache itself. See its KDoc for
+ * the reason.
+ *
  * Various functions of the cache are not checked by Lincheck:
  *
  * - [CleanableWeakValueReferenceCache.clear] is not checked because it must be executed in a write action, which guarantees
@@ -102,11 +105,56 @@ class CleanableWeakValueReferenceCacheLincheckTest {
         return RemovalResult(value, value.isCleanedUp)
     }
 
-    @Test
-    fun modelCheckingTest() = ModelCheckingOptions().check(this::class)
+    /**
+     * The sequential specification against which Lincheck checks the results of the *tested cache*. The specification models the cache
+     * with a plain [HashMap], the *specification map*, which references its values strongly.
+     *
+     * By default, Lincheck would use the test class itself as the sequential specification. A second [CleanableWeakValueReferenceCache],
+     * the *specification cache*, would then serve as the reference for the tested cache. This leads to spurious failures, because Lincheck
+     * passes a fresh copy of each argument to every operation that it executes on the specification. Such an argument copy is referenced
+     * only weakly by the specification cache, so the garbage collector may collect it at any time.
+     *
+     * The specification map has no cleanup mechanics, but [put] and [remove] must return the same [RemovalResult] as the tested cache,
+     * including whether the returned value has been cleaned up. So the specification has to simulate the cleanup state of each value. It
+     * can always report `isCleanedUp = true`:
+     *
+     * - [put] returns the value which it replaced. The tested cache cleans up the replaced value before it returns, unless the replaced
+     *   value is the very same object as the new value. This cannot happen here, because each [ValueWithCleanup] argument is a distinct
+     *   object which is passed to a single operation, so whenever `put` returns a value, the tested cache has cleaned it up.
+     * - [remove] returns the value which it removed. The tested cache always cleans up the removed value before it returns.
+     */
+    @Suppress("unused") // Lincheck invokes the operations reflectively.
+    class SequentialSpecification {
+        private val map = HashMap<Int, ValueWithCleanup>()
+
+        fun get(key: Int): ValueWithCleanup? = map[key]
+
+        fun computeIfAbsent(key: Int, value: ValueWithCleanup): ValueWithCleanup = map.getOrPut(key) { value }
+
+        fun computeReplaceValue(key: Int, newValue: ValueWithCleanup): ValueWithCleanup {
+            map[key] = newValue
+            return newValue
+        }
+
+        fun computeKeepValue(key: Int): ValueWithCleanup? = map[key]
+
+        fun computeRemoveValue(key: Int): ValueWithCleanup? {
+            map.remove(key)
+            return null
+        }
+
+        fun put(key: Int, value: ValueWithCleanup): RemovalResult? =
+            map.put(key, value)?.let { RemovalResult(it, isCleanedUp = true) }
+
+        fun remove(key: Int): RemovalResult? =
+            map.remove(key)?.let { RemovalResult(it, isCleanedUp = true) }
+    }
 
     @Test
-    fun stressTest() = StressOptions().check(this::class)
+    fun modelCheckingTest() = ModelCheckingOptions().sequentialSpecification(SequentialSpecification::class.java).check(this::class)
+
+    @Test
+    fun stressTest() = StressOptions().sequentialSpecification(SequentialSpecification::class.java).check(this::class)
 }
 
 class ValueWithCleanupGenerator(randomProvider: RandomProvider, configuration: String) : ParameterGenerator<ValueWithCleanup> {
