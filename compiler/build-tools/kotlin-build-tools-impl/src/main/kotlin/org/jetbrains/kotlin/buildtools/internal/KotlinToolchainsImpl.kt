@@ -31,10 +31,14 @@ private const val PROPERTY_CLASSLOADERS_CACHE_SIZE = "kotlin.buildtools.classloa
 
 internal class KotlinToolchainsImpl : KotlinToolchains {
     val toolchains: ConcurrentHashMap<Class<*>, KotlinToolchains.Toolchain> = ConcurrentHashMap()
-    val classloadersCache = LruClassLoadersCache(
-        System.getProperty(PROPERTY_CLASSLOADERS_CACHE_SIZE)?.toIntOrNull() ?: DEFAULT_CLASSLOADERS_CACHE_SIZE,
-        this::class.java.classLoader
-    )
+    val classloadersCache = try {
+        LruClassLoadersCache(
+            System.getProperty(PROPERTY_CLASSLOADERS_CACHE_SIZE)?.toIntOrNull() ?: DEFAULT_CLASSLOADERS_CACHE_SIZE,
+            this::class.java.classLoader
+        )
+    } catch (_: NoClassDefFoundError) { // BTA is still used in some environments (IJ plugin) without compiler-embeddable and missing Guava
+        null
+    }
 
     override fun <T : KotlinToolchains.Toolchain> getToolchain(type: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
@@ -82,7 +86,7 @@ internal class KotlinToolchainsImpl : KotlinToolchains {
     private class BuildSessionImpl(
         override val kotlinToolchains: KotlinToolchainsImpl,
         override val projectId: ProjectId,
-        val classloadersCache: LruClassLoadersCache,
+        val classloadersCache: LruClassLoadersCache?,
     ) : KotlinToolchains.BuildSession {
         private val closeableGuard = CloseableGuard(this)
         private val sessionIsAliveFlagFile = lazy { createSessionIsAliveFlagFile() }
@@ -181,5 +185,5 @@ internal sealed interface BtaApiVersion {
 
 internal class ExecutionContext(
     val classloadersCache: LruClassLoadersCache?,
-    val daemonConnectionRegistry: DaemonConnectionRegistry
+    val daemonConnectionRegistry: DaemonConnectionRegistry,
 )
