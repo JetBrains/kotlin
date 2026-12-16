@@ -47,6 +47,7 @@ import org.jetbrains.kotlin.incremental.multiproject.EmptyModulesApiHistory
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.storage.FileLocations
 import java.nio.file.Path
+import kotlin.io.path.deleteIfExists
 
 internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<WasmArgumentsImpl, KotlinWasmCompilerArguments>,
     WasmKlibCompilationOperation, WasmKlibCompilationOperation.Builder,
@@ -140,6 +141,9 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
     ): IncrementalCompilationOptions? {
         return when (val aggregatedIcConfiguration: WasmIncrementalCompilationConfiguration? = get(INCREMENTAL_COMPILATION)) {
             is WasmHistoryBasedIncrementalCompilationConfigurationImpl -> {
+                if (aggregatedIcConfiguration[BaseIncrementalCompilationConfigurationImpl.FORCE_RECOMPILATION]) {
+                    aggregatedIcConfiguration.historyFile.deleteIfExists()
+                }
                 val sourcesChanges = aggregatedIcConfiguration.sourcesChanges
                 val classpathChanges = ClasspathChanges.NotAvailableForJSCompiler
 
@@ -276,6 +280,9 @@ internal class WasmKlibCompilationOperationImpl : BaseCompilationOperationImpl<W
             ), buildMetricsReporter = metricsReporter
         )
 
+        if (icConfiguration[BaseIncrementalCompilationConfigurationImpl.FORCE_RECOMPILATION]) {
+            icConfiguration.historyFile.deleteIfExists()
+        }
         val icFeatures = icConfiguration.extractIncrementalCompilationFeatures()
         val incrementalCompiler = when (icConfiguration) {
             is WasmHistoryBasedIncrementalCompilationConfigurationImpl -> IncrementalJsCompilerRunner(
