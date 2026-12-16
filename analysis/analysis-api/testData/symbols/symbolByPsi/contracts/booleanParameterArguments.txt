@@ -67,8 +67,55 @@ KaNamedFunctionSymbol:
   callableId: /isNotNull
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractConditionalContractEffectDeclaration:
+      effect:
+        KaContractReturnsSuccessfullyEffectDeclaration:
+      condition:
+        KaContractIsNullPredicateExpression:
+          argument:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaValueParameterSymbol:
+                  anchorPsi: KtParameter
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  hasDeclaredDefaultValue: false
+                  hasDefaultValue: false
+                  isActual: false
+                  isCompanion: false
+                  isCrossinline: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isImplicitLambdaParameter: false
+                  isNoinline: false
+                  isVal: true
+                  isVararg: false
+                  location: LOCAL
+                  modality: FINAL
+                  name: b
+                  origin: SOURCE
+                  primaryConstructorProperty: null
+                  psi: KtParameter
+                  realPsi: KtParameter
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+          isNegated: true
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -214,8 +261,55 @@ KaNamedFunctionSymbol:
   callableId: /isNull
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractConditionalContractEffectDeclaration:
+      effect:
+        KaContractReturnsSuccessfullyEffectDeclaration:
+      condition:
+        KaContractIsNullPredicateExpression:
+          argument:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaValueParameterSymbol:
+                  anchorPsi: KtParameter
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  hasDeclaredDefaultValue: false
+                  hasDefaultValue: false
+                  isActual: false
+                  isCompanion: false
+                  isCrossinline: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isImplicitLambdaParameter: false
+                  isNoinline: false
+                  isVal: true
+                  isVararg: false
+                  location: LOCAL
+                  modality: FINAL
+                  name: b
+                  origin: SOURCE
+                  primaryConstructorProperty: null
+                  psi: KtParameter
+                  realPsi: KtParameter
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+          isNegated: false
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -361,8 +455,62 @@ KaNamedFunctionSymbol:
   callableId: /isInstance
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractConditionalContractEffectDeclaration:
+      effect:
+        KaContractReturnsSuccessfullyEffectDeclaration:
+      condition:
+        KaContractIsInstancePredicateExpression:
+          argument:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaValueParameterSymbol:
+                  anchorPsi: KtParameter
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  hasDeclaredDefaultValue: false
+                  hasDefaultValue: false
+                  isActual: false
+                  isCompanion: false
+                  isCrossinline: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isImplicitLambdaParameter: false
+                  isNoinline: false
+                  isVal: true
+                  isVararg: false
+                  location: LOCAL
+                  modality: FINAL
+                  name: b
+                  origin: SOURCE
+                  primaryConstructorProperty: null
+                  psi: KtParameter
+                  realPsi: KtParameter
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+          type:
+            KaUsualClassType:
+              annotations: []
+              typeArguments: [
+                *
+              ]
+              type: kotlin/Comparable<*>
+          isNegated: false
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -508,8 +656,50 @@ KaNamedFunctionSymbol:
   callableId: /returnsParameter
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractReturnsParameterEffectDeclaration:
+      valueParameterReference:
+        KaContractExplicitParameterValue:
+          symbol:
+            KaValueParameterSymbol:
+              anchorPsi: KtParameter
+              annotations: []
+              callableId: null
+              contextParameters: []
+              contextReceivers: []
+              hasDeclaredDefaultValue: false
+              hasDefaultValue: false
+              isActual: false
+              isCompanion: false
+              isCrossinline: false
+              isDelegated: false
+              isExpect: false
+              isExtension: false
+              isExternal: false
+              isImplicitLambdaParameter: false
+              isNoinline: false
+              isVal: true
+              isVararg: false
+              location: LOCAL
+              modality: FINAL
+              name: b
+              origin: SOURCE
+              primaryConstructorProperty: null
+              psi: KtParameter
+              realPsi: KtParameter
+              receiverParameter: null
+              returnType: KaUsualClassType:
+                annotations: []
+                typeArguments: []
+                type: kotlin/Boolean
+              typeParameters: []
+              visibility: PUBLIC
+              getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+              getContainingJvmClassName: BooleanParameterArgumentsKt
+              getContainingModule: KaSourceModule "Sources of main"
+              deprecation: null
+              importableFqName: null
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -655,8 +845,49 @@ KaNamedFunctionSymbol:
   callableId: /receiverIsNotNull
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractConditionalContractEffectDeclaration:
+      effect:
+        KaContractReturnsSuccessfullyEffectDeclaration:
+      condition:
+        KaContractIsNullPredicateExpression:
+          argument:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaReceiverParameterSymbol:
+                  anchorPsi: KtTypeReference
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  isActual: false
+                  isCompanion: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isVal: true
+                  location: LOCAL
+                  modality: FINAL
+                  name: <receiver>
+                  origin: SOURCE
+                  owningCallableSymbol: KaNamedFunctionSymbol(/receiverIsNotNull)
+                  psi: KtTypeReference
+                  realPsi: KtTypeReference
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+          isNegated: true
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -794,8 +1025,44 @@ KaNamedFunctionSymbol:
   callableId: /returnsReceiver
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractReturnsParameterEffectDeclaration:
+      valueParameterReference:
+        KaContractExplicitParameterValue:
+          symbol:
+            KaReceiverParameterSymbol:
+              anchorPsi: KtTypeReference
+              annotations: []
+              callableId: null
+              contextParameters: []
+              contextReceivers: []
+              isActual: false
+              isCompanion: false
+              isDelegated: false
+              isExpect: false
+              isExtension: false
+              isExternal: false
+              isVal: true
+              location: LOCAL
+              modality: FINAL
+              name: <receiver>
+              origin: SOURCE
+              owningCallableSymbol: KaNamedFunctionSymbol(/returnsReceiver)
+              psi: KtTypeReference
+              realPsi: KtTypeReference
+              receiverParameter: null
+              returnType: KaUsualClassType:
+                annotations: []
+                typeArguments: []
+                type: kotlin/Boolean
+              typeParameters: []
+              visibility: PUBLIC
+              getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+              getContainingJvmClassName: BooleanParameterArgumentsKt
+              getContainingModule: KaSourceModule "Sources of main"
+              deprecation: null
+              importableFqName: null
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -972,8 +1239,55 @@ KaNamedFunctionSymbol:
         typeArguments: []
         type: kotlin/Boolean
   ]
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractConditionalContractEffectDeclaration:
+      effect:
+        KaContractReturnsSuccessfullyEffectDeclaration:
+      condition:
+        KaContractIsInstancePredicateExpression:
+          argument:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaContextParameterSymbol:
+                  anchorPsi: KtParameter
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  isActual: false
+                  isCompanion: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isVal: true
+                  location: LOCAL
+                  modality: FINAL
+                  name: c
+                  origin: SOURCE
+                  psi: KtParameter
+                  realPsi: KtParameter
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+          type:
+            KaUsualClassType:
+              annotations: []
+              typeArguments: [
+                *
+              ]
+              type: kotlin/Comparable<*>
+          isNegated: false
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -1080,8 +1394,51 @@ KaNamedFunctionSymbol:
   callableId: /callsInPlaceOnBoolean
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractCallsInPlaceContractEffectDeclaration:
+      valueParameterReference:
+        KaContractExplicitParameterValue:
+          symbol:
+            KaValueParameterSymbol:
+              anchorPsi: KtParameter
+              annotations: []
+              callableId: null
+              contextParameters: []
+              contextReceivers: []
+              hasDeclaredDefaultValue: false
+              hasDefaultValue: false
+              isActual: false
+              isCompanion: false
+              isCrossinline: false
+              isDelegated: false
+              isExpect: false
+              isExtension: false
+              isExternal: false
+              isImplicitLambdaParameter: false
+              isNoinline: false
+              isVal: true
+              isVararg: false
+              location: LOCAL
+              modality: FINAL
+              name: b
+              origin: SOURCE
+              primaryConstructorProperty: null
+              psi: KtParameter
+              realPsi: KtParameter
+              receiverParameter: null
+              returnType: KaUsualClassType:
+                annotations: []
+                typeArguments: []
+                type: kotlin/Boolean
+              typeParameters: []
+              visibility: PUBLIC
+              getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+              getContainingJvmClassName: BooleanParameterArgumentsKt
+              getContainingModule: KaSourceModule "Sources of main"
+              deprecation: null
+              importableFqName: null
+      invocationKind: UNKNOWN
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -1227,8 +1584,93 @@ KaNamedFunctionSymbol:
   callableId: /holdsInOnBoolean
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractHoldsInEffectDeclaration:
+      condition:
+        KaContractBooleanValueParameterExpression:
+          parameterSymbol:
+            KaContractExplicitParameterValue:
+              symbol:
+                KaValueParameterSymbol:
+                  anchorPsi: KtParameter
+                  annotations: []
+                  callableId: null
+                  contextParameters: []
+                  contextReceivers: []
+                  hasDeclaredDefaultValue: false
+                  hasDefaultValue: false
+                  isActual: false
+                  isCompanion: false
+                  isCrossinline: false
+                  isDelegated: false
+                  isExpect: false
+                  isExtension: false
+                  isExternal: false
+                  isImplicitLambdaParameter: false
+                  isNoinline: false
+                  isVal: true
+                  isVararg: false
+                  location: LOCAL
+                  modality: FINAL
+                  name: c
+                  origin: SOURCE
+                  primaryConstructorProperty: null
+                  psi: KtParameter
+                  realPsi: KtParameter
+                  receiverParameter: null
+                  returnType: KaUsualClassType:
+                    annotations: []
+                    typeArguments: []
+                    type: kotlin/Boolean
+                  typeParameters: []
+                  visibility: PUBLIC
+                  getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+                  getContainingJvmClassName: BooleanParameterArgumentsKt
+                  getContainingModule: KaSourceModule "Sources of main"
+                  deprecation: null
+                  importableFqName: null
+      valueParameterReference:
+        KaContractExplicitParameterValue:
+          symbol:
+            KaValueParameterSymbol:
+              anchorPsi: KtParameter
+              annotations: []
+              callableId: null
+              contextParameters: []
+              contextReceivers: []
+              hasDeclaredDefaultValue: false
+              hasDefaultValue: false
+              isActual: false
+              isCompanion: false
+              isCrossinline: false
+              isDelegated: false
+              isExpect: false
+              isExtension: false
+              isExternal: false
+              isImplicitLambdaParameter: false
+              isNoinline: false
+              isVal: true
+              isVararg: false
+              location: LOCAL
+              modality: FINAL
+              name: b
+              origin: SOURCE
+              primaryConstructorProperty: null
+              psi: KtParameter
+              realPsi: KtParameter
+              receiverParameter: null
+              returnType: KaUsualClassType:
+                annotations: []
+                typeArguments: []
+                type: kotlin/Boolean
+              typeParameters: []
+              visibility: PUBLIC
+              getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+              getContainingJvmClassName: BooleanParameterArgumentsKt
+              getContainingModule: KaSourceModule "Sources of main"
+              deprecation: null
+              importableFqName: null
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
@@ -1412,8 +1854,50 @@ KaNamedFunctionSymbol:
   callableId: /returnsResultOfBoolean
   contextParameters: []
   contextReceivers: []
-  contractEffects: Could not render due to java.lang.ClassCastException: class org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression cannot be cast to class org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue (org.jetbrains.kotlin.analysis.api.fir.contracts.description.booleans.KaFirContractBooleanValueParameterExpression and org.jetbrains.kotlin.analysis.api.contracts.description.KaContractParameterValue are in unnamed module of loader 'app')
-
+  contractEffects: [
+    KaContractReturnsResultOfEffectDeclaration:
+      valueParameterReference:
+        KaContractExplicitParameterValue:
+          symbol:
+            KaValueParameterSymbol:
+              anchorPsi: KtParameter
+              annotations: []
+              callableId: null
+              contextParameters: []
+              contextReceivers: []
+              hasDeclaredDefaultValue: false
+              hasDefaultValue: false
+              isActual: false
+              isCompanion: false
+              isCrossinline: false
+              isDelegated: false
+              isExpect: false
+              isExtension: false
+              isExternal: false
+              isImplicitLambdaParameter: false
+              isNoinline: false
+              isVal: true
+              isVararg: false
+              location: LOCAL
+              modality: FINAL
+              name: b
+              origin: SOURCE
+              primaryConstructorProperty: null
+              psi: KtParameter
+              realPsi: KtParameter
+              receiverParameter: null
+              returnType: KaUsualClassType:
+                annotations: []
+                typeArguments: []
+                type: kotlin/Boolean
+              typeParameters: []
+              visibility: PUBLIC
+              getContainingFileSymbol: KaFileSymbol(booleanParameterArguments.kt)
+              getContainingJvmClassName: BooleanParameterArgumentsKt
+              getContainingModule: KaSourceModule "Sources of main"
+              deprecation: null
+              importableFqName: null
+  ]
   hasStableParameterNames: true
   isActual: false
   isBuiltinFunctionInvoke: false
