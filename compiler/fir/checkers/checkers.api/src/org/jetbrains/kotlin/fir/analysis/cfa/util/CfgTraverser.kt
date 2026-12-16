@@ -16,12 +16,6 @@ val CFGNode<*>.previousCfgNodes: List<CFGNode<*>>
         kind.usedInCfa && (this.isDead || !kind.isDead)
     }
 
-val CFGNode<*>.followingCfgNodes: List<CFGNode<*>>
-    get() = followingNodes.filter {
-        val kind = it.edgeFrom(this).kind
-        kind.usedInCfa && (it.isDead || !kind.isDead)
-    }
-
 enum class CfgTraverseDirection {
     Forward,
     Backward,

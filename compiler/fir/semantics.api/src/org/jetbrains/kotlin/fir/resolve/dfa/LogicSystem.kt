@@ -86,9 +86,6 @@ abstract class LogicSystem(private val context: ConeInferenceContext) {
             .also { flow.approvedTypeStatements[variable] = it }
     }
 
-    fun addTypeStatements(flow: MutableFlow, statements: TypeStatements): List<TypeStatement> =
-        statements.values.mapNotNull { addTypeStatement(flow, it) }
-
     fun addImplication(flow: MutableFlow, implication: Implication) {
         val effect = implication.effect
         val redundant = effect == implication.condition || when (effect) {

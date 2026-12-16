@@ -30,7 +30,6 @@ abstract class FirSerializerExtension : SessionAndScopeSessionHolder {
     protected open val localClassIdOracle: LocalClassIdOracle get() = LocalClassIdOracle.EMPTY
 
     open fun shouldUseTypeTable(): Boolean = false
-    open fun shouldUseNormalizedVisibility(): Boolean = false
 
     open fun serializePackage(
         packageFqName: FqName,

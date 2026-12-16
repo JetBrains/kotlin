@@ -1028,10 +1028,6 @@ class Fir2IrDeclarationStorage(
         return setterForPropertyCache[propertySymbol]
     }
 
-    fun findDelegateVariableOfProperty(propertySymbol: IrLocalDelegatedPropertySymbol): IrVariableSymbol {
-        return delegateVariableForPropertyCache.getValue(propertySymbol)
-    }
-
     fun createAndCacheIrLocalDelegatedProperty(
         property: FirProperty,
         irParent: IrDeclarationParent
