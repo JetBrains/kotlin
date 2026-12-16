@@ -39,7 +39,6 @@ dependencies {
     compileOnly(project(":js:typescript-export-standalone"))
     runtimeOnly(project(":js:typescript-export-standalone-embeddable"))
 
-    embedded(libs.guava)
     embedded(project(":kotlin-scripting-compiler-embeddable")) { isTransitive = false }
     embedded(project(":kotlin-scripting-compiler-impl-embeddable")) { isTransitive = false }
     embedded(project(":kotlin-scripting-common")) { isTransitive = false }

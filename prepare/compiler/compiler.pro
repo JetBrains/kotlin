@@ -471,3 +471,8 @@
 -keep class org.apache.log4j.Level {
     public *;
 }
+
+# required for Build Tools API that uses Cache from Guava
+-keep interface com.google.common.cache.Cache { public *; }
+-keep class com.google.common.cache.CacheBuilder { public *; }
+
