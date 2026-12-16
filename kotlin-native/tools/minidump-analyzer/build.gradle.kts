@@ -138,6 +138,9 @@ native {
     target(executable, objSetCpp, objSetC) {
         tool(*hostPlatform.clang.clangCXX("").toTypedArray())
         flags("-o", ruleOut(), *ruleInAll())
+        if (HostManager.hostIsLinux) {
+            flags("-fuse-ld=lld")
+        }
     }
 }
 

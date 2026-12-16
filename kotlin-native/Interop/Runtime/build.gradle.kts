@@ -51,6 +51,9 @@ native {
               "${nativeDependencies.libffiPath}/lib/libffi.$lib",
               "-lclangext")
 
+        if (HostManager.hostIsLinux) {
+            flags("-fuse-ld=lld")
+        }
         if (HostManager.hostIsMac) {
             // Set install_name to a non-absolute path.
             flags("-Wl,-install_name,@rpath/$library")

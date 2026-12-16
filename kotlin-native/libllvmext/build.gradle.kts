@@ -98,6 +98,9 @@ native {
         target(kotlinLlvmPlugin, objSet) {
             tool(*hostPlatform.clangForJni.clangCXX("").toTypedArray())
             val ldflags = buildList {
+                if (HostManager.hostIsLinux) {
+                    add("-fuse-ld=lld")
+                }
                 if (HostManager.hostIsMac) {
                     // The built dylib references llvm symbols.
                     add("-Wl,-undefined")
