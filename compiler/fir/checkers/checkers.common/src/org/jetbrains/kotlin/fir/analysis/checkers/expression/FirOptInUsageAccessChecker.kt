@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.isLhsOfAssignment
 import org.jetbrains.kotlin.fir.declarations.utils.hasExplicitBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isFromEnumClass
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.references.FirPropertyWithExplicitBackingFieldResolvedNamedReference
 import org.jetbrains.kotlin.fir.references.symbol
 import org.jetbrains.kotlin.fir.references.toResolvedBaseSymbol
@@ -23,7 +25,10 @@ import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.toClassLikeSymbol
 import org.jetbrains.kotlin.fir.resolve.tryAccessExplicitFieldSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirReceiverParameterSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirSyntheticPropertySymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 
 object FirOptInUsageAccessChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -53,6 +58,21 @@ object FirOptInUsageAccessChecker : FirBasicExpressionChecker(MppCheckerKind.Com
                             loadExperimentalitiesFromExplicitField(expression)
                     val source = expression.source?.delegatedPropertySourceOrThis()
                     reportNotAcceptedExperimentalities(experimentalities, expression, source)
+
+                    // The synthetic property itself has no annotations, they are on the Java getter.
+                    // Substitution overrides of synthetic properties are regular properties, so they have to be unwrapped.
+                    val syntheticPropertySymbol =
+                        (resolvedSymbol as? FirPropertySymbol)?.unwrapFakeOverrides() as? FirSyntheticPropertySymbol
+                    val getterSymbol = syntheticPropertySymbol?.getterSymbol
+                    if (getterSymbol != null) {
+                        reportNotAcceptedExperimentalities(
+                            getterSymbol.loadExperimentalities(fromSetter = false) - experimentalities,
+                            expression,
+                            source,
+                            reportErrorsAsDeprecationWarnings =
+                                LanguageFeature.ReportOptInUsageOnJavaSyntheticPropertyGetters.isDisabled(),
+                        )
+                    }
                 }
                 is FirDelegatedConstructorCall if resolvedSymbol is FirConstructorSymbol -> {
                     val experimentalities = if (resolvedSymbol.isFromEnumClass) {

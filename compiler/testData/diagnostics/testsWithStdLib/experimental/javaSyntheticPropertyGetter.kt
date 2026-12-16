@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92805
+// LANGUAGE_FEATURE_TOGGLED: ReportOptInUsageOnJavaSyntheticPropertyGetters
 
 // FILE: markers.kt
 @RequiresOptIn
@@ -72,26 +73,26 @@ fun methodCalls(j: J<String>) {
 }
 
 fun reads(j: J<String>) {
-    j.foo
-    j.isFlag
-    j.warning
+    j.<!OPT_IN_USAGE_ERROR!>foo<!>
+    j.<!OPT_IN_USAGE_ERROR!>isFlag<!>
+    j.<!OPT_IN_USAGE!>warning<!>
     j.markedSetter
-    j.markedBoth
-    j.generic
+    j.<!OPT_IN_USAGE_ERROR!>markedBoth<!>
+    j.<!OPT_IN_USAGE_ERROR!>generic<!>
     j.<!OPT_IN_USAGE_ERROR!>markedWithMarkedType<!>
-    j.overridden
+    j.<!OPT_IN_USAGE_ERROR!>overridden<!>
     j.unmarked
 }
 
 fun otherReads(j: J<String>, nullable: J<String>?) {
-    nullable?.foo
-    with(j) { foo }
+    nullable?.<!OPT_IN_USAGE_ERROR!>foo<!>
+    with(j) { <!OPT_IN_USAGE_ERROR!>foo<!> }
     (j as WithProperty).overridden
 }
 
 fun overriddenAndAnnotation(n: NonGeneric, a: JavaAnnotation) {
-    n.overridden
-    a.marked
+    n.<!OPT_IN_USAGE_ERROR!>overridden<!>
+    a.<!OPT_IN_USAGE_ERROR!>marked<!>
 }
 
 fun writes(j: J<String>) {
@@ -101,16 +102,16 @@ fun writes(j: J<String>) {
 }
 
 fun readsAndWrites(j: J<String>) {
-    j.foo += 1
-    j.foo++
+    j.<!OPT_IN_USAGE_ERROR!>foo<!> += 1
+    j.<!OPT_IN_USAGE_ERROR!>foo<!>++
     j.<!OPT_IN_USAGE_ERROR!>markedSetter<!> += 1
-    j.<!OPT_IN_USAGE_ERROR!>markedBoth<!> += 1
+    j.<!OPT_IN_USAGE_ERROR, OPT_IN_USAGE_ERROR!>markedBoth<!> += 1
 }
 
 class Derived : J<String>() {
     fun test() {
-        foo
-        super.foo
+        <!OPT_IN_USAGE_ERROR!>foo<!>
+        super.<!OPT_IN_USAGE_ERROR!>foo<!>
     }
 }
 

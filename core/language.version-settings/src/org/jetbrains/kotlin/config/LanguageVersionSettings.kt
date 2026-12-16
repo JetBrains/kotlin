@@ -599,6 +599,7 @@ enum class LanguageFeature(
     ReportMissingErrorsOnForLoopOperatorCalls(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KTLC-432"),
     ProhibitVarInJsModuleFile(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KT-88343"),
     ProhibitJsQualifierOnMembersAndNonExternals(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KT-90277"),
+    ReportOptInUsageOnJavaSyntheticPropertyGetters(sinceVersion = KOTLIN_2_6, enabledInProgressiveMode = true, issue = "KT-92805"),
 
     // 2.7
     ProhibitJvmStaticInAnnotations(sinceVersion = KOTLIN_2_7, enabledInProgressiveMode = true, issue = "KTLC-440"),
