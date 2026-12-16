@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
+import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.KotlinPlaywrightJsTestFramework
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
@@ -161,12 +162,32 @@ internal constructor(
         return testFramework
     }
 
+    /**
+     * The executable to run the tests with.
+     *
+     * Frameworks that run on Node.js use the Node.js provisioned by the toolchain, when the toolchain is enabled.
+     * Other frameworks, like D8, Wasmtime, or a custom one, always use their own executable.
+     *
+     * Provisions Node.js, so it must only be called at execution time.
+     */
+    internal fun resolveTestExecutable(): String {
+        val testFramework = testFramework!!
+        return if (testFramework.runsOnNodeJs) {
+            // The executable of the test framework is the old (non-toolchain) one, so it is used only when the toolchain is disabled
+            nodeJsToolchainService.get().resolveNodeJsExecutable(testFramework.executable, nodeJsRequest)
+        } else {
+            testFramework.executable.get()
+        }
+    }
+
+    private val KotlinJsTestFramework.runsOnNodeJs: Boolean
+        get() = this is KotlinMocha || this is KotlinKarma || this is KotlinPlaywrightJsTestFramework || this is KotlinWasmNode
+
     override fun createTestExecutionSpec(): TestExecutionSpec {
-        // The executable of the test framework is the old (non-toolchain) one, so it is used only when the toolchain is disabled
-        val nodeJsExecutable = nodeJsToolchainService.get().resolveNodeJsExecutable(testFramework!!.executable, nodeJsRequest)
+        val testExecutable = resolveTestExecutable()
         val launchOpts = objects.processLaunchOptions {
             workingDir.set(this@KotlinJsTest.testFramework!!.workingDir)
-            executable.set(nodeJsExecutable)
+            executable.set(testExecutable)
             environment.putAll(this@KotlinJsTest.environment)
         }
 

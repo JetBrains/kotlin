@@ -700,6 +700,7 @@ testing {
             dependencies {
                 implementation(libs.archunit)
                 implementation(project(":kotlin-gradle-plugin-arch-test-utils"))
+                implementation(testFixtures(project()))
             }
 
             targets.configureEach {
