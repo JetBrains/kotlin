@@ -28,20 +28,32 @@ internal object KtUserTypeStubSerializingElementFactory :
     ): KotlinUserTypeStubImpl = KotlinUserTypeStubImpl(
         parent = parentStub,
         upperBound = null,
+        isRaw = false,
         abbreviatedType = null,
     )
 
     override fun serialize(stub: KotlinUserTypeStubImpl, dataStream: StubOutputStream) {
         serializeTypeBean(dataStream, stub.upperBound)
+
+        if (stub.upperBound != null) {
+            // Only a flexible type can be raw, so the flag takes no space in other types.
+            dataStream.writeBoolean(stub.isRaw)
+        }
+
         serializeTypeBean(dataStream, stub.abbreviatedType)
     }
 
     override fun deserialize(
         dataStream: StubInputStream,
         parentStub: StubElement<*>?,
-    ): KotlinUserTypeStubImpl = KotlinUserTypeStubImpl(
-        parent = parentStub,
-        upperBound = deserializeTypeBean(dataStream),
-        abbreviatedType = deserializeClassTypeBean(dataStream),
-    )
+    ): KotlinUserTypeStubImpl {
+        val upperBound = deserializeTypeBean(dataStream)
+        val isRaw = upperBound != null && dataStream.readBoolean()
+        return KotlinUserTypeStubImpl(
+            parent = parentStub,
+            upperBound = upperBound,
+            isRaw = isRaw,
+            abbreviatedType = deserializeClassTypeBean(dataStream),
+        )
+    }
 }

@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.types.model.TypeArgumentMarker
 /**
  * @param upperBound If [upperBound] exists, this [KotlinUserTypeStubImpl] is a *flexible type* with itself as the lower bound and
  *  [upperBound] as the upper bound.
+ * @param isRaw Whether this flexible type is a raw Java type. A type without an [upperBound] is never raw.
  * @param abbreviatedType The type alias application from which this type was originally expanded. It can be used to render or navigate to
  *  the original type alias instead of the expanded type.
  */
@@ -30,12 +31,14 @@ import org.jetbrains.kotlin.types.model.TypeArgumentMarker
 class KotlinUserTypeStubImpl(
     parent: StubElement<*>?,
     val upperBound: KotlinTypeBean?,
+    val isRaw: Boolean,
     val abbreviatedType: KotlinClassTypeBean?,
 ) : KotlinStubBaseImpl<KtUserType>(parent, KtNodeTypes.USER_TYPE), KotlinUserTypeStub {
     @KtImplementationDetail
     override fun copyInto(newParent: StubElement<*>?): KotlinUserTypeStubImpl = KotlinUserTypeStubImpl(
         parent = newParent,
         upperBound = upperBound,
+        isRaw = isRaw,
         abbreviatedType = abbreviatedType,
     )
 
@@ -43,7 +46,8 @@ class KotlinUserTypeStubImpl(
     override fun isEquivalentTo(other: KotlinStubElement<*>): Boolean =
         other is KotlinUserTypeStubImpl &&
                 other.abbreviatedType == abbreviatedType &&
-                other.upperBound == upperBound
+                other.upperBound == upperBound &&
+                other.isRaw == isRaw
 }
 
 @KtImplementationDetail
@@ -63,8 +67,15 @@ sealed interface KotlinRigidTypeBean : KotlinTypeBean {
     val annotations: List<KotlinAnnotationBean>
 }
 
+/**
+ * @param isRaw Whether this flexible type is a raw Java type.
+ */
 @KtImplementationDetail
-data class KotlinFlexibleTypeBean(val lowerBound: KotlinTypeBean, val upperBound: KotlinTypeBean) : KotlinTypeBean, FlexibleTypeMarker {
+data class KotlinFlexibleTypeBean(
+    val lowerBound: KotlinTypeBean,
+    val upperBound: KotlinTypeBean,
+    val isRaw: Boolean,
+) : KotlinTypeBean, FlexibleTypeMarker {
     override val nullable: Boolean
         get() = lowerBound.nullable
 }
