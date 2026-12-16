@@ -31,8 +31,8 @@ interface KotlinTopLevelExtensionConfig {
      * - 'kotlin-dom-api-compat'
      * - 'kotlin-reflect'
      *
-     * Be careful with reading the property's value as eager reading will finalize the value of [KotlinBaseExtension.compilerVersion] and
-     * prevent it from being configured.
+     * Be careful with reading the property's value as eager reading will finalize the values of [KotlinBaseExtension.compilerVersion] and
+     * [KotlinBaseExtension.coreKotlinLibrariesVersion], and prevent them from being modified later on.
      *
      * Default: The same version as the version used in [KotlinBaseExtension.compilerVersion]
      */
