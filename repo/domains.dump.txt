@@ -159,6 +159,7 @@ CoreLibs:
 AnalysisApi:
  - analysis
  - compiler/psi/AGENTS.md
+ - compiler/psi/code-rules.md
  - compiler/psi/psi-api
  - compiler/psi/psi-frontend-utils
  - compiler/psi/psi-impl
