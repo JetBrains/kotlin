@@ -42,8 +42,8 @@ private class ConeContractDescriptionElementToAnalysisApi(
         conditionalEffect: ConeConditionalEffectDeclaration,
         data: Unit
     ): KaContractConditionalContractEffectDeclaration = KaFirContractConditionalContractEffectDeclaration(
-        conditionalEffect.effect.accept(),
-        conditionalEffect.condition.accept()
+        conditionalEffect.effect.toEffect(),
+        conditionalEffect.condition.toCondition()
     )
 
     override fun visitReturnsEffectDeclaration(
@@ -74,7 +74,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
 
     override fun visitCallsEffectDeclaration(callsEffect: KtCallsEffectDeclaration<ConeKotlinType, ConeDiagnostic>, data: Unit): KaContractCallsInPlaceContractEffectDeclaration =
         KaFirContractCallsInPlaceContractEffectDeclaration(
-            backingValueParameterReference = callsEffect.valueParameterReference.accept(),
+            backingValueParameterReference = callsEffect.valueParameterReference.toParameterValue(),
             backingOccurrencesRange = callsEffect.kind,
         )
 
@@ -83,7 +83,7 @@ private class ConeContractDescriptionElementToAnalysisApi(
         data: Unit,
     ): KaContractReturnsResultOfEffectDeclaration =
         KaFirContractReturnsResultOfEffectDeclaration(
-            returnsResultOfEffect.valueParameterReference.accept(),
+            returnsResultOfEffect.valueParameterReference.toParameterValue(),
         )
 
     override fun visitReturnsParameterEffectDeclaration(
@@ -91,15 +91,15 @@ private class ConeContractDescriptionElementToAnalysisApi(
         data: Unit,
     ): KaContractReturnsParameterEffectDeclaration =
         KaFirContractReturnsParameterEffectDeclaration(
-            returnsParameterEffect.valueParameterReference.accept(),
+            returnsParameterEffect.valueParameterReference.toParameterValue(),
         )
 
     override fun visitLogicalBinaryOperationContractExpression(
         binaryLogicExpression: ConeBinaryLogicExpression,
         data: Unit
     ): KaContractBinaryLogicExpression = KaFirContractBinaryLogicExpression(
-        binaryLogicExpression.left.accept(),
-        binaryLogicExpression.right.accept(),
+        binaryLogicExpression.left.toCondition(),
+        binaryLogicExpression.right.toCondition(),
         when (binaryLogicExpression.kind) {
             LogicOperationKind.AND -> KaContractBinaryLogicExpression.KaLogicOperation.AND
             LogicOperationKind.OR -> KaContractBinaryLogicExpression.KaLogicOperation.OR
@@ -107,17 +107,17 @@ private class ConeContractDescriptionElementToAnalysisApi(
     )
 
     override fun visitLogicalNot(logicalNot: ConeLogicalNot, data: Unit): KaContractLogicalNotExpression =
-        KaFirContractLogicalNotExpression(logicalNot.arg.accept())
+        KaFirContractLogicalNotExpression(logicalNot.arg.toCondition())
 
     override fun visitIsInstancePredicate(isInstancePredicate: ConeIsInstancePredicate, data: Unit): KaContractIsInstancePredicateExpression =
         KaFirContractIsInstancePredicateExpression(
-            isInstancePredicate.arg.accept(),
+            isInstancePredicate.arg.toParameterValue(),
             analysisSession.firSymbolBuilder.typeBuilder.buildKtType(isInstancePredicate.type),
             isInstancePredicate.isNegated
         )
 
     override fun visitIsNullPredicate(isNullPredicate: ConeIsNullPredicate, data: Unit): KaContractIsNullPredicateExpression =
-        KaFirContractIsNullPredicateExpression(isNullPredicate.arg.accept(), isNullPredicate.isNegated)
+        KaFirContractIsNullPredicateExpression(isNullPredicate.arg.toParameterValue(), isNullPredicate.isNegated)
 
     override fun visitBooleanConstantDescriptor(
         booleanConstantDescriptor: ConeBooleanConstantReference,
@@ -133,33 +133,34 @@ private class ConeContractDescriptionElementToAnalysisApi(
         holdsInEffect: KtHoldsInEffectDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit,
     ): KaContractHoldsInEffectDeclaration = KaFirContractHoldsInEffectDeclaration(
-        backingCondition = holdsInEffect.argumentsCondition.accept(),
-        backingValueParameterReference = holdsInEffect.valueParameterReference.accept(),
+        backingCondition = holdsInEffect.argumentsCondition.toCondition(),
+        backingValueParameterReference = holdsInEffect.valueParameterReference.toParameterValue(),
     )
 
     override fun visitConditionalReturnsDeclaration(
         conditionalEffect: KtConditionalReturnsDeclaration<ConeKotlinType, ConeDiagnostic>,
         data: Unit
     ): KaContractConditionalContractEffectDeclaration = KaFirContractConditionalContractEffectDeclaration(
-        backingEffect = conditionalEffect.returnsEffect.accept(),
-        backingCondition = conditionalEffect.argumentsCondition.accept(),
+        backingEffect = conditionalEffect.returnsEffect.toEffect(),
+        backingCondition = conditionalEffect.argumentsCondition.toCondition(),
     )
-
-    override fun visitValueParameterReference(
-        valueParameterReference: ConeValueParameterReference,
-        data: Unit
-    ): KaContractParameterValue = visitValueParameterReference(valueParameterReference)
 
     override fun visitBooleanValueParameterReference(
         booleanValueParameterReference: ConeBooleanValueParameterReference,
         data: Unit
-    ): KaContractBooleanValueParameterExpression {
-        val parameterValue = visitValueParameterReference(booleanValueParameterReference)
-        return KaFirContractBooleanValueParameterExpression(parameterValue)
-    }
+    ): KaContractBooleanValueParameterExpression =
+        KaFirContractBooleanValueParameterExpression(booleanValueParameterReference.toParameterValue())
 
-    private fun visitValueParameterReference(valueParameterReference: ConeValueParameterReference): KaContractParameterValue {
-        val parameterSymbol = when (val index = valueParameterReference.parameterIndex) {
+    /**
+     * Returns the value this reference points to: a value or context parameter, the extension receiver, or the containing
+     * class for the dispatch receiver.
+     *
+     * Use it instead of [toCondition] wherever a [KaContractParameterValue] is expected: a reference to a `Boolean`
+     * parameter is a [ConeBooleanValueParameterReference] there too, which [toCondition] turns into a
+     * [KaContractBooleanValueParameterExpression].
+     */
+    private fun ConeValueParameterReference.toParameterValue(): KaContractParameterValue {
+        val parameterSymbol = when (val index = parameterIndex) {
             -1 -> firFunctionSymbol.receiverParameter
                 ?: context(analysisSession) {
                     val containingClass = firFunctionSymbol.containingDeclaration
@@ -186,8 +187,9 @@ private class ConeContractDescriptionElementToAnalysisApi(
         return KaFirContractExplicitParameterValue(parameterSymbol)
     }
 
-    // Util function to avoid hard coding names of the classes. Type inference will do a better job figuring out the best type to cast to.
-    // This visitor isn't type-safe anyway
-    private inline fun <reified T> ConeContractDescriptionElement.accept() =
-        accept(this@ConeContractDescriptionElementToAnalysisApi, Unit) as T
+    private fun ConeEffectDeclaration.toEffect(): KaContractEffectDeclaration =
+        accept(this@ConeContractDescriptionElementToAnalysisApi, Unit) as KaContractEffectDeclaration
+
+    private fun ConeBooleanExpression.toCondition(): KaContractBooleanExpression =
+        accept(this@ConeContractDescriptionElementToAnalysisApi, Unit) as KaContractBooleanExpression
 }
