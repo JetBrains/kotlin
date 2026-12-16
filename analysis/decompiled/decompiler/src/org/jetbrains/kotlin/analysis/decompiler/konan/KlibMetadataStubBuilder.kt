@@ -31,7 +31,10 @@ object KlibMetadataStubBuilder : KotlinMetadataStubBuilder() {
         content: ByteArray?,
     ): FileWithMetadata? {
         val klibMetadataLoadingCache = KlibLoadingMetadataCache.getInstance()
-        val [fragment, version] = klibMetadataLoadingCache.getCachedPackageFragmentWithVersion(virtualFile)
+        val [fragment, version] = klibMetadataLoadingCache.getCachedPackageFragmentWithVersion(
+            packageFragmentFile = virtualFile,
+            fileContent = content,
+        )
         if (fragment == null || version == null) return null
         if (!version.isCompatibleWithCurrentCompilerVersion()) {
             return FileWithMetadata.Incompatible(version)

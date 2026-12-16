@@ -36,7 +36,14 @@ class KlibLoadingMetadataCache {
     private val packageFragmentCache = ContainerUtil.createConcurrentWeakValueMap<CacheKey, CacheValue<ProtoBuf.PackageFragment>>()
     private val libraryMetadataVersionCache = ContainerUtil.createConcurrentWeakValueMap<CacheKey, CacheValue<MetadataVersion>>()
 
-    fun getCachedPackageFragment(packageFragmentFile: VirtualFile): ProtoBuf.PackageFragment? {
+    fun getCachedPackageFragment(packageFragmentFile: VirtualFile): ProtoBuf.PackageFragment? =
+        getCachedPackageFragment(packageFragmentFile, fileContent = null)
+
+    /**
+     * @param fileContent the current content of [packageFragmentFile] if the caller already has it.
+     * Otherwise, the file is read on a cache miss.
+     */
+    fun getCachedPackageFragment(packageFragmentFile: VirtualFile, fileContent: ByteArray?): ProtoBuf.PackageFragment? {
         check(packageFragmentFile.extension == KLIB_METADATA_FILE_EXTENSION) {
             "Not a package metadata file: $packageFragmentFile"
         }
@@ -44,12 +51,19 @@ class KlibLoadingMetadataCache {
         return packageFragmentCache.computeIfAbsent(
             CacheKey(packageFragmentFile)
         ) {
-            CacheValue(computePackageFragment(packageFragmentFile))
+            CacheValue(computePackageFragment(packageFragmentFile, fileContent))
         }.value
     }
 
-    fun getCachedPackageFragmentWithVersion(packageFragmentFile: VirtualFile): Pair<ProtoBuf.PackageFragment?, MetadataVersion?> {
-        val packageFragment = getCachedPackageFragment(packageFragmentFile) ?: return null to null
+    /**
+     * @param fileContent the current content of [packageFragmentFile] if the caller already has it.
+     * Otherwise, the file is read on a cache miss.
+     */
+    fun getCachedPackageFragmentWithVersion(
+        packageFragmentFile: VirtualFile,
+        fileContent: ByteArray?,
+    ): Pair<ProtoBuf.PackageFragment?, MetadataVersion?> {
+        val packageFragment = getCachedPackageFragment(packageFragmentFile, fileContent) ?: return null to null
         val version = getCachedMetadataVersion(getKlibLibraryRootForPackageFragment(packageFragmentFile))
         return packageFragment to version
     }
@@ -76,12 +90,12 @@ class KlibLoadingMetadataCache {
         return metadataVersion.isCompatibleWithCurrentCompilerVersion()
     }
 
-    private fun computePackageFragment(packageFragmentFile: VirtualFile): ProtoBuf.PackageFragment? {
+    private fun computePackageFragment(packageFragmentFile: VirtualFile, fileContent: ByteArray?): ProtoBuf.PackageFragment? {
         if (!isMetadataCompatible(getKlibLibraryRootForPackageFragment(packageFragmentFile)))
             return null
 
         return try {
-            parsePackageFragment(packageFragmentFile.contentsToByteArray(false))
+            parsePackageFragment(fileContent ?: packageFragmentFile.contentsToByteArray(false))
         } catch (_: IOException) {
             null
         }
