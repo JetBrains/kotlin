@@ -22,10 +22,16 @@ internal class KotlinImportModelProducer(private val project: Project) {
         add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
         project.importModelUnits().forEach { unit ->
             add(Request(KotlinImportModelIds.COMPILATION_UNIT, compilationUnitRequestParameters(unit)))
-            // TODO KT-92751 KT-92752 Enumerate the runtime and compiler-plugin scopes
-            add(Request(KotlinImportModelIds.DEPENDENCIES, dependenciesRequestParameters(unit)))
+            // TODO KT-92752 Enumerate the compiler-plugin scope
+            add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE))
+            if (unit.runtimeDependencyConfiguration != null) {
+                add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME))
+            }
         }
     }
+
+    private fun dependencyRequest(unit: ImportModelUnit, scope: DependenciesModel.Scope) =
+        Request(KotlinImportModelIds.DEPENDENCIES, dependenciesRequestParameters(unit, scope))
 
     fun serveRequest(modelId: String?, parameters: ByteArray?): ByteArray = try {
         KotlinImportModelSerialization.modelResult(
@@ -86,16 +92,7 @@ internal class KotlinImportModelProducer(private val project: Project) {
         val parsed = parseModelParameters(modelId, parameters) { bytes ->
             DependenciesModel.Parameters.parseFrom(bytes)
         }
-        val unit = resolveRequestedUnit(modelId, parsed.compilationUnitId)
-        if (parsed.scope != DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE) unservableRequest(
-            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
-            "Kotlin import model '$modelId' does not serve scope '${parsed.scopeValue}'",
-        )
-        if (parsed.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) unservableRequest(
-            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
-            "Kotlin import model '$modelId' does not serve coverage '${parsed.coverageValue}'",
-        )
-        return parsed to unit
+        return parsed to resolveRequestedUnit(modelId, parsed.compilationUnitId)
     }
 
     private fun resolveRequestedUnit(modelId: String, requestedUnitId: CompilationUnitId): ImportModelUnit {
@@ -133,10 +130,10 @@ internal fun requiredModelParam(modelId: String, name: String, value: String?): 
     return value
 }
 
-private fun unservableRequest(errorType: Error.Type, message: String): Nothing =
+internal fun unservableRequest(errorType: Error.Type, message: String): Nothing =
     throw UnservableImportModelRequest(errorType, message)
 
-internal class UnservableImportModelRequest(
+private class UnservableImportModelRequest(
     val errorType: Error.Type,
     message: String,
 ) : RuntimeException(message)

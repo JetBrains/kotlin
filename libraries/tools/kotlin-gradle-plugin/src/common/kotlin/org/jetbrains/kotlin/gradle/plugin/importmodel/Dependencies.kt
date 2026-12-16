@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.plugin.importmodel
 
 import org.gradle.api.Project
+import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ComponentSelector
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentSelector
@@ -20,6 +21,7 @@ import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.classpathEntr
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.parameters
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.projectDependency
 import org.jetbrains.kotlin.importmodels.proto.DependenciesModelKt.unresolved
+import org.jetbrains.kotlin.importmodels.proto.Error
 import org.jetbrains.kotlin.importmodels.proto.artifactPath
 import org.jetbrains.kotlin.importmodels.proto.binaryDependency
 import org.jetbrains.kotlin.importmodels.proto.dependenciesModel
@@ -32,10 +34,14 @@ internal fun Project.dependenciesImportModel(
     parameters: DependenciesModel.Parameters,
     unit: ImportModelUnit,
 ): DependenciesModel {
-    // TODO KT-92751 KT-92752 Serve the runtime and compiler-plugin scopes
+    // TODO KT-92752 Serve the compiler-plugin scope
     // TODO KT-92753 Serve LOCAL coverage
+    if (parameters.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) unservableRequest(
+        Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+        "Kotlin import model '${KotlinImportModelIds.DEPENDENCIES}' does not serve coverage '${parameters.coverageValue}'",
+    )
     // Resolving the configuration runs no tasks, so a project's artifact may not be built yet
-    val artifacts = unit.compilation.internal.configurations.compileDependencyConfiguration
+    val artifacts = dependencyConfigurationOf(parameters, unit)
         .incoming.artifactView { view -> view.isLenient = true }
         .artifacts
     val knownRoots = importModelArtifactRoots()
@@ -63,12 +69,31 @@ internal fun Project.dependenciesImportModel(
     }
 }
 
-internal fun dependenciesRequestParameters(unit: ImportModelUnit): ByteArray =
+internal fun dependenciesRequestParameters(unit: ImportModelUnit, scope: DependenciesModel.Scope): ByteArray =
     parameters {
         compilationUnitId = unit.id
-        scope = DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE
+        this.scope = scope
         coverage = DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL
     }.toByteArray()
+
+internal val ImportModelUnit.compileDependencyConfiguration: Configuration
+    get() = compilation.internal.configurations.compileDependencyConfiguration
+
+internal val ImportModelUnit.runtimeDependencyConfiguration: Configuration?
+    get() = compilation.internal.configurations.runtimeDependencyConfiguration
+
+private fun dependencyConfigurationOf(
+    parameters: DependenciesModel.Parameters,
+    unit: ImportModelUnit,
+): Configuration = when (parameters.scope) {
+    DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE -> unit.compileDependencyConfiguration
+    DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME -> unit.runtimeDependencyConfiguration
+    else -> null
+} ?: unservableRequest(
+    Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+    "Kotlin import model '${KotlinImportModelIds.DEPENDENCIES}' does not serve scope '${parameters.scopeValue}' " +
+            "for compilation unit '${unit.id.value}'",
+)
 
 private fun classpathEntryOf(
     artifact: ResolvedArtifactResult,
