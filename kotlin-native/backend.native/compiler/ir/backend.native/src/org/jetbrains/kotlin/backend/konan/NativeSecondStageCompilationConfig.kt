@@ -38,6 +38,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.util.*
 import kotlin.io.path.Path
+import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.name
 
@@ -429,8 +430,6 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         ).build()
     }
 
-    internal val externalDependenciesFile = configuration.externalDependencies?.let(::Path)
-
     val fullExportedNamePrefix: String
         get() = configuration.fullExportedNamePrefix ?: implicitModuleName
 
@@ -634,6 +633,27 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     internal val incrementalCacheDirectory = incrementalCacheRootDirectory?.resolve(userCacheFlavorString)
     internal val dumpBuiltCachesTo = configuration.dumpBuiltCachesTo
 
+    internal val externalLibraries: ExternalLibraries = run {
+        val autoCacheableFrom = configuration.autoCacheableFrom.map(::Path)
+        autoCacheableFrom.forEach {
+            if (!it.isDirectory())
+                configuration.reportCompilationErrorAndThrow("auto cacheable root $it is not found or is not a directory")
+        }
+        // The build system passes the file regardless of whether the caches are enabled, so the file alone must not turn them on.
+        val areCachesManagedByCompiler = autoCacheableFrom.isNotEmpty() || incrementalCacheDirectory != null
+        val externalDependenciesFile = configuration.externalDependencies?.takeIf { areCachesManagedByCompiler }?.let(::Path)
+        val artifacts = when {
+            externalDependenciesFile == null -> emptyList()
+            externalDependenciesFile.exists() -> ExternalLibraries.readArtifacts(externalDependenciesFile)
+            else -> {
+                configuration.report(CliDiagnostics.KONAN_ARGUMENT_WARNING,
+                        "The file with external dependencies $externalDependenciesFile is not found")
+                emptyList()
+            }
+        }
+        ExternalLibraries(autoCacheableFrom, artifacts)
+    }
+
     internal val ignoreCacheReason = when {
         optimizationsEnabled && !enableReleaseBinaryCache -> "with global optimizations"
         forceNativeThreadStateForFunctions != defaultForceNativeThreadStateForFunctions -> "with non-default forceNativeThreadStateForFunctions"
@@ -650,6 +670,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
             systemCacheDirectory = systemCacheDirectory,
             autoCacheDirectory = autoCacheDirectory,
             incrementalCacheDirectory = incrementalCacheDirectory,
+            externalLibraries = externalLibraries,
             target = target,
             produce = produce
     )
