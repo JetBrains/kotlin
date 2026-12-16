@@ -256,15 +256,7 @@ sealed class CacheMode {
     }
 
     enum class Alias {
-        NO, STATIC_ONLY_DIST, STATIC_EVERYWHERE, INCREMENTAL_PER_FILE, STATIC_USE_HEADERS_EVERYWHERE,
-
-        /**
-         * Temporary fallback for CI configurations which still pass `cacheMode=STATIC_PER_FILE_EVERYWHERE`
-         * to the test builds;
-         * Behaves exactly as [INCREMENTAL_PER_FILE].
-         * Should be reverted once all STATIC_PER_FILE_EVERYWHERE CI configurations are removed.
-         */
-        STATIC_PER_FILE_EVERYWHERE
+        NO, STATIC_ONLY_DIST, STATIC_EVERYWHERE, INCREMENTAL_PER_FILE, STATIC_USE_HEADERS_EVERYWHERE
     }
 
     companion object {
