@@ -152,10 +152,36 @@ class CleanableWeakValueReferenceCacheLincheckTest {
     }
 
     @Test
-    fun modelCheckingTest() = ModelCheckingOptions().sequentialSpecification(SequentialSpecification::class.java).check(this::class)
+    fun modelCheckingTest() = ModelCheckingOptions()
+        .iterations(ITERATIONS)
+        .invocationsPerIteration(INVOCATIONS_PER_ITERATION)
+        .sequentialSpecification(SequentialSpecification::class.java)
+        .check(this::class)
 
     @Test
-    fun stressTest() = StressOptions().sequentialSpecification(SequentialSpecification::class.java).check(this::class)
+    fun stressTest() = StressOptions()
+        .iterations(ITERATIONS)
+        .invocationsPerIteration(INVOCATIONS_PER_ITERATION)
+        .sequentialSpecification(SequentialSpecification::class.java)
+        .check(this::class)
+
+    private companion object {
+        /**
+         * The number of Lincheck iterations in [modelCheckingTest] and [stressTest].
+         *
+         * We run the tests with reduced budgets instead of Lincheck's defaults (100 iterations with 10,000 invocations each), which take
+         * minutes. When `put`, `computeIfAbsent`, or `remove` of the cache are made non-atomic, model checking finds each violation within
+         * the first 10 iterations, and stress testing within its first iterations. The reduced budgets leave ample headroom, while both
+         * tests finish in seconds.
+         */
+        const val ITERATIONS = 50
+
+        /**
+         * The number of invocations per Lincheck iteration in [modelCheckingTest] and [stressTest]. See [ITERATIONS] for the choice of the
+         * budgets.
+         */
+        const val INVOCATIONS_PER_ITERATION = 1000
+    }
 }
 
 class ValueWithCleanupGenerator(randomProvider: RandomProvider, configuration: String) : ParameterGenerator<ValueWithCleanup> {
