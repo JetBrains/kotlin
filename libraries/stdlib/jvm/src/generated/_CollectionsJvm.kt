@@ -51,7 +51,7 @@ public actual fun <T> Iterable<T>.toList(): List<T> {
     if (this is Collection) {
         if (isEmpty()) return emptyList()
         @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
-        return (this as java.util.Collection<T>).toArray().let { array ->
+        return (this as java.util.Collection<T>).toArray().copyOf().let { array ->
             when (array.size) {
                 0 -> emptyList()
                 1 -> listOf(array[0])
