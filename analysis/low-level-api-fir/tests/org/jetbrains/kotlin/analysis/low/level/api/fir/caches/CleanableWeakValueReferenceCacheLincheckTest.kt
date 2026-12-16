@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.caches
 
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LINCHECK_RESOURCE_LOCK
 import org.jetbrains.kotlin.analysis.low.level.api.fir.caches.cleanable.CleanableWeakValueReferenceCache
 import org.jetbrains.kotlinx.lincheck.RandomProvider
 import org.jetbrains.kotlinx.lincheck.annotations.Operation
@@ -16,6 +17,7 @@ import org.jetbrains.kotlinx.lincheck.strategy.managed.modelchecking.ModelChecki
 import org.jetbrains.kotlinx.lincheck.strategy.stress.StressOptions
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.ResourceLock
 import java.io.Serializable
 
 /**
@@ -45,6 +47,7 @@ import java.io.Serializable
  */
 @Param(name = "value", gen = ValueWithCleanupGenerator::class)
 @Disabled("KT-75018 Analysis API: Flaky failures in `CleanableWeakValueReferenceCacheLincheckTest`")
+@ResourceLock(LINCHECK_RESOURCE_LOCK)
 class CleanableWeakValueReferenceCacheLincheckTest {
     private val cache = CleanableWeakValueReferenceCache<Int, ValueWithCleanup> { it.cleanupMarker }
 

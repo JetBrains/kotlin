@@ -14,6 +14,7 @@ import org.jetbrains.kotlinx.lincheck.check
 import org.jetbrains.kotlinx.lincheck.paramgen.IntGen
 import org.jetbrains.kotlinx.lincheck.strategy.managed.modelchecking.ModelCheckingOptions
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.ResourceLock
 
 private object TestKey0 : FirDeclarationDataKey()
 private object TestKey1 : FirDeclarationDataKey()
@@ -33,6 +34,7 @@ private var FirDeclarationAttributes.attribute4: Int? by FirDeclarationDataRegis
  */
 @Param(name = "attribute", gen = IntGen::class, conf = "0:4")
 @Param(name = "value", gen = IntGen::class, conf = "0:9")
+@ResourceLock(LINCHECK_RESOURCE_LOCK)
 class FirDeclarationAttributesLincheckTest {
     private val attributes = FirDeclarationAttributes()
 
