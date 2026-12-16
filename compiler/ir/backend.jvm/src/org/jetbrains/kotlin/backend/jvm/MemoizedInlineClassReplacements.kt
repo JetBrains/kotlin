@@ -320,7 +320,7 @@ class MemoizedInlineClassReplacements(
                             origin = IrDeclarationOrigin.MOVED_DISPATCH_RECEIVER,
                             kind = IrParameterKind.Regular,
                             // The type parameters of class are still there, we don't need to remap them,
-                            // but copy to assumed that they are copied from the scope of passed value parameter
+                            // but `copyTo` assumed that they are copied from the scope of passed value parameter
                             typeParametersMapping = function.parentAsClass.typeParameters.associateBy { it },
                         )
                     }

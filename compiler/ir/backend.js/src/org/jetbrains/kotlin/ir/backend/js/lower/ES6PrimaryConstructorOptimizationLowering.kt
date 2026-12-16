@@ -74,10 +74,11 @@ internal class ES6PrimaryConstructorOptimizationLowering(private val context: Js
             isPrimary = true
             origin = IrDeclarationOrigin.DEFINED
         }.also { constructor ->
-            constructor.copyAnnotationsFrom(original)
-            constructor.copyFunctionSignatureFrom(original)
-            constructor.parameters = nonDispatchParameters
             constructor.parent = irClass
+            constructor.copyAnnotationsFrom(original)
+            constructor.copyParametersFrom(original)
+            constructor.returnType = original.returnType.remapTypeParameters(original, irClass)
+            constructor.parameters = nonDispatchParameters
             constructor.effects = original.effects
 
             if (irClass.isExported(backendContext)) {
