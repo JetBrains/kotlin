@@ -63,6 +63,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.org.objectweb.asm.*
 import org.jetbrains.org.objectweb.asm.commons.Method
 import java.io.File
+import java.util.IdentityHashMap
 
 class ClassCodegen private constructor(
     val irClass: IrClass,
@@ -86,7 +87,13 @@ class ClassCodegen private constructor(
     private val config: JvmBackendConfig = context.config
 
     private val innerClasses = mutableSetOf<IrClass>()
+
+    // In parallel codegen, the inliner can use this class's mappers from another file's thread.
+    private val cacheMappings = (context.configuration.parallelBackendThreads ?: 1) == 1
+
     val typeMapper = object : IrTypeMapper(context) {
+        private val erasedTypes = if (cacheMappings) IdentityHashMap<TypeMappingMode, IdentityHashMap<IrType, Type>>() else null
+
         override fun mapType(type: IrType, mode: TypeMappingMode, sw: JvmSignatureWriter?, materialized: Boolean): Type {
             var t = type
             while (t.isArray()) {
@@ -96,11 +103,17 @@ class ClassCodegen private constructor(
             if (materialized) {
                 t.classOrNull?.owner?.let(::addInnerClassInfo)
             }
-            return super.mapType(type, mode, sw, materialized)
+            if (erasedTypes == null || sw != null && !sw.skipGenericSignature()) {
+                return super.mapType(type, mode, sw, materialized)
+            }
+            val byType = erasedTypes.getOrPut(mode) { IdentityHashMap() }
+            val result = byType.getOrPut(type) { super.mapType(type, mode, null, materialized) }
+            sw?.writeAsmType(result)
+            return result
         }
     }
 
-    val methodSignatureMapper = MethodSignatureMapper(context, typeMapper)
+    val methodSignatureMapper = MethodSignatureMapper(context, typeMapper, cacheMappings)
 
     val type: Type = typeMapper.mapClass(irClass)
 

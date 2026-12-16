@@ -40,10 +40,19 @@ import org.jetbrains.org.objectweb.asm.Handle
 import org.jetbrains.org.objectweb.asm.Opcodes
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.commons.Method
+import java.util.IdentityHashMap
 
-class MethodSignatureMapper(private val context: JvmBackendContext, private val typeMapper: IrTypeMapper) {
+class MethodSignatureMapper(
+    private val context: JvmBackendContext,
+    private val typeMapper: IrTypeMapper,
+    cacheMappings: Boolean,
+) {
+    constructor(context: JvmBackendContext, typeMapper: IrTypeMapper) : this(context, typeMapper, cacheMappings = false)
+
     private val typeSystem: IrTypeSystemContext = typeMapper.typeSystem
     private val specialBuiltins: SpecialBuiltinsMapping = SpecialBuiltinsMapping(typeMapper, this)
+    private val signatureCache = if (cacheMappings) IdentityHashMap<IrFunction, JvmMethodSignature>() else null
+    private val callCache = if (cacheMappings) IdentityHashMap<IrSimpleFunction, IrCallableMethod>() else null
 
     fun mapAsmMethod(function: IrFunction): Method =
         mapSignatureSkipGeneric(function).asmMethod
@@ -213,7 +222,7 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
         mapSignature(function, skipGenericSignature = true, materialized = false)
 
     fun mapSignatureSkipGeneric(function: IrFunction): JvmMethodSignature =
-        mapSignature(function, true)
+        signatureCache?.getOrPut(function) { mapSignature(function, true) } ?: mapSignature(function, true)
 
     fun mapSignatureWithGeneric(function: IrFunction): JvmMethodGenericSignature =
         mapSignature(function, false)
@@ -372,11 +381,15 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
     // TODO get rid of 'caller' argument
     fun mapToCallableMethod(expression: IrCall, caller: IrFunction?): IrCallableMethod {
         val callee = expression.symbol.owner
+        val isSuperCall = expression.superQualifierSymbol != null
+        val isBridgeCall = caller?.isBridge() == true
+        val cache = callCache?.takeUnless { isSuperCall || isBridgeCall }
+        cache?.get(callee)?.let { return it }
+
         val calleeParent = expression.superQualifierSymbol?.owner ?: callee.parentAsClass
         val owner = typeMapper.mapOwner(calleeParent)
 
         val isInterface = calleeParent.isJvmInterface
-        val isSuperCall = expression.superQualifierSymbol != null
 
         val invokeOpcode = when {
             callee.dispatchReceiverParameter == null -> Opcodes.INVOKESTATIC
@@ -389,7 +402,7 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
         val declaration =
             if (isSuperCall) resolveSuperCallOfFakeOverride(callee) else findSuperDeclaration(callee)
         val signature =
-            if (caller != null && caller.isBridge()) {
+            if (isBridgeCall) {
                 // Do not remap special builtin methods when called from a bridge. The bridges are there to provide the
                 // remapped name or signature and forward to the actually declared method.
                 mapSignatureSkipGeneric(declaration)
@@ -398,7 +411,9 @@ class MethodSignatureMapper(private val context: JvmBackendContext, private val 
                     ?: mapSignatureSkipGeneric(declaration)
             }
 
-        return IrCallableMethod(owner, invokeOpcode, signature, isInterface, declaration.returnType)
+        val method = IrCallableMethod(owner, invokeOpcode, signature, isInterface, declaration.returnType)
+        cache?.put(callee, method)
+        return method
     }
 
     // We need to resolve fake override, i.e. find the actual implementation that will be called, because super call should always invoke
