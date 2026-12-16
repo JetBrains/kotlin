@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.resolve.inference.model.ConeExplicitTypeParamete
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.FirUnstableSmartcastTypeScope
 import org.jetbrains.kotlin.fir.scopes.ProcessorAction
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.scopes.processOverriddenFunctions
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -984,6 +985,7 @@ internal object CheckVisibility : ResolutionStage() {
             sink.yieldVisibilityError(candidate.callInfo)
         } else {
             // TODO (KT-92010): typealias-to-sam case is missed
+            @OptIn(DelicateConstructorApi::class)
             (declaration as? FirConstructor)?.typeAliasConstructorInfo?.typeAliasSymbol?.let { typeAlias ->
                 if (!visibilityChecker.isVisible(typeAlias.fir, candidate)) {
                     sink.yieldVisibilityError(candidate.callInfo)
@@ -1090,6 +1092,7 @@ internal object CheckHiddenDeclaration : ResolutionStage() {
             return
         }
 
+        @OptIn(DelicateConstructorApi::class)
         if (symbol.isDeprecatedHidden(candidate.callInfo) ||
             // TODO: KT-86427. We only report diagnostics for fake typealias constructors here and miss the real constructors.
             //  We also miss typealias-to-SAM constructors.

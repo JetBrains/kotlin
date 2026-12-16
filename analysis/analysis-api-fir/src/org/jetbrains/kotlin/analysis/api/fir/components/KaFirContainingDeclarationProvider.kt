@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.fir.declarations.FirScript
 import org.jetbrains.kotlin.fir.resolve.calls.FirSimpleSyntheticPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -91,6 +92,7 @@ internal fun computeContainingDeclaration(symbol: KaSymbol): KaDeclarationSymbol
         }
 
         is KaCallableSymbol -> {
+            @OptIn(DelicateConstructorApi::class)
             val typeAliasForConstructor = (firSymbol as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol
             if (typeAliasForConstructor != null) {
                 return firSymbolBuilder.classifierBuilder.buildTypeAliasSymbol(typeAliasForConstructor)

@@ -812,6 +812,7 @@ fun createConeDiagnosticForCandidateWithError(
             val session = candidate.callInfo.session
 
             // TODO (KT-92010): typealias-to-sam case is missed
+            @OptIn(DelicateConstructorApi::class)
             (symbol as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.let {
                 if (!session.visibilityChecker.isVisible(it.fir, candidate)) {
                     return ConeVisibilityError(it)

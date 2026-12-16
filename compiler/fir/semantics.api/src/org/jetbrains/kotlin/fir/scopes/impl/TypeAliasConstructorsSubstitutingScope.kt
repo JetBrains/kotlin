@@ -32,6 +32,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 
+// See KT-86428, KT-92047, KT-92053 for examples of problematic uses
+@RequiresOptIn("When using declarations marked by DelicateConstructorApi, don't forget to consider SAM constructors.")
+annotation class DelicateConstructorApi
+
 private object TypeAliasConstructorInfoKey : FirDeclarationDataKey()
 
 data class TypeAliasConstructorInfo<T : FirFunction>(
@@ -44,14 +48,10 @@ data class TypeAliasConstructorInfo<T : FirFunction>(
     }
 }
 
-/**
- * **NB!** When using this attribute, please consider typealias-to-SAM case.
- */
+@DelicateConstructorApi
 var <T : FirFunction> T.typeAliasConstructorInfo: TypeAliasConstructorInfo<T>? by FirDeclarationDataRegistry.data(TypeAliasConstructorInfoKey)
 
-/**
- * **NB!** When using this attribute, please consider typealias-to-SAM case.
- */
+@DelicateConstructorApi
 val FirFunctionSymbol<*>.typeAliasConstructorInfo: TypeAliasConstructorInfo<*>?
     get() = fir.typeAliasConstructorInfo
 
@@ -62,6 +62,7 @@ val FirFunctionSymbol<*>.typeAliasConstructorInfo: TypeAliasConstructorInfo<*>?
  * so it should be taken from the original. The original of a typealiased constructor may be a substitution override,
  * but never vice versa, so the typealiased constructor is unwrapped first.
  */
+@OptIn(DelicateConstructorApi::class)
 fun FirFunction.contractOwner(): FirFunction = (typeAliasConstructorInfo?.originalConstructor ?: this).unwrapFakeOverrides()
 
 /**
@@ -216,6 +217,7 @@ class TypeAliasConstructorsSubstitutingScope private constructor(
             // Never treat typealiased constructors as class members, they can be only an extension or a regular function
             dispatchReceiverType = null
         }.apply {
+            @OptIn(DelicateConstructorApi::class)
             typeAliasConstructorInfo = TypeAliasConstructorInfo(
                 originalConstructor,
                 typeAliasSymbol,
