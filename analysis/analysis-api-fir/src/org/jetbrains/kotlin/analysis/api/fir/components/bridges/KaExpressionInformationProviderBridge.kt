@@ -46,4 +46,5 @@ private fun KaEndpointWhenMissingCase.toLegacyCase(): KaWhenMissingCase = when (
     is KaEndpointWhenMissingCase.TypeCase -> KaWhenMissingCase.TypeCase(classId, isObject, ownTypeParameterCount)
     is KaEndpointWhenMissingCase.EnumEntryCase -> KaWhenMissingCase.EnumEntryCase(callableId)
     KaEndpointWhenMissingCase.UnknownCase -> KaWhenMissingCase.UnknownCase
+    else -> error("Unexpected missing case: $this")
 }

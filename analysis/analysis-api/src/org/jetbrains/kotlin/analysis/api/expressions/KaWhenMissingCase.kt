@@ -57,4 +57,13 @@ public sealed class KaWhenMissingCase {
      */
     @KaExperimentalApi
     public object UnknownCase : KaWhenMissingCase()
+
+    /**
+     * Exists only to keep `when` expressions over [KaWhenMissingCase] non-exhaustive,
+     * so that new cases can be added later without breaking clients.
+     * This case is never reported.
+     */
+    @Suppress("unused")
+    @KaExperimentalApi
+    private data object FutureCase : KaWhenMissingCase()
 }

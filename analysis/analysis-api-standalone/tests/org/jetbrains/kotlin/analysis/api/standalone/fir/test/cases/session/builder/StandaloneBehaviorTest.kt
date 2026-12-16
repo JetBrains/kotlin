@@ -264,6 +264,7 @@ class StandaloneBehaviorTest : AbstractStandaloneTest() {
                         }
                         is KaWhenMissingCase.EnumEntryCase -> missingCase.callableId.asSingleFqName().toString()
                         KaWhenMissingCase.UnknownCase -> "else"
+                        else -> fail("Unexpected missing case: $missingCase")
                     }
                 }
             }

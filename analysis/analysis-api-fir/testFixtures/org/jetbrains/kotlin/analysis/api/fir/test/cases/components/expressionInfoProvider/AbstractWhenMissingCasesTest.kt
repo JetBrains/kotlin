@@ -44,6 +44,7 @@ abstract class AbstractWhenMissingCasesTest : AbstractAnalysisApiBasedTest() {
         is KaWhenMissingCase.TypeCase -> "TypeCase(${renderType(classId, isObject, ownTypeParameterCount)})"
         is KaWhenMissingCase.EnumEntryCase -> "EnumEntryCase($callableId)"
         KaWhenMissingCase.UnknownCase -> "UnknownCase"
+        else -> error("Unexpected missing case: $this")
     }
 
     private fun KaLegacyWhenMissingCase.render(): String = when (this) {
