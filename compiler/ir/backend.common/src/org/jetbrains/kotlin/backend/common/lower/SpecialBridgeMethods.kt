@@ -112,6 +112,8 @@ class SpecialBridgeMethods(val context: CommonBackendContext) {
                 BuiltInWithDifferentJvmName(needsGenericSignature = true, isOverriding = false)
     )
 
+    private val specialMethodWithDefaultNames = specialMethodsWithDefaults.keys.mapTo(HashSet()) { it.name }
+
     val specialMethodNames = (specialMethodsWithDefaults + specialMethods).map { [description] -> description.name }.toHashSet()
     val specialPropertyNames = specialProperties.map { [description] -> description.name }.toHashSet()
 
@@ -123,6 +125,8 @@ class SpecialBridgeMethods(val context: CommonBackendContext) {
             return null
 
         for (overridden in irFunction.allOverridden(includeSelf)) {
+            // This function is called for each call in a module, and it's expensive to make a description for each overridden function.
+            if (overridden.name !in specialMethodWithDefaultNames) continue
             val description = overridden.toDescription()
             specialMethodsWithDefaults[description]?.let {
                 return Pair(overridden, it)
