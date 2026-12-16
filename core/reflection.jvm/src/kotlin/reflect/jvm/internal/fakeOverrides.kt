@@ -74,14 +74,8 @@ internal fun computeFakeOverrideMembersForName(kClass: MemberContainer<*>, name:
     val javaSignatureMode = EqualityMode.JavaSignature(isKotlinClass = kClass.isKotlin)
     val isSpecialBuiltinName = Name.identifier(name).sameAsRenamedInJvmBuiltin
     val result: MutableMembersJavaSignatureMap = HashMap()
-    for (supertype in kClass.supertypes) {
-        val supertypeKClass = supertype.memberContainer
-            ?: error(
-                "Non-denotable supertypes are not possible. " +
-                        "Supertype '$supertype' appears non-denotable in class '$kClass'"
-            )
-        val substitutor = KTypeSubstitutor.create(supertype)
-        for (supertypeMember in getSupertypeMembersByName(supertype, supertypeKClass, name)) { // Recursive call
+    for ((type, klass, substitutor) in kClass.supertypesWithSubstitutors) {
+        for (supertypeMember in getSupertypeMembersByName(type, klass, name)) { // Recursive call
             val member = supertypeMember.createFakeOverride(kClass, substitutor)
             val kotlinSignature = member.toEquatableCallableSignature(EqualityMode.KotlinSignature)
             if (kotlinSignature in declaredKotlinSignatures) continue
@@ -128,10 +122,8 @@ private fun ReflectKCallable<*>.isBuiltinWithDifferentJvmNameOverriddenByKotlinN
 }
 
 internal fun MemberContainer<*>.getFunctionsFromSupertypes(name: String): List<ReflectKFunction> = buildList {
-    for (supertype in supertypes) {
-        val supertypeKClass = supertype.memberContainer ?: continue
-        val substitutor = KTypeSubstitutor.create(supertype)
-        for (supertypeMember in getSupertypeMembersByName(supertype, supertypeKClass, name)) {
+    for ((type, klass, substitutor) in supertypesWithSubstitutors) {
+        for (supertypeMember in getSupertypeMembersByName(type, klass, name)) {
             if (supertypeMember is ReflectKFunction && !supertypeMember.isStatic) {
                 add(supertypeMember.createFakeOverride(this@getFunctionsFromSupertypes, substitutor) as ReflectKFunction)
             }
@@ -227,10 +219,8 @@ internal fun <T : ReflectKCallable<*>> computeOverriddenCallables(
     substituted: Boolean,
 ): Collection<T> {
     val result = mutableListOf<T>()
-    for (supertype in container.supertypes) {
-        val supertypeKClass = supertype.memberContainer ?: continue
-        val substitutor = KTypeSubstitutor.create(supertype)
-        for (supertypeMember in getSupertypeMembersByName(supertype, supertypeKClass, signature.name)) {
+    for ((type, klass, substitutor) in container.supertypesWithSubstitutors) {
+        for (supertypeMember in getSupertypeMembersByName(type, klass, signature.name)) {
             val isSameKind = when (signature.kind) {
                 SignatureKind.FUNCTION -> supertypeMember is ReflectKFunction
                 SignatureKind.PROPERTY, SignatureKind.FIELD_IN_JAVA_CLASS -> supertypeMember is ReflectKProperty<*>

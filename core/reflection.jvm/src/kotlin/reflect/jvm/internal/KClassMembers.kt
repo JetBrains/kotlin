@@ -450,10 +450,8 @@ private fun MemberContainer<*>.searchMethodsByNameWithoutBuiltinMagic(name: Stri
 }
 
 internal fun MemberContainer<*>.getPropertiesFromSupertypes(name: String): List<KProperty1<*, *>> =
-    supertypes.flatMap { supertype ->
-        val supertypeKClass = supertype.memberContainer ?: return@flatMap emptyList()
-        val substitutor = KTypeSubstitutor.create(supertype)
-        supertypeKClass.getMembersByName(name).mapNotNull { property ->
+    supertypesWithSubstitutors.flatMap { (val klass, val substitutor) ->
+        klass.getMembersByName(name).mapNotNull { property ->
             if (property is KProperty1<*, *> && property is ReflectKProperty<*> && property.visibility != KVisibility.PRIVATE)
                 property.createFakeOverride(this, substitutor) as KProperty1<*, *>
             else null
