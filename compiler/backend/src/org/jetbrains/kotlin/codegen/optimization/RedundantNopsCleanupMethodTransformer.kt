@@ -31,6 +31,8 @@ class RedundantNopsCleanupMethodTransformer : MethodTransformer() {
     override fun transform(internalClassName: String, methodNode: MethodNode) {
         LabelNormalizationMethodTransformer().transform(internalClassName, methodNode)
 
+        if (methodNode.instructions.none { it.opcode == Opcodes.NOP }) return
+
         val requiredNops = HashSet<AbstractInsnNode>()
 
         // NOP instruction is required, if it is a sole bytecode instruction in a try-catch block (TCB)
@@ -72,7 +74,7 @@ class RedundantNopsCleanupMethodTransformer : MethodTransformer() {
                 }
             }
 
-            methodNode.instructions.filter { localVarLables.contains(it) || it is LineNumberNode }
+            methodNode.instructions.filter { it is LineNumberNode || it is LabelNode && localVarLables.contains(it) }
         }
 
         for (i in 0..specialLabels.size - 2) {
