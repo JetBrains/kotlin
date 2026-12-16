@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.analysis.jvm.checkers.expression
 
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.SessionHolder
@@ -22,18 +23,22 @@ import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
+import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.FirTypeProjectionWithVariance
-import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isPrimitive
 import org.jetbrains.kotlin.fir.types.isPrimitiveOrNullablePrimitive
 import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
 import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.types.upperBoundIfFlexible
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 object FirJvmIdentitySensitiveCallWithValueTypeObjectChecker : FirFunctionCallChecker(MppCheckerKind.Common) {
     private val synchronizedCallableId = CallableId(FqName("kotlin"), Name.identifier("synchronized"))
@@ -48,7 +53,7 @@ object FirJvmIdentitySensitiveCallWithValueTypeObjectChecker : FirFunctionCallCh
         CallableId(FqName("java.lang.ref"), FqName("Reference"), Name.identifier("refersTo")),
     )
 
-    private val operationsToCheckFirstTypeArgCallableIds = setOf(
+    private val constructorsToCheckFirstTypeArgCallableIds = setOf(
         CallableId(FqName("java.util"), FqName("IdentityHashMap"), Name.identifier("IdentityHashMap")),
         CallableId(FqName("java.util"), FqName("WeakHashMap"), Name.identifier("WeakHashMap")),
     )
@@ -120,17 +125,20 @@ object FirJvmIdentitySensitiveCallWithValueTypeObjectChecker : FirFunctionCallCh
                 }
             }
 
-            in operationsToCheckFirstTypeArgCallableIds -> {
-                val typeArgument = expression.typeArguments.firstOrNull() as? FirTypeProjectionWithVariance ?: return
-                val type = typeArgument.typeRef.coneType.upperBoundIfFlexible()
+            in constructorsToCheckFirstTypeArgCallableIds -> {
+                @OptIn(DelicateConstructorApi::class)
+                val typeAliasInfo = (function as? FirFunctionSymbol<*>)?.typeAliasConstructorInfo
+                val type = expression.resolvedType.fullyExpandedType().typeArguments.firstOrNull()?.type?.upperBoundIfFlexible() ?: return
+                val source = runIf(typeAliasInfo == null) {
+                    expression.typeArguments.firstOrNull()?.source
+                } ?: expression.calleeReference.source
+
                 if (type.isValueType()) {
-                    reporter.reportOn(
-                        typeArgument.source, FirErrors.IDENTITY_SENSITIVE_OPERATIONS_WITH_VALUE_TYPE, type
-                    )
+                    reporter.reportOn(source, FirErrors.IDENTITY_SENSITIVE_OPERATIONS_WITH_VALUE_TYPE, type)
                 } else {
                     ifFutureValueType(type) { (valueType, willBecomeValueLikeAnnotation) ->
                         reporter.reportOn(
-                            typeArgument.source,
+                            source,
                             FirErrors.IDENTITY_SENSITIVE_OPERATION_ON_WILL_BECOME_VALUE_CLASS,
                             valueType,
                             willBecomeValueLikeAnnotation,
