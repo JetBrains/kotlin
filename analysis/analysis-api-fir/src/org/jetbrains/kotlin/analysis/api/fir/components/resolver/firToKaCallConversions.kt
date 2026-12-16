@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.analysis.api.fir.components.*
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirExplicitReceiverValue
 import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirImplicitReceiverValue
+import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirPartiallyAppliedFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirPartiallyAppliedSymbol
+import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirPartiallyAppliedVariableSymbol
 import org.jetbrains.kotlin.analysis.api.fir.resolution.KaFirSmartCastedReceiverValue
 import org.jetbrains.kotlin.analysis.api.fir.utils.KaNonBoundToPsiErrorDiagnostic
 import org.jetbrains.kotlin.analysis.api.fir.utils.asKaDiagnostic
@@ -45,7 +47,7 @@ import org.jetbrains.kotlin.utils.exceptions.logErrorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 context(resolver: KaFirResolver, analysisSession: KaFirSession)
-internal fun FirVariableAssignment.toPartiallyAppliedSymbol(): KaPartiallyAppliedVariableSymbol<KaVariableSymbol>? {
+internal fun FirVariableAssignment.toPartiallyAppliedSymbol(): KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>? {
     val variableRef = calleeReference as? FirResolvedNamedReference ?: return null
     val variableSymbol = variableRef.resolvedSymbol as? FirVariableSymbol<*> ?: return null
     val substitutor = unwrapLValue()?.createConeSubstitutorFromTypeArguments(rootModuleSession) ?: return null
@@ -61,7 +63,7 @@ internal fun FirVariableAssignment.toPartiallyAppliedSymbol(): KaPartiallyApplie
 context(resolver: KaFirResolver, analysisSession: KaFirSession)
 internal fun FirFunctionCall.toPartiallyAppliedSymbol(
     explicitReceiverPsiSupplement: KtExpression? = null,
-): KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>? {
+): KaFirPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>? {
     val operationSymbol = (calleeReference as? FirResolvedNamedReference)?.resolvedSymbol as? FirNamedFunctionSymbol ?: return null
     val substitutor = createConeSubstitutorFromTypeArguments(rootModuleSession) ?: return null
     val explicitReceiver = this.explicitReceiver

@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.psi.KtExpression
 // It is safe since effectively type parameters are the same
 @Suppress("INCONSISTENT_TYPE_PARAMETER_VALUES")
 internal class KaFirImplicitInvokeCall(
-    private val backingPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>,
+    private val backingPartiallyAppliedSymbol: KaFirPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>,
     private val backingArgumentMapping: Map<KtExpression, KaVariableSignature<KaParameterSymbol>>,
     private val backingTypeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,
 ) : KaImplicitInvokeCall, @Suppress("DEPRECATION_ERROR") org.jetbrains.kotlin.analysis.api.resolution.KaSimpleFunctionCall {

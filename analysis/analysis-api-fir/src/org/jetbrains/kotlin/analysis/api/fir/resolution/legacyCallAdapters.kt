@@ -67,13 +67,13 @@ private fun KaFirCallableReferenceCall<*, *>.asLegacyKaCall(): KaCall {
     val partiallyAppliedSymbol = backingPartiallyAppliedSymbol
     return when (partiallyAppliedSymbol.symbol) {
         is KaFunctionSymbol -> KaFirSimpleFunctionCall(
-            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
+            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
             backingArgumentMapping = emptyMap(),
             backingTypeArgumentsMapping = typeArgumentsMapping,
         )
 
         is KaVariableSymbol -> KaFirSimpleVariableAccessCall(
-            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
             backingTypeArgumentsMapping = typeArgumentsMapping,
             backingKind = KaFirVariableReadAccess,
             backingIsContextSensitive = false,
