@@ -1,6 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92809
-// LANGUAGE: +ReferencesToSyntheticJavaProperties, +ReportMissingDiagnosticsOnJavaDeclarations
+// LANGUAGE_FEATURE_TOGGLED: ReportMissingDiagnosticsOnJavaDeclarations
+// LANGUAGE: +ReferencesToSyntheticJavaProperties
 
 // FILE: markers.kt
 @RequiresOptIn
@@ -82,61 +83,61 @@ public class J<T> {
 fun <T> id(t: T): T = t
 
 fun returnTypes(j: J<String>) {
-    j.getFlexible()
+    j.<!OPT_IN_USAGE_ERROR!>getFlexible<!>()
     j.<!OPT_IN_USAGE_ERROR!>getNotNull<!>()
     j.<!OPT_IN_USAGE_ERROR!>getNullable<!>()
-    j.getWarning()
-    j.getNested()
+    j.<!OPT_IN_USAGE!>getWarning<!>()
+    j.<!OPT_IN_USAGE_ERROR!>getNested<!>()
     j.unmarked()
 }
 
 fun properties(j: J<String>) {
-    j.flexible
-    j.flexible = null
+    j.<!OPT_IN_USAGE_ERROR!>flexible<!>
+    j.<!OPT_IN_USAGE_ERROR!>flexible<!> = null
     j.<!OPT_IN_USAGE_ERROR!>notNull<!>
     j.<!OPT_IN_USAGE_ERROR!>nullable<!>
-    j.warning
-    j.nested
+    j.<!OPT_IN_USAGE!>warning<!>
+    j.<!OPT_IN_USAGE_ERROR!>nested<!>
     j.<!OPT_IN_USAGE_ERROR!>markedGetterWithMarkedType<!>
-    j.field
-    j.field = null
-    J.staticField
+    j.<!OPT_IN_USAGE_ERROR!>field<!>
+    j.<!OPT_IN_USAGE_ERROR!>field<!> = null
+    J.<!OPT_IN_USAGE_ERROR!>staticField<!>
 }
 
 fun typeArguments(j: J<String>) {
-    j.flexibleArgument
-    j.list()
-    j.array()
-    j.wildcard()
+    j.<!OPT_IN_USAGE_ERROR!>flexibleArgument<!>
+    j.<!OPT_IN_USAGE_ERROR!>list<!>()
+    j.<!OPT_IN_USAGE_ERROR!>array<!>()
+    j.<!OPT_IN_USAGE_ERROR!>wildcard<!>()
     j.star()
     j.raw()
 }
 
 fun parameters(j: J<String>) {
-    j.parameter(null)
-    j.varargs()
+    j.<!OPT_IN_USAGE_ERROR!>parameter<!>(null)
+    j.<!OPT_IN_USAGE_ERROR!>varargs<!>()
     j.<!OPT_IN_USAGE_ERROR!>flexibleAndNotNull<!>(null)
     j.sam {}
-    j.sam { it }
-    J<String>(null)
+    j.sam { <!OPT_IN_USAGE_ERROR!>it<!> }
+    <!OPT_IN_USAGE_ERROR!>J<!><String>(null)
     J<String>()
 }
 
 fun substituted(j: <!OPT_IN_USAGE_ERROR!>J<<!OPT_IN_USAGE_ERROR!>Marked<!>><!>) {
-    <!OPT_IN_USAGE_ERROR!>j<!>.getGeneric()
-    <!OPT_IN_USAGE_ERROR!>j<!>.generic
+    <!OPT_IN_USAGE_ERROR!>j<!>.<!OPT_IN_USAGE_ERROR!>getGeneric<!>()
+    <!OPT_IN_USAGE_ERROR!>j<!>.<!OPT_IN_USAGE_ERROR!>generic<!>
 }
 
 fun inferred(j: J<String>) {
-    val local = j.flexible
-    local
-    id(j.flexible)
+    val local = j.<!OPT_IN_USAGE_ERROR!>flexible<!>
+    <!OPT_IN_USAGE_ERROR!>local<!>
+    <!OPT_IN_USAGE_ERROR!>id<!>(j.<!OPT_IN_USAGE_ERROR!>flexible<!>)
 }
 
 fun callableReferences(j: J<String>) {
-    j::getFlexible
-    j::flexible
-    j::parameter
+    j::<!OPT_IN_USAGE_ERROR!>getFlexible<!>
+    j::<!OPT_IN_USAGE_ERROR!>flexible<!>
+    j::<!OPT_IN_USAGE_ERROR!>parameter<!>
 }
 
 @OptIn(E::class, W::class)
@@ -153,7 +154,7 @@ fun propagated(j: J<String>) {
 }
 
 fun rawTypeOfMarkedClass(j: J<String>) {
-    j.rawMarked()
+    j.<!OPT_IN_USAGE_ERROR!>rawMarked<!>()
 }
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, assignment, callableReference, classDeclaration, classReference,

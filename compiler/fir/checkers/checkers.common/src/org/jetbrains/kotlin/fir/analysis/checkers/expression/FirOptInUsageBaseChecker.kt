@@ -325,11 +325,16 @@ object FirOptInUsageBaseChecker {
         result: SmartSet<Experimentality>,
         visited: MutableSet<FirBasedSymbol<*>> = mutableSetOf(),
     ) {
-        if (this !is ConeClassLikeType) return
-        lookupTag.toSymbol()?.loadExperimentalities(
+        val type = when {
+            // The upper bound of a raw type is star-projected, so the bounds of its type parameters are not reported.
+            this is ConeFlexibleType && LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isEnabled() -> upperBound
+            else -> this
+        }
+        if (type !is ConeClassLikeType) return
+        type.lookupTag.toSymbol()?.loadExperimentalities(
             result, visited, fromSetter = false, fromSupertype = false
         )
-        fullyExpandedType().typeArguments.forEach {
+        type.fullyExpandedType().typeArguments.forEach {
             if (!it.isStarProjection) it.type?.addExperimentalities(result, visited)
         }
     }
