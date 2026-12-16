@@ -8,31 +8,43 @@
 package org.jetbrains.kotlin.buildtools.internal.daemon
 
 import kotlinx.serialization.*
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges.*
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetId
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
 import org.jetbrains.kotlin.buildtools.api.js.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.jvm.AccessibleClassSnapshot
-import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshot
-import org.jetbrains.kotlin.buildtools.api.jvm.ClasspathEntrySnapshot
 import org.jetbrains.kotlin.buildtools.api.jvm.InaccessibleClassSnapshot
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
+import org.jetbrains.kotlin.buildtools.internal.AccessibleClassSnapshotImpl
+import org.jetbrains.kotlin.buildtools.internal.ClasspathEntrySnapshotImpl
 import org.jetbrains.kotlin.buildtools.internal.CompilationStartedEvent
 import org.jetbrains.kotlin.buildtools.internal.CompileIterationEvent
 import org.jetbrains.kotlin.buildtools.internal.FileCompilationReasonBasic
+import org.jetbrains.kotlin.buildtools.internal.InaccessibleClassSnapshotImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmSnapshotBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocation
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageLocationWithRange
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.daemon.common.serialization.AbsolutePathAsStringSerializer
+import org.jetbrains.kotlin.incremental.classpathDiff.JavaClassSnapshot
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import java.nio.file.Path
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.reflect.typeOf
+import org.jetbrains.kotlin.buildtools.api.jvm.AccessibleClassSnapshot as BtaAccessibleClassSnapshot
+import org.jetbrains.kotlin.buildtools.api.jvm.ClassSnapshot as BtaClassSnapshot
+import org.jetbrains.kotlin.buildtools.api.jvm.InaccessibleClassSnapshot as BtaInaccessibleClassSnapshot
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule as WasmIncrementalModule
 
 
@@ -134,17 +146,51 @@ internal sealed interface CompilerMessageSourceLocationSurrogate {
 }
 
 // region Jvm IC
-@Serializer(forClass = AccessibleClassSnapshot::class)
-public object AccessibleClassSnapshotSerializer
+internal object ClasspathEntrySnapshotSerializer : KSerializer<ClasspathEntrySnapshotImpl> {
+    override val descriptor: SerialDescriptor = buildClassSerialDescriptor(ClasspathEntrySnapshotImpl::class.java.name)
 
-@Serializer(forClass = InaccessibleClassSnapshot::class)
-public object InaccessibleClassSnapshotSerializer
+    override fun serialize(encoder: Encoder, value: ClasspathEntrySnapshotImpl) {
+        val surrogateMap =
+            value.classSnapshots.mapValues { entry ->
+                when (val snapshot = entry.value) {
+                    is AccessibleClassSnapshot -> AccessibleClassSnapshotImpl(snapshot.classAbiHash)
+                    is InaccessibleClassSnapshot -> InaccessibleClassSnapshotImpl
+                }
+            }
 
-@Serializer(forClass = ClassSnapshot::class)
-public object ClassSnapshotSerializer
+        encoder.encodeSerializableValue(serializer(typeOf<Map<String, BtaClassSnapshot>>()), surrogateMap)
+    }
 
-@Serializer(forClass = ClasspathEntrySnapshot::class)
-public object ClasspathEntrySnapshotSerializer
+    override fun deserialize(decoder: Decoder): ClasspathEntrySnapshotImpl {
+        val surrogateMap: Map<String, BtaClassSnapshot> = decoder.decodeSerializableValue(serializer())
+        val originMap = LinkedHashMap<String, org.jetbrains.kotlin.incremental.classpathDiff.ClassSnapshot>(surrogateMap.size)
+        for (entry in surrogateMap) {
+            val path = entry.key
+            val snapshotSurrogate = entry.value
+            originMap[path] = when (snapshotSurrogate) {
+                is AccessibleClassSnapshot -> {
+                    val classId = ClassId(
+                        FqName(path.substringBeforeLast("/", "").replace("/", ".")),
+                        FqName(path.substringAfterLast("/").removeSuffix(".class")),
+                        false
+                    )
+                    JavaClassSnapshot(classId, snapshotSurrogate.classAbiHash, null, emptyList())
+                }
+                is BtaInaccessibleClassSnapshot -> org.jetbrains.kotlin.incremental.classpathDiff.InaccessibleClassSnapshot
+            }
+        }
+        return ClasspathEntrySnapshotImpl(org.jetbrains.kotlin.incremental.classpathDiff.ClasspathEntrySnapshot(originMap))
+    }
+}
+
+@Serializer(forClass = BtaAccessibleClassSnapshot::class)
+public object BtaAccessibleClassSnapshotSerializer
+
+@Serializer(forClass = BtaInaccessibleClassSnapshot::class)
+public object BtaInaccessibleClassSnapshotSerializer
+
+@Serializer(forClass = BtaClassSnapshot::class)
+public object BtaClassSnapshotSerializer
 
 @Serializable
 private sealed interface SourcesChangesSurrogate {
@@ -451,3 +497,46 @@ internal object AtomicBooleanSerializer : KSerializer<AtomicBoolean> {
 
     override fun deserialize(decoder: Decoder): AtomicBoolean = AtomicBoolean(decoder.decodeBoolean())
 }
+
+// region ABI / BCV
+@Serializable
+private class KlibTargetIdSurrogate(
+    val targetType: KlibTargetType,
+    val customizedName: String,
+)
+
+internal object KlibTargetIdSerializer : KSerializer<KlibTargetId> {
+    override val descriptor: SerialDescriptor =
+        KlibTargetIdSurrogate.serializer().descriptor
+
+    override fun serialize(encoder: Encoder, value: KlibTargetId) {
+        val surrogate = KlibTargetIdSurrogate(
+            targetType = value.targetType,
+            customizedName = value.customizedName,
+        )
+        encoder.encodeSerializableValue(KlibTargetIdSurrogate.serializer(), surrogate)
+    }
+
+    override fun deserialize(decoder: Decoder): KlibTargetId {
+        val surrogate = decoder.decodeSerializableValue(KlibTargetIdSurrogate.serializer())
+        return KlibTargetId(
+            targetType = surrogate.targetType,
+            customizedName = surrogate.customizedName,
+        )
+    }
+}
+
+internal object PathIterableAsListSerializer : KSerializer<Iterable<Path>> {
+    private val listSerializer = ListSerializer(AbsolutePathAsStringSerializer)
+    override val descriptor: SerialDescriptor = SerialDescriptor("Iterable<Path>", listSerializer.descriptor)
+
+    override fun serialize(encoder: Encoder, value: Iterable<Path>) {
+        encoder.encodeSerializableValue(ListSerializer(AbsolutePathAsStringSerializer), value.toList())
+    }
+
+    override fun deserialize(decoder: Decoder): Iterable<Path> {
+        return decoder.decodeSerializableValue(listSerializer)
+    }
+
+}
+// endregion

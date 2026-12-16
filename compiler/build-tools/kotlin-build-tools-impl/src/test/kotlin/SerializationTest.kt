@@ -5,16 +5,29 @@
 
 import kotlinx.serialization.Serializable
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetId
+import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.trackers.IcEvent
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.arguments.*
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.JsModuleKind
+import org.jetbrains.kotlin.buildtools.api.jvm.AccessibleClassSnapshot
+import org.jetbrains.kotlin.buildtools.api.jvm.ClasspathEntrySnapshot
+import org.jetbrains.kotlin.buildtools.api.jvm.InaccessibleClassSnapshot
+import org.jetbrains.kotlin.buildtools.internal.AccessibleClassSnapshotImpl
+import org.jetbrains.kotlin.buildtools.internal.ClasspathEntrySnapshotImpl
+import org.jetbrains.kotlin.buildtools.internal.DaemonExecutionPolicyImpl
+import org.jetbrains.kotlin.buildtools.internal.InProcessExecutionPolicyImpl
+import org.jetbrains.kotlin.buildtools.internal.arguments.JvmCompilerArgumentsImpl
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.JvmDefaultMode
 import org.jetbrains.kotlin.buildtools.internal.arguments.enums.WasmTarget
 import org.jetbrains.kotlin.buildtools.internal.jvm.JvmSnapshotBasedIncrementalCompilationConfigurationImpl
 import org.jetbrains.kotlin.buildtools.internal.jvm.operations.JvmCompilationOperationImpl
 import org.jetbrains.kotlin.daemon.common.serialization.PathAsStringSerializer
+import org.jetbrains.kotlin.incremental.classpathDiff.JavaClassSnapshot
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.daemon.common.serialization.SerializationFormat
 import org.jetbrains.kotlin.daemon.common.serialization.deserialize
 import org.jetbrains.kotlin.daemon.common.serialization.serialize
@@ -198,6 +211,14 @@ class SerializationTest {
     }
 
     @Test
+    @DisplayName("KlibTargetId is serialized correctly")
+    fun klibTargetId() {
+        val targetId = KlibTargetId(KlibTargetType.IOS_ARM64, "iosArm64Custom")
+        val deserialized = serializer.serializeAndDeserialize(targetId)
+        assertEquals(targetId, deserialized)
+    }
+
+    @Test
     @DisplayName("IcEventSerializer serializes IcEvent correctly")
     fun icEventsSerialization() {
         val startedEvent: IcEvent = CompilationStartedEvent(
@@ -281,5 +302,33 @@ class SerializationTest {
         assertEquals(jvmSnapshotIc.useFirRunner, deserializedJvmSnapshotIc.useFirRunner)
         assertEquals(jvmSnapshotIc.rootProjectDir, deserializedJvmSnapshotIc.rootProjectDir)
         assertEquals(jvmSnapshotIc.moduleBuildDir, deserializedJvmSnapshotIc.moduleBuildDir)
+    }
+
+    @Test
+    @DisplayName("ClasspathEntrySnapshot is serialized correctly")
+    fun classpathEntrySnapshot() {
+        val origin = org.jetbrains.kotlin.incremental.classpathDiff.ClasspathEntrySnapshot(
+            linkedMapOf(
+                "com/example/A.class" to JavaClassSnapshot (
+                    ClassId(FqName("com.example"), FqName("A"), false),
+                    42L,
+                    null,
+                    emptyList()
+                ),
+                "com/example/B.class" to org.jetbrains.kotlin.incremental.classpathDiff.InaccessibleClassSnapshot,
+            )
+        )
+        val snapshot: ClasspathEntrySnapshot = ClasspathEntrySnapshotImpl(origin)
+
+        val deserialized = serializer.serializeAndDeserialize(snapshot)
+
+        assertEquals(snapshot, deserialized)
+        val classSnapshots = deserialized.classSnapshots
+        assertEquals(2, classSnapshots.size)
+        val classA = classSnapshots["com/example/A.class"]
+        val classB = classSnapshots["com/example/B.class"]
+        assertEquals(AccessibleClassSnapshotImpl(42L), classA)
+        assertEquals(42L, (classA as AccessibleClassSnapshot).classAbiHash)
+        assertEquals(true, classB is InaccessibleClassSnapshot)
     }
 }
