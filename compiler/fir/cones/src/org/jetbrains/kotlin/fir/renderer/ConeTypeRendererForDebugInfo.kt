@@ -42,7 +42,10 @@ open class ConeTypeRendererForDebugInfo protected constructor(
             if (index > 0) {
                 builder.append(" & ")
             }
+            val isUnion = intersected is ConeUnionType
+            if (isUnion) builder.append("(")
             this.render(intersected)
+            if (isUnion) builder.append(")")
         }
     }
 
