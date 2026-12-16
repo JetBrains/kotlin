@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FIR2IR
 // LANGUAGE: +FullValueClasses
 // LANGUAGE: -StrictEquals
 //  ^^^ KT-88389
@@ -15,18 +15,18 @@ import kotlin.jvm.JvmInline
 expect <!INLINE_CLASS_DEPRECATED_ERROR!>inline<!> class E_inline_A_inline(val x: Int)
 expect <!INLINE_CLASS_DEPRECATED_ERROR!>inline<!> class E_inline_A_JvmInline_value(val x: Int)
 expect <!INLINE_CLASS_DEPRECATED_ERROR!>inline<!> class E_inline_A_inline_value(val x: Int)
-expect <!INLINE_CLASS_DEPRECATED_ERROR!>inline<!> class E_inline_A_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> <!INLINE_CLASS_DEPRECATED_ERROR!>inline<!> class E_inline_A_value(val x: Int)
 expect @JvmInline value class E_JvmInline_value_A_inline(val x: Int)
 expect @JvmInline value class E_JvmInline_value_A_JvmInline_value(val x: Int)
 expect @JvmInline value class E_JvmInline_value_A_inline_value(val x: Int)
-expect @JvmInline value class E_JvmInline_value_A_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> @JvmInline value class E_JvmInline_value_A_value(val x: Int)
 expect inline value class E_inline_value_A_inline(val x: Int)
 expect inline value class E_inline_value_A_JvmInline_value(val x: Int)
 expect inline value class E_inline_value_A_inline_value(val x: Int)
-expect inline value class E_inline_value_A_value(val x: Int)
-expect value class E_value_A_inline(x: Int)
-expect value class E_value_A_JvmInline_value(x: Int)
-expect value class E_value_A_inline_value(x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> inline value class E_inline_value_A_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_inline(x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_JvmInline_value(x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_inline_value(x: Int)
 expect value class E_value_A_value(x: Int)
 
 // MODULE: jvm()()(common)

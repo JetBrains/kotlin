@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 import org.jetbrains.kotlin.name.FqNameUnsafe
 import org.jetbrains.kotlin.platform.isCommon
 import org.jetbrains.kotlin.platform.isJs
+import org.jetbrains.kotlin.platform.isWasm
 import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.platform.konan.isNative
 import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
@@ -612,6 +613,7 @@ fun KtDiagnostic.toMetaInfos(
                 targetPlatform.isJvm() -> "JVM"
                 targetPlatform.isJs() -> "JS"
                 targetPlatform.isNative() -> "NATIVE"
+                targetPlatform.isWasm() -> "WASM"
                 targetPlatform.isCommon() -> "COMMON"
                 else -> testInfraError("Unsupported targetPlatform $targetPlatform")
             }
