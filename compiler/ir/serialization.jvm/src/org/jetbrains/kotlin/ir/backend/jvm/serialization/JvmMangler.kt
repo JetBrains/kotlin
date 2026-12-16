@@ -30,9 +30,9 @@ object JvmIrMangler : IrBasedKotlinManglerImpl() {
 
         override fun addReturnTypeSpecialCase(function: IrFunction): Boolean = true
 
-        override fun mangleTypePlatformSpecific(type: IrType, tBuilder: StringBuilder) {
+        override fun mangleTypePlatformSpecific(type: IrType) {
             if (type.hasAnnotation(JvmAnnotationNames.ENHANCED_NULLABILITY_ANNOTATION)) {
-                tBuilder.append(MangleConstant.ENHANCED_NULLABILITY_MARK)
+                builder.append(MangleConstant.ENHANCED_NULLABILITY_MARK)
             }
         }
     }
