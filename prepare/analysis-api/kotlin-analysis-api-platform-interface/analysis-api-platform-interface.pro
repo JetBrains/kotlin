@@ -26,3 +26,6 @@
 
 # The IntelliJ 'util' JAR bundles 'org.apache.log4j.Level' alone; the rest of log4j is an implementation component as well
 -dontwarn org.apache.log4j.**
+
+# Used by KaScriptAnalysisConfigurationFactory; provided by the implementation components
+-dontwarn org.jetbrains.kotlin.config.CompilerConfiguration

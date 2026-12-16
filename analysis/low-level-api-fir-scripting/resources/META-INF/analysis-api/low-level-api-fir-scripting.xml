@@ -3,5 +3,8 @@
     <applicationService
         serviceInterface="org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirScriptExtensionRegistrarProvider"
         serviceImplementation="org.jetbrains.kotlin.analysis.low.level.api.fir.scripting.LLFirScriptingExtensionRegistrarProvider"/>
+    <applicationService
+        serviceInterface="org.jetbrains.kotlin.analysis.api.platform.scripting.KaScriptAnalysisConfigurationFactory"
+        serviceImplementation="org.jetbrains.kotlin.analysis.low.level.api.fir.scripting.LLScriptAnalysisConfigurationFactory"/>
   </extensions>
 </idea-plugin>
