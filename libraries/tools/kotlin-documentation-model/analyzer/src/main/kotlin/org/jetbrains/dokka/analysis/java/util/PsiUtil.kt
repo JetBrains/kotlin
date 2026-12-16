@@ -11,11 +11,7 @@ import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.DocumentableSource
 import org.jetbrains.dokka.utilities.firstIsInstanceOrNull
-
-// TODO [beresnev] copy-paste
-
-internal val PsiElement.parentsWithSelf: Sequence<PsiElement>
-    get() = generateSequence(this) { if (it is PsiFile) null else it.parent }
+import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 
 @InternalDokkaApi
 internal fun DRI.Companion.from(psi: PsiElement): DRI = psi.parentsWithSelf.run {
@@ -74,32 +70,6 @@ internal fun DriTarget.Companion.from(psi: PsiElement): DriTarget = psi.parentsW
             PointingToCallableParameters(params.indexOf(it))
         } ?: PointingToDeclaration
     }
-}
-
-// TODO [beresnev] copy-paste
-internal fun PsiElement.siblings(forward: Boolean = true, withItself: Boolean = true): Sequence<PsiElement> {
-    return object : Sequence<PsiElement> {
-        override fun iterator(): Iterator<PsiElement> {
-            var next: PsiElement? = this@siblings
-            return object : Iterator<PsiElement> {
-                init {
-                    if (!withItself) next()
-                }
-
-                override fun hasNext(): Boolean = next != null
-                override fun next(): PsiElement {
-                    val result = next ?: throw NoSuchElementException()
-                    next = if (forward) result.nextSibling else result.prevSibling
-                    return result
-                }
-            }
-        }
-    }
-}
-
-// TODO [beresnev] copy-paste
-internal fun PsiElement.getNextSiblingIgnoringWhitespace(withItself: Boolean = false): PsiElement? {
-    return siblings(withItself = withItself).filter { it !is PsiWhiteSpace }.firstOrNull()
 }
 
 @InternalDokkaApi
