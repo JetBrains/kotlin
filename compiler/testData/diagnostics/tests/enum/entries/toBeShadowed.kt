@@ -1,5 +1,5 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// LANGUAGE: -PrioritizedEnumEntries
+// LANGUAGE: -PrioritizedEnumEntries -CompanionBlocks
 // WITH_STDLIB
 // ISSUE: KT-56587
 

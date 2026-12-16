@@ -135,6 +135,9 @@ sealed class FirConflictsDeclarationChecker(kind: MppCheckerKind) : FirBasicDecl
         container: FirDeclaration,
     ) {
         declarationConflictingSymbols.forEach { [conflictingDeclaration, symbols] ->
+            // Conflicts with synthetic enum members are reported on the conflicting real declarations.
+            if (conflictingDeclaration.isGeneratedEnumMember) return@forEach
+
             @OptIn(DelicateConstructorApi::class)
             val typeAliasForConstructorSource =
                 (conflictingDeclaration as? FirConstructorSymbol)?.typeAliasConstructorInfo?.typeAliasSymbol?.source
