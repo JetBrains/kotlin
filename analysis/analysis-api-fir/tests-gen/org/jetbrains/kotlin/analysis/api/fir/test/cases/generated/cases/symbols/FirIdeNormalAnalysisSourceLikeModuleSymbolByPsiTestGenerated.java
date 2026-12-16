@@ -802,6 +802,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByPsiTestGenerated extend
     public void testBaseConditions() {
       run("baseConditions.kt");
     }
+
+    @Test
+    @TestMetadata("booleanParameterArguments.kt")
+    public void testBooleanParameterArguments() {
+      run("booleanParameterArguments.kt");
+    }
   }
 
   @Nested

@@ -63,6 +63,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByFqNameTestGenerated ext
   }
 
   @Test
+  @TestMetadata("booleanParameterContractFromLibrary.kt")
+  public void testBooleanParameterContractFromLibrary() {
+    run("booleanParameterContractFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("class.kt")
   public void testClass() {
     run("class.kt");

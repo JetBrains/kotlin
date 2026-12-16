@@ -1,0 +1,20 @@
+fun isNotNull(b: kotlin.Boolean)
+
+fun isNull(b: kotlin.Boolean)
+
+fun isInstance(b: kotlin.Boolean)
+
+fun returnsParameter(b: kotlin.Boolean): kotlin.Boolean
+
+fun kotlin.Boolean.receiverIsNotNull()
+
+fun kotlin.Boolean.returnsReceiver(): kotlin.Boolean
+
+context(c@kotlin.Boolean)
+fun contextParameterIsInstance()
+
+fun callsInPlaceOnBoolean(b: kotlin.Boolean)
+
+fun holdsInOnBoolean(b: kotlin.Boolean, c: kotlin.Boolean)
+
+fun returnsResultOfBoolean(b: kotlin.Boolean): kotlin.Boolean
