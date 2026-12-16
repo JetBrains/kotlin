@@ -164,12 +164,6 @@ private fun FirAnnotation.doesMatchesClassId(
     session: FirSession,
 ): Boolean = annotationTypeRef.coneTypeSafe<ConeClassLikeType>()?.fullyExpandedType(session)?.classLikeLookupTagIfAny?.classId == classId
 
-fun List<FirAnnotation>.filterOutAnnotationsByClassId(classId: ClassId, session: FirSession): List<FirAnnotation> {
-    return filterNot {
-        it.doesMatchesClassId(classId, session)
-    }
-}
-
 fun List<FirAnnotation>.getAnnotationByClassIds(classIds: Collection<ClassId>, session: FirSession): FirAnnotation? {
     return firstOrNull {
         it.annotationTypeRef.coneTypeSafe<ConeKotlinType>()

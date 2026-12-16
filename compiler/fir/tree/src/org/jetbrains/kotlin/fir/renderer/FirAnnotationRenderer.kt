@@ -76,9 +76,3 @@ open class FirAnnotationRenderer {
         printer.print(it.name)
     }
 }
-
-class FirAnnotationRendererForReadability : FirAnnotationRenderer() {
-    override fun renderUseSiteTarget(it: AnnotationUseSiteTarget) {
-        printer.print(it.renderName)
-    }
-}

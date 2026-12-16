@@ -127,12 +127,6 @@ private fun FirClassSymbol<*>.selfOrAnySuperClass(session: FirSession, predicate
             lookupSuperTypes(listOf(this), lookupInterfaces = true, deep = true, session, substituteTypes = false)
                 .any { predicate(it.lookupTag) }
 
-internal fun FirFunctionSymbol<*>.getInitMethodIfObjCConstructor(session: FirSession): FirFunctionSymbol<*>? =
-        if (this is FirConstructorSymbol && isObjCConstructor(session))
-            getObjCInitMethod(session)
-        else
-            this
-
 fun FirProperty.isExternalObjCClassProperty(session: FirSession): Boolean =
         containingClassLookupTag()?.toClassSymbol(session)?.isExternalObjCClass(session) == true
 

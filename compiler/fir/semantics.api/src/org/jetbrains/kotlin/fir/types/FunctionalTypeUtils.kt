@@ -77,16 +77,6 @@ fun ConeKotlinType.isBasicSuspendFunctionType(session: FirSession): Boolean {
     return isFunctionTypeWithPredicate(session) { it == FunctionTypeKind.SuspendFunction }
 }
 
-// Function, KFunction
-fun ConeKotlinType.isBasicFunctionOrKFunctionType(session: FirSession): Boolean {
-    return isFunctionTypeWithPredicate(session) { it.isBasicFunctionOrKFunction }
-}
-
-// Function, SuspendFunction, KSuspendFunction, [Custom]Function, K[Custom]Function
-fun ConeKotlinType.isNonKFunctionType(session: FirSession): Boolean {
-    return isFunctionTypeWithPredicate(session) { it != FunctionTypeKind.KFunction }
-}
-
 // KSuspendFunction
 fun ConeKotlinType.isKSuspendFunctionType(session: FirSession): Boolean {
     return isFunctionTypeWithPredicate(session) {
