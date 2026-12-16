@@ -103,7 +103,8 @@ open class PsiRawFirBuilder(
 
     override fun PsiElement.isArrayAccessExpression(): Boolean = elementType == ARRAY_ACCESS_EXPRESSION
 
-    override fun PsiElement.isSafeAccessExpression(): Boolean = elementType == SAFE_ACCESS_EXPRESSION
+    override fun PsiElement.isSafeAccessExpression(): Boolean =
+        elementType == SAFE_ACCESS_EXPRESSION || elementType == ERROR_SAFE_ACCESS_EXPRESSION
 
     override fun PsiElement.isStringInterpolationPrefixOrQuote(): Boolean = when (elementType) {
         STRING_INTERPOLATION_PREFIX, OPEN_QUOTE, CLOSING_QUOTE -> true

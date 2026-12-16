@@ -41,7 +41,10 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
 
     override fun Node.isArrayAccessExpression(): Boolean = toTokenId() == KotlinSyntaxNodeTypeIds.ARRAY_ACCESS_EXPRESSION
 
-    override fun Node.isSafeAccessExpression(): Boolean = toTokenId() == KotlinSyntaxNodeTypeIds.SAFE_ACCESS_EXPRESSION
+    override fun Node.isSafeAccessExpression(): Boolean = when (toTokenId()) {
+        KotlinSyntaxNodeTypeIds.SAFE_ACCESS_EXPRESSION, KotlinSyntaxNodeTypeIds.ERROR_SAFE_ACCESS_EXPRESSION -> true
+        else -> false
+    }
 
     override fun Node.isStringInterpolationPrefixOrQuote(): Boolean = when (toTokenId()) {
         KotlinSyntaxNodeTypeIds.STRING_INTERPOLATION_PREFIX, KotlinSyntaxTokenIds.OPEN_QUOTE, KotlinSyntaxTokenIds.CLOSING_QUOTE -> true
