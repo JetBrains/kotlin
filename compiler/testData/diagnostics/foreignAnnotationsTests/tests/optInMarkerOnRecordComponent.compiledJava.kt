@@ -1,6 +1,7 @@
 // JDK_KIND: FULL_JDK_17
 // WITH_STDLIB
 // ISSUE: KT-92810
+// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: E.java
 @kotlin.RequiresOptIn
@@ -77,7 +78,7 @@ public record Targets(
 // FILE: test.kt
 fun test(r: R, hasX: HasX) {
     r.<!OPT_IN_USAGE_ERROR!>x<!>()
-    r.x
+    r.<!OPT_IN_USAGE_ERROR!>x<!>
     r.x(1)
     r.unmarked()
     hasX.x()
@@ -86,7 +87,7 @@ fun test(r: R, hasX: HasX) {
 
 fun recordShapes(generic: Generic<String>, vararg: Vararg, compactConstructor: CompactConstructor) {
     generic.<!OPT_IN_USAGE_ERROR!>x<!>()
-    generic.x
+    generic.<!OPT_IN_USAGE_ERROR!>x<!>
     vararg.<!OPT_IN_USAGE_ERROR!>x<!>()
     compactConstructor.<!OPT_IN_USAGE_ERROR!>x<!>()
 }
@@ -95,7 +96,7 @@ fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor
     explicit.x()
     explicit.x
     marked.<!OPT_IN_USAGE_ERROR!>x<!>()
-    marked.x
+    marked.<!OPT_IN_USAGE_ERROR!>x<!>
 }
 
 fun targets(t: Targets) {

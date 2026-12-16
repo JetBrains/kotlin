@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92805
+// LANGUAGE_FEATURE_TOGGLED: ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: E.java
 @kotlin.RequiresOptIn
@@ -14,7 +15,7 @@ public record R(int marked, int unmarked) {
 // FILE: test.kt
 fun test(r: R) {
     r.<!OPT_IN_USAGE_ERROR!>marked<!>()
-    r.marked
+    r.<!OPT_IN_USAGE_ERROR!>marked<!>
     r.unmarked()
     r.unmarked
 }

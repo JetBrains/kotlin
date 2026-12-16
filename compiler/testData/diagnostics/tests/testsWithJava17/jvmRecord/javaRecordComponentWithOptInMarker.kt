@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-92810
-// LANGUAGE: +ReferencesToSyntheticJavaProperties
+// LANGUAGE: +ReferencesToSyntheticJavaProperties, +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: markers.kt
 @RequiresOptIn
@@ -144,7 +144,7 @@ fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor
     explicit.x()
     explicit.x
     marked.<!OPT_IN_USAGE_ERROR!>x<!>()
-    marked.x
+    marked.<!OPT_IN_USAGE_ERROR!>x<!>
 }
 
 fun targets(t: Targets) {

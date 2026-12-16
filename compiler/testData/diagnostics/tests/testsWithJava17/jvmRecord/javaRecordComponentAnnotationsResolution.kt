@@ -1,6 +1,7 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 // ISSUE: KT-92810
+// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
 
 // MODULE: lib
 // FILE: markers.kt
