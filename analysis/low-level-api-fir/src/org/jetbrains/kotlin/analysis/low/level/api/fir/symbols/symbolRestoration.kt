@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirResolvableModuleSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSession
+import org.jetbrains.kotlin.analysis.low.level.api.fir.symbols.id.checkDeclarationSymbolIdRestoration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.findCompiledFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.findSourceNonLocalFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.nonLocalContainerForFirLookup
@@ -24,7 +25,8 @@ import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 /**
  * Whether [restoreSymbol] can restore the symbol of a declaration with this [PsiElement] as its source.
  *
- * The supported PSI elements must be kept in sync with the cases handled by [restoreSymbol].
+ * The supported PSI elements must be kept in sync with the cases handled by [restoreSymbol]. [checkDeclarationSymbolIdRestoration]
+ * partially covers this in tests.
  */
 internal val PsiElement.isSymbolRestorationSupported: Boolean
     get() = when (this) {
