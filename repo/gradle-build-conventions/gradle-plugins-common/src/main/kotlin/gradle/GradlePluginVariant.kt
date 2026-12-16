@@ -25,7 +25,7 @@ enum class GradlePluginVariant(
      * kotlinx-serialization-json version used by all variants.
      * It must work with the kotlin-stdlib bundled in the minimal supported Gradle version.
      *
-     * 1.13.0 needs `SpillingKt`, which is missing in Gradle 8.14, so `:kotlin-build-tools-enum-compat` provides it.
+     * 1.13.0 needs `SpillingKt`, which is missing in Gradle 8.14, so `:kotlin-stdlib-compat` provides it.
      */
     private val kotlinxJsonSerializationVersion: String? = null,
 ) {

@@ -144,7 +144,6 @@ ignored:
  - libraries/tools/gradle/kotlin-gradle-ecosystem-plugin/Readme.md
  - libraries/tools/ide-plugin-dependencies-validator/README.md
  - libraries/tools/jdk-api-validator/ReadMe.md
- - libraries/tools/kotlin-build-tools-enum-compat/Readme.md
  - libraries/tools/kotlin-documentation-model/analyzer/README.md
  - libraries/tools/kotlin-gradle-plugin-annotations/ReadMe.md
  - libraries/tools/kotlin-gradle-plugin-api/ReadMe.md
@@ -158,6 +157,7 @@ ignored:
  - libraries/tools/kotlin-gradle-statistics/ReadMe.md
  - libraries/tools/kotlin-import-models/README.md
  - libraries/tools/kotlin-maven-plugin/ReadMe.md
+ - libraries/tools/kotlin-stdlib-compat/Readme.md
  - libraries/tools/kotlin-stdlib-docs/README.md
  - libraries/tools/kotlin-stdlib-docs/templates/README.md
  - libraries/tools/kotlin-stdlib-gen/ReadMe.md

@@ -404,7 +404,7 @@ include(
     ":tools:kotlinp-klib",
     ":tools:stats-analyser",
     ":tools:kotlin-documentation-model:model",
-    ":kotlin-build-tools-enum-compat",
+    ":kotlin-stdlib-compat",
     ":kotlin-gradle-compiler-types",
     ":kotlin-gradle-plugin-api",
     ":kotlin-gradle-plugin-annotations",
@@ -941,7 +941,7 @@ project(":tools:kotlinp").projectDir = File("$rootDir/libraries/tools/kotlinp")
 project(":tools:kotlinp-jvm").projectDir = File("$rootDir/libraries/tools/kotlinp/jvm")
 project(":tools:kotlinp-klib").projectDir = File("$rootDir/libraries/tools/kotlinp/klib")
 project(":tools:stats-analyser").projectDir = File("$rootDir/libraries/tools/stats-analyser")
-project(":kotlin-build-tools-enum-compat").projectDir = File("$rootDir/libraries/tools/kotlin-build-tools-enum-compat")
+project(":kotlin-stdlib-compat").projectDir = File("$rootDir/libraries/tools/kotlin-stdlib-compat")
 project(":kotlin-gradle-compiler-types").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-compiler-types")
 project(":kotlin-gradle-plugin-api").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-plugin-api")
 project(":kotlin-gradle-plugin-annotations").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-plugin-annotations")

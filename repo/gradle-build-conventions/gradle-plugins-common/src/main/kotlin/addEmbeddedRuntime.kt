@@ -21,7 +21,9 @@ fun Jar.addEmbeddedRuntime(embeddedConfigurationName: String = "embedded") {
         from(embedded.elements.map { dependencies ->
             dependencies.map { dependency ->
                 val dependencyFile = dependency.asFile
-                check(!dependencyFile.path.contains("kotlin-stdlib")) {
+                // `:kotlin-stdlib-compat` is meant to be embedded, unlike the stdlib itself
+                val isStdlibCompat = dependencyFile.name.startsWith("kotlin-stdlib-compat-")
+                check(isStdlibCompat || !dependencyFile.path.contains("kotlin-stdlib")) {
                     """
                     |There's an attempt to have an embedded kotlin-stdlib in $projectPath which is likely a misconfiguration
                     |All embedded dependencies:
