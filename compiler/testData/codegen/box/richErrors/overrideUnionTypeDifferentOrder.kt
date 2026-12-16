@@ -1,8 +1,5 @@
 // ISSUE: KT-92211
 // LANGUAGE: +RichErrors
-// IGNORE_BACKEND_K2: ANY
-// IGNORE_IR_DESERIALIZATION_TEST: ANY
-//   ^^^ KT-91653 IR: add serialization support for rich errors
 error class Err
 error class Err2
 

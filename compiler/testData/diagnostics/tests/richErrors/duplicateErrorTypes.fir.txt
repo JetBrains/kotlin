@@ -11,15 +11,15 @@ FILE: duplicateErrorTypes.kt
         }
 
     }
-    public final val a1: R|union(kotlin/String | E1)| = String()
-        public get(): R|union(kotlin/String | E1)|
-    public final val a2: R|union(kotlin/String | E1 | E2)| = String()
-        public get(): R|union(kotlin/String | E1 | E2)|
-    public final val a3: R|E1| = R|/E1.E1|()
-        public get(): R|E1|
+    public final val a1: R|union(kotlin/String | E1 | E1)| = String()
+        public get(): R|union(kotlin/String | E1 | E1)|
+    public final val a2: R|union(kotlin/String | E1 | E1 | E2)| = String()
+        public get(): R|union(kotlin/String | E1 | E1 | E2)|
+    public final val a3: R|union(E1 | E1)| = R|/E1.E1|()
+        public get(): R|union(E1 | E1)|
     public final val a4: R|union(E1? | E1)| = R|/E1.E1|()
         public get(): R|union(E1? | E1)|
-    public final val a5: R|union(E1 | E2)| = R|/E1.E1|()
-        public get(): R|union(E1 | E2)|
+    public final val a5: R|union(E1 | E1 | E2)| = R|/E1.E1|()
+        public get(): R|union(E1 | E1 | E2)|
     public final val a6: R|union(E1? | E1 | E2)| = R|/E1.E1|()
         public get(): R|union(E1? | E1 | E2)|

@@ -614,7 +614,7 @@ object AbstractTypeChecker {
     @OptIn(ObsoleteTypeKind::class)
     context(context: TypeSystemContext)
     private fun KotlinTypeMarker.isCommonDenotableType(): Boolean =
-        typeConstructor().isDenotable() &&
+        typeConstructor().let { it.isDenotable() && !it.isUnion() } &&
                 !isDynamic() && !isDefinitelyNotNullType() && !isNotNullTypeParameter() &&
                 !isFlexibleWithDifferentTypeConstructors()
 
