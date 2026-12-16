@@ -85,7 +85,6 @@ If you're not sure about the area, ask the user.
 
 **If in doubt, check if the test infrastructure supports what you want to verify before testing it manually**, e.g., by building
 `dist` and running `kotlinc` from a script. It usually does, and unlike a manual check, a test stays in the repository.
-See [What the Test Infrastructure Can Do](testing.md#what-the-test-infrastructure-can-do).
 
 Managed test data (most of `analysis/`, `compiler/psi/psi-impl`, and the diagnostic test data of the compiler and its
 plugins) is checked and updated only with
