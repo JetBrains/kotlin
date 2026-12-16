@@ -309,7 +309,6 @@ abstract class AbstractVariableReadinessCalculator<Readiness : Comparable<Readin
 
     context(c: Context)
     protected fun Constraint.isProperArgumentConstraint() =
-        // Cheap flag checks go first, as `isProperType` traverses the whole type
         !isNoInfer
                 && !isNullabilityConstraint
                 && position.initialConstraint.position !is DeclaredUpperBoundConstraintPosition<*>
@@ -392,6 +391,8 @@ fun KotlinTypeMarker.extractProjectionsForAllCapturedTypes(): Set<KotlinTypeMark
 
 /**
  * @return [accumulator] or a newly created set if [accumulator] was `null` and some projection was found
+ *
+ * TODO (for review): I'm not sure about this particular change, as it made the function less readable.
  */
 context(c: TypeSystemInferenceExtensionContext)
 private fun KotlinTypeMarker.extractProjectionsForAllCapturedTypesInternal(
@@ -410,8 +411,10 @@ private fun KotlinTypeMarker.extractProjectionsForAllCapturedTypesInternal(
 
     val projectionType = if (simpleBaseType != null) {
         val argumentType = simpleBaseType.typeConstructorProjection().getType() ?: return result
-        val nonNullResult = result ?: LinkedHashSet<KotlinTypeMarker>().also { result = it }
-        if (!nonNullResult.add(argumentType)) return result
+        if (result == null) {
+            result = mutableSetOf()
+        }
+        if (!result.add(argumentType)) return result
         argumentType
     } else {
         this@extractProjectionsForAllCapturedTypesInternal
