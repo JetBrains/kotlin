@@ -69,8 +69,8 @@ dependencies {
 
 
     testImplementation(testFixtures(project(":kotlinx-serialization-compiler-plugin")))
-    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.0")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.0")
+    // overrides 1.9.0 from the fixtures above: CVE-2026-135271 is fixed in 1.12.0 (KT-92561)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     // compose runtime for tests
     testImplementation(composeRuntime()) { isTransitive = false }
