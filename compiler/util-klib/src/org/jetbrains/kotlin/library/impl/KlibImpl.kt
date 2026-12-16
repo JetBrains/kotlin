@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.library.impl
 
 import org.jetbrains.kotlin.io.ZipFileSystemAccessor
-import org.jetbrains.kotlin.io.readProperties
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_ABI_VERSION
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_BUILTINS_PLATFORM
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_METADATA_VERSION
@@ -40,10 +39,13 @@ internal class KlibImpl(
             zipFileSystemAccessor = zipFileSystemAccessor
         )
 
-        // Note: readInPlace() will fail in case there is no manifest file or the file is malformed.
-        manifestProperties = layoutReaderFactory.createLayoutReader(::KlibManifestComponentLayout)
-            .readInPlace { layout -> layout.manifestFile.readProperties() }
-            .let { properties -> manifestTransformer?.transform(properties) ?: properties }
+        // Note: Reading will fail in case there is no manifest file or the file is malformed.
+        val manifestBytes = layoutReaderFactory.createLayoutReader(::KlibManifestComponentLayout)
+            .readEntryBytes { manifestFile }
+        val rawProperties = Properties().apply {
+            manifestBytes.inputStream().bufferedReader().use { reader -> load(reader) }
+        }
+        manifestProperties = manifestTransformer?.transform(rawProperties) ?: rawProperties
 
         components = KlibComponentsCache(layoutReaderFactory)
     }

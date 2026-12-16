@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.library.KlibLayoutReader
 import org.jetbrains.kotlin.utils.readUnsignedLeb128
 import java.nio.ByteBuffer
 import java.nio.file.Path
-import kotlin.io.path.readBytes
 
 /******************************************************************************/
 /** [ByteArray] readers                                                       */
@@ -28,7 +27,7 @@ fun IrArrayReader(bytes: List<ByteArray>): IrArrayReader = IrArrayReaderFromMemo
 inline fun <KCL : KlibComponentLayout> IrArrayReader(
     layoutReader: KlibLayoutReader<KCL>,
     crossinline getFile: KCL.() -> Path,
-): IrArrayReader = IrArrayReader { layoutReader.readInPlace { it.getFile().readBytes() } }
+): IrArrayReader = IrArrayReader { layoutReader.readEntryBytes { getFile() } }
 
 interface IrArrayReader {
     fun entryCount(): Int
@@ -59,7 +58,7 @@ fun IrMultiArrayReader(bytes: List<ByteArray>): IrMultiArrayReader = IrMultiArra
 inline fun <KCL : KlibComponentLayout> IrMultiArrayReader(
     layoutReader: KlibLayoutReader<KCL>,
     crossinline getFile: KCL.() -> Path,
-): IrMultiArrayReader = IrMultiArrayReader { layoutReader.readInPlace { it.getFile().readBytes() } }
+): IrMultiArrayReader = IrMultiArrayReader { layoutReader.readEntryBytes { getFile() } }
 
 interface IrMultiArrayReader {
     fun rowCount(): Int
@@ -140,7 +139,7 @@ fun DeclarationIdMultiTableReader(bytes: List<ByteArray>): DeclarationIdMultiTab
 inline fun <KCL : KlibComponentLayout> DeclarationIdMultiTableReader(
     layoutReader: KlibLayoutReader<KCL>,
     crossinline getFile: KCL.() -> Path,
-): DeclarationIdMultiTableReader = DeclarationIdMultiTableReader { layoutReader.readInPlace { it.getFile().readBytes() } }
+): DeclarationIdMultiTableReader = DeclarationIdMultiTableReader { layoutReader.readEntryBytes { getFile() } }
 
 interface DeclarationIdMultiTableReader {
     fun tableItemBytes(index: Int): ByteArray
