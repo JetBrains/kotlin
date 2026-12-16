@@ -57,11 +57,10 @@ abstract class DefaultArgumentFunctionFactory(
 
     protected fun IrFunction.copyValueParametersFrom(original: IrFunction) {
         parameters = original.parameters.memoryOptimizedMap {
-            val newType = it.type.remapTypeParameters(original.classIfConstructor, classIfConstructor)
             val makeNullable = it.defaultValue != null && it.type.hasNullAsUndefinedValue()
             it.copyTo(
                 this,
-                type = if (makeNullable) newType.makeNullable() else newType,
+                type = if (makeNullable) it.type.makeNullable() else it.type,
                 defaultValue = if (it.defaultValue != null) {
                     original.factory.createExpressionBody(
                         IrErrorExpressionImpl(UNDEFINED_OFFSET, UNDEFINED_OFFSET, it.type, "Default Stub").apply {

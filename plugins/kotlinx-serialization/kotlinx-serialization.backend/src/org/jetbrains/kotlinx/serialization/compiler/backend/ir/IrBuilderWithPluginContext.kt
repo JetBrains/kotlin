@@ -126,7 +126,7 @@ interface IrBuilderWithPluginContext {
         }
 
         getter.apply {
-            parameters = listOf(containingClass.thisReceiver!!.copyTo(this, type = containingClass.defaultType))
+            parameters = listOf(containingClass.thisReceiver!!.copyTo(this))
             body = compilerContext.irBuiltIns.createIrBuilder(symbol, containingClass.startOffset, containingClass.endOffset).irBlockBody {
                 +irReturn(
                     irInvoke(
@@ -365,7 +365,7 @@ interface IrBuilderWithPluginContext {
 
         getter.apply {
             if (parameters.isEmpty())
-                parameters = listOf(propertyParent.thisReceiver!!.copyTo(this, type = propertyParent.defaultType))
+                parameters = listOf(propertyParent.thisReceiver!!.copyTo(this))
             if (body == null)
                 body = compilerContext.irBuiltIns.createIrBuilder(symbol, propertyParent.startOffset, propertyParent.endOffset).irBlockBody {
                         +irReturn(irGetField(irGet(dispatchReceiverParameter!!), field))

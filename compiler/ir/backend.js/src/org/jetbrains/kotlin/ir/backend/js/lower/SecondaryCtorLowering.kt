@@ -200,7 +200,6 @@ private fun JsIrBackendContext.buildInitDeclaration(constructor: IrConstructor, 
         initFunction.parent = constructor.parent
         initFunction.copyTypeParametersFrom(constructor.parentAsClass)
 
-
         initFunction.parameters = buildList {
             constructor.parameters.mapTo(this) { p -> p.copyTo(initFunction) }
             add(JsIrBuilder.buildValueParameter(initFunction, "\$this", type))
@@ -224,10 +223,9 @@ private fun JsIrBackendContext.buildFactoryDeclaration(constructor: IrConstructo
         factory.parent = constructor.parent
         val klass = constructor.parentAsClass
         factory.copyTypeParametersFrom(klass)
-        val substitutionMap = makeTypeParameterSubstitutionMap(klass, factory)
-        factory.copyParametersFrom(constructor, substitutionMap)
+        factory.copyParametersFrom(constructor)
         factory.annotations = constructor.annotations
-        factory.returnType = constructor.returnType.substitute(substitutionMap)
+        factory.returnType = constructor.returnType.remapTypeParameters(klass, factory)
     }
 }
 

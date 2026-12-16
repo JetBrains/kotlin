@@ -131,7 +131,6 @@ internal class BridgesSupport(val irBuiltIns: IrBuiltIns, val symbols: BackendNa
                 it.copyTo(
                         bridge,
                         type = bridgeDirections.parameterDirectionAt(it.indexInParameters).type() ?: it.type,
-                        varargElementType = it.varargElementType
                 )
             }
 
