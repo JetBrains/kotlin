@@ -24,16 +24,11 @@ kotlin {
     }
 }
 
-// It also disables "ErrorAboutDataClassCopyVisibilityChange", another language-version-2.5 deprecation-phase-2
-// diagnostic that turns pre-existing data classes with non-public constructors (copied as-is from this
-// module's original codebase) from a warning into a compile error.
-//
 // Finally, this module's vendored source carries pre-existing warnings (deprecated stdlib calls, etc.)
 // that predate this migration and are out of scope to fix here, so all-warnings-as-errors is turned off
 // for this module only (common-configuration otherwise enables it repo-wide).
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     compilerOptions {
-        freeCompilerArgs.add("-XXLanguage:-ErrorAboutDataClassCopyVisibilityChange")
         allWarningsAsErrors.set(false)
     }
 }
