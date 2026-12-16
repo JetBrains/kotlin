@@ -26,6 +26,10 @@ import org.junit.jupiter.params.support.ParameterDeclarations
 import java.net.URL
 import java.util.*
 import java.util.stream.Stream
+import kotlin.io.path.Path
+import kotlin.io.path.absolute
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 
 class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
     override fun provideArguments(parameters: ParameterDeclarations, context: ExtensionContext): Stream<out Arguments> {
@@ -41,7 +45,9 @@ class BtaV2StrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider {
                     kotlinToolchains to kotlinToolchains.createInProcessExecutionPolicy()
                 ), named(
                     "[v2][${kotlinToolchains.getCompilerVersion()}][daemon]",
-                    kotlinToolchains to kotlinToolchains.daemonExecutionPolicyBuilder().build()
+                    kotlinToolchains to kotlinToolchains.daemonExecutionPolicy {
+                        configureUserDir(kotlinToolchains)
+                    }
                 )
             )
 
@@ -90,7 +96,11 @@ class DefaultStrategyAgnosticCompilationTestArgumentProvider : ArgumentsProvider
                         named(
                             "${namedArgument.name}[daemon]"
                         ) {
-                            namedArgument.payload().let { it to it.daemonExecutionPolicy() }
+                            namedArgument.payload().let {
+                                it to it.daemonExecutionPolicy {
+                                    configureUserDir(it)
+                                }
+                            }
                         }
                     } else null
                 )
@@ -285,6 +295,33 @@ class BtaVersionsCompilationTestArgumentProvider : ArgumentsProvider {
 private fun ClassLoader.withoutV2Implementation(): ClassLoader = object : ClassLoader(this) {
     override fun getResources(name: String): Enumeration<URL> =
         if (name == "META-INF/services/${KotlinToolchains::class.java.name}") Collections.emptyEnumeration() else super.getResources(name)
+}
+
+fun getDaemonLegacyMode(kotlinToolchains: KotlinToolchains): Boolean {
+    if (KotlinToolingVersion(kotlinToolchains.getCompilerVersion()) < KotlinToolingVersion(
+            2,
+            5,
+            20,
+            "snapshot"
+        )
+    ) {
+        return true
+    }
+    return System.getProperty("kotlin.buildtools.daemon.legacy.mode")?.toBoolean()
+        ?: btaClassloader.loadClass("org.jetbrains.kotlin.buildtools.internal.KotlinToolchainsImplKt")
+            .getDeclaredField("PROPERTY_DAEMON_LEGACY_MODE_DEFAULT")
+            .apply { isAccessible = true }
+            .getBoolean(null)
+}
+
+
+private fun ExecutionPolicy.WithDaemon.Builder.configureUserDir(kotlinToolchains: KotlinToolchains) {
+    if (!getDaemonLegacyMode(kotlinToolchains)) {
+        val newUserDir = Path(".").listDirectoryEntries().first { it.isDirectory() }
+        this[ExecutionPolicy.WithDaemon.JVM_ARGUMENTS] = listOf(
+            "Duser.dir=${newUserDir.absolute()}"
+        )
+    }
 }
 
 typealias ProjectCreator = BaseCompilationTest.(ProjectAction) -> Unit

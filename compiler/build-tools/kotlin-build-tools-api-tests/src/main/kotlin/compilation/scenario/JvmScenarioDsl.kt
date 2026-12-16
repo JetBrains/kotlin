@@ -24,7 +24,7 @@ fun BaseCompilationTest.jvmScenario(
     strategyConfig: ExecutionPolicy,
     action: Scenario<JvmCompilationOperation.Builder, JvmSnapshotBasedIncrementalCompilationConfiguration.Builder>.() -> Unit,
 ) {
-    action(JvmScenarioDsl(JvmProject(kotlinToolchains, strategyConfig, workingDirectory), strategyConfig, kotlinToolchains))
+    action(JvmScenarioDsl(JvmProject(kotlinToolchains, strategyConfig, getWorkingDirectoryForPolicy(strategyConfig)), strategyConfig, kotlinToolchains))
 }
 
 fun BaseCompilationTest.jvmScenario(

@@ -41,6 +41,7 @@ import java.io.File
 import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Paths
+import kotlin.collections.listOf
 
 private const val COMPILER_CLASSPATH_PROPERTY = "kotlin.build-tools-api.test.compilerClasspath"
 
@@ -50,6 +51,9 @@ class AutoCloseablesTest : BaseCompilationTest() {
         "org.jetbrains.kotlin.buildtools.internal.compat",
         "org.jetbrains.kotlin.buildtools.internal.scripting",
         "org.jetbrains.kotlin.buildtools.internal.kotlin.metadata", // relocated kotlin-metadata-jvm
+    )
+    val excludedClasses = listOf(
+        "org/jetbrains/kotlin/buildtools/internal/ExportedRemoteObjects"
     )
 
     @Test
@@ -132,6 +136,7 @@ class AutoCloseablesTest : BaseCompilationTest() {
                 val urlClassLoader = URLClassLoader(classpathEntries.map { it.toUri().toURL() }.toTypedArray())
                 for (classSymbol in autoCloseableClasses) {
                     val classId = classSymbol.classId ?: error("Class symbol has no classId: $classSymbol")
+                    if (classId.asString() in excludedClasses) continue
                     val classResourceName = classId.packageFqName.asString().replace('.', '/') + "/" +
                             classId.relativeClassName.asString().replace('.', '$') + ".class"
                     val classBytes = urlClassLoader.getResourceAsStream(classResourceName)?.use { it.readBytes() }

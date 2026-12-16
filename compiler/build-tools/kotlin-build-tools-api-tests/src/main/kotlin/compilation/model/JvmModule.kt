@@ -32,6 +32,7 @@ import javax.tools.Diagnostic
 import javax.tools.DiagnosticCollector
 import javax.tools.JavaFileObject
 import javax.tools.ToolProvider
+import kotlin.io.path.absolute
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.extension
@@ -92,7 +93,7 @@ class JvmModule(
         strategyConfig: ExecutionPolicy,
         compilationConfigAction: (JvmCompilationOperation.Builder) -> Unit,
         compilationAction: (JvmCompilationOperation) -> Unit,
-        kotlinLogger: TestKotlinLogger
+        kotlinLogger: TestKotlinLogger,
     ): CompilationResult {
         val allowedExtensions = setOf("kt", "kts", "java", "greet")
 
@@ -249,7 +250,7 @@ class JvmModule(
     }
 
     override fun prepareExecutionProcessBuilder(
-        mainClassFqn: String
+        mainClassFqn: String,
     ): ProcessBuilder {
         val executionClasspath = "${compileClasspath.joinToString(File.pathSeparator)}${File.pathSeparator}${outputDirectory}"
 
@@ -258,7 +259,6 @@ class JvmModule(
             "-cp", executionClasspath,
             mainClassFqn
         )
-        builder.directory(outputDirectory.toFile())
 
         return builder
     }

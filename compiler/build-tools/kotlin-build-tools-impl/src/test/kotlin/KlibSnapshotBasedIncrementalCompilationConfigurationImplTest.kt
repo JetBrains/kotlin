@@ -6,9 +6,7 @@
 package org.jetbrains.kotlin.buildtools.internal.klib
 
 import org.jetbrains.kotlin.buildtools.api.SourcesChanges
-import org.jetbrains.kotlin.buildtools.internal.BaseIncrementalCompilationConfigurationImpl.Companion.FORCE_RECOMPILATION
 import org.jetbrains.kotlin.buildtools.internal.js.JsSnapshotBasedIncrementalCompilationConfigurationImpl
-import org.jetbrains.kotlin.buildtools.internal.klib.KlibSnapshotBasedIncrementalCompilationConfigurationImpl.Companion.ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -34,7 +32,7 @@ class KlibSnapshotBasedIncrementalCompilationConfigurationImplTest {
     @Test
     fun `snapshot changes are not available without a snapshot of the previous compilation`() {
         val configuration = configuration()
-        configuration[ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = true
+        configuration.assuredNoDependencySnapshotChanges = true
 
         val classpathChanges = configuration.classpathChanges
 
@@ -47,8 +45,8 @@ class KlibSnapshotBasedIncrementalCompilationConfigurationImplTest {
     fun `snapshot changes are not available for a forced recompilation`() {
         createShrunkSnapshot()
         val configuration = configuration()
-        configuration[FORCE_RECOMPILATION] = true
-        configuration[ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = true
+        configuration.forceRecompilation = true
+        configuration.assuredNoDependencySnapshotChanges = true
 
         assertInstanceOf<ClasspathSnapshotEnabled.NotAvailableForNonIncrementalRun>(configuration.classpathChanges)
     }
@@ -57,7 +55,7 @@ class KlibSnapshotBasedIncrementalCompilationConfigurationImplTest {
     fun `there are no snapshot changes when the build tool assures it`() {
         createShrunkSnapshot()
         val configuration = configuration()
-        configuration[ASSURED_NO_DEPENDENCY_SNAPSHOT_CHANGES] = true
+        configuration.assuredNoDependencySnapshotChanges = true
 
         assertInstanceOf<ClasspathSnapshotEnabled.IncrementalRun.NoChanges>(configuration.classpathChanges)
     }
