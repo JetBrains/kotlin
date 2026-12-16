@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.resolve.isRealOwnerOf
 import org.jetbrains.kotlin.fir.scopes.FirContainingNamesAwareScope
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.ProcessorAction
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
@@ -33,6 +34,7 @@ internal tailrec fun FirCallableSymbol<*>.unwrapCallRepresentative(
     val fir = fir
 
     if (fir is FirConstructor) {
+        @OptIn(DelicateConstructorApi::class)
         val originalForTypeAlias = fir.typeAliasConstructorInfo?.originalConstructor
         if (originalForTypeAlias != null) {
             return originalForTypeAlias.symbol.unwrapCallRepresentative(owner)

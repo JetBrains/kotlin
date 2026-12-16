@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.resolve.symbol
 import org.jetbrains.kotlin.fir.resolve.toClassLikeSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterLookupTag
@@ -233,6 +234,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         val toFreshVariables = substitutorByMap(freshTypeVariables.associate { it.typeParameterSymbol to it.defaultType }, context.session)
             .let {
                 /** See [org.jetbrains.kotlin.fir.resolve.FirSamResolver.buildSamConstructorForTypeAlias] */
+                @OptIn(DelicateConstructorApi::class)
                 val typeAliasConstructorSubstitutor = (declaration as? FirFunction)?.typeAliasConstructorInfo?.substitutor
                 if (typeAliasConstructorSubstitutor != null) {
                     ChainedSubstitutor(typeAliasConstructorSubstitutor, it)
@@ -265,6 +267,7 @@ internal object CreateFreshTypeVariableSubstitutorStage : ResolutionStage() {
         toFreshVariables: ConeSubstitutor,
         freshTypeVariables: List<ConeTypeParameterBasedTypeVariable>,
     ): List<Pair<ConeKotlinType, ConeKotlinType>> {
+        @OptIn(DelicateConstructorApi::class)
         val typeAliasConstructorInfo = (declaration as? FirFunction)?.typeAliasConstructorInfo
             ?.takeIf { declaration is FirConstructor || LanguageFeature.ProperlyUnwrapTypealiasedSamConstructorsWhenBuildingFreshVariables.isEnabled() }
         val isTypealiasConstructor = typeAliasConstructorInfo != null

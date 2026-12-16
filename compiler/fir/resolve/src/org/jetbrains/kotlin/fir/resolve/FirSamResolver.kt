@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.fir.resolve.calls.FirSyntheticFunctionSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.resolve.transformers.nonLazyPublishedApiEffectiveVisibility
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.FirFakeOverrideGenerator
 import org.jetbrains.kotlin.fir.scopes.impl.TypeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.scopes.impl.hasTypeOf
@@ -312,6 +313,7 @@ class FirSamResolver(
             newTypeParameters = typeAliasSymbol.fir.typeParameters,
             markAsOverride = true
         ).also {
+            @OptIn(DelicateConstructorApi::class)
             it.typeAliasConstructorInfo = TypeAliasConstructorInfo(
                 samConstructorForClass,
                 typeAliasSymbol,

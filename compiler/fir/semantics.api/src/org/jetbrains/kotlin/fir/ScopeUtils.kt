@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.fir
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.scopes.FirScope
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -51,6 +52,7 @@ fun FirClassLikeSymbol<*>.getPrimaryConstructorSymbol(
 
     constructorsScope.processDeclaredConstructors {
         // Typealias constructors & SO override constructors of primary constructors are not marked as primary
+        @OptIn(DelicateConstructorApi::class)
         val unwrappedConstructor = it.fir.typeAliasConstructorInfo?.originalConstructor?.unwrapSubstitutionOverrides() ?: it.fir
         if (unwrappedConstructor.isPrimary && constructorSymbol == null) {
             constructorSymbol = it

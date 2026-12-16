@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.resolve.calls.getExpectedType
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.transformers.body.resolve.approximateDeclarationType
 import org.jetbrains.kotlin.fir.scopes.getDeclaredConstructors
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -950,6 +951,7 @@ class CallAndReferenceGenerator(
                     // Also see 'IrConstAnnotationTransformer'.
                     firConstructorSymbol.lazyResolveToPhase(FirResolvePhase.BODY_RESOLVE)
 
+                    @OptIn(DelicateConstructorApi::class)
                     val fullyExpandedConstructorSymbol = firConstructorSymbol.let {
                         it.fir.typeAliasConstructorInfo?.originalConstructor?.unwrapUseSiteSubstitutionOverrides()?.symbol ?: it
                     }
@@ -1273,6 +1275,7 @@ class CallAndReferenceGenerator(
      * We need to map them using the typealias parameters and typealias constructor substitutors.
      */
     private fun FirCallableDeclaration?.refineTypeArgumentsOfTypeAliasConstructor(originalTypeArguments: List<FirTypeProjection>): List<ConeKotlinType> {
+        @OptIn(DelicateConstructorApi::class)
         val typeAliasConstructorInfo = (this as? FirConstructor)?.typeAliasConstructorInfo
             ?: return originalTypeArguments.map { (it as FirTypeProjectionWithVariance).typeRef.coneType }
         val typeAliasSymbol = typeAliasConstructorInfo.typeAliasSymbol

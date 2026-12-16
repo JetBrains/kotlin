@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.resolve.calls.ResolutionContext
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.Candidate
 import org.jetbrains.kotlin.fir.resolve.calls.candidate.CheckerSink
 import org.jetbrains.kotlin.fir.resolve.inference.ConeTypeParameterBasedTypeVariable
+import org.jetbrains.kotlin.fir.scopes.impl.DelicateConstructorApi
 import org.jetbrains.kotlin.fir.scopes.impl.typeAliasConstructorInfo
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.*
@@ -37,8 +38,11 @@ internal object InferThrowableTypeParameterToUpperBound : ResolutionStage() {
     context(sink: CheckerSink, context: ResolutionContext)
     override suspend fun check(candidate: Candidate) {
         if (LanguageFeature.InferThrowableTypeParameterToUpperBound.isDisabled()) return
+
+        // TODO: KT-92056. SAM constructor itself is not `isJavaOrEnhancement`
         if (!candidate.symbol.isJavaOrEnhancement) {
             // Also handle typealias constructors pointing to Java classes
+            @OptIn(DelicateConstructorApi::class)
             val originalConstructor =
                 (candidate.symbol.fir as? FirConstructor)?.typeAliasConstructorInfo?.originalConstructor?.unwrapSubstitutionOverrides()
             if (originalConstructor?.isJavaOrEnhancement != true) return
