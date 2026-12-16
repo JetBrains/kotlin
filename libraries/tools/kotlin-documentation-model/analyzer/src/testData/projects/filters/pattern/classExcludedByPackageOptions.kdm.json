@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "default/Default/Default/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "default/Default///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Default",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "default/Default/Default/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "default////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "default",
+          "declarations": [
+            "default/Default///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "suppressed////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "suppressed",
+          "declarations": [],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "classExcludedByPackageOptions",
+          "packages": [
+            "default////PointingToDeclaration/",
+            "suppressed////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

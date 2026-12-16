@@ -70,5 +70,4 @@ internal data class PackageOptionsImpl(
     override val matchingRegex: String,
     override val reportUndocumented: Boolean?,
     override val skipDeprecated: Boolean,
-    override val suppress: Boolean,
 ) : DokkaConfiguration.PackageOptions
