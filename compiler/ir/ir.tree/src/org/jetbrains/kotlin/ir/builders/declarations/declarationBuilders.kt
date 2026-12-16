@@ -312,7 +312,7 @@ fun IrClass.addFunction(
     }.apply {
         if (!isStatic) {
             val thisReceiver = parentAsClass.thisReceiver!!
-            parameters = listOf(thisReceiver.copyTo(this, type = thisReceiver.type))
+            parameters = listOf(thisReceiver.copyTo(this))
         }
     }
 

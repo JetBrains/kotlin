@@ -55,13 +55,15 @@ internal fun NativeLoweringContext.getLoweredConstructorFunction(irConstructor: 
 
                 require(irConstructor.parameters.none { it.kind == IrParameterKind.ExtensionReceiver }) { "A constructor with an extension receiver: ${irConstructor.render()}" }
 
+                // The function is a member of the class, so it keeps the class type parameters.
+                val classTypeParameters = parentClass.typeParameters.associateBy { it }
                 irConstructor.parameters.forEach {
                     if (it.kind == IrParameterKind.DispatchReceiver) {
                         parameters += createExtensionReceiver(it.type)
                     } else {
                         // Erase the default value as it might be unlowered because of cross-file calls.
                         // Leaving it as is might lead to problems like KT-74739.
-                        parameters += it.copyTo(function, type = it.type, varargElementType = it.varargElementType, defaultValue = null)
+                        parameters += it.copyTo(function, typeParametersMapping = classTypeParameters, defaultValue = null)
                     }
                 }
 

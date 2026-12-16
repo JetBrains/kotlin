@@ -460,8 +460,8 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             // However, we cannot link in the new function as the new accessor for the property, since there might still
             // be references to the original fake override stub.
             copyCorrespondingPropertyFrom(irFunction)
-            thisReceiver?.let { parameters += it.copyTo(this, type = defaultType) }
-            parameters += irFunction.nonDispatchParameters.map { it.copyTo(this, type = it.type) }
+            thisReceiver?.let { parameters += it.copyTo(this) }
+            parameters += irFunction.nonDispatchParameters.map { it.copyTo(this) }
             overriddenSymbols = irFunction.overriddenSymbols.toList()
         }
 
@@ -717,7 +717,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             if (param.kind == DispatchReceiver) {
                 // This is a workaround for a bug affecting fake overrides. Sometimes we encounter fake overrides
                 // with dispatch receivers pointing at a superclass instead of the current class.
-                irClass.thisReceiver!!.copyTo(this, type = irClass.defaultType)
+                irClass.thisReceiver!!.copyTo(this)
             } else {
                 val newType = substitutedParameterTypes?.get(param.indexInParameters)
                 param.copyWithTypeErasure(this, visibleTypeParameters, newType)

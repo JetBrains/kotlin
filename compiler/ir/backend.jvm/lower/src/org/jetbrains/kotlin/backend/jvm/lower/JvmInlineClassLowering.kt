@@ -365,6 +365,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             updateFrom(constructor)
             isPrimary = false
         }.apply {
+            parent = constructor.parent
             copyFunctionSignatureFrom(original)
             adjustUnsignedVarargParameter(boxedVararg)
             parameters.forEach { it.defaultValue = null }
@@ -384,6 +385,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             updateFrom(constructor)
             isPrimary = false
         }.apply {
+            parent = constructor.parent
             copyFunctionSignatureFrom(constructor)
             adjustUnsignedVarargParameter(boxedVararg)
             parameters.forEach { it.defaultValue = null }
@@ -419,6 +421,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             updateFrom(constructor)
             isPrimary = false
         }.apply noArg@{
+            parent = constructor.parent
             copyFunctionSignatureFrom(original)
             parameters = emptyList()
             // Only exposed declarations should be annotated with @JvmExposeBoxed in bytecode

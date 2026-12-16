@@ -23,10 +23,8 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
-import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.IrStarProjectionImpl
-import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.load.java.ValueClassParameterNames
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME
@@ -319,9 +317,11 @@ class MemoizedInlineClassReplacements(
                         function.parentAsClass.thisReceiver!!.copyTo(
                             this,
                             name = Name.identifier(AsmUtil.THIS),
-                            type = function.parentAsClass.defaultType,
                             origin = IrDeclarationOrigin.MOVED_DISPATCH_RECEIVER,
                             kind = IrParameterKind.Regular,
+                            // The type parameters of class are still there, we don't need to remap them,
+                            // but copy to assumed that they are copied from the scope of passed value parameter
+                            typeParametersMapping = function.parentAsClass.typeParameters.associateBy { it },
                         )
                     }
                     IrParameterKind.Context -> {
