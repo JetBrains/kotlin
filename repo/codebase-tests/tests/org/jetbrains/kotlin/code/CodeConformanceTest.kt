@@ -140,7 +140,8 @@ class CodeConformanceTest {
                     "native/swift/swift-export-standalone-integration-tests/simple/testData/generation/docc/",
                     "libraries/tools/kotlin-documentation-model/analyzer/src/test/kotlin/translators/JavadocInheritedDocTagsTest.kt",
                     "libraries/tools/kotlin-documentation-model/analyzer/src/test/kotlin/translators/JavadocParserTest.kt",
-                    "libraries/tools/kotlin-documentation-model/analyzer/src/main/kotlin/org/jetbrains/dokka/analysis/java/parsers/doctag/PsiElementToHtmlConverter.kt"
+                    "libraries/tools/kotlin-documentation-model/analyzer/src/main/kotlin/org/jetbrains/dokka/analysis/java/parsers/doctag/PsiElementToHtmlConverter.kt",
+                    "libraries/tools/kotlin-documentation-model/analyzer/src/testData"
                 )
             ) { _, source ->
                 // substring check is an optimization
