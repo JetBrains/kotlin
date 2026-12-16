@@ -1,3 +1,3 @@
 expression: owner.classType()
 expression PSI: KtDotQualifiedExpression
-type: kotlin.String
+type: Box

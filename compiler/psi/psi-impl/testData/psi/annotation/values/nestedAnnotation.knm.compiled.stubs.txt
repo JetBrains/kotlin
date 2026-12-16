@@ -13,24 +13,27 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Outer.nested, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=nested]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=foo]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Nested]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -38,6 +41,7 @@
   FILE[kind=File[packageFqName=foo]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=foo]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=foo/Nested, fqName=foo.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Nested, superNames=[Annotation]]
       MODIFIER_LIST[public final annotation]
@@ -50,24 +54,27 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=foo.Nested.s, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=s]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -86,7 +93,7 @@
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Outer]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -131,7 +138,7 @@
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Outer]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

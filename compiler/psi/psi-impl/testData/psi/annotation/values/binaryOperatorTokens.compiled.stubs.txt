@@ -15,8 +15,9 @@ Binary.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
             INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
           VALUE_PARAMETER[fqName=Binary.b, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=b]
             constantInitializer: false
@@ -25,8 +26,9 @@ Binary.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Boolean]
-                  isClassRef: true
+                  kind: CLASS
             BOOLEAN_CONSTANT[kind=BOOLEAN_CONSTANT, value=false]
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
@@ -34,8 +36,9 @@ Binary.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -52,7 +55,7 @@ WithComparison.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Binary]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -77,7 +80,7 @@ WithEquality.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Binary]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -102,7 +105,7 @@ WithGreaterOrEqual.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Binary]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -127,7 +130,7 @@ WithInequality.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Binary]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -152,7 +155,7 @@ WithInfixFunction.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Binary]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

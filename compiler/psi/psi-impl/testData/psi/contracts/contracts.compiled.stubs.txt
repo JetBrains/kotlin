@@ -3,6 +3,7 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.ContractsKt]]
   partSimpleName: "ContractsKt"
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   FUNCTION[fqName=test.myRequire, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=myRequire]
     contract: [ effect:Returns(TRUE) -> bparam(0) ]
@@ -14,11 +15,13 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.ContractsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

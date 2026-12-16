@@ -16,8 +16,9 @@ Qualified.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Deprecated]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -75,8 +76,9 @@ Simple.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Deprecated]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

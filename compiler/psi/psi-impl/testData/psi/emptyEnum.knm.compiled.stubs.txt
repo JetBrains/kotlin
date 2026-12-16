@@ -12,14 +12,15 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=EmptyEnum]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       FUNCTION[fqName=EmptyEnum.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=foo]
         MODIFIER_LIST[public final]
@@ -28,5 +29,6 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS

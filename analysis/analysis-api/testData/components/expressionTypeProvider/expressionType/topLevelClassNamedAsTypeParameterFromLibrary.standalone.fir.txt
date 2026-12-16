@@ -1,3 +1,0 @@
-expression: owner.classType()
-expression PSI: KtDotQualifiedExpression
-type: Box

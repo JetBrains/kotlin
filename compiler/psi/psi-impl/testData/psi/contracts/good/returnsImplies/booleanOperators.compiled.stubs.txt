@@ -13,14 +13,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanOperatorsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=myRequireAnd, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=myRequireAnd]
     contract: [ effect:Returns(WILDCARD) -> bparam(0) && bparam(1) ]
     origin: Facade(className=BooleanOperatorsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -31,21 +33,24 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanOperatorsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b2]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=myRequireOr, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=myRequireOr]
     contract: [ effect:Returns(WILDCARD) -> bparam(0) || bparam(1) ]
     origin: Facade(className=BooleanOperatorsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -56,21 +61,24 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanOperatorsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b2]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=myRequireNot, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=myRequireNot]
     contract: [ effect:Returns(WILDCARD) -> !bparam(0) ]
     origin: Facade(className=BooleanOperatorsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -81,14 +89,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanOperatorsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=myRequireNotAnd, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=myRequireNotAnd]
     contract: [ effect:Returns(WILDCARD) -> !bparam(0) && bparam(1) ]
     origin: Facade(className=BooleanOperatorsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -99,18 +109,21 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=BooleanOperatorsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b2]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   PROPERTY[fqName=test.constant, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=constant]
     constantInitializer: 1
@@ -9,8 +10,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
   FUNCTION[fqName=test.int, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=int]
     MODIFIER_LIST[public]
@@ -19,8 +21,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.string, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=string]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
@@ -28,8 +31,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.negative, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=negative]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
@@ -37,8 +41,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.reference, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=reference]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
@@ -46,8 +51,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.qualified, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=qualified]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
@@ -55,8 +61,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.inferred, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=inferred]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
@@ -64,8 +71,9 @@ FILE[kind=File[packageFqName=test]]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.generic, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=false, name=generic]
     MODIFIER_LIST[public]
     TYPE_PARAMETER_LIST
@@ -75,11 +83,11 @@ FILE[kind=File[packageFqName=test]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=T]
-              isClassRef: true
+              kind: TYPE_PARAMETER
     TYPE_REFERENCE
       USER_TYPE
         REFERENCE_EXPRESSION[referencedName=T]
-          isClassRef: true
+          kind: TYPE_PARAMETER
   CLASS[classId=test/WithMember, fqName=test.WithMember, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithMember, superNames=[]]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithMember]
@@ -93,5 +101,6 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS

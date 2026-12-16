@@ -14,56 +14,63 @@ Negative.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Negative.l, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=l]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Long]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Negative.b, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=b]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Byte]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Negative.s, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=s]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Short]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Negative.d, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=d]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Double]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_PARAMETER[fqName=Negative.f, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=f]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Float]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -87,7 +94,7 @@ WithMinValues.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Negative]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -151,7 +158,7 @@ WithNegativeLiterals.class:
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=Negative]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME

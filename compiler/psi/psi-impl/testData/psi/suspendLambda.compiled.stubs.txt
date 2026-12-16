@@ -2,6 +2,7 @@ A.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/A, fqName=test.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=A, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -14,9 +15,11 @@ A.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -45,8 +48,9 @@ A.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -54,6 +58,7 @@ Continuation.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Continuation, fqName=test.Continuation, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Continuation, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -70,6 +75,7 @@ P.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/P, fqName=test.P, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=true, name=P, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -81,6 +87,7 @@ RS.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/RS, fqName=test.RS, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=true, name=RS, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -92,6 +99,7 @@ SuspendLambda.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/SuspendLambda, fqName=test.SuspendLambda, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=SuspendLambda, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -112,14 +120,16 @@ SuspendLambda.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=P]
-                          isClassRef: true
+                          kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Unit]
-                      isClassRef: true
+                      kind: CLASS
         PROPERTY[fqName=test.SuspendLambda.nullableSuspendWithReceiver, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=nullableSuspendWithReceiver]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -131,22 +141,25 @@ SuspendLambda.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=RS]
-                        isClassRef: true
+                        kind: CLASS
                 VALUE_PARAMETER_LIST
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=P]
-                          isClassRef: true
+                          kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Unit]
-                      isClassRef: true
+                      kind: CLASS
         PROPERTY[fqName=test.SuspendLambda.nullableSuspendWithNullableParameter, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=nullableSuspendWithNullableParameter]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -160,14 +173,16 @@ SuspendLambda.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=test]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=P]
-                            isClassRef: true
+                            kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Unit]
-                      isClassRef: true
+                      kind: CLASS
         PROPERTY[fqName=test.SuspendLambda.nullableSuspendWithNullableReceiver, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=nullableSuspendWithNullableReceiver]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -180,22 +195,25 @@ SuspendLambda.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=RS]
-                          isClassRef: true
+                          kind: CLASS
                 VALUE_PARAMETER_LIST
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=P]
-                          isClassRef: true
+                          kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Unit]
-                      isClassRef: true
+                      kind: CLASS
         PROPERTY[fqName=test.SuspendLambda.nullableSuspendWithAnnotation, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=nullableSuspendWithAnnotation]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
@@ -208,8 +226,9 @@ SuspendLambda.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: CLASS
               FUNCTION_TYPE
                 VALUE_PARAMETER_LIST
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
@@ -217,14 +236,16 @@ SuspendLambda.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=P]
-                          isClassRef: true
+                          kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Unit]
-                      isClassRef: true
+                      kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.createCoroutine1, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=true, isTopLevel=false, mayHaveContract=false, name=createCoroutine1]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -236,27 +257,29 @@ SuspendLambda.class:
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=completion]
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=test]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Continuation]
-                    isClassRef: true
+                    kind: CLASS
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T]
-                            isClassRef: true
+                            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.createCoroutine2, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=true, isTopLevel=false, mayHaveContract=false, name=createCoroutine2]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -269,37 +292,39 @@ SuspendLambda.class:
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      kind: TYPE_PARAMETER
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=receiver]
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=R]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=completion]
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=test]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Continuation]
-                    isClassRef: true
+                    kind: CLASS
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=T]
-                            isClassRef: true
+                            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.createCoroutineAnother, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=true, isTopLevel=false, mayHaveContract=false, name=createCoroutineAnother]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -315,26 +340,28 @@ SuspendLambda.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=A]
-                        isClassRef: true
+                        kind: CLASS
             FUNCTION_TYPE
               FUNCTION_TYPE_RECEIVER
                 TYPE_REFERENCE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=R]
-                      isClassRef: true
+                      kind: TYPE_PARAMETER
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=T]
-                    isClassRef: true
+                    kind: TYPE_PARAMETER
           VALUE_PARAMETER_LIST
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.testCoroutine, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=testCoroutine]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -350,19 +377,21 @@ SuspendLambda.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=kotlin]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Int]
-                            isClassRef: true
+                            kind: CLASS
                   TYPE_REFERENCE
                     NULLABLE_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.testCoroutineWithAnnotation, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=testCoroutineWithAnnotation]
           MODIFIER_LIST[public final]
           TYPE_PARAMETER_LIST
@@ -378,8 +407,9 @@ SuspendLambda.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=kotlin]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Int]
-                            isClassRef: true
+                            kind: CLASS
                   TYPE_REFERENCE
                     MODIFIER_LIST[]
                       ANNOTATION_ENTRY[hasValueArguments=false, shortName=A]
@@ -389,18 +419,20 @@ SuspendLambda.class:
                             USER_TYPE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=test]
+                                  kind: PACKAGE
                               REFERENCE_EXPRESSION[referencedName=A]
-                                isClassRef: true
+                                kind: CLASS
                     NULLABLE_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=T]
-                          isClassRef: true
+                          kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.override, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=override]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -409,8 +441,9 @@ SuspendLambda.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
               TYPE_REFERENCE
                 MODIFIER_LIST[suspend]
@@ -421,21 +454,24 @@ SuspendLambda.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=test]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=P]
-                            isClassRef: true
+                            kind: CLASS
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Unit]
-                        isClassRef: true
+                        kind: CLASS
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Nothing]
-                  isClassRef: true
+                  kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.override, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=override]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -449,21 +485,24 @@ SuspendLambda.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=test]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=P]
-                            isClassRef: true
+                            kind: CLASS
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Unit]
-                        isClassRef: true
+                        kind: CLASS
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Nothing]
-                  isClassRef: true
+                  kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.annotatedReturnSuspend, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=annotatedReturnSuspend]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -476,8 +515,9 @@ SuspendLambda.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=A]
-                        isClassRef: true
+                        kind: CLASS
             FUNCTION_TYPE
               VALUE_PARAMETER_LIST
                 VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
@@ -485,14 +525,16 @@ SuspendLambda.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=P]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
         FUNCTION[fqName=test.SuspendLambda.returnSuspend, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=returnSuspend]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -505,11 +547,13 @@ SuspendLambda.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=P]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS

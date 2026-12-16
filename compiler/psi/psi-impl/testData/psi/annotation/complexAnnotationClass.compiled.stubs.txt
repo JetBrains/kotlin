@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=myPack]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=myPack]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=myPack/MyMetadata, fqName=myPack.MyMetadata, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=MyMetadata, superNames=[Annotation]]
     classFileMajorVersion: <current_major_version>
@@ -13,9 +14,11 @@ FILE[kind=File[packageFqName=myPack]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Retention]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -35,9 +38,11 @@ FILE[kind=File[packageFqName=myPack]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -57,8 +62,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -80,9 +86,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -93,8 +101,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
         VALUE_PARAMETER[fqName=myPack.MyMetadata.metadataVersion, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=metadataVersion]
           constantInitializer: []
@@ -108,9 +117,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -121,8 +132,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=IntArray]
-                isClassRef: true
+                kind: CLASS
           COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=0]
         VALUE_PARAMETER[fqName=myPack.MyMetadata.bytecodeVersion, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=bytecodeVersion]
           constantInitializer: [1, 0, 3]
@@ -136,9 +148,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -149,8 +163,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=IntArray]
-                isClassRef: true
+                kind: CLASS
           COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=3]
             INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
             INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
@@ -167,9 +182,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -180,16 +197,18 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Array]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
           COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=0]
         VALUE_PARAMETER[fqName=myPack.MyMetadata.data2, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=data2]
           constantInitializer: []
@@ -203,9 +222,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -216,16 +237,18 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Array]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
           COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=0]
         VALUE_PARAMETER[fqName=myPack.MyMetadata.extraString, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=extraString]
           constantInitializer: ""
@@ -239,9 +262,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -252,8 +277,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
           STRING_TEMPLATE
         VALUE_PARAMETER[fqName=myPack.MyMetadata.packageName, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=packageName]
           constantInitializer: ""
@@ -267,9 +293,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -280,8 +308,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS
           STRING_TEMPLATE
         VALUE_PARAMETER[fqName=myPack.MyMetadata.extraInt, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=extraInt]
           constantInitializer: 0
@@ -295,9 +324,11 @@ FILE[kind=File[packageFqName=myPack]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=jvm]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=JvmName]
-                      isClassRef: true
+                      kind: CLASS
               VALUE_ARGUMENT_LIST
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
@@ -308,8 +339,9 @@ FILE[kind=File[packageFqName=myPack]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Int]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
@@ -317,6 +349,7 @@ FILE[kind=File[packageFqName=myPack]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/AnnotatedFlexibleTypes, fqName=test.AnnotatedFlexibleTypes, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnotatedFlexibleTypes, superNames=[]]
     classFileMajorVersion: <current_major_version>
@@ -13,8 +14,9 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=d]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=JavaClass]
-                isClassRef: true
+                kind: CLASS
     CLASS_BODY
       PROPERTY[fqName=test.AnnotatedFlexibleTypes.javaClass, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=javaClass]
         MODIFIER_LIST[public final]
@@ -22,8 +24,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=d]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=JavaClass]
-              isClassRef: true
+              kind: CLASS
       PROPERTY[fqName=test.AnnotatedFlexibleTypes.bar, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=bar]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
@@ -32,9 +35,11 @@ FILE[kind=File[packageFqName=test]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=MutableCollection]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -42,8 +47,9 @@ FILE[kind=File[packageFqName=test]]
                     upperBound: kotlin.Int?
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
       FUNCTION[fqName=test.AnnotatedFlexibleTypes.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=foo]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -52,5 +58,6 @@ FILE[kind=File[packageFqName=test]]
             upperBound: kotlin.Int?
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS

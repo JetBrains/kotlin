@@ -13,8 +13,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UByte]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
         VALUE_PARAMETER[fqName=Defaults.us, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=us]
           constantInitializer: -1.toUShort()
@@ -23,8 +24,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UShort]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
         VALUE_PARAMETER[fqName=Defaults.ui, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=ui]
           constantInitializer: -1.toUInt()
@@ -33,8 +35,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=UInt]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
         VALUE_PARAMETER[fqName=Defaults.ul, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=ul]
           constantInitializer: -1.toULong()
@@ -43,8 +46,9 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=ULong]
-                isClassRef: true
+                kind: CLASS
           INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
@@ -52,6 +56,7 @@ FILE[kind=File[packageFqName=<root>]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

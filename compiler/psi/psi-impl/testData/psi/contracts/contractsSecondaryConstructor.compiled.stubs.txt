@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/MyClass, fqName=test.MyClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=MyClass, superNames=[]]
     classFileMajorVersion: <current_major_version>
@@ -14,5 +15,6 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Boolean]
-                  isClassRef: true
+                  kind: CLASS

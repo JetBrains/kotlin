@@ -7,7 +7,7 @@ FIR element: FirRegularClassImpl
 
 FIR element rendered:
 public final [ResolvedTo(BODY_RESOLVE)] class KotlinClass<[ResolvedTo(BODY_RESOLVE)] Box> : R|kotlin/Any| {
-    public final [ResolvedTo(BODY_RESOLVE)] fun rawBox(): R|ft<Box, Box<*>?>|
+    public final [ResolvedTo(BODY_RESOLVE)] fun rawBox(): R|ft<Raw type Box<kotlin/Any!>, Box<*>?>|
 
     public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=KotlinClass] constructor<[ResolvedTo(BODY_RESOLVE)] Box>(): R|KotlinClass<Box>|
 

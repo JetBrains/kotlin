@@ -11,7 +11,9 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=jvm]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=JvmInline]
-                isClassRef: true
+                kind: CLASS
     CLASS_BODY

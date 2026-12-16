@@ -18,8 +18,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -27,13 +28,14 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=holdsInAtLeastOnce, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInAtLeastOnce]
     contract: [
       effect:bparam(0) HoldsIn(param(1))
@@ -49,8 +51,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -58,13 +61,14 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=holdsInWithTwoCallInPlace, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=holdsInWithTwoCallInPlace]
     contract: [
       effect:bparam(0) HoldsIn(param(1))
@@ -81,8 +85,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -90,7 +95,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block2]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -98,10 +103,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithCallInPl
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

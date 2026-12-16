@@ -13,7 +13,7 @@
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=MyEnum]
-                  isClassRef: true
+                  kind: CLASS
             DOT_QUALIFIED_EXPRESSION
               REFERENCE_EXPRESSION[referencedName=MyEnum]
               REFERENCE_EXPRESSION[referencedName=Entry2]
@@ -25,9 +25,11 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=reflect]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=KClass]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=STAR]
             CLASS_LITERAL_EXPRESSION
@@ -39,8 +41,9 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
             INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
@@ -48,8 +51,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -68,14 +72,15 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Enum]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=MyEnum]
-                        isClassRef: true
+                        kind: CLASS
       CLASS_BODY
         ENUM_ENTRY[classId=null, fqName=MyEnum.Entry1, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Entry1, superNames=[]]
         ENUM_ENTRY[classId=null, fqName=MyEnum.Entry2, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Entry2, superNames=[]]

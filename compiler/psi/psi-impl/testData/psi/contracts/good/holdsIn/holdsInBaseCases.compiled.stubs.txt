@@ -15,8 +15,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -24,12 +25,12 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            kind: TYPE_PARAMETER
   FUNCTION[fqName=runIfNot, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIfNot]
     contract: [ effect:!bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=HoldsInBaseCasesKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -42,8 +43,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -51,12 +53,12 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            kind: TYPE_PARAMETER
   FUNCTION[fqName=runIfElse, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIfElse]
     contract: [
       effect:bparam(0) HoldsIn(param(1))
@@ -75,8 +77,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ifTrue]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -84,7 +87,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ifFalse]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -92,7 +95,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
             TYPE_REFERENCE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=R]
-                  isClassRef: true
+                  kind: TYPE_PARAMETER
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=unrelated]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -101,10 +104,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=HoldsInBaseCasesKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       NULLABLE_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=R]
-            isClassRef: true
+            kind: TYPE_PARAMETER

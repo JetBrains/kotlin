@@ -2,7 +2,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
   PACKAGE_DIRECTIVE
     DOT_QUALIFIED_EXPRESSION
       REFERENCE_EXPRESSION[referencedName=kotlin]
+        kind: PACKAGE
       REFERENCE_EXPRESSION[referencedName=annotation]
+        kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=kotlin/annotation/AnnotationRetention, fqName=kotlin.annotation.AnnotationRetention, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnotationRetention, superNames=[Enum]]
     MODIFIER_LIST[public final enum]
@@ -15,8 +17,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -24,9 +27,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=annotation]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=AnnotationRetention]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=kotlin.annotation.AnnotationRetention.SOURCE, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=SOURCE, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=kotlin.annotation.AnnotationRetention.BINARY, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=BINARY, superNames=[]]
@@ -42,8 +47,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Enum]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -51,9 +57,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=annotation]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
-                      isClassRef: true
+                      kind: CLASS
     CLASS_BODY
       ENUM_ENTRY[classId=null, fqName=kotlin.annotation.AnnotationTarget.CLASS, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=CLASS, superNames=[]]
       ENUM_ENTRY[classId=null, fqName=kotlin.annotation.AnnotationTarget.ANNOTATION_CLASS, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=ANNOTATION_CLASS, superNames=[]]
@@ -78,8 +86,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=SinceKotlin]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -96,9 +105,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -120,8 +131,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=kotlin/annotation/Repeatable, fqName=kotlin.annotation.Repeatable, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Repeatable, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -133,9 +145,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -157,8 +171,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=kotlin/annotation/Retention, fqName=kotlin.annotation.Retention, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Retention, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -170,9 +185,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -195,9 +212,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=AnnotationRetention]
-                isClassRef: true
+                kind: CLASS
           REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
@@ -205,8 +224,9 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY
   CLASS[classId=kotlin/annotation/Target, fqName=kotlin.annotation.Target, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Target, superNames=[Annotation]]
     MODIFIER_LIST[public final annotation]
@@ -218,9 +238,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Target]
-                isClassRef: true
+                kind: CLASS
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
             VALUE_ARGUMENT_NAME
@@ -241,9 +263,11 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=MustBeDocumented]
-                isClassRef: true
+                kind: CLASS
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Target]
       MODIFIER_LIST[public MustUseReturnValue]
       VALUE_PARAMETER_LIST
@@ -254,15 +278,18 @@ FILE[kind=File[packageFqName=kotlin.annotation]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=annotation]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=AnnotationTarget]
-                isClassRef: true
+                kind: CLASS
     SUPER_TYPE_LIST
       SUPER_TYPE_ENTRY
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Annotation]
-              isClassRef: true
+              kind: CLASS
     CLASS_BODY

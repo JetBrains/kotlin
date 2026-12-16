@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=a]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=a]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=a/InheritingClasses, fqName=a.InheritingClasses, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=InheritingClasses, superNames=[]]
     classFileMajorVersion: <current_major_version>
@@ -20,8 +21,9 @@ FILE[kind=File[packageFqName=a]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
               REFERENCE_EXPRESSION[referencedName=COMPILED_CODE]
         SUPER_TYPE_LIST
           SUPER_TYPE_ENTRY
@@ -30,10 +32,11 @@ FILE[kind=File[packageFqName=a]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY
           PROPERTY[fqName=a.InheritingClasses.A.c, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=c]
             MODIFIER_LIST[public open]
@@ -41,24 +44,27 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           PROPERTY[fqName=a.InheritingClasses.A.op, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=op]
             MODIFIER_LIST[public open]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           PROPERTY[fqName=a.InheritingClasses.A.ap, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=ap]
             MODIFIER_LIST[public abstract]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           FUNCTION[fqName=a.InheritingClasses.A.of, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=of]
             MODIFIER_LIST[public open]
             VALUE_PARAMETER_LIST
@@ -66,8 +72,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           FUNCTION[fqName=a.InheritingClasses.A.af, hasBody=false, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=af]
             MODIFIER_LIST[public abstract]
             VALUE_PARAMETER_LIST
@@ -75,8 +82,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS[classId=a/InheritingClasses.B, fqName=a.InheritingClasses.B, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=B, superNames=[A]]
         classFileMajorVersion: <current_major_version>
         MODIFIER_LIST[public open]
@@ -90,10 +98,11 @@ FILE[kind=File[packageFqName=a]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=A]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY
           PROPERTY[fqName=a.InheritingClasses.B.op, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=op]
             MODIFIER_LIST[public open]
@@ -101,16 +110,18 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           PROPERTY[fqName=a.InheritingClasses.B.ap, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=ap]
             MODIFIER_LIST[public open]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           FUNCTION[fqName=a.InheritingClasses.B.of, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=of]
             MODIFIER_LIST[public open]
             VALUE_PARAMETER_LIST
@@ -118,8 +129,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           FUNCTION[fqName=a.InheritingClasses.B.af, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=af]
             MODIFIER_LIST[public open]
             VALUE_PARAMETER_LIST
@@ -127,8 +139,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS[classId=a/InheritingClasses.C, fqName=a.InheritingClasses.C, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=false, name=C, superNames=[]]
         classFileMajorVersion: <current_major_version>
         MODIFIER_LIST[public]
@@ -139,8 +152,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS[classId=a/InheritingClasses.D, fqName=a.InheritingClasses.D, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=false, name=D, superNames=[C]]
         classFileMajorVersion: <current_major_version>
         MODIFIER_LIST[public]
@@ -153,10 +167,11 @@ FILE[kind=File[packageFqName=a]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY
           PROPERTY[fqName=a.InheritingClasses.D.c, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=c]
             MODIFIER_LIST[public abstract]
@@ -164,8 +179,9 @@ FILE[kind=File[packageFqName=a]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
       CLASS[classId=a/InheritingClasses.E, fqName=a.InheritingClasses.E, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=false, name=E, superNames=[]]
         classFileMajorVersion: <current_major_version>
         MODIFIER_LIST[public]
@@ -183,48 +199,53 @@ FILE[kind=File[packageFqName=a]]
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=B]
-                  isClassRef: true
+                  kind: CLASS
           SUPER_TYPE_ENTRY
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=C]
-                  isClassRef: true
+                  kind: CLASS
           SUPER_TYPE_ENTRY
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=D]
-                  isClassRef: true
+                  kind: CLASS
                 TYPE_ARGUMENT_LIST
                   TYPE_PROJECTION[projectionKind=NONE]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Int]
-                          isClassRef: true
+                          kind: CLASS
           SUPER_TYPE_ENTRY
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=a]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                    isClassRef: true
+                    kind: CLASS
                 REFERENCE_EXPRESSION[referencedName=E]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY
       CLASS[classId=a/InheritingClasses.InheritAny, fqName=a.InheritingClasses.InheritAny, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=InheritAny, superNames=[]]
         classFileMajorVersion: <current_major_version>
@@ -269,12 +290,13 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait]
-                      isClassRef: true
+                      kind: CLASS
             CLASS_BODY
           CLASS[classId=a/InheritingClasses.InheritAny.OnlyTraits, fqName=a.InheritingClasses.InheritAny.OnlyTraits, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=OnlyTraits, superNames=[SomeTrait, SomeTrait2]]
             classFileMajorVersion: <current_major_version>
@@ -290,12 +312,13 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait]
-                      isClassRef: true
+                      kind: CLASS
               SUPER_TYPE_ENTRY
                 TYPE_REFERENCE
                   USER_TYPE
@@ -303,12 +326,13 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait2]
-                      isClassRef: true
+                      kind: CLASS
             CLASS_BODY
           CLASS[classId=a/InheritingClasses.InheritAny.TraitWithExplicitAny, fqName=a.InheritingClasses.InheritAny.TraitWithExplicitAny, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=TraitWithExplicitAny, superNames=[Any, SomeTrait]]
             classFileMajorVersion: <current_major_version>
@@ -322,8 +346,9 @@ FILE[kind=File[packageFqName=a]]
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Any]
-                      isClassRef: true
+                      kind: CLASS
               SUPER_TYPE_ENTRY
                 TYPE_REFERENCE
                   USER_TYPE
@@ -331,12 +356,13 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait]
-                      isClassRef: true
+                      kind: CLASS
             CLASS_BODY
           CLASS[classId=a/InheritingClasses.InheritAny.TraitsWithExplicitAny, fqName=a.InheritingClasses.InheritAny.TraitsWithExplicitAny, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=TraitsWithExplicitAny, superNames=[SomeTrait2, Any, SomeTrait]]
             classFileMajorVersion: <current_major_version>
@@ -352,19 +378,21 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait2]
-                      isClassRef: true
+                      kind: CLASS
               SUPER_TYPE_ENTRY
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Any]
-                      isClassRef: true
+                      kind: CLASS
               SUPER_TYPE_ENTRY
                 TYPE_REFERENCE
                   USER_TYPE
@@ -372,12 +400,13 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=a]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=InheritingClasses]
-                          isClassRef: true
+                          kind: CLASS
                       REFERENCE_EXPRESSION[referencedName=InheritAny]
-                        isClassRef: true
+                        kind: CLASS
                     REFERENCE_EXPRESSION[referencedName=SomeTrait]
-                      isClassRef: true
+                      kind: CLASS
             CLASS_BODY
       CLASS[classId=a/InheritingClasses.InheritFunctionType, fqName=a.InheritingClasses.InheritFunctionType, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=InheritFunctionType, superNames=[]]
         classFileMajorVersion: <current_major_version>
@@ -395,19 +424,22 @@ FILE[kind=File[packageFqName=a]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Int]
-                          isClassRef: true
+                          kind: CLASS
                   VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
                     TYPE_REFERENCE
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=String]
-                          isClassRef: true
+                          kind: CLASS
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Int]
-                      isClassRef: true
+                      kind: CLASS
         CLASS_BODY

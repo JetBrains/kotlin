@@ -56,9 +56,7 @@ private fun IndentedTextBuilder.extractAdditionInfo(stub: StubElement<*>) {
 
         for (method in additionalProperties) {
             val value = method(stub) ?: continue
-
-            // 'false' says as little as a missing value
-            if (value == false) continue
+            if (isUninformative(value)) continue
 
             val methodName = method.name
             val name = if (methodName.startsWith("get")) {
@@ -80,6 +78,15 @@ private fun IndentedTextBuilder.extractAdditionInfo(stub: StubElement<*>) {
             extractAdditionInfo(child)
         }
     }
+}
+
+/**
+ * Whether [value] says as little as a missing value, so the property is left out of the dump.
+ */
+private fun isUninformative(value: Any): Boolean = when (value) {
+    is Boolean -> !value
+    is KotlinNameReferenceKind -> value == KotlinNameReferenceKind.UNKNOWN
+    else -> false
 }
 
 private fun IndentedTextBuilder.appendValue(value: Any?) {

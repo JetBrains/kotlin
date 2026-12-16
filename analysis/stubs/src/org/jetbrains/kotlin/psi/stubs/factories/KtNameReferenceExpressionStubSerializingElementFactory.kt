@@ -12,6 +12,7 @@ import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinNameReferenceExpressionStubImpl
+import org.jetbrains.kotlin.psi.stubs.impl.KotlinNameReferenceKind
 
 internal object KtNameReferenceExpressionStubSerializingElementFactory :
     KtStubSerializingElementFactory<KotlinNameReferenceExpressionStubImpl, KtNameReferenceExpression>(
@@ -28,12 +29,12 @@ internal object KtNameReferenceExpressionStubSerializingElementFactory :
     ): KotlinNameReferenceExpressionStubImpl = KotlinNameReferenceExpressionStubImpl(
         parent = parentStub,
         referencedNameRef = StringRef.fromString(psi.getReferencedName())!!,
-        isClassRef = false,
+        kind = KotlinNameReferenceKind.UNKNOWN,
     )
 
     override fun serialize(stub: KotlinNameReferenceExpressionStubImpl, dataStream: StubOutputStream) {
         dataStream.writeName(stub.referencedName)
-        dataStream.writeBoolean(stub.isClassRef)
+        dataStream.writeVarInt(stub.kind.ordinal)
     }
 
     override fun deserialize(
@@ -42,6 +43,6 @@ internal object KtNameReferenceExpressionStubSerializingElementFactory :
     ): KotlinNameReferenceExpressionStubImpl = KotlinNameReferenceExpressionStubImpl(
         parent = parentStub,
         referencedNameRef = dataStream.readName()!!,
-        isClassRef = dataStream.readBoolean(),
+        kind = KotlinNameReferenceKind.entries[dataStream.readVarInt()],
     )
 }

@@ -13,7 +13,7 @@ FILE[kind=File[packageFqName=<root>]]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=JavaClass]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=RawTypes.rawList, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawList]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -24,9 +24,11 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=MutableList]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -34,8 +36,9 @@ FILE[kind=File[packageFqName=<root>]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Any]
-                        isClassRef: true
+                        kind: CLASS
       FUNCTION[fqName=RawTypes.rawListAsTypeArgument, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawListAsTypeArgument]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -45,9 +48,11 @@ FILE[kind=File[packageFqName=<root>]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=collections]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=MutableList]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -57,9 +62,11 @@ FILE[kind=File[packageFqName=<root>]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=collections]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=MutableList]
-                      isClassRef: true
+                      kind: CLASS
                     TYPE_ARGUMENT_LIST
                       TYPE_PROJECTION[projectionKind=NONE]
                         TYPE_REFERENCE
@@ -67,8 +74,9 @@ FILE[kind=File[packageFqName=<root>]]
                             USER_TYPE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  kind: PACKAGE
                               REFERENCE_EXPRESSION[referencedName=Any]
-                                isClassRef: true
+                                kind: CLASS
       FUNCTION[fqName=RawTypes.rawMapEntry, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=rawMapEntry]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -80,11 +88,13 @@ FILE[kind=File[packageFqName=<root>]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=collections]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=MutableMap]
-                isClassRef: true
+                kind: CLASS
             REFERENCE_EXPRESSION[referencedName=MutableEntry]
-              isClassRef: true
+              kind: CLASS
             TYPE_ARGUMENT_LIST
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
@@ -92,13 +102,15 @@ FILE[kind=File[packageFqName=<root>]]
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Any]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_PROJECTION[projectionKind=NONE]
                 TYPE_REFERENCE
                   NULLABLE_TYPE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Any]
-                        isClassRef: true
+                        kind: CLASS

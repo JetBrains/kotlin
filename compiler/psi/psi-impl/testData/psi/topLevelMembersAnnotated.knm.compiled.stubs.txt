@@ -4,8 +4,11 @@
       DOT_QUALIFIED_EXPRESSION
         DOT_QUALIFIED_EXPRESSION
           REFERENCE_EXPRESSION[referencedName=d]
+            kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=e]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=f]
+          kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=d/e/f/a, fqName=d.e.f.a, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=a, superNames=[Annotation]]
       MODIFIER_LIST[public final annotation]
@@ -18,8 +21,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
     CLASS[classId=d/e/f/b, fqName=d.e.f.b, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=b, superNames=[Annotation]]
       MODIFIER_LIST[public final annotation]
@@ -32,8 +36,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -44,9 +49,13 @@
         DOT_QUALIFIED_EXPRESSION
           DOT_QUALIFIED_EXPRESSION
             REFERENCE_EXPRESSION[referencedName=a]
+              kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=b]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=c]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=topLevelMembersAnnotated]
+          kind: PACKAGE
     IMPORT_LIST
     PROPERTY[fqName=a.b.c.topLevelMembersAnnotated.i, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=i]
       MODIFIER_LIST[public]
@@ -59,10 +68,13 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=d]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=e]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=f]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=a]
-                  isClassRef: true
+                  kind: CLASS
         ANNOTATION_ENTRY[hasValueArguments=false, shortName=b]
           valueArguments: [ ]
           CONSTRUCTOR_CALLEE
@@ -72,16 +84,20 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=d]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=e]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=f]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=b]
-                  isClassRef: true
+                  kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Int]
-            isClassRef: true
+            kind: CLASS
     FUNCTION[fqName=a.b.c.topLevelMembersAnnotated.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=f]
       MODIFIER_LIST[public]
         ANNOTATION_ENTRY[hasValueArguments=false, shortName=a]
@@ -93,10 +109,13 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=d]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=e]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=f]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=a]
-                  isClassRef: true
+                  kind: CLASS
         ANNOTATION_ENTRY[hasValueArguments=false, shortName=b]
           valueArguments: [ ]
           CONSTRUCTOR_CALLEE
@@ -106,10 +125,13 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=d]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=e]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=f]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=b]
-                  isClassRef: true
+                  kind: CLASS
       VALUE_PARAMETER_LIST
         VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p1]
           MODIFIER_LIST[]
@@ -122,10 +144,13 @@
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=d]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=e]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=f]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=a]
-                      isClassRef: true
+                      kind: CLASS
             ANNOTATION_ENTRY[hasValueArguments=false, shortName=b]
               valueArguments: [ ]
               CONSTRUCTOR_CALLEE
@@ -135,10 +160,13 @@
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=d]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=e]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=f]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=b]
-                      isClassRef: true
+                      kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -146,17 +174,22 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=a]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=b]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=c]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=topLevelMembersAnnotated]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=C]
-                isClassRef: true
+                kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Int]
-            isClassRef: true
+            kind: CLASS
     CLASS[classId=a/b/c/topLevelMembersAnnotated/C, fqName=a.b.c.topLevelMembersAnnotated.C, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=C, superNames=[]]
       MODIFIER_LIST[public final]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=C]

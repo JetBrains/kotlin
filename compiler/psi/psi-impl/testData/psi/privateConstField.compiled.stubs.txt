@@ -2,6 +2,7 @@ A.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/A, fqName=test.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=A, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -14,9 +15,11 @@ A.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Retention]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -37,8 +40,9 @@ A.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -46,6 +50,7 @@ PrivateConstField.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/PrivateConstField, fqName=test.PrivateConstField, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=PrivateConstField, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -65,8 +70,9 @@ PrivateConstField.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=10]
             PROPERTY[fqName=test.PrivateConstField.Companion.CONST_WITH_ANNOTATION, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=CONST_WITH_ANNOTATION]
               constantInitializer: 10
@@ -78,8 +84,9 @@ PrivateConstField.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: CLASS
                 ANNOTATION_ENTRY[hasValueArguments=false, shortName=Deprecated]
                   valueArguments: [ ]
                   ANNOTATION_TARGET[useSiteTarget=FIELD]
@@ -89,15 +96,18 @@ PrivateConstField.class:
                         USER_TYPE
                           USER_TYPE
                             REFERENCE_EXPRESSION[referencedName=java]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=lang]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Deprecated]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=10]
             PROPERTY[fqName=test.PrivateConstField.Companion.field, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=field]
               MODIFIER_LIST[public final]
@@ -105,8 +115,9 @@ PrivateConstField.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
             PROPERTY[fqName=test.PrivateConstField.Companion.fieldWithAnnotation, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=fieldWithAnnotation]
               MODIFIER_LIST[public final]
                 ANNOTATION_ENTRY[hasValueArguments=false, shortName=A]
@@ -116,11 +127,13 @@ PrivateConstField.class:
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=test]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=A]
-                          isClassRef: true
+                          kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Int]
-                    isClassRef: true
+                    kind: CLASS
