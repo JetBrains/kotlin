@@ -43,7 +43,7 @@ import java.lang.ref.WeakReference
  * which originally contained the symbol.
  */
 internal class LLRealPsiSymbolId<S : FirBasedSymbol<*>>(
-    private val session: LLFirSession,
+    val session: LLFirSession,
     val psi: PsiElement,
 ) : FirSymbolId<S>() {
     /**
