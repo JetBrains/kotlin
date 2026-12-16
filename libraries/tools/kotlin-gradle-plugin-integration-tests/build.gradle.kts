@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.gradle.testbase.TestVersions
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.testFederation.Domain
 import org.jetbrains.kotlin.testFederation.Domain.*
+import org.jetbrains.kotlin.testFederation.DelicateTestFederationApi
 import org.jetbrains.kotlin.testFederation.testFederation
+import org.jetbrains.kotlin.testFederation.testFederationAllTestsRequested
 import java.nio.file.Paths
 
 plugins {
@@ -411,6 +413,7 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
     junitTags.forEach { junitTag ->
         val taskPrefix = "kgp${junitTag.name.substringBefore("KGP")}"
 
+        @OptIn(DelicateTestFederationApi::class)
         fun registerTestForGradleTestTask(junitTag: JunitTag, gradleVersion: String, isNightly: Boolean): TaskProvider<Test> {
             if (isNightly) {
                 check(junitTag.nightlyTestSeparateTasks) {
@@ -431,7 +434,30 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
 
                 classpath = sourceSets["test"].runtimeClasspath
                 testClassesDirs = sourceSets["test"].output.classesDirs
-                systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
+
+                val allTestsRequested = testFederationAllTestsRequested
+
+                // Gradle version  | for AllTests subset      | for partial subset
+                //-----------------+--------------------------+-------------------
+                // MAX_SUPPORTED   | filter = its own version | no filter
+                // other versions  | filter = its own version | SKIPPED
+                //-----------------+--------------------------+-------------------
+                when (gradleVersion) {
+                    TestVersions.Gradle.MAX_SUPPORTED.version -> {
+                        addConditionalStringSystemProperty(
+                            value = gradleVersion,
+                            property = GRADLE_VERSION_FILTER_PROPERTY,
+                            condition = allTestsRequested
+                        )
+                    }
+                    else -> {
+                        systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
+                        onlyIf("Tasks for Gradle versions lower than MAX_SUPPORTED are skipped for partial subsets") {
+                            allTestsRequested.get()
+                        }
+                    }
+                }
+
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
 
                 useJUnitPlatform {
