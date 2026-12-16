@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.PlatformInfo
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.tools.lib
 
 plugins {
@@ -19,8 +20,11 @@ dependencies {
 
 nativeInteropPlugin {
     defFileName.set("clang.def")
-    usePrebuiltSources.set(false)
-    useBootstrapNativeDistribution.set(true)
+
+    val bootstrapLinuxArm64 = HostManager.host == KonanTarget.LINUX_ARM64
+    usePrebuiltSources.set(bootstrapLinuxArm64)
+    useBootstrapNativeDistribution.set(!bootstrapLinuxArm64)
+
     commonCompilerArgs.set(emptyList<String>())
     cCompilerArgs.set(listOf("-std=c99"))
     cppCompilerArgs.set(listOf("-std=c++11"))

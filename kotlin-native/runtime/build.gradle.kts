@@ -663,7 +663,12 @@ val stdlibBuildTask = tasks.register("stdlibBuildTask", KonanCompileTask::class)
     group = BasePlugin.BUILD_GROUP
     description = "Build the Kotlin/Native standard library"
 
-    this.compilerDistributionRoot.set(nativeBootstrapDistribution.map { it.root })
+    if (HostManager.host == KonanTarget.LINUX_ARM64) {
+        this.compilerDistributionRoot.set(nativeDistribution.map { it.root })
+        dependsOn(":kotlin-native:distCompiler")
+    } else {
+        this.compilerDistributionRoot.set(nativeBootstrapDistribution.map { it.root })
+    }
 
     this.outputDirectory.set(
             layout.buildDirectory.dir("stdlib/${HostManager.hostName}/stdlib")
