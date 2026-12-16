@@ -4,7 +4,7 @@
 
 package org.jetbrains.dokka.model.properties
 
-internal data class PropertyContainer<C : Any> internal constructor(
+internal data class PropertyContainer<C : Any>(
     @PublishedApi internal val map: Map<ExtraProperty.Key<C, *>, ExtraProperty<C>>
 ) {
     operator fun <D : C> plus(prop: ExtraProperty<D>): PropertyContainer<D> =
