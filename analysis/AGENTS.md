@@ -29,14 +29,18 @@ WHEN working with PSI elements:
 
 ## Key Conventions
 
-- `Ka` prefix for Analysis API types, `Kt` for PSI types
-- Prefer interfaces to classes for better binary compatibility
-- Properties for attributes, functions for actions with parameters
-- Return nullable types for operations that can fail (avoid exceptions for non-exceptional cases)
-- All implementations must validate lifetime ownership: `entryPointImplementation` in `KaFirSessionBoundOwner`s of the FIR
-  implementation, `withValidityAssertion` in other lifetime owners
-  (see [Lifetime Management](docs/contribution-guide/api-development.md#lifetime-management))
-- Mark experimental APIs with `@KaExperimentalApi`, implementation details with `@KaImplementationDetail`
+The conventions that can be checked in a change are [code rules](../.ai/guidelines.md#code-rules):
+
+- [`code-rules.md`](code-rules.md) — lifetime validation and error reporting in the implementation
+- [`analysis-api/code-rules.md`](analysis-api/code-rules.md) — the API surface: type and member design, naming,
+  documentation, opt-in markers (shared with the Kotlin PSI, see [`docs/code-rules`](docs/code-rules)) and the endpoint
+  architecture
+- [`analysis-api-standalone/code-rules.md`](analysis-api-standalone/code-rules.md) and
+  [`analysis-api-platform-interface/code-rules.md`](analysis-api-platform-interface/code-rules.md) — the shared rules
+  that fit the Standalone API and the platform interface
+
+The reasons behind them and the design principles are in
+[`docs/contribution-guide/api-development.md`](docs/contribution-guide/api-development.md).
 
 ## Working with Test Data
 

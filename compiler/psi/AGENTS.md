@@ -61,19 +61,14 @@ PSI and Analysis API share common development principles. Before contributing:
 → READ [`analysis/docs/contribution-guide/api-development.md`](../../analysis/docs/contribution-guide/api-development.md) for API design principles
 → READ [`analysis/docs/contribution-guide/api-evolution.md`](../../analysis/docs/contribution-guide/api-evolution.md) for stability and deprecation
 
+The conventions that can be checked in a change are [code rules](../../.ai/guidelines.md#code-rules):
+[`psi-api/code-rules.md`](psi-api/code-rules.md) holds the ones shared with the Analysis API (type and member design,
+naming, documentation, opt-in markers) and the type prefixes, [`code-rules.md`](code-rules.md) the ones for all PSI modules.
+
 ### Java-Kotlin Interoperability
 
-**J2K Conversion Limitations:**
-
-Converting Java PSI classes to Kotlin is NOT always possible. Before attempting:
-
-1. **`@JvmName` unavailable in interfaces** — in some cases it is impossible to convert Java methods to Kotlin properties in a binary-compatible way since `@JvmName` cannot be used to fix potential clashes.
-
-2. **Platform type handling** — IntelliJ Platform APIs use Java types extensively; Kotlin's null-safety interop requires careful handling.
-   - The classic example is `PsiElement.getParent()` returning `PsiElement!`. After conversion to Kotlin it becomes either `PsiElement?` or `PsiElement` – both of them are breaking changes.
-     A workaround is to delegate the implementation to a Java method and keep the return type implicit.
-
-3. **Binary compatibility** — PSI classes are widely used; the binary and source compatibility must be preserved as much as possible.
+Converting Java PSI classes to Kotlin is NOT always possible: see "Converting Java PSI to Kotlin keeps the API" in
+[`code-rules.md`](code-rules.md).
 
 **Guidance:** Always consult with PSI maintainers before converting Java classes to Kotlin.
 
