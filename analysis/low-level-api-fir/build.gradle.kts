@@ -74,6 +74,7 @@ dependencies {
     testFixturesApi(project(":analysis:symbol-light-classes"))
     testFixturesApi(testFixtures(project(":plugins:scripting:scripting-tests")))
     testFixturesApi(project(":kotlin-scripting-common"))
+    testFixturesImplementation(project(":analysis:low-level-api-fir-scripting"))
 
     // We use 'api' instead of 'implementation' because other modules might be using these jars indirectly
     testFixturesApi(project(":plugins:plugin-sandbox"))

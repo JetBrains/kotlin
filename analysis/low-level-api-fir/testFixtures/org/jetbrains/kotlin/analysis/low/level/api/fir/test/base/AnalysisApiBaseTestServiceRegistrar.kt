@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.api.platform.modification.KotlinModificatio
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProviderFactory
 import org.jetbrains.kotlin.analysis.api.platform.packages.KotlinPackageProviderMerger
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaScriptModule
 import org.jetbrains.kotlin.analysis.api.standalone.fir.declarations.KotlinStandaloneAnnotationsResolverFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.declarations.KotlinStandaloneDeclarationProviderFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.declarations.KotlinStandaloneDeclarationProviderMerger
@@ -24,6 +25,7 @@ import org.jetbrains.kotlin.analysis.api.standalone.fir.modification.KotlinStand
 import org.jetbrains.kotlin.analysis.api.standalone.fir.packages.KotlinStandalonePackageProviderFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.packages.KotlinStandalonePackageProviderMerger
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
+import org.jetbrains.kotlin.analysis.low.level.api.fir.scripting.LLFirScriptingHostConfigurationProvider
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.AnalysisApiBinaryLibraryIndexingMode
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.libraryIndexingConfiguration
@@ -31,10 +33,19 @@ import org.jetbrains.kotlin.analysis.test.framework.services.environmentManager
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestServiceRegistrar
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModuleKind
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptDefinitionProvider
+import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.ScriptCompilationConfigurationProviderOverDefinitionProvider
+import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.ScriptRefinedCompilationConfigurationCacheImpl
+import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptCompilationConfigurationProvider
+import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
+import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
 import org.jetbrains.kotlin.test.directives.JvmEnvironmentConfigurationDirectives.NO_RUNTIME
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.moduleStructure
+import kotlin.script.experimental.host.ScriptingHostConfiguration
+import kotlin.script.experimental.host.with
+import kotlin.script.experimental.host.withDefaultsFrom
+import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 
 object AnalysisApiBaseTestServiceRegistrar : AnalysisApiTestServiceRegistrar() {
     override fun registerProjectServices(project: MockProject, testServices: TestServices) {
@@ -43,7 +54,12 @@ object AnalysisApiBaseTestServiceRegistrar : AnalysisApiTestServiceRegistrar() {
 
             registerService(KotlinModificationTrackerFactory::class.java, KotlinStandaloneModificationTrackerFactory::class.java)
 
-            registerService(ScriptDefinitionProvider::class.java, CliScriptDefinitionProvider())
+            val scriptDefinitionProvider = CliScriptDefinitionProvider()
+            registerService(ScriptDefinitionProvider::class.java, scriptDefinitionProvider)
+            registerService(
+                LLFirScriptingHostConfigurationProvider::class.java,
+                TestScriptingHostConfigurationProvider(scriptDefinitionProvider),
+            )
         }
     }
 
@@ -126,4 +142,22 @@ object AnalysisApiBaseTestServiceRegistrar : AnalysisApiTestServiceRegistrar() {
     }
 
     override fun registerApplicationServices(application: MockApplication, disposable: Disposable, testServices: TestServices) {}
+}
+
+/**
+ * Provides the host configuration of the script's definition from [definitionProvider], which the tests fill with their custom
+ * definitions, as the IDE does with its own definition provider.
+ */
+private class TestScriptingHostConfigurationProvider(
+    private val definitionProvider: CliScriptDefinitionProvider,
+) : LLFirScriptingHostConfigurationProvider {
+    private val refinedConfigurationsCache = ScriptRefinedCompilationConfigurationCacheImpl()
+
+    override fun getHostConfiguration(module: KaScriptModule): ScriptingHostConfiguration {
+        val definition = definitionProvider.findDefinition(KtFileScriptSource(module.file)) ?: definitionProvider.getDefaultDefinition()
+        return definition.hostConfiguration.withDefaultsFrom(defaultJvmScriptingHostConfiguration).with {
+            scriptCompilationConfigurationProvider(ScriptCompilationConfigurationProviderOverDefinitionProvider(definitionProvider))
+            scriptRefinedCompilationConfigurationsCache(refinedConfigurationsCache)
+        }
+    }
 }
