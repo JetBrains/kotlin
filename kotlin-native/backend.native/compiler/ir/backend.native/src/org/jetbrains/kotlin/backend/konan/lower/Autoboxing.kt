@@ -658,6 +658,6 @@ private fun NativeLoweringContext.getLoweredInlineClassConstructor(irConstructor
         // So it is just a trick to make [copyTo] happy:
         val remapTypeMap = irConstructor.constructedClass.typeParameters.associateBy { it }
 
-        parameters = irConstructor.parameters.map { it.copyTo(this, remapTypeMap = remapTypeMap, defaultValue = null) }
+        parameters = irConstructor.parameters.map { it.copyTo(this, typeParametersMapping = remapTypeMap, defaultValue = null) }
     }
 }

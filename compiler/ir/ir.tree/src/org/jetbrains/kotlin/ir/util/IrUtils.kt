@@ -734,23 +734,23 @@ fun IrValueParameter.copyTo(
     startOffset: Int = this.startOffset,
     endOffset: Int = this.endOffset,
     name: Name = this.name,
-    remapTypeMap: Map<IrTypeParameter, IrTypeParameter> = mapOf(),
+    typeParametersMapping: Map<IrTypeParameter, IrTypeParameter> = emptyMap(),
     type: IrType = this.type.remapTypeParameters(
         (parent as IrTypeParametersContainer).classIfConstructor,
         irFunction.classIfConstructor,
-        remapTypeMap
+        typeParametersMapping
     ),
     varargElementType: IrType? = this.varargElementType?.remapTypeParameters(
         (parent as IrTypeParametersContainer).classIfConstructor,
         irFunction.classIfConstructor,
-        remapTypeMap
+        typeParametersMapping
     ),
     defaultValue: IrExpressionBody? = this.defaultValue,
     isCrossinline: Boolean = this.isCrossinline,
     isNoinline: Boolean = this.isNoinline,
     isAssignable: Boolean = this.isAssignable,
     kind: IrParameterKind = this.kind,
-    remapDefaultValueSymbolMap: Map<IrValueParameterSymbol, IrValueParameterSymbol> = mapOf(),
+    valueParametersMapping: Map<IrValueParameterSymbol, IrValueParameterSymbol> = mapOf(),
 ): IrValueParameter {
     val symbol = IrValueParameterSymbolImpl()
     val defaultValueCopy = defaultValue?.let { originalDefault ->
@@ -759,12 +759,12 @@ fun IrValueParameter.copyTo(
             endOffset = originalDefault.endOffset,
             expression = originalDefault.expression.run {
                 val symbolRemapper = object : DeepCopySymbolRemapper() {
-                    val remapTypeSymbolMap = remapTypeMap.map { [key, value] -> key.symbol to value.symbol }.toMap()
+                    val remapTypeSymbolMap = typeParametersMapping.map { [key, value] -> key.symbol to value.symbol }.toMap()
                     override fun getReferencedTypeParameter(symbol: IrTypeParameterSymbol): IrClassifierSymbol =
                         remapTypeSymbolMap[symbol] ?: super.getReferencedTypeParameter(symbol)
 
                     override fun getReferencedValueParameter(symbol: IrValueParameterSymbol): IrValueSymbol =
-                        remapDefaultValueSymbolMap[symbol] ?: super.getReferencedValueParameter(symbol)
+                        valueParametersMapping[symbol] ?: super.getReferencedValueParameter(symbol)
                 }
                 acceptVoid(symbolRemapper)
                 transform(DeepCopyIrTreeWithSymbols(symbolRemapper), null).patchDeclarationParents(irFunction)
@@ -931,8 +931,8 @@ fun IrFunction.copyValueParametersToStatic(
             type = remappedType,
             name = name,
             kind = IrParameterKind.Regular,
-            remapTypeMap = typeParameterMapping,
-            remapDefaultValueSymbolMap = parameterMapping,
+            typeParametersMapping = typeParameterMapping,
+            valueParametersMapping = parameterMapping,
         ).also {
             parameterMapping[param.symbol] = it.symbol
         }
