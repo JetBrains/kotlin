@@ -133,6 +133,6 @@ func distinctSwiftInstancesStayDistinctInKotlin() throws {
     // A directly-KotlinBase-rooted counterpart has `kotlin.Any` semantics: equality is identity.
     #expect(areEqual(lhs: one, rhs: one))
     #expect(!areEqual(lhs: one, rhs: two))
-    // Swift-side hashing agrees with the Kotlin `hashCode` of the counterpart.
-    #expect(one.hash == Int(hashOf(value: one)))
+    // Swift-side hashing agrees with the Kotlin `hashCode` of the counterpart, zero-extended to `-hash`.
+    #expect(one.hash == Int(UInt32(bitPattern: hashOf(value: one))))
 }

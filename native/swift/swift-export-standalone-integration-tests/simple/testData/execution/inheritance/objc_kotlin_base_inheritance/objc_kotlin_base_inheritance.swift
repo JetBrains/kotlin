@@ -44,5 +44,5 @@ func objCInstancesHaveAnySemanticsInKotlin() throws {
 
     #expect(areEqual(lhs: one, rhs: one))
     #expect(!areEqual(lhs: one, rhs: two))
-    #expect(one.hash == Int(hashOf(value: one)))
+    #expect(one.hash == Int(UInt32(bitPattern: hashOf(value: one))))
 }
