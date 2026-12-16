@@ -64,6 +64,8 @@ import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind.*
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.util.DefFile
+import org.jetbrains.kotlin.library.KlibConstants.KLIB_DEFAULT_COMPONENT_NAME
+import org.jetbrains.kotlin.library.components.KlibIrConstants.KLIB_IR_FOLDER_NAME
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.nio.file.Files
@@ -165,8 +167,8 @@ abstract class AbstractKotlinNativeCompile<
     @get:Internal
     internal val konanDistribution = project.nativeProperties.actualNativeHomeDirectory
 
-    @get:Classpath
-    @get:NormalizeLineEndings
+    // The compiler always needs KLIB roots. Only the file views used for fingerprinting can omit IR.
+    @get:Internal
     override val libraries: ConfigurableFileCollection by providerFactory.provider {
         val nativeCompilation = compilation.tcs.compilation as AbstractKotlinNativeCompilation
         if (nativeCompilation.crossCompilationOnCurrentHostSupported) {
@@ -176,9 +178,38 @@ abstract class AbstractKotlinNativeCompile<
         }
     }
 
+    @get:Internal
+    internal val friendModule: FileCollection = objectFactory.fileCollection().from({ compilation.friendPaths })
+
+    @get:Internal
+    internal var canIgnoreDependencyIr: Provider<Boolean>? = null
+
     @get:Classpath
     @get:NormalizeLineEndings
-    internal val friendModule: FileCollection = objectFactory.fileCollection().from({ compilation.friendPaths })
+    internal val libraryInputs: FileCollection get() = libraries.compilationInputs()
+
+    @get:Classpath
+    @get:NormalizeLineEndings
+    internal val friendModuleInputs: FileCollection get() = friendModule.compilationInputs()
+
+    private fun FileCollection.compilationInputs(): FileCollection {
+        val ignoreIr = canIgnoreDependencyIr ?: return this
+        val plugins = compilerPluginClasspath ?: return this
+        if (kotlinPluginData != null) return this
+
+        // Plugins can inspect dependency IR. Select the view without resolving their classpath
+        // during configuration, and keep the original producers for both views.
+        val withoutIr = asFileTree.matching {
+            it.exclude("$KLIB_DEFAULT_COMPONENT_NAME/$KLIB_IR_FOLDER_NAME/**")
+            // The signature index lists declarations referenced from function bodies, so it changes together with IR.
+            // The compiler reads it only when linking binaries and building caches, never when compiling a KLIB.
+            it.exclude("$KLIB_DEFAULT_COMPONENT_NAME/indices/**")
+        }
+        val inputs = plugins.elements.zip(ignoreIr) { classpath, enabled ->
+            if (enabled && classpath.isEmpty()) withoutIr else this
+        }
+        return objectFactory.fileCollection().from(inputs.orElse(this)).builtBy(this)
+    }
 
     @get:Classpath
     @get:NormalizeLineEndings

@@ -171,6 +171,92 @@ class SwiftExportIT : KGPBaseTest() {
     }
 
     @MustRunOnChangesInSwiftExport
+    @DisplayName("Bridge compilation ignores implementation changes but tracks API changes")
+    @GradleTest
+    fun testSwiftExportBridgeCompilation(
+        gradleVersion: GradleVersion,
+        @TempDir testBuildDir: Path,
+    ) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosArm64()
+                }
+            }
+
+            val source = projectPath.resolve("src/commonMain/kotlin").createDirectories().resolve("Foo.kt")
+            val link = ":linkSwiftExportBinaryDebugStaticIosArm64"
+            val bridges = ":compileSwiftExportMainKotlinIosArm64"
+            val environment = swiftExportEmbedAndSignEnvVariables(testBuildDir)
+
+            source.writeText("fun foo(): Int = 1")
+            build(link, environmentVariables = environment) {
+                assertTasksExecuted(bridges, link)
+            }
+
+            source.writeText("fun foo(): Int = 2")
+            build(link, environmentVariables = environment) {
+                assertTasksExecuted(":compileKotlinIosArm64", link)
+                assertTasksUpToDate(bridges)
+            }
+
+            // Referencing other declarations from the body also changes the signature index of the KLIB.
+            source.writeText("fun foo(): Int = \"abc\".hashCode() + listOf(1).size")
+            build(link, environmentVariables = environment) {
+                assertTasksExecuted(":compileKotlinIosArm64", link)
+                assertTasksUpToDate(bridges)
+            }
+
+            source.writeText("fun foo(): Long = 2")
+            build(link, environmentVariables = environment) {
+                assertTasksExecuted(bridges, link)
+            }
+        }
+    }
+
+    @MustRunOnChangesInSwiftExport
+    @DisplayName("Bridge compilation tracks dependency IR with cross-module inlining or a compiler plugin")
+    @GradleTest
+    fun testSwiftExportBridgeCompilationWithCustomCompiler(
+        gradleVersion: GradleVersion,
+        @TempDir testBuildDir: Path,
+    ) {
+        project("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+                kotlin("plugin.allopen").apply(false)
+            }
+            buildScriptInjection {
+                if (project.hasProperty("useAllOpen")) {
+                    project.pluginManager.apply("org.jetbrains.kotlin.plugin.allopen")
+                }
+                project.applyMultiplatform {
+                    val target = iosArm64()
+                    if (project.hasProperty("useFullInliner")) {
+                        target.compilerOptions.freeCompilerArgs.add("-Xklib-ir-inliner=full")
+                    }
+                }
+            }
+
+            val source = projectPath.resolve("src/commonMain/kotlin").createDirectories().resolve("Foo.kt")
+            val bridges = ":compileSwiftExportMainKotlinIosArm64"
+            val environment = swiftExportEmbedAndSignEnvVariables(testBuildDir)
+            for (option in listOf("-PuseFullInliner", "-PuseAllOpen")) {
+                source.writeText("fun foo(): Int = 1")
+                build(bridges, option, environmentVariables = environment)
+
+                source.writeText("fun foo(): Int = 2")
+                build(bridges, option, environmentVariables = environment) {
+                    assertTasksExecuted(":compileKotlinIosArm64", bridges)
+                }
+            }
+        }
+    }
+
+    @MustRunOnChangesInSwiftExport
     @DisplayName("check Swift Export incremental build")
     @GradleTest
     fun testSwiftExportIncrementalBuild(

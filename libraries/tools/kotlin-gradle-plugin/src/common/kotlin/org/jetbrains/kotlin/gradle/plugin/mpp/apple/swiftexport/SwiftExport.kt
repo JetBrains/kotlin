@@ -379,6 +379,9 @@ private fun registerSwiftExportCompilationAndGetBinary(
             swiftExportCompilation.defaultSourceSet.kotlin.srcDir(swiftExportTask.flatMap { it.parameters.outputDirectory })
 
             swiftExportCompilation.compileTaskProvider.configure {
+                // Normally cross-module inlining runs at link time. Custom arguments such as
+                // -Xklib-ir-inliner=full can move it to bridge compilation.
+                it.canIgnoreDependencyIr = it.compilerOptions.freeCompilerArgs.map { args -> args.isEmpty() }
                 it.compilerOptions.optIn.add("kotlin.experimental.ExperimentalNativeApi")
                 it.compilerOptions.optIn.add("kotlinx.cinterop.ExperimentalForeignApi")
                 it.compilerOptions.optIn.add("kotlin.native.internal.InternalForKotlinNative")
