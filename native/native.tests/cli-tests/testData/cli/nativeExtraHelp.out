@@ -39,6 +39,8 @@ where advanced options include:
                              The option is deprecated since Kotlin 1.9.20. It will be removed in one of the future releases. Use '-Xbinary=gc=<gc>'
   -Xheader-klib-path         Save a klib that only contains the public ABI to the given path.
   -Xic-cache-dir=<path>      Path to the directory where incremental build caches should be put.
+  -Xin-process-obj-emission  Emit object files from LLVM bitcode in-process, without invoking an external clang process.
+                             This is an experimental mode and is expected to be faster than the default one.
   -Xinclude=<path>           A path to an intermediate library that should be processed in the same manner as source files.
   -Xir-property-lazy-initialization={disable|enable}
                              Initialize top level properties lazily per file.

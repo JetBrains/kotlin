@@ -72,6 +72,17 @@ public interface NativeCompilerArguments : CommonKlibBasedArguments {
         NativeCompilerArgument("X_EXPORT_KDOC", KotlinReleaseVersion(1, 5, 20))
 
     /**
+     * Emit object files from LLVM bitcode in-process, without invoking an external clang process.
+     * This is an experimental mode and is expected to be faster than the default one.
+     *
+     * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
+     */
+    @JvmField
+    @ExperimentalCompilerArgument
+    public val X_IN_PROCESS_OBJ_EMISSION: NativeCompilerArgument<Boolean> =
+        NativeCompilerArgument("X_IN_PROCESS_OBJ_EMISSION", KotlinReleaseVersion(2, 5, 20))
+
+    /**
      * LLVM instruction selector used when generating machine code:
      * - 'default' lets the compiler pick the selector configured for the target in konan.properties, or the LLVM default if none is configured;
      * - 'selection-dag' lowers the code through a target-independent Selection DAG, producing high-quality machine code;

@@ -1061,6 +1061,7 @@ public abstract interface class org/jetbrains/kotlin/buildtools/api/arguments/Na
 	public static final field NO_DEFAULT_LIBS Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
 	public static final field TARGET Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
 	public static final field X_EXPORT_KDOC Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
+	public static final field X_IN_PROCESS_OBJ_EMISSION Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
 	public static final field X_LLVM_ISEL Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
 	public static final field X_PRINT_IR Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;
 	public abstract fun get (Lorg/jetbrains/kotlin/buildtools/api/arguments/NativeCompilerArguments$NativeCompilerArgument;)Ljava/lang/Object;
