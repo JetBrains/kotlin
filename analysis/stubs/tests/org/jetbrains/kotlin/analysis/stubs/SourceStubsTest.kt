@@ -100,9 +100,9 @@ class SourceStubsTest : AbstractAnalysisApiExecutionTest("testData/source/custom
 
         testServices.assertions.assertEquals(11, kdocs.size)
 
-        // Nothing inside KDoc is stubbed, but each KDoc is still parsed
+        // Nothing inside KDoc is stubbed, so it is skipped
         for (kdoc in kdocs) {
-            testServices.assertions.assertTrue(isParsed(kdoc)) { kdoc.text }
+            testServices.assertions.assertFalse(isParsed(kdoc)) { kdoc.text }
         }
     }
 

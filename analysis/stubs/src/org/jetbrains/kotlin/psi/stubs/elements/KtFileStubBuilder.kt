@@ -11,6 +11,7 @@ import com.intellij.psi.impl.source.tree.LazyParseableElement
 import com.intellij.psi.stubs.DefaultStubBuilder
 import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.jvmFacadeClassFqName
 import org.jetbrains.kotlin.psi.stubs.StubBuildingLexing
@@ -27,15 +28,20 @@ class KtFileStubBuilder : DefaultStubBuilder() {
     }
 
     /**
-     * Skips not yet parsed code blocks and lambdas which cannot contain stubbed declarations, so they are not parsed only to be traversed.
+     * Skips KDoc comments, which contain nothing to stub, and not yet parsed code blocks and lambdas which cannot contain stubbed
+     * declarations, so they are not parsed only to be traversed.
      *
      * Skipping a node without stubbed declarations doesn't change the stub tree, so the result may differ between building the stub tree
-     * and binding it to the AST. Hence, already parsed nodes are just traversed without lexing them once again.
+     * and binding it to the AST. Hence, already parsed code blocks and lambdas are just traversed without lexing them once again.
      */
     override fun skipChildProcessingWhenBuildingStubs(parent: ASTNode, node: ASTNode): Boolean {
+        val elementType = node.elementType
+
+        // Nothing inside KDoc is stubbed
+        if (elementType == KDocTokens.KDOC) return true
+
         if (node !is LazyParseableElement || node.isParsed) return false
 
-        val elementType = node.elementType
         val isCodeBlock = elementType == KtNodeTypes.LAMBDA_EXPRESSION ||
                 // Script blocks contain stubbed top-level declarations
                 elementType == KtNodeTypes.BLOCK && parent.elementType != KtNodeTypes.SCRIPT
