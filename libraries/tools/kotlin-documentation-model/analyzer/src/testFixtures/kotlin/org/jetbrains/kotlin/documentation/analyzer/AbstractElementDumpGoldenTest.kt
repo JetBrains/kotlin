@@ -217,3 +217,58 @@ abstract class AbstractTypesGoldenTest : AbstractElementDumpGoldenTest<KdType>(
     override fun DumpScope<KdType>.contextParameter(parameter: KdContextParameter) = put(parameter.type)
     override fun DumpScope<KdType>.valueParameter(parameter: KdValueParameter) = put(parameter.type)
 }
+
+/**
+ * Prints the documentation and block tags of every element, and the documentation of embedded
+ * type, value, receiver, and context parameters with their paths relative to the element.
+ * Empty documentation lists are omitted.
+ */
+abstract class AbstractKdmDocumentationGoldenTest : AbstractElementDumpGoldenTest<List<KdDocumentationNode>>(
+    serializer = ListSerializer(KdDocumentationNode.serializer()),
+    fieldName = "documentation",
+) {
+    private fun DumpScope<List<KdDocumentationNode>>.putDocumented(documentation: List<KdDocumentationNode>) {
+        if (documentation.isNotEmpty()) put(documentation)
+    }
+
+    override fun DumpScope<List<KdDocumentationNode>>.element(element: KdElement) {
+        putDocumented(element.elementDocumentation())
+        val tags = element.elementTags()
+        if (tags.isNotEmpty()) put("tags", tags)
+    }
+
+    override fun DumpScope<List<KdDocumentationNode>>.typeParameter(parameter: KdTypeParameter) =
+        putDocumented(parameter.documentation)
+
+    override fun DumpScope<List<KdDocumentationNode>>.extensionReceiver(receiver: KdExtensionReceiver) =
+        putDocumented(receiver.documentation)
+
+    override fun DumpScope<List<KdDocumentationNode>>.contextParameter(parameter: KdContextParameter) =
+        putDocumented(parameter.documentation)
+
+    override fun DumpScope<List<KdDocumentationNode>>.valueParameter(parameter: KdValueParameter) =
+        putDocumented(parameter.documentation)
+}
+
+
+private fun KdElement.elementDocumentation(): List<KdDocumentationNode> = when (this) {
+    is KdModule -> documentation
+    is KdPackage -> documentation
+    is KdClass -> documentation
+    is KdFunction -> documentation
+    is KdProperty -> documentation
+    is KdConstructor -> documentation
+    is KdTypealias -> documentation
+    is KdRefinedElement, is KdInheritedMember -> emptyList()
+}
+
+private fun KdElement.elementTags(): List<KdDocumentationNode.Tag> = when (this) {
+    is KdModule -> tags
+    is KdPackage -> tags
+    is KdClass -> tags
+    is KdFunction -> tags
+    is KdProperty -> tags
+    is KdConstructor -> tags
+    is KdTypealias -> tags
+    is KdRefinedElement, is KdInheritedMember -> emptyList()
+}

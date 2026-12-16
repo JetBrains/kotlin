@@ -37,9 +37,6 @@ fun main(args: Array<String>) {
             testClass<AbstractKdmDocumentationGoldenTest> {
                 model("elementFields/documentation")
             }
-            testClass<AbstractKdmDocumentationLinksGoldenTest> {
-                model("elementFields/documentationLinks")
-            }
             testClass<AbstractKdmKotlinSourceRoundTripTest> {
                 model("roundTrip")
             }
