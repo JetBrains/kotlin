@@ -416,9 +416,14 @@ internal class EquatableCallableSignature<T : EqualityMode>(
             overridesBuiltinWithErasedValueParameters, isSuspend, isStatic, equalityMode,
         )
 
-    override fun hashCode(): Int =
-        arrayOf<Any>(kind, kotlinParameterTypes.size, isStatic, if (isJavaFunctionSignature) jvmNameIfFunction ?: "" else name)
-            .contentHashCode()
+    override fun hashCode(): Int {
+        var result = 1
+        result = 31 * result + kind.hashCode()
+        result = 31 * result + kotlinParameterTypes.size
+        result = 31 * result + if (isStatic) 1231 else 1237
+        result = 31 * result + (if (isJavaFunctionSignature) jvmNameIfFunction ?: "" else name).hashCode()
+        return result
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
