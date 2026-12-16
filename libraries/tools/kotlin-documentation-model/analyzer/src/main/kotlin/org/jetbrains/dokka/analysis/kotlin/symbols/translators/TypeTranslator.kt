@@ -163,7 +163,7 @@ internal class TypeTranslator(
         type: KaType,
         location: Location
     ): AncestryNode {
-        val (interfaces, superclass) = type.directSupertypes(true).filterOutAny()
+        val [interfaces, superclass] = type.directSupertypes(true).filterOutAny()
             .partition {
                 val typeConstructorWithKind = toTypeConstructorWithKindFrom(it, location)
                 typeConstructorWithKind.kind == KotlinClassKindTypes.INTERFACE ||

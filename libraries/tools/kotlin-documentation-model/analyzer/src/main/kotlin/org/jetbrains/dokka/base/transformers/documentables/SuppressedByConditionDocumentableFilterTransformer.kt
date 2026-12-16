@@ -13,8 +13,8 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
 ) : PreMergeDocumentableTransformer {
     override fun invoke(modules: List<DModule>): List<DModule> =
         modules.map { module ->
-            val (documentable, wasChanged) = processModule(module)
-            documentable.takeIf { wasChanged } ?: module
+            val (documentable, changed) = processModule(module)
+            documentable.takeIf { changed } ?: module
         }
 
     abstract fun shouldBeSuppressed(d: Documentable): Boolean

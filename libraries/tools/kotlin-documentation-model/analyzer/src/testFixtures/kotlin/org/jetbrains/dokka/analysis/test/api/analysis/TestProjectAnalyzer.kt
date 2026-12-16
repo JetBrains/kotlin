@@ -61,7 +61,7 @@ internal object TestProjectAnalyzer {
      * @see [TestProject.parse] for a user-friendly way to call it
      */
     fun parse(testProject: TestProject, logger: DokkaLogger): DModule = withTempDirectory(logger) { tempDirectory ->
-        val (_, dokkaContext) = testProject.initialize(outputDirectory = tempDirectory, logger)
+        val [_, dokkaContext] = testProject.initialize(outputDirectory = tempDirectory, logger)
         try {
             generateDocumentableModel(dokkaContext, logger)
         } finally {
@@ -83,7 +83,7 @@ internal object TestProjectAnalyzer {
         logger: DokkaLogger = defaultAnalysisLogger,
         block: TestAnalysisServices.(context: TestAnalysisContext) -> Unit
     ): Unit = withTempDirectory(logger) { tempDirectory ->
-        val (dokkaConfiguration, dokkaContext) = testProject.initialize(outputDirectory = tempDirectory, logger)
+        val [dokkaConfiguration, dokkaContext] = testProject.initialize(outputDirectory = tempDirectory, logger)
         try {
             val analysisServices = createTestAnalysisServices(dokkaContext, logger)
             val testAnalysisContext = TestAnalysisContext(

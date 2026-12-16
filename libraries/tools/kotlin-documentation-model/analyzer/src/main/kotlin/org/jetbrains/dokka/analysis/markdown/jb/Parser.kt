@@ -15,7 +15,7 @@ internal abstract class Parser {
     protected abstract fun preparse(text: String): String
 
     open fun parse(text: String): DocumentationNode =
-        DocumentationNode(extractTagsToListOfPairs(preparse(text)).map { (tag, content) -> parseTagWithBody(tag, content) })
+        DocumentationNode(extractTagsToListOfPairs(preparse(text)).map { [tag, content] -> parseTagWithBody(tag, content) })
 
     protected open fun parseTagWithBody(tagName: String, content: String): TagWrapper =
         when (tagName) {
@@ -63,7 +63,7 @@ internal abstract class Parser {
             .extractKDocSections()
             .map { content ->
                 val contentWithEscapedAts = content.replace("\\@", "@")
-                val (tag, body) = contentWithEscapedAts.split(" ", limit = 2)
+                val [tag, body] = contentWithEscapedAts.split(" ", limit = 2)
                 tag to body
             }
 

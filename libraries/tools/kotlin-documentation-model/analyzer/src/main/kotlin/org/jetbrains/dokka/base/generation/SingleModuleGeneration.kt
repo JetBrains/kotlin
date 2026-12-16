@@ -81,7 +81,7 @@ internal class SingleModuleGeneration(private val context: DokkaContext) : Gener
     }
 
     fun validityCheck(context: DokkaContext) {
-        val (preGenerationCheckResult, checkMessages) = context[CoreExtensions.preGenerationCheck].fold(
+        val [preGenerationCheckResult, checkMessages] = context[CoreExtensions.preGenerationCheck].fold(
             Pair(true, emptyList<String>())
         ) { acc, checker -> checker() + acc }
         if (!preGenerationCheckResult) throw DokkaException(

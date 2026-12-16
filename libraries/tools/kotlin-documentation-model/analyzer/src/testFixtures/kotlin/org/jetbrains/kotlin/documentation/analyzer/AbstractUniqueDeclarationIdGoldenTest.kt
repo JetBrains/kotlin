@@ -155,7 +155,7 @@ internal fun dumpDeclarationIds(
     }
 
     checkUniqueDeclarationIds(ids, errorsByDeclaration)
-    return ids.entries.joinToString("\n", postfix = "\n") { (id, declarations) ->
+    return ids.entries.joinToString("\n", postfix = "\n") { [id, declarations] ->
         val errors = declarations
             .filterNotNull()
             .flatMap { errorsByDeclaration[it].orEmpty() }

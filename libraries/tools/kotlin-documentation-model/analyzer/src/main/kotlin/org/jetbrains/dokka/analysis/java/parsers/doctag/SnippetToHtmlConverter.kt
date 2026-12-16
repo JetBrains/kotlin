@@ -207,7 +207,7 @@ internal class DefaultSnippetToHtmlConverter(
                 }
 
                 for (markupTag in markupTags) {
-                    val (tagName, attributes) = markupTag.parseMarkupTag(logger) ?: continue
+                    val [tagName, attributes] = markupTag.parseMarkupTag(logger) ?: continue
 
                     when (tagName) {
                         "start" -> {
@@ -338,7 +338,7 @@ internal class DefaultSnippetToHtmlConverter(
         logger: SnippetLogger
     ): TypedMarkupOperation? {
         val type = attributes["type"]?.lowercase()
-        val (startTag, endTag) = when (type) {
+        val [startTag, endTag] = when (type) {
             "bold", null -> "<b dokka-internal>" to "</b dokka-internal>"
             "italic" -> "<i dokka-internal>" to "</i dokka-internal>"
             "highlighted" -> "<mark dokka-internal>" to "</mark dokka-internal>"
