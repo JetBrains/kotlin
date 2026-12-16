@@ -148,7 +148,7 @@ open class VersionOverloadsLowering(val irFactory: IrFactory, val irBuiltIns: Ir
         for ([i, originalParam] in original.parameters.withIndex()) {
             if (!includedParams[i]) continue
 
-            val newParam = originalParam.copyTo(this, defaultValue = null, remapTypeMap = typeParameterSubstitution)
+            val newParam = originalParam.copyTo(this, defaultValue = null, typeParametersMapping = typeParameterSubstitution)
 
             val originalDefault = originalParam.defaultValue
             if (originalDefault != null) {
