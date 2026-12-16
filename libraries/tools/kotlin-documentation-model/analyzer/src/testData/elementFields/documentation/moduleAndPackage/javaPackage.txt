@@ -1,0 +1,39 @@
+fragment main
+package javasample [javasample////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Java package documentation with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "javasample/JavaTest///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "javasample.JavaTest"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": " link."
+  }
+]
+package javasample [javasample////PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "since",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "1.0"
+      }
+    ]
+  }
+]
