@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.internal.KotlinSharedNpmProjectExtension
 import org.jetbrains.kotlin.gradle.ecosystem.internal.KotlinEcosystemExtensionImpl
 import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin
+import org.jetbrains.kotlin.gradle.targets.web.npm.KotlinSharedNpmProjectPlugin.Companion.KOTLIN_SHARED_NPM_PROJECT_EXTENSION_NAME
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.isKotlinSharedNpmProjectEnabled
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.registerKotlinSharedNpmProjectsRegistry
 
@@ -61,9 +62,10 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
         project: Project,
         kotlinEcosystemExt: KotlinEcosystemExtensionImpl,
     ) {
+        project.extensions.create("kotlin.internal.kotlinSharedNpmProject", KotlinSharedNpmProjectExtension::class.java)
         project.plugins.apply(KotlinSharedNpmProjectPlugin::class.java)
-        val sharedNpmProjectExtension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
-        sharedNpmProjectExtension.settingsInput.js.set(kotlinEcosystemExt.js.npmDependencyManagement)
-        sharedNpmProjectExtension.settingsInput.wasmJs.set(kotlinEcosystemExt.wasmJs.npmDependencyManagement)
+//        val sharedNpmProjectExtension = project.extensions.getByType(KotlinSharedNpmProjectExtension::class.java)
+//        sharedNpmProjectExtension.settingsInput.js.set(kotlinEcosystemExt.js.npmDependencyManagement)
+//        sharedNpmProjectExtension.settingsInput.wasmJs.set(kotlinEcosystemExt.wasmJs.npmDependencyManagement)
     }
 }

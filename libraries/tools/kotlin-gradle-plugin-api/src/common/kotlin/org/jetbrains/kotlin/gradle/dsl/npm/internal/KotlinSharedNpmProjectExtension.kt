@@ -5,12 +5,20 @@
 
 package org.jetbrains.kotlin.gradle.dsl.npm.internal
 
+import org.gradle.api.file.Directory
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.Provider
+import org.gradle.api.provider.ProviderFactory
+import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmLockFileMismatchReport
+import org.jetbrains.kotlin.gradle.dsl.npm.SharedNpmDependenciesMode
 import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import javax.inject.Inject
 
 /**
@@ -21,6 +29,7 @@ import javax.inject.Inject
  */
 @InternalKotlinGradlePluginApi
 @OptIn(ExperimentalNpmDependencyManagementDsl::class)
+// TODO rename to KotlinSharedNpmProjectOptions or something. It's not really a project extension.
 abstract class KotlinSharedNpmProjectExtension
 @Inject
 internal constructor(
@@ -38,23 +47,4 @@ internal constructor(
     val wasmJs: WasmJsNpmDependencyManagementDsl =
         objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
 
-    /**
-     * The options set in the `KotlinEcosystemPlugin` settings DSL.
-     *
-     * They are the conventions of [js] and [wasmJs], with the defaults as fallback.
-     * `KotlinEcosystemPlugin` can't set them on [js] and [wasmJs] directly,
-     * because `Property.set` with a provider that has no value would discard the default convention.
-     */
-    val settingsInput: SettingsInput =
-        objects.newInstance(SettingsInput::class.java)
-
-    /**
-     * The npm dependency management options set in the `KotlinEcosystemPlugin` settings DSL.
-     */
-    @InternalKotlinGradlePluginApi
-    abstract class SettingsInput internal constructor() {
-        abstract val js: Property<JsNpmDependencyManagementDsl>
-
-        abstract val wasmJs: Property<WasmJsNpmDependencyManagementDsl>
-    }
 }

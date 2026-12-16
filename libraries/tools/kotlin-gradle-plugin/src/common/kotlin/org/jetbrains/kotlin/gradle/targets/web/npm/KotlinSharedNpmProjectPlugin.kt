@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.gradle.dsl.npm.SharedNpmDependenciesMode
 import org.jetbrains.kotlin.gradle.dsl.npm.internal.KotlinSharedNpmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
@@ -44,6 +45,7 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
+import org.jetbrains.kotlin.internal.KgpBuildConstants
 import javax.inject.Inject
 
 /**
@@ -99,7 +101,8 @@ internal constructor(
     }
 
     private fun createExtension(project: Project): KotlinSharedNpmProjectExtension {
-        val ext = project.extensions.create(KOTLIN_SHARED_NPM_PROJECT_EXTENSION_NAME, KotlinSharedNpmProjectExtension::class.java)
+        val ext = project.extensions.findByType(KotlinSharedNpmProjectExtension::class.java)
+            ?: createNpmDependencyManagementDsl()
 
         val kotlinJsStoreDir = layout.projectDirectory.dir(LockCopyTask.KOTLIN_JS_STORE)
         val defaultNodeJsVersion = project.kotlinPropertiesProvider.nodejsDefaultVersion
@@ -127,35 +130,21 @@ internal constructor(
      */
     private fun configureNpmDependencyManagementConventions(
         npmDepMgmt: NpmDependencyManagementDsl,
-        npmDepMgmtSettingsInput: Provider<out NpmDependencyManagementDsl>,
         defaultNodeJsVersion: Provider<NodeJsVersion>,
         defaultLockFileDirectory: Directory,
     ) {
-        npmDepMgmt.ignoreScripts.convention(
-            npmDepMgmtSettingsInput.flatMap { it.ignoreScripts }.orElse(true)
-        )
-        npmDepMgmt.sharedNpmDependenciesMode.convention(
-            npmDepMgmtSettingsInput.flatMap { it.sharedNpmDependenciesMode }.orElse(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
-        )
+        npmDepMgmt.ignoreScripts.convention(true)
+        npmDepMgmt.sharedNpmDependenciesMode.convention(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
         npmDepMgmt.nodeJsVersionForDependencyResolution.convention(
-            npmDepMgmtSettingsInput.flatMap { it.nodeJsVersionForDependencyResolution }.orElse(defaultNodeJsVersion)
+            property(PropertyNames.KOTLIN_NODEJS_DEFAULT_VERSION)
+                .orElse(KgpBuildConstants.DEFAULT_NODE_JS_VERSION)
+                .map(::NodeJsVersion)
         )
-        npmDepMgmt.overrides.versions.convention(
-            npmDepMgmtSettingsInput.flatMap { it.overrides.versions }.orElse(emptyMap())
-        )
-
-        npmDepMgmt.lockFile.directory.convention(
-            npmDepMgmtSettingsInput.flatMap { it.lockFile.directory }.orElse(defaultLockFileDirectory)
-        )
-        npmDepMgmt.lockFile.mismatchReport.convention(
-            npmDepMgmtSettingsInput.flatMap { it.lockFile.mismatchReport }.orElse(NpmLockFileMismatchReport.FAIL)
-        )
-        npmDepMgmt.lockFile.reportNewLockFile.convention(
-            npmDepMgmtSettingsInput.flatMap { it.lockFile.reportNewLockFile }.orElse(false)
-        )
-        npmDepMgmt.lockFile.autoReplace.convention(
-            npmDepMgmtSettingsInput.flatMap { it.lockFile.autoReplace }.orElse(false)
-        )
+        npmDepMgmt.overrides.versions.convention(emptyMap())
+        npmDepMgmt.lockFile.directory.convention(defaultLockFileDirectory )
+        npmDepMgmt.lockFile.mismatchReport.convention( NpmLockFileMismatchReport.FAIL)
+        npmDepMgmt.lockFile.reportNewLockFile.convention( false)
+        npmDepMgmt.lockFile.autoReplace.convention( false)
     }
 
     /**

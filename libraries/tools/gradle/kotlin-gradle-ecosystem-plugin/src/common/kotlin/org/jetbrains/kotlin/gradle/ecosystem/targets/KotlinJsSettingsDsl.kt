@@ -6,10 +6,14 @@
 package org.jetbrains.kotlin.gradle.ecosystem.targets
 
 import org.gradle.api.Action
+import org.gradle.api.file.BuildLayout
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.npm.JsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
+import org.jetbrains.kotlin.gradle.targets.js.npm.internal.createNpmDependencyManagementDsl
 import javax.inject.Inject
 
 /**
@@ -21,6 +25,8 @@ import javax.inject.Inject
  */
 abstract class KotlinJsSettingsDsl @Inject internal constructor(
     objects: ObjectFactory,
+    providers: ProviderFactory,
+    layout: BuildLayout,
 ) {
 
     /**
@@ -31,7 +37,13 @@ abstract class KotlinJsSettingsDsl @Inject internal constructor(
      */
     @ExperimentalNpmDependencyManagementDsl
     val npmDependencyManagement: JsNpmDependencyManagementDsl =
-        objects.newInstance(JsNpmDependencyManagementDsl::class.java)
+        @OptIn(InternalKotlinGradlePluginApi::class)
+        createNpmDependencyManagementDsl(
+            JsNpmDependencyManagementDsl::class,
+            objects,
+            providers,
+            layout.settingsDirectory.dir("kotlin-js-store")
+        )
 
     /**
      * Configures how the npm dependencies of the Kotlin/JS targets of the build are installed.
