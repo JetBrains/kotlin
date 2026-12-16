@@ -30,13 +30,9 @@ import org.jetbrains.kotlin.library.metadata.KlibMetadataSerializerProtocol
 import org.jetbrains.kotlin.load.kotlin.header.KotlinClassHeader
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
 import org.jetbrains.kotlin.load.kotlin.incremental.components.JvmPackagePartProto
-import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.jvm.JvmProtoBuf
-import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmProtoBufUtil
 import org.jetbrains.kotlin.metadata.jvm.deserialization.ModuleMapping
-import org.jetbrains.kotlin.metadata.jvm.serialization.JvmStringTable
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.ClassIdBasedLocality
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.resolve.jvm.JvmClassName
 import org.jetbrains.kotlin.utils.FileUtilKt.toSystemIndependentName
@@ -57,7 +53,6 @@ open class IncrementalJvmCache(
 ), IncrementalCache {
     companion object {
         private const val PROTO_MAP = "proto"
-        private const val FE_PROTO_MAP = "fe-proto"
         private const val CONSTANTS_MAP = "constants"
         private const val PACKAGE_PARTS = "package-parts"
         private const val MULTIFILE_CLASS_FACADES = "multifile-class-facades"
@@ -75,7 +70,6 @@ open class IncrementalJvmCache(
     override val dirtyOutputClassesMap = registerMap(DirtyClassesJvmNameMap(DIRTY_OUTPUT_CLASSES.storageFile, icContext))
 
     private val protoMap = registerMap(ProtoMap(PROTO_MAP.storageFile, icContext))
-    private val feProtoMap = registerMap(ProtoMap(FE_PROTO_MAP.storageFile, icContext))
     private val constantsMap = registerMap(ConstantsMap(CONSTANTS_MAP.storageFile, icContext))
     private val packagePartMap = registerMap(PackagePartMap(PACKAGE_PARTS.storageFile, icContext))
     private val multifileFacadeToParts = registerMap(MultifileClassFacadeMap(MULTIFILE_CLASS_FACADES.storageFile, icContext))
@@ -258,45 +252,6 @@ open class IncrementalJvmCache(
         }
     }
 
-    fun saveFrontendClassToCache(
-        classId: ClassId,
-        classProto: ProtoBuf.Class,
-        stringTable: JvmStringTable,
-        sourceFiles: List<File>?,
-        changesCollector: ChangesCollector,
-    ) {
-
-        val className = JvmClassName.byClassId(classId)
-
-        if (sourceFiles != null) {
-            internalNameToSource[className.internalName] = sourceFiles
-        }
-
-        @OptIn(ClassIdBasedLocality::class)
-        if (classId.isLocal) return
-
-        val newProtoData = ClassProtoData(classProto, stringTable.toNameResolver())
-        addToClassStorage(newProtoData, sourceFiles?.let { sourceFiles.single() })
-
-        feProtoMap.putAndCollect(
-            className,
-            ProtoMapValue(
-                false,
-                JvmProtoBufUtil.writeDataBytes(stringTable, classProto),
-                stringTable.strings.toTypedArray()
-            ),
-            newProtoData,
-            changesCollector
-        )
-    }
-
-    fun collectClassChangesByFeMetadata(
-        className: JvmClassName, classProto: ProtoBuf.Class, stringTable: JvmStringTable, changesCollector: ChangesCollector,
-    ) {
-        //class
-        feProtoMap.check(className, classProto, stringTable, changesCollector)
-    }
-
     fun saveJavaClassProto(source: File?, serializedJavaClass: SerializedJavaClass, collector: ChangesCollector) {
         val jvmClassName = JvmClassName.byClassId(serializedJavaClass.classId)
 
@@ -349,7 +304,6 @@ open class IncrementalJvmCache(
 
         dirtyClasses.forEach {
             protoMap.remove(it, changesCollector)
-            feProtoMap.remove(it, changesCollector)
             packagePartMap.remove(it)
             multifileFacadeToParts.remove(it)
             partToMultifileFacade.remove(it)
@@ -450,15 +404,6 @@ open class IncrementalJvmCache(
             storage[key] = newMapValue
 
             changesCollector.collectProtoChanges(oldMapValue?.toProtoData(className.packageFqName), newProtoData)
-        }
-
-        fun check(
-            className: JvmClassName, classProto: ProtoBuf.Class, stringTable: JvmStringTable, changesCollector: ChangesCollector,
-        ) {
-            val key = className.internalName
-            val oldProtoData = storage[key]?.toProtoData(className.packageFqName)
-            val newProtoData = ClassProtoData(classProto, stringTable.toNameResolver())
-            changesCollector.collectProtoChanges(oldProtoData, newProtoData)
         }
 
         operator fun contains(className: JvmClassName): Boolean =

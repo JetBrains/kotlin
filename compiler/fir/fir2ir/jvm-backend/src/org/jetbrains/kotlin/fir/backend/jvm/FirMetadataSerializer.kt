@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
 import org.jetbrains.kotlin.backend.jvm.localDelegatedProperties
 import org.jetbrains.kotlin.backend.jvm.metadata.MetadataSerializer
-import org.jetbrains.kotlin.codegen.ClassBuilderMode
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
@@ -18,9 +17,7 @@ import org.jetbrains.kotlin.fir.backend.FirMetadataSource
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.builder.*
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
-import org.jetbrains.kotlin.fir.serialization.FirElementAwareStringTable
 import org.jetbrains.kotlin.fir.serialization.FirElementSerializer
 import org.jetbrains.kotlin.fir.serialization.TypeApproximatorForMetadataSerializer
 import org.jetbrains.kotlin.fir.symbols.impl.*
@@ -29,12 +26,9 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.MetadataSource
 import org.jetbrains.kotlin.metadata.jvm.serialization.JvmStringTable
-import org.jetbrains.kotlin.modules.TargetId
-import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.protobuf.MessageLite
 import org.jetbrains.kotlin.types.AbstractTypeApproximator
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
-import org.jetbrains.kotlin.util.metadataVersion
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.commons.Method
 
@@ -66,48 +60,6 @@ fun makeFirMetadataSerializerForIrClass(
         makeElementSerializer(
             irClass.metadata, components.session, components.scopeSession, firSerializerExtension, approximator, parent,
             context.config.languageVersionSettings,
-        ),
-        actualizedExpectDeclarations
-    )
-}
-
-fun makeLocalFirMetadataSerializerForMetadataSource(
-    metadata: MetadataSource?,
-    session: FirSession,
-    scopeSession: ScopeSession,
-    parent: MetadataSerializer?,
-    targetId: TargetId,
-    configuration: CompilerConfiguration,
-    actualizedExpectDeclarations: Set<FirDeclaration>?
-): FirMetadataSerializer {
-    val methodSignatures = mutableMapOf<FirFunction, Method>()
-    val approximator = TypeApproximatorForMetadataSerializer(session)
-
-    val stringTable = object : JvmStringTable(null), FirElementAwareStringTable {
-        override fun getLocalClassLikeDeclarationIdReplacement(declaration: FirClassLikeDeclaration): ClassId =
-            (declaration.containingClassForLocal()?.toRegularClassSymbol(session)?.fir ?: declaration)
-                .symbol.classId
-    }
-
-    val firSerializerExtension = FirJvmSerializerExtension(
-        session, methodSignatures, emptyList(), scopeSession,
-        configuration.getBoolean(JVMConfigurationKeys.USE_TYPE_TABLE),
-        targetId.name,
-        ClassBuilderMode.FULL,
-        configuration.getBoolean(JVMConfigurationKeys.DISABLE_PARAM_ASSERTIONS),
-        session.languageVersionSettings.apiVersion >= ApiVersion.KOTLIN_1_4 &&
-                !configuration.getBoolean(JVMConfigurationKeys.NO_UNIFIED_NULL_CHECKS),
-        configuration.metadataVersion(session.languageVersionSettings.languageVersion),
-        session.languageVersionSettings.jvmDefaultMode,
-        stringTable,
-        additionalMetadataProvider = null
-    )
-    return FirMetadataSerializer(
-        methodSignatures,
-        approximator,
-        makeElementSerializer(
-            metadata, session, scopeSession, firSerializerExtension, approximator, parent,
-            configuration.languageVersionSettings
         ),
         actualizedExpectDeclarations
     )
