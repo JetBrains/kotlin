@@ -135,6 +135,25 @@ class ScriptTest {
     }
 
     @Test
+    fun testImportedScriptRefinementErrorIsReportedInPsiMode(@TempDir tmpDir: File) {
+        tmpDir.resolve("main.req1.kts").writeText("@file:Import(\"imported.req1.kts\")\n")
+        tmpDir.resolve("imported.req1.kts").writeText("@file:Import(\"nonexistent.req1.kts\")\n")
+
+        when (val result = compileScriptInPsiMode(tmpDir.resolve("main.req1.kts"))) {
+            is ResultWithDiagnostics.Success ->
+                fail("main.req1.kts with a missing import in an imported script was expected to fail, but succeeded")
+
+            is ResultWithDiagnostics.Failure -> {
+                val messages = result.reports.joinToString("\n") { it.message }
+                assertNotNull(
+                    result.reports.firstOrNull { it.message.contains("Imported source file not found") },
+                    "expected \"Imported source file not found\" among the reports, got:\n$messages"
+                )
+            }
+        }
+    }
+
+    @Test
     fun testImportedScriptsOfAllSourceKindsInPsiMode(@TempDir tmpDir: File) {
         tmpDir.resolve("leaf.req1.kts").writeText("val leaf = \"leaf\"\n")
         tmpDir.resolve("middle.req1.kts").writeText("@file:Import(\"leaf.req1.kts\")\nval middle = \"middle-\" + leaf\n")

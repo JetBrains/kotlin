@@ -12,9 +12,7 @@ import org.jetbrains.kotlin.cli.common.extensions.ScriptEvaluationExtension
 import org.jetbrains.kotlin.cli.jvm.config.jvmClasspathRoots
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.registerExtension
-import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
@@ -22,7 +20,6 @@ import org.jetbrains.kotlin.fir.extensions.CollectAdditionalSourceFilesExtension
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptConfigurationsProvider
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptDefinitionProvider
-import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptReportSink
 import org.jetbrains.kotlin.scripting.compiler.plugin.extensions.ReplLoweringExtension
 import org.jetbrains.kotlin.scripting.compiler.plugin.extensions.ScriptLoweringExtension
 import org.jetbrains.kotlin.scripting.compiler.plugin.extensions.ScriptingIrExplainGenerationExtension
@@ -62,15 +59,9 @@ class ScriptingK2CompilerPluginRegistrar : CompilerPluginRegistrar() {
         val scriptDefinitionProvider = CliScriptDefinitionProvider()
         ScriptDefinitionProvider.registerExtension(scriptDefinitionProvider)
 
-        @OptIn(MessageCollectorAccess::class) // TODO(KT-84516)
-        val messageCollector = configuration[CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY]
         ScriptConfigurationsProvider.registerExtension(
             CliScriptConfigurationsProvider(project = null, getRegularClasspath = { configuration.jvmClasspathRoots }) {
                 scriptDefinitionProvider
-            }.apply {
-                if (messageCollector != null) {
-                    reportSink = CliScriptReportSink(messageCollector)
-                }
             }
         )
 

@@ -43,6 +43,7 @@ class CliScriptConfigurationsProvider(
         getScriptDefinitionProvider()
     }
 
+    @Deprecated("Not used anymore: the refinement reports are returned with the result, and the compiler reports them")
     var reportSink: ScriptReportSink? = null
 
     private val annotationsCollector = PsiScriptAnnotationsCollector { getRegularClasspath() }
@@ -88,10 +89,6 @@ class CliScriptConfigurationsProvider(
                     refineScriptCompilationConfiguration(
                         compilationConfiguration, source, collectedData, knownVirtualFileSources = null, scriptDef
                     )
-                }
-
-                if (source is VirtualFileScriptSource) {
-                    (reportSink ?: project.getService(ScriptReportSink::class.java))?.attachReports(source.virtualFile, result.reports)
                 }
 
                 cacheLock.write {
