@@ -1,0 +1,30 @@
+name: Publish to SDKMAN
+on:
+  release:
+    types: [published]
+jobs:
+  publish:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Download the release archive
+        id: archive
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p kotlin-compiler-${TAG#v}.zip
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum kotlin-compiler-${TAG#v}.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Publish to SDKMAN!
+        uses: sdkman/sdkman-release-action@92ab12086a18d531353f9a032eca59a8f9f7d161
+        with:
+          email: ${{ secrets.SDKMAN_VENDOR_EMAIL }}
+          password: ${{ secrets.SDKMAN_VENDOR_PASSWORD }}
+          candidate: kotlin
+          version: ${{ steps.archive.outputs.version }}
+          checksum-sha-256: ${{ steps.archive.outputs.sha256 }}
+          url: https://github.com/${{ github.repository }}/releases/download/v${{ steps.archive.outputs.version }}/kotlin-compiler-${{ steps.archive.outputs.version }}.zip
+          tags: stable, latest
