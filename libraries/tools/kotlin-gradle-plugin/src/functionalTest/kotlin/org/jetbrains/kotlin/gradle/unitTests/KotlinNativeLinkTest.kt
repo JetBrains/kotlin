@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.dependencyResolutionTests.kotlinBuildDeps
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
+import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport
 import org.jetbrains.kotlin.gradle.util.assertDependsOn
 import org.jetbrains.kotlin.gradle.util.assertNotDependsOn
 import org.jetbrains.kotlin.gradle.util.buildProject
@@ -25,6 +26,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.fail
 
 class KotlinNativeLinkTest {
 
@@ -76,6 +78,44 @@ class KotlinNativeLinkTest {
             ),
             apiFiles.files,
         )
+    }
+
+    @Test
+    fun `KT-92850 - externalDependencies - contain external dependencies of project dependencies but not the projects`() {
+        val parent = buildProject()
+        buildProjectWithMPP(
+            projectBuilder = { withParent(parent).withName("library") }
+        ) {
+            repositories.kotlinBuildDeps()
+            repositories.mavenCentralCacheRedirector()
+            kotlin {
+                linuxArm64()
+                sourceSets.commonMain.dependencies { implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.2") }
+            }
+        }.evaluate()
+
+        val program = buildProjectWithMPP(
+            projectBuilder = { withParent(parent).withName("program") }
+        ) {
+            repositories.kotlinBuildDeps()
+            repositories.mavenCentralCacheRedirector()
+            kotlin {
+                linuxArm64 { binaries.executable() }
+                sourceSets.commonMain.dependencies { implementation(project(":library")) }
+            }
+        }.evaluate()
+
+        val linkTask = program.tasks.getByName("linkDebugExecutableLinuxArm64") as KotlinNativeLink
+        val externalDependencies = ResolvedDependenciesSupport.deserialize(linkTask.externalDependencies.get()) { lineNo, line ->
+            fail("Malformed line $lineNo: $line")
+        }
+        val externalLibraries = externalDependencies.modules
+            .flatMap { module -> module.artifactPaths.map { File(it.path) } }
+            .filter { it in linkTask.libraries.files && it.extension != "jar" } // The jars are not passed to the compiler.
+            .map { it.nameWithoutExtension }
+            .toSet()
+
+        assertEquals(setOf("kotlinx-coroutines-core", "atomicfu", "atomicfu-cinterop-interop"), externalLibraries)
     }
 
     @Test

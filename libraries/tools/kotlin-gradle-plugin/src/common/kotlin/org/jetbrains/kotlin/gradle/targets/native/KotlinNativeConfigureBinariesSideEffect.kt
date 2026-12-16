@@ -142,10 +142,10 @@ private fun Project.createLinkTask(binary: NativeBinary) {
             .value(project.kotlinPropertiesProvider.kotlinCompilerArgumentsLogLevel)
             .finalizeValueOnRead()
 
-        task.externalDependenciesBuildCompilerArgs
+        task.externalDependencies
             .value(
                 project.providers.provider {
-                    ExternalDependenciesBuilder(project, binary.compilation).buildCompilerArgs()
+                    ExternalDependenciesBuilder(project, binary.compilation).buildSerializedDependencies()
                 }
             )
             .disallowChanges()

@@ -13,6 +13,9 @@ import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
 import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.appendText
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -274,6 +277,51 @@ class NativeIncrementalCompilationIT : KGPBaseTest() {
                 assertNotEquals(fooKtCacheModified, fooKtCache.toFile().lastModified())
                 assertEquals(barKtCacheModified, barKtCache.toFile().lastModified())
                 assertNotEquals(mainKtCacheModified, mainKtCache.toFile().lastModified())
+            }
+        }
+    }
+
+    @TestMetadata("native-incremental-simple")
+    @DisplayName("KT-92850: external library residing outside of the Gradle user home is not compiled incrementally")
+    @GradleTest
+    fun externalLibraryOutsideOfGradleUserHome(gradleVersion: GradleVersion) {
+        // Gradle uses the artifacts from a local Maven repository in place, without copying them to the Gradle user home.
+        val externalLibrary = nativeProject("native-incremental-simple", gradleVersion, projectPathAdditionalSuffix = "external") {
+            settingsBuildScriptInjection { settings.rootProject.name = "externalLibrary" }
+            kotlinSourcesDir("hostMain").resolve("main.kt").writeText("fun external(): Int = 42")
+        }.publish()
+
+        nativeProject("native-incremental-simple", gradleVersion) {
+            addPublishedProjectToRepositories(externalLibrary)
+            val externalLibraryCoordinate = externalLibrary.rootCoordinate
+            buildScriptInjection {
+                kotlinMultiplatform.sourceSets.getByName("commonMain").dependencies {
+                    implementation(externalLibraryCoordinate)
+                }
+            }
+            val mainKt = kotlinSourcesDir("hostMain").resolve("main.kt")
+            mainKt.writeText("fun main() = println(external())")
+
+            val mainKtCache = getFileCache("native-incremental-simple", "src/hostMain/kotlin/main.kt")
+            fun assertOnlyProjectIsCompiledIncrementally() {
+                assertDirectoryExists(mainKtCache)
+                assertEquals(
+                    listOf(mainKtCache.parent.name),
+                    mainKtCache.parent.parent.listDirectoryEntries().filter { it.isDirectory() }.map { it.name }
+                )
+            }
+
+            build("linkDebugExecutableHost") {
+                assertOnlyProjectIsCompiledIncrementally()
+            }
+
+            // The file with external dependencies has to be available when the configuration is restored from the cache as well.
+            projectPath.resolve("build/tmp").toFile().deleteRecursively()
+            mainKt.writeText("fun main() = println(external() + 1)")
+            build("linkDebugExecutableHost") {
+                assertConfigurationCacheReused()
+                assertFileExists(projectPath.resolve("build/tmp/linkDebugExecutableHost/external-dependencies.deps"))
+                assertOnlyProjectIsCompiledIncrementally()
             }
         }
     }
