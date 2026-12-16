@@ -1,6 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92809
-// LANGUAGE: +ReferencesToSyntheticJavaProperties
+// LANGUAGE: +ReferencesToSyntheticJavaProperties, +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: markers.kt
 @RequiresOptIn
@@ -97,7 +97,7 @@ fun properties(j: J<String>) {
     j.<!OPT_IN_USAGE_ERROR!>nullable<!>
     j.warning
     j.nested
-    j.markedGetterWithMarkedType
+    j.<!OPT_IN_USAGE_ERROR!>markedGetterWithMarkedType<!>
     j.field
     j.field = null
     J.staticField

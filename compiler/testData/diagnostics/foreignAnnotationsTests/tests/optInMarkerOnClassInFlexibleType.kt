@@ -1,5 +1,6 @@
 // WITH_STDLIB
 // ISSUE: KT-92809
+// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: E.java
 @kotlin.RequiresOptIn

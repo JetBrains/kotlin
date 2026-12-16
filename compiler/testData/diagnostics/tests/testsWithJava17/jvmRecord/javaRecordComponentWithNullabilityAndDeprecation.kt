@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-92815
+// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: R.java
 import org.jetbrains.annotations.*;

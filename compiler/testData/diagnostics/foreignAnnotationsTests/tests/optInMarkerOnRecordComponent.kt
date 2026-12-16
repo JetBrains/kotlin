@@ -1,6 +1,7 @@
 // JDK_KIND: FULL_JDK_17
 // WITH_STDLIB
 // ISSUE: KT-92810
+// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: E.java
 @kotlin.RequiresOptIn
@@ -95,7 +96,7 @@ fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor
     explicit.x()
     explicit.x
     marked.<!OPT_IN_USAGE_ERROR!>x<!>()
-    marked.x
+    marked.<!OPT_IN_USAGE_ERROR!>x<!>
 }
 
 fun targets(t: Targets) {
