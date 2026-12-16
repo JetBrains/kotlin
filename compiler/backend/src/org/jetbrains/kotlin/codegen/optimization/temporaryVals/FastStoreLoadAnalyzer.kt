@@ -72,5 +72,7 @@ class FastStoreLoadAnalyzer<V : Value>(
     pruneExceptionEdges = false,
     useFastComputeExceptionHandlers = false,
     useFastMergeControlFlowEdge = false,
-    newFrame
+    newFrame,
+    // See `StoreLoadFrame.execute`.
+    onlyLocalsAreTracked = true,
 )
