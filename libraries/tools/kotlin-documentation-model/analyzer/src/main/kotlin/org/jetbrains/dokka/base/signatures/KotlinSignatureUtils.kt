@@ -37,7 +37,7 @@ internal object KotlinSignatureUtils : JvmSignatureUtils {
 
     override fun Annotations.Annotation.isIgnored(): Boolean = this in ignoredAnnotations
 
-    val PrimitiveJavaType.dri: DRI get() = DRI("kotlin", name.capitalize())
+    val PrimitiveJavaType.dri: DRI get() = DRI("kotlin", name.replaceFirstChar(Char::uppercase))
 
     val Bound.driOrNull: DRI?
         get() {

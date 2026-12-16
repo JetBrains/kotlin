@@ -2,7 +2,6 @@
  * Copyright 2014-2024 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
  */
 
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 import org.jetbrains.kotlin.testFederation.Domain.AnalysisApi
 import org.jetbrains.kotlin.testFederation.testFederation
 
@@ -21,15 +20,6 @@ kotlin {
             "kotlin.RequiresOptIn",
             "org.jetbrains.dokka.InternalDokkaApi",
         )
-    }
-}
-
-// Finally, this module's vendored source carries pre-existing warnings (deprecated stdlib calls, etc.)
-// that predate this migration and are out of scope to fix here, so all-warnings-as-errors is turned off
-// for this module only (common-configuration otherwise enables it repo-wide).
-tasks.withType<KotlinCompilationTask<*>>().configureEach {
-    compilerOptions {
-        allWarningsAsErrors.set(false)
     }
 }
 

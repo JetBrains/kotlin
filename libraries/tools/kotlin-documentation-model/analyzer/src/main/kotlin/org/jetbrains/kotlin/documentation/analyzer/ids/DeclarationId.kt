@@ -285,7 +285,7 @@ private val idTypeRenderer: KaTypeRenderer =
                 typeRenderer: KaTypeRenderer,
                 printer: PrettyPrinter,
             ) {
-                with(analysisSession) {
+                context(analysisSession) {
                     printer.append(typeParameterIdName(type.symbol)) // e.g. renders as <T0_0>
                     if (type.isMarkedNullable) printer.append('?')
                 }
