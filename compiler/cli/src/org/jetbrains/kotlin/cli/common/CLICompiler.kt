@@ -129,27 +129,8 @@ abstract class CLICompiler<A : CommonCompilerArguments> {
     }
 
     fun exec(messageCollector: MessageCollector, services: Services, arguments: A): ExitCode {
-        disableURLConnectionCaches()
-
         printVersionIfNeeded(messageCollector, arguments)
-
-        val fixedMessageCollector = if (arguments.suppressWarnings && !arguments.allWarningsAsErrors) {
-            FilteringMessageCollector(messageCollector, Predicate.isEqual(WARNING))
-        } else {
-            messageCollector
-        }
-
-        return doExecutePhased(arguments, services, fixedMessageCollector)
-    }
-
-    private fun disableURLConnectionCaches() {
-        // We disable caches to avoid problems with compiler under daemon, see https://youtrack.jetbrains.com/issue/KT-22513
-        // For some inexplicable reason, URLConnection.setDefaultUseCaches is an instance method modifying a static field,
-        // so we have to create a dummy instance to call that method
-
-        object : URLConnection(URL("file:.")) {
-            override fun connect() = throw UnsupportedOperationException()
-        }.defaultUseCaches = false
+        return doExecutePhased(arguments, services, messageCollector)
     }
 
     abstract fun createArguments(): A
