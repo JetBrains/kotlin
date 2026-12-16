@@ -16,18 +16,18 @@ value class LibValue(val x: Int)
 package p
 
 expect inline value class E_inline_value_A_inline_value(val x: Int)
-expect inline value class E_inline_value_A_value(val x: Int)
-expect value class E_value_A_inline_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> inline value class E_inline_value_A_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> value class E_value_A_inline_value(val x: Int)
 expect value class E_value_A_value(val x: Int)
 
 expect inline value class E_inline_value_no_constructor_A_inline_value
-expect inline value class E_inline_value_no_constructor_A_value
-expect value class E_value_no_constructor_A_inline_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> inline value class E_inline_value_no_constructor_A_value
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> value class E_value_no_constructor_A_inline_value
 expect value class E_value_no_constructor_A_value
 
 expect inline value class E_inline_value_A_typealias_to_inline_value(val x: Int)
-expect inline value class E_inline_value_A_typealias_to_value(val x: Int)
-expect value class E_value_A_typealias_to_inline_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> inline value class E_inline_value_A_typealias_to_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{WASM}!>expect<!> value class E_value_A_typealias_to_inline_value(val x: Int)
 expect value class E_value_A_typealias_to_value(val x: Int)
 
 // MODULE: wasm(lib)()(common)

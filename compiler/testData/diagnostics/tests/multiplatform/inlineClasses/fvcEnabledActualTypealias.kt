@@ -1,10 +1,12 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FIR2IR
 // LANGUAGE: +FullValueClasses
 // LANGUAGE: -StrictEquals
 //  ^^^ KT-88389
 // ISSUE: KT-91360
 // IGNORE_FIR_DIAGNOSTICS
 // WITH_STDLIB
+// LATEST_LV_DIFFERENCE
+//  ^^^ KT-92933: with the latest language version FIR2IR fails
 
 // MODULE: lib
 // FILE: lib.kt
@@ -18,8 +20,8 @@ value class LibValue(val x: Int)
 package p
 
 expect inline value class E_inline_value_A_typealias_to_inline_value(val x: Int)
-expect inline value class E_inline_value_A_typealias_to_value(val x: Int)
-expect value class E_value_A_typealias_to_inline_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> inline value class E_inline_value_A_typealias_to_value(val x: Int)
+<!EXPECT_ACTUAL_IR_INCOMPATIBILITY{JVM}!>expect<!> value class E_value_A_typealias_to_inline_value(val x: Int)
 expect value class E_value_A_typealias_to_value(val x: Int)
 
 // MODULE: jvm(lib)()(common)
