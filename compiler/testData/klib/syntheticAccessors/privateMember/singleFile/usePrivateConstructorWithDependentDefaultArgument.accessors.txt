@@ -1,0 +1,14 @@
+/* MODULE name=<main> */
+
+/* FILE package=<root> fileName=usePrivateConstructorWithDependentDefaultArgument.kt */
+
+public class A
+    /* TARGET declaration */ private constructor(x: String, y: String) /* primary */
+    public constructor()
+        /* TARGET use-site */ A(x = "")
+    internal inline fun copy(s: String): A
+        /* ACCESSOR use-site */ A(x = s, $constructor_marker = null)
+    /* ACCESSOR declaration */ internal constructor(x: String, y: String, $constructor_marker: SyntheticConstructorMarker?)
+        /* TARGET use-site */ A(x = x, y = y)
+public fun box(): String
+    /* ACCESSOR use-site */ A(x = s, $constructor_marker = null)
