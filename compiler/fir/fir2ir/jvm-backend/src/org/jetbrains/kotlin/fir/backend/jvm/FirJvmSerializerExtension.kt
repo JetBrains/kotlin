@@ -39,7 +39,6 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_DEFAULT_WITHOUT_COMPATIBILITY_CLASS_ID
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_DEFAULT_WITH_COMPATIBILITY_CLASS_ID
 import org.jetbrains.kotlin.serialization.VersionRequirementUtils
-import org.jetbrains.kotlin.types.AbstractTypeApproximator
 import org.jetbrains.org.objectweb.asm.Type
 import org.jetbrains.org.objectweb.asm.commons.Method
 
@@ -65,7 +64,6 @@ open class FirJvmSerializerExtension(
         methodSignatures: Map<FirFunction, Method>,
         state: GenerationState,
         localDelegatedProperties: List<FirProperty>,
-        approximator: AbstractTypeApproximator,
         components: Fir2IrComponents,
         stringTable: FirElementAwareStringTable
     ) : this(
