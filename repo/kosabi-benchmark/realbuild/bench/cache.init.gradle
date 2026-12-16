@@ -1,0 +1,10 @@
+// EXPERIMENT, not Kosabi: with --build-cache, only the tasks of :kotlin-stdlib and the in-build source
+// generators may load their outputs from the local build cache; every other task always runs.
+if (gradle.parent != null) return
+def generator = ~/generate.*|.*Generator.*|run/
+gradle.allprojects { p ->
+  p.tasks.configureEach { t ->
+    def keep = p.path == ':kotlin-stdlib' || p.path.startsWith(':kotlin-stdlib:') || t.name ==~ generator
+    if (!keep) t.outputs.doNotCacheIf("kosabi bench: cache only the stdlib and generators") { true }
+  }
+}

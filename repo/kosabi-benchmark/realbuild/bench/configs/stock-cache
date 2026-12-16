@@ -1,0 +1,1 @@
+!--build-cache -I @KIT@/bench/cache.init.gradle
