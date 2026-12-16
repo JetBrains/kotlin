@@ -185,7 +185,6 @@ internal interface DokkaConfiguration : Serializable {
 
         val reportUndocumented: Boolean?
         val skipDeprecated: Boolean
-        val suppress: Boolean
     }
 
 }
