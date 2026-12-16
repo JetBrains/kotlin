@@ -56,7 +56,6 @@ fun makeFirMetadataSerializerForIrClass(
         methodSignatures,
         context.state,
         localDelegatedProperties,
-        approximator,
         components,
         FirJvmElementAwareStringTable(context.defaultTypeMapper, components)
     )

@@ -188,11 +188,6 @@ fun FirVariableAssignment.getIrAssignmentOrigin(): IrStatementOrigin {
     }
 }
 
-fun FirVariableAssignment.getIrPrefixPostfixOriginIfAny(): IrStatementOrigin? {
-    val callableName = getCallableNameFromIntClassIfAny() ?: return null
-    return PREFIX_POSTFIX_ORIGIN_MAP[callableName to source?.syntaxId]
-}
-
 private fun FirVariableAssignment.getCallableNameFromIntClassIfAny(): Name? {
     val calleeReferenceSymbol = calleeReference?.toResolvedCallableSymbol() ?: return null
     val rValue = rValue

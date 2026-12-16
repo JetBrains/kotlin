@@ -87,9 +87,6 @@ class Fir2IrConversionScope(val configuration: Fir2IrConfiguration) {
         }
     }
 
-    fun getConstructorForCurrentlyGeneratedDelegatedConstructor(itClassSymbol: IrClassSymbol): IrConstructor? =
-        currentlyGeneratedDelegatedConstructors[itClassSymbol]
-
     fun containingFileIfAny(): IrFile? = _parentStack.getOrNull(0) as? IrFile
 
     inline fun withContainingFirClass(containingFirClass: FirClass, f: () -> Unit) {
