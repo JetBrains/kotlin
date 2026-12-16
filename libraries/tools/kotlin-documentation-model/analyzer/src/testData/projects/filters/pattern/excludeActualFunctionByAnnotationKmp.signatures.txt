@@ -1,0 +1,14 @@
+common:
+  annotation class SuppressMe (declared)
+    constructor() (declared)
+  fun f(): String (declared)
+
+jvm:
+  annotation class SuppressMe (declared)
+    constructor() (declared)
+  fun f(): String (refined)
+
+native:
+  annotation class SuppressMe (declared)
+    constructor() (declared)
+  fun f(): String (declared)
