@@ -435,6 +435,8 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
                 classpath = sourceSets["test"].runtimeClasspath
                 testClassesDirs = sourceSets["test"].output.classesDirs
 
+                val allTestsRequested = testFederationAllTestsRequested
+
                 // Gradle version  | for AllTests subset      | for partial subset
                 //-----------------+--------------------------+-------------------
                 // MAX_SUPPORTED   | filter = its own version | no filter
@@ -445,13 +447,13 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
                         addConditionalStringSystemProperty(
                             value = gradleVersion,
                             property = GRADLE_VERSION_FILTER_PROPERTY,
-                            condition = testFederationAllTestsRequested
+                            condition = allTestsRequested
                         )
                     }
                     else -> {
                         systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
                         onlyIf("Tasks for Gradle versions lower than MAX_SUPPORTED are skipped for partial subsets") {
-                            testFederationAllTestsRequested.get()
+                            allTestsRequested.get()
                         }
                     }
                 }
