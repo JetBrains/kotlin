@@ -2518,8 +2518,8 @@ class Kotlin2JsIrGradlePluginIT : KGPBaseTest() {
                     }
                 }
             }
-            buildAndFail("runDevelopmentBundle") {
-                assertOutputContains("TypeError: Cannot read properties of undefined")
+            build("runDevelopmentBundle") {
+                assertOutputContains("Hello, world!")
             }
         }
     }

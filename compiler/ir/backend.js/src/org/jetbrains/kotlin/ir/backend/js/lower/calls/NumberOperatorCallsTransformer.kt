@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2022 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.ir.backend.js.lower.calls
 
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.languageVersionSettings
+import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.backend.js.ir.JsIrBuilder
 import org.jetbrains.kotlin.ir.backend.js.utils.OperatorNames
@@ -15,6 +16,7 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrFunctionAccessExpression
 import org.jetbrains.kotlin.ir.expressions.copyTypeArgumentsFrom
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.irCall
@@ -253,7 +255,12 @@ class NumberOperatorCallsTransformer(private val context: JsIrBackendContext) : 
     private fun transformIntDecrement(call: IrFunctionAccessExpression) =
         transformCrement(call, symbols.jsMinus) { buildInt(1) }
 
-    private fun buildLongOneGet() = JsIrBuilder.buildCall(symbols.longBoxedOne.owner.getter!!.symbol)
+    private fun buildLongOneGet(): IrExpression =
+        if (context.configuration.compileLongAsBigint) {
+            IrConstImpl.long(UNDEFINED_OFFSET, UNDEFINED_OFFSET, context.irBuiltIns.longType, 1L)
+        } else {
+            JsIrBuilder.buildCall(symbols.longBoxedOne.owner.getter!!.symbol)
+        }
 
     private fun transformLongIncrement(call: IrFunctionAccessExpression) =
         transformCrement(call, symbols.longAdd) { buildLongOneGet() }
