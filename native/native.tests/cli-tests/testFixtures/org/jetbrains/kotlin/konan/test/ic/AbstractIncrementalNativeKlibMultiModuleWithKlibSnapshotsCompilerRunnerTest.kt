@@ -30,7 +30,7 @@ import java.io.File
 abstract class AbstractIncrementalNativeKlibMultiModuleWithKlibSnapshotsCompilerRunnerTest :
     AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest() {
 
-    private val stdlib: File = testRunSettings.get<KotlinNativeHome>().stdlibFile
+    private val stdlib: File by lazy { testRunSettings.get<KotlinNativeHome>().stdlibFile }
 
     // All tests use the same stdlib, so snapshot it once and reuse the file
     private val stdlibSnapshotFile: File by lazy {
@@ -63,15 +63,15 @@ abstract class AbstractIncrementalNativeKlibMultiModuleWithKlibSnapshotsCompiler
         val classpathSnapshotDir = File(workingDir, "klibSnapshot/${moduleCacheDir.name}").apply { mkdirs() }
         val classpathChanges = ToBeComputedByIncrementalCompiler(ClasspathSnapshotFiles(snapshotFiles, classpathSnapshotDir))
 
-        super.makeForSingleModule(
+        compileNative(
             moduleCacheDir,
             sourceRoots,
             args,
-            moduleBuildHistoryFile,
             messageCollector,
             reporter,
             modulesApiHistory,
-            providedChangedFiles
+            providedChangedFiles,
+            classpathChanges,
         )
 
         // Only the snapshot path saves a shrunk snapshot, and only after a successful build

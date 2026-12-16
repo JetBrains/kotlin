@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.incremental.AbstractIncrementalMultiModuleCompilerRunnerTest
 import org.jetbrains.kotlin.incremental.ChangedFiles
+import org.jetbrains.kotlin.incremental.ClasspathChanges
 import org.jetbrains.kotlin.incremental.multiproject.ModulesApiHistoryJs
 import org.jetbrains.kotlin.incremental.testingUtils.BuildLogFinder
 import org.jetbrains.kotlin.incremental.withIC
@@ -67,15 +68,38 @@ abstract class AbstractIncrementalNativeKlibMultiModuleCompilerRunnerTest :
         modulesApiHistory: ModulesApiHistoryJs,
         providedChangedFiles: ChangedFiles?
     ) {
+        compileNative(
+            moduleCacheDir,
+            sourceRoots,
+            args,
+            messageCollector,
+            reporter,
+            modulesApiHistory,
+            providedChangedFiles
+        )
+    }
+
+    protected fun compileNative(
+        moduleCacheDir: File,
+        sourceRoots: Iterable<File>,
+        args: K2NativeCompilerArguments,
+        messageCollector: MessageCollector,
+        reporter: ICReporter,
+        modulesApiHistory: ModulesApiHistoryJs,
+        providedChangedFiles: ChangedFiles?,
+        classpathChanges: ClasspathChanges = ClasspathChanges.NotAvailableForJSCompiler,
+    ) {
         val allKotlinFiles = sourceRoots.asSequence().flatMap { it.walk() }
             .filter { it.isFile && it.extension.equals("kt", ignoreCase = true) }.toList()
 
         val buildReporter = BuildReporter(icReporter = reporter, buildMetricsReporter = DoNothingBuildMetricsReporter)
+
         withIC(args) {
             val compiler = IncrementalNativeCompilerRunner(
                 moduleCacheDir, buildReporter,
                 buildHistoryFile = buildHistoryFile(moduleCacheDir),
                 modulesApiHistory = modulesApiHistory,
+                classpathChanges = classpathChanges,
             )
             compiler.compile(allKotlinFiles, args, messageCollector, providedChangedFiles ?: ChangedFiles.DeterminableFiles.ToBeComputed)
         }
