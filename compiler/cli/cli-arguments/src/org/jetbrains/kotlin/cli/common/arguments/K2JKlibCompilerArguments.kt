@@ -284,5 +284,12 @@ The default value is 'indy'.""",
             field = value
         }
 
+    @Argument(value = "-nopack", description = "Don't pack the library into a klib file.")
+    var nopack: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
     override fun copyOf(): Freezable = TODO() // copyK2JKlibCompilerArguments(this, K2JKlibCompilerArguments())
 }
