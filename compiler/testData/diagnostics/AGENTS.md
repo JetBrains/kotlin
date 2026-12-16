@@ -24,6 +24,15 @@ Comment lines at the top of the file control test behavior:
 | `// LANGUAGE_FEATURE_TOGGLED: FeatureName`                | Enables the feature, and the test also runs with it disabled, see [Variant runners](#variant-runners)                        |
 | `// COMPARE_PARSE_TREES`                                  | The parse trees (PSI, LightTree, KMP) may report different diagnostics, see [Inline Diagnostic Markers](#inline-diagnostic-markers) |
 | `// LL_FIR_DIVERGENCE`                                    | Opens and closes the comment at the top of an `.ll.kt` (`.ll.wasmJs.kt`, …) explaining why LL FIR reports other diagnostics  |
+| `// FILE: name.extension`| Starts a new file, e.g. a Kotlin or Java file. Tests can contain multiple files.|
+| `// MODULE: name(dependencies)(friends)(dependsOn)`         | Describes a module with normal, friend and `dependsOn` dependencies. Tests can contain multiple modules.                                                  |
+
+The table is not complete. To find out what else is supported:
+- Search the directive containers, i.e., the inheritors of `SimpleDirectivesContainer`. Each directive has a description. Most of them
+  are in the `directives` packages of the test fixtures of `compiler/test-infrastructure`, `compiler/tests-common-new` and
+  `compiler/jvm.tests`.
+- Look at the configuration of the test runners (`Abstract*Test`), which can enable directives for all their tests or for a directory.
+- Search the test data for tests of a similar case, and see which directives they use.
 
 stdlib is not available by default: functions like `println` produce `UNRESOLVED_REFERENCE` without `// WITH_STDLIB`.
 
