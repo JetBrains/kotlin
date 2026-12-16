@@ -34,16 +34,16 @@ public class J {
 
 // FILE: test.kt
 fun test(j: J) {
-    j.getFlexible()
-    j.flexible
+    j.<!OPT_IN_USAGE_ERROR!>getFlexible<!>()
+    j.<!OPT_IN_USAGE_ERROR!>flexible<!>
     j.<!OPT_IN_USAGE_ERROR!>getNotNull<!>()
     j.<!OPT_IN_USAGE_ERROR!>notNull<!>
-    j.field
-    j.list()
-    j.array()
+    j.<!OPT_IN_USAGE_ERROR!>field<!>
+    j.<!OPT_IN_USAGE_ERROR!>list<!>()
+    j.<!OPT_IN_USAGE_ERROR!>array<!>()
     j.raw()
-    j.parameter(null)
-    j.varargs()
+    j.<!OPT_IN_USAGE_ERROR!>parameter<!>(null)
+    j.<!OPT_IN_USAGE_ERROR!>varargs<!>()
     j.unmarked()
 }
 
