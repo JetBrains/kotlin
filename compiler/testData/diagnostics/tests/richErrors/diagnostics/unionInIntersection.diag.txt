@@ -1,0 +1,1 @@
+/unionInIntersection.kt:8:25: error: Initializer type mismatch: expected 'String', actual 'Comparable<*> | E2 & Number | E1'.
