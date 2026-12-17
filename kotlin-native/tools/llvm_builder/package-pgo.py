@@ -18,13 +18,15 @@ from pathlib import Path
 import package as llvm_package
 
 
-# newer xcode's libc++ versions reject parts of LLVM 21.1.6's sources.
-DEFAULT_LLVM_XCODE_VERSION = "26.4"
 # This workflow builds Kotlin's LLVM 21 macOS arm64 distribution.
 LLVM_ARTIFACT_PREFIX = "llvm-21-aarch64-macos"
 KOTLIN_REPO = Path(__file__).resolve().parents[3]
 
 
+# Compiler plugins may depend on internal compiler APIs that change between Kotlin versions.
+# Build all Kotlin compiler plugins in this repository that can be applied to Native compilations.
+# The Gradle init script below replaces matching plugin JARs in the training project's Native tasks
+# with those built from the same sources as the training compiler.
 LOCAL_PLUGINS = {
     "kotlin-compose-compiler-plugin-embeddable": (
         ":plugins:compose-compiler-plugin:compiler:runtimeJar",
@@ -38,11 +40,33 @@ LOCAL_PLUGINS = {
         ":kotlin-atomicfu-compiler-plugin-embeddable:embeddable",
         "plugins/atomicfu/atomicfu-compiler-embeddable/build/libs/*.jar",
     ),
+    "kotlin-allopen-compiler-plugin-embeddable": (
+        ":kotlin-allopen-compiler-plugin.embeddable:embeddable",
+        "plugins/allopen/allopen.embeddable/build/libs/*.jar",
+    ),
+    "kotlin-assignment-compiler-plugin-embeddable": (
+        ":kotlin-assignment-compiler-plugin.embeddable:embeddable",
+        "plugins/assign-plugin/assign-plugin.embeddable/build/libs/*.jar",
+    ),
+    "kotlin-noarg-compiler-plugin-embeddable": (
+        ":kotlin-noarg-compiler-plugin.embeddable:embeddable",
+        "plugins/noarg/noarg.embeddable/build/libs/*.jar",
+    ),
+    "kotlin-power-assert-compiler-plugin-embeddable": (
+        ":kotlin-power-assert-compiler-plugin.embeddable:embeddable",
+        "plugins/power-assert/power-assert-compiler/power-assert.embeddable/build/libs/*.jar",
+    ),
+    "kotlin-sam-with-receiver-compiler-plugin-embeddable": (
+        ":kotlin-sam-with-receiver-compiler-plugin.embeddable:embeddable",
+        "plugins/sam-with-receiver/sam-with-receiver.embeddable/build/libs/*.jar",
+    ),
+    "kotlin-dataframe-compiler-plugin-experimental": (
+        ":kotlin-dataframe-compiler-plugin:jar",
+        "plugins/kotlin-dataframe/build/libs/kotlin-dataframe-compiler-plugin-*.jar",
+    ),
 }
 
-TRAINING_PLUGIN_INIT = r'''import groovy.json.JsonOutput
-
-// Keep the project's KGP; replace only these Native compiler plugin JARs.
+TRAINING_PLUGIN_INIT = r'''
 def replacements = @PLUGIN_REPLACEMENTS@
 gradle.taskGraph.whenReady { graph ->
     graph.allTasks.each { task ->
@@ -60,12 +84,6 @@ gradle.taskGraph.whenReady { graph ->
         def original = task.kotlinPluginData
         if (original != null) task.kotlinPluginData = original.map { data ->
             data.copy(remap(data.classpath), data.options, data.inputsOutputsState)
-        }
-        task.doFirst {
-            def files = []
-            if (task.compilerPluginClasspath != null) files += task.compilerPluginClasspath.files
-            if (task.kotlinPluginData != null && task.kotlinPluginData.present) files += task.kotlinPluginData.get().classpath.files
-            println('TRAINING_NATIVE_PLUGINS ' + JsonOutput.toJson([task: task.path, files: files*.absolutePath]))
         }
     }
 }
@@ -88,10 +106,6 @@ def build_parser():
     )
     parser.add_argument("--stage0", type=Path, help="Existing LLVM bootstrap; otherwise build one")
     parser.add_argument("--llvm-sources", type=Path, help="Existing LLVM checkout; otherwise use package.py's default")
-    parser.add_argument(
-        "--llvm-xcode-version", default=DEFAULT_LLVM_XCODE_VERSION,
-        help="Xcode version used for the LLVM builds; its macOS SDK must be compatible with the LLVM sources",
-    )
     parser.add_argument(
         "--distribution-components", nargs="+",
         default=["clang", "libclang", "lld", "llvm-cov", "llvm-profdata", "llvm-ar", "clang-resource-headers"],
@@ -171,8 +185,8 @@ def seed_gradle_home(source, destination):
         (modules / name).unlink(missing_ok=True)
 
 
-def find_xcode(version=None, build=None):
-    """Find an Xcode in /Applications by version or by build number."""
+def find_xcode(build):
+    """Find an Xcode in /Applications by build number."""
     for app in sorted(Path("/Applications").glob("Xcode*.app")):
         version_plist = app / "Contents/version.plist"
         if not version_plist.is_file():
@@ -180,10 +194,9 @@ def find_xcode(version=None, build=None):
         info = plistlib.loads(version_plist.read_bytes())
         installed_version = info.get("CFBundleShortVersionString", "")
         installed_build = info.get("ProductBuildVersion", "")
-        if (version is None or installed_version == version) and (build is None or installed_build == build):
+        if installed_build == build:
             return app / "Contents/Developer", installed_version, installed_build
-    requirement = f"build {build}" if build is not None else f"version {version}"
-    raise RuntimeError(f"Xcode with {requirement} is not installed in /Applications")
+    raise RuntimeError(f"Xcode with build {build} is not installed in /Applications")
 
 
 def required_xcode_build():
@@ -224,23 +237,17 @@ def main():
 
     script_dir = Path(__file__).resolve().parent
     kotlin_repo = KOTLIN_REPO
-    try:
-        llvm_xcode, llvm_version, llvm_build = find_xcode(version=args.llvm_xcode_version)
-    except RuntimeError as error:
-        parser.error(str(error))
-    print(f"LLVM Xcode: {llvm_version} ({llvm_build}) at {llvm_xcode}", flush=True)
-
     use_internal_server = os.environ.get("ORG_GRADLE_PROJECT_kotlin.native.useInternalServer")
     kotlin_xcode = None
     if (os.environ.get("KONAN_USE_INTERNAL_SERVER", "0") not in ("", "0") # auto mode is assumed to resolve to success
             or (use_internal_server is not None and use_internal_server.strip().lower() in ("", "true"))):
-        print("Kotlin/Native Xcode: skipped (internal server is enabled)", flush=True)
+        print("Xcode for LLVM and Kotlin/Native: skipped (internal server is enabled)", flush=True)
     else:
         try:
             kotlin_xcode, kotlin_version, kotlin_build = find_xcode(build=required_xcode_build())
         except RuntimeError as error:
             parser.error(str(error))
-        print(f"Kotlin/Native Xcode: {kotlin_version} ({kotlin_build}) at {kotlin_xcode}", flush=True)
+        print(f"Xcode for LLVM and Kotlin/Native: {kotlin_version} ({kotlin_build}) at {kotlin_xcode}", flush=True)
     kotlin_xcode_env = {} if kotlin_xcode is None else {"DEVELOPER_DIR": str(kotlin_xcode)}
     package_script = script_dir / "package.py"
     stage0 = args.stage0.resolve(strict=True) if args.stage0 else None
@@ -257,7 +264,7 @@ def main():
     gradle_seed = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")).expanduser().resolve()
     # Each stage must exit its JVM and flush its profiles before the next stage.
     gradle_opts = os.environ.get("GRADLE_OPTS", "").strip()
-    gradle_opts = f"{gradle_opts} -Dorg.gradle.daemon=false -Dorg.gradle.configuration-cache=false".strip()
+    gradle_opts = f"{gradle_opts} -Dorg.gradle.daemon=false".strip()
     gradle_env = {
         "GRADLE_USER_HOME": str(gradle_home), "GRADLE_OPTS": gradle_opts,
         "KONAN_PGO_BUILD_PROCESS_MARKER": str(gradle_home), # only used for identifying the build process
@@ -265,7 +272,7 @@ def main():
 
     try:
         seed_gradle_home(gradle_seed, gradle_home)
-        for name in ["instrumented", "optimized", "build-raw", "training-raw"]:
+        for name in ["instrumented", "optimized", "training-raw"]:
             (work_dir / name).mkdir(exist_ok=True)
 
         print("1/5: Build instrumented LLVM", flush=True)
@@ -281,7 +288,7 @@ def main():
         run([
             sys.executable, package_script, *package_args,
             "--pgo-instrument", "--install-path", instrumented_llvm,
-        ], cwd=work_dir / "instrumented", env={"DEVELOPER_DIR": str(llvm_xcode)})
+        ], cwd=work_dir / "instrumented", env=kotlin_xcode_env)
         if not args.save_temporary_files:
             for build in (work_dir / "instrumented").glob("llvm-stage-*-build"):
                 shutil.rmtree(build)
@@ -305,7 +312,9 @@ def main():
         ], cwd=kotlin_repo, env={
             **kotlin_xcode_env,
             **gradle_env,
-            "LLVM_PROFILE_FILE": str(work_dir / "build-raw/%m-%p.profraw"),
+            # We only intend to optimize how fast Kotlin/Native compiles user projects,
+            # thus profiles generated while building the compiler itself isn't useful.
+            "LLVM_PROFILE_FILE": os.devnull,
         })
         wait_for_gradle_daemons(gradle_home)
         shutil.copytree(kotlin_repo / "kotlin-native/dist", training_compiler, symlinks=True)
@@ -334,7 +343,7 @@ def main():
         if not args.save_temporary_files:
             for name in [
                 "llvm-instrumented", "kn-instrumented", "training-project",
-                "build-raw", "training-raw", "gradle-home",
+                "training-raw", "gradle-home",
             ]:
                 path = work_dir / name
                 if path.exists():
@@ -354,10 +363,10 @@ def main():
             "--save-temporary-files",
             "--pack",
         ]
-        run([sys.executable, package_script, *package_args], cwd=work_dir / "optimized", env={"DEVELOPER_DIR": str(llvm_xcode)})
+        run([sys.executable, package_script, *package_args], cwd=work_dir / "optimized", env=kotlin_xcode_env)
         package_essentials(
             work_dir / "optimized/llvm-stage-1-build", dev_llvm, output / essentials_name, args.distribution_components,
-            {"DEVELOPER_DIR": str(llvm_xcode)},
+            kotlin_xcode_env,
         )
     # Failed runs retain unfinished intermediates for diagnostics. Cleanup below runs only on success.
     except BaseException:

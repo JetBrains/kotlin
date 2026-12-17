@@ -95,15 +95,13 @@ python3 kotlin-native/tools/llvm_builder/package-pgo.py \
     --training-command './gradlew <native-link-task>' \
     --stage0 /absolute/path/to/bootstrap-llvm \
     --llvm-sources /absolute/path/to/llvm-project \
-    --llvm-xcode-version 26.4 \
     --version-number <artifact-revision> \
     --output-dir /absolute/path/to/llvm-pgo-distribution
 ```
 
 `--output-dir` is the container for the generated distributions and
 `common.profdata`. `--version-number` is the positive Kotlin/Native artifact
-revision used in both package names. The LLVM build uses
-`--llvm-xcode-version` (26.4 by default); the Kotlin/Native Xcode is selected
+revision used in both package names. LLVM and Kotlin/Native use the same Xcode, selected
 from `xcodeBuild` in `kotlin-native/konan/konan.properties`.
 
 Key artifacts:
