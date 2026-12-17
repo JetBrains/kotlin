@@ -110,23 +110,24 @@ class IrFileDeserializer(
         }
     }
 
-    // TODO(KT-91417): Drop this legacy index after completely migrating to signature+symbolKind addressing scheme.
-    private val reversedSignatureIndex: Map<IdSignature, Int> = topLevelDeclarationIndex.mapKeys { it.key.signature }
-
     /** Once deserialized this property is set to `null`. */
     private var protoAnnotationsPendingDeserialization: List<ProtoAnnotation>? = fileProto.annotationList
 
-    internal fun deserializeDeclaration(idSig: IdSignature): IrDeclaration? {
-        val proto = loadTopLevelDeclarationProto(idSig)
-        if (!declarationDeserializer.deserializeTypeAliases && proto.declaratorCase == ProtoDeclaration.DeclaratorCase.IR_TYPE_ALIAS)
+    internal fun deserializeDeclaration(signatureAndKind: SignatureAndKind): IrDeclaration? {
+        val proto = loadTopLevelDeclarationProto(signatureAndKind)
+        if (proto.declaratorCase == ProtoDeclaration.DeclaratorCase.IR_TYPE_ALIAS && !declarationDeserializer.deserializeTypeAliases)
             return null
         return declarationDeserializer.deserializeDeclaration(proto, file.startOffset).also {
             file.declarations += it
         }
     }
 
-    private fun loadTopLevelDeclarationProto(idSig: IdSignature): ProtoDeclaration {
-        val idSigIndex = reversedSignatureIndex[idSig] ?: error("Not found Idx for $idSig")
+    private fun loadTopLevelDeclarationProto(signatureAndKind: SignatureAndKind): ProtoDeclaration {
+        val idSigIndex = topLevelDeclarationIndex[signatureAndKind]
+            ?: error(
+                "Top-level declaration not found for signature and kind $signatureAndKind" +
+                        " in file ${file.fileEntry.name} of module ${file.module.name}"
+            )
         return libraryFile.declaration(idSigIndex)
     }
 
@@ -238,7 +239,7 @@ class FileDeserializationState(
 
             if (shouldDeserialize) {
                 // Perform actual deserialization:
-                fileDeserializer.deserializeDeclaration(signatureAndKind.signature)?.let {
+                fileDeserializer.deserializeDeclaration(signatureAndKind)?.let {
                     // Enqueue the deserialized declaration to the PL engine for further processing.
                     linker.partialLinkageSupport.enqueueDeclaration(it)
                 }
