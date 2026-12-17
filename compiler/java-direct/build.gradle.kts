@@ -12,7 +12,8 @@ plugins {
 dependencies {
     api(project(":core:compiler.common.jvm"))
 
-    compileOnly(intellijCore())
+    compileOnly(intellijJavaSyntax()) { isTransitive = false }
+    compileOnly(libs.org.jetbrains.syntax.api)
     compileOnly(libs.intellij.asm)
     implementation(project(":compiler:frontend.common"))
     implementation(project(":compiler:frontend.common.jvm"))
