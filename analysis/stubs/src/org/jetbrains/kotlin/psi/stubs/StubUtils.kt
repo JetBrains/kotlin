@@ -10,6 +10,8 @@ import com.intellij.psi.stubs.StubInputStream
 import com.intellij.psi.stubs.StubOutputStream
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.contracts.description.KtContractDescriptionElement
+import org.jetbrains.kotlin.metadata.ProtoBuf
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtClassLikeDeclaration
@@ -183,5 +185,46 @@ internal object StubUtils {
     internal fun StubInputStream.readContract(): List<KtContractDescriptionElement<KotlinTypeBean, Nothing?>>? = readNullableCollection {
         val effectType: KotlinContractEffectType = KotlinContractEffectType.entries[readVarInt()]
         effectType.deserialize(this@readContract)
+    }
+
+    @JvmStatic
+    internal fun StubOutputStream.writeVersionRequirements(versionRequirements: List<VersionRequirement>?) {
+        writeNullableCollection(versionRequirements) { requirement ->
+            val version = requirement.version
+            writeVarInt(version.major)
+            writeVarInt(version.minor)
+            writeVarInt(version.patch)
+            writeVarInt(requirement.kind.number)
+            writeVarInt(requirement.level.ordinal)
+            writeBoolean(requirement.errorCode != null)
+            requirement.errorCode?.let(::writeInt)
+            writeName(requirement.message)
+        }
+    }
+
+    @JvmStatic
+    internal fun StubInputStream.readVersionRequirements(): List<VersionRequirement>? = readNullableCollection {
+        val version = VersionRequirement.Version(major = readVarInt(), minor = readVarInt(), patch = readVarInt())
+        VersionRequirement(
+            version = version,
+            kind = ProtoBuf.VersionRequirement.VersionKind.valueOf(readVarInt()),
+            level = DeprecationLevel.entries[readVarInt()],
+            errorCode = if (readBoolean()) readInt() else null,
+            message = readNameString(),
+        )
+    }
+
+    /**
+     * Returns whether [first] and [second] contain the same requirements in the same order.
+     * [VersionRequirement] has no structural equality of its own.
+     */
+    @JvmStatic
+    internal fun areVersionRequirementsEquivalent(first: List<VersionRequirement>?, second: List<VersionRequirement>?): Boolean {
+        if (first == null || second == null) return first === second
+        return first.size == second.size && first.indices.all { index ->
+            val a = first[index]
+            val b = second[index]
+            a.version == b.version && a.kind == b.kind && a.level == b.level && a.errorCode == b.errorCode && a.message == b.message
+        }
     }
 }

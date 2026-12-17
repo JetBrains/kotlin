@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=AtLeastOnceKt]]
   FUNCTION[fqName=inlineRun, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=inlineRun]
     contract: [ effect:CallsInPlace(param(0), AT_LEAST_ONCE) ]
     origin: Facade(className=AtLeastOnceKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]

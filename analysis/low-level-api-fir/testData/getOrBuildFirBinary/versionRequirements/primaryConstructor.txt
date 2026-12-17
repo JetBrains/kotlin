@@ -7,3 +7,4 @@ FIR element rendered:
 public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor(): R|test/Foo|
 
 VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.8 WARNING

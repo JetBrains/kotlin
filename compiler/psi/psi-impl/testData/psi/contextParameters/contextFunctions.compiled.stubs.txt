@@ -9,6 +9,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextKt]]
       effect:ReturnsResultOf(param(1))
     ]
     origin: Facade(className=ContextKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=T]
@@ -43,6 +44,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextKt]]
       effect:ReturnsResultOf(param(2))
     ]
     origin: Facade(className=ContextKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=A]

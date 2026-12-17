@@ -20,9 +20,11 @@ import org.jetbrains.kotlin.psi.stubs.StubUtils.createClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.readNullableNonNegativeVarInt
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.writeNullableNonNegativeVarInt
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.elements.StubIndexService
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinObjectStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.Utils
@@ -51,6 +53,7 @@ internal object KtObjectStubSerializingElementFactory :
         isTopLevel = psi.isTopLevel(),
         isObjectLiteral = psi.isObjectLiteral(),
         kdocText = null,
+        versionRequirements = null,
         classFileMajorVersion = null,
     )
 
@@ -71,6 +74,7 @@ internal object KtObjectStubSerializingElementFactory :
         }
 
         dataStream.writeNullableNonNegativeVarInt(stub.classFileMajorVersion)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>?): KotlinObjectStubImpl {
@@ -90,6 +94,7 @@ internal object KtObjectStubSerializingElementFactory :
         }
 
         val classFileMajorVersion = dataStream.readNullableNonNegativeVarInt()
+        val versionRequirements = dataStream.readVersionRequirements()
 
         return KotlinObjectStubImpl(
             parent = parentStub,
@@ -100,6 +105,7 @@ internal object KtObjectStubSerializingElementFactory :
             isTopLevel = isTopLevel,
             isObjectLiteral = isObjectLiteral,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
             classFileMajorVersion = classFileMajorVersion,
         )
     }

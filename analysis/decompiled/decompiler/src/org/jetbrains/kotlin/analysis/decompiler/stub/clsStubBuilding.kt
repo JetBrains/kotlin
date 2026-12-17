@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinaryClass
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.Flags
 import org.jetbrains.kotlin.metadata.deserialization.TypeTable
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirementTable
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmProtoBufUtil
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.protobuf.MessageLite
@@ -116,6 +117,7 @@ fun createMultifileClassStub(
             nameResolver,
             packageFqName,
             TypeTable(packageProto.typeTable),
+            VersionRequirementTable.create(packageProto.versionRequirementTable),
             packagePartClassFileMajorVersion = partFile.classFileMajorVersion,
         )
         val container = ProtoContainer.Package(

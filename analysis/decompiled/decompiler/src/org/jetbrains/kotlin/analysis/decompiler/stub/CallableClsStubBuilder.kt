@@ -324,7 +324,8 @@ private class FunctionClsStubBuilder(
             hasTypeParameterListBeforeFunctionName = functionProto.typeParameterList.isNotEmpty(),
             mayHaveContract = hasContract,
             kdocText = functionProto.getExtensionOrNull(KlibMetadataProtoBuf.functionKdoc),
-            runIf(hasContract) {
+            versionRequirements = c.loadVersionRequirements(functionProto),
+            contract = runIf(hasContract) {
                 ClsContractBuilder(c, typeStubBuilder).loadContract(
                     contractOwner = ClsContractOwner.Function(functionProto),
                 )
@@ -415,6 +416,7 @@ private class PropertyClsStubBuilder(
             origin = createStubOrigin(protoContainer, c),
             hasBackingField = propertyProto.getExtensionOrNull(JvmProtoBuf.propertySignature)?.hasField(),
             kdocText = propertyProto.getExtensionOrNull(KlibMetadataProtoBuf.propertyKdoc),
+            versionRequirements = c.loadVersionRequirements(propertyProto),
         )
     }
 
@@ -658,12 +660,14 @@ private class ConstructorClsStubBuilder(
                 isExplicitDelegationCall = false,
                 mayHaveContract = false, // constructors don't have contracts in the metadata yet
                 kdocText = constructorProto.getExtensionOrNull(KlibMetadataProtoBuf.constructorKdoc),
+                versionRequirements = c.loadVersionRequirements(constructorProto),
             )
         else
             KotlinPrimaryConstructorStubImpl(
                 parent = parent,
                 containingClassName = name,
                 kdocText = constructorProto.getExtensionOrNull(KlibMetadataProtoBuf.constructorKdoc),
+                versionRequirements = c.loadVersionRequirements(constructorProto),
             )
     }
 }

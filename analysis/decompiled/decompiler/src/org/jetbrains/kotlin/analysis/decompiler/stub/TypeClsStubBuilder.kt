@@ -516,6 +516,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                 equalityBoundType = null,
                 kdocText = null,
                 constantInitializer = null,
+                versionRequirements = null,
             )
 
             createTypeReferenceStub(parameter, parameterType, loadTypeAnnotations = { annotations })
@@ -592,6 +593,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                 equalityBoundType = createKotlinTypeBean(valueParameterProto.equalityBoundType(c.typeTable)),
                 kdocText = foldedProperty?.getExtensionOrNull(KlibMetadataProtoBuf.propertyKdoc),
                 constantInitializer = foldedInitializer,
+                versionRequirements = foldedProperty?.let(c::loadVersionRequirements),
             )
 
             val varargElementType = valueParameterProto.varargElementType(c.typeTable)
@@ -841,6 +843,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                 equalityBoundType = null,
                 kdocText = null,
                 constantInitializer = null,
+                versionRequirements = null,
             )
 
             createTypeReferenceStub(contextParameterStub, contextParameterType)

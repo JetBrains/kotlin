@@ -9,11 +9,13 @@ import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.constant.ConstantValue
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.stubs.KotlinPropertyStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinPropertyStubImpl(
@@ -31,6 +33,11 @@ class KotlinPropertyStubImpl(
     val origin: KotlinStubOrigin?,
     override val hasBackingField: Boolean?,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
 ) : KotlinStubBaseImpl<KtProperty>(parent, KtNodeTypes.PROPERTY), KotlinPropertyStub {
 
     init {
@@ -60,6 +67,7 @@ class KotlinPropertyStubImpl(
         origin = origin,
         hasBackingField = hasBackingField,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
     )
 
     @KtImplementationDetail
@@ -77,5 +85,6 @@ class KotlinPropertyStubImpl(
                 other.origin == origin &&
                 other.isVar == isVar &&
                 other.constantInitializer == constantInitializer &&
-                other.kdocText == kdocText
+                other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements)
 }

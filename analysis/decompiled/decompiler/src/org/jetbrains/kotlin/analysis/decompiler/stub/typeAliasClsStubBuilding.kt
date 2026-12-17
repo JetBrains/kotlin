@@ -36,6 +36,7 @@ fun createTypeAliasStub(
         parent, classId.shortClassName.ref(), classId.asSingleFqName().ref(), classId,
         isTopLevel = !classId.isNestedClass,
         kdocText = typeAliasProto.getExtensionOrNull(KlibMetadataProtoBuf.typeAliasKdoc),
+        versionRequirements = c.loadVersionRequirements(typeAliasProto),
     )
 
     val modifierList = createModifierListStubForDeclaration(

@@ -73,6 +73,7 @@
             VALUE_PARAMETER_LIST
           CLASS_BODY
             TYPEALIAS[classId=test/Outer.Inner.TA, fqName=test.Outer.Inner.TA, isTopLevel=false, name=TA]
+              versionRequirements: [ LANGUAGE_VERSION since 2.3 ERROR ]
               MODIFIER_LIST[public]
               TYPE_PARAMETER_LIST
                 TYPE_PARAMETER[fqName=null, name=H]
@@ -315,6 +316,7 @@
             VALUE_PARAMETER_LIST
           CLASS_BODY
         TYPEALIAS[classId=test/TypeAliases.B, fqName=test.TypeAliases.B, isTopLevel=false, name=B]
+          versionRequirements: [ LANGUAGE_VERSION since 2.3 ERROR ]
           MODIFIER_LIST[public]
           TYPE_REFERENCE
             FUNCTION_TYPE
@@ -333,6 +335,7 @@
                   REFERENCE_EXPRESSION[referencedName=Unit]
                     isClassRef: true
         TYPEALIAS[classId=test/TypeAliases.Parametrized, fqName=test.TypeAliases.Parametrized, isTopLevel=false, name=Parametrized]
+          versionRequirements: [ LANGUAGE_VERSION since 2.3 ERROR ]
           MODIFIER_LIST[private]
             ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
               valueArguments: [ ]

@@ -8,12 +8,14 @@ package org.jetbrains.kotlin.psi.stubs.impl
 import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.stubs.KotlinClassStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinClassStubImpl(
@@ -26,6 +28,11 @@ class KotlinClassStubImpl(
     override val isClsStubCompiledToJvmDefaultImplementation: Boolean,
     override val isTopLevel: Boolean,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
     /**
      * How the class is unboxed by the compiler if it is a value class, or `null` if it is not a value class.
      * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
@@ -60,6 +67,7 @@ class KotlinClassStubImpl(
         isTopLevel = isTopLevel,
         valueClassRepresentation = valueClassRepresentation,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
         classFileMajorVersion = classFileMajorVersion,
     )
 
@@ -73,6 +81,7 @@ class KotlinClassStubImpl(
                 other.qualifiedName == qualifiedName &&
                 other.isInterface == isInterface &&
                 other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements) &&
                 other.valueClassRepresentation == valueClassRepresentation &&
                 other.classFileMajorVersion == classFileMajorVersion &&
                 other.superNameRefs.contentEquals(superNameRefs)

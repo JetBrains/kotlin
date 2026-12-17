@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithInfixFunctionKt]]
   FUNCTION[fqName=trueIn, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=trueIn]
     contract: [ effect:bparam(-1) HoldsIn(param(0)) ]
     origin: Facade(className=WithInfixFunctionKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline infix]
     TYPE_REFERENCE
       USER_TYPE

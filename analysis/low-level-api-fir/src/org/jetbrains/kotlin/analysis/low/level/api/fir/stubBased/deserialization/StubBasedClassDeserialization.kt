@@ -56,6 +56,7 @@ import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinClassStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFullValueClassRepresentation
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinInlineClassRepresentation
+import org.jetbrains.kotlin.psi.stubs.impl.KotlinObjectStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinRigidTypeBean
 import org.jetbrains.kotlin.serialization.deserialization.descriptors.DeserializedContainerSource
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
@@ -174,6 +175,7 @@ internal fun deserializeClassToSymbol(
         )
 
     val classStub: KotlinClassStubImpl? = (classOrObject as? KtClass)?.compiledStub
+    val objectStub: KotlinObjectStubImpl? = (classOrObject as? KtObjectDeclaration)?.compiledStub
 
     buildRegularClass {
         val sourceElement = KtRealPsiSourceElement(classOrObject)
@@ -310,6 +312,7 @@ internal fun deserializeClassToSymbol(
 
         sourceElement = containerSource
 
+        versionRequirements = classStub?.versionRequirements ?: objectStub?.versionRequirements
         replaceDeprecationsProvider(getDeprecationsProvider(session))
 
         setLazyPublishedVisibility(

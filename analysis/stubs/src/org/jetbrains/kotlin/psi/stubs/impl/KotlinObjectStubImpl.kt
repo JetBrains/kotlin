@@ -8,12 +8,14 @@ package org.jetbrains.kotlin.psi.stubs.impl
 import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.stubs.KotlinObjectStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinObjectStubImpl(
@@ -25,6 +27,11 @@ class KotlinObjectStubImpl(
     override val isTopLevel: Boolean,
     override val isObjectLiteral: Boolean,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
     /**
      * The major version of the JVM class file the declaration is compiled to.
      * Only stubs built from class files have this information; it is always `null` for other stubs.
@@ -45,6 +52,7 @@ class KotlinObjectStubImpl(
         isTopLevel = isTopLevel,
         isObjectLiteral = isObjectLiteral,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
         classFileMajorVersion = classFileMajorVersion,
     )
 
@@ -57,6 +65,7 @@ class KotlinObjectStubImpl(
                 other.isTopLevel == isTopLevel &&
                 other.isObjectLiteral == isObjectLiteral &&
                 other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements) &&
                 other.classFileMajorVersion == classFileMajorVersion &&
                 other.superNameRefs.contentEquals(superNameRefs)
 }

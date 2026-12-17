@@ -21,8 +21,10 @@ import org.jetbrains.kotlin.psi.psiUtil.safeFqNameForLazyResolve
 import org.jetbrains.kotlin.psi.stubs.StubBuildingLexing.mayHaveLegacyContract
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.readContract
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.writeContract
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.elements.StubIndexService
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinFunctionStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinStubOrigin
@@ -69,6 +71,7 @@ internal object KtFunctionStubSerializingElementFactory :
         hasTypeParameterListBeforeFunctionName = psi.hasTypeParameterListBeforeFunctionName(),
         mayHaveContract = psi.mayHaveLegacyContract() && psi.mayHaveContract(),
         kdocText = null,
+        versionRequirements = null,
         contract = null,
         origin = null,
     )
@@ -91,6 +94,7 @@ internal object KtFunctionStubSerializingElementFactory :
         dataStream.serializeKdocText(stub.kdocText)
 
         KotlinStubOrigin.serialize(stub.origin, dataStream)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>?): KotlinFunctionStubImpl {
@@ -104,6 +108,8 @@ internal object KtFunctionStubSerializingElementFactory :
         val mayHaveContract = dataStream.readBoolean()
         val contract = if (mayHaveContract) dataStream.readContract() else null
         val kdocText = dataStream.deserializeKdocText()
+        val origin = KotlinStubOrigin.deserialize(dataStream)
+        val versionRequirements = dataStream.readVersionRequirements()
         return KotlinFunctionStubImpl(
             parent = parentStub,
             nameRef = name,
@@ -115,8 +121,9 @@ internal object KtFunctionStubSerializingElementFactory :
             hasTypeParameterListBeforeFunctionName = hasTypeParameterListBeforeFunctionName,
             mayHaveContract = mayHaveContract,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
             contract = contract,
-            origin = KotlinStubOrigin.deserialize(dataStream),
+            origin = origin,
         )
     }
 

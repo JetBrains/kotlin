@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithErasedTypeKt]]
   FUNCTION[fqName=runIfIs, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIfIs]
     contract: [ effect:param(0) is KotlinTypeParameterTypeBean(typeParameterName=T, nullable=false, definitelyNotNull=false) HoldsIn(param(1)) ]
     origin: Facade(className=WithErasedTypeKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=T]

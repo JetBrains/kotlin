@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithOperatorFunctionKt]]
   FUNCTION[fqName=invoke, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=invoke]
     contract: [ effect:bparam(-1) HoldsIn(param(0)) ]
     origin: Facade(className=WithOperatorFunctionKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline operator]
     TYPE_REFERENCE
       USER_TYPE

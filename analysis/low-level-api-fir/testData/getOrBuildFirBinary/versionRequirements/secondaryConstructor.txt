@@ -7,3 +7,4 @@ FIR element rendered:
 public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=Foo] constructor([ResolvedTo(BODY_RESOLVE)] i: R|kotlin/Int|): R|test/Foo|
 
 VERSION REQUIREMENTS:
+API_VERSION since 9.7 ERROR error 42

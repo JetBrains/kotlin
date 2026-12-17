@@ -8,17 +8,24 @@ package org.jetbrains.kotlin.psi.stubs.impl
 import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 import org.jetbrains.kotlin.psi.stubs.KotlinConstructorStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinPrimaryConstructorStubImpl(
     parent: StubElement<*>?,
     private val containingClassName: StringRef?,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
 ) : KotlinStubBaseImpl<KtPrimaryConstructor>(parent, KtNodeTypes.PRIMARY_CONSTRUCTOR),
     KotlinConstructorStub<KtPrimaryConstructor> {
     override val fqName: FqName? get() = null
@@ -36,11 +43,13 @@ class KotlinPrimaryConstructorStubImpl(
         parent = newParent,
         containingClassName = containingClassName,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
     )
 
     @KtImplementationDetail
     override fun isEquivalentTo(other: KotlinStubElement<*>): Boolean =
         other is KotlinPrimaryConstructorStubImpl &&
                 other.containingClassName == containingClassName &&
-                other.kdocText == kdocText
+                other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements)
 }

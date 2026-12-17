@@ -13,7 +13,9 @@ import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.elements.StubIndexService
 import org.jetbrains.kotlin.psi.stubs.elements.deserializeTypeBean
 import org.jetbrains.kotlin.psi.stubs.elements.serializeTypeBean
@@ -42,6 +44,7 @@ internal object KtParameterStubSerializingElementFactory :
         equalityBoundType = null,
         kdocText = null,
         constantInitializer = null,
+        versionRequirements = null,
     )
 
     override fun serialize(stub: KotlinParameterStubImpl, dataStream: StubOutputStream) {
@@ -54,6 +57,7 @@ internal object KtParameterStubSerializingElementFactory :
         serializeTypeBean(dataStream, stub.equalityBoundType)
         dataStream.serializeKdocText(stub.kdocText)
         serializeConstantValue(stub.constantInitializer, dataStream)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>?): KotlinParameterStubImpl {
@@ -74,6 +78,7 @@ internal object KtParameterStubSerializingElementFactory :
             equalityBoundType = deserializeTypeBean(dataStream),
             kdocText = dataStream.deserializeKdocText(),
             constantInitializer = deserializeConstantValue(dataStream),
+            versionRequirements = dataStream.readVersionRequirements(),
         )
     }
 

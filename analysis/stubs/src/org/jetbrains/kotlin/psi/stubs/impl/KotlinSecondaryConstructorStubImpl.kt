@@ -8,11 +8,13 @@ package org.jetbrains.kotlin.psi.stubs.impl
 import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtSecondaryConstructor
 import org.jetbrains.kotlin.psi.stubs.KotlinConstructorStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinSecondaryConstructorStubImpl(
@@ -23,6 +25,11 @@ class KotlinSecondaryConstructorStubImpl(
     override val isExplicitDelegationCall: Boolean,
     override val mayHaveContract: Boolean,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
 ) : KotlinStubBaseImpl<KtSecondaryConstructor>(parent, KtNodeTypes.SECONDARY_CONSTRUCTOR),
     KotlinConstructorStub<KtSecondaryConstructor> {
     override val fqName: FqName? get() = null
@@ -43,6 +50,7 @@ class KotlinSecondaryConstructorStubImpl(
         isExplicitDelegationCall = isExplicitDelegationCall,
         mayHaveContract = mayHaveContract,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
     )
 
     @KtImplementationDetail
@@ -53,5 +61,6 @@ class KotlinSecondaryConstructorStubImpl(
                 other.isDelegatedCallToThis == isDelegatedCallToThis &&
                 other.isExplicitDelegationCall == isExplicitDelegationCall &&
                 other.mayHaveContract == mayHaveContract &&
-                other.kdocText == kdocText
+                other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements)
 }
