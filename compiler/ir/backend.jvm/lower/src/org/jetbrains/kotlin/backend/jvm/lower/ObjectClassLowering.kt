@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.ClassLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGetField
@@ -19,6 +20,9 @@ import org.jetbrains.kotlin.ir.util.isObject
 import org.jetbrains.kotlin.ir.util.parentAsClass
 
 internal class ObjectClassLowering(val context: JvmBackendContext) : ClassLoweringPass {
+    override val requiresLocalClassLowering: Boolean =
+        !context.config.languageVersionSettings.supportsFeature(LanguageFeature.ForbidCompanionInLocalInnerClass)
+
     private val pendingTransformations = mutableListOf<Function0<Unit>>()
 
     override fun lower(irFile: IrFile) {
