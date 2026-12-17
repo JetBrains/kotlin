@@ -1,6 +1,4 @@
 // ISSUE: KT-86149
-// IGNORE_BACKEND_K2: JVM
-// Fails with an IR validation error: the default value copied from `Parent` refers to a parameter of its constructor.
 
 import lombok.experimental.SuperBuilder
 import kotlin.test.assertEquals

@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.ir.builders.*
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.GeneratedByPlugin
@@ -52,6 +53,9 @@ import org.jetbrains.kotlin.ir.util.superClass
 import org.jetbrains.kotlin.ir.util.remapTypes
 import org.jetbrains.kotlin.ir.util.statements
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
 import org.jetbrains.kotlin.lombok.LombokNames
@@ -202,16 +206,22 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
         val valueRemapper = DefaultValueRemapper(resolvedValues, receiverMapping)
         val processedNames = mutableSetOf<Name>()
+        val superConstructorParameters = callable.superConstructorParameterMapping()
         // Code for constructor parameters: generate values ...
         for (parameter in regularParameters) {
             val value = buildSingularOrRegularValue(
                 builderClass, declaration, thisParameter,
                 parameter.name, typeRemapper.remapType(parameter.type),
-                parameter.defaultValue ?: callable.delegatedDefaultValue(parameter),
+                parameter.defaultValue ?: inheritedDefaultValue(parameter, superConstructorParameters, resolvedValues),
                 singularFieldNames, build.useGuavaForSingular, valueRemapper, typeRemapper
             ) ?: continue
             val temp = irTemporary(value, nameHint = parameter.name.identifier)
             resolvedValues[parameter.symbol] = temp.symbol
+            // An inherited default value refers to the parameters of a superclass constructor: each one, which
+            // receives the value of this parameter, now has it resolved too.
+            for ([superParameter, entityParameter] in superConstructorParameters) {
+                if (entityParameter == parameter) resolvedValues[superParameter.symbol] = temp.symbol
+            }
             processedNames.add(parameter.name)
         }
 
@@ -261,17 +271,63 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
     }
 
+    /**
+     * Maps the parameters of the superclass constructors this constructor delegates to, directly or through other
+     * superclass constructors, to the parameters of this constructor they receive unchanged: `class C(x: Int) : P(x)`
+     * maps the parameter of `P`'s constructor to `x`. A parameter receiving anything else is not mapped.
+     */
     @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrFunction.delegatedDefaultValue(parameter: IrValueParameter): IrExpressionBody? {
-        var constructor = this as? IrConstructor
-        while (constructor != null) {
-            val delegatedCall = constructor.body?.statements[0] as? IrDelegatingConstructorCall ?: return null
-            constructor = delegatedCall.symbol.owner
-            val correspondingParameter = constructor.parameters.firstOrNull { it.name == parameter.name }
-            val defaultValue = correspondingParameter?.defaultValue
-            if (defaultValue != null) return defaultValue
+    private fun IrFunction.superConstructorParameterMapping(): Map<IrValueParameter, IrValueParameter> {
+        var constructor = this as? IrConstructor ?: return emptyMap()
+        val result = mutableMapOf<IrValueParameter, IrValueParameter>()
+        var currentMapping: Map<IrValueSymbol, IrValueParameter> = constructor.parameters.associateBy { it.symbol }
+        while (true) {
+            val delegatedCall = constructor.body?.statements?.firstOrNull() as? IrDelegatingConstructorCall ?: break
+            val superConstructor = delegatedCall.symbol.owner
+            val nextMapping = mutableMapOf<IrValueSymbol, IrValueParameter>()
+            superConstructor.parameters.forEachIndexed { index, superParameter ->
+                val argument = delegatedCall.arguments[index] as? IrGetValue ?: return@forEachIndexed
+                val entityParameter = currentMapping[argument.symbol] ?: return@forEachIndexed
+                result[superParameter] = entityParameter
+                nextMapping[superParameter.symbol] = entityParameter
+            }
+            currentMapping = nextMapping
+            constructor = superConstructor
         }
-        return null
+        return result
+    }
+
+    /**
+     * The default value [parameter] inherits from the nearest superclass constructor parameter it is passed to, if
+     * any. Such a default may refer to other parameters of that superclass constructor, which `build()` knows only
+     * through the parameters of this constructor passed to them; it is usable only when all of them are already
+     * in [resolvedValues].
+     */
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun inheritedDefaultValue(
+        parameter: IrValueParameter,
+        superConstructorParameters: Map<IrValueParameter, IrValueParameter>,
+        resolvedValues: Map<IrValueSymbol, IrValueSymbol>,
+    ): IrExpressionBody? {
+        val superParameter = superConstructorParameters.entries.firstOrNull { [superParameter, entityParameter] ->
+            entityParameter == parameter && superParameter.defaultValue != null
+        }?.key ?: return null
+        val defaultValue = superParameter.defaultValue ?: return null
+        val superConstructor = superParameter.parent
+        var allReferencesResolved = true
+        defaultValue.acceptVoid(object : IrVisitorVoid() {
+            override fun visitElement(element: IrElement) {
+                element.acceptChildrenVoid(this)
+            }
+
+            override fun visitGetValue(expression: IrGetValue) {
+                val owner = expression.symbol.owner
+                if (owner is IrValueParameter && owner.parent == superConstructor && expression.symbol !in resolvedValues) {
+                    allReferencesResolved = false
+                }
+            }
+        })
+        return defaultValue.takeIf { allReferencesResolved }
     }
 
     /**
