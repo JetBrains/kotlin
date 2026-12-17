@@ -64,7 +64,7 @@ private val jvmFilePhases = createFilePhases(
     ::AnonymousObjectSuperConstructorLowering,
     ::JvmBuiltInsLowering,
 
-    ::RangeContainsLowering,
+    ::JvmRangeContainsLowering,
     ::JvmForLoopsLowering,
     ::CollectionStubMethodLowering,
     ::JvmSingleAbstractMethodLowering,
