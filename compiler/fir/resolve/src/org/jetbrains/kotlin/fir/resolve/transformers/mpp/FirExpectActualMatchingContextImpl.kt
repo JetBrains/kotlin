@@ -17,13 +17,14 @@ import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.declarations.utils.isJava
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.resolve.*
+import org.jetbrains.kotlin.fir.resolve.substitution.AbstractConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
+import org.jetbrains.kotlin.fir.resolve.substitution.chain
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.resolvedAnnotationsWithArguments
 import org.jetbrains.kotlin.fir.types.*
-import org.jetbrains.kotlin.fir.types.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.mpp.*
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -189,6 +190,26 @@ class FirExpectActualMatchingContextImpl private constructor(
         )
     }
 
+    override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
+        return object : AbstractConeSubstitutor(actualSession.typeContext) {
+            override fun substituteType(type: ConeKotlinType): ConeKotlinType? {
+                val actualClass = expectToActualClassMap[type.classId]?.asSymbol() ?: return null
+                return actualClass.constructType(type.typeArguments, isMarkedNullable = type.isMarkedNullable)
+            }
+        }
+    }
+
+    override fun chainSubstitutors(
+        a: TypeSubstitutorMarker?,
+        b: TypeSubstitutorMarker?,
+    ): TypeSubstitutorMarker? {
+        return when {
+            a == null -> b
+            b == null -> a
+            else -> a.asCone().chain(b.asCone())
+        }
+    }
+
     override val RegularClassSymbolMarker.superTypes: List<KotlinTypeMarker>
         get() = asSymbol().resolvedSuperTypes
 
@@ -199,6 +220,18 @@ class FirExpectActualMatchingContextImpl private constructor(
         get() = asSymbol().defaultType()
 
     override fun RegularClassSymbolMarker.collectAllMembers(isActualDeclaration: Boolean): List<FirBasedSymbol<*>> {
+        return collectAllMembers(isActualDeclaration, collectCallables = true, collectClasses = true)
+    }
+
+    override fun RegularClassSymbolMarker.collectNestedClasses(isActualDeclaration: Boolean): List<RegularClassSymbolMarker> {
+        return collectAllMembers(isActualDeclaration, collectCallables = false, collectClasses = true).filterIsInstance<FirRegularClassSymbol>()
+    }
+
+    private fun RegularClassSymbolMarker.collectAllMembers(
+        isActualDeclaration: Boolean,
+        collectCallables: Boolean,
+        collectClasses: Boolean,
+    ): List<FirBasedSymbol<*>> {
         val symbol = asSymbol()
         val session = when (isActualDeclaration) {
             true -> actualSession
@@ -213,19 +246,26 @@ class FirExpectActualMatchingContextImpl private constructor(
         ) ?: return emptyList()
 
         return mutableListOf<FirBasedSymbol<*>>().apply {
-            for (name in scope.getCallableNames()) {
-                scope.getMembersTo(this, name)
+            if (collectCallables) {
+                for (name in scope.getCallableNames()) {
+                    scope.getMembersTo(this, name)
+                }
             }
 
-            for (name in scope.getClassifierNames()) {
-                scope.processClassifiersByName(name) {
-                    // We should skip nested class like declarations from supertypes here
-                    if (it is FirClassLikeSymbol<*> && it.classId.outerClassId == symbol.classId) {
-                        add(it)
+            if (collectClasses) {
+                for (name in scope.getClassifierNames()) {
+                    scope.processClassifiersByName(name) {
+                        // We should skip nested class like declarations from supertypes here
+                        if (it is FirClassLikeSymbol<*> && it.classId.outerClassId == symbol.classId) {
+                            add(it)
+                        }
                     }
                 }
             }
-            getConstructorsTo(this, scope)
+
+            if (collectCallables) {
+                getConstructorsTo(this, scope)
+            }
         }
     }
 

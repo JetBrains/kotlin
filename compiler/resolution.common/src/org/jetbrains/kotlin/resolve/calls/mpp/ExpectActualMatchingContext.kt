@@ -21,21 +21,6 @@ import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.types.model.TypeSystemContext
 
 interface ExpectActualMatchingContext<T : DeclarationSymbolMarker> : TypeSystemContext {
-    /*
-     * This flag indicates how are type parameters of inner classes stored in the specific implementation of RegularClassSymbolMarker
-     *
-     * class Outer<T> {
-     *     inner class Inner<U>
-     * }
-     *
-     * If the flag is set to `true` then `typeParameters` for class `Outer.Inner` contains both parameters: [U, T]
-     * Otherwise it contains only parameters of itself: [U]
-     *
-     * This flag is needed for proper calculation of substitutions for components of inner classes
-     */
-    val innerClassesCapturesOuterTypeParameters: Boolean
-        get() = true
-
     val shouldCheckDefaultParams: Boolean
 
     val RegularClassSymbolMarker.classId: ClassId
@@ -112,7 +97,15 @@ interface ExpectActualMatchingContext<T : DeclarationSymbolMarker> : TypeSystemC
         parentSubstitutor: TypeSubstitutorMarker?
     ): TypeSubstitutorMarker
 
+    fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker
+
+    fun chainSubstitutors(
+        a: TypeSubstitutorMarker?,
+        b: TypeSubstitutorMarker?
+    ): TypeSubstitutorMarker?
+
     fun RegularClassSymbolMarker.collectAllMembers(isActualDeclaration: Boolean): List<DeclarationSymbolMarker>
+    fun RegularClassSymbolMarker.collectNestedClasses(isActualDeclaration: Boolean): List<RegularClassSymbolMarker>
     fun RegularClassSymbolMarker.collectAllStaticCallables(isActualDeclaration: Boolean): List<CallableSymbolMarker>
     fun RegularClassSymbolMarker.getCallablesForExpectClass(name: Name): List<CallableSymbolMarker>
 
