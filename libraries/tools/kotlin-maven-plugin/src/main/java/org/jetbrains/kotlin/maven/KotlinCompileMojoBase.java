@@ -275,6 +275,15 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
             MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies)
                     .report(ONCE_PER_PROJECT, session, project, getLog());
         }
+
+        LegacyCompilerPluginsMigration migration = LegacyCompilerPluginsMigration.create(
+                compilerPlugins, pluginOptions, project != null ? project.getBasedir() : null
+        );
+        if (migration.hasMigratablePlugins()) {
+            MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration.migratedPluginNames())
+                    .report(ONCE_PER_PROJECT, session, project, getLog());
+            MavenToolingDiagnostics.compilerPluginsSettingsDslMigration(migration).report(ONCE_PER_PROJECT, session, project, getLog());
+        }
     }
 
     @NotNull

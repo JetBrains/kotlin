@@ -414,7 +414,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
         List<Dependency> dependencies = project.getDependencies();
         for (Dependency dependency : dependencies) {
             if (KOTLIN_MAVEN_PLUGIN_GROUP_ID.equals(dependency.getGroupId()) &&
-                KOTLIN_STDLIB_ARTIFACT_ID.equals(dependency.getArtifactId())) {
+                    KOTLIN_STDLIB_ARTIFACT_ID.equals(dependency.getArtifactId())) {
                 return true;
             }
         }

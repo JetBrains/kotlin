@@ -179,11 +179,12 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     }
 
     @MavenTest
-    @DisplayName("KT-92434: legacy compilerPlugins/pluginOptions syntax reports a migration warning once per project")
+    @DisplayName("KT-92434: legacy compilerPlugins/pluginOptions syntax reports a warning and a migration once per project")
     fun testLegacyPluginSyntaxMigrationWarning(mavenVersion: TestVersions.Maven) {
         testProject("test-legacy-compiler-plugins", mavenVersion) {
             build("test-compile") {
                 assertBuildLogLineCount("[WARNING] [LegacyCompilerPluginsConfiguration] Legacy Kotlin Compiler Plugins Configuration", 1)
+                assertBuildLogLineCount("[WARNING] [CompilerPluginsSettingsDslMigration] Migration to the Kotlin Compiler Plugins Settings DSL", 1)
                 assertBuildLogContains("    <allOpen>")
                 assertBuildLogContains("<config>${'$'}{project.basedir}/lombok.config</config>")
             }
@@ -195,7 +196,11 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     fun testSettingsDslReportsNoConfigurationWarnings(mavenVersion: TestVersions.Maven) {
         testProject("test-allopen-simple", mavenVersion) {
             build("test-compile") {
-                assertBuildLogDoesNotContain("[LegacyCompilerPluginsConfiguration]", "[RedundantKotlinMavenPluginDependencies]")
+                assertBuildLogDoesNotContain(
+                    "[LegacyCompilerPluginsConfiguration]",
+                    "[CompilerPluginsSettingsDslMigration]",
+                    "[RedundantKotlinMavenPluginDependencies]",
+                )
             }
         }
     }
