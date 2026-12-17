@@ -64,7 +64,7 @@ class MultiplatformParsing2Fir(
         parser.parse(syntaxTreeBuilder)
         return buildLanguageSpecificLightTree(
             syntaxTreeBuilder, charSequence,
-            isComment = { false },
+            isIgnoredTokenType = { _, _ -> false }, // The Kotlin parse tree includes comments and KDoc comments.
             isKotlin = true,
         )
     }

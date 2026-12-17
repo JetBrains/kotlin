@@ -202,11 +202,14 @@ private class ChildrenList(private val indices: IntArray) : AbstractList<LightNo
  * Performs two passes over the production markers:
  * 1. Composite and token index computation (parent, done-index, type, offsets, token-to-parent mapping).
  * 2. Children list construction.
+ *
+ * Bad characters and whitespace are always ignored, regardless of [isIgnoredTokenType].
+ * Its `isRoot` argument is `true` for the direct children of the file node.
  */
 fun buildLanguageSpecificLightTree(
     builder: SyntaxTreeBuilder,
     source: CharSequence,
-    isComment: (SyntaxElementType) -> Boolean,
+    isIgnoredTokenType: (isRoot: Boolean, type: SyntaxElementType) -> Boolean,
     isKotlin: Boolean,
 ): LightSyntaxTree {
     val productionMarkers = prepareProduction(builder).productionMarkers
@@ -266,7 +269,7 @@ fun buildLanguageSpecificLightTree(
     }
     buildChildrenIndex(
         productionMarkers, tokens, fileDoneIndex, markerCount,
-        doneForStart, errorFlags, duplicateErrorFlags, childrenByIndex, emptyChildren, isComment
+        doneForStart, errorFlags, duplicateErrorFlags, childrenByIndex, emptyChildren, isIgnoredTokenType
     )
 
     val rootNodeType = productionMarkers.getMarker(fileDoneIndex).getNodeType()
@@ -382,14 +385,14 @@ private fun buildChildrenIndex(
     duplicateErrorFlags: BooleanArray,
     childrenByIndex: Array<List<LightNode>>,
     emptyChildren: List<LightNode>,
-    isComment: (SyntaxElementType) -> Boolean,
+    isIgnoredTokenType: (isRoot: Boolean, type: SyntaxElementType) -> Boolean,
 ) {
     fun isIncludedToken(t: Int, isRoot: Boolean): Boolean {
         val type = tokens.getTokenType(t) ?: return false
         if (tokens.getTokenStart(t) == tokens.getTokenEnd(t)) return false
         if (type === SyntaxTokenTypes.WHITE_SPACE) return false
         if (type === SyntaxTokenTypes.BAD_CHARACTER) return false
-        if (isRoot && isComment(type)) return false
+        if (isIgnoredTokenType(isRoot, type)) return false
         return true
     }
 

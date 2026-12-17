@@ -47,7 +47,7 @@ fun parseJavaToLightTree(charSequence: CharSequence, start: Int): LightSyntaxTre
     val builder = parseJavaToSyntaxTreeBuilder(charSequence, start)
     return buildLanguageSpecificLightTree(
         builder, charSequence,
-        isComment = { it in JavaSyntaxDefinition.comments },
+        isIgnoredTokenType = { isRoot, type -> isRoot && type in JavaSyntaxDefinition.comments },
         isKotlin = false,
     )
 }
