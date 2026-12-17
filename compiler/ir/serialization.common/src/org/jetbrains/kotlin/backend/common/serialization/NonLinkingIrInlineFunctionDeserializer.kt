@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.backend.common.serialization
 
 import org.jetbrains.kotlin.backend.common.serialization.IrDeserializationSettings.DeserializeFunctionBodies
-import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSignatureComputer
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrFileEntry
@@ -43,7 +42,7 @@ class NonLinkingIrInlineFunctionDeserializer(
      * serialized into a KLIB and linked by the consumer of that KLIB. Backends that consume the inlined IR directly can pass a
      * resolver here to get fully linked bodies instead.
      */
-    private val symbolResolver: ((IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?)? = null,
+    private val symbolResolver: ((SignatureAndKind) -> IrSymbol?)? = null,
 ) {
     private val irInterner = IrInterningService()
 
@@ -115,7 +114,7 @@ class NonLinkingIrInlineFunctionDeserializer(
         unitType: IrType,
         anyClass: IrClassSymbol,
         nothingType: IrType,
-        symbolResolver: ((IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?)? = null,
+        symbolResolver: ((SignatureAndKind) -> IrSymbol?)? = null,
     ) {
         private data class DeserializationInfo(val index: Int, val deserializer: FileDeserializer)
 
@@ -188,7 +187,7 @@ class NonLinkingIrInlineFunctionDeserializer(
         unitType: IrType,
         anyClass: IrClassSymbol,
         nothingType: IrType,
-        symbolResolver: ((IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?)?,
+        symbolResolver: ((SignatureAndKind) -> IrSymbol?)?,
     ) {
         private val dummyFileSymbol = IrFileImpl(
             fileEntry = object : IrFileEntry {
@@ -211,14 +210,8 @@ class NonLinkingIrInlineFunctionDeserializer(
             fileReader,
             dummyFileSymbol,
             irInterner,
-            deserializePublicSymbolWithOwnerInUnknownFile = { signature, symbolKind ->
-                symbolResolver?.invoke(signature, symbolKind)
-                    ?: referenceDeserializedSymbol(
-                        detachedSymbolTable,
-                        fileSymbol = null,
-                        symbolKind,
-                        signature
-                    )
+            deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+                symbolResolver?.invoke(signatureAndKind) ?: referenceDeserializedSymbol(detachedSymbolTable, signatureAndKind)
             }
         )
 

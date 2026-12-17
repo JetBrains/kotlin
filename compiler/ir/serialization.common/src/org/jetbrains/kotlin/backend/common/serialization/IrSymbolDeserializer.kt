@@ -25,7 +25,7 @@ class IrSymbolDeserializer(
     irInterner: IrInterningService,
     private val deserializedSymbolPostProcessor: (IrSymbol, IdSignature, IrFileSymbol) -> IrSymbol = { s, _, _ -> s },
     fileSignature: IdSignature.FileSignature = IdSignature.FileSignature(fileSymbol),
-    private val deserializePublicSymbolWithOwnerInUnknownFile: (IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol
+    private val deserializePublicSymbolWithOwnerInUnknownFile: (SignatureAndKind) -> IrSymbol
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
     val deserializedSymbolsWithOwnersInCurrentFile: Map<SignatureAndKind, IrSymbol>
@@ -63,14 +63,13 @@ class IrSymbolDeserializer(
         val symbolData = parseSymbolData(code)
         return symbolCache.getOrPut(symbolData) {
             val signature = deserializeIdSignature(symbolData.signatureId)
-            deserializeSymbolWithOwnerMaybeInOtherFile(signature, symbolData.kind)
+            deserializeSymbolWithOwnerMaybeInOtherFile(signature and symbolData.kind)
         }
     }
 
-    private fun deserializeSymbolWithOwnerMaybeInOtherFile(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol {
-        val signatureAndKind = signature and symbolKind
-        return if (signature.canBeReferencedFromOtherFiles) {
-            deserializePublicSymbolWithOwnerInUnknownFile(signature, symbolKind)
+    private fun deserializeSymbolWithOwnerMaybeInOtherFile(signatureAndKind: SignatureAndKind): IrSymbol {
+        return if (signatureAndKind.signature.canBeReferencedFromOtherFiles) {
+            deserializePublicSymbolWithOwnerInUnknownFile(signatureAndKind)
         } else {
             deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
                 referenceDeserializedSymbol(signatureAndKind)
