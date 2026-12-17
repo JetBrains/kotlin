@@ -432,7 +432,9 @@ private class DeclarationsGeneratorVisitor(override val generationState: NativeG
                     || declaration.isCFunctionOrGlobalAccessor()) return
 
             val symbolName = declaration.computeSymbolName(context, forImplementation = true)
-            val proto = LlvmFunctionProto(declaration, symbolName, this, LLVMLinkage.LLVMExternalLinkage)
+            val proto = LlvmFunctionProto(
+                    declaration, symbolName, this, LLVMLinkage.LLVMExternalLinkage,
+                    isExternalNative = declaration.isExternal)
             llvm.externalFunction(proto)
         } else {
             if (!declaration.shouldGenerateBody())

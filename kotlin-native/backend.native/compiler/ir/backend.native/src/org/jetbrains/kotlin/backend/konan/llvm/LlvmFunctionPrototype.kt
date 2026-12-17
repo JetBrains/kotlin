@@ -105,23 +105,41 @@ private fun addDeclarationAttributesAtIndex(context: LLVMContextRef, function: L
     }
 }
 
-internal fun ContextUtils.getLlvmFunctionReturnType(function: IrSimpleFunction): LlvmRetType {
+internal fun ContextUtils.getLlvmFunctionReturnType(function: IrSimpleFunction, isExternalNative: Boolean = false): LlvmRetType {
     val returnType = when {
         function.isSuspend -> error("Suspend functions should be lowered out at this point, but ${function.render()} is still here")
         function.returnType.isVoidAsReturnType() -> LlvmRetType(llvm.voidType, isObjectType = false)
-        else -> LlvmRetType(
-                function.returnType.toLLVMType(llvm),
-                argumentAbiInfo.defaultParameterAttributesForIrType(function.returnType),
-                isObjectType = function.returnType.binaryTypeIsReference()
-        )
+        else -> {
+            val isObjectType = function.returnType.binaryTypeIsReference()
+            val llvmType = if (isExternalNative && isObjectType) {
+                llvm.pointerType
+            } else {
+                function.returnType.toLLVMType(llvm)
+            }
+            LlvmRetType(
+                    llvmType,
+                    argumentAbiInfo.defaultParameterAttributesForIrType(function.returnType),
+                    isObjectType = isObjectType
+            )
+        }
     }
     return returnType
 }
 
-internal fun LlvmFunctionSignature(irFunction: IrSimpleFunction, contextUtils: ContextUtils): LlvmFunctionSignature {
-    val returnType = contextUtils.getLlvmFunctionReturnType(irFunction)
+internal fun LlvmFunctionSignature(
+        irFunction: IrSimpleFunction,
+        contextUtils: ContextUtils,
+        isExternalNative: Boolean = false,
+): LlvmFunctionSignature {
+    val returnType = contextUtils.getLlvmFunctionReturnType(irFunction, isExternalNative)
     val parameterTypes = ArrayList(irFunction.parameters.map {
-        LlvmParamType(it.type.toLLVMType(contextUtils.llvm), contextUtils.argumentAbiInfo.defaultParameterAttributesForIrType(it.type))
+        val isObjectType = it.type.binaryTypeIsReference()
+        val llvmType = if (isExternalNative && isObjectType) {
+            contextUtils.llvm.pointerType
+        } else {
+            it.type.toLLVMType(contextUtils.llvm)
+        }
+        LlvmParamType(llvmType, contextUtils.argumentAbiInfo.defaultParameterAttributesForIrType(it.type))
     })
 
     require(!irFunction.isSuspend) { "Suspend functions should be lowered out at this point" }
@@ -189,9 +207,15 @@ internal class LlvmFunctionProto(
         val linkage: LLVMLinkage,
         val independent: Boolean = false,
 ) {
-    constructor(irFunction: IrSimpleFunction, symbolName: String, contextUtils: ContextUtils, linkage: LLVMLinkage) : this(
+    constructor(
+            irFunction: IrSimpleFunction,
+            symbolName: String,
+            contextUtils: ContextUtils,
+            linkage: LLVMLinkage,
+            isExternalNative: Boolean = false,
+    ) : this(
             name = symbolName,
-            signature = LlvmFunctionSignature(irFunction, contextUtils),
+            signature = LlvmFunctionSignature(irFunction, contextUtils, isExternalNative),
             origin = FunctionOrigin.OwnedBy(irFunction),
             linkage = linkage,
             independent = irFunction.hasAnnotation(RuntimeNames.independent)

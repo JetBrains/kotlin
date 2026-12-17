@@ -617,6 +617,20 @@ internal abstract class FunctionGenerationContext(
     //private var arenaSlot: LLVMValueRef? = null
     private val slotToVariableLocation = mutableMapOf<Int, VariableDebugLocation>()
 
+    fun addrspacecast(type: LLVMTypeRef, value: LLVMValueRef, name: String = ""): LLVMValueRef {
+        if (LLVMTypeOf(value) == type) return value
+        return LLVMBuildAddrSpaceCast(builder, value, type, name)!!
+    }
+
+    fun castBetweenRefAndPointer(expectedType: LLVMTypeRef, value: LLVMValueRef): LLVMValueRef {
+        val type = LLVMTypeOf(value)
+        val isRefPointerPair = type == llvm.kotlinObjectPtrType && expectedType == llvm.pointerType ||
+                type == llvm.pointerType && expectedType == llvm.kotlinObjectPtrType
+        if (!isRefPointerPair) return value
+        if (LLVMIsNull(value) != 0) return LLVMConstNull(expectedType)!!
+        return addrspacecast(expectedType, value)
+    }
+
     private val prologueBb = basicBlockInFunction("prologue", null)
     private val localsInitBb = basicBlockInFunction("locals_init", null)
     private val stackLocalsInitBb = basicBlockInFunction("stack_locals_init", null)
@@ -803,7 +817,7 @@ internal abstract class FunctionGenerationContext(
             verbatim: Boolean = false,
             resultSlot: LLVMValueRef? = null,
     ): LLVMValueRef {
-        val callArgs = if (verbatim || !llvmCallable.returnsObjectType) {
+        val uncastCallArgs = if (verbatim || !llvmCallable.returnsObjectType) {
             args
         } else {
             // If function returns an object - create slot for the returned value or give local arena.
@@ -828,6 +842,10 @@ internal abstract class FunctionGenerationContext(
                 else -> throw Error("Incorrect slot type: ${resultLifetime.slotType}")
             }
             args + realResultSlot
+        }
+        val expectedParamTypes = llvmCallable.paramTypes
+        val callArgs = uncastCallArgs.mapIndexed { index, arg ->
+            expectedParamTypes.getOrNull(index)?.let { castBetweenRefAndPointer(it, arg) } ?: arg
         }
         return callRaw(llvmCallable, callArgs, exceptionHandler)
     }
@@ -1210,7 +1228,7 @@ internal abstract class FunctionGenerationContext(
         assignPhis(resultPhi to thenValue)
 
         appendingTo(bbElse) {
-            val elseValue = elseBlock()
+            val elseValue = castBetweenRefAndPointer(resultType, elseBlock())
             br(bbExit)
             assignPhis(resultPhi to elseValue)
         }
@@ -1630,6 +1648,7 @@ internal class DefaultFunctionGenerationContext(
     }
 
     override fun ret(value: LLVMValueRef?): LLVMValueRef {
+        val returnValue = value?.let { v -> returnType?.let { castBetweenRefAndPointer(it, v) } ?: v }
         val res = br(epilogueBb)
 
         if (returns.containsKey(currentBlock)) {
@@ -1637,8 +1656,8 @@ internal class DefaultFunctionGenerationContext(
             throw Error("ret() in the same basic block twice! in ${function.name}")
         }
 
-        if (value != null)
-            returns[currentBlock] = value
+        if (returnValue != null)
+            returns[currentBlock] = returnValue
 
         return res
     }

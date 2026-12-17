@@ -40,7 +40,10 @@ internal class Runtime(
     private fun createOpaqueStructType(name: String): LLVMTypeRef =
             LLVMStructCreateNamed(llvmContext, name) ?: error("failed to create struct $name")
 
+    val kotlinObjectAddressSpace = 1
     val pointerType = LLVMPointerTypeInContext(llvmContext, 0)!!
+    val kotlinObjectPtrType = LLVMPointerTypeInContext(llvmContext, kotlinObjectAddressSpace)!!
+
     val typeInfoType = getStructType("TypeInfo")
     val extendedTypeInfoType = getStructType("ExtendedTypeInfo")
     val writableTypeInfoType = getStructTypeOrNull("WritableTypeInfo")

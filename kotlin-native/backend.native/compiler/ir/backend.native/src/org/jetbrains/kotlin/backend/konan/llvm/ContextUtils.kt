@@ -193,7 +193,9 @@ internal interface ContextUtils : RuntimeAware {
             return if (isExternal(this)) {
                 runtime.addedLLVMExternalFunctions.getOrPut(this) {
                     val symbolName = this.computeSymbolName(context, forImplementation = true)
-                    val proto = LlvmFunctionProto(this, symbolName, this@ContextUtils, LLVMLinkage.LLVMExternalLinkage)
+                    val proto = LlvmFunctionProto(
+                            this, symbolName, this@ContextUtils, LLVMLinkage.LLVMExternalLinkage,
+                            isExternalNative = this.isExternal)
                     llvm.externalFunction(proto)
                 }
             } else {
@@ -521,6 +523,7 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     val vector128Type = LLVMVectorType(floatType, 4)!!
     val voidType = LLVMVoidTypeInContext(llvmContext)!!
     val pointerType = runtime.pointerType
+    val kotlinObjectPtrType = runtime.kotlinObjectPtrType
 
     fun structType(vararg types: LLVMTypeRef): LLVMTypeRef = structType(types.toList())
 
