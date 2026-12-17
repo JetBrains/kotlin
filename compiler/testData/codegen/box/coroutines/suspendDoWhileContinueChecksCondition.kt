@@ -1,3 +1,4 @@
+// ISSUE: KT-92876
 // WITH_STDLIB
 
 import kotlin.coroutines.*
