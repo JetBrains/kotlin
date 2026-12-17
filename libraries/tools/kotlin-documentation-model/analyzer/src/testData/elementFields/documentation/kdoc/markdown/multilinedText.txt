@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/MultilinedText/MultilinedText/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Text\nand\nString"
+  }
+]
+
+class MultilinedText [sample/MultilinedText///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Text\nand\nString"
+  }
+]

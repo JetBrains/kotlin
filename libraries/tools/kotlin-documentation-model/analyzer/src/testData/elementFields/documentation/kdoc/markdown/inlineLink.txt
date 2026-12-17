@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/InlineLink/InlineLink/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link](https://www.google.com)"
+  }
+]
+
+class InlineLink [sample/InlineLink///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link](https://www.google.com)"
+  }
+]

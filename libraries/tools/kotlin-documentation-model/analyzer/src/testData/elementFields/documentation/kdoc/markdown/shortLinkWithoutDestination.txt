@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/ShortLinkWithoutDestination/ShortLinkWithoutDestination/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is [link]()"
+  }
+]
+
+class ShortLinkWithoutDestination [sample/ShortLinkWithoutDestination///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is [link]()"
+  }
+]

@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/InlineCode/InlineCode/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "`Some code`\nSample text"
+  }
+]
+
+class InlineCode [sample/InlineCode///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "`Some code`\nSample text"
+  }
+]

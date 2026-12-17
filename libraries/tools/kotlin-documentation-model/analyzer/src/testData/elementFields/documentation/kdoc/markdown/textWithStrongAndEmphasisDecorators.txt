@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/StrongAndEmphasis/StrongAndEmphasis/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is **simple** test of _string_\nNext **_line_**"
+  }
+]
+
+class StrongAndEmphasis [sample/StrongAndEmphasis///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is **simple** test of _string_\nNext **_line_**"
+  }
+]

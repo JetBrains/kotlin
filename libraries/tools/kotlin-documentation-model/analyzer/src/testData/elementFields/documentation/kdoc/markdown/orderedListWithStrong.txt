@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/OrderedListWithStrong/OrderedListWithStrong/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. list **item** 1\ncontinue 1\n2. list __item__ 2\ncontinue 2"
+  }
+]
+
+class OrderedListWithStrong [sample/OrderedListWithStrong///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. list **item** 1\ncontinue 1\n2. list __item__ 2\ncontinue 2"
+  }
+]

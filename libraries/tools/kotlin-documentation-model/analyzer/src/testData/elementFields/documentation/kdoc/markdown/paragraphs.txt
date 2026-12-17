@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Paragraphs/Paragraphs/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Paragraph number\none\n\nParagraph\\\nnumber two"
+  }
+]
+
+class Paragraphs [sample/Paragraphs///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Paragraph number\none\n\nParagraph\\\nnumber two"
+  }
+]

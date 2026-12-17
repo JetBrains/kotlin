@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/EmphasisWithUnderscores/EmphasisWithUnderscores/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "_text_"
+  }
+]
+
+class EmphasisWithUnderscores [sample/EmphasisWithUnderscores///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "_text_"
+  }
+]

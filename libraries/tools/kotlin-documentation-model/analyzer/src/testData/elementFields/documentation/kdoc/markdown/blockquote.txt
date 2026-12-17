@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Blockquote/Blockquote/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote"
+  }
+]
+
+class Blockquote [sample/Blockquote///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote"
+  }
+]
