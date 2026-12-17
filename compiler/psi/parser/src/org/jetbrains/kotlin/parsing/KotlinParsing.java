@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.lexer.KtKeywordToken;
 import org.jetbrains.kotlin.lexer.KtSingleValueToken;
 import org.jetbrains.kotlin.lexer.KtTokens;
 
+import java.util.Arrays;
 import java.util.function.Supplier;
 
 import static org.jetbrains.kotlin.KtNodeTypes.*;
@@ -622,12 +623,19 @@ public class KotlinParsing extends AbstractKotlinParsing {
                 ModifierDetector modifierDetector = tokenConsumer instanceof ModifierDetector ? (ModifierDetector) tokenConsumer : null;
                 int startOffset = myBuilder.getCurrentOffset();
                 PsiBuilder.Marker contextMarker = mark();
-                // A parse with the context parameter lists as errors takes the end of a list from the first parse of the modifier list.
-                // It parses the list to find its end if no first parse recorded a list at this offset: a remembered modifier list
-                // has no first parse, and a token remapped by the first parse can change the second one.
+                // A parse with the context parameter lists as errors skips to the end of a list recorded by the first parse of
+                // the modifier list or by the parse that remembered it, without parsing the list, which can nest declarations
+                // in default values: the first parse fixes where the list ends, even if a token it remapped would make a later
+                // parse recover differently. It parses the list to find its end if no parse recorded a list at this offset
+                // or if the recorded end isn't a token boundary after it.
                 int endOffset = contextParameterListsAreErrors && modifierDetector != null
                                 ? modifierDetector.getContextParameterListEndOffset(startOffset)
                                 : -1;
+                if (endOffset >= 0 && !advanceToContextParameterListEnd(endOffset)) {
+                    contextMarker.rollbackTo();
+                    contextMarker = mark();
+                    endOffset = -1;
+                }
                 if (endOffset < 0) {
                     if (!parseContextParameterList(false) && localDeclaration) {
                         // Rollback the entire context declaration to make it possible to prevent parsing of potential local declarations
@@ -636,14 +644,14 @@ public class KotlinParsing extends AbstractKotlinParsing {
                         break;
                     }
                     endOffset = myBuilder.getCurrentOffset();
+                    if (contextParameterListsAreErrors) {
+                        // Keep the tokens of the list, but not its context parameters, which have no meaning in this position
+                        contextMarker.rollbackTo();
+                        contextMarker = mark();
+                        advanceToContextParameterListEnd(endOffset);
+                    }
                 }
                 if (contextParameterListsAreErrors) {
-                    // Keep the tokens of the list, but not its context parameters, which have no meaning in this position
-                    contextMarker.rollbackTo();
-                    contextMarker = mark();
-                    while (!eof() && myBuilder.getCurrentOffset() < endOffset) {
-                        advance();
-                    }
                     contextMarker.error("Context parameters on classes are unsupported");
                 }
                 else {
@@ -676,11 +684,16 @@ public class KotlinParsing extends AbstractKotlinParsing {
         ModifierDetector modifierDetector = tokenConsumer instanceof ModifierDetector ? (ModifierDetector) tokenConsumer : null;
         PsiBuilder.Marker list = mark();
 
+        int[] rememberedContextParameterLists =
+                modifierDetector != null ? myBuilder.getContextParameterListsOfRememberedClassModifierList() : null;
+
         boolean empty;
-        if (modifierDetector != null && myBuilder.atRememberedClassModifierList()) {
+        if (rememberedContextParameterLists != null) {
             // This modifier list was parsed before a rollback, and its context parameter lists became errors. Start with them
             // as errors: if every parse of an enclosing modifier list parsed this one twice, the parsing time would double
-            // with every class nested in an annotation argument of another class.
+            // with every class nested in an annotation argument of another class. Skip to the remembered ends of the lists:
+            // if every such parse parsed the lists again, it would parse every declaration nested in their default values.
+            modifierDetector.contextParameterListsRemembered(rememberedContextParameterLists);
             empty = doParseModifierListBody(
                     tokenConsumer,
                     modifierKeywords,
@@ -727,7 +740,7 @@ public class KotlinParsing extends AbstractKotlinParsing {
 
                 // The second parse may not end at the class if the first one remapped a token
                 if (atClassAfterModifierList(modifierDetector, localDeclaration)) {
-                    myBuilder.rememberClassModifierList(startOffset);
+                    myBuilder.rememberClassModifierList(startOffset, modifierDetector.getContextParameterListOffsets());
                 }
             }
         }
@@ -750,6 +763,17 @@ public class KotlinParsing extends AbstractKotlinParsing {
         // An enum class without the `class` keyword isn't parsed in a local declaration or at the top level of a script,
         // see `DeclarationParsingMode.canBeEnumUsedAsSoftKeyword`
         return !localDeclaration && modifierDetector.isEnumDetected() && getTokenId() == IDENTIFIER_Id;
+    }
+
+    /**
+     * Advances to {@code endOffset}, the recorded end of a context parameter list that starts at the current token, and returns
+     * whether the end is the start of a token.
+     */
+    private boolean advanceToContextParameterListEnd(int endOffset) {
+        while (!eof() && myBuilder.getCurrentOffset() < endOffset) {
+            advance();
+        }
+        return myBuilder.getCurrentOffset() == endOffset;
     }
 
     private boolean tryParseModifier(
@@ -2888,7 +2912,10 @@ public class KotlinParsing extends AbstractKotlinParsing {
     /*package*/ static class ModifierDetector implements Consumer<IElementType> {
         private boolean enumDetected = false;
         private boolean companionDetected = false;
-        private int[] contextParameterListOffsets = ArrayUtil.EMPTY_INT_ARRAY;
+        @Nullable
+        private ContextParameterListOffsets contextParameterListOffsets = null;
+        @Nullable
+        private ContextParameterListOffsets rememberedContextParameterListOffsets = null;
 
         @Override
         public void consume(IElementType item) {
@@ -2909,22 +2936,84 @@ public class KotlinParsing extends AbstractKotlinParsing {
         }
 
         public boolean hasContextParameterList() {
-            return contextParameterListOffsets.length > 0;
+            return contextParameterListOffsets != null;
         }
 
         /**
          * Records the start and end offsets of a parsed context parameter list of the modifier list.
          */
         public void contextParameterListParsed(int startOffset, int endOffset) {
-            contextParameterListOffsets = ArrayUtil.mergeArrays(contextParameterListOffsets, new int[]{startOffset, endOffset});
+            if (contextParameterListOffsets == null) {
+                contextParameterListOffsets = new ContextParameterListOffsets(ArrayUtil.EMPTY_INT_ARRAY);
+            }
+            contextParameterListOffsets.add(startOffset, endOffset);
         }
 
         /**
-         * Returns the recorded end offset of the context parameter list that starts at {@code startOffset}, or -1 if there is none.
+         * Returns the start and end offsets of the parsed context parameter lists of the modifier list, in pairs.
+         */
+        public int @NotNull [] getContextParameterListOffsets() {
+            return contextParameterListOffsets != null ? contextParameterListOffsets.toArray() : ArrayUtil.EMPTY_INT_ARRAY;
+        }
+
+        /**
+         * Records the start and end offsets of the context parameter lists of the modifier list, in pairs, that the builder remembered.
+         */
+        public void contextParameterListsRemembered(int @NotNull [] offsets) {
+            rememberedContextParameterListOffsets = new ContextParameterListOffsets(offsets);
+        }
+
+        /**
+         * Returns the parsed or remembered end offset of the context parameter list that starts at {@code startOffset},
+         * or -1 if there is none.
          */
         public int getContextParameterListEndOffset(int startOffset) {
-            for (int index = 0; index < contextParameterListOffsets.length; index += 2) {
-                if (contextParameterListOffsets[index] == startOffset) return contextParameterListOffsets[index + 1];
+            int endOffset = contextParameterListOffsets != null ? contextParameterListOffsets.findEndOffset(startOffset) : -1;
+            if (endOffset >= 0 || rememberedContextParameterListOffsets == null) return endOffset;
+            return rememberedContextParameterListOffsets.findEndOffset(startOffset);
+        }
+    }
+
+    /**
+     * The start and end offsets of context parameter lists, in pairs in source order. A lookup continues after the previous one,
+     * so the lookups of a parse of a modifier list, which come in source order, take constant time per list.
+     */
+    private static final class ContextParameterListOffsets {
+        private int[] offsets;
+        private int size;
+        private int cursor = 0;
+
+        ContextParameterListOffsets(int @NotNull [] offsets) {
+            this.offsets = offsets;
+            this.size = offsets.length;
+        }
+
+        void add(int startOffset, int endOffset) {
+            if (size + 2 > offsets.length) {
+                offsets = Arrays.copyOf(offsets, Math.max(4, offsets.length * 2));
+            }
+            offsets[size++] = startOffset;
+            offsets[size++] = endOffset;
+        }
+
+        int @NotNull [] toArray() {
+            return Arrays.copyOf(offsets, size);
+        }
+
+        /**
+         * Returns the end offset of the list that starts at {@code startOffset}, or -1 if there is none.
+         */
+        int findEndOffset(int startOffset) {
+            // A lookup before the previous one starts a new parse of the modifier list
+            if (cursor > 0 && offsets[cursor - 2] >= startOffset) {
+                cursor = 0;
+            }
+            while (cursor < size && offsets[cursor] < startOffset) {
+                cursor += 2;
+            }
+            if (cursor < size && offsets[cursor] == startOffset) {
+                cursor += 2;
+                return offsets[cursor - 1];
             }
             return -1;
         }

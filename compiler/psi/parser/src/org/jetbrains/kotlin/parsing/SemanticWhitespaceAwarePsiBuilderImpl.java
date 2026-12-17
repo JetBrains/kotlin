@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.lexer.KtTokens;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.jetbrains.kotlin.lexer.KtTokens.*;
 
@@ -27,7 +27,7 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
 
     private final Stack<Boolean> newlinesEnabled = new Stack<>();
 
-    private @Nullable Set<Integer> rememberedClassModifierLists;
+    private @Nullable Map<Integer, int[]> rememberedClassModifierLists;
 
     private final PsiBuilderImpl delegateImpl;
 
@@ -63,16 +63,16 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
     }
 
     @Override
-    public boolean atRememberedClassModifierList() {
-        return rememberedClassModifierLists != null && rememberedClassModifierLists.contains(getCurrentOffset());
+    public int @Nullable [] getContextParameterListsOfRememberedClassModifierList() {
+        return rememberedClassModifierLists != null ? rememberedClassModifierLists.get(getCurrentOffset()) : null;
     }
 
     @Override
-    public void rememberClassModifierList(int startOffset) {
+    public void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets) {
         if (rememberedClassModifierLists == null) {
-            rememberedClassModifierLists = new HashSet<>();
+            rememberedClassModifierLists = new HashMap<>();
         }
-        rememberedClassModifierLists.add(startOffset);
+        rememberedClassModifierLists.put(startOffset, contextParameterListOffsets);
     }
 
     @Override

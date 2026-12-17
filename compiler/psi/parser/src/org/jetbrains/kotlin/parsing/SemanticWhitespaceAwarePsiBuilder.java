@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.parsing;
 import com.intellij.lang.PsiBuilder;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
     // TODO: comments go to wrong place when an empty element is created, see IElementType.isLeftBound()
@@ -33,13 +34,14 @@ public interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
     void disableJoiningComplexTokens();
 
     /**
-     * Returns whether the modifier list at the current offset is remembered. The parser remembers the modifier lists that had
-     * a context parameter list and were followed by a class, interface or object in both of their parses. A rollback doesn't
-     * make the builder forget a list, so that the next parse of it starts with its context parameter lists as errors,
-     * see {@code KotlinParsing.doParseModifierList}.
+     * Returns the start and end offsets of the context parameter lists of the remembered modifier list at the current offset,
+     * in pairs, or {@code null} if the modifier list at the current offset isn't remembered. The parser remembers the modifier
+     * lists that had a context parameter list and were followed by a class, interface or object in both of their parses.
+     * A rollback doesn't make the builder forget a list, so that the next parse of it starts with its context parameter lists
+     * as errors and skips to their ends, see {@code KotlinParsing.doParseModifierList}.
      */
-    boolean atRememberedClassModifierList();
-    void rememberClassModifierList(int startOffset);
+    int @Nullable [] getContextParameterListsOfRememberedClassModifierList();
+    void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets);
     void forgetClassModifierList(int startOffset);
 
     @Override
