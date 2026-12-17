@@ -310,7 +310,7 @@ object NativeTestSupport {
             enforcedProperties,
             transform = String::toBooleanStrictOrNull,
             default = null,
-        )
+        ) ?: true
         return ExplicitBinaryOptions(
             if (compressedRefs == null) binaryOptions else binaryOptions + "compressedRefs=$compressedRefs"
         )
