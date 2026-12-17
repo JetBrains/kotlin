@@ -1,0 +1,74 @@
+fragment main
+constructor() [sample/Date2/Date2/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "James Gosling"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Arthur van Hoff"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Alan Liu"
+      }
+    ]
+  }
+]
+
+class Date2 [sample/Date2///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "James Gosling"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Arthur van Hoff"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Alan Liu"
+      }
+    ]
+  }
+]
