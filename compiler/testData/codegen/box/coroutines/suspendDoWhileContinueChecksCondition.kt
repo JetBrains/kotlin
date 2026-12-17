@@ -67,6 +67,55 @@ suspend fun labeledContinueFromInnerLoop() {
     } while (i < 2)
 }
 
+// `continue` in the condition of a do-while loop targets the same loop: it evaluates the condition again.
+suspend fun continueOnlyInCondition() {
+    var i = 0
+    var conditionChecks = 0
+    do {
+        i++
+        guard(i)
+        log += "$i;"
+        suspendCall()
+    } while (if (conditionChecks++ == 0) continue else false)
+}
+
+suspend fun severalContinues() {
+    var i = 0
+    do {
+        i++
+        guard(i)
+        if (i == 1) continue
+        suspendCall()
+        if (i == 2) {
+            log += "two;"
+            continue
+        }
+        if (i == 3) {
+            suspendCall()
+            if (log.isNotEmpty()) continue
+        }
+        log += "$i;"
+    } while (i < 4)
+}
+
+suspend fun continuesWithDifferentTargets() {
+    var i = 0
+    outer@ do {
+        i++
+        guard(i)
+        var j = 0
+        do {
+            j++
+            guard(j)
+            suspendCall()
+            if (j == 1) continue
+            if (i == 1) continue@outer
+            log += "$i$j;"
+        } while (j < 3)
+        log += "end$i;"
+    } while (i < 2)
+}
+
 var failures = ""
 
 fun check(name: String, expected: String, test: suspend () -> Unit) {
@@ -87,5 +136,8 @@ fun box(): String {
     check("suspendCallInCondition", "13", ::suspendCallInCondition)
     check("continueFromTryToThrowingCondition", "exception: in condition", ::continueFromTryToThrowingCondition)
     check("labeledContinueFromInnerLoop", "1;2;", ::labeledContinueFromInnerLoop)
+    check("severalContinues", "two;4;", ::severalContinues)
+    check("continuesWithDifferentTargets", "22;23;end2;", ::continuesWithDifferentTargets)
+    check("continueOnlyInCondition", "1;", ::continueOnlyInCondition)
     return if (failures.isEmpty()) "OK" else "FAIL: $failures"
 }
