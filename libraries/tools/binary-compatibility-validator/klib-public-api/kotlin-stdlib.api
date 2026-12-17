@@ -254,6 +254,10 @@ open annotation class kotlin/ExperimentalMultiplatform : kotlin/Annotation { // 
     constructor <init>() // kotlin/ExperimentalMultiplatform.<init>|<init>(){}[0]
 }
 
+open annotation class kotlin/ExperimentalRichErrorApi : kotlin/Annotation { // kotlin/ExperimentalRichErrorApi|null[0]
+    constructor <init>() // kotlin/ExperimentalRichErrorApi.<init>|<init>(){}[0]
+}
+
 open annotation class kotlin/ExperimentalStdlibApi : kotlin/Annotation { // kotlin/ExperimentalStdlibApi|null[0]
     constructor <init>() // kotlin/ExperimentalStdlibApi.<init>|<init>(){}[0]
 }
