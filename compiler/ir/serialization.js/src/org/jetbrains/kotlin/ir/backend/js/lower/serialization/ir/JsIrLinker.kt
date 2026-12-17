@@ -55,8 +55,6 @@ class JsIrLinker(
         partialLinkageSupport = partialLinkageSupport
     )
 
-    override val moduleDependencyTracker: IrModuleDependencyTracker = IrModuleDependencyTrackerImpl()
-
     override fun isBuiltInModule(module: IrModuleFragment): Boolean {
         val klib = module.kotlinLibrary ?: return false
         return klib.isJsStdlib || klib.isWasmStdlib
