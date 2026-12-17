@@ -8,11 +8,12 @@ package org.jetbrains.kotlin.documentation.analyzer
 import org.jetbrains.kotlin.documentation.KdBundle
 import org.jetbrains.kotlin.documentation.KDM_SCHEMA_VERSION
 import org.jetbrains.kotlin.documentation.KdVisibility
-import org.jetbrains.kotlin.documentation.analyzer.internal.DeclarationsMatcher
 import org.jetbrains.kotlin.documentation.analyzer.internal.DocumentableConverter
 import org.jetbrains.kotlin.documentation.analyzer.internal.buildDokkaConfiguration
 import org.jetbrains.kotlin.documentation.analyzer.internal.runDokkaAnalysis
 import org.jetbrains.kotlin.documentation.analyzer.internal.checkElementIds
+import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.FiltersMatcher
+import org.jetbrains.kotlin.documentation.analyzer.internal.filtering.compileMatcher
 
 /**
  * Analyzes the given Kotlin (Multiplatform) [sourceSets] and produces a [KdBundle] describing their public API
@@ -50,15 +51,11 @@ public fun generateDocumentationBundle(
  * every declaration that is not excluded is included.
  *
  * Declaration names are fully qualified and use dots as separators, including nested class names.
- * Declaration name patterns match only class-like declarations (classes, objects, interfaces, type aliases),
- * including nested ones, and top-level declarations. Members of class-like declarations are never matched by name.
+ * Declaration name patterns match only classlike declarations (classes, objects, interfaces, type aliases),
+ * including nested ones, and top-level declarations. Members of classlike declarations are never matched by name.
  * Annotation patterns match all declarations, including members.
  *
- * A member also considers the names and annotations of the class-like declaration it is documented in and of
- * the containers of that declaration, so a class-level pattern or annotation includes all members of that class.
- * Inherited members are considered in the context of the class that inherits them, not the class that declares them.
- *
- * If an included annotation matches a member but not its class-like container, the container is retained so that
+ * If an included annotation matches a member but not its classlike container, the container is retained so that
  * the member can be represented in the model. Other members of that container are filtered as usual.
  *
  * Declaration and annotation filters support the following wildcards:
@@ -72,14 +69,16 @@ public class KdAnalyzerFilters(
      */
     public val visibilities: Set<KdVisibility> = defaultVisibilities,
     /**
-     * Fully qualified name patterns of class-like and top-level declarations to include.
+     * Fully qualified name patterns of classlike and top-level declarations to include.
      *
-     * A declaration is included if it matches one of these patterns, one of
-     * [includedAnnotatedWith], or a declaration in its containing hierarchy matches one of these patterns.
+     * A declaration is included if it matches one of these patterns or one of
+     * [includedAnnotatedWith]. A non-classlike member is also included when the classlike
+     * declaration it is documented in matches one of these patterns or annotations. This does not
+     * apply to nested classlike declarations.
      */
     public val includedDeclarations: Set<String> = emptySet(),
     /**
-     * Fully qualified name patterns of class-like and top-level declarations to exclude.
+     * Fully qualified name patterns of classlike and top-level declarations to exclude.
      *
      * A declaration is excluded if it or a declaration in its containing hierarchy matches one of these patterns.
      */
@@ -93,8 +92,7 @@ public class KdAnalyzerFilters(
      */
     public val excludedAnnotatedWith: Set<String> = emptySet(),
 ) {
-    internal val includedDeclarationsMatcher = DeclarationsMatcher(includedDeclarations, includedAnnotatedWith)
-    internal val excludedDeclarationsMatcher = DeclarationsMatcher(excludedDeclarations, excludedAnnotatedWith)
+    internal val matcher: FiltersMatcher = compileMatcher(this)
 
     public companion object {
         internal val defaultVisibilities = setOf(
