@@ -27,12 +27,14 @@ import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.BuildPlatform
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsToolchainService
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.*
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.awaitInitialization
+import org.jetbrains.kotlin.gradle.util.registeredNodeJsToolchainService
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -295,7 +297,10 @@ abstract class DefaultNodeJsToolchainServiceImplWithKtorIT : KGPBaseTest() {
 
             abstract class ProvisionNodeJsTask @Inject constructor(
                 objects: ObjectFactory,
-            ) : DefaultTask(), UsesNodeJsToolchainService {
+            ) : DefaultTask() {
+                @get:Internal
+                abstract val nodeJsToolchainService: Property<NodeJsToolchainService<*>>
+
                 @get:Internal
                 val version: Property<String> = objects.property<String>()
 
@@ -320,6 +325,9 @@ abstract class DefaultNodeJsToolchainServiceImplWithKtorIT : KGPBaseTest() {
 
             requestedVersions.forEachIndexed { requestIndex, version ->
                 project.tasks.register(provisionTaskName(requestIndex, version), ProvisionNodeJsTask::class.java) { task ->
+                    val nodeJsToolchainService = project.registeredNodeJsToolchainService()
+                    task.nodeJsToolchainService.set(nodeJsToolchainService)
+                    task.usesService(nodeJsToolchainService)
                     task.version.set(version)
                     task.buildPlatform.set(requestedPlatform)
                 }
