@@ -21,8 +21,13 @@ import java.nio.file.Path
  * from the compiler to the BTA.
  *
  * @property unresolvedSignatures See `KlibDAG.unresolvedSignatures`.
+ * @property duplicatedSignatures See `KlibDAG.duplicatedSignatures`.
  */
-data class SerializedKlibDAG(val dag: Map<Path, Set<Path>>, val unresolvedSignatures: Set<String> = emptySet()) {
+data class SerializedKlibDAG(
+    val dag: Map<Path, Set<Path>>,
+    val unresolvedSignatures: Set<String> = emptySet(),
+    val duplicatedSignatures: Map<String, List<String>> = emptyMap(),
+) {
     init {
         // Sanity check.
         for ((libraryPath: Path, directDependencyPaths: Set<Path>) in dag.entries) {

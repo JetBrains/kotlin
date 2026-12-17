@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.library.isAnyPlatformStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
+import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
@@ -41,10 +42,18 @@ import kotlin.io.path.pathString
  *  Important: The order of elements in this map matters! It is taken into account when computing
  *  [librariesReverseTopoSorted] with Kahn's algorithm: among the libraries whose dependencies have all
  *  been emitted, the one that comes first in this order is emitted next.
+ * @property duplicatedSignatures The top-level declarations which more than one library declares. Each one is represented
+ *  by its rendered [IdSignature] and is mapped to the unique names of the libraries declaring it, in the load order:
+ *  the declaration of the first one is used, the others are ignored.
+ *  Whenever this changes, some references might get resolved to another library, though none of the libraries
+ *  using them has changed. So whatever has been built from these libraries (like a static cache) might be obsolete.
+ *  Note: The clashes with stdlib are not detected, and the libraries here are not necessarily a part of this DAG
+ *  (the libraries are all passed to the compiler but might be unused).
  */
 class KlibDAG internal constructor(
     private val dag: Map<KotlinLibrary, KlibDAGNode>,
     unresolvedSignatures: Lazy<Set<String>>,
+    val duplicatedSignatures: Map<String, List<String>>,
     onError: (String) -> Nothing,
 ) {
     init {
@@ -198,7 +207,8 @@ class KlibDAG internal constructor(
 
 /**
  * Restore a [KlibDAG] for [librariesUsedInCurrentCompilation] from the serialized (library path -> paths of its direct dependencies) mapping
- * and the [unresolvedSignatures][KlibDAG.unresolvedSignatures] of the original DAG.
+ * along with the [unresolvedSignatures][KlibDAG.unresolvedSignatures] and the [duplicatedSignatures][KlibDAG.duplicatedSignatures]
+ * of the original DAG.
  *
  * Important: This is an internal implementation detail. Do not call it directly, use the `deserialize` extension of `SerializedKlibDAG` instead.
  */
@@ -206,6 +216,7 @@ class KlibDAG internal constructor(
 fun deserializeFrom(
     dag: Map<Path, Set<Path>>,
     unresolvedSignatures: Set<String>,
+    duplicatedSignatures: Map<String, List<String>>,
     librariesUsedInCurrentCompilation:
     List<KotlinLibrary>,
     onError: (String) -> Nothing,
@@ -239,7 +250,7 @@ fun deserializeFrom(
         }
     }
 
-    return KlibDAG(dagUnderConstruction, lazyOf(unresolvedSignatures), onError)
+    return KlibDAG(dagUnderConstruction, lazyOf(unresolvedSignatures), duplicatedSignatures, onError)
 }
 
 /**
@@ -361,6 +372,11 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
      */
     private val duplicatedSignatures: MutableMap<IdSignature, MutableList<KotlinLibrary>> = hashMapOf()
 
+    /** The position of each library in [KlibDAGBuilder.Parameters.libraries], i.e., in the load order. */
+    private val libraryToLoadOrderIndex: Map<KotlinLibrary, Int> by lazy {
+        parameters.libraries.withIndex().associate { [index, library] -> library to index }
+    }
+
     fun build(): KlibDAG {
         // Optimization: Stdlib is a dependency for each library. We don't need to extract signatures from it.
         stampStdlibNodeAsDependencyForEveryone()
@@ -473,7 +489,18 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
          * Select only the subset of actually used nodes.
          * Note that the entries in [KlibDAG.dag] in the returned object follow the order of [KlibDAGBuilder.Parameters.libraries].
          */
-        return KlibDAG(dagUnderConstruction.filterValues { it in usedNodes }, lazyUnresolvedSignatures(), parameters.onError)
+        return KlibDAG(
+            dagUnderConstruction.filterValues { it in usedNodes },
+            lazyUnresolvedSignatures(),
+            renderDuplicatedSignatures(),
+            parameters.onError,
+        )
+    }
+
+    /** See [KlibDAG.duplicatedSignatures]. */
+    private fun renderDuplicatedSignatures() = duplicatedSignatures.entries.associate { [signature, libraries] ->
+        // The libraries have been collected in the order of indexing, which is not always the load order.
+        signature.render() to libraries.sortedBy(libraryToLoadOrderIndex::getValue).map { it.uniqueName }
     }
 
     /**
@@ -569,9 +596,6 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
      */
     private fun recordDependenciesBetweenLibrariesWithDuplicatedSignatures(usedNodes: Set<KlibDAGNodeImpl>) {
         if (duplicatedSignatures.isEmpty()) return
-
-        val libraryToLoadOrderIndex: Map<KotlinLibrary, Int> =
-            parameters.libraries.withIndex().associate { [index, library] -> library to index }
 
         // Typically, the same libraries share a lot of signatures. So, process each distinct list of libraries only once.
         for (libraries in duplicatedSignatures.values.toSet()) {

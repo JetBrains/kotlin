@@ -49,6 +49,7 @@ fun KlibDAG.serialize(): SerializedKlibDAG = SerializedKlibDAG(
         library.canonicalPath to getDirectDependencies(library).mapToSetOrEmpty { it.canonicalPath }
     },
     unresolvedSignatures,
+    duplicatedSignatures,
 )
 
 /**
@@ -62,5 +63,5 @@ fun KlibDAG.serialize(): SerializedKlibDAG = SerializedKlibDAG(
  */
 fun SerializedKlibDAG.deserialize(librariesUsedInCurrentCompilation: List<KotlinLibrary>, onError: (String) -> Nothing): KlibDAG {
     @OptIn(InternalKlibDAGApi::class)
-    return deserializeFrom(dag, unresolvedSignatures, librariesUsedInCurrentCompilation, onError)
+    return deserializeFrom(dag, unresolvedSignatures, duplicatedSignatures, librariesUsedInCurrentCompilation, onError)
 }

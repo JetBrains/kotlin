@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.loader.reportLoadingProblemsIfAny
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
+import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.utils.StringUtilsKt.convertLineSeparators
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.junit.jupiter.api.Assertions.*
@@ -761,6 +762,13 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
                     .replace(signatureStrippingRegex, "'$1'")
             }
             assertEquals(listOf(expectedWarning), warningsWithStableLibraryLabels)
+
+            // Each clashing declaration comes with the libraries declaring it, the one whose declaration is used first.
+            assertEquals(1 + extraClashingDeclarations.size, dag.duplicatedSignatures.size)
+            assertEquals(
+                setOf(listOf(firstA, secondA).map { moduleNameToLibrary.getValue(it).uniqueName }),
+                dag.duplicatedSignatures.values.toSet()
+            )
 
             assertLosslessDeserialization(dag)
         }
