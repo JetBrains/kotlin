@@ -3,7 +3,7 @@ public final class BasicKt {
     // source: 'basic.kt'
     public synthetic final static method bar(p0: java.util.List): void
     private final static method bar-impl(p0: java.util.List): void
-    public final static method foo-i1wcUbU(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
+    public final static method foo-1P-cnwI(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
     public synthetic final static method inlineBar(p0: java.util.List): void
 }
 
@@ -19,8 +19,8 @@ public final class ClassWithUnion {
     public final method foo(): void
     public synthetic final method getPropReferencesUnion(): java.util.List
     private final method getPropReferencesUnion-impl(): java.util.List
-    public final @org.jetbrains.annotations.NotNull method getPropWithUnion-A-X5L-Y(): java.lang.Object
+    public final @org.jetbrains.annotations.NotNull method getPropWithUnion-HTU-2nw(): java.lang.Object
     public synthetic final method setPropReferencesUnion(p0: java.util.List): void
     private final method setPropReferencesUnion-impl(p0: java.util.List): void
-    public final method setPropWithUnion-i1wcUbU(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
+    public final method setPropWithUnion-1P-cnwI(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
 }

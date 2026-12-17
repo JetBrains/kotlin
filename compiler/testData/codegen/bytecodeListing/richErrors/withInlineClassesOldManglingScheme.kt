@@ -1,7 +1,7 @@
 // LANGUAGE: +RichErrors
 // USE_OLD_INLINE_CLASSES_MANGLING_SCHEME
 
-// The point of this test is to verify that union-type part of the mangled signature does
+// The point of this test is to verify that union-type mangling does
 // not depend on the `-Xuse-14-inline-classes-mangling-scheme` flag.
 
 inline value class IC(val value: Int) {
