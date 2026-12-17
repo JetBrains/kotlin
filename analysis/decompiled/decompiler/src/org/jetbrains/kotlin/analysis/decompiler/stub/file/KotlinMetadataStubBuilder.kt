@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.BinaryVersion
 import org.jetbrains.kotlin.metadata.deserialization.NameResolverImpl
 import org.jetbrains.kotlin.metadata.deserialization.TypeTable
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirementTable
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.serialization.SerializerExtensionProtocol
@@ -89,6 +90,7 @@ abstract class KotlinMetadataStubBuilder : ClsStubBuilder() {
                     nameResolver,
                     packageFqName,
                     TypeTable(packageProto.typeTable),
+                    VersionRequirementTable.create(packageProto.versionRequirementTable),
                     packagePartClassFileMajorVersion = null,
                 )
 

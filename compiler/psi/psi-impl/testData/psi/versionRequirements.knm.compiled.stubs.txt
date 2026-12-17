@@ -3,6 +3,7 @@ FILE[kind=File[packageFqName=test]]
     REFERENCE_EXPRESSION[referencedName=test]
   IMPORT_LIST
   PROPERTY[fqName=test.defaultAccessorsProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=true, name=defaultAccessorsProperty]
+    versionRequirements: [ LANGUAGE_VERSION since 9.9.1 ERROR ]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
@@ -11,6 +12,7 @@ FILE[kind=File[packageFqName=test]]
         REFERENCE_EXPRESSION[referencedName=Int]
           isClassRef: true
   PROPERTY[fqName=test.customAccessorsProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=true, name=customAccessorsProperty]
+    versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
@@ -32,6 +34,10 @@ FILE[kind=File[packageFqName=test]]
               REFERENCE_EXPRESSION[referencedName=Int]
                 isClassRef: true
   FUNCTION[fqName=test.repeatedRequirements, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=repeatedRequirements]
+    versionRequirements: [
+      COMPILER_VERSION since 9.9 ERROR: Requires a newer compiler
+      LANGUAGE_VERSION since 9.8 HIDDEN
+    ]
     MODIFIER_LIST[public]
     VALUE_PARAMETER_LIST
     TYPE_REFERENCE
@@ -41,6 +47,7 @@ FILE[kind=File[packageFqName=test]]
         REFERENCE_EXPRESSION[referencedName=Unit]
           isClassRef: true
   TYPEALIAS[classId=test/RequiringTypeAlias, fqName=test.RequiringTypeAlias, isTopLevel=true, name=RequiringTypeAlias]
+    versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
     MODIFIER_LIST[public]
     TYPE_REFERENCE
       USER_TYPE
@@ -49,12 +56,15 @@ FILE[kind=File[packageFqName=test]]
         REFERENCE_EXPRESSION[referencedName=Int]
           isClassRef: true
   CLASS[classId=test/RequiringClass, fqName=test.RequiringClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RequiringClass, superNames=[]]
+    versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
     MODIFIER_LIST[public final]
     PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=RequiringClass]
+      versionRequirements: [ LANGUAGE_VERSION since 9.8 WARNING ]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
     CLASS_BODY
       SECONDARY_CONSTRUCTOR[fqName=null, hasBody=true, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=RequiringClass]
+        versionRequirements: [ API_VERSION since 9.7 ERROR error 42 ]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=i]
@@ -65,6 +75,7 @@ FILE[kind=File[packageFqName=test]]
                 REFERENCE_EXPRESSION[referencedName=Int]
                   isClassRef: true
       PROPERTY[fqName=test.RequiringClass.memberProperty, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=memberProperty]
+        versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
           USER_TYPE
@@ -76,6 +87,7 @@ FILE[kind=File[packageFqName=test]]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
       FUNCTION[fqName=test.RequiringClass.memberFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=memberFunction]
+        versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
         TYPE_REFERENCE
@@ -94,6 +106,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=Unit]
               isClassRef: true
   OBJECT_DECLARATION[classId=test/RequiringObject, fqName=test.RequiringObject, isObjectLiteral=false, isTopLevel=true, name=RequiringObject, superNames=[]]
+    versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
     MODIFIER_LIST[public]
     CLASS_BODY
   CLASS[classId=test/Outer, fqName=test.Outer, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Outer, superNames=[]]
@@ -106,6 +119,7 @@ FILE[kind=File[packageFqName=test]]
         MODIFIER_LIST[public companion]
         CLASS_BODY
           FUNCTION[fqName=test.Outer.Companion.companionFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=companionFunction]
+            versionRequirements: [ LANGUAGE_VERSION since 9.7 ERROR ]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
             TYPE_REFERENCE
@@ -115,12 +129,14 @@ FILE[kind=File[packageFqName=test]]
                 REFERENCE_EXPRESSION[referencedName=Unit]
                   isClassRef: true
       CLASS[classId=test/Outer.Nested, fqName=test.Outer.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Nested, superNames=[]]
+        versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
         MODIFIER_LIST[public final]
         PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Nested]
           MODIFIER_LIST[public]
           VALUE_PARAMETER_LIST
         CLASS_BODY
           FUNCTION[fqName=test.Outer.Nested.nestedFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nestedFunction]
+            versionRequirements: [ LANGUAGE_VERSION since 9.8 ERROR ]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
             TYPE_REFERENCE
@@ -135,6 +151,7 @@ FILE[kind=File[packageFqName=test]]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
         VALUE_PARAMETER[fqName=test.RequiringAnnotationProperty.value, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=value]
+          versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
             USER_TYPE

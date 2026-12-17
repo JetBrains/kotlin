@@ -16,8 +16,10 @@ import org.jetbrains.kotlin.psi.psiUtil.safeFqNameForLazyResolve
 import org.jetbrains.kotlin.psi.stubs.StubUtils.createClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeClassId
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.elements.StubIndexService
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinTypeAliasStubImpl
 
@@ -40,6 +42,7 @@ internal object KtTypeAliasStubSerializingElementFactory :
             classId = classId,
             isTopLevel = isTopLevel,
             kdocText = null,
+            versionRequirements = null,
         )
     }
 
@@ -49,6 +52,7 @@ internal object KtTypeAliasStubSerializingElementFactory :
         serializeClassId(dataStream, stub.classId)
         dataStream.writeBoolean(stub.isTopLevel)
         dataStream.serializeKdocText(stub.kdocText)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>?): KotlinTypeAliasStubImpl {
@@ -57,6 +61,7 @@ internal object KtTypeAliasStubSerializingElementFactory :
         val classId = deserializeClassId(dataStream)
         val isTopLevel = dataStream.readBoolean()
         val kdocText = dataStream.deserializeKdocText()
+        val versionRequirements = dataStream.readVersionRequirements()
         return KotlinTypeAliasStubImpl(
             parent = parentStub,
             name = name,
@@ -64,6 +69,7 @@ internal object KtTypeAliasStubSerializingElementFactory :
             classId = classId,
             isTopLevel = isTopLevel,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
         )
     }
 

@@ -14,7 +14,9 @@ import org.jetbrains.kotlin.psi.KtSecondaryConstructor
 import org.jetbrains.kotlin.psi.psiUtil.isLegacyContractPresentPsiCheck
 import org.jetbrains.kotlin.psi.stubs.StubBuildingLexing.mayHaveLegacyContract
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinSecondaryConstructorStubImpl
 
 internal object KtSecondaryConstructorStubSerializingElementFactory :
@@ -43,6 +45,7 @@ internal object KtSecondaryConstructorStubSerializingElementFactory :
             isExplicitDelegationCall = isExplicitDelegationCall,
             mayHaveContract = mayHaveContract,
             kdocText = null,
+            versionRequirements = null,
         )
     }
 
@@ -53,6 +56,7 @@ internal object KtSecondaryConstructorStubSerializingElementFactory :
         dataStream.writeBoolean(stub.isExplicitDelegationCall)
         dataStream.writeBoolean(stub.mayHaveContract)
         dataStream.serializeKdocText(stub.kdocText)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(
@@ -65,6 +69,7 @@ internal object KtSecondaryConstructorStubSerializingElementFactory :
         val isExplicitDelegationCall = dataStream.readBoolean()
         val mayHaveContract = dataStream.readBoolean()
         val kdocText = dataStream.deserializeKdocText()
+        val versionRequirements = dataStream.readVersionRequirements()
         return KotlinSecondaryConstructorStubImpl(
             parent = parentStub,
             containingClassName = name,
@@ -73,6 +78,7 @@ internal object KtSecondaryConstructorStubSerializingElementFactory :
             isExplicitDelegationCall = isExplicitDelegationCall,
             mayHaveContract = mayHaveContract,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
         )
     }
 }

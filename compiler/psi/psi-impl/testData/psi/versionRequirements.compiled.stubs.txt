@@ -15,6 +15,7 @@ Outer.class:
           MODIFIER_LIST[public companion]
           CLASS_BODY
             FUNCTION[fqName=test.Outer.Companion.companionFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=companionFunction]
+              versionRequirements: [ LANGUAGE_VERSION since 9.7 ERROR ]
               MODIFIER_LIST[public final]
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
@@ -25,12 +26,14 @@ Outer.class:
                     isClassRef: true
         CLASS[classId=test/Outer.Nested, fqName=test.Outer.Nested, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Nested, superNames=[]]
           classFileMajorVersion: <current_major_version>
+          versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
           MODIFIER_LIST[public final]
           PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Nested]
             MODIFIER_LIST[public]
             VALUE_PARAMETER_LIST
           CLASS_BODY
             FUNCTION[fqName=test.Outer.Nested.nestedFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=nestedFunction]
+              versionRequirements: [ LANGUAGE_VERSION since 9.8 ERROR ]
               MODIFIER_LIST[public final]
               VALUE_PARAMETER_LIST
               TYPE_REFERENCE
@@ -53,6 +56,7 @@ RequiringAnnotationProperty.class:
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=test.RequiringAnnotationProperty.value, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=value]
+            versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
             MODIFIER_LIST[public final]
             TYPE_REFERENCE
               USER_TYPE
@@ -86,12 +90,15 @@ RequiringClass.class:
     IMPORT_LIST
     CLASS[classId=test/RequiringClass, fqName=test.RequiringClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=RequiringClass, superNames=[]]
       classFileMajorVersion: <current_major_version>
+      versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
       MODIFIER_LIST[public final]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=RequiringClass]
+        versionRequirements: [ LANGUAGE_VERSION since 9.8 WARNING ]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
       CLASS_BODY
         SECONDARY_CONSTRUCTOR[fqName=null, hasBody=true, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=RequiringClass]
+          versionRequirements: [ API_VERSION since 9.7 ERROR error 42 ]
           MODIFIER_LIST[public]
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=i]
@@ -102,6 +109,7 @@ RequiringClass.class:
                   REFERENCE_EXPRESSION[referencedName=Int]
                     isClassRef: true
         PROPERTY[fqName=test.RequiringClass.memberProperty, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=memberProperty]
+          versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
           MODIFIER_LIST[public final]
           TYPE_REFERENCE
             USER_TYPE
@@ -113,6 +121,7 @@ RequiringClass.class:
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
         FUNCTION[fqName=test.RequiringClass.memberFunction, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=memberFunction]
+          versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
           TYPE_REFERENCE
@@ -139,6 +148,7 @@ RequiringObject.class:
     IMPORT_LIST
     OBJECT_DECLARATION[classId=test/RequiringObject, fqName=test.RequiringObject, isObjectLiteral=false, isTopLevel=true, name=RequiringObject, superNames=[]]
       classFileMajorVersion: <current_major_version>
+      versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
       MODIFIER_LIST[public]
       CLASS_BODY
 
@@ -152,6 +162,7 @@ VersionRequirementsKt.class:
     IMPORT_LIST
     PROPERTY[fqName=test.defaultAccessorsProperty, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=true, name=defaultAccessorsProperty]
       origin: Facade(className=test/VersionRequirementsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+      versionRequirements: [ LANGUAGE_VERSION since 9.9.1 ERROR ]
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         USER_TYPE
@@ -161,6 +172,7 @@ VersionRequirementsKt.class:
             isClassRef: true
     PROPERTY[fqName=test.customAccessorsProperty, hasBackingField=false, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=true, name=customAccessorsProperty]
       origin: Facade(className=test/VersionRequirementsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+      versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         USER_TYPE
@@ -183,6 +195,10 @@ VersionRequirementsKt.class:
                   isClassRef: true
     FUNCTION[fqName=test.repeatedRequirements, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=repeatedRequirements]
       origin: Facade(className=test/VersionRequirementsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+      versionRequirements: [
+        COMPILER_VERSION since 9.9 ERROR: Requires a newer compiler
+        LANGUAGE_VERSION since 9.8 HIDDEN
+      ]
       MODIFIER_LIST[public]
       VALUE_PARAMETER_LIST
       TYPE_REFERENCE
@@ -192,6 +208,7 @@ VersionRequirementsKt.class:
           REFERENCE_EXPRESSION[referencedName=Unit]
             isClassRef: true
     TYPEALIAS[classId=test/RequiringTypeAlias, fqName=test.RequiringTypeAlias, isTopLevel=true, name=RequiringTypeAlias]
+      versionRequirements: [ LANGUAGE_VERSION since 9.9 ERROR ]
       MODIFIER_LIST[public]
       TYPE_REFERENCE
         USER_TYPE

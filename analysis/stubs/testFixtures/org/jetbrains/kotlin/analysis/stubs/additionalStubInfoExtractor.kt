@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.internal.utils.buildIndentedText
 import org.jetbrains.kotlin.config.JvmTarget
 import org.jetbrains.kotlin.constant.ConstantValue
 import org.jetbrains.kotlin.contracts.description.*
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtImplementationDetail
@@ -129,6 +130,7 @@ private fun IndentedTextBuilder.appendValue(value: Any?) {
                 "$CLASS_FILE_MAJOR_VERSION_PROPERTY=$DEFAULT_CLASS_FILE_MAJOR_VERSION_PLACEHOLDER)",
             )
         )
+        is VersionRequirement -> append(value.kind.name).append(" ").append(value.toString())
         else -> error("Unsupported type: ${value::class}")
     }
 }

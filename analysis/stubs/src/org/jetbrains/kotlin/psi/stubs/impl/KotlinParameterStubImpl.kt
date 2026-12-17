@@ -9,11 +9,13 @@ import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.constant.ConstantValue
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtParameter
 import org.jetbrains.kotlin.psi.stubs.KotlinParameterStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 /**
  * @param equalityBoundType The equality bound of an `operator fun equals` parameter, see `kotlin.EqualityBound`.
@@ -23,6 +25,8 @@ import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
  * As with every other declaration, it is only present in stubs built from binaries.
  * @param constantInitializer The compile-time constant the property this parameter declares is initialized with.
  * It is only present in stubs built from binaries, where the value comes from the metadata rather than from the sources.
+ * @param versionRequirements The version requirements of the property this parameter declares, or `null` if it has none.
+ * As with every other declaration, it is only present in stubs built from binaries.
  */
 @KtImplementationDetail
 class KotlinParameterStubImpl(
@@ -36,6 +40,7 @@ class KotlinParameterStubImpl(
     val equalityBoundType: KotlinTypeBean?,
     val kdocText: String?,
     val constantInitializer: ConstantValue<*>?,
+    val versionRequirements: List<VersionRequirement>?,
 ) : KotlinStubBaseImpl<KtParameter>(parent, KtNodeTypes.VALUE_PARAMETER), KotlinParameterStub {
 
     override fun getName(): String? = name?.string
@@ -56,6 +61,7 @@ class KotlinParameterStubImpl(
         equalityBoundType = equalityBoundType,
         kdocText = kdocText,
         constantInitializer = constantInitializer,
+        versionRequirements = versionRequirements,
     )
 
     @KtImplementationDetail
@@ -69,5 +75,6 @@ class KotlinParameterStubImpl(
                 other.functionTypeParameterName == functionTypeParameterName &&
                 other.equalityBoundType == equalityBoundType &&
                 other.kdocText == kdocText &&
-                other.constantInitializer == constantInitializer
+                other.constantInitializer == constantInitializer &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements)
 }

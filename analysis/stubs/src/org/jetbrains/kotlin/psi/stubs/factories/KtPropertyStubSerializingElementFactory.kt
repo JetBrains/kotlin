@@ -17,8 +17,10 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.psiUtil.safeFqNameForLazyResolve
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.readNullableBoolean
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
 import org.jetbrains.kotlin.psi.stubs.StubUtils.writeNullableBoolean
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.elements.StubIndexService
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinPropertyStubImpl
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinStubOrigin
@@ -76,6 +78,7 @@ internal object KtPropertyStubSerializingElementFactory :
             origin = null,
             hasBackingField = null,
             kdocText = null,
+            versionRequirements = null,
         )
     }
 
@@ -95,6 +98,7 @@ internal object KtPropertyStubSerializingElementFactory :
 
         dataStream.writeNullableBoolean(stub.hasBackingField)
         dataStream.serializeKdocText(stub.kdocText)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>?): KotlinPropertyStubImpl {
@@ -111,6 +115,7 @@ internal object KtPropertyStubSerializingElementFactory :
         val origin = KotlinStubOrigin.deserialize(dataStream)
         val hasBackingField = dataStream.readNullableBoolean()
         val kdocText = dataStream.deserializeKdocText()
+        val versionRequirements = dataStream.readVersionRequirements()
         return KotlinPropertyStubImpl(
             parent = parentStub,
             name = name,
@@ -126,6 +131,7 @@ internal object KtPropertyStubSerializingElementFactory :
             origin = origin,
             hasBackingField = hasBackingField,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
         )
     }
 

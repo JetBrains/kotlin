@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithExtensionReceiverKt]]
   FUNCTION[fqName=testConditionInExtension, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=testConditionInExtension]
     contract: [ effect:bparam(-1) HoldsIn(param(0)) ]
     origin: Facade(className=WithExtensionReceiverKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_REFERENCE
       USER_TYPE
@@ -33,6 +34,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithExtensionReceiverKt]]
   FUNCTION[fqName=testLambdaInExtension, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=testLambdaInExtension]
     contract: [ effect:bparam(0) HoldsIn(param(-1)) ]
     origin: Facade(className=WithExtensionReceiverKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_REFERENCE
       FUNCTION_TYPE

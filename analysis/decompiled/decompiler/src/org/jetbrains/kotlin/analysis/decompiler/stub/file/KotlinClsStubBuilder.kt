@@ -100,6 +100,7 @@ object KotlinClsStubBuilder : ClsStubBuilder() {
                     nameResolver,
                     packageFqName,
                     TypeTable(classProto.typeTable),
+                    VersionRequirementTable.create(classProto.versionRequirementTable),
                     packagePartClassFileMajorVersion = null,
                 )
                 createTopLevelClassStub(classId, classProto, KotlinJvmBinarySourceElement(kotlinClass), context, header.isScript)
@@ -110,6 +111,7 @@ object KotlinClsStubBuilder : ClsStubBuilder() {
                     nameResolver,
                     packageFqName,
                     TypeTable(packageProto.typeTable),
+                    VersionRequirementTable.create(packageProto.versionRequirementTable),
                     packagePartClassFileMajorVersion = kotlinClass.classFileMajorVersion,
                 )
                 val facadeFqName = packageFqName.child(classId.shortClassName)

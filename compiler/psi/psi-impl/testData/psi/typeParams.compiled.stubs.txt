@@ -469,6 +469,7 @@ FILE[kind=File[packageFqName=test]]
             REFERENCE_EXPRESSION[referencedName=Unit]
               isClassRef: true
       FUNCTION[fqName=test.TypeParams.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
+        versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
         MODIFIER_LIST[public final inline]
         TYPE_PARAMETER_LIST
           TYPE_PARAMETER[fqName=null, name=G]

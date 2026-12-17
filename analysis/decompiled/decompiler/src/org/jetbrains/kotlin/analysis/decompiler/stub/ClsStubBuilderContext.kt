@@ -10,8 +10,11 @@ import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.NameResolver
 import org.jetbrains.kotlin.metadata.deserialization.TypeTable
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirementTable
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.protobuf.MessageLiteOrBuilder
 import org.jetbrains.kotlin.serialization.deserialization.ClassDataFinder
 import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 import org.jetbrains.kotlin.serialization.deserialization.getName
@@ -27,9 +30,17 @@ class ClsStubBuilderComponents(
         nameResolver: NameResolver,
         packageFqName: FqName,
         typeTable: TypeTable,
+        versionRequirementTable: VersionRequirementTable,
         packagePartClassFileMajorVersion: Int?,
     ): ClsStubBuilderContext = ClsStubBuilderContext(
-        this, nameResolver, packageFqName, EmptyTypeParameters, typeTable, protoContainer = null, packagePartClassFileMajorVersion
+        components = this,
+        nameResolver = nameResolver,
+        containerFqName = packageFqName,
+        typeParameters = EmptyTypeParameters,
+        typeTable = typeTable,
+        versionRequirementTable = versionRequirementTable,
+        protoContainer = null,
+        packagePartClassFileMajorVersion = packagePartClassFileMajorVersion,
     )
 }
 
@@ -62,6 +73,7 @@ class ClsStubBuilderContext(
     val containerFqName: FqName,
     val typeParameters: TypeParameters,
     val typeTable: TypeTable,
+    val versionRequirementTable: VersionRequirementTable,
     val protoContainer: ProtoContainer.Class?,
     /**
      * The major version of the class file of the package part whose declarations are built, or `null` if it is not a class file.
@@ -74,6 +86,7 @@ internal fun ClsStubBuilderContext.child(
     name: Name? = null,
     nameResolver: NameResolver = this.nameResolver,
     typeTable: TypeTable = this.typeTable,
+    versionRequirementTable: VersionRequirementTable = this.versionRequirementTable,
     protoContainer: ProtoContainer.Class? = this.protoContainer
 ): ClsStubBuilderContext = ClsStubBuilderContext(
     this.components,
@@ -81,6 +94,14 @@ internal fun ClsStubBuilderContext.child(
     if (name != null) this.containerFqName.child(name) else this.containerFqName,
     this.typeParameters.child(nameResolver, typeParameterList),
     typeTable,
+    versionRequirementTable,
     protoContainer,
     packagePartClassFileMajorVersion,
 )
+
+/**
+ * Returns the version requirements of [proto], or `null` if it has none.
+ * [proto] must be the class of this context or a declaration in its container.
+ */
+internal fun ClsStubBuilderContext.loadVersionRequirements(proto: MessageLiteOrBuilder): List<VersionRequirement>? =
+    VersionRequirement.create(proto, nameResolver, versionRequirementTable).ifEmpty { null }

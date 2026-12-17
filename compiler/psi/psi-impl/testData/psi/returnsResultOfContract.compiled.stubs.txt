@@ -13,6 +13,7 @@ FILE[kind=File[packageFqName=<root>]]
           effect:CallsInPlace(param(0), EXACTLY_ONCE)
           effect:ReturnsResultOf(param(0))
         ]
+        versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
         MODIFIER_LIST[public final inline MustUseReturnValue]
         TYPE_PARAMETER_LIST
           TYPE_PARAMETER[fqName=null, name=T]

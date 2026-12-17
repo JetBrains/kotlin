@@ -6,6 +6,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=WithReturnsImpliesKt]]
   FUNCTION[fqName=runIf, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=true, isExtension=false, isTopLevel=true, mayHaveContract=true, name=runIf]
     contract: [ effect:bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=WithReturnsImpliesKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=R]

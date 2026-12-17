@@ -63,7 +63,12 @@ private class ClassClsStubBuilder(
         (source as? KotlinJvmBinarySourceElement)?.binaryClass?.classFileMajorVersion
 
     private val c = outerContext.child(
-        classProto.typeParameterList, classId.shortClassName, nameResolver, thisAsProtoContainer.typeTable, thisAsProtoContainer
+        typeParameterList = classProto.typeParameterList,
+        name = classId.shortClassName,
+        nameResolver = nameResolver,
+        typeTable = thisAsProtoContainer.typeTable,
+        versionRequirementTable = VersionRequirementTable.create(classProto.versionRequirementTable),
+        protoContainer = thisAsProtoContainer,
     )
     private val typeStubBuilder = TypeClsStubBuilder(c)
     private val supertypeIds = run {
@@ -156,6 +161,7 @@ private class ClassClsStubBuilder(
         }.map { it.shortClassName.ref() }.ifNotEmpty { toTypedArray() } ?: StringRef.EMPTY_ARRAY
 
         val kdoc = classProto.getExtensionOrNull(KlibMetadataProtoBuf.classKdoc)
+        val versionRequirements = c.loadVersionRequirements(classProto)
 
         @OptIn(ClassIdBasedLocality::class)
         val classId = classId.takeUnless { it.isLocal }
@@ -169,6 +175,7 @@ private class ClassClsStubBuilder(
                     isTopLevel = isTopLevel,
                     isObjectLiteral = false,
                     kdocText = kdoc,
+                    versionRequirements = versionRequirements,
                     classFileMajorVersion = classFileMajorVersion,
                 )
             }
@@ -186,6 +193,7 @@ private class ClassClsStubBuilder(
                     isClsStubCompiledToJvmDefaultImplementation = JvmProtoBufUtil.isNewPlaceForBodyGeneration(classProto),
                     isTopLevel = isTopLevel,
                     kdocText = kdoc,
+                    versionRequirements = versionRequirements,
                     valueClassRepresentation = createValueClassRepresentation(),
                     classFileMajorVersion = classFileMajorVersion,
                 )

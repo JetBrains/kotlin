@@ -9,6 +9,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ReturnValueContractsKt]]
       effect:ReturnsParameter(param(-1))
     ]
     origin: Facade(className=ReturnValueContractsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=T]
@@ -42,6 +43,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ReturnValueContractsKt]]
       effect:ReturnsResultOf(param(0))
     ]
     origin: Facade(className=ReturnValueContractsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=T]

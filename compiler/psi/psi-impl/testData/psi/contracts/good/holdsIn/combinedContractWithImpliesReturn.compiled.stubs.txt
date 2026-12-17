@@ -9,6 +9,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=CombinedContractWithImpliesR
       effect:param(1) is KotlinClassTypeBean(classId=kotlin/String, arguments=[], nullable=false, abbreviatedType=null) -> Returns(NOT_NULL)
     ]
     origin: Facade(className=CombinedContractWithImpliesReturnKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
+    versionRequirements: [ COMPILER_VERSION since 1.3.50 ERROR ]
     MODIFIER_LIST[public inline]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=R]

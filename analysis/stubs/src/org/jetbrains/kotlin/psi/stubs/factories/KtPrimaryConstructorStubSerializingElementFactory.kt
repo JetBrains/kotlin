@@ -12,7 +12,9 @@ import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.readVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.writeVersionRequirements
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinPrimaryConstructorStubImpl
 
 internal object KtPrimaryConstructorStubSerializingElementFactory :
@@ -29,11 +31,13 @@ internal object KtPrimaryConstructorStubSerializingElementFactory :
         parent = parentStub,
         containingClassName = StringRef.fromString(psi.name),
         kdocText = null,
+        versionRequirements = null,
     )
 
     override fun serialize(stub: KotlinPrimaryConstructorStubImpl, dataStream: StubOutputStream) {
         dataStream.writeName(stub.name)
         dataStream.serializeKdocText(stub.kdocText)
+        dataStream.writeVersionRequirements(stub.versionRequirements)
     }
 
     override fun deserialize(
@@ -42,10 +46,12 @@ internal object KtPrimaryConstructorStubSerializingElementFactory :
     ): KotlinPrimaryConstructorStubImpl {
         val name = dataStream.readName()
         val kdocText = dataStream.deserializeKdocText()
+        val versionRequirements = dataStream.readVersionRequirements()
         return KotlinPrimaryConstructorStubImpl(
             parent = parentStub,
             containingClassName = name,
             kdocText = kdocText,
+            versionRequirements = versionRequirements,
         )
     }
 }

@@ -8,12 +8,14 @@ package org.jetbrains.kotlin.psi.stubs.impl
 import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtTypeAlias
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
 import org.jetbrains.kotlin.psi.stubs.KotlinTypeAliasStub
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinTypeAliasStubImpl(
@@ -23,6 +25,11 @@ class KotlinTypeAliasStubImpl(
     override val classId: ClassId?,
     override val isTopLevel: Boolean,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
 ) : KotlinStubBaseImpl<KtTypeAlias>(parent, KtNodeTypes.TYPEALIAS), KotlinTypeAliasStub {
     override fun getName(): String? =
         StringRef.toString(name)
@@ -38,6 +45,7 @@ class KotlinTypeAliasStubImpl(
         classId = classId,
         isTopLevel = isTopLevel,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
     )
 
     @KtImplementationDetail
@@ -47,5 +55,6 @@ class KotlinTypeAliasStubImpl(
                 other.qualifiedName == qualifiedName &&
                 other.isTopLevel == isTopLevel &&
                 other.classId == classId &&
-                other.kdocText == kdocText
+                other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements)
 }

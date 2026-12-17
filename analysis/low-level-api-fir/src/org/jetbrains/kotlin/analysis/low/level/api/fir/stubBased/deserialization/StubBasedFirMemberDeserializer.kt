@@ -35,11 +35,11 @@ import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.impl.FirImplicitUnitTypeRef
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.hasExpectModifier
 import org.jetbrains.kotlin.psi.psiUtil.isFromCompanionBlock
-import org.jetbrains.kotlin.psi.stubs.KotlinConstructorStub
 import org.jetbrains.kotlin.psi.stubs.KotlinModifierListStub
 import org.jetbrains.kotlin.psi.stubs.impl.*
 import org.jetbrains.kotlin.resolve.ReturnValueStatus
@@ -196,6 +196,7 @@ internal class StubBasedFirMemberDeserializer(
     fun loadTypeAlias(typeAlias: KtTypeAlias, aliasSymbol: FirTypeAliasSymbol, scopeProvider: FirScopeProvider): FirTypeAlias {
         val name = typeAlias.nameAsSafeName
         val local = c.childContext(typeAlias, containingDeclarationSymbol = aliasSymbol)
+        val typeAliasStub: KotlinTypeAliasStubImpl = typeAlias.compiledStub
         return buildTypeAlias {
             source = KtRealPsiSourceElement(typeAlias)
             moduleData = c.moduleData
@@ -220,11 +221,15 @@ internal class StubBasedFirMemberDeserializer(
                 }
             resolvePhase = FirResolvePhase.ANALYZED_DEPENDENCIES
             typeParameters += local.typeDeserializer.ownTypeParameters.map { it.fir }
-            deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
+            deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(
+                session = c.session,
+                fromJava = false,
+                versionRequirements = typeAliasStub.versionRequirements,
+            )
 
-            val typeAliasStub: KotlinTypeAliasStubImpl = typeAlias.compiledStub
             applyKDoc(typeAliasStub.kdocText)
         }.apply {
+            versionRequirements = typeAliasStub.versionRequirements
             sourceElement = c.containerSource
         }
     }
@@ -238,6 +243,7 @@ internal class StubBasedFirMemberDeserializer(
         propertySource: KtSourceElement?,
         propertyStatus: FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility,
         isStatic: Boolean,
+        versionRequirements: List<VersionRequirement>?,
     ): FirPropertyAccessor = loadPropertyAccessor(
         psiPropertyAccessor = getter,
         isGetter = true,
@@ -248,6 +254,7 @@ internal class StubBasedFirMemberDeserializer(
         propertySource = propertySource,
         propertyStatus = propertyStatus,
         isStatic = isStatic,
+        versionRequirements = versionRequirements,
     )
 
     private fun FirContractDescriptionOwner.loadContracts(local: StubBasedFirDeserializationContext) {
@@ -267,6 +274,7 @@ internal class StubBasedFirMemberDeserializer(
         propertySource: KtSourceElement?,
         propertyStatus: FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility,
         isStatic: Boolean,
+        versionRequirements: List<VersionRequirement>?,
     ): FirPropertyAccessor = loadPropertyAccessor(
         psiPropertyAccessor = setter,
         isGetter = false,
@@ -277,6 +285,7 @@ internal class StubBasedFirMemberDeserializer(
         propertySource = propertySource,
         propertyStatus = propertyStatus,
         isStatic = isStatic,
+        versionRequirements = versionRequirements,
     )
 
     private fun loadPropertyAccessor(
@@ -289,6 +298,7 @@ internal class StubBasedFirMemberDeserializer(
         propertySource: KtSourceElement?,
         propertyStatus: FirResolvedCallableDeclarationStatusWithLazyEffectiveVisibility,
         isStatic: Boolean,
+        versionRequirements: List<VersionRequirement>?,
     ): FirPropertyAccessor {
         val accessor = if (psiPropertyAccessor?.hasBody() == true) {
             buildPropertyAccessor {
@@ -315,6 +325,8 @@ internal class StubBasedFirMemberDeserializer(
                 )
 
                 this.propertySymbol = propertySymbol
+            }.apply {
+                this.versionRequirements = versionRequirements
             }
         } else {
             val fakeKind = if (isGetter) {
@@ -478,6 +490,7 @@ internal class StubBasedFirMemberDeserializer(
 
             isDeserializedMemberPropertyFromAnnotation = true
 
+            versionRequirements = parameterStub.versionRequirements
             setLazyPublishedVisibility(c.session)
             this.getter?.setLazyPublishedVisibility(annotations, this, c.session)
             this.setter?.setLazyPublishedVisibility(annotations, this, c.session)
@@ -506,6 +519,7 @@ internal class StubBasedFirMemberDeserializer(
             propertySource = propertySource,
             propertyStatus = propertyStatus,
             isStatic = false,
+            versionRequirements = null,
         )
 
         val filter = if (isGetter) GETTER_ANNOTATIONS_FILTER else SETTER_ANNOTATIONS_FILTER
@@ -598,6 +612,7 @@ internal class StubBasedFirMemberDeserializer(
                 propertySource = source,
                 propertyStatus = resolvedStatus,
                 isStatic = isStatic,
+                versionRequirements = propertyStub.versionRequirements,
             )
 
             val setter = property.setter
@@ -611,6 +626,7 @@ internal class StubBasedFirMemberDeserializer(
                     propertySource = source,
                     propertyStatus = resolvedStatus,
                     isStatic = isStatic,
+                    versionRequirements = propertyStub.versionRequirements,
                 )
             } else {
                 null
@@ -647,6 +663,7 @@ internal class StubBasedFirMemberDeserializer(
                 containingClassForStaticMemberAttr = classSymbol.toLookupTag()
             }
 
+            versionRequirements = propertyStub.versionRequirements
             setLazyPublishedVisibility(c.session)
 
             this.getter?.setLazyPublishedVisibility(annotations, this, c.session)
@@ -712,6 +729,7 @@ internal class StubBasedFirMemberDeserializer(
         val local = c.childContext(function, containingDeclarationSymbol = symbol)
 
         val isStatic = function.hasModifier(KtTokens.COMPANION_KEYWORD) || function.isFromCompanionBlock
+        val functionStub: KotlinFunctionStubImpl = function.compiledStub
         val simpleFunction = buildNamedFunction {
             moduleData = c.moduleData
             origin = initialOrigin
@@ -747,15 +765,20 @@ internal class StubBasedFirMemberDeserializer(
                 symbol
             )
             annotations += c.annotationDeserializer.loadAnnotations(function)
-            deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
+            deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(
+                session = c.session,
+                fromJava = false,
+                versionRequirements = functionStub.versionRequirements,
+            )
             this.containerSource = c.containerSource
 
             function.contextParameters.mapTo(contextParameters) {
                 local.memberDeserializer.loadContextParameter(it, symbol)
             }
 
-            applyKDoc(function.compiledStub.kdocText)
+            applyKDoc(functionStub.kdocText)
         }.apply {
+            versionRequirements = functionStub.versionRequirements
             setLazyPublishedVisibility(c.session)
             loadContracts(local)
 
@@ -778,6 +801,19 @@ internal class StubBasedFirMemberDeserializer(
         val symbol = FirConstructorSymbol(callableId)
         val local = c.childContext(constructor, containingDeclarationSymbol = symbol)
         val isPrimary = constructor is KtPrimaryConstructor
+        val [kdocText, versionRequirements] = when (constructor) {
+            is KtPrimaryConstructor -> {
+                val constructorStub: KotlinPrimaryConstructorStubImpl = constructor.compiledStub
+                constructorStub.kdocText to constructorStub.versionRequirements
+            }
+
+            is KtSecondaryConstructor -> {
+                val constructorStub: KotlinSecondaryConstructorStubImpl = constructor.compiledStub
+                constructorStub.kdocText to constructorStub.versionRequirements
+            }
+
+            else -> error("Unexpected constructor kind: ${constructor::class.qualifiedName}")
+        }
 
         val typeParameters = classBuilder.typeParameters
 
@@ -836,15 +872,10 @@ internal class StubBasedFirMemberDeserializer(
                 local.memberDeserializer.loadContextParameter(it, symbol)
             }
 
-            val constructorStub: KotlinConstructorStub<*> = when (constructor) {
-                is KtPrimaryConstructor -> constructor.compiledStub
-                is KtSecondaryConstructor -> constructor.compiledStub
-                else -> error("Unexpected constructor kind: ${constructor::class.qualifiedName}")
-            }
-
-            applyKDoc(constructorStub.kdocText)
+            applyKDoc(kdocText)
         }.build().apply {
             containingClassForStaticMemberAttr = c.dispatchReceiver!!.lookupTag
+            this.versionRequirements = versionRequirements
             setLazyPublishedVisibility(c.session)
         }
     }

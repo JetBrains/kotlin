@@ -9,11 +9,13 @@ import com.intellij.psi.stubs.StubElement
 import com.intellij.util.io.StringRef
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.contracts.description.KtContractDescriptionElement
+import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.stubs.KotlinFunctionStub
 import org.jetbrains.kotlin.psi.stubs.KotlinStubElement
+import org.jetbrains.kotlin.psi.stubs.StubUtils
 
 @KtImplementationDetail
 class KotlinFunctionStubImpl(
@@ -27,6 +29,11 @@ class KotlinFunctionStubImpl(
     override val hasTypeParameterListBeforeFunctionName: Boolean,
     override val mayHaveContract: Boolean,
     override val kdocText: String?,
+    /**
+     * The version requirements from the metadata of the declaration, or `null` if it has none.
+     * Only stubs built from compiled metadata have this information; it is always `null` for stubs built from sources.
+     */
+    val versionRequirements: List<VersionRequirement>?,
     val contract: List<KtContractDescriptionElement<KotlinTypeBean, Nothing?>>?,
     val origin: KotlinStubOrigin?,
 ) : KotlinStubBaseImpl<KtNamedFunction>(parent, KtNodeTypes.FUN), KotlinFunctionStub {
@@ -50,6 +57,7 @@ class KotlinFunctionStubImpl(
         hasTypeParameterListBeforeFunctionName = hasTypeParameterListBeforeFunctionName,
         mayHaveContract = mayHaveContract,
         kdocText = kdocText,
+        versionRequirements = versionRequirements,
         contract = contract,
         origin = origin,
     )
@@ -67,5 +75,6 @@ class KotlinFunctionStubImpl(
                 other.hasTypeParameterListBeforeFunctionName == hasTypeParameterListBeforeFunctionName &&
                 other.origin == origin &&
                 other.kdocText == kdocText &&
+                StubUtils.areVersionRequirementsEquivalent(other.versionRequirements, versionRequirements) &&
                 other.contract == contract
 }
