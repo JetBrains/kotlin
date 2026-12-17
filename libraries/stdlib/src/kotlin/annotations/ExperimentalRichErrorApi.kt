@@ -10,6 +10,14 @@ import kotlin.annotation.AnnotationTarget.*
 
 /**
  * This annotation marks the experimental API for handling [rich errors][RichError].
+ *
+ * Note that the experimental rich-error-related compiler features have to be enabled using
+ * the compiler argument `-Xrich-errors`.
+ *
+ * Enabling `-Xrich-errors` automatically opts you into this experimental API.
+ * Otherwise, any usage of a declaration annotated with `@ExperimentalRichErrorApi` must be accepted either by
+ * annotating that usage with the [OptIn] annotation, e.g. `@OptIn(ExperimentalRichErrorApi::class)`,
+ * or by using the compiler argument `-opt-in=kotlin.ExperimentalRichErrorApi`.
  */
 @RequiresOptIn(level = RequiresOptIn.Level.ERROR)
 @Retention(AnnotationRetention.BINARY)
