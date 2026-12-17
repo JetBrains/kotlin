@@ -386,6 +386,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleTypeRelationCheckerTestGenerate
   }
 
   @Test
+  @TestMetadata("RichErrorClass_Any.kt")
+  public void testRichErrorClass_Any() {
+    run("RichErrorClass_Any.kt");
+  }
+
+  @Test
   @TestMetadata("StringBuilderTypeAlias.kt")
   public void testStringBuilderTypeAlias() {
     run("StringBuilderTypeAlias.kt");

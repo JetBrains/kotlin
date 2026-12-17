@@ -231,6 +231,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByPsiTestGenerated extend
   }
 
   @Test
+  @TestMetadata("errorClasses.kt")
+  public void testErrorClasses() {
+    run("errorClasses.kt");
+  }
+
+  @Test
+  @TestMetadata("errorModifierOnOtherClassKinds.kt")
+  public void testErrorModifierOnOtherClassKinds() {
+    run("errorModifierOnOtherClassKinds.kt");
+  }
+
+  @Test
   @TestMetadata("expectAccessors.kt")
   public void testExpectAccessors() {
     run("expectAccessors.kt");

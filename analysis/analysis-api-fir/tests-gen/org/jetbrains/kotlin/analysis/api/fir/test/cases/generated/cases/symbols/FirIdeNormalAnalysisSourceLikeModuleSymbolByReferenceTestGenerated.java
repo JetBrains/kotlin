@@ -243,6 +243,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleSymbolByReferenceTestGenerated 
   }
 
   @Test
+  @TestMetadata("errorClassFromLibrary.kt")
+  public void testErrorClassFromLibrary() {
+    run("errorClassFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("errorObjectFromLibrary.kt")
+  public void testErrorObjectFromLibrary() {
+    run("errorObjectFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("explicitBackingFieldSmartcast.kt")
   public void testExplicitBackingFieldSmartcast() {
     run("explicitBackingFieldSmartcast.kt");

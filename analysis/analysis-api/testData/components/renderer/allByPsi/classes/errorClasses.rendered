@@ -1,0 +1,11 @@
+class NotFound(id: Int) {
+  val id: Int
+}
+
+object AccessDenied
+
+class Outer {
+  class Nested
+
+  private object NestedObject
+}

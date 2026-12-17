@@ -1,0 +1,2 @@
+@kotlin.SinceKotlin(version = "2.5")
+abstract class RichError
