@@ -1,0 +1,46 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Java's tag with wrong case\n"
+  },
+  {
+    "kind": "tag",
+    "name": "liTeRal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "@"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "Entity\n public class User {}"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Java's tag with wrong case\n"
+  },
+  {
+    "kind": "tag",
+    "name": "liTeRal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "@"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "Entity\n public class User {}"
+  }
+]

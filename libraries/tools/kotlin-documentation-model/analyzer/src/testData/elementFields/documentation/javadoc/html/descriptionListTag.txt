@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<dl>\n     <dt>\n         <code>name=\"<i>name</i>\"</code>\n     </dt>\n     <dd>\n         A URI path segment. The subdirectory name for this value is contained in the\n         <code>path</code> attribute.\n     </dd>\n     <dt>\n         <code>path=\"<i>path</i>\"</code>\n     </dt>\n     <dd>\n         The subdirectory you're sharing. While the <i>name</i> attribute is a URI path\n         segment, the <i>path</i> value is an actual subdirectory name.\n     </dd>\n </dl>"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<dl>\n     <dt>\n         <code>name=\"<i>name</i>\"</code>\n     </dt>\n     <dd>\n         A URI path segment. The subdirectory name for this value is contained in the\n         <code>path</code> attribute.\n     </dd>\n     <dt>\n         <code>path=\"<i>path</i>\"</code>\n     </dt>\n     <dd>\n         The subdirectory you're sharing. While the <i>name</i> attribute is a URI path\n         segment, the <i>path</i> value is an actual subdirectory name.\n     </dd>\n </dl>"
+  }
+]
