@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/TestForCodeInDocs/TestForCodeInDocs/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Utility for building a String that represents an XML document.\nThe XmlBlob object is immutable and the passed values are copied where it makes sense.\n\nNote the XML Declaration is not output as part of the XmlBlob\n\n\n    val soapAttrs = attrs(\"soap-env\" to \"http://www.w3.org/2001/12/soap-envelope\",\n        \"soap-env:encodingStyle\" to \"http://www.w3.org/2001/12/soap-encoding\")\n    val soapXml = node(\"soap-env:Envelope\", soapAttrs,\n        node(\"soap-env:Body\", attrs(\"xmlns:m\" to \"http://example\"),\n            node(\"m:GetExample\",\n                node(\"m:GetExampleName\", \"BasePair\")\n            )\n        )\n    )\n\n"
+  }
+]
+
+class TestForCodeInDocs [sample/TestForCodeInDocs///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Utility for building a String that represents an XML document.\nThe XmlBlob object is immutable and the passed values are copied where it makes sense.\n\nNote the XML Declaration is not output as part of the XmlBlob\n\n\n    val soapAttrs = attrs(\"soap-env\" to \"http://www.w3.org/2001/12/soap-envelope\",\n        \"soap-env:encodingStyle\" to \"http://www.w3.org/2001/12/soap-encoding\")\n    val soapXml = node(\"soap-env:Envelope\", soapAttrs,\n        node(\"soap-env:Body\", attrs(\"xmlns:m\" to \"http://example\"),\n            node(\"m:GetExample\",\n                node(\"m:GetExampleName\", \"BasePair\")\n            )\n        )\n    )\n\n"
+  }
+]

@@ -1,0 +1,70 @@
+fragment main
+fun foo(): Unit [com.example//foo/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "kotlin.collections/List",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "stdlib list"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "kotlin.collections/Map",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "stdlib map"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "com.example.util/CollectionExtensions#emptyMap#KK4ERoLQuv0",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "static emptyMap"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "com.example.util/CollectionExtensions#emptyList#KK4ERoLQuv0",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "static emptyList"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "com.example.util/CollectionExtensions#emptySet#KK4ERoLQuv0",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "static emptySet"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "com.example.util/CollectionExtensions#property#ctE8McQtNZQ",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "static property"
+      }
+    ]
+  }
+]
