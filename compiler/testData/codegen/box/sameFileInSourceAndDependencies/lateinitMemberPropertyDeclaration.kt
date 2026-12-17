@@ -5,6 +5,11 @@
 // KT-65416
 // IGNORE_BACKEND: WASM_JS, WASM_WASI
 
+// SKIP_IR_DESERIALIZATION_CHECKS
+// ISSUE: KT-91417
+// ^^^ Due to the changes in IR linking, class `A` from `lib` remains in the deserialized IR, and the one from `main`
+//     becomes shadowed. Thus, difference in IR dumps before serialization and after deserialization.
+
 // MODULE: lib
 // FILE: 2.kt
 abstract class A {
