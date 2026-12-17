@@ -1,0 +1,49 @@
+fragment commonMain
+constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Common Description"
+  }
+]
+
+fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Common Description"
+  }
+]
+
+fun bar(): Unit [sample/A/bar/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Common Description"
+  }
+]
+
+fragment jvmMain
+constructor() [sample/A/A/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Common Description"
+  }
+]
+
+fun foo(): Unit [sample/A/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Common Description"
+  }
+]
+
+fun bar(): Unit [sample/A/bar/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Platform Description"
+  }
+]
