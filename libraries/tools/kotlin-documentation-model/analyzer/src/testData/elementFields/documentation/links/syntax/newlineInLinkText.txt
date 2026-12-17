@@ -1,0 +1,21 @@
+fragment main
+fun usage(): Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Text\n[some\nlink](https://www.google.com/)\n\nText:\n[some\ndeclaration]"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#usage#KK4ERoLQuv0"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "usage"
+      }
+    ]
+  }
+]

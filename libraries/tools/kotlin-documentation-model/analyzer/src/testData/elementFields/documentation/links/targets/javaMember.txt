@@ -1,0 +1,21 @@
+fragment main
+fun test(x: ClassLoader): Unit [sample//test/#java.lang.ClassLoader/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Some docs that link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/ClassLoader#clearAssertionStatus#KK4ERoLQuv0"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "ClassLoader.clearAssertionStatus"
+      }
+    ]
+  }
+]

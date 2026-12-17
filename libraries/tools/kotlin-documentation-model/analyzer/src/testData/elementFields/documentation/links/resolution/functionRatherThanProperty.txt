@@ -1,0 +1,42 @@
+fragment main
+fun getX2(): Int [sample//getX2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "ref to fun "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#x#hDKzvCWNlUY"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "x"
+      }
+    ]
+  }
+]
+
+val x2: Int [sample//x2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "ref to fun "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#x#hDKzvCWNlUY"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "x"
+      }
+    ]
+  }
+]

@@ -1,0 +1,76 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.F.length"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved, see #3521\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin/String#length#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String.length"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is resolved"
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.F.length"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved, see #3521\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin/String#length#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String.length"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is resolved"
+  }
+]
