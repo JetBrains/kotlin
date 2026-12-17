@@ -1,0 +1,8 @@
+fragment main
+constructor(a: Int) [sample/A/A/#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some doc"
+  }
+]
