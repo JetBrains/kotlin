@@ -281,6 +281,18 @@ public abstract class KaNamedClassSymbol : KaClassSymbol(),
     public abstract val isFun: Boolean
 
     /**
+     * Whether the class or object is a rich error type, whose values represent recoverable failures. Such a type can be an error
+     * component of an [error union type](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md#error-unions),
+     * as `NotFound` in `User | NotFound`.
+     *
+     * Rich error types implicitly extend `kotlin.RichError` and are declared with the
+     * [`error` modifier](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md#error-types), as in
+     * `error object NotFound`.
+     */
+    @KaExperimentalApi
+    public abstract val isRichError: Boolean
+
+    /**
      * The nested companion object, or `null` if there is no companion object.
      */
     public abstract val companionObject: KaNamedClassSymbol?
