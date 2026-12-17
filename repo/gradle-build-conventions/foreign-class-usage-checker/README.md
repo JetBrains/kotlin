@@ -97,9 +97,15 @@ nonPublicMarkers.addAll(
 ### `ignoredPackages`
 
 Type: `SetProperty<String>`
-Default: `["java", "kotlin", "org.jetbrains.annotations"]`
+Default: `["java", "javax", "kotlin", "org.jetbrains.annotations"]`
 
 Packages whose classes should be excluded from the output. Classes from these packages are not considered "foreign" for tracking purposes.
+
+The defaults are the initial value of the property rather than a convention, so `add` and `addAll` extend them, while `set` replaces them:
+
+```kotlin
+ignoredPackages.add("org.jetbrains.kotlin.analysis.api")
+```
 
 ### `collectUsages`
 

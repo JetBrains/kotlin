@@ -166,7 +166,8 @@ abstract class ForeignClassUsageTask : DefaultTask() {
      * This property is useful for filtering out ubiquitous platform classes that are not meaningful to track in the foreign API report,
      * such as classes from the Java SDK or the Kotlin standard library.
      *
-     * Defaults to: `["java", "kotlin", "org.jetbrains.annotations"]`.
+     * Defaults to: `["java", "javax", "kotlin", "org.jetbrains.annotations"]`. The defaults are the initial value rather than a
+     * convention, so `add` and `addAll` extend them, while `set` replaces them.
      */
     @get:Input
     @get:Optional
@@ -261,7 +262,8 @@ abstract class ForeignClassUsageTask : DefaultTask() {
 
     init {
         nonPublicMarkers.convention(setOf())
-        ignoredPackages.convention(setOf("java", "javax", "kotlin", "org.jetbrains.annotations"))
+        // Not a convention: the first 'add' to a collection property starts from an empty value and drops the convention
+        ignoredPackages.set(setOf("java", "javax", "kotlin", "org.jetbrains.annotations"))
         collectUsages.convention(false)
         overwriteDump.convention(false)
     }
