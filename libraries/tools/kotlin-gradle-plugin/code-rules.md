@@ -33,3 +33,13 @@ condition. A library that brings kotlinx-coroutines, kotlinx-serialization, Ktor
 artifact must be split into an API and an implementation module, and KGP must load the implementation in an
 isolated worker from a resolvable configuration instead. See "Loading an implementation in KGP" in
 `build-tools/libraries/AGENTS.md`.
+
+# English grammar and style in Kotlin tooling diagnostics
+
+Applies to:
+```
+src/common/kotlin/org/jetbrains/kotlin/gradle/plugin/diagnostics/KotlinToolingDiagnostics.kt
+```
+
+All user-facing diagnostics use clear, natural English with correct grammar, spelling, and punctuation.
+Titles, descriptions, solutions, and documentation labels are consistent in tone and style.
