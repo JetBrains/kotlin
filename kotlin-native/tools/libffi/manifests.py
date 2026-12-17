@@ -32,12 +32,12 @@ TARGETS = {
         "os": "linux",
         "hooks": [],
     },
-    "mingw-x64": {
+    "windows-x86-64": {
         "version": "3.3",
         "arch": "x86_64",
         "os": "windows",
         "hooks": [],
-        "configure_host": "x86_64-w64-mingw32",
+        "toolchain": "msvc",
         "archive": "zip",
     },
 }

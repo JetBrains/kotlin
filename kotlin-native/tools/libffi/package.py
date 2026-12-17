@@ -10,9 +10,9 @@ the distribution name and the platform-specific pre-build hooks (see the
 `hooks/` directory) for every supported target (the same approach as
 `llvm_builder`):
 
-    python3 package.py                      # build for the current host
-    python3 package.py --target mingw-x64   # cross-compile for Windows x64
-    python3 package.py --list-targets       # show all targets from the manifest
+    python3 package.py                          # build for the current host
+    python3 package.py --target windows-x86-64  # build for Windows x64 with MSVC
+    python3 package.py --list-targets           # show all targets from the manifest
 
 The resulting distribution archive (`.tar.gz`, or `.zip` for Windows targets,
 see `manifests.py`) and its SHA256 checksum are written to `--output-dir`
@@ -26,6 +26,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import urllib.request
 from pathlib import Path
@@ -58,15 +59,22 @@ def detect_host_target():
         return f"macos-{arch}"
     if sys.platform == "linux":
         return f"linux-{arch}"
+    if sys.platform == "win32":
+        return f"windows-{arch}"
     sys.exit(f"Unsupported host platform: {sys.platform}. Please pass --target explicitly.")
 
 
 def fetch_sources(target, work_dir: Path) -> dict:
     version = target["version"]
     source = manifests.SOURCES[version]
-    archive_name = f"libffi-{version}.tar.gz"
-    download(source["url"], work_dir / archive_name)
-    run(["tar", "-xf", archive_name], cwd=work_dir)
+    archive_path = work_dir / f"libffi-{version}.tar.gz"
+    download(source["url"], archive_path)
+    print(f"Extracting {archive_path} into {work_dir}")
+    with tarfile.open(archive_path, "r:*") as archive:
+        if hasattr(tarfile, "data_filter"):
+            archive.extractall(work_dir, filter="data")
+        else:
+            archive.extractall(work_dir)
     if not (work_dir / source["directory"]).is_dir():
         sys.exit(f"Unexpected libffi archive layout: {source['directory']} does not exist")
     return source
@@ -124,11 +132,17 @@ def normalize_install(target, distribution_dir: Path):
     shutil.rmtree(distribution_dir / "share", ignore_errors=True)
 
 
-def sanity_check(distribution_dir: Path):
+def sanity_check(target, distribution_dir: Path):
+    if target.get("toolchain") == "msvc":
+        from toolchains.msvc import sanity_check_msvc
+        sanity_check_msvc(distribution_dir)
+        return
     static_library = distribution_dir / "lib" / "libffi.a"
-    header = distribution_dir / "include" / "ffi.h"
-    if not static_library.is_file() or not header.is_file():
-        sys.exit(f"Sanity check failed: {static_library} or {header} is missing")
+    ffi_header = distribution_dir / "include" / "ffi.h"
+    ffitarget_header = distribution_dir / "include" / "ffitarget.h"
+    for required in (static_library, ffi_header, ffitarget_header):
+        if not required.is_file():
+            sys.exit(f"Sanity check failed: {required} is missing")
 
 
 def create_archive(input_directory: Path, output_dir: Path, archive_type: str) -> Path:
@@ -161,17 +175,21 @@ def build_distribution(target, args):
     try:
         source = fetch_sources(target, work_dir)
         source_dir = work_dir / source["directory"]
-        disable_docs(source_dir)
         for hook in target["hooks"]:
             run_hook(hook, source_dir)
-        # Sources fetched as a git tag archive have no pre-generated `configure`
-        # script; hooks that edit `configure.ac` regenerate it themselves.
-        if not (source_dir / "configure").is_file():
-            regenerate_configure(source_dir)
         distribution_dir = work_dir / distribution_name(target, args.build_number)
-        build_and_install(target, source_dir, distribution_dir)
-        normalize_install(target, distribution_dir)
-        sanity_check(distribution_dir)
+        if target.get("toolchain") == "msvc":
+            from toolchains.msvc import build_and_install_msvc
+            build_and_install_msvc(target["version"], source_dir, distribution_dir, args.vsdevcmd)
+        else:
+            disable_docs(source_dir)
+            # Sources fetched as a git tag archive have no pre-generated `configure`
+            # script; hooks that edit `configure.ac` regenerate it themselves.
+            if not (source_dir / "configure").is_file():
+                regenerate_configure(source_dir)
+            build_and_install(target, source_dir, distribution_dir)
+            normalize_install(target, distribution_dir)
+        sanity_check(target, distribution_dir)
         if not args.no_pack:
             output_dir = Path(args.output_dir)
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -202,6 +220,8 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Do not remove the temporary working directory after the build")
     parser.add_argument("--no-pack", action="store_true",
                         help="Do not create the distribution archive and checksum")
+    parser.add_argument("--vsdevcmd", type=str, default=None,
+                        help="Path to Visual Studio VsDevCmd.bat (detected via vswhere on Windows by default)")
     return parser
 
 
