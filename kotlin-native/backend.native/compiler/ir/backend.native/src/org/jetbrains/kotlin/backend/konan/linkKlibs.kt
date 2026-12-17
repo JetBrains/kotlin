@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.backend.konan
 
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
@@ -10,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
+import org.jetbrains.kotlin.backend.konan.lower.NativeInlineFunctionResolver
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.backend.konan.util.sortDeclarationsInFunctionInterfaceFile
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
@@ -94,11 +96,9 @@ internal fun LinkKlibsContext.linkKlibs(
 
     irLinker.drainDeserializationQueue()
     irLinker.loadInlineFunctionsFromCachedKlibs(
+            irBuiltIns, NativeInlineFunctionResolver(symbols, InlineMode.ALL_INLINE_FUNCTIONS),
             // Filter only modules with an actual IR, as only those may contain (inline) function calls.
             modulesWithInlineCalls = irLinker.allModuleFragments.filter { it.kotlinLibrary?.ir != null },
-            // Load bodies of those special coroutine intrinsics unconditionally, as the inliner may remap other calls to them
-            // even while the user code does not call them directly. See [InlineFunctionResolverReplacingCoroutineIntrinsics].
-            intrinsicFunctionsToLoad = [symbols.suspendCoroutineUninterceptedOrReturn.owner, symbols.coroutineGetContext.owner]
     )
     irLinker.finalizeIrLinkage(irBuiltIns)
 
