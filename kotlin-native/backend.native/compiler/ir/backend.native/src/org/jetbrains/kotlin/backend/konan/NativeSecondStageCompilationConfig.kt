@@ -6,12 +6,10 @@
 package org.jetbrains.kotlin.backend.konan
 
 import com.google.common.base.StandardSystemProperty
-import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import org.jetbrains.kotlin.backend.common.KlibDAG
-import org.jetbrains.kotlin.backend.common.KlibDAGBuilder
-import org.jetbrains.kotlin.backend.common.KlibDAGBuilder.Parameters
 import llvm.LLVMRelocMode
-import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageDiagnostics
+import org.jetbrains.kotlin.backend.common.buildKlibDAG
+import org.jetbrains.kotlin.backend.common.reportIrLinkerErrorAndInterruptCompilation
 import org.jetbrains.kotlin.backend.konan.ir.BridgesPolicy
 import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.library.deserialize
@@ -486,22 +484,14 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     override val loadedKlibs = loadNativeKlibs(configuration, target)
 
     internal val klibDag: KlibDAG = run {
-        fun reportDagProblemAndHaltCompilation(message: String): Nothing {
-            configuration.report(PartialLinkageDiagnostics.IR_LINKER_ERROR, message)
-            throw CompilationErrorException(message)
-        }
-
         configuration.serializedKlibDag?.deserialize(
                 librariesUsedInCurrentCompilation = loadedKlibs.all,
-                onError = ::reportDagProblemAndHaltCompilation,
-        ) ?: KlibDAGBuilder(
-                Parameters(
-                        libraries = loadedKlibs.all,
-                        onWarning = { configuration.report(PartialLinkageDiagnostics.IR_LINKER_WARNING, it) },
-                        onError = ::reportDagProblemAndHaltCompilation,
-                        createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
-                ) { it.isExplicitlySpecifiedByUserInCLIArgument }
-        ).build()
+                onError = configuration::reportIrLinkerErrorAndInterruptCompilation,
+        ) ?: configuration.buildKlibDAG(
+                libraries = loadedKlibs.all,
+                createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+                isRoot = KotlinLibrary::isExplicitlySpecifiedByUserInCLIArgument,
+        )
     }
 
     internal val externalDependenciesFile = configuration.externalDependencies?.let(::Path)

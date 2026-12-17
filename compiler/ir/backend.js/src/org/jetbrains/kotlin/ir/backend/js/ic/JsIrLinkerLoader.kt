@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.ir.backend.js.ic
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.KlibDAG
+import org.jetbrains.kotlin.backend.common.buildKlibDAG
 import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
@@ -24,7 +25,6 @@ import org.jetbrains.kotlin.ir.InternalSymbolFinderAPI
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.KtDiagnosticReporterWithImplicitIrBasedContext
 import org.jetbrains.kotlin.ir.backend.js.FunctionTypeInterfacePackages
-import org.jetbrains.kotlin.ir.backend.js.buildWebKlibDAG
 import org.jetbrains.kotlin.ir.backend.js.lower.serialization.ir.JsIrLinker
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -138,7 +138,7 @@ internal class JsIrLinkerLoader(
     private val mainLibrary: KotlinLibrary,
 ) {
     // The DAG depends only on the libraries. So, it is computed just once and is shared between all [loadIr] invocations.
-    internal val klibDag: KlibDAG by lazy { buildWebKlibDAG(orderedLibraries, compilerConfiguration) }
+    internal val klibDag: KlibDAG by lazy { compilerConfiguration.buildKlibDAG(orderedLibraries) }
 
     private fun createLinker(): JsIrLinker {
         val symbolTable = SymbolTable(signaturer = null, icContext.createIrFactory())
