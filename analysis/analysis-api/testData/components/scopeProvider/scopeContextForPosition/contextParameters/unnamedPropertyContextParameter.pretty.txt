@@ -36,7 +36,7 @@ scopes:
       sun
     classifiers: 0
     callables: 1
-      context(`<unused var>`@kotlin.Int, s@kotlin.String)
+      context(`<unused var>`: kotlin.Int, s: kotlin.String)
       val foo: kotlin.Unit
         get()
     constructors: 0

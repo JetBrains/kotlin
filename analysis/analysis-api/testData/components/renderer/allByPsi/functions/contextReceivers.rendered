@@ -5,5 +5,5 @@ class B
 context(A, B)
 fun withContextReceivers()
 
-context(A, b@B)
+context(A, b: B)
 fun withMixedContextList()

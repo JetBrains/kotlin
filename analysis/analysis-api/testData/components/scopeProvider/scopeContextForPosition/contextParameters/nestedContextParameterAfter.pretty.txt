@@ -57,9 +57,9 @@ scopes:
       class C
       class D
     callables: 2
-      context(`<unused var>`@A, `<unused var>`@B, `<unused var>`@C, `<unused var>`@D)
+      context(`<unused var>`: A, `<unused var>`: B, `<unused var>`: C, `<unused var>`: D)
       fun check()
-      context(a@T)
+      context(a: T)
       fun <T : Another?> usage(action: context(D) (context(B) C.() -> kotlin.Unit) -> kotlin.Unit)
     constructors: 0
 

@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.base.KaKeywordsRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.KaAnnotationRenderer
-import org.jetbrains.kotlin.analysis.api.renderer.base.contextReceivers.KaContextReceiversRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.bodies.*
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.modifiers.KaDeclarationModifiersRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderers.*
@@ -31,7 +30,6 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 public class KaDeclarationRenderer private constructor(
     public val nameRenderer: KaDeclarationNameRenderer,
     public val keywordsRenderer: KaKeywordsRenderer,
-    public val contextReceiversRenderer: KaContextReceiversRenderer,
     public val codeStyle: KaRendererCodeStyle,
     public val typeRenderer: KaTypeRenderer,
     public val annotationRenderer: KaAnnotationRenderer,
@@ -123,7 +121,6 @@ public class KaDeclarationRenderer private constructor(
         return KaDeclarationRenderer {
             this.nameRenderer = renderer.nameRenderer
             this.keywordsRenderer = renderer.keywordsRenderer
-            this.contextReceiversRenderer = renderer.contextReceiversRenderer
             this.codeStyle = renderer.codeStyle
             this.typeRenderer = renderer.typeRenderer
             this.annotationRenderer = renderer.annotationRenderer
@@ -196,7 +193,6 @@ public class KaDeclarationRenderer private constructor(
     public open class Builder {
         public lateinit var returnTypeFilter: KaCallableReturnTypeFilter
         public lateinit var nameRenderer: KaDeclarationNameRenderer
-        public lateinit var contextReceiversRenderer: KaContextReceiversRenderer
         public lateinit var keywordsRenderer: KaKeywordsRenderer
         public lateinit var codeStyle: KaRendererCodeStyle
         public lateinit var typeRenderer: KaTypeRenderer
@@ -256,7 +252,6 @@ public class KaDeclarationRenderer private constructor(
         public fun build(): KaDeclarationRenderer = KaDeclarationRenderer(
             nameRenderer,
             keywordsRenderer,
-            contextReceiversRenderer,
             codeStyle,
             typeRenderer,
             annotationRenderer,

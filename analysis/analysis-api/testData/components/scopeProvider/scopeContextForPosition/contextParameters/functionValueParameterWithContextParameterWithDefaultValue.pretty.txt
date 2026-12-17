@@ -59,9 +59,9 @@ scopes:
       class A
       class B
     callables: 2
-      context(`<unused var>`@A, `<unused var>`@B)
+      context(`<unused var>`: A, `<unused var>`: B)
       fun usage(): kotlin.Int
-      context(a@A)
+      context(a: A)
       fun <T1> B.foo(param: kotlin.Int, param2: kotlin.String)
     constructors: 0
 

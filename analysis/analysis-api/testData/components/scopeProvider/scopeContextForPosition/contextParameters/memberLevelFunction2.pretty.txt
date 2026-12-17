@@ -63,7 +63,7 @@ scopes:
     packages: 0
     classifiers: 0
     callables: 4
-      context(b@one.B, `<unused var>`@kotlin.Int)
+      context(b: one.B, `<unused var>`: kotlin.Int)
       fun kotlin.String.foo(p: kotlin.Boolean)
       fun equals(other: kotlin.Any?): kotlin.Boolean
       fun hashCode(): kotlin.Int

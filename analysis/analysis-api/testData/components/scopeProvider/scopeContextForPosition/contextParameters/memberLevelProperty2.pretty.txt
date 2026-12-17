@@ -38,7 +38,7 @@ scopes:
     packages: 0
     classifiers: 0
     callables: 4
-      context(b@one.B, `<unused var>`@kotlin.Int)
+      context(b: one.B, `<unused var>`: kotlin.Int)
       val foo: kotlin.Unit
         get()
       fun equals(other: kotlin.Any?): kotlin.Boolean

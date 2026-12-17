@@ -38,7 +38,7 @@ scopes:
     classifiers: 1
       class A
     callables: 1
-      context(a@one.A, `<unused var>`@kotlin.Int)
+      context(a: one.A, `<unused var>`: kotlin.Int)
       fun foo(p: kotlin.Boolean)
     constructors: 0
 

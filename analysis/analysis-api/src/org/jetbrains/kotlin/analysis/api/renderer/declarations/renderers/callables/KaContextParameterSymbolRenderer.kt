@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRenderer
 import org.jetbrains.kotlin.analysis.api.symbols.KaContextParameterSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
+import org.jetbrains.kotlin.name.SpecialNames
 
 @KaSpi
 @KaExperimentalApi
@@ -30,6 +31,12 @@ public interface KaContextParameterSymbolRenderer {
             declarationRenderer: KaDeclarationRenderer,
             printer: PrettyPrinter,
         ) {
+            // A context parameter without a name, as in `context(String)`, is rendered as its type, as it's written in the source code
+            if (symbol.name == SpecialNames.NO_NAME_PROVIDED) {
+                TYPE_ONLY.renderSymbol(analysisSession, symbol, declarationRenderer, printer)
+                return
+            }
+
             printer {
                 declarationRenderer.callableSignatureRenderer
                     .renderCallableSignature(analysisSession, symbol, keyword = null, declarationRenderer, printer)

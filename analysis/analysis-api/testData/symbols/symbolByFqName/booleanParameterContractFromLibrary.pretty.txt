@@ -1,2 +1,2 @@
-context(d@kotlin.Boolean)
+context(d: kotlin.Boolean)
 fun kotlin.Boolean.check(b: kotlin.Boolean, c: kotlin.Boolean): kotlin.Boolean

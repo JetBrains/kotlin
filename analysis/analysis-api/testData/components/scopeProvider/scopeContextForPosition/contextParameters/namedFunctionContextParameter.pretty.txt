@@ -38,7 +38,7 @@ scopes:
       sun
     classifiers: 0
     callables: 1
-      context(a@kotlin.Int, s@kotlin.String)
+      context(a: kotlin.Int, s: kotlin.String)
       fun foo(p: kotlin.Boolean)
     constructors: 0
 

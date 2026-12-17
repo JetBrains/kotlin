@@ -36,7 +36,7 @@ scopes:
       sun
     classifiers: 0
     callables: 1
-      context(c@kotlin.Boolean)
+      context(c: kotlin.Boolean)
       val foo: kotlin.Boolean
         get()
     constructors: 0

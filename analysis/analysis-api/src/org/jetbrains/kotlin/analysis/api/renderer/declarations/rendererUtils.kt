@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.analysis.api.renderer.declarations
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiversOwner
+import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
@@ -33,7 +33,7 @@ public fun <S> renderAnnotationsModifiersAndContextReceivers(
     keywords: List<KtKeywordToken>,
 ) where S : KaAnnotated, S : KaDeclarationSymbol {
     printer {
-        renderContextReceivers(analysisSession, symbol, declarationRenderer, printer)
+        renderContextParameters(analysisSession, symbol, declarationRenderer, printer)
 
         val annotationsRendered: Boolean
         val modifiersRendered: Boolean
@@ -60,7 +60,7 @@ public fun <S> renderAnnotationsModifiersAndContextReceivers(
     declarationRenderer: KaDeclarationRenderer,
     printer: PrettyPrinter,
 ): Unit where S : KaAnnotated, S : KaDeclarationSymbol = printer {
-    renderContextReceivers(analysisSession, symbol, declarationRenderer, printer)
+    renderContextParameters(analysisSession, symbol, declarationRenderer, printer)
     declarationRenderer.codeStyle.getSeparatorBetweenAnnotationAndOwner(analysisSession, symbol).separated(
         { declarationRenderer.annotationRenderer.renderAnnotations(analysisSession, symbol, printer) },
         { declarationRenderer.modifiersRenderer.renderDeclarationModifiers(analysisSession, symbol, printer) }
@@ -68,17 +68,17 @@ public fun <S> renderAnnotationsModifiersAndContextReceivers(
 }
 
 @KaExperimentalApi
-private fun renderContextReceivers(
+private fun renderContextParameters(
     analysisSession: KaSession,
     symbol: KaDeclarationSymbol,
     declarationRenderer: KaDeclarationRenderer,
     printer: PrettyPrinter,
 ): Unit = printer {
-    if (symbol !is KaContextReceiversOwner) return
+    if (symbol !is KaCallableSymbol) return
 
-    with(declarationRenderer.typeRenderer) {
-        withSuffix(declarationRenderer.codeStyle.getSeparatorAfterContextReceivers(analysisSession)) {
-            contextReceiversRenderer.renderContextReceivers(analysisSession, symbol, declarationRenderer.typeRenderer, printer)
+    withSuffix(declarationRenderer.codeStyle.getSeparatorAfterContextReceivers(analysisSession)) {
+        printCollectionIfNotEmpty(symbol.contextParameters, prefix = "context(", postfix = ")") { contextParameter ->
+            declarationRenderer.contextParameterRenderer.renderSymbol(analysisSession, contextParameter, declarationRenderer, printer)
         }
     }
 }

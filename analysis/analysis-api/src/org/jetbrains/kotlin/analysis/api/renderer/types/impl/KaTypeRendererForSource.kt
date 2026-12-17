@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.analysis.api.renderer.types.impl
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.renderer.base.KaKeywordsRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.KaAnnotationRendererForSource
-import org.jetbrains.kotlin.analysis.api.renderer.base.contextReceivers.KaContextReceiversRendererForSource
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaRendererTypeApproximator
 import org.jetbrains.kotlin.analysis.api.renderer.types.KaExpandedTypeRenderingMode
 import org.jetbrains.kotlin.analysis.api.renderer.types.KaTypeRenderer
@@ -33,7 +32,6 @@ public object KaTypeRendererForSource {
         typeApproximator = KaRendererTypeApproximator.TO_DENOTABLE
         typeProjectionRenderer = KaTypeProjectionRenderer.WITH_VARIANCE
         annotationsRenderer = KaAnnotationRendererForSource.WITH_QUALIFIED_NAMES
-        contextReceiversRenderer = KaContextReceiversRendererForSource.WITH_LABELS
         keywordsRenderer = KaKeywordsRenderer.AS_WORD
     }
 

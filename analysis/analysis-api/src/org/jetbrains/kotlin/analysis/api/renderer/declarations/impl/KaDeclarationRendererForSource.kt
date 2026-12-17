@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.analysis.api.renderer.declarations.impl
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.renderer.base.KaKeywordsRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.KaAnnotationRendererForSource
-import org.jetbrains.kotlin.analysis.api.renderer.base.contextReceivers.KaContextReceiversRendererForSource
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaCallableReturnTypeFilter
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaRecommendedRendererCodeStyle
@@ -32,7 +31,6 @@ public object KaDeclarationRendererForSource {
     public val WITH_QUALIFIED_NAMES: KaDeclarationRenderer = KaDeclarationRenderer {
         nameRenderer = KaDeclarationNameRenderer.QUOTED
         keywordsRenderer = KaKeywordsRenderer.AS_WORD
-        contextReceiversRenderer = KaContextReceiversRendererForSource.WITH_LABELS
         codeStyle = KaRecommendedRendererCodeStyle
         modifiersRenderer = KaDeclarationModifiersRendererForSource.NO_IMPLICIT_MODIFIERS
         classifierBodyRenderer = KaClassifierBodyRenderer.NO_BODY

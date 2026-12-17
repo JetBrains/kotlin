@@ -107,9 +107,9 @@ scopes:
       class C
       class D
     callables: 2
-      context(`<unused var>`@A, `<unused var>`@B, `<unused var>`@C, `<unused var>`@D)
+      context(`<unused var>`: A, `<unused var>`: B, `<unused var>`: C, `<unused var>`: D)
       fun usage(): kotlin.Boolean
-      context(a@A)
+      context(a: A)
       fun <T1> C.foo(param: kotlin.Int, param2: kotlin.String)
     constructors: 0
 

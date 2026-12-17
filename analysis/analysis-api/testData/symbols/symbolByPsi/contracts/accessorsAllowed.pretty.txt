@@ -5,7 +5,7 @@ var kotlin.Int?.prop: kotlin.Int?
 val Status.isError: kotlin.Boolean
   get()
 
-context(s@Status)
+context(s: Status)
 val isContextError: kotlin.Boolean
   get()
 
