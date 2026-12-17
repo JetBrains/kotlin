@@ -16,7 +16,6 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessagesClientSettings
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
@@ -33,7 +32,6 @@ import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinTestRunnerCliArgs
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.nodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isNodeJsToolchainDisabled
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerNodeJsToolchainServiceIfAbsent
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
 import org.jetbrains.kotlin.gradle.utils.asPathOrNull
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listProperty
@@ -137,32 +135,16 @@ internal class KotlinPlaywrightJsTestFramework(
     @get:Internal
     internal val npmToolingEnvDir: DirectoryProperty = objects.directoryProperty().convention(compilation.npmToolingDir())
 
-    @get:Nested
-    internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
-
     @get:Internal
     internal val nodeJsToolchainService = registerNodeJsToolchainServiceIfAbsent(compilation.project)
 
+    // `compilation` is not available after loading from the configuration cache, so the legacy executable is resolved here.
+    // `nodeJsEnvSpec` applies NodeJsPlugin, so it must only be accessed when the toolchain is disabled.
     @Suppress("DEPRECATION")
-    override val executable: Provider<String> = executableProvider(
-        // `compilation` is not available after loading from the configuration cache, so the legacy executable is resolved here.
-        // `nodeJsEnvSpec` applies NodeJsPlugin, so it must only be accessed when the toolchain is disabled.
-        legacyExecutable = nodeJsToolchainService.flatMap { service ->
+    override val executable: Provider<String> =
+        nodeJsToolchainService.flatMap { service ->
             if (service.isNodeJsToolchainDisabled()) compilation.nodeJsEnvSpec.executable else objects.property<String>()
-        },
-        nodeJsRequest = nodeJsRequest,
-    )
-
-    private fun executableProvider(
-        legacyExecutable: Provider<String>,
-        nodeJsRequest: Provider<NodeJsRequest>,
-    ): Provider<String> = nodeJsToolchainService.map { nodeJsToolchainService ->
-        if (nodeJsToolchainService.isNodeJsToolchainDisabled()) {
-            legacyExecutable.get()
-        } else {
-            nodeJsToolchainService.request(nodeJsRequest.get()).get().executable.get()
         }
-    }
 
     override fun createTestExecuter(): TestExecuter<*> = PlaywrightTestExecutor()
 
@@ -205,7 +187,7 @@ internal class KotlinPlaywrightJsTestFramework(
         return PwExecutionSpec(
             createClient = { processor, logger -> PlaywrightTCServiceMessagesClient(processor, clientSettings, logger) },
             runners = pwRunners,
-            nodeExecutable = executable.get(),
+            nodeExecutable = launchOpts.executable.get(),
             playwrightCli = modules.require("playwright-core/cli.js"),
             ideDebugSessionUrl = frameworkTaskInputs.ideDebugSessionUrl.orNull,
             onNoChromiumRunnerWhenDebugIsRequested = { declaredRunnersNames ->

@@ -10,6 +10,7 @@ import org.gradle.api.internal.tasks.testing.TestExecuter
 import org.gradle.api.internal.tasks.testing.TestExecutionSpec
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependencies
+import org.jetbrains.kotlin.gradle.targets.web.ObsoleteJsAndWasmToolingProvisioning
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions
 
 interface KotlinJsTestFramework : RequiresNpmDependencies {
@@ -17,6 +18,13 @@ interface KotlinJsTestFramework : RequiresNpmDependencies {
 
     val workingDir: Provider<Directory>
 
+    /**
+     * The Node.js executable of the old (non-toolchain) setup.
+     *
+     * [KotlinJsTest] runs the tests with it only when the Node.js toolchain is disabled.
+     * Otherwise, it runs them with the Node.js provisioned by the toolchain.
+     */
+    @get:ObsoleteJsAndWasmToolingProvisioning
     val executable: Provider<String>
 
     fun createTestExecutionSpec(

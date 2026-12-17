@@ -413,7 +413,9 @@ class KotlinPlaywrightTestFrameworkWiringTest {
         val executionSpec = assertIs<PwExecutionSpec>(
             framework.createTestExecutionSpec(
                 task = testTask,
-                launchOpts = project.objects.processLaunchOptions(),
+                // Normally set by KotlinJsTest.createTestExecutionSpec before it calls the framework.
+                // This test calls the framework directly, so it provides a placeholder.
+                launchOpts = project.objects.processLaunchOptions { executable.set("node") },
                 nodeJsArgs = mutableListOf(),
                 debug = false,
             )

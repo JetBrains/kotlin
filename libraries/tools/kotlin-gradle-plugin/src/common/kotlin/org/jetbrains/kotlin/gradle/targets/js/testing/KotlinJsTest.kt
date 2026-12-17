@@ -11,23 +11,32 @@ import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.internal.tasks.testing.TestExecuter
 import org.gradle.api.internal.tasks.testing.TestExecutionSpec
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
+import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.testing.karma.KotlinKarma
 import org.jetbrains.kotlin.gradle.targets.js.testing.mocha.KotlinMocha
+import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.KotlinPlaywrightJsTestFramework
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
 import org.jetbrains.kotlin.gradle.tasks.KotlinTest
 import org.jetbrains.kotlin.gradle.utils.domainObjectSet
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions.Companion.processLaunchOptions
+import org.jetbrains.kotlin.gradle.utils.property
 import javax.inject.Inject
 
 @DisableCachingByDefault
+@OptIn(ExperimentalNodeJsToolchainDsl::class)
 abstract class KotlinJsTest
 @Inject
 internal constructor(
@@ -37,7 +46,18 @@ internal constructor(
     private val objects: ObjectFactory,
     execOps: ExecOperations,
 ) : KotlinTest(execOps),
-    RequiresNpmDependenciesTask, UsesKotlinToolingDiagnostics {
+    RequiresNpmDependenciesTask, UsesKotlinToolingDiagnostics, UsesNodeJsToolchainService {
+
+    private val nodeJsRequest: Provider<NodeJsRequest> = project.requestDefaultNodeJs()
+
+    /**
+     * Only used for Gradle input tracking when the test framework runs on Node.js.
+     * @see runsOnNodeJs
+     */
+    @get:Nested
+    @get:Optional
+    internal val nodeJsRequestInput: Provider<NodeJsRequest>
+        get() = if (testFramework?.runsOnNodeJs == true) nodeJsRequest else objects.property()
 
     @Input
     var environment = mutableMapOf<String, String>()
@@ -148,10 +168,32 @@ internal constructor(
         return testFramework
     }
 
+    /**
+     * The executable to run the tests with.
+     *
+     * Frameworks that run on Node.js use the Node.js provisioned by the toolchain, when the toolchain is enabled.
+     * Other frameworks, like D8, Wasmtime, or a custom one, always use their own executable.
+     *
+     * Provisions Node.js, so it must only be called at execution time.
+     */
+    internal fun resolveTestExecutable(): String {
+        val testFramework = testFramework!!
+        return if (testFramework.runsOnNodeJs) {
+            // The executable of the test framework is the old (non-toolchain) one, so it is used only when the toolchain is disabled
+            nodeJsToolchainService.get().resolveNodeJsExecutable(testFramework.executable, nodeJsRequest)
+        } else {
+            testFramework.executable.get()
+        }
+    }
+
+    private val KotlinJsTestFramework.runsOnNodeJs: Boolean
+        get() = this is KotlinMocha || this is KotlinKarma || this is KotlinPlaywrightJsTestFramework || this is KotlinWasmNode
+
     override fun createTestExecutionSpec(): TestExecutionSpec {
+        val testExecutable = resolveTestExecutable()
         val launchOpts = objects.processLaunchOptions {
             workingDir.set(this@KotlinJsTest.testFramework!!.workingDir)
-            executable.set(this@KotlinJsTest.testFramework!!.executable)
+            executable.set(testExecutable)
             environment.putAll(this@KotlinJsTest.environment)
         }
 
