@@ -14,35 +14,35 @@ fun validTopLevelFunction(): ReturnType = null!!
 // member callables
 
 class ReceiverType {
-    context(ctx: ContextParameterType) fun validMemberFunction(): ReturnType = null!!
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun validMemberFunction(): ReturnType<!> = null!!
     fun validMemberFunction(): ReturnType = null!!
 
-    context(ctx: ContextParameterType) val validMemberProperty: ReturnType get() = null!!
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>val validMemberProperty: ReturnType<!> get() = null!!
     val validMemberProperty: ReturnType get() = null!!
 
-    context(ctx: ContextParameterType, other: OtherContextParameterType) fun threeOverloads(): ReturnType = null!!
-    context(ctx: ContextParameterType) fun threeOverloads(): ReturnType = null!!
+    context(ctx: ContextParameterType, other: OtherContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun threeOverloads(): ReturnType<!> = null!!
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun threeOverloads(): ReturnType<!> = null!!
     fun threeOverloads(): ReturnType = null!!
 }
 
 object ObjectType {
-    context(ctx: ContextParameterType) fun validObjectFunction(): ReturnType = null!!
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun validObjectFunction(): ReturnType<!> = null!!
     fun validObjectFunction(): ReturnType = null!!
 }
 
 interface InterfaceType {
-    context(ctx: ContextParameterType) fun validInterfaceFunction(): ReturnType
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun validInterfaceFunction(): ReturnType<!>
     fun validInterfaceFunction(): ReturnType
 }
 
 // local callables
 
 fun localScope() {
-    context(ctx: ContextParameterType) fun validLocalFunction(): ReturnType = null!!
+    context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun validLocalFunction(): ReturnType<!> = null!!
     fun validLocalFunction(): ReturnType = null!!
 
     class LocalClass {
-        context(ctx: ContextParameterType) fun validLocalClassFunction(): ReturnType = null!!
+        context(ctx: ContextParameterType) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun validLocalClassFunction(): ReturnType<!> = null!!
         fun validLocalClassFunction(): ReturnType = null!!
     }
 }

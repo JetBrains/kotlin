@@ -5,10 +5,10 @@
 // FILE: base.kt
 
 open class ContextualFirst {
-    context(_: String) fun foo() {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> {}
     fun foo() {}
 
-    context(_: String) val Int.bar: Int get() = 1
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>val Int.bar: Int<!> get() = 1
     val Int.bar: Int get() = 1
 }
 
@@ -21,7 +21,7 @@ open class ContextualLast {
 }
 
 open class Generic<T> {
-    context(_: String) fun foo(t: T) {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo(t: T)<!> {}
     fun foo(t: T) {}
 }
 
@@ -61,7 +61,7 @@ class DerivedFromContextualLast : ContextualLast() {
     val String.qux: Int get() = 1
 }
 
-class DerivedFromGeneric : Generic<String>() {
+class <!CONTEXTUAL_OVERLOAD_SHADOWED!>DerivedFromGeneric<!> : Generic<String>() {
     fun foo() {}
 }
 
@@ -70,7 +70,7 @@ class <!CONTEXTUAL_OVERLOAD_SHADOWED!>ShadowingInherited<!> : GenericContextual<
 }
 
 class ShadowedInDerived : ContextualFirst() {
-    context(_: String) fun foo(x: Int) {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo(x: Int)<!> {}
     fun foo(x: Int) {}
 }
 
@@ -79,7 +79,7 @@ class <!CONTEXTUAL_OVERLOAD_SHADOWED!>Delegating(d: Delegate)<!> : Delegate by d
 }
 
 class ShadowedByInherited : GenericWithoutContext<String>() {
-    context(_: String) fun foo(s: String) {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo(s: String)<!> {}
 }
 
 class <!CONTEXTUAL_OVERLOAD_SHADOWED!>DerivedFromCollapsing<!> : Collapsing<String, String>() {

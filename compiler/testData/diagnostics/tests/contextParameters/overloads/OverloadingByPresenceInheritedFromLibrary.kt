@@ -6,10 +6,10 @@
 // FILE: lib.kt
 
 open class ContextualFirst {
-    context(_: String) fun foo() {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> {}
     fun foo() {}
 
-    context(_: String) val Int.bar: Int get() = 1
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>val Int.bar: Int<!> get() = 1
     val Int.bar: Int get() = 1
 }
 
@@ -22,7 +22,7 @@ open class ContextualLast {
 }
 
 open class Generic<T> {
-    context(_: String) fun foo(t: T) {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo(t: T)<!> {}
     fun foo(t: T) {}
 }
 
@@ -39,7 +39,7 @@ class DerivedFromContextualLast : ContextualLast() {
     val String.qux: Int get() = 1
 }
 
-class DerivedFromGeneric : Generic<String>() {
+class <!CONTEXTUAL_OVERLOAD_SHADOWED!>DerivedFromGeneric<!> : Generic<String>() {
     fun foo() {}
 }
 
