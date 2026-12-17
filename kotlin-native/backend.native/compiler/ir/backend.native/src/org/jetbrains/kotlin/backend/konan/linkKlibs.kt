@@ -192,6 +192,7 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
                 emptySet()
 
     // First, schedule all the dependencies for the deserialization using the CLI-order.
+    val glueLibraries = kodeeGlueLibraries(loadedKlibs.all)
     for (library in loadedKlibs.all) {
         val dependencyModuleDescriptor: ModuleDescriptor = klibModuleDescriptors[library]
                 ?: error("Could not resolve module descriptor for $library")
@@ -199,6 +200,9 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
         val isFullyCachedLibrary = config.cachedLibraries.isLibraryCached(library) && library !in config.librariesToCache
 
         val deserializationStrategy = when {
+            // KODEE in-compiler glue: see [kodeeGlueLibraries] — the glue-target klibs and the
+            // stubs-carrying vm-lib need their full surface deserialized at the link.
+            library in glueLibraries -> DeserializationStrategy.ALL
             isFullyCachedLibrary && library.isHeader -> DeserializationStrategy.WITH_INLINE_BODIES
             isFullyCachedLibrary && library in librariesWithCExportsFromIr -> DeserializationStrategy.ALL_DECLARATION_HEADERS
             isFullyCachedLibrary -> DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
@@ -217,6 +221,27 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
     // Make sure the library-to-be-cached is also scheduled for deserialization.
     // Note: a batched build never contains C-interop libraries, so it has nothing to load here.
     ensureCStructsAndEnumsAreLoadedForCaching(linker, config.librariesToCache.keys.singleOrNull())
+}
+
+/**
+ * KODEE in-compiler glue (kodee-native/docs/ARCHITECTURE.md §5): the
+ * libraries the glue link names via env (KODEE_GLUE_GEN + the ':'-separated absolute klib
+ * paths in KODEE_GLUE_TARGETS — the surface-walked klibs — and KODEE_GLUE_STUBS — the
+ * vm-lib whose kodee.native.CompilerGlue stubs get patched). Those libraries must
+ * deserialize EVERY declaration: the glue generator walks their full public surface at the
+ * second stage, and the stubs' bodies must be bound to replace them. Matched by the raw CLI
+ * path (the toolchain passes the same strings to -l) or the canonical path. Absent env =
+ * an empty set = behavior unchanged.
+ */
+private fun kodeeGlueLibraries(libraries: Collection<KotlinLibrary>): Set<KotlinLibrary> {
+    if (System.getenv("KODEE_GLUE_GEN") == null) return emptySet()
+    val wanted = (System.getenv("KODEE_GLUE_TARGETS").orEmpty() + ":" + System.getenv("KODEE_GLUE_STUBS").orEmpty())
+            .split(':').filter { it.isNotEmpty() }
+            .mapTo(mutableSetOf()) { java.nio.file.Paths.get(it).toAbsolutePath().normalize() }
+    if (wanted.isEmpty()) return emptySet()
+    return libraries.filterTo(mutableSetOf()) { library ->
+        library.path.toAbsolutePath().normalize() in wanted || library.canonicalPath.normalize() in wanted
+    }
 }
 
 private fun ensureCStructsAndEnumsAreLoadedForCaching(linker: KonanIrLinker, libraryToCache: KotlinLibrary?) {

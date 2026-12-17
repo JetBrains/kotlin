@@ -1,5 +1,5 @@
 /*
- * KODEE (KoDeE) hot-dump support — Architecture II (see kodee-native/docs/BACKLOG.md).
+ * KODEE (KoDeE) hot-dump support — Architecture II (see kodee-native/docs/ARCHITECTURE.md §13).
  *
  * Invokes IrGenerationExtensions AFTER cross-module inlining, when the dump pipeline
  * opts in via KODEE_DUMP_AFTER_INLINE=1 (kodee-native tools/hotdump + hotproject set it).
@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrGeneratedDeclarationsRegistrar
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.konan.NativeBackendContext
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSourceLocation
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
@@ -70,6 +71,69 @@ internal fun runPostInlineIrGenerationExtensions(
     for (extension in extensions) {
         for (module in modules) {
             extension.generate(module, pluginContext)
+        }
+    }
+}
+
+/**
+ * KODEE in-compiler glue (kodee-native/docs/ARCHITECTURE.md §5):
+ * invoke the kodee IrGenerationExtensions over the glue-target klibs' linker fragments
+ * (each one's full public surface gets wrappers staged by the plugin) and, LAST, the
+ * stubs fragment (the vm-lib carrying kodee.native.CompilerGlue — the plugin adds the
+ * wrappers there and patches the stub bodies from what it staged; the vm-lib's own
+ * declarations need no wrappers). Env-driven via the toolchain's link (KODEE_GLUE_GEN +
+ * the ':'-separated KODEE_GLUE_TARGETS / KODEE_GLUE_STUBS absolute klib paths), so both
+ * the fragments and the deserialization strategy are decided by the same names.
+ *
+ * Only KODEE's own extensions run here (package prefix "kodee."): re-invoking another
+ * plugin's extension — the compose compiler's, say — over fully-deserialized klib IR
+ * would re-apply transforms that already ran when those klibs were built, against a
+ * context whose lookups return nothing.
+ */
+internal fun runGlueIrGenerationExtensions(
+        configuration: CompilerConfiguration,
+        context: NativeBackendContext,
+        @Suppress("UNUSED_PARAMETER") modules: List<IrModuleFragment>,
+) {
+    val extensions = configuration.getCompilerExtensions(IrGenerationExtension)
+            .filter { it.javaClass.name.startsWith("kodee.") }
+    if (extensions.isEmpty()) return
+    val targets = glueFragments(context, "KODEE_GLUE_TARGETS")
+    val stubs = glueFragments(context, "KODEE_GLUE_STUBS")
+    if (targets.isEmpty()) return
+    if (stubs.isEmpty()) {
+        System.err.println("[kodee-glue] KODEE_GLUE_STUBS matched no linked library — nothing to patch, glue skipped")
+        return
+    }
+    if (System.getenv("KODEE_GLUE_DEBUG") != null) {
+        System.err.println(
+                "[kodee-glue] hook: ${extensions.size} extension(s), targets=${targets.map { it.name.asString() }}, " +
+                        "stubs=${stubs.map { it.name.asString() }}"
+        )
+    }
+    val pluginContext = PostInlinePluginContext(context)
+    for (extension in extensions) {
+        for (module in targets + stubs) extension.generate(module, pluginContext)
+    }
+}
+
+/**
+ * The linker fragments of the libraries [env] names (':'-separated absolute klib paths):
+ * matched by the raw CLI path (the toolchain passes the same strings to -l) or the
+ * canonical path. The forward-declarations module has no library and never matches.
+ */
+private fun glueFragments(context: NativeBackendContext, env: String): List<IrModuleFragment> {
+    val raw = System.getenv(env) ?: return emptyList()
+    val wanted = raw.split(':').filter { it.isNotEmpty() }
+            .mapTo(mutableSetOf()) { java.nio.file.Paths.get(it).toAbsolutePath().normalize() }
+    if (wanted.isEmpty()) return emptyList()
+    return context.irLinker.allModuleDeserializers.mapNotNull { deserializer ->
+        val fragment = deserializer.moduleFragment
+        val library = fragment.kotlinLibrary ?: return@mapNotNull null
+        if (library.path.toAbsolutePath().normalize() in wanted || library.canonicalPath.normalize() in wanted) {
+            fragment
+        } else {
+            null
         }
     }
 }

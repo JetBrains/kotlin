@@ -136,6 +136,20 @@ internal fun <C : NativeBackendPhaseContext> PhaseEngine<C>.runBackend(backendCo
         }
 
         fun List<BackendJobFragment>.runAllLowerings() {
+            // KODEE in-compiler glue (kodee-native/docs/ARCHITECTURE.md §5): generate the ext-table
+            // glue wrappers and patch the kodee.native.CompilerGlue stubs BEFORE any lowering,
+            // so the whole second-stage pipeline (inliner, default-args, coroutine and
+            // value-class lowerings) processes the generated IR like ordinary code. Env-gated
+            // like the post-inline dump hook; absent env = behavior unchanged.
+            if (System.getenv("KODEE_GLUE_GEN") != null) {
+                System.setProperty("kodee.glue.hook", "true")
+                try {
+                    runGlueIrGenerationExtensions(config.configuration, backendContext, backendContext.irModules)
+                } finally {
+                    System.clearProperty("kodee.glue.hook")
+                }
+            }
+
             if (context.config.produce == CompilerOutputKind.PROGRAM) {
                 // Cannot use `runSpecifiedLowering`, because we really need to run this lowering on a single module, not on the module
                 // and all of its dependencies.
