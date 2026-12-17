@@ -75,9 +75,15 @@ abstract class AbstractIncrementalNativeKlibCompilerRunnerTest : AbstractIncreme
                 modulesApiHistory = EmptyModulesApiHistory,
             )
             compiler.compile(allKotlinFiles, args, messageCollector, ChangedFiles.DeterminableFiles.ToBeComputed)
+            cleanUp(args)
         }
         return TestCompilationResult(reporter, messageCollector)
     }
 
     override fun failFile(testDir: File): File = testDir.resolve("fail_native_k2.txt")
+
+    private fun cleanUp(args: K2NativeCompilerArguments) {
+        // Clean up is needed for `jps/jps-plugin/testData/incremental/native/headerKlibWithPath` test
+        args.headerKlibPath?.let { path -> File("$path.klib").deleteOnExit() }
+    }
 }
