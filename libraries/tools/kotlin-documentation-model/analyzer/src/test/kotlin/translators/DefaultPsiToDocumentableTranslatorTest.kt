@@ -4,12 +4,10 @@
 
 package translators
 
-import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.*
 import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.test.*
 
@@ -18,156 +16,6 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
         sourceSets {
             sourceSet {
                 sourceRoots = listOf("src/main/java")
-            }
-        }
-    }
-
-    @Test
-    fun `method overriding two documented classes picks closest class documentation`() {
-        testInline(
-            """
-            |/src/main/java/sample/BaseClass1.java
-            |package sample;
-            |public class BaseClass1 {
-            |    /** B1 */
-            |    public void x() { }
-            |}
-            |
-            |/src/main/java/sample/BaseClass2.java
-            |package sample;
-            |public class BaseClass2 extends BaseClass1 {
-            |    /** B2 */
-            |    public void x() { }
-            |}
-            |
-            |/src/main/java/sample/X.java
-            |package sample;
-            |public class X extends BaseClass2 {
-            |    public void x() { }
-            |}
-            """.trimIndent(),
-            configuration
-        ) {
-            documentablesMergingStage = { module ->
-                val documentationOfFunctionX = module.documentationOf("X", "x")
-                assertTrue(
-                    "B2" in documentationOfFunctionX,
-                    "Expected nearest super method documentation to be parsed as documentation. " +
-                            "Documentation: $documentationOfFunctionX"
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `method overriding class and interface picks class documentation`() {
-        testInline(
-            """
-            |/src/main/java/sample/BaseClass1.java
-            |package sample;
-            |public class BaseClass1 {
-            |    /** B1 */
-            |    public void x() { }
-            |}
-            |
-            |/src/main/java/sample/Interface1.java
-            |package sample;
-            |public interface Interface1 {
-            |    /** I1 */
-            |    public void x() {}
-            |}
-            |
-            |/src/main/java/sample/X.java
-            |package sample;
-            |public class X extends BaseClass1 implements Interface1 {
-            |    public void x() { }
-            |}
-            """.trimMargin(),
-            configuration
-        ) {
-            documentablesMergingStage = { module ->
-                val documentationOfFunctionX = module.documentationOf("X", "x")
-                assertTrue(
-                    "B1" in documentationOfFunctionX,
-                    "Expected documentation of superclass being prioritized over interface " +
-                            "Documentation: $documentationOfFunctionX"
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `method overriding two classes picks closest documented class documentation`() {
-        testInline(
-            """
-            |/src/main/java/sample/BaseClass1.java
-            |package sample;
-            |public class BaseClass1 {
-            |    /** B1 */
-            |    public void x() { }
-            |}
-            |
-            |/src/main/java/sample/BaseClass2.java
-            |package sample;
-            |public class BaseClass2 extends BaseClass1 {
-            |    public void x() {}
-            |}
-            |
-            |/src/main/java/sample/X.java
-            |package sample;
-            |public class X extends BaseClass2 {
-            |    public void x() { }
-            |}
-            """.trimMargin(),
-            configuration
-        ) {
-            documentablesMergingStage = { module ->
-                val documentationOfFunctionX = module.documentationOf("X", "x")
-                assertTrue(
-                    "B1" in documentationOfFunctionX,
-                    "Expected Documentation \"B1\", found: \"$documentationOfFunctionX\""
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `java package-info package description`() {
-        testInline(
-            """
-            |/src/main/java/sample/BaseClass1.java
-            |package sample;
-            |public class BaseClass1 {
-            |    /** B1 */
-            |    void x() { }
-            |}
-            |
-            |/src/main/java/sample/BaseClass2.java
-            |package sample;
-            |public class BaseClass2 extends BaseClass1 {
-            |    void x() {}
-            |}
-            |
-            |/src/main/java/sample/X.java
-            |package sample;
-            |public class X extends BaseClass2 {
-            |    void x() { }
-            |}
-            |
-            |/src/main/java/sample/package-info.java
-            |/**
-            | * Here comes description from package-info
-            | */
-            |package sample;
-            """.trimMargin(),
-            configuration
-        ) {
-            documentablesMergingStage = { module ->
-                val documentationOfPackage = module.packages.single().documentation.values.single().children.single()
-                    .firstMemberOfType<Text>().body
-                assertEquals(
-                    "Here comes description from package-info", documentationOfPackage
-                )
             }
         }
     }
@@ -740,7 +588,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
     }
 
     @Test
-    fun `should have documentation for synthetic Enum values functions`() {
+    fun `should have type for synthetic Enum values functions`() {
         testInline(
             """
             |/src/main/java/test/JavaEnum.java
@@ -759,34 +607,6 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 assertNotNull(kotlinEnum)
 
                 val valuesFunction = kotlinEnum.functions.single { it.name == "values" }
-
-                val expectedDocumentation = DocumentationNode(listOf(
-                    Description(
-                        CustomDocTag(
-                            children = listOf(
-                                P(listOf(
-                                    Text(
-                                        "Returns an array containing the constants of this enum type, " +
-                                                "in the order they're declared. This method may be used to " +
-                                                "iterate over the constants."
-                                    ),
-                                ))
-                            ),
-                            name = MARKDOWN_ELEMENT_FILE_NAME
-                        )
-                    ),
-                    Return(
-                        CustomDocTag(
-                            children = listOf(
-                                P(listOf(
-                                    Text("an array containing the constants of this enum type, in the order they're declared")
-                                ))
-                            ),
-                            name = MARKDOWN_ELEMENT_FILE_NAME
-                        )
-                    )
-                ))
-                assertEquals(expectedDocumentation, valuesFunction.documentation.values.single())
 
                 val expectedValuesType = GenericTypeConstructor(
                     dri = DRI(
@@ -811,7 +631,7 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
     }
 
     @Test
-    fun `should have documentation for synthetic Enum valueOf functions`() {
+    fun `should have types for synthetic Enum valueOf functions`() {
         testInline(
             """
             |/src/main/java/test/JavaEnum.java
@@ -830,51 +650,6 @@ class DefaultPsiToDocumentableTranslatorTest : BaseAbstractTest() {
                 assertNotNull(javaEnum)
 
                 val valueOfFunction = javaEnum.functions.single { it.name == "valueOf" }
-
-                val expectedDocumentation = DocumentationNode(listOf(
-                    Description(
-                        CustomDocTag(
-                            children = listOf(
-                                P(listOf(
-                                    Text(
-                                        "Returns the enum constant of this type with the " +
-                                                "specified name. The string must match exactly an identifier used " +
-                                                "to declare an enum constant in this type. (Extraneous whitespace " +
-                                                "characters are not permitted.)"
-                                    )
-                                ))
-                            ),
-                            name = MARKDOWN_ELEMENT_FILE_NAME
-                        )
-                    ),
-                    Return(
-                        root = CustomDocTag(
-                            children = listOf(
-                                P(listOf(
-                                    Text("the enum constant with the specified name")
-                                ))
-                            ),
-                            name = MARKDOWN_ELEMENT_FILE_NAME
-                        )
-                    ),
-                    Throws(
-                        name = "java.lang.IllegalArgumentException",
-                        exceptionAddress = DRI(
-                            packageName = "java.lang",
-                            classNames = "IllegalArgumentException",
-                            target = PointingToDeclaration
-                        ),
-                        root = CustomDocTag(
-                            children = listOf(
-                                P(listOf(
-                                    Text("if this enum type has no constant with the specified name")
-                                ))
-                            ),
-                            name = MARKDOWN_ELEMENT_FILE_NAME
-                        )
-                    ),
-                ))
-                assertEquals(expectedDocumentation, valueOfFunction.documentation.values.single())
 
                 val expectedValueOfType = GenericTypeConstructor(
                     dri = DRI(

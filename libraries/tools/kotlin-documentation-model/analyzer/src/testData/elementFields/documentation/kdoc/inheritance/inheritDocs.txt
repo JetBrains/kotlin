@@ -1,0 +1,48 @@
+fragment main
+fun b(): E [inheritors/A/b/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]
+
+fun getA(): Int [inheritors/A/getA/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]
+
+val a: Int [inheritors/A/a/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]
+
+fun b(): E [inheritors/B/b/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]
+
+fun getA(): Int [inheritors/B/getA/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]
+
+val a: Int [inheritors/B/a/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some text"
+  }
+]

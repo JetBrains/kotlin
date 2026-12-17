@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/OrderedListWithNestedBullets/OrderedListWithNestedBullets/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. Outer first\nOuter next line\n2. Outer second\n     1. Middle first\nMiddle next line\n     2. Middle second\n         1. Inner first\nInner next line\n     5. Middle third\n4. Outer third\n\nNew paragraph"
+  }
+]
+
+class OrderedListWithNestedBullets [sample/OrderedListWithNestedBullets///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. Outer first\nOuter next line\n2. Outer second\n     1. Middle first\nMiddle next line\n     2. Middle second\n         1. Inner first\nInner next line\n     5. Middle third\n4. Outer third\n\nNew paragraph"
+  }
+]

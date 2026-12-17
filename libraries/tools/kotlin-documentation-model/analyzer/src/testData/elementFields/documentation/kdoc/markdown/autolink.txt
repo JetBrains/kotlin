@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Autolink/Autolink/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "URLs and URLs in angle brackets will automatically get turned into links.\nhttp://www.example.com or <http://www.example.com> and sometimes\nexample.com (but not on Github, for example)."
+  }
+]
+
+class Autolink [sample/Autolink///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "URLs and URLs in angle brackets will automatically get turned into links.\nhttp://www.example.com or <http://www.example.com> and sometimes\nexample.com (but not on Github, for example)."
+  }
+]

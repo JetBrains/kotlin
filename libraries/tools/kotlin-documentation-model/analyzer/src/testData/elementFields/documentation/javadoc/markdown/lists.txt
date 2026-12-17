@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Unordered Lists\n- Item 1\n- Item 2\n  - Subitem 2.1\n  - Subitem 2.2\n- Item 3\n\nYou can also use asterisks or plus signs:\n* Item A\n* Item B\n+ Item X\n+ Item Y\n\n## Ordered Lists\n1. First item\n2. Second item\n   1. Subitem 2.1\n   2. Subitem 2.2\n3. Third item"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Unordered Lists\n- Item 1\n- Item 2\n  - Subitem 2.1\n  - Subitem 2.2\n- Item 3\n\nYou can also use asterisks or plus signs:\n* Item A\n* Item B\n+ Item X\n+ Item Y\n\n## Ordered Lists\n1. First item\n2. Second item\n   1. Subitem 2.1\n   2. Subitem 2.2\n3. Third item"
+  }
+]

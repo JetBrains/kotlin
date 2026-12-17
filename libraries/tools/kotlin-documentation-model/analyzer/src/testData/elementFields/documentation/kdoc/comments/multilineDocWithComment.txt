@@ -1,0 +1,16 @@
+fragment main
+fun getProperty(): String [sample//getProperty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "doc1\n\ndoc2\ndoc3"
+  }
+]
+
+val property: String [sample//property/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "doc1\n\ndoc2\ndoc3"
+  }
+]

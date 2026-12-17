@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Heading 1\n## Heading 2\n### Heading 3\n#### Heading 4\n##### Heading 5\n###### Heading 6\n\nAlternatively, you can use the following syntax for heading 1 and 2:\n\nHeading 1\n=========\n\nHeading 2\n---------"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Heading 1\n## Heading 2\n### Heading 3\n#### Heading 4\n##### Heading 5\n###### Heading 6\n\nAlternatively, you can use the following syntax for heading 1 and 2:\n\nHeading 1\n=========\n\nHeading 2\n---------"
+  }
+]

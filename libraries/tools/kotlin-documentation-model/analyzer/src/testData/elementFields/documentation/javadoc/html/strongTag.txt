@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "An example of using strong tag: <strong>some text</strong>"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "An example of using strong tag: <strong>some text</strong>"
+  }
+]

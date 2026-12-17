@@ -1,0 +1,8 @@
+fragment main
+package org.jetbrains.dokka.pckg.docs.test [org.jetbrains.dokka.pckg.docs.test////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is my test description for the package `org.jetbrains.dokka.pckg.docs.test`,\nwhich contains only one file named TestFile.kt. It has one empty class."
+  }
+]

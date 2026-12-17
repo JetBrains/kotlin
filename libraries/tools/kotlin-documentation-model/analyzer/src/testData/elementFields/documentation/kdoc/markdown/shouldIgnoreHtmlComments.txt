@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/HtmlComments/HtmlComments/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Example <!--- not visible in header --> Kdoc\n<!-- not visible alone -->\nPre <!--- not visible --> visible"
+  }
+]
+
+class HtmlComments [sample/HtmlComments///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Example <!--- not visible in header --> Kdoc\n<!-- not visible alone -->\nPre <!--- not visible --> visible"
+  }
+]

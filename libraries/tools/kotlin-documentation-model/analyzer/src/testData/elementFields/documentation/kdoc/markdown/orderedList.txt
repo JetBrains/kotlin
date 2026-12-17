@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/OrderedList/OrderedList/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. list item 1\n2. list item 2"
+  }
+]
+
+class OrderedList [sample/OrderedList///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1. list item 1\n2. list item 2"
+  }
+]

@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/CodeBlockFromIndent/CodeBlockFromIndent/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Here is some example how to use conditional instructions:\n\n    val x = 1\n    val y = 2\n    if (x == 1) {\n        println(y)\n    }"
+  }
+]
+
+class CodeBlockFromIndent [sample/CodeBlockFromIndent///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Here is some example how to use conditional instructions:\n\n    val x = 1\n    val y = 2\n    if (x == 1) {\n        println(y)\n    }"
+  }
+]

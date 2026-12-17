@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/HardLineBreak/HardLineBreak/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple test of string\\\nNext line"
+  }
+]
+
+class HardLineBreak [sample/HardLineBreak///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple test of string\\\nNext line"
+  }
+]

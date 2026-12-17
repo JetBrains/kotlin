@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/CodeBlockWithAngleBrackets/CodeBlockWithAngleBrackets/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Here is the code block:\n```\nx > y\nand\ny < x\n```"
+  }
+]
+
+class CodeBlockWithAngleBrackets [sample/CodeBlockWithAngleBrackets///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Here is the code block:\n```\nx > y\nand\ny < x\n```"
+  }
+]

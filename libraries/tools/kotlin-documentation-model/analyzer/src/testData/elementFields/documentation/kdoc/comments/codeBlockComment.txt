@@ -1,0 +1,32 @@
+fragment main
+fun getProp1(): String [sample//getProp1/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```brainfuck\n++++++++++[>+++++++>++++++++++>+++>+<<<<-]>++.>+.+++++++..+++.>++.<<+++++++++++++++.>.+++.------.--------.>+.>.\n```"
+  }
+]
+
+val prop1: String [sample//prop1/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```brainfuck\n++++++++++[>+++++++>++++++++++>+++>+<<<<-]>++.>+.+++++++..+++.>++.<<+++++++++++++++.>.+++.------.--------.>+.>.\n```"
+  }
+]
+
+fun getProp2(): String [sample//getProp2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```\na + b - c\n```"
+  }
+]
+
+val prop2: String [sample//prop2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```\na + b - c\n```"
+  }
+]

@@ -1,0 +1,21 @@
+fragment main
+fun doc(): Unit [sample/Overloads/doc/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "link: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Overloads/foo/#int/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "n"
+      }
+    ]
+  }
+]

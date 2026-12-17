@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/UnorderedListWithStrong/UnorderedListWithStrong/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "* list **item** 1\ncontinue 1\n* list __item__ 2\ncontinue 2"
+  }
+]
+
+class UnorderedListWithStrong [sample/UnorderedListWithStrong///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "* list **item** 1\ncontinue 1\n* list __item__ 2\ncontinue 2"
+  }
+]

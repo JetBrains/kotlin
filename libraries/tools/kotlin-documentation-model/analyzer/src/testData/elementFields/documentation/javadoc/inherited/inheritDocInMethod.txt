@@ -1,0 +1,68 @@
+fragment main
+fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample super method"
+  }
+]
+fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "super string"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/RuntimeException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "super throws"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/String///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "super see"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "deprecated",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "super deprecated"
+      }
+    ]
+  }
+]
+
+fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample sub method. "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]

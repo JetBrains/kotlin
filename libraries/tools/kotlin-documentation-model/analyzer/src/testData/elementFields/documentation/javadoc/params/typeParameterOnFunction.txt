@@ -1,0 +1,15 @@
+fragment main
+fun something(bar: Bar!): Unit [sample/Foo/something/#Bar/PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "type parameter,\n  long type parameter description"
+  }
+]
+fun something(bar: Bar!): Unit [sample/Foo/something/#Bar/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "function"
+  }
+]

@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Date2/Date2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<pre class=\"prettyprint\">\n &lt;androidx.fragment.app.FragmentContainerView\n        xmlns:android=\"http://schemas.android.com/apk/res/android\"\n        xmlns:app=\"http://schemas.android.com/apk/res-auto\"\n        android:id=\"@+id/fragment_container_view\"\n        android:layout_width=\"match_parent\"\n        android:layout_height=\"match_parent\"&gt;\n &lt;/androidx.fragment.app.FragmentContainerView&gt;\n </pre>"
+  }
+]
+
+class Date2 [sample/Date2///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<pre class=\"prettyprint\">\n &lt;androidx.fragment.app.FragmentContainerView\n        xmlns:android=\"http://schemas.android.com/apk/res/android\"\n        xmlns:app=\"http://schemas.android.com/apk/res-auto\"\n        android:id=\"@+id/fragment_container_view\"\n        android:layout_width=\"match_parent\"\n        android:layout_height=\"match_parent\"&gt;\n &lt;/androidx.fragment.app.FragmentContainerView&gt;\n </pre>"
+  }
+]

@@ -1,0 +1,25 @@
+fragment main
+interface Subclass [sample/Subclass///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Subclass docs. "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " End of subclass docs"
+  }
+]
+
+interface SuperInterface [sample/SuperInterface///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Super super docs"
+  }
+]

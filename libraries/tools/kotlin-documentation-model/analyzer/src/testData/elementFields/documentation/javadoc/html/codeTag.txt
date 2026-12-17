@@ -1,0 +1,106 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Identifies calls to "
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "assertThat"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n\n"
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": " Set<String> s; System.out.println(\"s1 = \" + s); "
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n <pre>"
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": " Set<String> s2; System.out         .println(\"s2 = \" + s2); "
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "</pre>"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Identifies calls to "
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "assertThat"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ".\n\n"
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": " Set<String> s; System.out.println(\"s1 = \" + s); "
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "\n <pre>"
+  },
+  {
+    "kind": "tag",
+    "name": "code",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": " Set<String> s2; System.out         .println(\"s2 = \" + s2); "
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "</pre>"
+  }
+]
