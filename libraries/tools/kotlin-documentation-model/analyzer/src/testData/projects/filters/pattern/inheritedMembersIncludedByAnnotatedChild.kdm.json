@@ -73,20 +73,7 @@
           "isError": false,
           "mappedTo": null,
           "typeParameters": [],
-          "superTypes": [
-            {
-              "kind": "classLike",
-              "qualifiers": [
-                {
-                  "name": "Base",
-                  "typeArguments": []
-                }
-              ],
-              "classLikeId": "test/Base///PointingToDeclaration/",
-              "isMarkedNullable": false,
-              "annotations": []
-            }
-          ],
+          "superTypes": [],
           "declarations": [
             "test/Child/Child/#/PointingToDeclaration/",
             "test/Child/own/#/PointingToDeclaration/",
@@ -187,27 +174,6 @@
           "since": null,
           "deprecated": null,
           "throws": [],
-          "annotations": []
-        },
-        "test/Base///PointingToDeclaration/": {
-          "kind": "class",
-          "name": "Base",
-          "classKind": "CLASS",
-          "isCompanion": false,
-          "isData": false,
-          "isValue": false,
-          "isFun": false,
-          "isInner": false,
-          "isExternal": false,
-          "isError": false,
-          "mappedTo": null,
-          "typeParameters": [],
-          "superTypes": [],
-          "declarations": [],
-          "visibility": "PUBLIC",
-          "modality": "OPEN",
-          "since": null,
-          "deprecated": null,
           "annotations": []
         }
       }
