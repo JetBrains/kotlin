@@ -189,10 +189,20 @@ class KonanIrLinker(
         }
 
         override fun visitFunctionReference(expression: IrFunctionReference) {
-            (expression.symbol as? IrSimpleFunctionSymbol)?.let {
-                visitInlineableCall(it)
-            }
+            visitInlineableCall(expression.symbol)
             super.visitFunctionReference(expression)
+        }
+
+        override fun visitPropertyReference(expression: IrPropertyReference) {
+            visitInlineableCall(expression.getter)
+            visitInlineableCall(expression.setter)
+            super.visitPropertyReference(expression)
+        }
+
+        private fun visitInlineableCall(symbol: IrFunctionSymbol?) {
+            if (symbol is IrSimpleFunctionSymbol) {
+                visitInlineableCall(symbol)
+            }
         }
 
         private fun visitInlineableCall(symbol: IrSimpleFunctionSymbol) {
