@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.build.foreign.registerForeignClassUsageTasks
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.testFederation.testFederation
 
@@ -5,6 +6,7 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("kotlin-git.gradle-build-conventions.foreign-class-usage-checker")
     id("java-test-fixtures")
     id("test-data-manager")
     id("test-inputs-check")
@@ -37,6 +39,10 @@ dependencies {
     jvmAbiGenPlugin(project(":plugins:jvm-abi-gen"))
 }
 
+private val unstableNonPublicMarkers = listOf(
+    "org.jetbrains.kotlin.analysis.api.KaImplementationDetail",
+)
+
 kotlin {
     explicitApi()
 
@@ -52,9 +58,7 @@ kotlin {
         referenceDumpDir = File("api-unstable")
 
         filters {
-            exclude.annotatedWith.addAll(
-                "org.jetbrains.kotlin.analysis.api.KaImplementationDetail",
-            )
+            exclude.annotatedWith.addAll(unstableNonPublicMarkers)
         }
     }
 }
@@ -109,4 +113,10 @@ projectTests {
     testData(project(":analysis:analysis-api").isolated, "testData")
     testData(project(":analysis:low-level-api-fir").isolated, "testData/resolveToFirSymbolPsiClass")
     testData(project(":analysis:low-level-api-fir").isolated, "testData/getOrBuildFirBinary")
+}
+
+registerForeignClassUsageTasks(nameSuffix = "Unstable") {
+    outputFile = file("api-unstable/analysis-api-standalone.foreign")
+    ignoredPackages.add("org.jetbrains.kotlin.analysis.api")
+    nonPublicMarkers.addAll(unstableNonPublicMarkers)
 }
