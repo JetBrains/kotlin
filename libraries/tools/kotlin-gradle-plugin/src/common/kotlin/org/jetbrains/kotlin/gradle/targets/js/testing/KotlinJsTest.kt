@@ -112,7 +112,7 @@ internal constructor(
     fun useMocha() = useMocha {}
     fun useMocha(body: KotlinMocha.() -> Unit) =
         if (compilation.wasmTarget == null) {
-            use(KotlinMocha(compilation, path), body)
+            use(KotlinMocha(compilation, path, this), body)
         } else {
             logger.warn("Mocha test framework for Wasm target is not supported. For KotlinWasmNode used")
             testFramework
@@ -127,7 +127,7 @@ internal constructor(
     fun useKarma() = useKarma {}
     fun useKarma(body: KotlinKarma.() -> Unit): KotlinKarma =
         use(
-            KotlinKarma(compilation, path, objects),
+            KotlinKarma(compilation, path, objects, this),
             body
         )
 

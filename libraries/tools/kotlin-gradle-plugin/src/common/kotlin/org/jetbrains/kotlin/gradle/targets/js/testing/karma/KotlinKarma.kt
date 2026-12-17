@@ -28,15 +28,14 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
 import org.jetbrains.kotlin.gradle.targets.js.internal.parseNodeJsStackTraceAsJvm
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmToolingDir
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin.Companion.kotlinNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.testing.*
-import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.utils.appendLine
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.getValue
@@ -46,13 +45,13 @@ import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.slf4j.Logger
 import java.io.File
 import java.io.PrintWriter
-import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin.Companion.kotlinNodeJsEnvSpec as wasmKotlinNodeJsEnvSpec
 
 class KotlinKarma internal constructor(
     @Transient
     override val compilation: KotlinJsIrCompilation,
     private val basePath: String,
     private val objects: ObjectFactory,
+    kotlinJsTest: KotlinJsTest,
 ) : KotlinJsTestFramework {
 
     @Transient
@@ -65,11 +64,11 @@ class KotlinKarma internal constructor(
         compilation.npmVersions()
     }
 
-    @Transient
-    private val nodeJsEnvSpec: BaseNodeJsEnvSpec = compilation.webTargetVariant(
-        { project.kotlinNodeJsEnvSpec },
-        { project.wasmKotlinNodeJsEnvSpec },
-    )
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+
+    override val frameworkTaskInputs: Any get() = nodeJsFacade
+
+    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
 
     private val config: KarmaConfig = KarmaConfig()
     private val requiredDependencies = mutableSetOf<RequiredKotlinJsDependency>()
@@ -91,8 +90,6 @@ class KotlinKarma internal constructor(
 
     override val workingDir: Provider<Directory>
         get() = npmProjectDir
-
-    override val executable: Provider<String> = nodeJsEnvSpec.executable
 
     @Deprecated("No longer used. Scheduled for removal in Kotlin 2.7.")
     override fun getPath() = "$basePath:kotlinKarma"

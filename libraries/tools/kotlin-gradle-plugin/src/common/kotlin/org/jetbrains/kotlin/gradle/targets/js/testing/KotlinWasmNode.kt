@@ -12,11 +12,11 @@ import org.jetbrains.kotlin.gradle.internal.testing.TCServiceMessagesTestExecuti
 import org.jetbrains.kotlin.gradle.targets.js.*
 import org.jetbrains.kotlin.gradle.targets.js.internal.parseNodeJsStackTraceAsJvm
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin.Companion.kotlinNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions
-import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin.Companion.kotlinNodeJsEnvSpec as wasmKotlinNodeJsEnvSpec
 
 internal class KotlinWasmNode(
     kotlinJsTest: KotlinJsTest,
@@ -28,13 +28,13 @@ internal class KotlinWasmNode(
     @Transient
     override val compilation: KotlinJsIrCompilation = kotlinJsTest.compilation
 
-    @Transient
-    private val nodeJsEnvSpec = compilation.webTargetVariant(
-        { compilation.project.kotlinNodeJsEnvSpec },
-        { compilation.project.wasmKotlinNodeJsEnvSpec },
-    )
-
     private val projectLayout = kotlinJsTest.project.layout
+
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+
+    override val frameworkTaskInputs: KotlinNodeJsFacade get() = nodeJsFacade
+
+    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
 
     override val workingDir: Provider<Directory> =
         if (compilation.target.wasmTargetType != KotlinWasmTargetType.WASI) {
@@ -42,8 +42,6 @@ internal class KotlinWasmNode(
         } else {
             projectLayout.dir(kotlinJsTest.inputFileProperty.asFile.map { it.parentFile })
         }
-
-    override val executable: Provider<String> = nodeJsEnvSpec.executable
 
     override fun createTestExecutionSpec(
         task: KotlinJsTest,

@@ -15,12 +15,13 @@ import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.internal.parseNodeJsStackTraceAsJvm
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.npmVersions
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin.Companion.kotlinNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTestFramework
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinTestRunnerCliArgs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.getValue
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions
@@ -29,6 +30,7 @@ class KotlinMocha internal constructor(
     @Transient
     override val compilation: KotlinJsIrCompilation,
     private val basePath: String,
+    kotlinJsTest: KotlinJsTest,
 ) : KotlinJsTestFramework {
 
     @Transient
@@ -41,13 +43,15 @@ class KotlinMocha internal constructor(
 
     private val npmProjectDir by project.provider { npmProject.dir }
 
-    @Transient
-    private val nodeJs = project.kotlinNodeJsEnvSpec
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+
+    override val frameworkTaskInputs: Any get() = nodeJsFacade
+
+    /** Node.js executable */
+    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
 
     override val workingDir: Provider<Directory>
         get() = npmProjectDir
-
-    override val executable: Provider<String> = nodeJs.executable
 
     override val settingsState: String
         get() = "mocha"
