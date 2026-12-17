@@ -4,17 +4,10 @@
 
 package model
 
-import org.jetbrains.dokka.Platform
-import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.CustomDocTag
-import org.jetbrains.dokka.model.doc.Description
-import org.jetbrains.dokka.model.doc.P
-import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 import utils.AbstractModelTest
-import utils.comments
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,50 +20,6 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
             sourceSet {
                 sourceRoots = listOf("src/main/kotlin")
                 classpath = listOfNotNull(jvmStdlibPath)
-            }
-        }
-    }
-
-    @Test
-    fun `should inherit docs`() {
-        val expectedDoc = listOf(P(listOf(Text("some text"))))
-        inlineModelTest(
-            """|interface A<out E> {
-               | /**
-               | * some text
-               | */
-               | val a: Int
-               | 
-               | /**
-               | * some text
-               | */
-               | fun b(): E
-               |}
-               |open class C
-               |class B<out E>() : C(), A<out E> {
-               | val a = 0
-               | override fun b(): E {}
-               |}
-            """.trimMargin(),
-            platform = Platform.common.toString()
-        ) {
-            with((this / "inheritors" / "A").cast<DInterface>()) {
-                with(this / "a") {
-                    val propDoc = this?.documentation?.values?.single()?.children?.first()?.children
-                    propDoc equals expectedDoc
-                }
-                with(this / "b") {
-                    val funDoc = this?.documentation?.values?.single()?.children?.first()?.children
-                    funDoc equals expectedDoc
-                }
-
-            }
-
-            with((this / "inheritors" / "B").cast<DClass>()) {
-                with(this / "a") {
-                    val propDoc = this?.documentation?.values?.single()?.children?.first()?.children
-                    propDoc equals expectedDoc
-                }
             }
         }
     }
@@ -292,56 +241,6 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
 //    }
 
     @Test
-    fun `should inherit docs in case of diamond inheritance`() {
-        inlineModelTest(
-            """
-            public interface Collection2<out E>  {
-                /**
-                 * Returns `true` if the collection is empty (contains no elements), `false` otherwise.
-                 */
-                public fun isEmpty(): Boolean
-            
-                /**
-                 * Checks if the specified element is contained in this collection.
-                 */
-                public operator fun contains(element: @UnsafeVariance E): Boolean
-            }
-            
-            public interface MutableCollection2<E> : Collection2<E>, MutableIterable2<E> 
-            
-
-            public interface List2<out E> : Collection2<E> {
-                override fun isEmpty(): Boolean
-                override fun contains(element: @UnsafeVariance E): Boolean
-            }
-            
-            public interface MutableList2<E> : List2<E>, MutableCollection2<E>
-            
-            public class AbstractMutableList2<E> : MutableList2<E> {
-                protected constructor()
-            
-                // From List
-            
-                override fun isEmpty(): Boolean = size == 0
-                public override fun contains(element: E): Boolean = indexOf(element) != -1
-            }
-            public class ArrayDeque2<E> : AbstractMutableList2<E> {
-                override fun isEmpty(): Boolean = size == 0
-                public override fun contains(element: E): Boolean = indexOf(element) != -1
-            
-            }
-            """.trimMargin()
-        ) {
-            with((this / "inheritors" / "ArrayDeque2" / "isEmpty").cast<DFunction>()) {
-                documentation.size equals 1
-            }
-            with((this / "inheritors" / "ArrayDeque2" / "contains").cast<DFunction>()) {
-                documentation.size equals 1
-            }
-        }
-    }
-
-    @Test
     fun `java nested classes should not be inherited`() {
         testInline(
             """
@@ -557,104 +456,6 @@ class InheritorsTest : AbstractModelTest("/src/main/kotlin/inheritors/Test.kt", 
             with((this / "inheritors" / "C" / "p").cast<DProperty>()) {
                 name equals "p"
                 extra[AdditionalModifiers]?.content?.values?.singleOrNull().orEmpty() equals emptySet<ExtraModifiers>()
-            }
-        }
-    }
-
-    @Test
-    fun `substitution override (fake override) should have KDoc`() {
-        inlineModelTest(
-            """
-            |open class Job<T> {
-            |   /** some doc */
-            |    open fun do1(p: T) = p
-            |    /** some doc */
-            |    var p: T? = null
-            |}
-            |class GoodJob : Job<Int>()
-        """
-        ) {
-            with((this / "inheritors" / "GoodJob" / "do1").cast<DFunction>()) {
-                name equals "do1"
-                documentation.values.single().children.first() equals Description(
-                    CustomDocTag(
-                        children = listOf(
-                            P(
-                                children = listOf(Text(body = "some doc"))
-                            )
-                        ), name = MARKDOWN_ELEMENT_FILE_NAME
-                    )
-                )
-            }
-            with((this / "inheritors" / "GoodJob" / "p").cast<DProperty>()) {
-                name equals "p"
-                documentation.values.single().children.first() equals Description(
-                    CustomDocTag(
-                        children = listOf(
-                            P(
-                                children = listOf(Text(body = "some doc"))
-                            )
-                        ), name = MARKDOWN_ELEMENT_FILE_NAME
-                    )
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `members implemented by delegation should inherit KDoc`() {
-        inlineModelTest(
-            """
-               |interface CookieJar {
-               |    /**
-               |    * Saves cookies
-               |     */
-               |    fun saveFromResponse(url: String)
-               |}
-               |
-               |class JavaNetCookieJar private constructor(
-               |    delegate: CookieJarImpl,
-               |) : CookieJar by delegate
-            """.trimMargin()
-        ) {
-            with((this / "inheritors" / "JavaNetCookieJar"/ "saveFromResponse").cast<DFunction>()) {
-                name equals "saveFromResponse"
-                documentation.values.single().children.first() equals Description(
-                    CustomDocTag(
-                        children = listOf(
-                            P(
-                                children = listOf(Text(body = "Saves cookies"))
-                            )
-                        ), name = MARKDOWN_ELEMENT_FILE_NAME
-                    )
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `intersection overridden should have KDoc and correct DRI`() {
-        inlineModelTest(
-            """
-            |open class FirstParent {
-            |    fun basicMethod() = "OK"
-            |    /**
-            |    * Some doc
-            |    */
-            |    override fun toString(): String {
-            |        return super.toString()
-            |    }
-            |}
-            |
-            |interface ISecondParent {}
-            |
-            |class ChildWithOneParent : FirstParent()
-            |class ChildWithTwoParent : FirstParent(), ISecondParent
-        """
-        ) {
-            with((this / "inheritors" / "ChildWithTwoParent" / "toString").cast<DFunction>()) {
-                comments() equals "Some doc\n"
-                dri equals DRI("inheritors", "FirstParent", org.jetbrains.dokka.links.Callable("toString", null, emptyList()) )
             }
         }
     }

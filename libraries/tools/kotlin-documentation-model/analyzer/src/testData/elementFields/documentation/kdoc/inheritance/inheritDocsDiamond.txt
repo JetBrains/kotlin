@@ -1,0 +1,64 @@
+fragment main
+fun isEmpty(): Boolean [inheritors/Collection2/isEmpty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns `true` if the collection is empty (contains no elements), `false` otherwise."
+  }
+]
+
+fun contains(element: E): Boolean [inheritors/Collection2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Checks if the specified element is contained in this collection."
+  }
+]
+
+fun isEmpty(): Boolean [inheritors/List2/isEmpty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns `true` if the collection is empty (contains no elements), `false` otherwise."
+  }
+]
+
+fun contains(element: E): Boolean [inheritors/List2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Checks if the specified element is contained in this collection."
+  }
+]
+
+fun isEmpty(): Boolean [inheritors/AbstractMutableList2/isEmpty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns `true` if the collection is empty (contains no elements), `false` otherwise."
+  }
+]
+
+fun contains(element: E): Boolean [inheritors/AbstractMutableList2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Checks if the specified element is contained in this collection."
+  }
+]
+
+fun isEmpty(): Boolean [inheritors/ArrayDeque2/isEmpty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns `true` if the collection is empty (contains no elements), `false` otherwise."
+  }
+]
+
+fun contains(element: E): Boolean [inheritors/ArrayDeque2/contains/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Checks if the specified element is contained in this collection."
+  }
+]
