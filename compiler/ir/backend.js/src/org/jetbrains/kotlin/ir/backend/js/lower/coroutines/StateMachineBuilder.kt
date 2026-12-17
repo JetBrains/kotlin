@@ -42,7 +42,7 @@ class SuspendState(type: IrType) {
 
 private var IrComposite.suspendState: SuspendState? by irAttribute(copyByDefault = false)
 
-class LoopStates(val headState: SuspendState, val exitState: SuspendState, val continueState: SuspendState)
+data class LoopStates(val headState: SuspendState, val exitState: SuspendState, val continueState: SuspendState)
 
 data class TryState(val tryState: SuspendState, val catchState: SuspendState)
 
