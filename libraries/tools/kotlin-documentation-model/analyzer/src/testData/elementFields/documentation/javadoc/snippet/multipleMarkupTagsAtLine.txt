@@ -1,0 +1,18 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "String s = \"hello\".toUpperCase().trim();"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "String s = \"hello\".toUpperCase().trim();"
+  }
+]
