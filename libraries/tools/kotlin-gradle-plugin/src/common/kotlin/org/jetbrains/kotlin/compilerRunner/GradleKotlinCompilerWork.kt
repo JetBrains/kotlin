@@ -146,7 +146,12 @@ internal class GradleKotlinCompilerWork @Inject constructor(
             }
         }
 
-        if (config.compilerExecutionSettings.strategy == KotlinCompilerExecutionStrategy.DAEMON) {
+        val executionStrategy = config.compilerExecutionSettings.strategy
+        if (executionStrategy == KotlinCompilerExecutionStrategy.NATIVE_DAEMON) {
+            throw FailedCompilationException(nativeDaemonRequiresBuildToolsApiMessage)
+        }
+
+        if (executionStrategy == KotlinCompilerExecutionStrategy.DAEMON) {
             try {
                 return compileWithDaemon(messageCollector) to KotlinCompilerExecutionStrategy.DAEMON
             } catch (e: Throwable) {
@@ -162,7 +167,7 @@ internal class GradleKotlinCompilerWork @Inject constructor(
         }
 
         val isGradleDaemonUsed = System.getProperty("org.gradle.daemon")?.let(String::toBoolean)
-        return if (config.compilerExecutionSettings.strategy == KotlinCompilerExecutionStrategy.IN_PROCESS ||
+        return if (executionStrategy == KotlinCompilerExecutionStrategy.IN_PROCESS ||
             isGradleDaemonUsed == false
         ) {
             compileInProcess(messageCollector) to KotlinCompilerExecutionStrategy.IN_PROCESS

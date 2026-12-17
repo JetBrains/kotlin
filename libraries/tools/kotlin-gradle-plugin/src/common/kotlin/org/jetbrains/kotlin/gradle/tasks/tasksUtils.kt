@@ -32,6 +32,16 @@ internal const val kotlinDaemonOOMHelperMessage = "Not enough memory to run comp
 internal const val kotlinInProcessOOMHelperMessage = "Not enough memory to run compilation. " +
         " Try to increase it via 'gradle.properties':\norg.gradle.jvmargs=-Xmx<size>"
 
+internal const val kotlinNativeImageDaemonOOMHelperMessage =
+    "Not enough memory to run compilation. The native image daemon does not support JVM arguments. " +
+            "Kotlin Gradle plugin uses the '-Xmx' value from 'kotlin.daemon.jvmargs' as the native image daemon maximum heap size. " +
+            "Try to increase it via 'gradle.properties':\nkotlin.daemon.jvmargs=-Xmx<size>. " +
+            "The native image daemon supports a maximum heap size up to 31g."
+
+internal const val nativeDaemonRequiresBuildToolsApiMessage =
+    "The 'native-daemon' Kotlin compiler execution strategy requires compilation via Build Tools API. " +
+            "Enable Build Tools API for the compilation, or use the 'daemon' or 'in-process' execution strategy."
+
 private const val kotlinDaemonCrashedMessage =
     "Connection to the Kotlin daemon has been unexpectedly lost. This might be caused by the daemon being killed by another process or the operating system, or by JVM crash."
 
@@ -75,6 +85,7 @@ private fun OOMErrorException(executionStrategy: KotlinCompilerExecutionStrategy
     val exceptionMessage = when (executionStrategy) {
         KotlinCompilerExecutionStrategy.DAEMON -> kotlinDaemonOOMHelperMessage
         KotlinCompilerExecutionStrategy.IN_PROCESS -> kotlinInProcessOOMHelperMessage
+        KotlinCompilerExecutionStrategy.NATIVE_DAEMON -> kotlinNativeImageDaemonOOMHelperMessage
     }
     return OOMErrorException(exceptionMessage)
 }

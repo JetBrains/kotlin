@@ -21,6 +21,9 @@ internal enum class CompilerVersionTrait(
     // Compiler logs bad flags via logger.error("Invalid argument: -foo") and returns COMPILATION_ERROR, skipping renderer.
     // Older compilers throw CompilerArgumentsParseException instead; changed in f196595a7dbf (KT-85504).
     COMPILER_LOGS_ARGUMENT_ERRORS(since = KotlinReleaseVersion(2, 4, 20)),
+
+    // BTA provides ExecutionPolicy.NativeImageDaemon; older versions throw from nativeImageDaemonExecutionPolicyBuilder.
+    COMPILER_SUPPORTS_NATIVE_IMAGE_DAEMON(since = KotlinReleaseVersion(2, 5, 20)),
     ;
 
     fun appliesTo(compilerVersion: KotlinReleaseVersion): Boolean =
