@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.tasks.wrapAndRethrowCompilationException
 import java.io.ByteArrayInputStream
 import java.io.ObjectInputStream
+import java.nio.file.Path
 
 internal class BtaCompilerRunner<T : BaseCompilationOperation.Builder>(
     private val metrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,
@@ -28,6 +29,7 @@ internal class BtaCompilerRunner<T : BaseCompilationOperation.Builder>(
         executionStrategy: KotlinCompilerExecutionStrategy,
         log: KotlinLogger,
         compilerMessageRenderer: ProblemsApiCompilerMessageRenderer,
+        nativeImageDistPath: Path? = null,
     ): Pair<CompilationResult, ExecutionPolicy> {
         try {
             val kotlinToolchains = buildSession.kotlinToolchains
@@ -44,6 +46,15 @@ internal class BtaCompilerRunner<T : BaseCompilationOperation.Builder>(
                     }
                 }
                 KotlinCompilerExecutionStrategy.IN_PROCESS -> kotlinToolchains.createInProcessExecutionPolicy()
+                KotlinCompilerExecutionStrategy.NATIVE_DAEMON -> nativeImageDistPath?.let {
+                    kotlinToolchains.nativeImageDaemonExecutionPolicy(it) {
+                        daemonJvmArgs.findNativeImageDaemonMaxHeapSize()?.let { maxHeapSize ->
+                            this[ExecutionPolicy.NativeImageDaemon.MAX_HEAP_SIZE] = maxHeapSize
+                        }
+                    }
+                } ?: throw KotlinCompilationProcessFailedException(
+                    "Can't start Kotlin native image daemon, because the path to the native image distribution is not specified"
+                )
             }
             return metrics.measure(RUN_COMPILATION) {
                 buildSession.executeOperation(compilationOperation, executionConfig, log) to executionConfig
@@ -70,6 +81,11 @@ internal class BtaCompilerRunner<T : BaseCompilationOperation.Builder>(
         compilationOperationBuilder[BaseCompilationOperation.GENERATE_COMPILER_REF_INDEX] = generateCompilerRefIndex
     }
 }
+
+private fun List<String>.findNativeImageDaemonMaxHeapSize(): String? =
+    lastOrNull { it.startsWith("Xmx", ignoreCase = true) }
+        ?.substringAfter("Xmx")
+        ?.takeIf { it.isNotEmpty() }
 
 private fun extractMetrics(
     metrics: BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>,

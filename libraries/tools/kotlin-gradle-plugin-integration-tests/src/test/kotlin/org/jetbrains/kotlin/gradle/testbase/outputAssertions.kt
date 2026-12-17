@@ -9,7 +9,9 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
+import org.jetbrains.kotlin.gradle.internals.asFinishLogMessage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import java.util.*
 import kotlin.test.assertEquals
 
@@ -76,6 +78,44 @@ fun BuildResult.assertOutputDoesNotContain(
         |===> End of occurrences
         |
         """.trimMargin()
+    }
+}
+
+/**
+ * Extracts and asserts at least one individual output line contains [expectedSubstring].
+ *
+ * This is intended for messages that are not represented by Gradle diagnostics or task outcomes.
+ */
+fun BuildResult.assertOutputLineContains(expectedSubstring: String) {
+    val matchingLines = output.lines().filter { it.contains(expectedSubstring) }
+    assert(matchingLines.isNotEmpty()) {
+        printBuildOutput()
+        "Build output does not contain a line with \"$expectedSubstring\". " +
+                "Matching lines: $matchingLines"
+    }
+}
+
+/**
+ * Extracts the compiler execution strategy finish log and asserts it was produced.
+ */
+fun BuildResult.assertExecutionStrategyFinishLog(strategy: KotlinCompilerExecutionStrategy) {
+    val expectedMessage = strategy.asFinishLogMessage
+    val matchingLines = output.lines().filter { it.trim().endsWith(expectedMessage) }
+    assert(matchingLines.isNotEmpty()) {
+        printBuildOutput()
+        "Build output does not contain the '$expectedMessage' finish log line. Matching lines: $matchingLines"
+    }
+}
+
+/**
+ * Extracts the compiler execution strategy finish log and asserts it was not produced.
+ */
+fun BuildResult.assertNoExecutionStrategyFinishLog(strategy: KotlinCompilerExecutionStrategy) {
+    val expectedMessage = strategy.asFinishLogMessage
+    val matchingLines = output.lines().filter { it.trim().endsWith(expectedMessage) }
+    assert(matchingLines.isEmpty()) {
+        printBuildOutput()
+        "Build output contains unexpected '$expectedMessage' finish log lines: $matchingLines"
     }
 }
 

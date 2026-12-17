@@ -96,6 +96,10 @@ internal abstract class AbstractKotlinCompileConfig<TASK : AbstractKotlinCompile
                 .convention(returnValueCheckerMode)
                 .finalizeValueOnRead()
             task.separateKmpCompilation.convention(propertiesProvider.separateKmpCompilation)
+
+            task.nativeImageDistPath
+                .convention(project.isolated.rootProject.projectDirectory.dir(propertiesProvider.nativeImageDistPath))
+                .finalizeValueOnRead()
         }
     }
 
