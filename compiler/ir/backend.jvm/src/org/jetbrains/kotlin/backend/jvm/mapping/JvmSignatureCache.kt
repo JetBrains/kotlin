@@ -51,15 +51,16 @@ class JvmSignatureCache(context: JvmBackendContext) {
         val innerClasses: List<IrClass>,
     )
 
-    // Guarded by `this`.
-    private val recordedInnerClasses = ArrayList<IrClass>()
+    // The classes recorded by the signature that the current thread is mapping.
+    // The list is emptied after each mapping, so that it doesn't keep IR alive in a thread that outlives the compilation.
+    private val recordedInnerClasses: ThreadLocal<ArrayList<IrClass>> = ThreadLocal.withInitial { ArrayList() }
 
     private val typeMapper = object : IrTypeMapper(context) {
         override fun mapType(type: IrType, mode: TypeMappingMode, sw: JvmSignatureWriter?, materialized: Boolean): Type {
             if (materialized) {
                 val irClass = type.classForInnerClassInfo(context.irBuiltIns)
                 if (irClass != null && !irClass.isTopLevelDeclaration) {
-                    recordedInnerClasses.add(irClass)
+                    recordedInnerClasses.get().add(irClass)
                 }
             }
             return super.mapType(type, mode, sw, materialized)
@@ -89,9 +90,14 @@ class JvmSignatureCache(context: JvmBackendContext) {
             recordingInnerClasses { methodSignatureMapper.mapFakeOverrideSignatureSkipGeneric(function) }
         }
 
-    private inline fun <T> recordingInnerClasses(map: () -> T): Signature<T> = synchronized(this) {
-        recordedInnerClasses.clear()
-        val value = map()
-        Signature(value, if (recordedInnerClasses.isEmpty()) emptyList() else ArrayList(recordedInnerClasses))
+    // The type mapper and the signature mapper have no state of their own, so different threads can map signatures at the same time.
+    private inline fun <T> recordingInnerClasses(map: () -> T): Signature<T> {
+        val recorded = recordedInnerClasses.get()
+        try {
+            val value = map()
+            return Signature(value, if (recorded.isEmpty()) emptyList() else ArrayList(recorded))
+        } finally {
+            recorded.clear()
+        }
     }
 }
