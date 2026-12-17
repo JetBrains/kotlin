@@ -162,6 +162,11 @@ class CacheBuilder(
      *  so, conservatively, every one of them is considered affected. A cinterop library however, which is cached monolithically,
      *  doesn't need that: whatever it references is declared by other monolithically cached libraries, and those contribute to
      *  the fingerprint with all their contents.
+     * * The same goes for the clashing declarations (declared by several libraries at once): the code referencing such a declaration
+     *  depends on which of the libraries comes first, and nothing leads the dirty-file analysis from a library which has just started
+     *  declaring it to the code which has been using the declaration of another one. So again, conservatively, consider every cache
+     *  which is a subject of the incremental compilation stale. Supposedly, changing of duplicated signatures happens rarely enough to
+     *  not worry about suboptimality here.
      */
     private fun computeDependenciesFingerprint(library: KotlinLibrary): FingerprintHash {
         val monolithicallyCachedDependencies = config.klibDag.getAllDependencies(library).filter {
@@ -169,7 +174,8 @@ class CacheBuilder(
         }
         return CachedLibraries.computeDependenciesFingerprint(
                 monolithicallyCachedDependencies,
-                unresolvedSignatures = if (library.isCachedPerFile) config.klibDag.unresolvedSignatures else emptySet()
+                unresolvedSignatures = if (library.isCachedPerFile) config.klibDag.unresolvedSignatures else emptySet(),
+                duplicatedSignatures = if (library.isCachedPerFile) config.klibDag.duplicatedSignatures else emptyMap(),
         )
     }
 
@@ -192,7 +198,7 @@ class CacheBuilder(
             metadata.compilerFingerprint != currentCompilerFingerprint ->
                 "was produced by a different compiler version"
             metadata.dependenciesFingerprint != computeDependenciesFingerprint(library) ->
-                "was produced against different dependencies or with a different set of missing declarations"
+                "was produced against different dependencies or with a different set of missing or clashing declarations"
             metadata.newCompanionInitialization != library.newCompanionInitializationEnabled ->
                 "was produced with a different companion initialization order"
             cache is CachedLibraries.Cache.Monolithic
@@ -398,6 +404,10 @@ class CacheBuilder(
         icedLibraries.filter { it in needFullRebuild }.forEach { configuration.reportLog("        ${it.path}") }
         configuration.reportLog("    MISSING DECLARATIONS:")
         config.klibDag.unresolvedSignatures.sorted().forEach { configuration.reportLog("        $it") }
+        configuration.reportLog("    CLASHING DECLARATIONS:")
+        config.klibDag.duplicatedSignatures.entries.sortedBy { it.key }.forEach { [signature, libraryNames] ->
+            configuration.reportLog("        $signature: ${libraryNames.joinToString()}")
+        }
         configuration.reportLog("    ADDED FILES:")
         addedFiles.forEach { configuration.reportLog("        $it") }
         configuration.reportLog("    REMOVED FILES:")
