@@ -329,16 +329,18 @@ class StateMachineBuilder(
     private fun resetExceptionStateIfNeeded(loop: IrLoop) {
 
         /**
-         * First find the nearest try statement following after terminating circle
-         * In case we have tryLoopStack like this
+         * Resets the exception state if `break` or `continue` targeting [loop] jumps out of a `try`.
          *
-         * [try 1] <- current exception state
-         * [loop] <- terminating loop
-         * [try 2] <- enclosing try-catch
+         * The exception state defines which `catch` handles an exception thrown in the state machine. [visitTry] restores it
+         * at the end of the `try` body, but a jump skips that code.
          *
-         * our goal to find [try 2]
+         * For example, for a jump with the following [tryLoopStack] (innermost first):
          *
-         * Second set exception state to either found try's catch block or root catch
+         *     [try 1] <- the jump leaves it, so a reset is needed
+         *     [loop]  <- target of the jump
+         *     [try 2] <- nearest enclosing `try`: its catch block becomes the new exception state
+         *
+         * If there is no `try` between the jump and [loop], the exception state is already correct and is left as is.
          */
 
         var nearestTry: IrExpression? = null
@@ -346,8 +348,8 @@ class StateMachineBuilder(
         var needReset = false
         for (e in tryLoopStack.asReversed()) {
 
-            if (e is IrTry) {
-                needReset = !found
+            if (e is IrTry && !found) {
+                needReset = true
             }
 
             if (e === loop) {
