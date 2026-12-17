@@ -1,0 +1,60 @@
+fragment main
+fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "parent function docs"
+  }
+]
+fun parentFunction(): Unit [sample/Child/parentFunction/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/String///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "for details"
+      }
+    ]
+  }
+]
+
+constructor() [sample/Parent/Parent/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "parent function docs"
+  }
+]
+fun parentFunction(): Unit [sample/Parent/parentFunction/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/String///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "for details"
+      }
+    ]
+  }
+]
+
+class Parent [sample/Parent///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample description from parent"
+  }
+]

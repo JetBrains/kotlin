@@ -1,0 +1,85 @@
+fragment main
+constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parent function docs\n"
+  }
+]
+fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/RuntimeException",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "runtime"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/Exception",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "exception"
+      }
+    ]
+  }
+]
+
+class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(): Unit [sample/ChildInJava/parentFun/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Start "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " end"
+  }
+]
+fun parentFun(): Unit [sample/ChildInJava/parentFun/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/RuntimeException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "Testing "
+      },
+      {
+        "kind": "tag",
+        "name": "inheritDoc",
+        "subject": null
+      }
+    ]
+  }
+]
