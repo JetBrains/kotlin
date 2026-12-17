@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -40,13 +39,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: null
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -125,7 +122,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.FirstEntry
   contextParameters: []
-  contextReceivers: []
   initializer: KaAnonymousObjectSymbol(<local>/<no name provided>)
   isActual: false
   isCompanion: true
@@ -158,7 +154,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.SecondEntry
   contextParameters: []
-  contextReceivers: []
   initializer: null
   isActual: false
   isCompanion: true
@@ -194,7 +189,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -228,13 +222,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: null
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -316,7 +308,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -350,13 +341,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: null
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -376,7 +365,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -443,7 +431,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -493,7 +480,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.ThirdEntry
   contextParameters: []
-  contextReceivers: []
   initializer: KaAnonymousObjectSymbol(<local>/<no name provided>)
   isActual: false
   isCompanion: true
@@ -527,7 +513,6 @@ KaNamedClassSymbol:
   classId: MyEnumClass
   classKind: ENUM_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

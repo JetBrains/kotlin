@@ -6,7 +6,6 @@ callables: 1
     annotations: []
     callableId: test/testFun_generated
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false

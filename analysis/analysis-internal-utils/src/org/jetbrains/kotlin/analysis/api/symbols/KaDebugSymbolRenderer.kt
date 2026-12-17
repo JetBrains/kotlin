@@ -9,7 +9,6 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiPackage
 import org.jetbrains.kotlin.analysis.api.*
 import org.jetbrains.kotlin.analysis.api.annotations.*
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.components.dispatchReceiverType
 import org.jetbrains.kotlin.analysis.api.contracts.description.Context
 import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractEffectDeclaration
@@ -380,7 +379,6 @@ public class KaDebugRenderer(
                 .renderKaContractEffectDeclaration(value, endWithNewLine = false)
             is KaNamedAnnotationValue -> renderNamedConstantValue(value, printer, currentSymbolStack)
             is KaInitializerValue -> renderKaInitializerValue(value, printer)
-            is KaContextReceiver -> renderRegularValue(value, printer, currentSymbolStack)
             is KaFunctionValueParameter -> renderRegularValue(value, printer, currentSymbolStack)
             is KaAnnotation -> renderAnnotationApplication(value, printer, currentSymbolStack)
             is KaAnnotationList -> renderAnnotationsList(value, printer, currentSymbolStack)

@@ -1086,7 +1086,6 @@ KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1115,7 +1114,6 @@ KtCallExpression(691,736): 'unnamed/*explicit regular*/(regular = "str2")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1193,7 +1191,6 @@ KtNameReferenceExpression(691,698): 'unnamed'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1222,7 +1219,6 @@ KtNameReferenceExpression(691,698): 'unnamed'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1318,7 +1314,6 @@ KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1347,7 +1342,6 @@ KtCallExpression(745,788): 'named/*explicit regular*/(regular = "str2")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1425,7 +1419,6 @@ KtNameReferenceExpression(745,750): 'named'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1454,7 +1447,6 @@ KtNameReferenceExpression(745,750): 'named'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1558,7 +1550,6 @@ KtCallExpression(800,864): 'unnamed/*all explicit*/(explicit = Explicit(), regul
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1648,7 +1639,6 @@ KtNameReferenceExpression(800,807): 'unnamed'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1802,7 +1792,6 @@ KtCallExpression(869,931): 'named/*all explicit*/(explicit = Explicit(), regular
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1892,7 +1881,6 @@ KtNameReferenceExpression(869,874): 'named'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

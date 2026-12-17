@@ -49,7 +49,6 @@ scopes:
         annotations: []
         callableId: /A.memberInA
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -84,7 +83,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -118,7 +116,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -153,7 +150,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -188,7 +184,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -225,7 +220,6 @@ scopes:
         callableId: null
         containingClassId: A
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: true
         isActual: false
         isCompanion: false
@@ -268,7 +262,6 @@ scopes:
         annotations: []
         callableId: /B.memberInB
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -303,7 +296,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -337,7 +329,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -372,7 +363,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -407,7 +397,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -444,7 +433,6 @@ scopes:
         callableId: null
         containingClassId: B
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: true
         isActual: false
         isCompanion: false
@@ -481,7 +469,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -514,7 +501,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -553,7 +539,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -580,7 +565,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -621,7 +605,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -682,7 +665,6 @@ scopes:
         classId: C.NestedInC
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -712,7 +694,6 @@ scopes:
         classId: JavaClass.NestedInJavaClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -742,7 +723,6 @@ scopes:
         annotations: []
         callableId: /C.methodInC
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -793,7 +773,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -828,7 +807,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -862,7 +840,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -897,7 +874,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -932,7 +908,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -969,7 +944,6 @@ scopes:
         callableId: null
         containingClassId: C
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: true
         isActual: false
         isCompanion: false
@@ -1000,7 +974,6 @@ scopes:
         classId: C.NestedInC
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1036,7 +1009,6 @@ scopes:
         classId: JavaClass.NestedInJavaClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1120,7 +1092,6 @@ scopes:
         classId: A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1150,7 +1121,6 @@ scopes:
         classId: B
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1180,7 +1150,6 @@ scopes:
         classId: C
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1210,7 +1179,6 @@ scopes:
         classId: JavaClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -1240,7 +1208,6 @@ scopes:
         annotations: []
         callableId: /withA
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -1274,7 +1241,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -1318,7 +1284,6 @@ scopes:
         annotations: []
         callableId: /withB
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -1352,7 +1317,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -1396,7 +1360,6 @@ scopes:
         annotations: []
         callableId: /withJavaClass
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -1430,7 +1393,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -1474,7 +1436,6 @@ scopes:
         annotations: []
         callableId: /topLevel
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false

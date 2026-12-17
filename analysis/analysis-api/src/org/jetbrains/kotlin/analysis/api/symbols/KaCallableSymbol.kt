@@ -6,8 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.symbols
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
-import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiversOwner
 import org.jetbrains.kotlin.analysis.api.symbols.pointers.KaSymbolPointer
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.name.CallableId
@@ -15,8 +13,7 @@ import org.jetbrains.kotlin.name.CallableId
 /**
  * [KaCallableSymbol] represents callable declarations, such as functions and variables.
  */
-@OptIn(KaExperimentalApi::class, KaImplementationDetail::class)
-public sealed class KaCallableSymbol : KaDeclarationSymbol, KaContextReceiversOwner {
+public sealed class KaCallableSymbol : KaDeclarationSymbol {
     /**
      * The callable's [CallableId] if it exists, or `null` if the declaration is local.
      */

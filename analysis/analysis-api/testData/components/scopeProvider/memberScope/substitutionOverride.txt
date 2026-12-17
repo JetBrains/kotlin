@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Base.noGeneric
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -55,7 +54,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Base.noGenericWithExplicitType
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -107,7 +105,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/ClassWithGenericBase.withOuterGeneric
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -141,7 +138,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -194,7 +190,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/ClassWithGenericBase.withOuterGenericWithExplicitType
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -228,7 +223,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -281,7 +275,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Base.withOwnGeneric
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -336,7 +329,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -392,7 +384,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Base.withOwnGenericWithExplicitType
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -447,7 +438,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -503,7 +493,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/ClassWithGenericBase.withOuterAndOwnGeneric
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -558,7 +547,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -596,7 +584,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -648,7 +635,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/ClassWithGenericBase.withOuterAndOwnGenericWithExplicitType
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -703,7 +689,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -741,7 +726,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -793,7 +777,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -827,7 +810,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -880,7 +862,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -928,7 +909,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -977,7 +957,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: test/ClassWithGenericBase
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

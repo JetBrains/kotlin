@@ -3,7 +3,6 @@ KaValueParameterSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasDeclaredDefaultValue: false
   hasDefaultValue: false
   isActual: false

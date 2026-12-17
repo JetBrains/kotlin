@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /SuperClass.count
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false

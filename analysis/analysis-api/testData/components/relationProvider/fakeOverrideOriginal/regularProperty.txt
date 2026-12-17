@@ -8,7 +8,6 @@ FAKE_OVERRIDE_ORIGINAL:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -33,13 +32,11 @@ FAKE_OVERRIDE_ORIGINAL:
       visibility: PRIVATE
     callableId: test/MyClass.xx
     contextParameters: []
-    contextReceivers: []
     getter: KaPropertyGetterSymbol:
       anchorPsi: KtParameter
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasStableParameterNames: true
       isActual: false
       isCompanion: false
@@ -86,7 +83,6 @@ FAKE_OVERRIDE_ORIGINAL:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

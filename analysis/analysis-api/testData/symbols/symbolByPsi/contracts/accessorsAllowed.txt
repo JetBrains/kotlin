@@ -3,7 +3,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -20,7 +19,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -66,7 +64,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -83,7 +80,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -132,7 +128,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -162,13 +157,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /prop
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -188,7 +181,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -255,7 +247,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -291,7 +282,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -309,7 +299,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -349,7 +338,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -387,7 +375,6 @@ KaKotlinPropertySymbol:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -443,7 +430,6 @@ KaNamedClassSymbol:
   classId: Status.Ok
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -479,7 +465,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: Status.Error
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -504,7 +489,6 @@ KaConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -552,7 +536,6 @@ KaNamedClassSymbol:
   classId: Status.Error
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -588,7 +571,6 @@ KaNamedClassSymbol:
   classId: Status
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -623,7 +605,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -640,7 +621,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -689,7 +669,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -719,13 +698,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /isError
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -745,7 +722,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -812,7 +788,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -858,7 +833,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -875,7 +849,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -924,7 +897,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -959,7 +931,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -986,20 +957,11 @@ KaKotlinPropertySymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: s
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: Status
-  ]
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

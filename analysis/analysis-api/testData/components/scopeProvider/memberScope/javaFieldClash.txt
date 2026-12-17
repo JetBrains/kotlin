@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /JavaClass.field
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false
@@ -40,7 +39,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /JavaClass.field
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false
@@ -76,7 +74,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -110,7 +107,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -163,7 +159,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -211,7 +206,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -260,7 +254,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: JavaClass
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: false
   isActual: false
   isCompanion: false

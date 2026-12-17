@@ -8,7 +8,6 @@ KtCallableReferenceExpression(102,107): '::add'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

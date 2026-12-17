@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -47,7 +46,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -74,7 +72,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -125,7 +122,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -155,13 +151,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /x
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -235,7 +229,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -265,13 +258,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /y
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -291,7 +282,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -358,7 +348,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false

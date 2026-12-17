@@ -5,7 +5,6 @@ CLASS:
   classId: null
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -74,7 +73,6 @@ FUNCTIONAL INTERFACE FUNCTION:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -120,7 +118,6 @@ FUNCTIONAL INTERFACE FUNCTION:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -268,7 +265,6 @@ SAM CONSTRUCTOR:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -384,7 +380,6 @@ SAM CONSTRUCTOR:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -40,13 +39,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: test/Success.code
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -121,7 +118,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Result.isSuccess
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -169,7 +165,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Success.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -203,7 +198,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -256,7 +250,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Success.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -304,7 +297,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Success.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -353,7 +345,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: test/Success
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

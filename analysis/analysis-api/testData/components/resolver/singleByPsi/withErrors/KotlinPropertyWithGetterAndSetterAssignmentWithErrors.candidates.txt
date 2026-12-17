@@ -9,7 +9,6 @@
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -56,7 +55,6 @@
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

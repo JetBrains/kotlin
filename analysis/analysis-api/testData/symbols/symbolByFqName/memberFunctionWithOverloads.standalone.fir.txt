@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/collections/List.listIterator
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -59,7 +58,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/collections/List.listIterator
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -97,7 +95,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

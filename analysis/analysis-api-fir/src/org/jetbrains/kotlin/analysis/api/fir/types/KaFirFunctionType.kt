@@ -9,8 +9,6 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
-import org.jetbrains.kotlin.analysis.api.fir.KaFirContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForType
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
@@ -72,14 +70,6 @@ internal class KaFirFunctionType(
     override val contextParameterTypes: List<KaType>
         get() = entryPointImplementation {
             coneType.contextParameterTypes(analysisSession.firSession).map { it.buildKtType() }
-        }
-
-    @Deprecated("Context receivers in function types are deprecated. Use `contextParameterTypes` instead.")
-    @KaExperimentalApi
-    override val contextReceivers: List<KaContextReceiver>
-        get() = entryPointImplementation {
-            // Context receivers in function types may not have labels, hence the `null` label.
-            contextParameterTypes.map { KaFirContextReceiver(it, label = null, this.token) }
         }
 
     override val receiverType: KaType?

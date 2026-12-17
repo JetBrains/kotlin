@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /booleanConstReferenceInImplies
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.*
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
@@ -122,9 +121,6 @@ internal class KaFirNamedClassSymbol private constructor(
 
     override val isExpect: Boolean
         get() = entryPointImplementation { backingPsi?.isExpectDeclaration() ?: firSymbol.isExpect }
-
-    override val contextReceivers: List<KaContextReceiver>
-        get() = entryPointImplementation { emptyList() }
 
     override val companionObject: KaNamedClassSymbol?
         get() = entryPointImplementation {

@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /Config.minValue
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false

@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
@@ -38,7 +37,6 @@ internal class KaFirSamConstructorSymbol(
     override val isActual: Boolean get() = entryPointImplementation { firSymbol.isActual }
     override val isExpect: Boolean get() = entryPointImplementation { firSymbol.isExpect }
 
-    override val contextReceivers: List<KaContextReceiver> get() = entryPointImplementation { firSymbol.createContextReceivers() }
     override val modality: KaSymbolModality get() = entryPointImplementation { firSymbol.kaSymbolModality }
     override val visibility: KaSymbolVisibility get() = entryPointImplementation { firSymbol.visibility.asKaSymbolVisibility }
 

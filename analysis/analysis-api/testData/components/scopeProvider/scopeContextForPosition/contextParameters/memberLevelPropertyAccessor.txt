@@ -41,7 +41,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -76,7 +75,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -106,7 +104,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -132,7 +129,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -154,26 +150,11 @@ scopes:
             typeParameters: []
             visibility: PUBLIC
         ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: a
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: one/A
-          KaContextReceiver:
-            label: <unused var>
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: kotlin/Int
-        ]
         getter: KaPropertyGetterSymbol:
           anchorPsi: KtPropertyAccessor
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           hasStableParameterNames: true
           isActual: false
           isCompanion: false
@@ -231,7 +212,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -265,7 +245,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -300,7 +279,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -335,7 +313,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -372,7 +349,6 @@ scopes:
         callableId: null
         containingClassId: one/B
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: true
         isActual: false
         isCompanion: false
@@ -409,7 +385,6 @@ scopes:
         classId: one/A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -439,7 +414,6 @@ scopes:
         classId: one/B
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false

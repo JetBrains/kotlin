@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.test.cases.types.typeCreation
 
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.renderer.render
 import org.jetbrains.kotlin.analysis.api.renderer.types.impl.KaTypeRendererForSource
@@ -133,12 +132,6 @@ object TypeCreatorDslTestRenderer {
                     appendDebugPart("Variance: ${value.variance.name}", "Type: ${debug(value.type)}")
                     appendLine("Rendered type argument:")
                     appendLine("${value.variance.name} ${value.type.render(renderer, position = Variance.INVARIANT)}")
-                }
-                is KaContextReceiver -> {
-                    appendLine("KaContextReceiver")
-                    appendDebugPart("Label: ${value.label}", "Type: ${debug(value.type)}")
-                    appendLine("Rendered context receiver:")
-                    appendLine("${value.label}: ${value.type.render(renderer, position = Variance.INVARIANT)}")
                 }
                 is KaFunctionValueParameter -> {
                     appendLine("KaFunctionValueParameter")

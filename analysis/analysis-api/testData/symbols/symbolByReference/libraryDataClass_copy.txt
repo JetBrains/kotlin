@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: one/DataClass.copy
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -37,7 +36,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: true
       hasDefaultValue: true
       isActual: false

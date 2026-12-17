@@ -9,7 +9,6 @@ KtNameReferenceExpression(43,47): 'this'
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false

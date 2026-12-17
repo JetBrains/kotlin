@@ -3,7 +3,6 @@ KaPropertySetterSymbol:
   annotations: []
   callableId: /Setter.setFoo
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: false
   isActual: false
   isCompanion: false
@@ -21,7 +20,6 @@ KaPropertySetterSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasDeclaredDefaultValue: false
     hasDefaultValue: false
     isActual: false
@@ -67,7 +65,6 @@ KaPropertySetterSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

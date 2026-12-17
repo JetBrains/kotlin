@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/TopLevel.Base.withOuter
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

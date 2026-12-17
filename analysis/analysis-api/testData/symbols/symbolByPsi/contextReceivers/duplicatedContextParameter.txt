@@ -8,7 +8,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -39,7 +38,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -65,20 +63,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: c
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Int
-    KaContextReceiver:
-      label: c
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/String
   ]
   contractEffects: []
   hasStableParameterNames: true
@@ -126,7 +110,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -161,7 +144,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -192,7 +174,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -219,26 +200,11 @@ KaKotlinPropertySymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: c
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Int
-    KaContextReceiver:
-      label: c
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/String
-  ]
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

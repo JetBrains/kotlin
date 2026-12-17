@@ -129,7 +129,6 @@ KtCallExpression(251,263): 'InnerClass()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -174,7 +173,6 @@ KtNameReferenceExpression(251,261): 'InnerClass'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

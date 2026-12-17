@@ -186,7 +186,6 @@ KtThisExpression(147,160): 'this@iterator'
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -221,7 +220,6 @@ KtNameReferenceExpression(147,151): 'this'
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -311,7 +309,6 @@ KtThisExpression(207,220): 'this@iterator'
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -346,7 +343,6 @@ KtNameReferenceExpression(207,211): 'this'
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false

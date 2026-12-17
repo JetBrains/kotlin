@@ -21,7 +21,6 @@ scopes:
         classId: other/A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -51,7 +50,6 @@ scopes:
         annotations: []
         callableId: other/b
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false

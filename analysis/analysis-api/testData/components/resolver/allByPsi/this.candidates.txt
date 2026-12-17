@@ -1059,7 +1059,6 @@ KtCallExpression(625,630): 'foo()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1143,7 +1142,6 @@ KtNameReferenceExpression(625,628): 'foo'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1722,7 +1720,6 @@ KtCallExpression(891,896): 'foo()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1806,7 +1803,6 @@ KtNameReferenceExpression(891,894): 'foo'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -2529,7 +2525,6 @@ KtCallExpression(1272,1282): 'body(this)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

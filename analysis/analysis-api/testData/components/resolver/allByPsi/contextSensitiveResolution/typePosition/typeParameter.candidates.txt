@@ -153,7 +153,6 @@ KtNameReferenceExpression(255,256): 'x'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -215,7 +214,6 @@ KtNameReferenceExpression(273,274): 'y'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /JavaClass.foo
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: true
   isDelegated: false
@@ -36,7 +35,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /JavaClass.field
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false
@@ -73,7 +71,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /JavaClass.bar
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -116,7 +113,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /JavaClass.hello
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -165,7 +161,6 @@ KaNamedClassSymbol:
   classId: JavaClass.NestedClass
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -201,7 +196,6 @@ KaNamedClassSymbol:
   classId: JavaClass.InnerClass
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -237,7 +231,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: JavaClass
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: false
   isActual: false
   isCompanion: false

@@ -9,7 +9,6 @@ KtDotQualifiedExpression(203,225): 'another.foo(1L, "str")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -38,7 +37,6 @@ KtDotQualifiedExpression(203,225): 'another.foo(1L, "str")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

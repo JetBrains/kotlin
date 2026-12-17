@@ -351,7 +351,6 @@ KtCallExpression(348,397): 'callsInPlace(block1, InvocationKind.EXACTLY_ONCE)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -429,7 +428,6 @@ KtNameReferenceExpression(348,360): 'callsInPlace'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -595,7 +593,6 @@ KtCallExpression(406,472): 'callsInPlace(block2, kotlin.contracts.InvocationKind
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -673,7 +670,6 @@ KtNameReferenceExpression(406,418): 'callsInPlace'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.analysis.api.fir.symbols
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMember
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirAnnotationListForDeclaration
 import org.jetbrains.kotlin.analysis.api.fir.annotations.KaFirEmptyAnnotationList
@@ -177,14 +176,6 @@ private val KtElement.hasAnnotations: Boolean
             else -> false
         }
     }
-
-context(analysisSession: KaFirSession)
-internal fun KaFirKtBasedSymbol<KtCallableDeclaration, FirCallableSymbol<*>>.createContextReceivers(): List<KaContextReceiver> {
-    val psi = backingPsi
-    if (psi != null && psi.modifierList?.contextParameterList == null) return emptyList()
-
-    return firSymbol.createContextReceivers()
-}
 
 /**
  * We cannot optimize super types by psi if at least one compiler plugin may generate additional types

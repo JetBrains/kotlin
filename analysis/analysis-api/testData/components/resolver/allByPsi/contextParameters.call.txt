@@ -1022,7 +1022,6 @@ KtCallExpression(488,499): 'funMember()'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1052,7 +1051,6 @@ KtCallExpression(488,499): 'funMember()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1105,7 +1103,6 @@ KtNameReferenceExpression(488,497): 'funMember'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1135,7 +1132,6 @@ KtNameReferenceExpression(488,497): 'funMember'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1190,7 +1186,6 @@ KtNameReferenceExpression(512,526): 'propertyMember'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1220,7 +1215,6 @@ KtNameReferenceExpression(512,526): 'propertyMember'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1455,7 +1449,6 @@ KtCallExpression(611,629): 'funMember(a = A())'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1521,7 +1514,6 @@ KtNameReferenceExpression(611,620): 'funMember'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

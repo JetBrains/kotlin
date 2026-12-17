@@ -8,7 +8,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -34,14 +33,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: <unused var>
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Int
   ]
   contractEffects: []
   hasStableParameterNames: true
@@ -101,7 +92,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -9,7 +9,6 @@ KtNameReferenceExpression(51,57): 'length'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

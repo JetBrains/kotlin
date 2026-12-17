@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.symbols
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractEffectDeclaration
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
@@ -22,7 +21,7 @@ public sealed class KaFunctionSymbol : KaCallableSymbol() {
     /**
      * The function's value parameters. Value parameters are the "ordinary" parameters found in the
      * [function's parameter list](https://kotlinlang.org/docs/reference/grammar.html#functionDeclaration). They should be differentiated
-     * from the [receiverParameter] and [contextReceivers], which are other kinds of parameters.
+     * from the [receiverParameter] and [contextParameters], which are other kinds of parameters.
      */
     public abstract val valueParameters: List<KaValueParameterSymbol>
 
@@ -175,7 +174,7 @@ public abstract class KaNamedFunctionSymbol : KaFunctionSymbol(), KaNamedSymbol 
 /**
  * [KaConstructorSymbol] represents a class [constructor declaration](https://kotlinlang.org/docs/classes.html#constructors).
  *
- * Constructors do not have a [callableId] (`null`) and cannot have a [receiverParameter] or [contextReceivers].
+ * Constructors do not have a [callableId] (`null`) and cannot have a [receiverParameter] or [contextParameters].
  */
 @SubclassOptInRequired(KaImplementationDetail::class)
 public abstract class KaConstructorSymbol : KaFunctionSymbol() {
@@ -202,9 +201,6 @@ public abstract class KaConstructorSymbol : KaFunctionSymbol() {
 
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
-
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
 
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
     //endregion

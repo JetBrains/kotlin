@@ -9,7 +9,6 @@ KtCallExpression(168,182): 'foo(1L, "str")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -38,7 +37,6 @@ KtCallExpression(168,182): 'foo(1L, "str")'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

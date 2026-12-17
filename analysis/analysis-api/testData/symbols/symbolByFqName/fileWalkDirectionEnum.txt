@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/collections/listOf
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -62,7 +61,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -110,7 +108,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/collections/listOf
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -169,7 +166,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -220,7 +216,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: kotlin/collections/listOf
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

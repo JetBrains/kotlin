@@ -13,7 +13,6 @@ KtDotQualifiedExpression(257,274): 's.foo(this@usage)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

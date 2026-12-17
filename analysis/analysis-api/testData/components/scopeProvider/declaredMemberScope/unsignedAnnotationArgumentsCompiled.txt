@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/MyInterface.constants
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -54,7 +53,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/MyInterface.function
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -91,7 +89,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -147,7 +144,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/MyInterface.nested
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -198,7 +194,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/MyInterface.typeArgument
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -257,7 +252,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -294,13 +288,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: test/MyInterface.property
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -388,7 +380,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -425,13 +416,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: test/MyInterface.propertyWithDefaults
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

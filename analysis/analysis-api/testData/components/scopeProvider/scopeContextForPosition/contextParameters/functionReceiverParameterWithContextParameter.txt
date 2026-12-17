@@ -80,7 +80,6 @@ scopes:
         classId: A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -110,7 +109,6 @@ scopes:
         classId: B
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -145,7 +143,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -166,14 +163,6 @@ scopes:
               type: A
             typeParameters: []
             visibility: PUBLIC
-        ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: a
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: A
         ]
         contractEffects: []
         hasStableParameterNames: true
@@ -201,7 +190,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -251,7 +239,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -284,7 +271,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false

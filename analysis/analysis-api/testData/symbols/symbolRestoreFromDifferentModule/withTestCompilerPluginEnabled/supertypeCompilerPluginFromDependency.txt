@@ -8,7 +8,6 @@ KaNamedClassSymbol:
   classId: foo/Foo
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -47,7 +46,6 @@ KaNamedClassSymbol:
   classId: foo/Foo
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

@@ -4,13 +4,11 @@ KaSyntheticJavaPropertySymbol:
   backingFieldSymbol: null
   callableId: /JavaClass.count
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: PsiMethodImpl
     annotations: []
     callableId: /JavaClass.getCount
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -74,7 +72,6 @@ KaSyntheticJavaPropertySymbol:
     annotations: []
     callableId: /JavaClass.setCount
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: false
     isActual: false
     isCompanion: false
@@ -92,7 +89,6 @@ KaSyntheticJavaPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -139,7 +135,6 @@ KaSyntheticJavaPropertySymbol:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

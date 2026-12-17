@@ -5,7 +5,6 @@ FAKE_OVERRIDE_ORIGINAL:
     annotations: []
     callableId: test/A
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -30,7 +29,6 @@ FAKE_OVERRIDE_ORIGINAL:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

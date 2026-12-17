@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /Range.Companion.empty
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

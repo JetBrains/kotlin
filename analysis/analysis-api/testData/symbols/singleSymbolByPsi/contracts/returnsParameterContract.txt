@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /myApply
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractCallsInPlaceContractEffectDeclaration:
       valueParameterReference:
@@ -17,7 +16,6 @@ KaNamedFunctionSymbol:
               annotations: []
               callableId: null
               contextParameters: []
-              contextReceivers: []
               hasDeclaredDefaultValue: false
               hasDefaultValue: false
               isActual: false
@@ -68,7 +66,6 @@ KaNamedFunctionSymbol:
               annotations: []
               callableId: null
               contextParameters: []
-              contextReceivers: []
               isActual: false
               isCompanion: false
               isDelegated: false
@@ -120,7 +117,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -177,7 +173,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -4,7 +4,6 @@ FUNCTION:
   annotations: []
   callableId: /B.plus
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -50,7 +49,6 @@ FUNCTION:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

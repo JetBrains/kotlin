@@ -4,7 +4,6 @@ KaKotlinPropertySymbol:
   backingFieldSymbol: null
   callableId: null
   contextParameters: []
-  contextReceivers: []
   getter: null
   hasBackingField: true
   hasGetter: false

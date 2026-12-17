@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.contracts.description.KaContractEffectDeclaration
 import org.jetbrains.kotlin.analysis.api.fir.*
 import org.jetbrains.kotlin.analysis.api.fir.contracts.coneEffectDeclarationToAnalysisApi
@@ -87,9 +86,6 @@ internal class KaFirNamedFunctionSymbol private constructor(
         get() = entryPointImplementation {
             KaFirReceiverParameterSymbol.create(backingPsi, this, analysisSession = analysisSession)
         }
-
-    override val contextReceivers: List<KaContextReceiver>
-        get() = entryPointImplementation { createContextReceivers() }
 
     override val contextParameters: List<KaContextParameterSymbol>
         get() = entryPointImplementation {

@@ -89,7 +89,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.component1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -123,7 +122,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.component2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -157,7 +155,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.copy
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -198,7 +195,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: true
       hasDefaultValue: true
       isActual: false
@@ -230,7 +226,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: true
       hasDefaultValue: true
       isActual: false
@@ -264,7 +259,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -298,7 +292,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -333,7 +326,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -368,7 +360,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Pair.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -406,7 +397,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -430,13 +420,11 @@ KaKotlinPropertySymbol:
     visibility: PRIVATE
   callableId: kotlin/Pair.first
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -495,7 +483,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -519,13 +506,11 @@ KaKotlinPropertySymbol:
     visibility: PRIVATE
   callableId: kotlin/Pair.second
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

@@ -8,7 +8,6 @@ KtNameReferenceExpression(82,83): 'x'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

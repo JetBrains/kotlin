@@ -5,7 +5,6 @@ FAKE_OVERRIDE_ORIGINAL:
     annotations: []
     callableId: test/JavaBase.value
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false

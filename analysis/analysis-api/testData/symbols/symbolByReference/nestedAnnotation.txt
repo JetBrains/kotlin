@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: lib/foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

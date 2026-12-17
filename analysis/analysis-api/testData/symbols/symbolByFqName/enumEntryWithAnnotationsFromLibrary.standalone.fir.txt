@@ -8,7 +8,6 @@ KaEnumEntrySymbol:
   ]
   callableId: lib/MyEnum.Foo
   contextParameters: []
-  contextReceivers: []
   initializer: null
   isActual: false
   isCompanion: true

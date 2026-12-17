@@ -10,8 +10,6 @@ import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiversOwner
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeParameterSymbol
@@ -194,9 +192,8 @@ public sealed class KaClassType : KaType {
  * [KaFunctionType] represents a Kotlin [function type](https://kotlinlang.org/docs/lambdas.html#function-types), such as `(String) -> Int`
  * or `suspend () -> List<Any>`.
  */
-@OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
-public abstract class KaFunctionType : KaClassType(), KaContextReceiversOwner {
+public abstract class KaFunctionType : KaClassType() {
     /**
      * The [extension receiver](https://kotlinlang.org/docs/extensions.html) type, or `null` if the function type is not an extension
      * function type.
@@ -290,13 +287,6 @@ public abstract class KaFunctionType : KaClassType(), KaContextReceiversOwner {
      * The function type above has two context parameter types: `Foo` and `Bar`.
      */
     public abstract val contextParameterTypes: List<KaType>
-
-    /**
-     * The context receivers of the function type.
-     */
-    @Deprecated("Context receivers in function types are deprecated. Use `contextParameterTypes` instead.", level = DeprecationLevel.ERROR)
-    @KaExperimentalApi
-    public abstract override val contextReceivers: List<KaContextReceiver>
 
     @KaExperimentalApi
     public abstract override fun createPointer(): KaTypePointer<KaFunctionType>

@@ -34,7 +34,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -60,7 +59,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -105,7 +103,6 @@ scopes:
         classId: one/A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -140,7 +137,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -166,7 +162,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -187,20 +182,6 @@ scopes:
               type: kotlin/Int
             typeParameters: []
             visibility: PUBLIC
-        ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: a
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: one/A
-          KaContextReceiver:
-            label: <unused var>
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: kotlin/Int
         ]
         contractEffects: []
         hasStableParameterNames: true
@@ -235,7 +216,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false

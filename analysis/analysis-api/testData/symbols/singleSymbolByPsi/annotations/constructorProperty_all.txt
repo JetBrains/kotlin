@@ -10,7 +10,6 @@ KaValueParameterSymbol:
   ]
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasDeclaredDefaultValue: false
   hasDefaultValue: false
   isActual: false
@@ -72,7 +71,6 @@ KaKotlinPropertySymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -106,7 +104,6 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /MyClass.prop
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtParameter
     annotations: [
@@ -119,7 +116,6 @@ KaKotlinPropertySymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -183,7 +179,6 @@ KaKotlinPropertySymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasDeclaredDefaultValue: false
     hasDefaultValue: false
     isActual: false
@@ -228,7 +223,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -253,7 +247,6 @@ KaKotlinPropertySymbol:
       ]
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -307,7 +300,6 @@ KaKotlinPropertySymbol:
         ]
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

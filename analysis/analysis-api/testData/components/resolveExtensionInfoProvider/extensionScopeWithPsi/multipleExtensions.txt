@@ -20,7 +20,6 @@ classifiers: 2
     classId: rex1/RexClass1
     classKind: INTERFACE
     companionObject: null
-    contextReceivers: []
     isActual: false
     isData: false
     isExpect: false
@@ -54,7 +53,6 @@ classifiers: 2
     classId: rex2/RexClass2
     classKind: INTERFACE
     companionObject: null
-    contextReceivers: []
     isActual: false
     isData: false
     isExpect: false
@@ -88,7 +86,6 @@ callables: 2
     annotations: []
     callableId: rex1/rexCallable1
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false
@@ -127,7 +124,6 @@ callables: 2
     annotations: []
     callableId: rex2/rexCallable2
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false

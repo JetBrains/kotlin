@@ -754,7 +754,6 @@ KtPostfixExpression(219,230): 'something++'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -799,7 +798,6 @@ KtNameReferenceExpression(219,228): 'something'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -865,7 +863,6 @@ KtOperationReferenceExpression(228,230): '++'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -931,7 +928,6 @@ KtPostfixExpression(235,248): '(something)++'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -979,7 +975,6 @@ KtNameReferenceExpression(236,245): 'something'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1045,7 +1040,6 @@ KtOperationReferenceExpression(246,248): '++'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1090,7 +1084,6 @@ KtBinaryExpression(253,268): '(something) = 1'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1139,7 +1132,6 @@ KtNameReferenceExpression(254,263): 'something'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1185,7 +1177,6 @@ KtOperationReferenceExpression(265,266): '='
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

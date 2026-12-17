@@ -3,7 +3,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: test/E.A
   contextParameters: []
-  contextReceivers: []
   initializer: KaAnonymousObjectSymbol(<local>/<no name provided>)
   isActual: false
   isCompanion: true
@@ -36,7 +35,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: test/E.B
   contextParameters: []
-  contextReceivers: []
   initializer: null
   isActual: false
   isCompanion: true
@@ -69,7 +67,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/E.values
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -118,7 +115,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/E.valueOf
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -152,7 +148,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -202,13 +197,11 @@ KaKotlinPropertySymbol:
   backingFieldSymbol: null
   callableId: test/E.entries
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtClass
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

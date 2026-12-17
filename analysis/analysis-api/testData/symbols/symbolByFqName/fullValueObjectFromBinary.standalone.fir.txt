@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: pack/FullValueObjectFromBinary
   classKind: OBJECT
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

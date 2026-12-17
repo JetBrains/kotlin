@@ -31,7 +31,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -116,7 +115,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -137,14 +135,6 @@ scopes:
               type: kotlin/Int
             typeParameters: []
             visibility: PUBLIC
-        ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: <unused var>
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: kotlin/Int
         ]
         contractEffects: []
         hasStableParameterNames: true
@@ -180,7 +170,6 @@ scopes:
         annotations: []
         callableId: /bar
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -218,7 +207,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -248,7 +236,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -270,20 +257,11 @@ scopes:
             typeParameters: []
             visibility: PUBLIC
         ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: c
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: kotlin/Any
-        ]
         getter: KaPropertyGetterSymbol:
           anchorPsi: KtPropertyAccessor
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           hasStableParameterNames: true
           isActual: false
           isCompanion: false

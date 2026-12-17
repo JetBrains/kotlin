@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.symbols
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiversOwner
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
@@ -202,12 +201,9 @@ public abstract class KaAnonymousObjectSymbol : KaClassSymbol() {
  * [KaNamedClassSymbol] represents a named class, object, or interface declaration. The symbol covers most class declarations except for
  * anonymous objects, which are represented by [KaAnonymousObjectSymbol].
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
+@OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
-public abstract class KaNamedClassSymbol : KaClassSymbol(),
-    KaNamedSymbol,
-    KaContextReceiversOwner {
-
+public abstract class KaNamedClassSymbol : KaClassSymbol(), KaNamedSymbol {
     /**
      * Whether the class is an [inner class](https://kotlinlang.org/docs/nested-classes.html#inner-classes).
      */
