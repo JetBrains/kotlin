@@ -2452,6 +2452,18 @@ public class CompiledCommonStubsTestGenerated extends AbstractCompiledCommonStub
     }
 
     @Test
+    @TestMetadata("contextParametersInUnsupportedPositions.kt")
+    public void testContextParametersInUnsupportedPositions() {
+      run("contextParametersInUnsupportedPositions.kt");
+    }
+
+    @Test
+    @TestMetadata("contextParametersInUnsupportedPositionsRecovery.kt")
+    public void testContextParametersInUnsupportedPositionsRecovery() {
+      run("contextParametersInUnsupportedPositionsRecovery.kt");
+    }
+
+    @Test
     @TestMetadata("contextParametersOnCallableMembers.kt")
     public void testContextParametersOnCallableMembers() {
       run("contextParametersOnCallableMembers.kt");

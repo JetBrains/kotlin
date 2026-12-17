@@ -98,9 +98,21 @@ public class FirIdeDependentAnalysisSourceLikeModuleDeclarationReturnTypeTestGen
   }
 
   @Test
+  @TestMetadata("contextParametersOnPrimaryConstructorParameterAndAccessors.kt")
+  public void testContextParametersOnPrimaryConstructorParameterAndAccessors() {
+    run("contextParametersOnPrimaryConstructorParameterAndAccessors.kt");
+  }
+
+  @Test
   @TestMetadata("contextParametersOnProperty.kt")
   public void testContextParametersOnProperty() {
     run("contextParametersOnProperty.kt");
+  }
+
+  @Test
+  @TestMetadata("contextParametersOnValueParameterAndGetter.kt")
+  public void testContextParametersOnValueParameterAndGetter() {
+    run("contextParametersOnValueParameterAndGetter.kt");
   }
 
   @Test

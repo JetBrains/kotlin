@@ -14,14 +14,36 @@ import org.jetbrains.kotlin.analysis.api.symbols.symbol
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.utils.getNameWithPositionString
+import org.jetbrains.kotlin.analysis.test.framework.utils.ignoreExceptionIfIgnoreDirectivePresent
 import org.jetbrains.kotlin.psi.*
+import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
+import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.types.Variance
 
 abstract class AbstractDeclarationReturnTypeTest : AbstractAnalysisApiBasedTest() {
+    private object Directives : SimpleDirectivesContainer() {
+        val IGNORE_DECLARATION_RETURN_TYPE by stringDirective("Temporary disable test until the issue is fixed")
+    }
+
+    override val additionalDirectives: List<DirectivesContainer>
+        get() = super.additionalDirectives + Directives
+
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
-        val actual = copyAwareAnalyzeForTest(mainFile) { contextFile ->
+        var actual: String? = null
+        testServices.moduleStructure.allDirectives.ignoreExceptionIfIgnoreDirectivePresent(Directives.IGNORE_DECLARATION_RETURN_TYPE) {
+            actual = render(mainFile, testServices)
+        }
+
+        // The rendering failed as the directive expects
+        val rendered = actual ?: return
+        testServices.assertions.assertEqualsToTestOutputFile(rendered)
+    }
+
+    private fun render(mainFile: KtFile, testServices: TestServices): String {
+        return copyAwareAnalyzeForTest(mainFile) { contextFile ->
             buildString {
                 contextFile.accept(object : KtTreeVisitor<Int>() {
                     override fun visitDeclaration(declaration: KtDeclaration, indent: Int): Void? {
@@ -73,6 +95,5 @@ abstract class AbstractDeclarationReturnTypeTest : AbstractAnalysisApiBasedTest(
                 }, 0)
             }
         }
-        testServices.assertions.assertEqualsToTestOutputFile(actual)
     }
 }

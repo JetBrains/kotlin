@@ -1,0 +1,5 @@
+$TESTDATA_DIR$/constructorOfClassWithContextReceivers.kt
+-classpath
+$TESTDATA_DIR$/constructorOfClassWithContextReceivers
+-d
+$TEMP_DIR$

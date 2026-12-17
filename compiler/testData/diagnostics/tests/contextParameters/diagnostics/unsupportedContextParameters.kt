@@ -140,9 +140,39 @@ fun localFunctionsContextParametersDisambiguation(a: Int) {
     fun localFun() {}
 }
 
+var withSetterParameter: String = ""
+    set(<!UNSUPPORTED!>context(a: String)<!> value) {}
+
+val withBackingField: String
+    <!UNSUPPORTED!>context(a: String)<!> <!REDUNDANT_EXPLICIT_BACKING_FIELD!>field<!> = ""
+    <!PROPERTY_WITH_EXPLICIT_FIELD_AND_ACCESSORS!>get()<!> = field
+
+fun <<!UNSUPPORTED!>context(a: String)<!> T> typeParameter() {}
+
+enum class EnumWithEntry {
+    <!UNSUPPORTED!>context(a: String)<!> ENTRY
+}
+
+context(a: String)
+val <!NON_LOCAL_DESTRUCTURING_DECLARATION!>(<!UNRESOLVED_REFERENCE!>topLevelDestructuring1<!>, <!UNRESOLVED_REFERENCE!>topLevelDestructuring2<!>)<!> = Pair(1, 2)
+
+fun otherLocalPositions() {
+    try {
+    } catch (<!UNSUPPORTED!>context(a: String)<!> e: Exception) {
+    }
+
+    val anonymous = fun(<!UNSUPPORTED!>context(a: String)<!> p: Int) {}
+}
+
+class WithNestedTypeAlias {
+    <!UNSUPPORTED!>context(_: String)<!>
+    typealias Nested = Any
+}
+
 /* GENERATED_FIR_TAGS: annotationDeclaration, anonymousFunction, classDeclaration, crossinline, destructuringDeclaration,
-enumDeclaration, forLoop, funWithExtensionReceiver, functionDeclaration, functionDeclarationWithContext, functionalType,
-getter, init, inline, integerLiteral, interfaceDeclaration, localFunction, localProperty, noinline, nullableType,
-objectDeclaration, operator, primaryConstructor, propertyDeclaration, propertyDeclarationWithContext, propertyDelegate,
-propertyWithExtensionReceiver, rangeExpression, secondaryConstructor, setter, stringLiteral, thisExpression,
-typeAliasDeclaration, typeWithContext, unnamedLocalVariable, vararg, whenExpression, whenWithSubject */
+enumDeclaration, enumEntry, explicitBackingField, forLoop, funWithExtensionReceiver, functionDeclaration,
+functionDeclarationWithContext, functionalType, getter, init, integerLiteral, interfaceDeclaration, localFunction,
+localProperty, noinline, nullableType, objectDeclaration, primaryConstructor, propertyDeclaration,
+propertyDeclarationWithContext, propertyDelegate, propertyWithExtensionReceiver, rangeExpression, secondaryConstructor,
+setter, stringLiteral, thisExpression, tryExpression, typeAliasDeclaration, typeParameter, typeWithContext,
+unnamedLocalVariable, vararg, whenExpression, whenWithSubject */
