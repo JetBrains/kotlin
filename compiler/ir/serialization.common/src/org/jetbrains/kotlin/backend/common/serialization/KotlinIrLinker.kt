@@ -29,7 +29,6 @@ import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.KotlinMangler
 import org.jetbrains.kotlin.ir.util.ModuleVisibilityProvider
 import org.jetbrains.kotlin.ir.util.SymbolTable
-import org.jetbrains.kotlin.ir.util.canBeReferencedFromOtherFiles
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.util.toIdSignature
 import org.jetbrains.kotlin.library.KotlinLibrary
@@ -128,32 +127,6 @@ abstract class KotlinIrLinker(
     private val triedToDeserializeDeclarationForSymbol = hashSetOf<IrSymbol>()
 
     abstract val partialLinkageSupport: PartialLinkageSupportForLinker
-
-    // TODO(KT-90301): Drop this function. Call `KotlinIrLinker.findAndEnqueueSymbolOrUnbound()` instead!
-    @IrLinkerInternalApi
-    fun deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
-        idSignature: IdSignature,
-        symbolKind: BinarySymbolData.SymbolKind,
-        moduleDeserializer: IrModuleDeserializer,
-    ): IrSymbol {
-        state.checkInitializationCompleted()
-
-        check(idSignature.canBeReferencedFromOtherFiles) {
-            "An attempt to run a lookup in IR linker for a signature that is supposed to be limited to the single file: ${idSignature::class.java.simpleName}, ${idSignature.render()}"
-        }
-
-        val signatureAndKind = SignatureAndKind(idSignature, symbolKind)
-
-        val symbol = firstNotNullOfModuleDeserializersOrNull(signatureAndKind.packageFqName) { moduleDeserializerContainingSearchedSymbol ->
-            val symbol: IrSymbol = moduleDeserializerContainingSearchedSymbol.findAndEnqueueSymbolOrNull(signatureAndKind)
-                ?: // Not found. Continue lookup with the next module deserializer.
-                return@firstNotNullOfModuleDeserializersOrNull null
-
-            symbol
-        }
-
-        return symbol ?: referenceDeserializedSymbol(symbolTable, signatureAndKind)
-    }
 
     /**
      * Applies the given [transformer] to module deserializers that may define declarations in the package [packageFqName]

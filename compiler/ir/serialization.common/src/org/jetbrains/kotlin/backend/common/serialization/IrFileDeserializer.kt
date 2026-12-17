@@ -178,7 +178,7 @@ class FileDeserializationState(
         deserializePublicSymbolWithOwnerInUnknownFile = { idSignature, symbolKind ->
             // Dispatch it through IR linker to find the concrete file deserializer, and then deserialize the symbol
             // with the associated symbol deserialized.
-            linker.deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(idSignature, symbolKind, moduleDeserializer)
+            linker.findAndEnqueueSymbolOrUnbound(idSignature and symbolKind)
         })
 
     val declarationDeserializer = IrDeclarationDeserializer(
