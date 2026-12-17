@@ -1463,6 +1463,12 @@ public class CompiledJvmStubsTestGenerated extends AbstractCompiledJvmStubsTest 
   }
 
   @Test
+  @TestMetadata("versionRequirements.kt")
+  public void testVersionRequirements() {
+    run("versionRequirements.kt");
+  }
+
+  @Test
   @TestMetadata("When.kt")
   public void testWhen() {
     run("When.kt");

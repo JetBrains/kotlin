@@ -1,0 +1,11 @@
+KT element: KtNamedFunction
+KT element text:
+public fun repeatedRequirements(): kotlin.Unit { /* compiled code */ }
+FIR element: FirNamedFunctionImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] fun repeatedRequirements(): R|kotlin/Unit|
+
+VERSION REQUIREMENTS:
+COMPILER_VERSION since 9.9 ERROR: Requires a newer compiler
+LANGUAGE_VERSION since 9.8 HIDDEN

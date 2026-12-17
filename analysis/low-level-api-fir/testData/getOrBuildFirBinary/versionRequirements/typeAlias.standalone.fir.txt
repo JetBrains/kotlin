@@ -1,0 +1,10 @@
+KT element: KtTypeAlias
+KT element text:
+public typealias RequiringTypeAlias = kotlin.Int
+FIR element: FirTypeAliasImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] typealias RequiringTypeAlias = R|kotlin/Int|
+
+VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.9 ERROR

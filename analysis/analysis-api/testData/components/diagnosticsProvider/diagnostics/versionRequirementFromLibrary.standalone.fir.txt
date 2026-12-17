@@ -1,0 +1,52 @@
+Diagnostics from file:
+  for PSI element of type KtNameReferenceExpression at (90,5-19)
+    UNRESOLVED_REFERENCE      text ranges: [(346,360)]
+      PSI: KtNameReferenceExpression at (90,5-19)
+  for PSI element of type KtNameReferenceExpression at (103,26-43)
+    VERSION_REQUIREMENT_DEPRECATION      text ranges: [(712,729)]
+      PSI: KtNameReferenceExpression at (103,26-43)
+  for PSI element of type KtNameReferenceExpression at (103,5-25)
+    VERSION_REQUIREMENT_DEPRECATION      text ranges: [(691,711)]
+      PSI: KtNameReferenceExpression at (103,5-25)
+  for PSI element of type KtNameReferenceExpression at (89,5-20)
+    VERSION_REQUIREMENT_DEPRECATION      text ranges: [(324,339)]
+      PSI: KtNameReferenceExpression at (89,5-20)
+  for PSI element of type KtNameReferenceExpression at (104,7-12)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(738,743)]
+      PSI: KtNameReferenceExpression at (104,7-12)
+  for PSI element of type KtNameReferenceExpression at (84,5-19)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(187,201)]
+      PSI: KtNameReferenceExpression at (84,5-19)
+  for PSI element of type KtNameReferenceExpression at (86,15-29)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(254,268)]
+      PSI: KtNameReferenceExpression at (86,15-29)
+  for PSI element of type KtNameReferenceExpression at (87,15-29)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(285,299)]
+      PSI: KtNameReferenceExpression at (87,15-29)
+  for PSI element of type KtNameReferenceExpression at (88,5-18)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(304,317)]
+      PSI: KtNameReferenceExpression at (88,5-18)
+  for PSI element of type KtNameReferenceExpression at (91,5-28)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(367,390)]
+      PSI: KtNameReferenceExpression at (91,5-28)
+  for PSI element of type KtNameReferenceExpression at (92,5-23)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(397,415)]
+      PSI: KtNameReferenceExpression at (92,5-23)
+  for PSI element of type KtNameReferenceExpression at (94,5-29)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(446,470)]
+      PSI: KtNameReferenceExpression at (94,5-29)
+  for PSI element of type KtNameReferenceExpression at (95,5-29)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(475,499)]
+      PSI: KtNameReferenceExpression at (95,5-29)
+  for PSI element of type KtNameReferenceExpression at (96,5-28)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(508,531)]
+      PSI: KtNameReferenceExpression at (96,5-28)
+  for PSI element of type KtNameReferenceExpression at (97,5-28)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(536,559)]
+      PSI: KtNameReferenceExpression at (97,5-28)
+  for PSI element of type KtTypeReference at (83,14-28)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(142,156)]
+      PSI: KtTypeReference at (83,14-28)
+  for PSI element of type KtTypeReference at (83,33-51)
+    VERSION_REQUIREMENT_DEPRECATION_ERROR      text ranges: [(161,179)]
+      PSI: KtTypeReference at (83,33-51)

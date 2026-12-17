@@ -1,0 +1,140 @@
+Diagnostics from lib.kt:
+  for PSI element of type KtStringTemplateExpression at (3,36-57)
+    ERROR_SUPPRESSION      text ranges: [(66,87)]
+      PSI: KtStringTemplateExpression at (3,36-57)
+Additionally reported when ignoring suppression:
+  for PSI element of type KtNameReferenceExpression at (10,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(190,203)]
+      PSI: KtNameReferenceExpression at (10,2-15)
+  for PSI element of type KtNameReferenceExpression at (10,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(190,203)]
+      PSI: KtNameReferenceExpression at (10,2-15)
+  for PSI element of type KtNameReferenceExpression at (13,38-51)
+    INVISIBLE_REFERENCE      text ranges: [(270,283)]
+      PSI: KtNameReferenceExpression at (13,38-51)
+  for PSI element of type KtNameReferenceExpression at (13,38-51)
+    INVISIBLE_REFERENCE      text ranges: [(270,283)]
+      PSI: KtNameReferenceExpression at (13,38-51)
+  for PSI element of type KtNameReferenceExpression at (16,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(327,340)]
+      PSI: KtNameReferenceExpression at (16,6-19)
+  for PSI element of type KtNameReferenceExpression at (16,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(327,340)]
+      PSI: KtNameReferenceExpression at (16,6-19)
+  for PSI element of type KtNameReferenceExpression at (19,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(382,395)]
+      PSI: KtNameReferenceExpression at (19,6-19)
+  for PSI element of type KtNameReferenceExpression at (19,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(382,395)]
+      PSI: KtNameReferenceExpression at (19,6-19)
+  for PSI element of type KtNameReferenceExpression at (23,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(445,458)]
+      PSI: KtNameReferenceExpression at (23,2-15)
+  for PSI element of type KtNameReferenceExpression at (23,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(445,458)]
+      PSI: KtNameReferenceExpression at (23,2-15)
+  for PSI element of type KtNameReferenceExpression at (26,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(491,504)]
+      PSI: KtNameReferenceExpression at (26,2-15)
+  for PSI element of type KtNameReferenceExpression at (26,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(491,504)]
+      PSI: KtNameReferenceExpression at (26,2-15)
+  for PSI element of type KtNameReferenceExpression at (29,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(610,623)]
+      PSI: KtNameReferenceExpression at (29,2-15)
+  for PSI element of type KtNameReferenceExpression at (29,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(610,623)]
+      PSI: KtNameReferenceExpression at (29,2-15)
+  for PSI element of type KtNameReferenceExpression at (32,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(690,703)]
+      PSI: KtNameReferenceExpression at (32,2-15)
+  for PSI element of type KtNameReferenceExpression at (32,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(690,703)]
+      PSI: KtNameReferenceExpression at (32,2-15)
+  for PSI element of type KtNameReferenceExpression at (32,37-61)
+    INVISIBLE_REFERENCE      text ranges: [(725,749)]
+      PSI: KtNameReferenceExpression at (32,37-61)
+  for PSI element of type KtNameReferenceExpression at (32,62-78)
+    INVISIBLE_REFERENCE      text ranges: [(750,766)]
+      PSI: KtNameReferenceExpression at (32,62-78)
+  for PSI element of type KtNameReferenceExpression at (35,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(803,816)]
+      PSI: KtNameReferenceExpression at (35,2-15)
+  for PSI element of type KtNameReferenceExpression at (35,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(803,816)]
+      PSI: KtNameReferenceExpression at (35,2-15)
+  for PSI element of type KtNameReferenceExpression at (35,37-61)
+    INVISIBLE_REFERENCE      text ranges: [(838,862)]
+      PSI: KtNameReferenceExpression at (35,37-61)
+  for PSI element of type KtNameReferenceExpression at (35,62-73)
+    INVISIBLE_REFERENCE      text ranges: [(863,874)]
+      PSI: KtNameReferenceExpression at (35,62-73)
+  for PSI element of type KtNameReferenceExpression at (38,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(906,919)]
+      PSI: KtNameReferenceExpression at (38,2-15)
+  for PSI element of type KtNameReferenceExpression at (38,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(906,919)]
+      PSI: KtNameReferenceExpression at (38,2-15)
+  for PSI element of type KtNameReferenceExpression at (41,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(956,969)]
+      PSI: KtNameReferenceExpression at (41,2-15)
+  for PSI element of type KtNameReferenceExpression at (41,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(956,969)]
+      PSI: KtNameReferenceExpression at (41,2-15)
+  for PSI element of type KtNameReferenceExpression at (44,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1017,1030)]
+      PSI: KtNameReferenceExpression at (44,2-15)
+  for PSI element of type KtNameReferenceExpression at (44,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1017,1030)]
+      PSI: KtNameReferenceExpression at (44,2-15)
+  for PSI element of type KtNameReferenceExpression at (49,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1105,1118)]
+      PSI: KtNameReferenceExpression at (49,2-15)
+  for PSI element of type KtNameReferenceExpression at (49,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1105,1118)]
+      PSI: KtNameReferenceExpression at (49,2-15)
+  for PSI element of type KtNameReferenceExpression at (53,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(1181,1194)]
+      PSI: KtNameReferenceExpression at (53,6-19)
+  for PSI element of type KtNameReferenceExpression at (53,6-19)
+    INVISIBLE_REFERENCE      text ranges: [(1181,1194)]
+      PSI: KtNameReferenceExpression at (53,6-19)
+  for PSI element of type KtNameReferenceExpression at (55,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1230,1243)]
+      PSI: KtNameReferenceExpression at (55,10-23)
+  for PSI element of type KtNameReferenceExpression at (55,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1230,1243)]
+      PSI: KtNameReferenceExpression at (55,10-23)
+  for PSI element of type KtNameReferenceExpression at (60,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1322,1335)]
+      PSI: KtNameReferenceExpression at (60,10-23)
+  for PSI element of type KtNameReferenceExpression at (60,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1322,1335)]
+      PSI: KtNameReferenceExpression at (60,10-23)
+  for PSI element of type KtNameReferenceExpression at (65,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1388,1401)]
+      PSI: KtNameReferenceExpression at (65,2-15)
+  for PSI element of type KtNameReferenceExpression at (65,2-15)
+    INVISIBLE_REFERENCE      text ranges: [(1388,1401)]
+      PSI: KtNameReferenceExpression at (65,2-15)
+  for PSI element of type KtNameReferenceExpression at (68,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1504,1517)]
+      PSI: KtNameReferenceExpression at (68,10-23)
+  for PSI element of type KtNameReferenceExpression at (68,10-23)
+    INVISIBLE_REFERENCE      text ranges: [(1504,1517)]
+      PSI: KtNameReferenceExpression at (68,10-23)
+  for PSI element of type KtNameReferenceExpression at (7,24-37)
+    INVISIBLE_REFERENCE      text ranges: [(126,139)]
+      PSI: KtNameReferenceExpression at (7,24-37)
+  for PSI element of type KtNameReferenceExpression at (74,15-28)
+    INVISIBLE_REFERENCE      text ranges: [(1629,1642)]
+      PSI: KtNameReferenceExpression at (74,15-28)
+  for PSI element of type KtNameReferenceExpression at (74,15-28)
+    INVISIBLE_REFERENCE      text ranges: [(1629,1642)]
+      PSI: KtNameReferenceExpression at (74,15-28)
+  for PSI element of type KtNameReferenceExpression at (8,24-48)
+    INVISIBLE_REFERENCE      text ranges: [(163,187)]
+      PSI: KtNameReferenceExpression at (8,24-48)
+
+Diagnostics from main.kt:
+  <NO DIAGNOSTICS>

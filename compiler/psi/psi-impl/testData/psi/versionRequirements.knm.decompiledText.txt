@@ -1,0 +1,45 @@
+// IntelliJ API Decompiler stub source generated from a class file
+// Implementation of methods is not available
+
+package test
+
+public var defaultAccessorsProperty: kotlin.Int /* compiled code */
+
+public var customAccessorsProperty: kotlin.Int /* compiled code */
+    public final get() { /* compiled code */ }
+    public final set(value: kotlin.Int) { /* compiled code */ }
+
+public fun repeatedRequirements(): kotlin.Unit { /* compiled code */ }
+
+public typealias RequiringTypeAlias = kotlin.Int
+
+public final class RequiringClass public constructor() {
+    public constructor(i: kotlin.Int) { /* compiled code */ }
+
+    public final val memberProperty: kotlin.Int /* compiled code */
+        public final get() { /* compiled code */ }
+
+    public final fun memberFunction(): kotlin.Unit { /* compiled code */ }
+
+    public final fun noRequirements(): kotlin.Unit { /* compiled code */ }
+}
+
+public object RequiringObject {
+}
+
+public final class Outer public constructor() {
+    public companion object {
+        public final fun companionFunction(): kotlin.Unit { /* compiled code */ }
+    }
+
+    public final class Nested public constructor() {
+        public final fun nestedFunction(): kotlin.Unit { /* compiled code */ }
+    }
+}
+
+public final annotation class RequiringAnnotationProperty public constructor(
+    public final val value: kotlin.Int,
+
+    public final val noRequirements: kotlin.Int,
+) : kotlin.Annotation {
+}

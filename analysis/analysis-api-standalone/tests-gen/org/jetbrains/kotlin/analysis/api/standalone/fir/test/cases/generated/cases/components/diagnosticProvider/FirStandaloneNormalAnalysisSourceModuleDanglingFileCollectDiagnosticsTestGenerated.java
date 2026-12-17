@@ -621,6 +621,24 @@ public class FirStandaloneNormalAnalysisSourceModuleDanglingFileCollectDiagnosti
   }
 
   @Test
+  @TestMetadata("versionRequirementFromLibrary.kt")
+  public void testVersionRequirementFromLibrary() {
+    run("versionRequirementFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("versionRequirementFromMultifileFacade.kt")
+  public void testVersionRequirementFromMultifileFacade() {
+    run("versionRequirementFromMultifileFacade.kt");
+  }
+
+  @Test
+  @TestMetadata("versionRequirementFromSource.kt")
+  public void testVersionRequirementFromSource() {
+    run("versionRequirementFromSource.kt");
+  }
+
+  @Test
   @TestMetadata("withOperatorFunction.kt")
   public void testWithOperatorFunction() {
     run("withOperatorFunction.kt");

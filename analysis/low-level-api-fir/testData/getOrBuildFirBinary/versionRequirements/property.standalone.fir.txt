@@ -1,0 +1,12 @@
+KT element: KtProperty
+KT element text:
+public var property: kotlin.Int /* compiled code */
+FIR element: FirPropertyImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] [HasBackingFieldKey=true] var property: R|kotlin/Int|
+    public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int|
+    public [ResolvedTo(BODY_RESOLVE)] set([ResolvedTo(BODY_RESOLVE)] value: R|kotlin/Int|): R|kotlin/Unit|
+
+VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.9.1 ERROR

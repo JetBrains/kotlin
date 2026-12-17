@@ -1,0 +1,10 @@
+KT element: KtPropertyAccessor
+KT element text:
+public final get() { /* compiled code */ }
+FIR element: FirPropertyAccessorImpl
+
+FIR element rendered:
+public [ResolvedTo(BODY_RESOLVE)] get(): R|kotlin/Int|
+
+VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.9 ERROR
