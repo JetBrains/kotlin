@@ -8,6 +8,7 @@ import org.jetbrains.kotlin.tools.solib
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.cpp.CppUsage
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.TargetWithSanitizer
 import org.jetbrains.kotlin.tools.ToolExecutionTask
 
@@ -53,6 +54,9 @@ native {
 
         if (HostManager.hostIsLinux) {
             flags("-fuse-ld=lld")
+            if (HostManager.host == KonanTarget.LINUX_ARM64) {
+                flags("--rtlib=compiler-rt", "--unwindlib=libgcc")
+            }
         }
         if (HostManager.hostIsMac) {
             // Set install_name to a non-absolute path.

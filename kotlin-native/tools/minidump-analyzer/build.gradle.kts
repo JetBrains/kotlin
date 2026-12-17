@@ -1,5 +1,6 @@
 import org.gradle.kotlin.dsl.named
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.tools.ToolExecutionTask
 
 plugins {
@@ -140,6 +141,9 @@ native {
         flags("-o", ruleOut(), *ruleInAll())
         if (HostManager.hostIsLinux) {
             flags("-fuse-ld=lld")
+            if (HostManager.host == KonanTarget.LINUX_ARM64) {
+                flags("--rtlib=compiler-rt", "--unwindlib=libgcc")
+            }
         }
     }
 }

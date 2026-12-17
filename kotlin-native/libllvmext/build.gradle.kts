@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.tools.solib
 import org.jetbrains.kotlin.cpp.CppUsage
 import org.jetbrains.kotlin.konan.target.Family.*
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.TargetWithSanitizer
 import org.jetbrains.kotlin.tools.ToolExecutionTask
 
@@ -100,6 +101,10 @@ native {
             val ldflags = buildList {
                 if (HostManager.hostIsLinux) {
                     add("-fuse-ld=lld")
+                    if (HostManager.host == KonanTarget.LINUX_ARM64) {
+                        add("--rtlib=compiler-rt")
+                        add("--unwindlib=libgcc")
+                    }
                 }
                 if (HostManager.hostIsMac) {
                     // The built dylib references llvm symbols.

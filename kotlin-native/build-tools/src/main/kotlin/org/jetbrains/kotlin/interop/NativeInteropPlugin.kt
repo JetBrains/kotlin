@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.dependencies.NativeDependenciesPlugin
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.plugin.konan.tasks.KonanJvmInteropTask
 import org.jetbrains.kotlin.konan.target.HostManager
+import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.target.TargetWithSanitizer
 import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 import org.jetbrains.kotlin.tools.NativePlugin
@@ -338,6 +339,12 @@ open class NativeInteropPlugin : Plugin<Project> {
 
                     if (HostManager.hostIsLinux) {
                         add("-fuse-ld=lld")
+                        if (HostManager.host == KonanTarget.LINUX_ARM64) {
+                            // GCC 8.3.0's libgcc.a lacks AArch64 outline-atomics helpers (__aarch64_*);
+                            // use LLVM's compiler-rt builtins while keeping libgcc_s for unwinding.
+                            add("--rtlib=compiler-rt")
+                            add("--unwindlib=libgcc")
+                        }
                     }
                     if (HostManager.hostIsMac) {
                         // Set install_name to a non-absolute path.
