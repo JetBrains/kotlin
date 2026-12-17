@@ -60,6 +60,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: TOP_LEVEL
   modality: ABSTRACT
@@ -1029,6 +1030,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -1064,6 +1066,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: true
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -1099,6 +1102,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -1134,6 +1138,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: ABSTRACT
@@ -1169,6 +1174,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: CLASS
   modality: FINAL
@@ -1228,6 +1234,7 @@ KaNamedClassSymbol:
   isFun: false
   isInline: false
   isInner: false
+  isRichError: false
   isValue: false
   location: TOP_LEVEL
   modality: FINAL

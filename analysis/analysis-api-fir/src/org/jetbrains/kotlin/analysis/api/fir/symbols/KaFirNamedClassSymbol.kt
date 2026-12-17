@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtEnumEntry
+import org.jetbrains.kotlin.psi.KtExperimentalApi
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.psiUtil.isActualDeclaration
 import org.jetbrains.kotlin.psi.psiUtil.isExpectDeclaration
@@ -106,6 +107,10 @@ internal class KaFirNamedClassSymbol private constructor(
                 firSymbol.isValue
             }
         }
+
+    @OptIn(KtExperimentalApi::class)
+    override val isRichError: Boolean
+        get() = entryPointImplementation { backingPsi?.isRichError ?: firSymbol.isRichError }
 
     override val isExternal: Boolean
         get() = entryPointImplementation {

@@ -24,6 +24,7 @@ scopes:
         isFun: false
         isInline: false
         isInner: false
+        isRichError: false
         isValue: false
         location: CLASS
         modality: FINAL
@@ -53,6 +54,7 @@ scopes:
         isFun: false
         isInline: false
         isInner: true
+        isRichError: false
         isValue: false
         location: CLASS
         modality: FINAL
@@ -94,6 +96,7 @@ scopes:
         isFun: false
         isInline: false
         isInner: false
+        isRichError: false
         isValue: false
         location: TOP_LEVEL
         modality: ABSTRACT
@@ -123,6 +126,7 @@ scopes:
         isFun: false
         isInline: false
         isInner: false
+        isRichError: false
         isValue: false
         location: TOP_LEVEL
         modality: OPEN
@@ -152,6 +156,7 @@ scopes:
         isFun: false
         isInline: false
         isInner: false
+        isRichError: false
         isValue: false
         location: TOP_LEVEL
         modality: FINAL
