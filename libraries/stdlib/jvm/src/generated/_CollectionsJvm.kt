@@ -49,16 +49,24 @@ public actual fun <T> MutableList<T>.reverse(): Unit {
  */
 public actual fun <T> Iterable<T>.toList(): List<T> {
     if (this is Collection) {
-        if (isEmpty()) return emptyList()
-        // Avoid iterator allocation for ArrayList
-        if (this is ArrayList) {
-            return if (this.size == 1) listOf(this[0]) else this.toMutableList()
+        val sizeHint = this.size
+        if (sizeHint == 0) return emptyList()
+        @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+        return if (sizeHint == 1) {
+            val array = (this as java.util.Collection<T>).toArray()
+            array.let { array ->
+                // The size of the receiver may change between the size read and toArray call, making the "when branch is never reachable"
+                // warning for the 0 branch incorrect.
+                @Suppress("KotlinConstantConditions")
+                when (array.size) {
+                    0 -> emptyList() // The receiver has shrunk between the size read & toArray call…
+                    1 -> listOf(array[0])
+                    else -> (array.copyOf()).asList() // …or grown beyond one element.
+                }
+            } as List<T>
+        } else {
+            this.toMutableList()
         }
-        val iterator = iterator()
-        if (!iterator.hasNext()) return emptyList()
-        val first = iterator.next()
-        if (!iterator.hasNext()) return listOf(first)
-        return this.toMutableList()
     }
     return this.toMutableList().optimizeReadOnlyList()
 }
