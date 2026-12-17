@@ -1,0 +1,17 @@
+Logger@(1,1)
+  log@(3,5) : kotlin.Unit (by PSI)
+    message@(3,13) : kotlin.String
+AuthService@(6,1)
+  getCurrentUserId@(7,5) : kotlin.String
+UserManager@(10,1)
+  setCurrentUserId@(11,5) : kotlin.Unit (by PSI)
+    value@(11,26) : kotlin.String
+InvalidClass@(14,1)
+  InvalidClass@(14,19) : InvalidClass
+    KtParameter@(14,20) : ERROR
+  log@(14,47) : kotlin.Unit (by PSI)
+    message@(14,55) : kotlin.String
+userId@(16,1) : kotlin.String
+  KtPropertyAccessor@(17,5) : kotlin.String
+  KtPropertyAccessor@(19,5) : kotlin.Unit (by PSI)
+    value@(20,9) : kotlin.String

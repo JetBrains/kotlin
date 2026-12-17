@@ -7,7 +7,6 @@ FILE: [ResolvedTo(BODY_RESOLVE)] duplicatedContextParameter.kt
             ^ R|<local>/c|
         }
     public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class Foo : R|kotlin/Any| {
-        context([ResolvedTo(ANNOTATION_ARGUMENTS)] c: R|kotlin/Int|, [ResolvedTo(ANNOTATION_ARGUMENTS)] c: R|kotlin/String|)
         public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=Foo] constructor(): R|Foo| {
             LAZY_super<R|kotlin/Any|>
         }

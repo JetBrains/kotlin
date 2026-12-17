@@ -3,17 +3,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   PACKAGE_DIRECTIVE
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace(' ')
     PsiElement(package)('package')
@@ -33,17 +29,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   TYPEALIAS
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace('\n')
     PsiElement(typealias)('typealias')
@@ -67,17 +59,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
               REFERENCE_EXPRESSION
                 PsiElement(IDENTIFIER)('Anno')
       PsiWhiteSpace(' ')
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
       PsiElement(private)('private')
@@ -95,30 +83,22 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   TYPEALIAS
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('b')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('B')
+        PsiElement(IDENTIFIER)('b')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('B')
         PsiElement(RPAR)(')')
     PsiWhiteSpace(' ')
     PsiElement(typealias)('typealias')
@@ -134,17 +114,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   DESTRUCTURING_DECLARATION
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace('\n')
     PsiElement(val)('val')
@@ -165,17 +141,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   DESTRUCTURING_DECLARATION
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace('\n')
     PsiElement(val)('val')
@@ -196,17 +168,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   DESTRUCTURING_DECLARATION
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace('\n')
     PsiElement(var)('var')
@@ -234,17 +202,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
   PsiWhiteSpace('\n\n')
   DESTRUCTURING_DECLARATION
     MODIFIER_LIST
-      CONTEXT_PARAMETER_LIST
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
-        VALUE_PARAMETER
-          PsiElement(IDENTIFIER)('a')
-          PsiElement(COLON)(':')
-          PsiWhiteSpace(' ')
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION
-                PsiElement(IDENTIFIER)('A')
+        PsiElement(IDENTIFIER)('a')
+        PsiElement(COLON)(':')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('A')
         PsiElement(RPAR)(')')
     PsiWhiteSpace('\n')
     PsiElement(val)('val')
@@ -282,17 +246,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
     PsiWhiteSpace('\n    ')
     PROPERTY_ACCESSOR
       MODIFIER_LIST
-        CONTEXT_PARAMETER_LIST
+        PsiErrorElement:Context parameters are allowed only on functions and properties
           PsiElement(context)('context')
           PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            TYPE_REFERENCE
-              USER_TYPE
-                REFERENCE_EXPRESSION
-                  PsiElement(IDENTIFIER)('A')
+          PsiElement(IDENTIFIER)('a')
+          PsiElement(COLON)(':')
+          PsiWhiteSpace(' ')
+          PsiElement(IDENTIFIER)('A')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
       PsiElement(get)('get')
@@ -316,17 +276,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
                 REFERENCE_EXPRESSION
                   PsiElement(IDENTIFIER)('Anno')
         PsiWhiteSpace(' ')
-        CONTEXT_PARAMETER_LIST
+        PsiErrorElement:Context parameters are allowed only on functions and properties
           PsiElement(context)('context')
           PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            TYPE_REFERENCE
-              USER_TYPE
-                REFERENCE_EXPRESSION
-                  PsiElement(IDENTIFIER)('A')
+          PsiElement(IDENTIFIER)('a')
+          PsiElement(COLON)(':')
+          PsiWhiteSpace(' ')
+          PsiElement(IDENTIFIER)('A')
           PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(private)('private')
@@ -355,17 +311,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
     PsiWhiteSpace('\n    ')
     BACKING_FIELD
       MODIFIER_LIST
-        CONTEXT_PARAMETER_LIST
+        PsiErrorElement:Context parameters are allowed only on functions and properties
           PsiElement(context)('context')
           PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            TYPE_REFERENCE
-              USER_TYPE
-                REFERENCE_EXPRESSION
-                  PsiElement(IDENTIFIER)('A')
+          PsiElement(IDENTIFIER)('a')
+          PsiElement(COLON)(':')
+          PsiWhiteSpace(' ')
+          PsiElement(IDENTIFIER)('A')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
       PsiElement(field)('field')
@@ -410,17 +362,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         VALUE_PARAMETER
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(IDENTIFIER)('value')
@@ -438,17 +386,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiElement(LPAR)('(')
       VALUE_PARAMETER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('p')
@@ -470,17 +414,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
                   REFERENCE_EXPRESSION
                     PsiElement(IDENTIFIER)('Anno')
           PsiWhiteSpace(' ')
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('b')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('B')
+            PsiElement(IDENTIFIER)('b')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('B')
             PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(vararg)('vararg')
@@ -496,17 +436,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace(' ')
       VALUE_PARAMETER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('c')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('C')
+            PsiElement(IDENTIFIER)('c')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('C')
             PsiElement(RPAR)(')')
         PsiErrorElement:Expecting a parameter declaration
           <empty list>
@@ -523,17 +459,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiElement(LT)('<')
       TYPE_PARAMETER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('T')
@@ -564,17 +496,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
                   REFERENCE_EXPRESSION
                     PsiElement(IDENTIFIER)('Anno')
           PsiWhiteSpace(' ')
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('T')
@@ -589,17 +517,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         VALUE_PARAMETER
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(val)('val')
@@ -615,17 +539,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiWhiteSpace(' ')
         VALUE_PARAMETER
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('b')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('B')
+              PsiElement(IDENTIFIER)('b')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('B')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(IDENTIFIER)('q')
@@ -650,17 +570,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n    ')
       ENUM_ENTRY
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('ENTRY')
@@ -676,17 +592,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
                   REFERENCE_EXPRESSION
                     PsiElement(IDENTIFIER)('Anno')
           PsiWhiteSpace(' ')
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(IDENTIFIER)('ENTRY_WITH_BODY')
@@ -711,17 +623,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n    ')
       CLASS_INITIALIZER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(init)('init')
@@ -732,17 +640,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n\n    ')
       TYPEALIAS
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(typealias)('typealias')
@@ -758,17 +662,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n\n    ')
       SECONDARY_CONSTRUCTOR
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(constructor)('constructor')
@@ -781,17 +681,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n\n    ')
       SECONDARY_CONSTRUCTOR
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
           PsiWhiteSpace('\n    ')
           PsiElement(private)('private')
@@ -827,17 +723,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
     PsiWhiteSpace(' ')
     PRIMARY_CONSTRUCTOR
       MODIFIER_LIST
-        CONTEXT_PARAMETER_LIST
+        PsiErrorElement:Context parameters are allowed only on functions and properties
           PsiElement(context)('context')
           PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            TYPE_REFERENCE
-              USER_TYPE
-                REFERENCE_EXPRESSION
-                  PsiElement(IDENTIFIER)('A')
+          PsiElement(IDENTIFIER)('a')
+          PsiElement(COLON)(':')
+          PsiWhiteSpace(' ')
+          PsiElement(IDENTIFIER)('A')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
       PsiElement(constructor)('constructor')
@@ -860,17 +752,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
                 REFERENCE_EXPRESSION
                   PsiElement(IDENTIFIER)('Anno')
         PsiWhiteSpace(' ')
-        CONTEXT_PARAMETER_LIST
+        PsiErrorElement:Context parameters are allowed only on functions and properties
           PsiElement(context)('context')
           PsiElement(LPAR)('(')
-          VALUE_PARAMETER
-            PsiElement(IDENTIFIER)('a')
-            PsiElement(COLON)(':')
-            PsiWhiteSpace(' ')
-            TYPE_REFERENCE
-              USER_TYPE
-                REFERENCE_EXPRESSION
-                  PsiElement(IDENTIFIER)('A')
+          PsiElement(IDENTIFIER)('a')
+          PsiElement(COLON)(':')
+          PsiWhiteSpace(' ')
+          PsiElement(IDENTIFIER)('A')
           PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiElement(private)('private')
@@ -901,17 +789,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n    ')
       TYPEALIAS
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(typealias)('typealias')
@@ -927,17 +811,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n\n    ')
       DESTRUCTURING_DECLARATION
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(val)('val')
@@ -958,17 +838,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
       PsiWhiteSpace('\n\n    ')
       DESTRUCTURING_DECLARATION
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace('\n    ')
         PsiElement(val)('val')
@@ -993,17 +869,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         DESTRUCTURING_DECLARATION_ENTRY
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(IDENTIFIER)('x3')
@@ -1024,17 +896,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         PROPERTY
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(val)('val')
@@ -1066,17 +934,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         VALUE_PARAMETER
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           PsiElement(IDENTIFIER)('item')
@@ -1099,17 +963,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
         PsiElement(LPAR)('(')
         VALUE_PARAMETER
           MODIFIER_LIST
-            CONTEXT_PARAMETER_LIST
+            PsiErrorElement:Context parameters are allowed only on functions and properties
               PsiElement(context)('context')
               PsiElement(LPAR)('(')
-              VALUE_PARAMETER
-                PsiElement(IDENTIFIER)('a')
-                PsiElement(COLON)(':')
-                PsiWhiteSpace(' ')
-                TYPE_REFERENCE
-                  USER_TYPE
-                    REFERENCE_EXPRESSION
-                      PsiElement(IDENTIFIER)('A')
+              PsiElement(IDENTIFIER)('a')
+              PsiElement(COLON)(':')
+              PsiWhiteSpace(' ')
+              PsiElement(IDENTIFIER)('A')
               PsiElement(RPAR)(')')
           PsiWhiteSpace(' ')
           DESTRUCTURING_DECLARATION
@@ -1143,17 +1003,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
             PsiElement(LPAR)('(')
             DESTRUCTURING_DECLARATION_ENTRY
               MODIFIER_LIST
-                CONTEXT_PARAMETER_LIST
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
-                  VALUE_PARAMETER
-                    PsiElement(IDENTIFIER)('a')
-                    PsiElement(COLON)(':')
-                    PsiWhiteSpace(' ')
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION
-                          PsiElement(IDENTIFIER)('A')
+                  PsiElement(IDENTIFIER)('a')
+                  PsiElement(COLON)(':')
+                  PsiWhiteSpace(' ')
+                  PsiElement(IDENTIFIER)('A')
                   PsiElement(RPAR)(')')
               PsiWhiteSpace(' ')
               PsiElement(IDENTIFIER)('x5')
@@ -1190,17 +1046,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
             PsiElement(LPAR)('(')
             VALUE_PARAMETER
               MODIFIER_LIST
-                CONTEXT_PARAMETER_LIST
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
-                  VALUE_PARAMETER
-                    PsiElement(IDENTIFIER)('a')
-                    PsiElement(COLON)(':')
-                    PsiWhiteSpace(' ')
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION
-                          PsiElement(IDENTIFIER)('A')
+                  PsiElement(IDENTIFIER)('a')
+                  PsiElement(COLON)(':')
+                  PsiWhiteSpace(' ')
+                  PsiElement(IDENTIFIER)('A')
                   PsiElement(RPAR)(')')
               PsiWhiteSpace(' ')
               PsiElement(IDENTIFIER)('e')
@@ -1225,17 +1077,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
           PsiElement(LPAR)('(')
           VALUE_PARAMETER
             MODIFIER_LIST
-              CONTEXT_PARAMETER_LIST
+              PsiErrorElement:Context parameters are allowed only on functions and properties
                 PsiElement(context)('context')
                 PsiElement(LPAR)('(')
-                VALUE_PARAMETER
-                  PsiElement(IDENTIFIER)('a')
-                  PsiElement(COLON)(':')
-                  PsiWhiteSpace(' ')
-                  TYPE_REFERENCE
-                    USER_TYPE
-                      REFERENCE_EXPRESSION
-                        PsiElement(IDENTIFIER)('A')
+                PsiElement(IDENTIFIER)('a')
+                PsiElement(COLON)(':')
+                PsiWhiteSpace(' ')
+                PsiElement(IDENTIFIER)('A')
                 PsiElement(RPAR)(')')
             PsiWhiteSpace(' ')
             PsiElement(IDENTIFIER)('p')
@@ -1264,17 +1112,13 @@ KtFile: contextParametersInUnsupportedPositions.kt
             PsiElement(LPAR)('(')
             VALUE_PARAMETER
               MODIFIER_LIST
-                CONTEXT_PARAMETER_LIST
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
-                  VALUE_PARAMETER
-                    PsiElement(IDENTIFIER)('a')
-                    PsiElement(COLON)(':')
-                    PsiWhiteSpace(' ')
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION
-                          PsiElement(IDENTIFIER)('A')
+                  PsiElement(IDENTIFIER)('a')
+                  PsiElement(COLON)(':')
+                  PsiWhiteSpace(' ')
+                  PsiElement(IDENTIFIER)('A')
                   PsiElement(RPAR)(')')
               PsiWhiteSpace(' ')
               PsiElement(IDENTIFIER)('p')

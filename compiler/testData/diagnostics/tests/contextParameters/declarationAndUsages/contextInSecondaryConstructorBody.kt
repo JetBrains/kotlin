@@ -28,7 +28,7 @@ class LegacySyntaxOnConstructor(val i: Int) {
     var fromThis = 0
     var fromLabel = 0
 
-    <!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>Ctx<!>)<!>
+    <!SYNTAX!>context(Ctx)<!>
     constructor() : this(1) {
         fromThis = this.<!UNRESOLVED_REFERENCE!>k<!>
         fromLabel = this<!UNRESOLVED_LABEL!>@Ctx<!>.k
@@ -38,7 +38,7 @@ class LegacySyntaxOnConstructor(val i: Int) {
 class OnConstructor(val i: Int) {
     var fromParameter = 0
 
-    <!UNSUPPORTED!>context(c: Ctx)<!>
+    <!SYNTAX!>context(c: Ctx)<!>
     constructor() : this(1) {
         fromParameter = <!UNRESOLVED_REFERENCE!>c<!>.k
     }

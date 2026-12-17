@@ -66,18 +66,18 @@ public class SemanticWhitespaceAwarePsiBuilderAdapter extends PsiBuilderAdapter 
     }
 
     @Override
-    public int @Nullable [] getContextParameterListsOfRememberedClassModifierList() {
-        return myBuilder.getContextParameterListsOfRememberedClassModifierList();
+    public int @Nullable [] getContextParameterListsOfRememberedModifierList() {
+        return myBuilder.getContextParameterListsOfRememberedModifierList();
     }
 
     @Override
-    public void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets) {
-        myBuilder.rememberClassModifierList(startOffset, contextParameterListOffsets);
+    public void rememberModifierListWithContextErrors(int startOffset, int @NotNull [] contextParameterListOffsets) {
+        myBuilder.rememberModifierListWithContextErrors(startOffset, contextParameterListOffsets);
     }
 
     @Override
-    public void forgetClassModifierList(int startOffset) {
-        myBuilder.forgetClassModifierList(startOffset);
+    public void forgetModifierListWithContextErrors(int startOffset) {
+        myBuilder.forgetModifierListWithContextErrors(startOffset);
     }
 
     @Override

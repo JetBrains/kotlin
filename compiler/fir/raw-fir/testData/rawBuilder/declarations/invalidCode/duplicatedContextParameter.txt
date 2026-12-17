@@ -8,7 +8,6 @@ FILE: duplicatedContextParameter.kt
             ^ c#
         }
     public final? class Foo : R|kotlin/Any| {
-        context(c: Int, c: String)
         public? [ContainingClassKey=Foo] constructor(): R|Foo| {
             super<R|kotlin/Any|>()
         }

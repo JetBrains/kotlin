@@ -12,19 +12,16 @@ FILE: onConstructor.kt
 
     }
     public final class Test1 : R|kotlin/Any| {
-        context(c: R|A|)
         public constructor(firstName: R|kotlin/String|): R|Test1| {
             super<R|kotlin/Any|>()
         }
 
     }
     public final class Test2 : R|kotlin/Any| {
-        context(c: R|A|)
         public constructor(): R|Test2| {
             super<R|kotlin/Any|>()
         }
 
-        context(c: R|A|)
         public constructor(a: R|kotlin/String|): R|Test2| {
             super<R|kotlin/Any|>()
         }
@@ -66,7 +63,6 @@ FILE: onConstructor.kt
         }
 
         public final class Nested : R|kotlin/Any| {
-            context(c: R|A|)
             public constructor(s: R|kotlin/String|): R|Test5.Nested| {
                 super<R|kotlin/Any|>()
             }

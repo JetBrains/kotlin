@@ -7,7 +7,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -40,7 +40,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(context)('context')
@@ -62,7 +62,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -121,7 +121,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                         REFERENCE_EXPRESSION
                           PsiElement(IDENTIFIER)('Ann')
                 PsiWhiteSpace(' ')
-                PsiErrorElement:Context parameters on classes are unsupported
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
                   PsiElement(IDENTIFIER)('b')
@@ -135,7 +135,7 @@ KtFile: contextParametersOnClassesRecovery.kt
               PsiElement(IDENTIFIER)('NestedBeforeList')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -150,7 +150,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -179,7 +179,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                         REFERENCE_EXPRESSION
                           PsiElement(IDENTIFIER)('Ann')
                 PsiWhiteSpace(' ')
-                PsiErrorElement:Context parameters on classes are unsupported
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
                   PsiElement(IDENTIFIER)('b')
@@ -199,7 +199,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -225,7 +225,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                 BLOCK
                   CLASS
                     MODIFIER_LIST
-                      PsiErrorElement:Context parameters on classes are unsupported
+                      PsiErrorElement:Context parameters are allowed only on functions and properties
                         PsiElement(context)('context')
                         PsiElement(LPAR)('(')
                         PsiElement(IDENTIFIER)('b')
@@ -266,7 +266,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                   PsiWhiteSpace(' ')
                   CLASS
                     MODIFIER_LIST
-                      PsiErrorElement:Context parameters on classes are unsupported
+                      PsiErrorElement:Context parameters are allowed only on functions and properties
                         PsiElement(context)('context')
                         PsiElement(LPAR)('(')
                         PsiElement(IDENTIFIER)('a')
@@ -284,7 +284,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                   PsiElement(RBRACE)('}')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('b')
@@ -340,7 +340,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                                       REFERENCE_EXPRESSION
                                         PsiElement(IDENTIFIER)('Ann')
                               PsiWhiteSpace(' ')
-                              PsiErrorElement:Context parameters on classes are unsupported
+                              PsiErrorElement:Context parameters are allowed only on functions and properties
                                 PsiElement(context)('context')
                                 PsiElement(LPAR)('(')
                                 PsiElement(IDENTIFIER)('a')
@@ -359,7 +359,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                   PsiElement(RBRACE)('}')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('b')
@@ -380,17 +380,13 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiElement(LPAR)('(')
       VALUE_PARAMETER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiErrorElement:Parameter name expected
@@ -409,17 +405,13 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiElement(LT)('<')
       TYPE_PARAMETER
         MODIFIER_LIST
-          CONTEXT_PARAMETER_LIST
+          PsiErrorElement:Context parameters are allowed only on functions and properties
             PsiElement(context)('context')
             PsiElement(LPAR)('(')
-            VALUE_PARAMETER
-              PsiElement(IDENTIFIER)('a')
-              PsiElement(COLON)(':')
-              PsiWhiteSpace(' ')
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION
-                    PsiElement(IDENTIFIER)('A')
+            PsiElement(IDENTIFIER)('a')
+            PsiElement(COLON)(':')
+            PsiWhiteSpace(' ')
+            PsiElement(IDENTIFIER)('A')
             PsiElement(RPAR)(')')
         PsiWhiteSpace(' ')
         PsiErrorElement:Type parameter name expected
@@ -505,7 +497,7 @@ KtFile: contextParametersOnClassesRecovery.kt
       PsiWhiteSpace(' ')
       PsiElement(private)('private')
       PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('b')
@@ -524,7 +516,7 @@ KtFile: contextParametersOnClassesRecovery.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('a')
@@ -596,7 +588,7 @@ KtFile: contextParametersOnClassesRecovery.kt
                         REFERENCE_EXPRESSION
                           PsiElement(IDENTIFIER)('Ann')
                 PsiWhiteSpace(' ')
-                PsiErrorElement:Context parameters on classes are unsupported
+                PsiErrorElement:Context parameters are allowed only on functions and properties
                   PsiElement(context)('context')
                   PsiElement(LPAR)('(')
                   PsiElement(IDENTIFIER)('a')
@@ -634,7 +626,7 @@ KtFile: contextParametersOnClassesRecovery.kt
               PsiElement(IDENTIFIER)('RemappedTokenInNestedClass')
           PsiElement(RPAR)(')')
       PsiWhiteSpace(' ')
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
         PsiElement(IDENTIFIER)('b')

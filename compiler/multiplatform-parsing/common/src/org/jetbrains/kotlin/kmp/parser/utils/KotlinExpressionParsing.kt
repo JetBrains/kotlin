@@ -1432,7 +1432,7 @@ internal open class KotlinExpressionParsing(
                 val parameter = mark()
 
                 if (!at(IN_MODIFIER)) {
-                    kotlinParsing.parseModifierList(IN_KEYWORD_R_PAR_COLON_SET)
+                    kotlinParsing.parseModifierListWithoutContextParameters(IN_KEYWORD_R_PAR_COLON_SET)
                 }
 
                 if (at(VAL_KEYWORD) || at(VAR_KEYWORD)) {

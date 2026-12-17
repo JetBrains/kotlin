@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
 import org.jetbrains.kotlin.fir.analysis.checkers.tokenName
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.impl.FirPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.declarations.utils.nameOrSpecialName
 import org.jetbrains.kotlin.fir.isEnabled
@@ -31,12 +30,11 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         if (declaration.source?.kind is KtFakeSourceElementKind) return
+        // The parser reports a context parameter list on the package directive as a syntax error
+        if (declaration is FirFile) return
 
         val contextListSources = withSyntax {
-            when (declaration) {
-                is FirFile -> declaration.packageDirective.source
-                else -> declaration.source
-            }?.findContextParameterListSources()
+            declaration.source?.findContextParameterListSources()
         }.orEmpty().ifEmpty { return }
 
         val source = contextListSources.first()
@@ -49,16 +47,10 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
         val contextParametersEnabled = LanguageFeature.ContextParameters.isEnabled()
 
         val errorMessage = when (declaration) {
+            // The parser reports a context parameter list on declarations other than functions and properties as a syntax error.
             // Stuff that was never supported
-            is FirTypeAlias -> "Context parameters on type aliases are unsupported."
-            is FirAnonymousInitializer -> "Context parameters on initializers are unsupported."
-            is FirEnumEntry -> "Context parameters on enum entries are unsupported."
-            is FirPropertyAccessor -> "Context parameters on property accessors are unsupported."
-            is FirBackingField -> "Context parameters on backing fields are unsupported."
-            is FirPrimaryConstructor -> "Context parameters on primary constructors are unsupported."
             is FirProperty if declaration.symbol is FirLocalPropertySymbol -> "Context parameters on local properties are unsupported.".takeIf { contextParametersEnabled }
             // Stuff that is unsupported with context parameters
-            is FirConstructor -> "Context parameters on constructors are unsupported.".takeIf { contextParametersEnabled }
             is FirCallableDeclaration if declaration.isDelegationOperator() -> "Context parameters on delegation operators are unsupported.".takeIf { contextParametersEnabled }
             is FirProperty if declaration.delegate != null -> "Context parameters on delegated properties are unsupported.".takeIf { contextParametersEnabled }
             // Only valid positions
@@ -88,7 +80,7 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
         }
 
         // Functions and properties need names for their context parameters even with context parameters disabled, as non-local ones
-        // write them to the metadata, unlike constructors
+        // write them to the metadata, unlike anonymous functions
         if (contextParametersEnabled || declaration is FirNamedFunction || declaration is FirProperty) {
             for (parameter in contextParameters) {
                 // The parser reports a missing name before a colon, as in `context(: String)`

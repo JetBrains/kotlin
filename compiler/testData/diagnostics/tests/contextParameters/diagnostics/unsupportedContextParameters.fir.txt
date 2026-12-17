@@ -1,13 +1,11 @@
 FILE: unsupportedContextParameters.kt
     public final class C : R|kotlin/Any| {
-        context(<unused var>: R|kotlin/String|)
         public constructor(): R|C| {
             super<R|kotlin/Any|>()
         }
 
     }
     public final class C2 : R|kotlin/Any| {
-        context(<unused var>: R|kotlin/String|)
         public constructor(): R|C2| {
             super<R|kotlin/Any|>()
         }
@@ -114,7 +112,6 @@ FILE: unsupportedContextParameters.kt
     public final fun missingName(): R|kotlin/Unit| {
     }
     public final class ClassWithContextReceiverSyntax : R|kotlin/Any| {
-        context(R|kotlin/String|)
         public constructor(): R|ClassWithContextReceiverSyntax| {
             super<R|kotlin/Any|>()
         }

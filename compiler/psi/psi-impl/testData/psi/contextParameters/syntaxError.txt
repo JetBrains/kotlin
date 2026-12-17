@@ -135,7 +135,7 @@ KtFile: syntaxError.kt
   PsiWhiteSpace('\n\n')
   CLASS
     MODIFIER_LIST
-      PsiErrorElement:Context parameters on classes are unsupported
+      PsiErrorElement:Context parameters are allowed only on functions and properties
         PsiElement(context)('context')
         PsiElement(LPAR)('(')
     PsiWhiteSpace('\n')

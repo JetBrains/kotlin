@@ -28,6 +28,8 @@ class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
 
     override val oldRecognizerSuffix: String = " (LightTree)"
 
+    private val declarationsWithoutContextParameters = listOf("typealias T = Int", "val (x, y) = p", "init {}", "constructor()")
+
     /**
      * The second parse of the modifier list of a class skips the tokens of its context parameter lists.
      * If it parsed the lists again, the parsing time would double with every level of nesting, and the test would time out.
@@ -61,11 +63,38 @@ class FullParserTestsWithLightTree : AbstractParserTests<LighterASTNode>() {
         assertParsedInTime("fun f() {}\n" + "@A(".repeat(depth) + "1" + ") @get B context(a: A) class C".repeat(depth))
     }
 
+    /**
+     * Like the modifier list of a class, the modifier list of another declaration that can't have context parameters is parsed
+     * twice if it has a context parameter list. The second parse either skips the tokens of the list or parses the declarations
+     * nested in its default values, whose modifier lists are remembered, only once. If it parsed them twice, the parsing time would
+     * double with every level of nesting, and the test would time out.
+     */
+    @Test
+    fun testDeeplyNestedDeclarationsWithoutContextParametersWithContextParameterLists() {
+        val depth = 40
+        for (declaration in declarationsWithoutContextParameters) {
+            assertParsedInTime("class C { " + "context(a: A = object { ".repeat(depth) + " }) $declaration".repeat(depth) + " }")
+        }
+    }
+
+    /**
+     * Like the modifier list of a class, the modifier list of another declaration that can't have context parameters is parsed
+     * twice if it has a context parameter list, but the modifier list of such a declaration nested in an annotation argument
+     * is parsed once, not twice. Otherwise, the parsing time would double with every level of nesting, and the test would time out.
+     */
+    @Test
+    fun testDeeplyNestedDeclarationsWithoutContextParametersWithContextParameterListsInAnnotationArguments() {
+        val depth = 40
+        for (declaration in declarationsWithoutContextParameters) {
+            assertParsedInTime("class C { " + "context(a: A) @A(object { ".repeat(depth) + " }) $declaration".repeat(depth) + " }")
+        }
+    }
+
     private fun assertParsedInTime(text: String) {
         assertTimeoutPreemptively(Duration.ofMinutes(1)) {
             assertTrue(
                 checkSyntaxElements(lightTreeTestParser.parse("test.kt", text), recognizeNewSyntaxElement("test.kt", text)),
-                "LightTree and KMP parsers produced different trees for nested classes with context parameter lists"
+                "LightTree and KMP parsers produced different trees for nested declarations with context parameter lists"
             )
         }
     }

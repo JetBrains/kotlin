@@ -89,7 +89,7 @@ public class ConstructorBuildingContext(
     }
 
     /**
-     * Context receivers of constructor are inherited from constructed class
+     * Constructors can't have context parameters
      */
     @Deprecated("This function does nothing and should not be called", level = DeprecationLevel.HIDDEN)
     override fun contextReceiver(type: ConeKotlinType) {
@@ -97,7 +97,7 @@ public class ConstructorBuildingContext(
     }
 
     /**
-     * Context receivers of constructor are inherited from constructed class
+     * Constructors can't have context parameters
      */
     @Deprecated("This function does nothing and should not be called", level = DeprecationLevel.HIDDEN)
     override fun contextReceiver(typeProvider: (List<FirTypeParameterRef>) -> ConeKotlinType) {

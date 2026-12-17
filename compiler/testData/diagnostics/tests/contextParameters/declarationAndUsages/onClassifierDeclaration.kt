@@ -26,7 +26,7 @@ data object Test6 {}
 
 <!SYNTAX!>context(c: A)<!>
 enum class Test7 {
-    <!UNSUPPORTED!>context(c: A)<!>
+    <!SYNTAX!>context(c: A)<!>
     FIRST
 }
 
@@ -56,7 +56,7 @@ class Test11 {
 
 val test12 = context(<!UNRESOLVED_REFERENCE!>c<!><!SYNTAX!>: A<!>)<!SYNTAX!><!> object<!SYNTAX!><!> { }
 
-<!UNSUPPORTED!>context(c: A)<!>
+<!SYNTAX!>context(c: A)<!>
 typealias Test13 = String
 
 <!SYNTAX!>context(c: A)<!> <!SYNTAX!>context(d: A)<!>

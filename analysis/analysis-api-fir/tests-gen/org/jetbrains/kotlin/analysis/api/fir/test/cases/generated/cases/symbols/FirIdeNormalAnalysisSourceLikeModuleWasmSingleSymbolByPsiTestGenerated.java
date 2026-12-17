@@ -976,12 +976,6 @@ public class FirIdeNormalAnalysisSourceLikeModuleWasmSingleSymbolByPsiTestGenera
     }
 
     @Test
-    @TestMetadata("contextParameterOnErrorPrimaryConstructor.kt")
-    public void testContextParameterOnErrorPrimaryConstructor() {
-      run("contextParameterOnErrorPrimaryConstructor.kt");
-    }
-
-    @Test
     @TestMetadata("contextParameterOnFunction.kt")
     public void testContextParameterOnFunction() {
       run("contextParameterOnFunction.kt");
