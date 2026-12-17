@@ -88,21 +88,20 @@ abstract class KotlinIrLinker(
 
     protected val fileLocalSymbolProvider = object : FileLocalSymbolProvider {
         override fun referenceSimpleFunction(file: IrFile, signature: IdSignature.FileLocalSignature): IrSimpleFunctionSymbol =
-            referenceCallable(file, signature, BinarySymbolData.SymbolKind.FUNCTION_SYMBOL) as IrSimpleFunctionSymbol
+            referenceCallable(file, signature and FUNCTION_SYMBOL) as IrSimpleFunctionSymbol
 
         override fun referenceProperty(file: IrFile, signature: IdSignature.FileLocalSignature): IrPropertySymbol =
-            referenceCallable(file, signature, BinarySymbolData.SymbolKind.PROPERTY_SYMBOL) as IrPropertySymbol
+            referenceCallable(file, signature and PROPERTY_SYMBOL) as IrPropertySymbol
 
         private fun referenceCallable(
             file: IrFile,
-            signature: IdSignature.FileLocalSignature,
-            symbolKind: BinarySymbolData.SymbolKind,
+            signatureAndKind: SignatureAndKind,
         ): IrSymbol {
             val moduleDeserializer = firstNotNullOfModuleDeserializersOrNull(file.packageFqName) { moduleDeserializer ->
                 moduleDeserializer.fileDeserializers[file]
             } ?: error("No file deserializer found for file: ${file.render()}")
 
-            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature, symbolKind)
+            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
         }
     }
 
