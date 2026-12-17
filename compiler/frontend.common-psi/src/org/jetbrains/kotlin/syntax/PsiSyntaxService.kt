@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.syntax
 
+import com.intellij.psi.PsiCompiledElement
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNameIdentifierOwner
 import com.intellij.psi.impl.source.tree.LeafPsiElement
@@ -18,6 +19,7 @@ import org.jetbrains.kotlin.KtRealPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
 import org.jetbrains.kotlin.PsiSpecificApi
+import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
@@ -277,6 +279,17 @@ object PsiSyntaxService : SyntaxService<KtPsiSourceElement>() {
 
     override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
         return unwrap().psi.containingFile == fileSource.unwrap().psi
+    }
+
+    override fun KtSourceElement.isKotlinSource(): Boolean {
+        val psi = (this as? KtPsiSourceElement)?.psi ?: return false // TODO: KT-92911
+
+        if (psi.language != KotlinLanguage.INSTANCE) return false
+
+        if (psi is PsiCompiledElement) return false
+
+        val containingFile = psi.containingFile
+        return containingFile is KtFile && !containingFile.isCompiled
     }
 
     @PsiSpecificApi

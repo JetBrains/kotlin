@@ -254,6 +254,7 @@
 /core/language.targets.native/ "Kotlin Frontend" "Kotlin Native"
 /core/language.targets.common/ "Kotlin Frontend"
 /core/language.version-settings/ "Kotlin Frontend"
+/core/source.elements/ "Kotlin Frontend"
 /core/language.version-settings/src/org/jetbrains/kotlin/config/LanguageVersionSettings.kt "Kotlin Language Evolution"
 /core/names/api/names.api "Kotlin Analysis API"
 /core/names/api/names-api.foreign "Kotlin Analysis API"

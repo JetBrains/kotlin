@@ -59,6 +59,7 @@ object CompilerModules {
         ":core:language.targets.native",
         ":core:language.targets.common",
         ":core:language.version-settings",
+        ":core:source.elements",
         ":core:reflection.common.jvm",
         ":compiler:frontend.common.jvm",
         ":kotlin-util-io",

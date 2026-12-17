@@ -5,11 +5,8 @@
 
 package org.jetbrains.kotlin
 
-import org.jetbrains.kotlin.diagnostics.TextRange
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.util.OperatorNameConventions
 
 sealed class AbstractKtSourceElement {
     abstract val startOffset: Int
@@ -38,9 +35,9 @@ class KtOffsetsOnlySourceElement(
 
 object KtMissingSourceElement : AbstractKtSourceElement() {
     override val startOffset: Int
-        get() = TextRange.IMPROPER_RANGE.startOffset
+        get() = -1
     override val endOffset: Int
-        get() = TextRange.IMPROPER_RANGE.endOffset
+        get() = -1
 }
 
 /**
@@ -52,8 +49,9 @@ object KtMissingSourceElement : AbstractKtSourceElement() {
  * - Real source elements are backed directly by a corresponding AST element (see [KtRealSourceElementKind]).
  * - Fake source elements are a combination of a real AST element and a [fake source element kind][KtFakeSourceElementKind].
  *
- * The two current implementations of [KtSourceElement] cover light tree (`KtLightSourceElement`) and PSI (`KtPsiSourceElement`) source
- * elements. They are declared in `compiler:frontend.common-psi`, so this module doesn't depend on a concrete parse tree.
+ * The current implementations of [KtSourceElement] cover light tree (`KtLightSourceElement`), PSI (`KtPsiSourceElement`), and KMP parse
+ * tree (`KmpSourceElement`) source elements. The first two are declared in `compiler:frontend.common-psi`, and the last one in
+ * `compiler:multiplatform-parsing`, so this module doesn't depend on a concrete parse tree.
  *
  * ### Distinct source elements
  *
@@ -126,17 +124,3 @@ annotation class SuspiciousFakeSourceCheck
 
 val KtSourceElement?.text: CharSequence?
     get() = this?.text
-
-fun sourceKindForIncOrDec(operation: Name, isPrefix: Boolean) = when (operation) {
-    OperatorNameConventions.INC -> if (isPrefix) {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixInc()
-    } else {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixInc()
-    }
-    OperatorNameConventions.DEC -> if (isPrefix) {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PrefixDec()
-    } else {
-        KtFakeSourceElementKind.DesugaredIncrementOrDecrement.PostfixDec()
-    }
-    else -> error("Unexpected operator: ${operation.identifier}")
-}

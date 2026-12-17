@@ -8,6 +8,7 @@ plugins {
 dependencies {
     api(project(":compiler:config"))
     api(project(":core:language.syntax"))
+    api(project(":core:source.elements"))
 
     api(project(":core:deserialization.common"))
     api(project(":compiler:plugin-api"))

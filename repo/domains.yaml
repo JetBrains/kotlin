@@ -40,6 +40,7 @@ CompilerInfrastructure:
     - "jps"
   exclude:
     - "core/language.syntax"
+    - "core/source.elements"
   mustRunAllTestsOnChangesIn:
     - CoreLibs
 
@@ -59,6 +60,7 @@ Frontend:
     - "compiler/serialization.common"
     - "compiler/tests-java8"
     - "core/language.syntax"
+    - "core/source.elements"
   mustRunAllTestsOnChangesIn:
     - CoreLibs
     - CompilerInfrastructure

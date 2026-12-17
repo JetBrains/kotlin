@@ -74,6 +74,7 @@ Frontend:
  - compiler/serialization.common
  - compiler/tests-java8
  - core/language.syntax
+ - core/source.elements
 
 CommonBackend:
  - compiler/cli/cli-jklib

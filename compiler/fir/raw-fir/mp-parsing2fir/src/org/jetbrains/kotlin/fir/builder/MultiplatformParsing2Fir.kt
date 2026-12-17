@@ -64,9 +64,8 @@ class MultiplatformParsing2Fir(
         parser.parse(syntaxTreeBuilder)
         return buildLanguageSpecificLightTree(
             syntaxTreeBuilder, charSequence,
-            // No structure is needed: `KmpSourceElement` refers to the tree and its nodes directly
-            buildLanguageSpecificTreeStructure = { },
             isComment = { false },
+            isKotlin = true,
         )
     }
 }

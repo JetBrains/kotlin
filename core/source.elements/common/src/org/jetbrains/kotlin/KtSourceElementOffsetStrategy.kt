@@ -8,7 +8,7 @@ package org.jetbrains.kotlin
 /**
  * Represents a strategy for getting offsets for [KtSourceElement]s.
  *
- * @see fakeElement
+ * @see KtSourceElement.fakeElement
  */
 sealed class KtSourceElementOffsetStrategy {
     /**
