@@ -1,0 +1,11 @@
+com/intellij/core/CoreApplicationEnvironment
+com/intellij/openapi/Disposable
+com/intellij/openapi/application/Application
+com/intellij/openapi/extensions/ExtensionPointName
+com/intellij/openapi/project/Project
+com/intellij/openapi/vfs/VirtualFile
+com/intellij/psi/PsiFile
+com/intellij/psi/search/GlobalSearchScope
+org/jetbrains/kotlin/config/LanguageVersionSettings
+org/jetbrains/kotlin/platform/TargetPlatform
+org/jetbrains/kotlin/psi/KtFile
