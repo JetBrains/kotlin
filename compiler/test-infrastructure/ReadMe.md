@@ -371,6 +371,11 @@ and runs alone.
   `-Pkotlin.test.grouping.engine.retry.failed.tests.isolated=false` turns the reruns off, to see such failures.
 - Running a single test does not reproduce a failure of its batch: the batches are made of the selected tests only,
   so a single test is a batch of its own. Run the whole test class with the reruns turned off instead.
+- `-Pkotlin.test.grouping.engine.all.tests.isolated=true` runs every test alone, without batches. Use it to find
+  the failures which a batch hides: e.g. a declaration wrongly removed by DCE may be kept by another test of the batch.
+  It also gives the artifacts of every test separately.
+  A test task that sets `matchThreadsWhenAllIsolated` in `groupingEngineSettings` then runs as many tests at once
+  as there are worker threads, instead of its limit of simultaneous batches.
 
 # Debugging tests (JS and WASM only):
 

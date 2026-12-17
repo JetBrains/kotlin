@@ -11,6 +11,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import org.jetbrains.kotlin.test.DynamicWithMaxThresholdParallelExecutionConfigurationStrategy
 import org.jetbrains.kotlin.test.NonGroupingStageOutput
+import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.test.model.GroupingTestIsolator.BatchToken
 import org.jetbrains.kotlin.test.pinApplicationEnvironment
@@ -69,6 +70,13 @@ class CompilerTestGroupingTestEngine : TestEngine {
         private const val DEFAULT_SIMULTANEOUS_METHODS_GROUPS = 2
 
         /**
+         * With every test isolated (see [AllTestsIsolator]), makes the number of simultaneous batches the number of worker threads,
+         * instead of [SIMULTANEOUS_METHODS_GROUPS_PROP].
+         */
+        private const val SIMULTANEOUS_METHODS_GROUPS_MATCH_THREADS_WHEN_ALL_ISOLATED_PROP =
+            "kotlin.test.grouping.engine.simultaneous.methods.groups.match.threads.when.all.isolated"
+
+        /**
          * A hard upper bound on the number of tests which are compiled and executed together as a single batch.
          * Grouping-stage memory consumption grows with the batch size, as a batch is linked and lowered as a
          * single IR world containing the standard library and the KLib of every test of the batch.
@@ -107,9 +115,16 @@ class CompilerTestGroupingTestEngine : TestEngine {
             workerPool = Executors.newFixedThreadPool(parallelism)
             dispatcher = workerPool.asCoroutineDispatcher()
 
-            val numberOfActiveBatches = params.get(SIMULTANEOUS_METHODS_GROUPS_PROP).orElse(null)?.toInt()?.also {
-                require(it > 0) { "Number of simultaneous method groups must be positive, but was $it" }
-            } ?: DEFAULT_SIMULTANEOUS_METHODS_GROUPS
+            @OptIn(TestInfrastructureInternals::class)
+            val batchesMatchThreads = AllTestsIsolator.allTestsIsolated &&
+                    (params.getBoolean(SIMULTANEOUS_METHODS_GROUPS_MATCH_THREADS_WHEN_ALL_ISOLATED_PROP).orElse(null) ?: false)
+            val numberOfActiveBatches = if (batchesMatchThreads) {
+                parallelism
+            } else {
+                params.get(SIMULTANEOUS_METHODS_GROUPS_PROP).orElse(null)?.toInt()?.also {
+                    require(it > 0) { "Number of simultaneous method groups must be positive, but was $it" }
+                } ?: DEFAULT_SIMULTANEOUS_METHODS_GROUPS
+            }
 
             activeBatches = Semaphore(permits = numberOfActiveBatches)
 

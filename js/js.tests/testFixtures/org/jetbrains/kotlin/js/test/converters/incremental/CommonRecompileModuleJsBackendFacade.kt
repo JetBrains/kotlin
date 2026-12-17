@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.test.builders.testConfiguration
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.RECOMPILE
 import org.jetbrains.kotlin.test.impl.NonGroupingStageTestConfigurationImpl
 import org.jetbrains.kotlin.test.impl.testConfiguration
+import org.jetbrains.kotlin.test.klib.KlibZipFileSystemCacheConfigurator
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.services.*
 import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
@@ -60,7 +61,8 @@ abstract class CommonRecompileModuleJsBackendFacade(
             useSourcePreprocessor(*builder.sourcePreprocessors.toTypedArray())
             useMetaInfoProcessors(*builder.additionalMetaInfoProcessors.toTypedArray())
             useConfigurators(
-                *builder.environmentConfigurators.toTypedArray(),
+                // The recompilation has no `KlibZipFileSystemCacheCloser`, so it reads the KLIBs without the cache.
+                *builder.environmentConfigurators.filter { it != ::KlibZipFileSystemCacheConfigurator }.toTypedArray(),
                 ::JsIcEnvironmentConfigurator,
             )
             useDirectives(*builder.directives.toTypedArray())
