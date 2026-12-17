@@ -1,0 +1,71 @@
+fragment main
+constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "first docs"
+  }
+]
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "second docs"
+  }
+]
+fun parentFun(fst: String, snd: Int): Unit [sample/ParentInKotlin/parentFun/#kotlin.String#kotlin.Int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parent function docs\n"
+  }
+]
+
+class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava/parentFun/#java.lang.String#int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "start "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " end"
+  }
+]
+fun parentFun(fst: String, snd: Int): Unit [sample/ChildInJava/parentFun/#java.lang.String#int/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "html",
+    "content": "start "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " end"
+  }
+]
