@@ -17,14 +17,13 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.dsl.JsModuleKind
+import org.jetbrains.kotlin.gradle.internal.json.KgpJson
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
-import org.jetbrains.kotlin.gradle.targets.js.json
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.js.config.EcmaVersion
 import org.jetbrains.kotlin.js.config.ModuleKind
 import org.jetbrains.kotlin.js.config.supportsEsModules
-import org.jetbrains.kotlin.platform.js.SwcConfig
 
 /**
  * A Gradle task to generate .swcrc config for the SWC (Speedy Web Compiler) CLI.
@@ -58,7 +57,7 @@ internal abstract class GenerateSwcConfig : DefaultTask() {
 
     @TaskAction
     fun writeConfig() {
-        val config = SwcConfig.getConfigWhen(
+        val config = SwcConfigJson.of(
             sourceMapEnabled = sourceMaps.get(),
             target = esTarget.get(),
             // To reduce the final code size, we always turn on this option
@@ -66,7 +65,7 @@ internal abstract class GenerateSwcConfig : DefaultTask() {
             moduleKind = moduleSystemToUse.get()
         )
 
-        configFile.get().asFile.writeText(json(config))
+        configFile.get().asFile.writeText(KgpJson.prettyPrinted.encodeToString(SwcConfigJson.serializer(), config))
     }
 
     companion object {

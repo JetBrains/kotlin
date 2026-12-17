@@ -36,6 +36,17 @@ internal object KgpJson {
     }
 
     /**
+     * As [default], but also accepts unquoted keys and values, comments and trailing commas. For files written by
+     * people or other tools, such as a `package.json`, where a quirk the format's own tooling tolerates must not
+     * fail the build.
+     */
+    val lenient: Json = Json(default) {
+        isLenient = true
+        allowComments = true
+        allowTrailingComma = true
+    }
+
+    /**
      * Pretty-printed instance for human-readable output (config files, diagnostics, etc.).
      * Inherits all leniency settings from [default].
      */
@@ -43,3 +54,6 @@ internal object KgpJson {
         prettyPrint = true
     }
 }
+
+/** kotlinx-serialization fails on a leading byte order mark. */
+internal fun String.removeBom(): String = removePrefix("\uFEFF")
