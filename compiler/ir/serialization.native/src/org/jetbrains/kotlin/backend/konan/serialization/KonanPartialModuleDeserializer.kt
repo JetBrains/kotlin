@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.path
 import org.jetbrains.kotlin.ir.util.IdSignature
-import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.library.KotlinAbiVersion
 import org.jetbrains.kotlin.library.KotlinLibrary
 
@@ -32,11 +31,11 @@ class KonanPartialModuleDeserializer(
     fun getDeserializationStates(): List<FileDeserializationState> =
         fileDeserializationStates.toList()
 
-    fun getFileDeserializationState(fileSignature: IdSignature) =
-        moduleReversedFileIndex[fileSignature] ?: error("No file deserializer for ${fileSignature.render()}")
+    fun getFileDeserializationState(signatureAndKind: SignatureAndKind) =
+        moduleReversedFileIndex[signatureAndKind] ?: error("No file deserializer for $signatureAndKind")
 
-    /** The file declaring the top-level declaration with the given [topLevelSignature], if any. */
-    fun findFileDeclaring(topLevelSignature: IdSignature): IrFile? = moduleReversedFileIndex[topLevelSignature]?.file
+    /** The file declaring the top-level declaration with the given [topLevelSignatureAndKind], if any. */
+    fun findFileDeclaring(topLevelSignatureAndKind: SignatureAndKind): IrFile? = moduleReversedFileIndex[topLevelSignatureAndKind]?.file
 
     private val fileReferenceToFileDeserializationState by lazy {
         fileDeserializationStates.associateBy { SerializedFileReference(it.file.packageFqName.asString(), it.file.path) }
