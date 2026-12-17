@@ -156,6 +156,12 @@ abstract class KtClassOrObject :
      */
     fun isData(): Boolean = hasModifier(KtTokens.DATA_KEYWORD)
 
+    /**
+     * `true` if this declaration has the `error` modifier (that is, it declares an error class or an error object).
+     */
+    @KtExperimentalApi
+    val isRichError: Boolean get() = hasModifier(KtTokens.ERROR_KEYWORD)
+
     override fun getDeclarations(): List<KtDeclaration> = getBody()?.declarations.orEmpty()
 
     override fun getPresentation(): ItemPresentation? = ItemPresentationProviders.getItemPresentation(this)
