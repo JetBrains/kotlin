@@ -2,6 +2,7 @@ plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
     kotlin("jvm")
+    id("test-inputs-check")
 }
 
 configureKotlinCompileTasksGradleCompatibility()
@@ -10,6 +11,15 @@ dependencies {
     val coreDepsVersion = libs.versions.kotlin.`for`.gradle.plugins.compilation.get()
     implementation("org.jetbrains.kotlin:kotlin-stdlib:$coreDepsVersion")
     implementation("org.ow2.asm:asm-tree:9.11.1")
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 base {
