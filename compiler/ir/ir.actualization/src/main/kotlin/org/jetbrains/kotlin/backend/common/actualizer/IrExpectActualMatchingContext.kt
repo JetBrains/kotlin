@@ -20,13 +20,8 @@ import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.util.isNullable
-import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.mpp.*
-import org.jetbrains.kotlin.name.CallableId
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualCollectionArgumentsCompatibilityCheckStrategy
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext
 import org.jetbrains.kotlin.resolve.calls.mpp.ExpectActualMatchingContext.AnnotationCallInfo
@@ -96,9 +91,6 @@ internal abstract class IrExpectActualMatchingContext(
     private fun TypeAliasSymbolMarker.asIr(): IrTypeAlias = (this as IrTypeAliasSymbol).owner
 
     private inline fun <reified T : IrDeclaration> DeclarationSymbolMarker.safeAsIr(): T? = (this as IrSymbol).owner as? T
-
-    override val innerClassesCapturesOuterTypeParameters: Boolean
-        get() = false
 
     override val RegularClassSymbolMarker.classId: ClassId
         get() = asIr().classIdOrFail
@@ -277,6 +269,34 @@ internal abstract class IrExpectActualMatchingContext(
         }
     }
 
+    override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
+        return object : AbstractIrTypeSubstitutor() {
+            override fun substitute(type: IrType): IrType {
+                if (type !is IrSimpleType) return type
+                val classFromType = type.classifier as? IrClassSymbol ?: return type
+                val actualClass = expectToActualClassMap[classFromType.classId]?.asIr() ?: return type
+                return IrSimpleTypeImpl(
+                    actualClass.symbol,
+                    type.nullability,
+                    type.arguments,
+                    type.annotations,
+                )
+            }
+        }
+
+    }
+
+    override fun chainSubstitutors(
+        a: TypeSubstitutorMarker?,
+        b: TypeSubstitutorMarker?,
+    ): TypeSubstitutorMarker? {
+        return when {
+            a == null -> b
+            b == null -> a
+            else -> IrChainedSubstitutor(a as AbstractIrTypeSubstitutor, b as AbstractIrTypeSubstitutor)
+        }
+    }
+
     /*
      * [isActualDeclaration] flag is needed to correctly determine scope for specific class
      * In IR there are no scopes, all declarations are stored inside IrClass itself, so this flag
@@ -284,6 +304,10 @@ internal abstract class IrExpectActualMatchingContext(
      */
     override fun RegularClassSymbolMarker.collectAllMembers(isActualDeclaration: Boolean): List<DeclarationSymbolMarker> {
         return asIr().declarations.filter { it !is IrAnonymousInitializer && !it.isStaticFun() }.map { it.symbol }
+    }
+
+    override fun RegularClassSymbolMarker.collectNestedClasses(isActualDeclaration: Boolean): List<RegularClassSymbolMarker> {
+        return asIr().declarations.mapNotNull { (it as? IrClass)?.symbol }
     }
 
     override fun RegularClassSymbolMarker.collectAllStaticCallables(isActualDeclaration: Boolean): List<CallableSymbolMarker> {

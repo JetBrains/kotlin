@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.config.LanguageVersionSettings
 import org.jetbrains.kotlin.config.ReturnValueCheckerMode
 import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.mpp.*
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -22,6 +23,7 @@ import org.jetbrains.kotlin.resolve.multiplatform.MemberIncompatibility
 import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.addToStdlib.enumMapOf
 import org.jetbrains.kotlin.utils.addToStdlib.enumSetOf
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.zipIfSizesAreEqual
 import java.util.*
 
@@ -166,9 +168,37 @@ object AbstractExpectActualChecker {
             add(ExpectActualIncompatibility.Visibility)
         }
 
-        val substitutor = (expectTypeParameterSymbols zipIfSizesAreEqual actualTypeParameterSymbols)?.let {
+        /*
+         * There could be a situation, when expect and actual classes have different class IDs even after typealias expansion.
+         * It could happen when we compare nested classes of expect class and an actual typealias:
+         *
+         * ```
+         * expect class A {
+         *     class Nested : Comparable<Nested>
+         * }
+         *
+         * class B {
+         *     class Nested : Comparable<Nested>
+         * }
+         *
+         * actual typealias A = B
+         * ```
+         *
+         * In this example we would check compatibility of `A.Nested` and `B.Nested` classes. If inside these classes there is
+         * some type in which `Nested` appears as a type argument, we would get a type incompatibility, as `A.Nested` is not
+         * a subtype of `B.Nested`. To avoid such a situation we need to provide an additional substitution { A.Nested -> B.Nested }
+         * to all following checks.
+         */
+        val ownAndNestedClassSubstitutor = runIf(!expectClassSymbol.classId.isNestedClass && expectClassSymbol.classId != actualClass.classId) {
+            createClassesSubstitutor(collectNestedClassMap(expectClassSymbol, actualClass))
+        }
+
+        val typeParameterSubstitutor = (expectTypeParameterSymbols zipIfSizesAreEqual actualTypeParameterSymbols)?.let {
             createExpectActualTypeParameterSubstitutor(it, parentSubstitutor)
         }
+
+        // The checks below will crash with IOOB if type parameter counts don't match (typeParameterSubstitutor == null)
+        val substitutor = typeParameterSubstitutor?.let { chainSubstitutors(ownAndNestedClassSubstitutor, it) }
 
         if (substitutor != null && !areCompatibleTypeParameterUpperBounds(expectTypeParameterSymbols, actualTypeParameterSymbols, substitutor)) {
             add(ExpectActualIncompatibility.ClassTypeParameterUpperBounds)
@@ -188,6 +218,23 @@ object AbstractExpectActualChecker {
         if (substitutor != null) {
             getClassScopesIncompatibility(expectClassSymbol, actualClass, substitutor, languageVersionSettings)?.let { add(it) }
         }
+    }
+
+    /**
+     * Collects a map from expect nested class ID to actual nested class symbol
+     */
+    private fun ExpectActualMatchingContext<*>.collectNestedClassMap(
+        expectClass: RegularClassSymbolMarker,
+        actualClass: RegularClassSymbolMarker,
+        destination: MutableMap<ClassId, RegularClassSymbolMarker> = mutableMapOf()
+    ): Map<ClassId, RegularClassSymbolMarker> {
+        destination[expectClass.classId] = actualClass
+        val actualNestedClasses = actualClass.collectNestedClasses(isActualDeclaration = true).associateBy { it.classId.shortClassName }
+        for (expectNestedClass in expectClass.collectNestedClasses(isActualDeclaration = false)) {
+            val actualNestedClass = actualNestedClasses[expectNestedClass.classId.shortClassName] ?: continue
+            collectNestedClassMap(expectNestedClass, actualNestedClass, destination)
+        }
+        return destination
     }
 
     private inline fun ExpectActualMatchingContext<*>.computeActualClassFromPotentialActualTypealias(
@@ -327,9 +374,8 @@ object AbstractExpectActualChecker {
                         onNestedTypealias = { null },
                         onErroneousTypealias = { null }
                     )?.let { actualClass ->
-                        val parentSubstitutor = substitutor?.takeIf { !innerClassesCapturesOuterTypeParameters }
                         (expectMember.typeParameters zipIfSizesAreEqual actualClass.typeParameters)?.let {
-                            val substitutor = createExpectActualTypeParameterSubstitutor(it, parentSubstitutor)
+                            val substitutor = createExpectActualTypeParameterSubstitutor(it, substitutor)
 
                             // Here we call check for two classes only to match the scopes of these classes, so the return value is ignored.
                             // Abstraction of matching leaked into checking in this place :sad:
@@ -350,11 +396,10 @@ object AbstractExpectActualChecker {
             )
 
             expectMember is RegularClassSymbolMarker -> {
-                val parentSubstitutor = substitutor?.takeIf { !innerClassesCapturesOuterTypeParameters }
                 getClassifiersCompatibility(
                     expectMember,
                     actualMember as ClassLikeSymbolMarker,
-                    parentSubstitutor,
+                    substitutor,
                     languageVersionSettings,
                 )
             }
