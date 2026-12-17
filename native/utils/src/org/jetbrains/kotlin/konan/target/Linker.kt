@@ -121,21 +121,34 @@ class LinkerArguments(
     val outputDsymBundle: String,
     val sanitizer: SanitizerKind? = null,
     val useLlvmLibtoolDarwin: Boolean = false,
+    val forceStripDebugSymbols: Boolean = true
 )
 
 // TODO: This is for compatibility with CompileToExecutable.kt. Remove after advancing the bootstrap.
 @Suppress("unused", "UNUSED_PARAMETER")
 fun LinkerFlags.finalLinkCommands(
-    objectFiles: List<ObjectFile>, executable: ExecutableFile,
+    objectFiles: List<ObjectFile>,
+    executable: ExecutableFile,
     libraries: List<String>,
-    linkerArgs: List<String>, optimize: Boolean,
-    debug: Boolean, kind: LinkerOutputKind,
-    outputDsymBundle: String, mimallocEnabled: Boolean,
+    linkerArgs: List<String>,
+    optimize: Boolean,
+    debug: Boolean,
+    kind: LinkerOutputKind,
+    outputDsymBundle: String,
+    mimallocEnabled: Boolean,
     sanitizer: SanitizerKind? = null,
 ): List<Command> = with(this) {
     LinkerArguments(
         TempFiles(),
-        objectFiles, executable, staticLibraries = libraries, dynamicLibraries = emptyList(), linkerArgs, optimize, debug, kind, outputDsymBundle,
+        objectFiles,
+        executable,
+        staticLibraries = libraries,
+        dynamicLibraries = emptyList(),
+        linkerArgs,
+        optimize,
+        debug,
+        kind,
+        outputDsymBundle,
         sanitizer
     ).finalLinkCommands()
 }
@@ -228,8 +241,9 @@ class AndroidLinker(targetProperties: AndroidConfigurables)
     }
 }
 
-class MacOSBasedLinker(targetProperties: AppleConfigurables)
-    : LinkerFlags(targetProperties), AppleConfigurables by targetProperties {
+class MacOSBasedLinker(
+    targetProperties: AppleConfigurables
+) : LinkerFlags(targetProperties), AppleConfigurables by targetProperties {
 
     private val libtool: String
         get() = "$absoluteTargetToolchain/bin/libtool"
@@ -351,6 +365,8 @@ class MacOSBasedLinker(targetProperties: AppleConfigurables)
 
         result += Command(linker).apply {
             +"-demangle"
+            // Makes the output content deterministic. Docs can be found in `man ld`.
+            +"-reproducible"
             +listOf("-dynamic", "-arch", arch)
             +platformVersionFlags()
             +listOf("-syslibroot", absoluteTargetSysRoot, "-o", executable)
@@ -379,7 +395,7 @@ class MacOSBasedLinker(targetProperties: AppleConfigurables)
         // TODO: revise debug information handling.
         if (debug) {
             result += dsymUtilCommand(executable, outputDsymBundle)
-            if (optimize) {
+            if (forceStripDebugSymbols || optimize) {
                 result += Command(strip, *stripFlags.toTypedArray(), executable)
             }
         }
@@ -512,7 +528,11 @@ class GccBasedLinker(targetProperties: GccConfigurables)
                     +provideCompilerRtLibrary("tsan_cxx")!!
                 }
             }
-            +staticLibrariesArgs
+            if (staticLibrariesArgs.isNotEmpty()) {
+                +"--start-group"
+                +staticLibrariesArgs
+                +"--end-group"
+            }
             +dynamicLibrariesArgs
             +linkerArgs
             // See explanation about `-u__llvm_profile_runtime` here:
