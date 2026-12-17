@@ -1,0 +1,23 @@
+fragment main
+constructor() [sample/Foo/Foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "class"
+  }
+]
+
+class Foo [sample/Foo///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "type parameter,\n  long type parameter description"
+  }
+]
+class Foo [sample/Foo///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "class"
+  }
+]

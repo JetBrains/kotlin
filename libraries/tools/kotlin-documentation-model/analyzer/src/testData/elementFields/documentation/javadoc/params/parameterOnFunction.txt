@@ -1,0 +1,15 @@
+fragment main
+fun something(bar: String!): Unit [sample/Foo/something/#java.lang.String/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "parameter,\n  long parameter description"
+  }
+]
+fun something(bar: String!): Unit [sample/Foo/something/#java.lang.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "function"
+  }
+]
