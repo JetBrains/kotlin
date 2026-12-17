@@ -31,6 +31,19 @@ internal fun File.crc32ChecksumString(): String {
     return checksumString(crc32Checksum())
 }
 
+internal fun File.md5Checksum(): String {
+    val messageDigest = MessageDigest.getInstance("MD5")
+    val buffer = ByteArray(2048)
+    BufferedInputStream(inputStream()).use { fileStream ->
+        while (true) {
+            val read = fileStream.read(buffer)
+            if (read < 0) break
+            messageDigest.update(buffer, 0, read)
+        }
+    }
+    return checksumString(messageDigest.digest())
+}
+
 internal fun String.sha256ChecksumString(): String {
     return checksumString(MessageDigest.getInstance("SHA-256").digest(toByteArray(Charsets.UTF_8)))
         // match the length of crc checksum

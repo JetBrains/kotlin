@@ -1,0 +1,2 @@
+package = com.example.sample
+headers = sample.h

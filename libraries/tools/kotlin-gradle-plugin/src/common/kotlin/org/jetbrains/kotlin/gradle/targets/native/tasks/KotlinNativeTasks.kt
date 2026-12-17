@@ -52,7 +52,7 @@ import org.jetbrains.kotlin.gradle.targets.native.UsesKonanPropertiesBuildServic
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CInteropWorkAction
 import org.jetbrains.kotlin.gradle.targets.native.tasks.CompilerPluginData
 import org.jetbrains.kotlin.gradle.targets.native.tasks.SharedCompilationData
-import org.jetbrains.kotlin.gradle.targets.native.tasks.readHeaderHashes
+import org.jetbrains.kotlin.gradle.targets.native.tasks.readInputHashes
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.KotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.NoopKotlinNativeProvider
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.UsesKotlinNativeBundleBuildService
@@ -67,7 +67,6 @@ import org.jetbrains.kotlin.konan.util.DefFile
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.nio.file.Files
-import java.security.MessageDigest
 import javax.inject.Inject
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencies as KResolvedDependencies
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport as KResolvedDependenciesSupport
@@ -686,7 +685,7 @@ internal class ExternalDependenciesBuilder(
     }
 }
 
-@DisableCachingByDefault(because = "CInterop task uses custom Up-To-Date check for content of headers instead of Gradle mechanisms.")
+@DisableCachingByDefault(because = "CInterop task uses custom Up-To-Date check for the content of headers, static libraries and .apinotes files instead of Gradle mechanisms.")
 abstract class CInteropProcess @Inject internal constructor(params: Params) :
     DefaultTask(),
     UsesBuildMetricsService,
@@ -832,25 +831,6 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:Input
     val extraOpts: List<String> get() = settings.extraOpts
 
-    /**
-     * Static libraries that cinterop embeds into the klib: `staticLibraries` resolved against `libraryPaths`
-     * from the .def file, plus `-staticLibrary` and `-libraryPath` from [extraOpts].
-     * Tracked so that rebuilding a library reruns cinterop (KT-89558).
-     */
-    @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    internal val staticLibraryFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveStaticLibraries() })
-
-    /**
-     * `<Module>.apinotes` files that cinterop reads when the .def file sets `apiNotesSwiftName = true` (KT-92210).
-     * cinterop finds them next to the module headers, which are known only after the run,
-     * so this checks the -I and -F directories from `compilerOpts`.
-     */
-    @get:InputFiles
-    @get:NormalizeLineEndings
-    @get:PathSensitive(PathSensitivity.RELATIVE)
-    internal val apiNotesFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveApiNotesFiles() })
-
     // The cinterop tool runs with the project directory as its working directory.
     private val projectDirectory: Directory = project.layout.projectDirectory
 
@@ -884,12 +864,12 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:Internal
     internal abstract val kotlinCompilerArgumentsLogLevel: Property<KotlinCompilerArgumentsLogLevel>
 
-    private val allHeadersHashesFile: Provider<RegularFile> =
-        destinationDirectory.dir(interopName).map { it.file("cinterop-headers-hash.json") }
+    private val inputHashesFile: Provider<RegularFile> =
+        destinationDirectory.dir(interopName).map { it.file("cinterop-inputs-hash.json") }
 
     init {
         outputs.upToDateWhen {
-            checkHeadersChanged()
+            inputsAreUnchanged()
         }
     }
 
@@ -933,8 +913,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
             addAll(extraOpts)
         }
 
-        // Pre-compute header hashes while we have access to task state
-        val headerHashes = createHeadersHashByPathMap()
+        // Pre-compute the input hashes while we have access to task state
+        val inputHashes = createInputsHashByPathMap()
 
         addBuildMetricsForTaskAction(buildMetrics, languageVersion = null) {
             workerExecutor.noIsolation().submit(CInteropWorkAction::class.java) { params ->
@@ -944,8 +924,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
                 params.ideaSyncEnabled.set(isInIdeaSync.get())
                 params.taskPath.set(path)
                 params.compilerArgumentsLogLevel.set(kotlinCompilerArgumentsLogLevel.get())
-                params.allHeadersHashesFile.set(allHeadersHashesFile)
-                params.headerHashMap.set(headerHashes)
+                params.inputHashesFile.set(inputHashesFile)
+                params.inputHashes.set(inputHashes)
                 params.metricsReporter.set(metrics)
                 params.classLoadersCachingService.set(classLoadersCachingService)
                 params.konanPropertiesService.set(konanPropertiesService)
@@ -957,23 +937,20 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     }
 
 
-    private fun checkHeadersChanged(): Boolean {
-        if (!allHeadersHashesFile.get().asFile.exists()) {
+    private fun inputsAreUnchanged(): Boolean {
+        val hashesFile = inputHashesFile.get().asFile
+        if (!hashesFile.exists()) {
             return false
         }
-        val previousBuildHeaders = allHeadersHashesFile.get().asFile.readHeaderHashes()
-
-        val currentBuildHeaders = createHeadersHashByPathMap()
-
-        return previousBuildHeaders.keys == currentBuildHeaders.keys &&
-                previousBuildHeaders.all {
-                    currentBuildHeaders[it.key] == it.value
-                }
+        return hashesFile.readInputHashes() == createInputsHashByPathMap()
     }
 
-    private fun createHeadersHashByPathMap(messageDigest: MessageDigest = MessageDigest.getInstance("MD5")) =
-        collectExistingHeaders().files.associate { header ->
-            header.absolutePath to String(messageDigest.digest(header.readBytes()), Charsets.UTF_8)
+    // Covers what Gradle cannot fingerprint as task inputs: headers, the embedded static libraries (KT-89558)
+    // and the .apinotes files (KT-92210). Each is resolved by existence probing, so a file another task in
+    // the same build produces is only seen at execution time (KT-92873)
+    private fun createInputsHashByPathMap() =
+        (collectExistingHeaders().files + resolveStaticLibraries() + resolveApiNotesFiles()).associate { file ->
+            file.absolutePath to file.md5Checksum()
         }
 
     private fun collectExistingHeaders(): FileCollection {

@@ -31,8 +31,8 @@ internal interface CInteropWorkParameters : WorkParameters {
     val ideaSyncEnabled: Property<Boolean>
     val taskPath: Property<String>
     val compilerArgumentsLogLevel: Property<KotlinCompilerArgumentsLogLevel>
-    val allHeadersHashesFile: RegularFileProperty
-    val headerHashMap: MapProperty<String, String>
+    val inputHashesFile: RegularFileProperty
+    val inputHashes: MapProperty<String, String>
 
     // Runner configuration
     val metricsReporter: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>>
@@ -92,7 +92,7 @@ internal abstract class CInteropWorkAction @Inject constructor(
             runner.runTool(toolArguments)
         }
 
-        // Save header hashes for up-to-date checking (only on success)
-        parameters.allHeadersHashesFile.get().asFile.writeHeaderHashes(parameters.headerHashMap.get())
+        // Save the input hashes for up-to-date checking (only on success)
+        parameters.inputHashesFile.get().asFile.writeInputHashes(parameters.inputHashes.get())
     }
 }

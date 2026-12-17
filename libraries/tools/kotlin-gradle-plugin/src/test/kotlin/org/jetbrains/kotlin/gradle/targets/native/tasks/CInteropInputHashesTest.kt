@@ -10,27 +10,28 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.assertEquals
 
-class CInteropHeaderHashesTest {
+class CInteropInputHashesTest {
 
     @Test
     fun `hashes round-trip through the file`(@TempDir tempDir: File) {
-        // the hash is a raw MD5 digest decoded as text, so it holds control and replacement characters
+        // the hash values are base64url, but the file must still round-trip arbitrary strings,
+        // such as the absolute paths used as keys, with control and replacement characters
         val hashes = mapOf(
             "/include/a.h" to "\u0000\u001f�\"\\",
             "/include/b.h" to "plain",
         )
-        val file = tempDir.resolve("cache/headers.json")
+        val file = tempDir.resolve("cache/inputs.json")
 
-        file.writeHeaderHashes(hashes)
+        file.writeInputHashes(hashes)
 
-        assertEquals(hashes, file.readHeaderHashes())
+        assertEquals(hashes, file.readInputHashes())
     }
 
     @Test
     fun `the written file is pretty-printed`(@TempDir tempDir: File) {
-        val file = tempDir.resolve("headers.json")
+        val file = tempDir.resolve("inputs.json")
 
-        file.writeHeaderHashes(mapOf("/include/a.h" to "one", "/include/b.h" to "two"))
+        file.writeInputHashes(mapOf("/include/a.h" to "one", "/include/b.h" to "two"))
 
         assertEquals(
             """
