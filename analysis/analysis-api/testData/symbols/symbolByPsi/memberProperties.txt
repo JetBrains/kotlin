@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -40,13 +39,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /A.x
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -128,7 +125,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -162,13 +158,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /A.y
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -188,7 +182,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -255,7 +248,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -306,7 +298,6 @@ KaNamedClassSymbol:
   classId: A
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

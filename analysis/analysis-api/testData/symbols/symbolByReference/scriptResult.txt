@@ -4,13 +4,11 @@ KaKotlinPropertySymbol:
   backingFieldSymbol: null
   callableId: /$$result
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtScriptInitializer
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

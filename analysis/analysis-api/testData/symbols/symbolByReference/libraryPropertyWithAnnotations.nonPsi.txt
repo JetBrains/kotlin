@@ -9,7 +9,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -39,7 +38,6 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: one/topLevelPropertyWithAnnotations
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: [
@@ -48,7 +46,6 @@ KaKotlinPropertySymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

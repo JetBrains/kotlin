@@ -14,7 +14,6 @@ KaKotlinPropertySymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -44,13 +43,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /lazyProperty
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

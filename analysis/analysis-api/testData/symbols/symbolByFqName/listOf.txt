@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: kotlin/io/FileWalkDirection
   classKind: ENUM_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

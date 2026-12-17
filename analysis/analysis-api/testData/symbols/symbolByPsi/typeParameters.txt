@@ -28,7 +28,6 @@ KaLocalVariableSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false
@@ -61,7 +60,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /f
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

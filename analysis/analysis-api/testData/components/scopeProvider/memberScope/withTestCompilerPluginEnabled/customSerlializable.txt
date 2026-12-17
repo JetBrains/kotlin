@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Serializer.serializeFirstTarget
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -37,7 +36,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -90,7 +88,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Serializer.serializeSecondTarget
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -124,7 +121,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -177,7 +173,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -211,7 +206,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -264,7 +258,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -312,7 +305,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Any.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -361,7 +353,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: test/Serializer
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/Derived.foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -37,7 +36,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -93,7 +91,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: test/Derived.foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -127,7 +124,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

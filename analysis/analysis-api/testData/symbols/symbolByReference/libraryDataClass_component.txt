@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: one/DataClass.component1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

@@ -4,7 +4,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: test/MyAlias
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -34,7 +33,6 @@ KaConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

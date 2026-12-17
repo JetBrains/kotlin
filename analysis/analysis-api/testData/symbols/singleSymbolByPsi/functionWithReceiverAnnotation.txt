@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -33,7 +32,6 @@ KaNamedFunctionSymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false

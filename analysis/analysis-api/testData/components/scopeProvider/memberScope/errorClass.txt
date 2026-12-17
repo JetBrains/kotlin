@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -40,13 +39,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: /NotFound.id
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtParameter
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -103,7 +100,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasDeclaredDefaultValue: false
     hasDefaultValue: false
     isActual: false
@@ -162,7 +158,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /NotFound.describe
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -210,7 +205,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /NotFound.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -244,7 +238,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -297,7 +290,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /NotFound.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -345,7 +337,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /NotFound.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -394,7 +385,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: NotFound
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -419,7 +409,6 @@ KaConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

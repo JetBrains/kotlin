@@ -8,7 +8,6 @@ KaContextParameterSymbol:
   ]
   callableId: null
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false

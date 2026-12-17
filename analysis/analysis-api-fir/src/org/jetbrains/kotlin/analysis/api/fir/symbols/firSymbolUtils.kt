@@ -6,8 +6,6 @@
 package org.jetbrains.kotlin.analysis.api.fir.symbols
 
 import org.jetbrains.kotlin.analysis.api.KaInitializerValue
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
-import org.jetbrains.kotlin.analysis.api.fir.KaFirContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.components.firSymbolBuilder
 import org.jetbrains.kotlin.analysis.api.fir.utils.asKaInitializerValue
@@ -33,7 +31,6 @@ import org.jetbrains.kotlin.fir.types.ConeDynamicType
 import org.jetbrains.kotlin.fir.types.create
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.SpecialNames
 
 context(analysisSession: KaFirSession)
 internal fun FirFunctionSymbol<*>.createKtValueParameters(): List<KaValueParameterSymbol> {
@@ -64,21 +61,6 @@ internal fun <D> FirBasedSymbol<D>.createRegularKtTypeParameters(
         firSymbolBuilder.classifierBuilder.buildTypeParameterSymbol(typeParameter.symbol)
     }
 }
-
-context(analysisSession: KaFirSession)
-internal fun FirCallableSymbol<*>.createContextReceivers(
-): List<KaContextReceiver> {
-    return contextParameterSymbols.map { createContextReceiver(it) }
-}
-
-context(analysisSession: KaFirSession)
-private fun createContextReceiver(
-    contextParameter: FirValueParameterSymbol
-) = KaFirContextReceiver(
-    firSymbolBuilder.typeBuilder.buildKtType(contextParameter.resolvedReturnType),
-    contextParameter.name.takeUnless { it == SpecialNames.NO_NAME_PROVIDED },
-    analysisSession.token
-)
 
 internal fun FirCallableSymbol<*>.getCallableId(): CallableId? {
     return when {

@@ -4,7 +4,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /Derived.value
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false
@@ -32,7 +31,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /Derived.value
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false

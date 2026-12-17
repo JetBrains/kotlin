@@ -33,7 +33,6 @@ scopes:
         annotations: []
         callableId: /Outer.Companion.f
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -68,7 +67,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -102,7 +100,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -137,7 +134,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -172,7 +168,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -209,7 +204,6 @@ scopes:
         callableId: null
         containingClassId: Outer.Companion
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: true
         isActual: false
         isCompanion: false
@@ -240,7 +234,6 @@ scopes:
         classId: Outer.Inner
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -270,7 +263,6 @@ scopes:
         classId: Outer.Companion
         classKind: COMPANION_OBJECT
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -306,7 +298,6 @@ scopes:
         classId: A.AInner
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -336,7 +327,6 @@ scopes:
         classId: A.ANested
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -420,7 +410,6 @@ scopes:
         classId: A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -467,7 +456,6 @@ scopes:
         classId: Outer
         classKind: CLASS
         companionObject: KaNamedClassSymbol(Outer.Companion)
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false

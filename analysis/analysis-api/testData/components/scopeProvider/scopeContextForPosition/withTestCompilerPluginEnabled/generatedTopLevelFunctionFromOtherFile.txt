@@ -16,7 +16,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -64,7 +63,6 @@ scopes:
         classId: test/MyClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -94,7 +92,6 @@ scopes:
         annotations: []
         callableId: test/usage
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -128,7 +125,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -163,7 +159,6 @@ scopes:
         annotations: []
         callableId: test/dummyMyClass
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -197,7 +192,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false

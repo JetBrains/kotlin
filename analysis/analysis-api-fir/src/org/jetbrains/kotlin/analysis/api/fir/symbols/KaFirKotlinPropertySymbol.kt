@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaInitializerValue
 import org.jetbrains.kotlin.analysis.api.KaNonConstantInitializerValue
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationList
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.fir.*
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.api.fir.symbols.pointers.*
@@ -61,9 +60,6 @@ internal sealed class KaFirKotlinPropertySymbol<P : KtCallableDeclaration>(
      */
     val returnTypeByPsi: KaType?
         get() = entryPointImplementation { backingPsi?.inferReturnTypeByPsi(analysisSession = analysisSession) }
-
-    override val contextReceivers: List<KaContextReceiver>
-        get() = entryPointImplementation { createContextReceivers() }
 
     override val contextParameters: List<KaContextParameterSymbol>
         get() = entryPointImplementation { emptyList() }

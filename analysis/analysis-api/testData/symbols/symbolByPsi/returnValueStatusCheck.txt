@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /Marked.mustUse
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -54,7 +53,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /Marked.ignorable
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -106,7 +104,6 @@ KaNamedClassSymbol:
   classId: Marked
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -141,7 +138,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /unspecified
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

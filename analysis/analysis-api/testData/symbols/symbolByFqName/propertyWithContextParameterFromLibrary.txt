@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -41,7 +40,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -72,7 +70,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -99,26 +96,11 @@ KaKotlinPropertySymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: a
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Int
-    KaContextReceiver:
-      label: b
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/String
-  ]
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

@@ -293,7 +293,6 @@ KtCallExpression(295,303): 'yield(m)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -359,7 +358,6 @@ KtNameReferenceExpression(295,300): 'yield'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -448,7 +446,6 @@ KtCallExpression(312,320): 'yield(X)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -514,7 +511,6 @@ KtNameReferenceExpression(312,317): 'yield'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -695,7 +691,6 @@ KtCallExpression(351,359): 'yield(X)'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -764,7 +759,6 @@ KtNameReferenceExpression(351,356): 'yield'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -843,7 +837,6 @@ KtCallExpression(368,376): 'yield(m)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -909,7 +902,6 @@ KtNameReferenceExpression(368,373): 'yield'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1096,7 +1088,6 @@ KtCallExpression(423,431): 'yield(X)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1162,7 +1153,6 @@ KtNameReferenceExpression(423,428): 'yield'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -1347,7 +1337,6 @@ KtCallExpression(462,470): 'yield(X)'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -1415,7 +1404,6 @@ KtNameReferenceExpression(462,467): 'yield'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

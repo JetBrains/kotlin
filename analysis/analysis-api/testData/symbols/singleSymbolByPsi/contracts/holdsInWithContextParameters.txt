@@ -8,7 +8,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -35,14 +34,6 @@ KaNamedFunctionSymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: a
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/Boolean
-  ]
   contractEffects: [
     KaContractHoldsInEffectDeclaration:
       condition:
@@ -55,7 +46,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   isActual: false
                   isCompanion: false
                   isDelegated: false
@@ -89,7 +79,6 @@ KaNamedFunctionSymbol:
               annotations: []
               callableId: null
               contextParameters: []
-              contextReceivers: []
               hasDeclaredDefaultValue: false
               hasDefaultValue: false
               isActual: false
@@ -160,7 +149,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -5,7 +5,6 @@ Resolved constructor:
     callableId: null
     containingClassId: test/MyTypeAliasSecond
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -65,7 +64,6 @@ Resolved constructor:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -123,7 +121,6 @@ Original constructor if type aliased:
     callableId: null
     containingClassId: test/MyClass
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -173,7 +170,6 @@ Original constructor if type aliased:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

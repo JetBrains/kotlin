@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /JavaClass.field
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: true
   isDelegated: false

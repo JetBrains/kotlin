@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /returnsNullContract
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -24,7 +23,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   hasDeclaredDefaultValue: false
                   hasDefaultValue: false
                   isActual: false
@@ -91,7 +89,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

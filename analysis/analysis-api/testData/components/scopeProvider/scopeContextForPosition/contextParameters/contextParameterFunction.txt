@@ -25,7 +25,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -51,7 +50,6 @@ scopes:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -143,7 +141,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -164,14 +161,6 @@ scopes:
               type: kotlin/Boolean
             typeParameters: []
             visibility: PUBLIC
-        ]
-        contextReceivers: [
-          KaContextReceiver:
-            label: c
-            type: KaUsualClassType:
-              annotations: []
-              typeArguments: []
-              type: kotlin/Boolean
         ]
         contractEffects: []
         hasStableParameterNames: true
@@ -206,7 +195,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false

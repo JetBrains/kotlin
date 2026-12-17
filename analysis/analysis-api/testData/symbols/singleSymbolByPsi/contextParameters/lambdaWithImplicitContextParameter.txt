@@ -8,7 +8,6 @@ KaAnonymousFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -35,7 +34,6 @@ KaAnonymousFunctionSymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

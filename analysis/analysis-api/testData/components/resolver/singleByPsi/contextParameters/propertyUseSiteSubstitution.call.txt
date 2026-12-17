@@ -8,7 +8,6 @@ KtNameReferenceExpression(150,153): 'foo'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -37,7 +36,6 @@ KtNameReferenceExpression(150,153): 'foo'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

@@ -41,7 +41,6 @@ FUNCTIONAL INTERFACE FUNCTION:
   annotations: []
   callableId: /IntPredicate.accept
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -87,7 +86,6 @@ FUNCTIONAL INTERFACE FUNCTION:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -165,7 +163,6 @@ SAM CONSTRUCTOR:
   annotations: []
   callableId: <local>/IntPredicateAlias
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -217,7 +214,6 @@ SAM CONSTRUCTOR:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -19,7 +19,6 @@ scopes:
         classId: pkg/ValueInt
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false

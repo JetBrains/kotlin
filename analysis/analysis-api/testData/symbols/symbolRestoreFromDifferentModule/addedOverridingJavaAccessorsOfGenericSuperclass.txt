@@ -4,7 +4,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /Derived.setFoo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -38,7 +37,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

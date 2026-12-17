@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: pack/ExpectInlineValueClassWithNoConstructorFromCommonBinary
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: true

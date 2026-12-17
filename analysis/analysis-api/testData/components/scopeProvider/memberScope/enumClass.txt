@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Enum.clone
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -55,7 +54,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/E.compareTo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -89,7 +87,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -142,7 +139,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Enum.equals
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -176,7 +172,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -233,7 +228,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Enum.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -285,7 +279,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Enum.toString
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -343,7 +336,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -381,13 +373,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: kotlin/Enum.name
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -477,7 +467,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -515,13 +504,11 @@ KaKotlinPropertySymbol:
     importableFqName: null
   callableId: kotlin/Enum.ordinal
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtProperty
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -608,7 +595,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: test/E.getDeclaringClass
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -655,7 +641,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: kotlin/Enum.finalize
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -708,7 +693,6 @@ KaNamedClassSymbol:
   classId: kotlin/Enum.Companion
   classKind: COMPANION_OBJECT
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -744,7 +728,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: test/E
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

@@ -3,7 +3,6 @@ KaJavaFieldSymbol:
   annotations: []
   callableId: /Mid.value
   contextParameters: []
-  contextReceivers: []
   isActual: false
   isCompanion: false
   isDelegated: false

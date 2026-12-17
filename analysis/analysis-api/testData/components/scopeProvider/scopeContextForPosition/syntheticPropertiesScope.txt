@@ -27,7 +27,6 @@ scopes:
         annotations: []
         callableId: /JavaClass.getValue
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: false
         isActual: false
@@ -61,7 +60,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -95,7 +93,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -130,7 +127,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -165,7 +161,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -201,13 +196,11 @@ scopes:
         backingFieldSymbol: null
         callableId: /JavaClass.value
         contextParameters: []
-        contextReceivers: []
         getter: KaPropertyGetterSymbol:
           anchorPsi: PsiMethodImpl
           annotations: []
           callableId: /JavaClass.getValue
           contextParameters: []
-          contextReceivers: []
           hasStableParameterNames: true
           isActual: false
           isCompanion: false
@@ -264,7 +257,6 @@ scopes:
         callableId: null
         containingClassId: JavaClass
         contextParameters: []
-        contextReceivers: []
         hasStableParameterNames: false
         isActual: false
         isCompanion: false
@@ -349,7 +341,6 @@ scopes:
         classId: JavaClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -379,7 +370,6 @@ scopes:
         annotations: []
         callableId: /test
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -406,7 +396,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

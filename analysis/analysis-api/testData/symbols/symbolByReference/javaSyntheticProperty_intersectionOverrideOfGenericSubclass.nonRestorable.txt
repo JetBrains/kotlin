@@ -3,7 +3,6 @@ KaPropertyGetterSymbol:
   annotations: []
   callableId: /Mid.getFoo
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -40,7 +39,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /Mid.getFoo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false

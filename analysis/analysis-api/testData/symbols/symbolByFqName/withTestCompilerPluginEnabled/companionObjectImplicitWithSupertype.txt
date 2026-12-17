@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: foo/MyClass.Companion
   classKind: COMPANION_OBJECT
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

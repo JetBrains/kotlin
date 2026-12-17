@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.analysis.api.symbols
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaInitializerValue
-import org.jetbrains.kotlin.analysis.api.base.KaContextReceiver
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
@@ -97,9 +96,6 @@ public abstract class KaBackingFieldSymbol : KaVariableSymbol() {
     @KaExperimentalApi
     final override val isCompanion: Boolean get() = withValidityAssertion { false }
 
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
-
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
     //endregion
 }
@@ -168,8 +164,6 @@ public abstract class KaEnumEntrySymbol : KaVariableSymbol() {
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }
 
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
     final override val isVal: Boolean get() = withValidityAssertion { true }
     final override val isDelegated: Boolean get() = withValidityAssertion { false }
     final override val modality: KaSymbolModality get() = withValidityAssertion { KaSymbolModality.FINAL }
@@ -233,9 +227,6 @@ public abstract class KaJavaFieldSymbol : KaVariableSymbol() {
     final override val isExpect: Boolean get() = withValidityAssertion { false }
     final override val isActual: Boolean get() = withValidityAssertion { false }
     final override val isExternal: Boolean get() = withValidityAssertion { false }
-
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
@@ -524,8 +515,6 @@ public abstract class KaSyntheticJavaPropertySymbol : KaPropertySymbol() {
     final override val hasGetter: Boolean get() = withValidityAssertion { true }
     final override val location: KaSymbolLocation get() = withValidityAssertion { KaSymbolLocation.CLASS }
 
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
     final override val backingFieldSymbol: KaBackingFieldSymbol? get() = withValidityAssertion { null }
 
     @Deprecated(
@@ -555,9 +544,6 @@ public abstract class KaLocalVariableSymbol : KaVariableSymbol() {
     final override val callableId: CallableId? get() = withValidityAssertion { null }
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
-
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
 
@@ -592,9 +578,6 @@ public sealed class KaParameterSymbol : KaVariableSymbol() {
     final override val callableId: CallableId? get() = withValidityAssertion { null }
     final override val isExtension: Boolean get() = withValidityAssertion { false }
     final override val receiverParameter: KaReceiverParameterSymbol? get() = withValidityAssertion { null }
-
-    @KaExperimentalApi
-    final override val contextReceivers: List<KaContextReceiver> get() = withValidityAssertion { emptyList() }
 
     final override val contextParameters: List<KaContextParameterSymbol> get() = withValidityAssertion { emptyList() }
     final override val typeParameters: List<KaTypeParameterSymbol> get() = withValidityAssertion { emptyList() }

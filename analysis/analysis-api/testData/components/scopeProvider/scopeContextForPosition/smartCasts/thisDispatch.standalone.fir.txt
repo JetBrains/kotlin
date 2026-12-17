@@ -42,7 +42,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -67,13 +66,11 @@ scopes:
           visibility: PRIVATE
         callableId: /Impl.boo
         contextParameters: []
-        contextReceivers: []
         getter: KaPropertyGetterSymbol:
           anchorPsi: KtProperty
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           hasStableParameterNames: true
           isActual: false
           isCompanion: false
@@ -131,7 +128,6 @@ scopes:
         annotations: []
         callableId: /Foo.test
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -166,7 +162,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.equals
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -200,7 +195,6 @@ scopes:
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             hasDeclaredDefaultValue: false
             hasDefaultValue: false
             isActual: false
@@ -235,7 +229,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.hashCode
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -270,7 +263,6 @@ scopes:
         annotations: []
         callableId: kotlin/Any.toString
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -359,7 +351,6 @@ scopes:
         classId: Foo
         classKind: INTERFACE
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -389,7 +380,6 @@ scopes:
         classId: Impl
         classKind: INTERFACE
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false

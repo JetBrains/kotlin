@@ -16,7 +16,6 @@ scopes:
         classId: Outer.Inner
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -106,7 +105,6 @@ scopes:
         classId: A
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -153,7 +151,6 @@ scopes:
         classId: Outer
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -204,7 +201,6 @@ scopes:
         annotations: []
         callableId: /f
         contextParameters: []
-        contextReceivers: []
         contractEffects: []
         hasStableParameterNames: true
         isActual: false
@@ -231,7 +227,6 @@ scopes:
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

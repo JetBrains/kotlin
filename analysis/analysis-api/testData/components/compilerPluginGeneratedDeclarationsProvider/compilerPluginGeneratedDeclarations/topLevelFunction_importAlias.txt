@@ -6,7 +6,6 @@ callables: 1
     annotations: []
     callableId: test/dummyTest
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false
@@ -40,7 +39,6 @@ callables: 1
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

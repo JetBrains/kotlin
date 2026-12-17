@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: test/A
   classKind: CLASS
   companionObject: KaNamedClassSymbol(test/A.Companion)
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -40,7 +39,6 @@ KaNamedClassSymbol:
   classId: test/InternalA
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -76,7 +74,6 @@ KaNamedClassSymbol:
   classId: test/PrivateA
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -112,7 +109,6 @@ KaNamedClassSymbol:
   classId: test/B
   classKind: CLASS
   companionObject: KaNamedClassSymbol(test/B.Companion)
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -148,7 +144,6 @@ KaNamedClassSymbol:
   classId: test/InternalB
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -184,7 +179,6 @@ KaNamedClassSymbol:
   classId: test/PrivateB
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

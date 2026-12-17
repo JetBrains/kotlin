@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /JavaClass.foo
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false

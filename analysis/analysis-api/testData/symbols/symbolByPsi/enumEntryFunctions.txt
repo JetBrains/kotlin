@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -51,7 +50,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.FirstEntry
   contextParameters: []
-  contextReceivers: []
   initializer: KaAnonymousObjectSymbol(<local>/<no name provided>)
   isActual: false
   isCompanion: true
@@ -84,7 +82,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.SecondEntry
   contextParameters: []
-  contextReceivers: []
   initializer: null
   isActual: false
   isCompanion: true
@@ -117,7 +114,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -165,7 +161,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -199,7 +194,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -252,7 +246,6 @@ KaEnumEntrySymbol:
   annotations: []
   callableId: /MyEnumClass.ThirdEntry
   contextParameters: []
-  contextReceivers: []
   initializer: KaAnonymousObjectSymbol(<local>/<no name provided>)
   isActual: false
   isCompanion: true
@@ -286,7 +279,6 @@ KaNamedClassSymbol:
   classId: MyEnumClass
   classKind: ENUM_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

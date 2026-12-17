@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /JavaC.func
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -54,7 +53,6 @@ KaSyntheticJavaPropertySymbol:
   backingFieldSymbol: null
   callableId: /JavaC.prop
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: PsiMethodImpl
     annotations: [
@@ -63,7 +61,6 @@ KaSyntheticJavaPropertySymbol:
     ]
     callableId: /JavaC.getProp
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -139,7 +136,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: JavaC
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: false
   isActual: false
   isCompanion: false
@@ -164,7 +160,6 @@ KaConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

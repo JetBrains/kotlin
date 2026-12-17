@@ -8,7 +8,6 @@ KaPropertySetterSymbol:
   ]
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -31,7 +30,6 @@ KaPropertySetterSymbol:
     ]
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasDeclaredDefaultValue: false
     hasDefaultValue: false
     isActual: false
@@ -83,7 +81,6 @@ KaPropertySetterSymbol:
       ]
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

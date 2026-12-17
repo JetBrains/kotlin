@@ -5,7 +5,6 @@ CLASS:
   classId: JavaRunnable
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -53,7 +52,6 @@ FUNCTIONAL INTERFACE FUNCTION:
   annotations: []
   callableId: /JavaRunnable.run
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false
@@ -126,7 +124,6 @@ SAM CONSTRUCTOR:
   annotations: []
   callableId: /JavaRunnable
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -163,7 +160,6 @@ SAM CONSTRUCTOR:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: ErrorEnum
   classKind: ENUM_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -45,7 +44,6 @@ KaNamedClassSymbol:
   classId: ErrorAnnotation
   classKind: ANNOTATION_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -81,7 +79,6 @@ KaNamedClassSymbol:
   classId: ErrorInterface
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

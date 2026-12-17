@@ -3,7 +3,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -20,7 +19,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -66,7 +64,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /decode
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -81,7 +78,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   hasDeclaredDefaultValue: false
                   hasDefaultValue: false
                   isActual: false
@@ -148,7 +144,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -197,7 +192,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -214,7 +208,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -260,7 +253,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /decodeFake
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -275,7 +267,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   hasDeclaredDefaultValue: false
                   hasDefaultValue: false
                   isActual: false
@@ -342,7 +333,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -391,7 +381,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -408,7 +397,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -454,7 +442,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /decodeIfString
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -469,7 +456,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   hasDeclaredDefaultValue: false
                   hasDefaultValue: false
                   isActual: false
@@ -541,7 +527,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -590,7 +575,6 @@ KaAnonymousFunctionSymbol:
   annotations: []
   callableId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -607,7 +591,6 @@ KaAnonymousFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -653,7 +636,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: /decodeNotNumber
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -668,7 +650,6 @@ KaNamedFunctionSymbol:
                   annotations: []
                   callableId: null
                   contextParameters: []
-                  contextReceivers: []
                   hasDeclaredDefaultValue: false
                   hasDefaultValue: false
                   isActual: false
@@ -740,7 +721,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -4,13 +4,11 @@ KaSyntheticJavaPropertySymbol:
   backingFieldSymbol: null
   callableId: /Base.foo
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: PsiClassImpl
     annotations: []
     callableId: /Mid.getFoo
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

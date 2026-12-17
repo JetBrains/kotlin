@@ -6,7 +6,6 @@ KaNamedFunctionSymbol:
   ]
   callableId: /Result.isFailure
   contextParameters: []
-  contextReceivers: []
   contractEffects: [
     KaContractConditionalContractEffectDeclaration:
       effect:
@@ -22,7 +21,6 @@ KaNamedFunctionSymbol:
                   classId: Result
                   classKind: CLASS
                   companionObject: null
-                  contextReceivers: []
                   isActual: false
                   isData: false
                   isExpect: false

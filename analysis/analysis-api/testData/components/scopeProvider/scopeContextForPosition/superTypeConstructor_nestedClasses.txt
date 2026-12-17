@@ -16,7 +16,6 @@ scopes:
         classId: test/Base.NestedFromClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -46,7 +45,6 @@ scopes:
         classId: test/Base.InnerFromClass
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -88,7 +86,6 @@ scopes:
         classId: test/BaseInterface
         classKind: INTERFACE
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -118,7 +115,6 @@ scopes:
         classId: test/Base
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false
@@ -148,7 +144,6 @@ scopes:
         classId: test/Child
         classKind: CLASS
         companionObject: null
-        contextReceivers: []
         isActual: false
         isData: false
         isExpect: false

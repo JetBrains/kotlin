@@ -10,7 +10,6 @@ KtNameReferenceExpression(183,194): 'suspendHere'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

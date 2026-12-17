@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: A
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -40,7 +39,6 @@ KaNamedClassSymbol:
   classId: B
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -80,7 +78,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -106,14 +103,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: A
   ]
   contractEffects: []
   hasStableParameterNames: true
@@ -163,7 +152,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -189,14 +177,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: B
   ]
   contractEffects: []
   hasStableParameterNames: true
@@ -246,7 +226,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -277,7 +256,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -303,20 +281,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: A
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: B
   ]
   contractEffects: []
   hasStableParameterNames: true
@@ -366,7 +330,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -397,7 +360,6 @@ KaNamedFunctionSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -423,20 +385,6 @@ KaNamedFunctionSymbol:
       getContainingModule: KaSourceModule "Sources of main"
       deprecation: null
       importableFqName: null
-  ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: B
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: A
   ]
   contractEffects: []
   hasStableParameterNames: true

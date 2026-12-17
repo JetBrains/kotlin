@@ -6,7 +6,6 @@ KaKotlinPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -41,7 +40,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -72,7 +70,6 @@ KaKotlinPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -107,34 +104,11 @@ KaKotlinPropertySymbol:
       deprecation: null
       importableFqName: null
   ]
-  contextReceivers: [
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: []
-        type: kotlin/String
-    KaContextReceiver:
-      label: null
-      type: KaUsualClassType:
-        annotations: []
-        typeArguments: [
-          KaUsualClassType:
-            annotations: [
-              Anno(position = "str")
-                psi: KtAnnotationEntry
-            ]
-            typeArguments: []
-            type: @R|Anno|(position = String(str) [evaluated = String(str)])  kotlin/Int
-        ]
-        type: kotlin/collections/List<@R|Anno|(position = String(str) [evaluated = String(str)])  kotlin/Int>
-  ]
   getter: KaPropertyGetterSymbol:
     anchorPsi: KtPropertyAccessor
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false

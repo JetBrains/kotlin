@@ -4,13 +4,11 @@ KaSyntheticJavaPropertySymbol:
   backingFieldSymbol: null
   callableId: /Parent.foo
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: PsiMethodImpl
     annotations: []
     callableId: /Parent.getFoo
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -72,7 +70,6 @@ KaSyntheticJavaPropertySymbol:
     annotations: []
     callableId: /Derived.setFoo
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: false
     isActual: false
     isCompanion: false
@@ -90,7 +87,6 @@ KaSyntheticJavaPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -136,7 +132,6 @@ KaSyntheticJavaPropertySymbol:
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false

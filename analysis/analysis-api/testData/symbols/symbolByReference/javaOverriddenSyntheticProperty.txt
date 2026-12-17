@@ -4,7 +4,6 @@ KaSyntheticJavaPropertySymbol:
   backingFieldSymbol: null
   callableId: /JavaClass.foo
   contextParameters: []
-  contextReceivers: []
   getter: KaPropertyGetterSymbol:
     anchorPsi: PsiMethodImpl
     annotations: [
@@ -13,7 +12,6 @@ KaSyntheticJavaPropertySymbol:
     ]
     callableId: /JavaClass.getFoo
     contextParameters: []
-    contextReceivers: []
     hasStableParameterNames: true
     isActual: false
     isCompanion: false
@@ -33,7 +31,6 @@ KaSyntheticJavaPropertySymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -103,7 +100,6 @@ KaSyntheticJavaPropertySymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false

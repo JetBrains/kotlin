@@ -4,7 +4,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: null
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false

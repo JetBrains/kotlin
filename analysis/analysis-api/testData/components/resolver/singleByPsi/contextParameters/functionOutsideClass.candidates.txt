@@ -9,7 +9,6 @@ KtCallExpression(205,216): 'funMember()'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false
@@ -39,7 +38,6 @@ KtCallExpression(205,216): 'funMember()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

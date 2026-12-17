@@ -4,7 +4,6 @@ FUNCTION:
   annotations: []
   callableId: /A.plus
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

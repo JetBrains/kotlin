@@ -4,7 +4,6 @@ KaConstructorSymbol:
   callableId: null
   containingClassId: one/Anno
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -29,7 +28,6 @@ KaConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false
@@ -77,7 +75,6 @@ KaNamedClassSymbol:
   classId: one/Anno
   classKind: ANNOTATION_CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

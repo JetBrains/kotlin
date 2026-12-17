@@ -13,7 +13,6 @@ KaNamedClassSymbol:
   classId: lib/Foo
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

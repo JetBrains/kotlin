@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/fooApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -47,7 +46,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalFooApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -91,7 +89,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateFooApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -135,7 +132,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/barApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -162,7 +158,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -210,7 +205,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalBarApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -237,7 +231,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -285,7 +278,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateBarApi3
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -312,7 +304,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -360,7 +351,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/fooApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -404,7 +394,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalFooApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -448,7 +437,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateFooApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -492,7 +480,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/barApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -519,7 +506,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -567,7 +553,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalBarApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -594,7 +579,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -642,7 +626,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateBarApi2
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -669,7 +652,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -717,7 +699,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/fooApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -761,7 +742,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalFooApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -805,7 +785,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateFooApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -849,7 +828,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/barApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -876,7 +854,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -924,7 +901,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/internalBarApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -951,7 +927,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -999,7 +974,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: library/api/privateBarApi1
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false
@@ -1026,7 +1000,6 @@ KaNamedFunctionSymbol:
     annotations: []
     callableId: null
     contextParameters: []
-    contextReceivers: []
     isActual: false
     isCompanion: false
     isDelegated: false
@@ -1075,7 +1048,6 @@ KaNamedClassSymbol:
   classId: library/api/I
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1111,7 +1083,6 @@ KaNamedClassSymbol:
   classId: library/api/C1
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1147,7 +1118,6 @@ KaNamedClassSymbol:
   classId: library/api/PrivateC1
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1183,7 +1153,6 @@ KaNamedClassSymbol:
   classId: library/api/InternalC1
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1219,7 +1188,6 @@ KaNamedClassSymbol:
   classId: library/api/InternalI
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1255,7 +1223,6 @@ KaNamedClassSymbol:
   classId: library/api/PrivateI
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1291,7 +1258,6 @@ KaNamedClassSymbol:
   classId: library/api/FakeI
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1327,7 +1293,6 @@ KaNamedClassSymbol:
   classId: library/api/InternalFakeI
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
@@ -1363,7 +1328,6 @@ KaNamedClassSymbol:
   classId: library/api/PrivateFakeI
   classKind: INTERFACE
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false

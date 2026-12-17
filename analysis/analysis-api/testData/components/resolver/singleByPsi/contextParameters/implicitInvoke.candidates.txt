@@ -9,7 +9,6 @@ KtCallExpression(117,127): 'thisProp()'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

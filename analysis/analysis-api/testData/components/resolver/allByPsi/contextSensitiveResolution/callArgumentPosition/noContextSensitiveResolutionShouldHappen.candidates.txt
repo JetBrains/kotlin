@@ -537,7 +537,6 @@ KtCallExpression(350,356): 'foo(X)'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -618,7 +617,6 @@ KtNameReferenceExpression(350,353): 'foo'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false
@@ -704,7 +702,6 @@ KtNameReferenceExpression(354,355): 'X'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

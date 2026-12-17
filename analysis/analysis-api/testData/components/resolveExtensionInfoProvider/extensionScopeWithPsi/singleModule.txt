@@ -13,7 +13,6 @@ classifiers: 2
     classId: generated/GenClass1
     classKind: CLASS
     companionObject: null
-    contextReceivers: []
     isActual: false
     isData: false
     isExpect: false
@@ -47,7 +46,6 @@ classifiers: 2
     classId: generated/GenClass2
     classKind: CLASS
     companionObject: null
-    contextReceivers: []
     isActual: false
     isData: false
     isExpect: false
@@ -81,7 +79,6 @@ callables: 5
     annotations: []
     callableId: generated/genTopLevelFun1
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false
@@ -115,7 +112,6 @@ callables: 5
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -154,7 +150,6 @@ callables: 5
     annotations: []
     callableId: generated/genTopLevelExtension1
     contextParameters: []
-    contextReceivers: []
     contractEffects: []
     hasStableParameterNames: true
     isActual: false
@@ -181,7 +176,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -222,7 +216,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -247,13 +240,11 @@ callables: 5
       visibility: PRIVATE
     callableId: generated/genTopLevelVal1
     contextParameters: []
-    contextReceivers: []
     getter: KaPropertyGetterSymbol:
       anchorPsi: KtProperty
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasStableParameterNames: true
       isActual: false
       isCompanion: false
@@ -318,7 +309,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -343,13 +333,11 @@ callables: 5
       visibility: PRIVATE
     callableId: generated/genTopLevelVar1
     contextParameters: []
-    contextReceivers: []
     getter: KaPropertyGetterSymbol:
       anchorPsi: KtProperty
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasStableParameterNames: true
       isActual: false
       isCompanion: false
@@ -404,7 +392,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasStableParameterNames: true
       isActual: false
       isCompanion: false
@@ -422,7 +409,6 @@ callables: 5
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         hasDeclaredDefaultValue: false
         hasDefaultValue: false
         isActual: false
@@ -464,7 +450,6 @@ callables: 5
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           hasDeclaredDefaultValue: false
           hasDefaultValue: false
           isActual: false
@@ -508,7 +493,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false
@@ -533,13 +517,11 @@ callables: 5
       visibility: PRIVATE
     callableId: generated/genExtensionVal1
     contextParameters: []
-    contextReceivers: []
     getter: KaPropertyGetterSymbol:
       anchorPsi: KtPropertyAccessor
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasStableParameterNames: true
       isActual: false
       isCompanion: false
@@ -559,7 +541,6 @@ callables: 5
         annotations: []
         callableId: null
         contextParameters: []
-        contextReceivers: []
         isActual: false
         isCompanion: false
         isDelegated: false
@@ -615,7 +596,6 @@ callables: 5
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       isActual: false
       isCompanion: false
       isDelegated: false

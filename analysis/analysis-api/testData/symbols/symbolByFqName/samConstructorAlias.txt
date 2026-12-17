@@ -3,7 +3,6 @@ KaSamConstructorSymbol:
   annotations: []
   callableId: test/MyAlias
   contextParameters: []
-  contextReceivers: []
   hasStableParameterNames: true
   isActual: false
   isCompanion: false
@@ -28,7 +27,6 @@ KaSamConstructorSymbol:
       annotations: []
       callableId: null
       contextParameters: []
-      contextReceivers: []
       hasDeclaredDefaultValue: false
       hasDefaultValue: false
       isActual: false

@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: one/DataClass.hashCode
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: true
   isActual: false

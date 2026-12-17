@@ -8,7 +8,6 @@ KtCallableReferenceExpression(230,238): 'Bar::foo'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

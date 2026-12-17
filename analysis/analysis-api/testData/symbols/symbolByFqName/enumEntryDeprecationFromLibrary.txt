@@ -6,7 +6,6 @@ KaEnumEntrySymbol:
   ]
   callableId: lib/E.DeprecatedEntry
   contextParameters: []
-  contextReceivers: []
   initializer: null
   isActual: false
   isCompanion: true

@@ -3,7 +3,6 @@ KaNamedFunctionSymbol:
   annotations: []
   callableId: java/lang/String.length
   contextParameters: []
-  contextReceivers: []
   contractEffects: []
   hasStableParameterNames: false
   isActual: false

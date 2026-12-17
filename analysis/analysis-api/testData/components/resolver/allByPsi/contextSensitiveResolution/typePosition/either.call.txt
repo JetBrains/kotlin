@@ -311,7 +311,6 @@ KtNameReferenceExpression(346,351): 'value'
             annotations: []
             callableId: null
             contextParameters: []
-            contextReceivers: []
             isActual: false
             isCompanion: false
             isDelegated: false

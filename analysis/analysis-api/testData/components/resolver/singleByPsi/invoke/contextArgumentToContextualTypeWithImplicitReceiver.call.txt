@@ -17,7 +17,6 @@ KtCallExpression(78,85): 'block()'
           annotations: []
           callableId: null
           contextParameters: []
-          contextReceivers: []
           isActual: false
           isCompanion: false
           isDelegated: false

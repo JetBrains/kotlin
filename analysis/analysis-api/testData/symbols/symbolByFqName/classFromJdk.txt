@@ -4,7 +4,6 @@ KaNamedClassSymbol:
   classId: java/lang/String
   classKind: CLASS
   companionObject: null
-  contextReceivers: []
   isActual: false
   isData: false
   isExpect: false
