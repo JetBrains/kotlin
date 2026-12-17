@@ -104,6 +104,7 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
         return ConeTypeUnionizer.unionize(substitutedComponents, attributes, typeContext)
     }
 
+    // TODO(KT-92918) handle intersection types
     protected fun ConeDefinitelyNotNullType.substituteOriginal(): ConeKotlinType? {
         val substitutedOriginal = substituteOrNull(original) ?: return null
         val substituted = substitutedOriginal.withNullability(
