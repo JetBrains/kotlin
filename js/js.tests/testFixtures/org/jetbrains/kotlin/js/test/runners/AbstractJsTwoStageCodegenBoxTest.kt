@@ -198,3 +198,8 @@ abstract class AbstractJsCodegenBoxInlineWithInlineAnonymousFunctionsTest(
         }
     }
 }
+
+abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsTwoStageCodegenBoxTestBase(
+    pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
+    testGroupOutputDirPrefix = "klib/syntheticAccessors/",
+)

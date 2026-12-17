@@ -116,12 +116,6 @@ abstract class AbstractJsCodegenBoxTestBase(
     }
 }
 
-abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsCodegenBoxTestBase(
-    pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
-    testGroupOutputDirPrefix = "klib/syntheticAccessors/"
-)
-
-
 abstract class AbstractJsCodegenSplittingTest(
     pathToTestDir: String = "compiler/testData/codegen/",
     testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
