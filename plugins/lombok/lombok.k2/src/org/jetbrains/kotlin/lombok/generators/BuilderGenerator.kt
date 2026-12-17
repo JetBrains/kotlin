@@ -108,6 +108,9 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
     override val builderItemFieldModality: Modality
         get() = Modality.FINAL
 
+    override val builderConstructorVisibility: Visibility
+        get() = Visibilities.Internal
+
     override val builderBaseClassModality: Modality
         get() = Modality.OPEN
 

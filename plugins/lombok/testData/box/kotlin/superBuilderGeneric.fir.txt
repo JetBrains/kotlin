@@ -27,7 +27,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|BT|
                 protected set(value: R|BT|): R|kotlin/Unit|
 
-            internal constructor<BT, C : R|Box<BT>|, B : R|Box.BoxBuilder<BT, C, B>|>(): R|Box.BoxBuilder<BT, C, B>| {
+            public constructor<BT, C : R|Box<BT>|, B : R|Box.BoxBuilder<BT, C, B>|>(): R|Box.BoxBuilder<BT, C, B>| {
                 super<R|kotlin/Any|>()
             }
 
@@ -38,7 +38,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|Box<BT>|
 
-            internal constructor<BT>(): R|Box.BoxBuilderImpl<BT>| {
+            public constructor<BT>(): R|Box.BoxBuilderImpl<BT>| {
                 super<R|Box.BoxBuilder<BT, Box<BT>, Box.BoxBuilderImpl<BT>>|>()
             }
 
@@ -73,7 +73,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
-            internal constructor<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|>(): R|NamedBox.NamedBoxBuilder<NT, C, B>| {
+            public constructor<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|>(): R|NamedBox.NamedBoxBuilder<NT, C, B>| {
                 super<R|Box.BoxBuilder<NT, C, B>|>()
             }
 
@@ -84,7 +84,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|NamedBox<NT>|
 
-            internal constructor<NT>(): R|NamedBox.NamedBoxBuilderImpl<NT>| {
+            public constructor<NT>(): R|NamedBox.NamedBoxBuilderImpl<NT>| {
                 super<R|NamedBox.NamedBoxBuilder<NT, NamedBox<NT>, NamedBox.NamedBoxBuilderImpl<NT>>|>()
             }
 
@@ -119,7 +119,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|kotlin/Int|
                 protected set(value: R|kotlin/Int|): R|kotlin/Unit|
 
-            internal constructor<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|>(): R|IntBox.IntBoxBuilder<C, B>| {
+            public constructor<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|>(): R|IntBox.IntBoxBuilder<C, B>| {
                 super<R|Box.BoxBuilder<kotlin/Int, C, B>|>()
             }
 
@@ -130,7 +130,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|IntBox|
 
-            internal constructor(): R|IntBox.IntBoxBuilderImpl| {
+            public constructor(): R|IntBox.IntBoxBuilderImpl| {
                 super<R|IntBox.IntBoxBuilder<IntBox, IntBox.IntBoxBuilderImpl>|>()
             }
 
@@ -165,7 +165,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|U|
                 protected set(value: R|U|): R|kotlin/Unit|
 
-            internal constructor<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|>(): R|PairBox.PairBoxBuilder<T, U, C, B>| {
+            public constructor<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|>(): R|PairBox.PairBoxBuilder<T, U, C, B>| {
                 super<R|NamedBox.NamedBoxBuilder<T, C, B>|>()
             }
 
@@ -176,7 +176,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|PairBox<T, U>|
 
-            internal constructor<T, U>(): R|PairBox.PairBoxBuilderImpl<T, U>| {
+            public constructor<T, U>(): R|PairBox.PairBoxBuilderImpl<T, U>| {
                 super<R|PairBox.PairBoxBuilder<T, U, PairBox<T, U>, PairBox.PairBoxBuilderImpl<T, U>>|>()
             }
 
@@ -211,7 +211,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|N|
                 protected set(value: R|N|): R|kotlin/Unit|
 
-            internal constructor<N : R|kotlin/Number|, C : R|NumberHolder<N>|, B : R|NumberHolder.NumberHolderBuilder<N, C, B>|>(): R|NumberHolder.NumberHolderBuilder<N, C, B>| {
+            public constructor<N : R|kotlin/Number|, C : R|NumberHolder<N>|, B : R|NumberHolder.NumberHolderBuilder<N, C, B>|>(): R|NumberHolder.NumberHolderBuilder<N, C, B>| {
                 super<R|kotlin/Any|>()
             }
 
@@ -222,7 +222,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|NumberHolder<N>|
 
-            internal constructor<N : R|kotlin/Number|>(): R|NumberHolder.NumberHolderBuilderImpl<N>| {
+            public constructor<N : R|kotlin/Number|>(): R|NumberHolder.NumberHolderBuilderImpl<N>| {
                 super<R|NumberHolder.NumberHolderBuilder<N, NumberHolder<N>, NumberHolder.NumberHolderBuilderImpl<N>>|>()
             }
 
@@ -257,7 +257,7 @@ FILE: superBuilderGeneric.kt
                 protected get(): R|N|
                 protected set(value: R|N|): R|kotlin/Unit|
 
-            internal constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>| {
+            public constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>| {
                 super<R|NumberHolder.NumberHolderBuilder<N, C, B>|>()
             }
 
@@ -268,7 +268,7 @@ FILE: superBuilderGeneric.kt
 
             public final override fun build(): R|ComparableNumberHolder<N>|
 
-            internal constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>| {
+            public constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|>(): R|ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>| {
                 super<R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, ComparableNumberHolder<N>, ComparableNumberHolder.ComparableNumberHolderBuilderImpl<N>>|>()
             }
 
