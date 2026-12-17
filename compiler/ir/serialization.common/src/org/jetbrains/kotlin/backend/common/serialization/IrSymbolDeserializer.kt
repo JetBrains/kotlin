@@ -96,30 +96,24 @@ fun referenceDeserializedSymbol(
     symbolTable: ReferenceSymbolTable,
     signatureAndKind: SignatureAndKind,
     fileSymbol: IrFileSymbol? = null,
-): IrSymbol = referenceDeserializedSymbol(symbolTable, fileSymbol, signatureAndKind.kind, signatureAndKind.signature)
-
-fun referenceDeserializedSymbol(
-    symbolTable: ReferenceSymbolTable,
-    fileSymbol: IrFileSymbol?,
-    symbolKind: BinarySymbolData.SymbolKind,
-    idSig: IdSignature
-): IrSymbol = symbolTable.run {
-    when (symbolKind) {
-        BinarySymbolData.SymbolKind.ANONYMOUS_INIT_SYMBOL -> IrAnonymousInitializerSymbolImpl()
-        BinarySymbolData.SymbolKind.CLASS_SYMBOL -> referenceClass(idSig)
-        BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> referenceConstructor(idSig)
-        BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL -> referenceTypeParameter(idSig)
-        BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL -> referenceEnumEntry(idSig)
-        BinarySymbolData.SymbolKind.STANDALONE_FIELD_SYMBOL -> referenceField(idSig)
-        BinarySymbolData.SymbolKind.FIELD_SYMBOL -> referenceField(idSig)
-        BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> referenceSimpleFunction(idSig)
-        BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL -> referenceTypeAlias(idSig)
-        BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> referenceProperty(idSig)
-        BinarySymbolData.SymbolKind.VARIABLE_SYMBOL -> IrVariableSymbolImpl()
-        BinarySymbolData.SymbolKind.VALUE_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
-        BinarySymbolData.SymbolKind.RECEIVER_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
-        BinarySymbolData.SymbolKind.LOCAL_DELEGATED_PROPERTY_SYMBOL -> IrLocalDelegatedPropertySymbolImpl()
-        BinarySymbolData.SymbolKind.RETURNABLE_BLOCK_SYMBOL -> IrReturnableBlockSymbolImpl()
-        BinarySymbolData.SymbolKind.FILE_SYMBOL -> fileSymbol ?: error("File symbol is not provided")
+): IrSymbol = with(symbolTable) {
+    when (signatureAndKind.kind) {
+        ANONYMOUS_INIT_SYMBOL -> IrAnonymousInitializerSymbolImpl()
+        CLASS_SYMBOL -> referenceClass(signatureAndKind.signature)
+        CONSTRUCTOR_SYMBOL -> referenceConstructor(signatureAndKind.signature)
+        TYPE_PARAMETER_SYMBOL -> referenceTypeParameter(signatureAndKind.signature)
+        ENUM_ENTRY_SYMBOL -> referenceEnumEntry(signatureAndKind.signature)
+        STANDALONE_FIELD_SYMBOL -> referenceField(signatureAndKind.signature)
+        FIELD_SYMBOL -> referenceField(signatureAndKind.signature)
+        FUNCTION_SYMBOL -> referenceSimpleFunction(signatureAndKind.signature)
+        TYPEALIAS_SYMBOL -> referenceTypeAlias(signatureAndKind.signature)
+        PROPERTY_SYMBOL -> referenceProperty(signatureAndKind.signature)
+        VARIABLE_SYMBOL -> IrVariableSymbolImpl()
+        VALUE_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
+        RECEIVER_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
+        LOCAL_DELEGATED_PROPERTY_SYMBOL -> IrLocalDelegatedPropertySymbolImpl()
+        RETURNABLE_BLOCK_SYMBOL -> IrReturnableBlockSymbolImpl()
+        FILE_SYMBOL -> fileSymbol ?: error("File symbol is not provided")
     }
 }
+
