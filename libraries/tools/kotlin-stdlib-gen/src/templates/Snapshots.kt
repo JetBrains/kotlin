@@ -53,16 +53,21 @@ object Snapshots : TemplateGroupBase() {
     private fun iterableToListJvmBody() =
         """
         if (this is Collection) {
-            if (isEmpty()) return emptyList()
-            // Avoid iterator allocation for ArrayList
-            if (this is ArrayList) {
-                return if (this.size == 1) listOf(this[0]) else this.toMutableList()
+            val sizeHint = this.size
+            if (sizeHint == 0) return emptyList()
+            @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+            return if (sizeHint <= 1) {
+                val array = (this as java.util.Collection<T>).toArray()
+                array.let { array ->
+                    when (array.size) {
+                        0 -> emptyList()
+                        1 -> listOf(array[0])
+                        else -> (array.copyOf()).asList()
+                    }
+                } as List<T>
+            } else {
+                this.toMutableList()
             }
-            val iterator = iterator()
-            if (!iterator.hasNext()) return emptyList()
-            val first = iterator.next()
-            if (!iterator.hasNext()) return listOf(first)
-            return this.toMutableList()
         }
         return this.toMutableList().optimizeReadOnlyList()
         """
