@@ -51,6 +51,7 @@ class CompilerReferenceIndexIT : KGPDaemonsBaseTest() {
     )
 
     private val localEnvironment = EnvironmentalVariables { it - ciEnvironmentVariables }
+    private val ciEnvironment = EnvironmentalVariables { it - ciEnvironmentVariables + ("CI" to "true") }
 
     override val defaultBuildOptions: BuildOptions = super.defaultBuildOptions.copy(
         runViaBuildToolsApi = true,
@@ -78,14 +79,7 @@ class CompilerReferenceIndexIT : KGPDaemonsBaseTest() {
             },
             environmentVariables = localEnvironment,
         ) {
-            kotlinSourcesDir().source("main.kt") {
-                //language=kotlin
-                """
-                open class Base
-                class Derived: Base()
-                fun use(d: Derived) = d.toString()
-                """.trimIndent()
-            }
+            addSubtypeHierarchySource()
 
             build("assemble") {
                 if (strategy == "in-process") assertOutputContains("Generating Compiler Reference Index...")
@@ -197,43 +191,70 @@ class CompilerReferenceIndexIT : KGPDaemonsBaseTest() {
     }
 
     @GradleTest
-    @DisplayName("CI disables implicit CRI generation, but explicit CRI enables it")
-    fun testCiEnvironmentDisablesImplicitCriGeneration(gradleVersion: GradleVersion) {
-        project(
-            "kotlinProject",
-            gradleVersion,
-            environmentVariables = EnvironmentalVariables { it - ciEnvironmentVariables + ("CI" to "true") },
-        ) {
-            val lookups = projectPath / "build/kotlin/compileKotlin/cacheable" / DATA_PATH / LOOKUPS_FILENAME
-
-            build("assemble") {
-                assertNoDiagnostic(KotlinToolingDiagnostics.GeneratingCompilerRefIndexWithoutBuildToolsApi)
-            }
-            assertFileNotExists(lookups)
-
-            build(
-                "assemble",
-                buildOptions = buildOptions.copy(generateCompilerRefIndex = true),
-            )
-            assertFileExists(lookups)
-        }
-    }
-
-    @GradleTest
-    @DisplayName("TeamCity system property disables implicit CRI generation")
+    @DisplayName("TeamCity system property no longer disables implicit CRI generation")
     fun testTeamCitySystemPropertyCriDefault(gradleVersion: GradleVersion) {
         project("kotlinProject", gradleVersion, environmentVariables = localEnvironment) {
             val lookups = projectPath / "build/kotlin/compileKotlin/cacheable" / DATA_PATH / LOOKUPS_FILENAME
 
             build("assemble", "-DTEAMCITY_VERSION=1.0.0")
-            assertFileNotExists(lookups)
+            assertFileExists(lookups)
+        }
+    }
+
+    @GradleTest
+    @DisplayName("Kotlin compile task stored by a CI build is reused by a local build")
+    fun testCompileKotlinStoredByCiIsReusedByLocalBuild(gradleVersion: GradleVersion) {
+        val buildCacheDir = workingDir.resolve("ci-local-build-cache")
+        val buildOptions = defaultBuildOptions.copy(buildCacheEnabled = true)
+
+        project("kotlinProject", gradleVersion, buildOptions = buildOptions, environmentVariables = ciEnvironment) {
+            enableLocalBuildCache(buildCacheDir)
+            build("assemble")
+        }
+
+        project("kotlinProject", gradleVersion, buildOptions = buildOptions, environmentVariables = localEnvironment) {
+            enableLocalBuildCache(buildCacheDir)
+            build("assemble") { assertTasksFromCache(":compileKotlin") }
+
+            val criDir = projectPath / "build/kotlin/compileKotlin/cacheable" / DATA_PATH
+            assertFilesExist(criDir / LOOKUPS_FILENAME, criDir / FILE_IDS_TO_PATHS_FILENAME, criDir / SUBTYPES_FILENAME)
+        }
+    }
+
+    @GradleTest
+    @DisplayName("Explicitly disabled CRI is not generated")
+    fun testExplicitlyDisabledCri(gradleVersion: GradleVersion) {
+        project("kotlinProject", gradleVersion, environmentVariables = localEnvironment) {
+            val criDir = projectPath / "build/kotlin/compileKotlin/cacheable" / DATA_PATH
+
+            build("assemble", buildOptions = buildOptions.copy(generateCompilerRefIndex = false)) {
+                assertTasksExecuted(":compileKotlin")
+            }
+            assertDirectoryDoesNotExist(criDir)
+        }
+    }
+
+    @GradleTest
+    @DisplayName("Default CRI generation works for KMP project with JVM and JS targets")
+    fun testDefaultCriInKmpWithJvmAndJs(gradleVersion: GradleVersion) {
+        project(
+            "jvm-and-js-hmpp",
+            gradleVersion,
+            buildOptions = defaultBuildOptions.disableIsolatedProjectsBecauseOfJsAndWasmKT75899(),
+            environmentVariables = localEnvironment,
+        ) {
+            build("compileKotlinJvm", "compileKotlinJs", "compileJvmAndJsMainKotlinMetadata") {
+                assertTasksExecuted(":compileKotlinJvm", ":compileKotlinJs", ":compileJvmAndJsMainKotlinMetadata")
+                assertNoDiagnostic(KotlinToolingDiagnostics.GeneratingCompilerRefIndexWithoutBuildToolsApi)
+            }
+            assertFileExists(projectPath / "build/kotlin/compileKotlinJvm/cacheable" / DATA_PATH / LOOKUPS_FILENAME)
         }
     }
 
     @GradleTest
     @DisplayName("Enabling CRI invalidates compileKotlin UP-TO-DATE state. KT-86118")
     fun testEnablingCriInvalidatesCompileKotlinUpToDate(gradleVersion: GradleVersion) {
-        project("kotlinProject", gradleVersion) {
+        project("kotlinProject", gradleVersion, environmentVariables = ciEnvironment) {
             val lookups = projectPath / "build/kotlin/compileKotlin/cacheable" / DATA_PATH / LOOKUPS_FILENAME
 
             build("assemble", buildOptions = buildOptions.copy(generateCompilerRefIndex = false)) {
@@ -274,6 +295,18 @@ class CompilerReferenceIndexIT : KGPDaemonsBaseTest() {
     }
 
     private fun hashCode(fqName: String): Int = FqName(fqName).hashCode()
+
+    // The kotlinProject fixture has no class hierarchy, so its subtypes.table is empty; give the test sources a hierarchy
+    private fun TestProject.addSubtypeHierarchySource() {
+        kotlinSourcesDir().source("main.kt") {
+            //language=kotlin
+            """
+            open class Base
+            class Derived: Base()
+            fun use(d: Derived) = d.toString()
+            """.trimIndent()
+        }
+    }
 
     private fun TestProject.deserializeCriData(): Triple<List<LookupEntry>, List<FileIdToPathEntry>, List<SubtypeEntry>> {
         val criDir = projectPath.resolve("build/kotlin/compileKotlin/cacheable").resolve(DATA_PATH)

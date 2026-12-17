@@ -40,8 +40,6 @@ class CompilerReferenceIndexIT : KotlinMavenTestBase() {
         }
     }
 
-    // No test for the default outside CI: nested Maven builds inherit the CI agent's env vars, and they can't be unset
-
     @MavenTest
     @DisplayName("Does not warn about CRI by default when incremental compilation is disabled")
     fun testCriDefaultWithoutIncrementalCompilation(mavenVersion: TestVersions.Maven) {
@@ -50,33 +48,6 @@ class CompilerReferenceIndexIT : KotlinMavenTestBase() {
 
             build("compile") {
                 assertBuildLogDoesNotContain(REQUIRES_INCREMENTAL_COMPILATION_WARNING)
-                assertFileNotExists(CRI_DIR)
-            }
-        }
-    }
-
-    @MavenTest
-    @DisplayName("Does not generate CRI by default on CI")
-    fun testCriDisabledByDefaultOnCi(mavenVersion: TestVersions.Maven) {
-        testProject("test-helloworld", mavenVersion) {
-            setMavenProperty("kotlin.compiler.incremental", "true")
-
-            build("compile", environmentVariables = mapOf("CI" to "true")) {
-                assertBuildLogContains("Using experimental Kotlin incremental compilation")
-                assertBuildLogDoesNotContain(REQUIRES_INCREMENTAL_COMPILATION_WARNING)
-                assertFileNotExists(CRI_DIR)
-            }
-        }
-    }
-
-    @MavenTest
-    @DisplayName("Does not generate CRI by default when CI is detected via a system property")
-    fun testCriDisabledByDefaultWithCiSystemProperty(mavenVersion: TestVersions.Maven) {
-        testProject("test-helloworld", mavenVersion) {
-            setMavenProperty("kotlin.compiler.incremental", "true")
-
-            build("compile", "-DTEAMCITY_VERSION=1.0.0") {
-                assertBuildLogContains("Using experimental Kotlin incremental compilation")
                 assertFileNotExists(CRI_DIR)
             }
         }
