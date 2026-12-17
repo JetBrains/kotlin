@@ -21,7 +21,7 @@ internal fun <N : Any> StorageManager.lazyNeighbors(
             if (neighbors.isEmpty())
                 emptySet()
             else
-                hashSetOf<N>().apply {
+                linkedSetOf<N>().apply {
                     addAll(neighbors)
                     neighbors.forEach { neighbor -> addAll(computeNeighbors(neighbor)) }
                 }

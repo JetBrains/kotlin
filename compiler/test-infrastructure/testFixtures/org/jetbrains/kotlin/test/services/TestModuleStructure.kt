@@ -39,6 +39,22 @@ val TestServices.moduleStructure: TestModuleStructure by TestServices.testServic
  * |---------------------|----------------------|---------------------|
  * | includeSelf = false | [b, a]               | [a, b]              |
  * | includeSelf = true  | [c, b, a]            | [a, b, c]           |
+ *
+ * Dependencies of the same module always keep the order they are listed in the `// MODULE:` directive.
+ * Example structure:
+ * ```
+ * // MODULE: a
+ * // MODULE: b
+ * // MODULE: c(a, b)
+ * ```
+ *
+ * Passed module: `c`
+ *
+ * Results:
+ * |                     | reverseOrder = false | reverseOrder = true |
+ * |---------------------|----------------------|---------------------|
+ * | includeSelf = false | [a, b]               | [a, b]              |
+ * | includeSelf = true  | [c, a, b]            | [a, b, c]           |
  */
 fun TestModule.transitiveRegularDependencies(
     includeSelf: Boolean = false,
@@ -71,7 +87,11 @@ private fun TestModule.transitiveDependencies(
     filter: (DependencyDescription) -> Boolean,
 ): List<TestModule> {
     val result = topologicalSort(listOf(this), reverseOrder = reverseOrder) { item ->
-        item.allDependencies.mapNotNull { dep ->
+        // With `reverseOrder = false`, `topologicalSort` reverses the list of visited items at the very end.
+        // So, to keep the dependencies of the same module in the order they are listed in the `// MODULE:` directive,
+        // they need to be visited in the opposite order.
+        val dependencies = if (reverseOrder) item.allDependencies else item.allDependencies.asReversed()
+        dependencies.mapNotNull { dep ->
             dep.dependencyModule.takeIf { dep.relation == expectedRelation && filter(dep) }
         }
     }

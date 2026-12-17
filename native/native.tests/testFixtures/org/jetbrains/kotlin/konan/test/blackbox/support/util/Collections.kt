@@ -30,7 +30,7 @@ class FailOnDuplicatesSet<E : Any> : Set<E> {
 inline fun <T, R> Iterable<T>.mapToSet(transform: (T) -> R): Set<R> {
     if (this is Collection && isEmpty()) return emptySet()
 
-    val result = hashSetOf<R>()
+    val result = linkedSetOf<R>()
     mapTo(result, transform)
     return result
 }
@@ -38,7 +38,7 @@ inline fun <T, R> Iterable<T>.mapToSet(transform: (T) -> R): Set<R> {
 internal inline fun <T, R : Any> Iterable<T>.mapNotNullToSet(transform: (T) -> R?): Set<R> {
     if (this is Collection && isEmpty()) return emptySet()
 
-    val result = hashSetOf<R>()
+    val result = linkedSetOf<R>()
     mapNotNullTo(result, transform)
     return result
 }
@@ -46,7 +46,7 @@ internal inline fun <T, R : Any> Iterable<T>.mapNotNullToSet(transform: (T) -> R
 internal inline fun <T, R : Any> Array<out T>.mapNotNullToSet(transform: (T) -> R?): Set<R> {
     if (isEmpty()) return emptySet()
 
-    val result = hashSetOf<R>()
+    val result = linkedSetOf<R>()
     mapNotNullTo(result, transform)
     return result
 }
@@ -54,7 +54,7 @@ internal inline fun <T, R : Any> Array<out T>.mapNotNullToSet(transform: (T) -> 
 inline fun <T, R> Iterable<T>.flatMapToSet(transform: (T) -> Iterable<R>): Set<R> {
     if (this is Collection && isEmpty()) return emptySet()
 
-    val result = hashSetOf<R>()
+    val result = linkedSetOf<R>()
     flatMapTo(result, transform)
     return result
 }
