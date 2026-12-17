@@ -23,8 +23,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.getFile
 import javax.inject.Inject
 
@@ -83,7 +83,7 @@ internal constructor(
     abstract val validationStrategy: Property<KotlinIrJsGeneratedTSValidationStrategy>
 
     @get:Nested
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(this, compilation)
 
     private val generatedDts
         get() = inputDir.asFileTree.matching {
@@ -106,7 +106,7 @@ internal constructor(
         val progressLogger = objects.newBuildOpLogger()
         val result = execWithProgress(progressLogger, "typescript", execOps) {
             it.workingDir(npmProjectDir)
-            it.executable(nodeJsFacade.nodeJsExecutable.get())
+            it.executable(nodeJsInstallation.nodeJsExecutable.get())
             it.args = listOf(modules.require("typescript/bin/tsc")) + "--noEmit" + files
         }
 

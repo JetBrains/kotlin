@@ -13,8 +13,8 @@ import org.jetbrains.kotlin.gradle.targets.js.*
 import org.jetbrains.kotlin.gradle.targets.js.internal.parseNodeJsStackTraceAsJvm
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions
 
@@ -30,11 +30,11 @@ internal class KotlinWasmNode(
 
     private val projectLayout = kotlinJsTest.project.layout
 
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(kotlinJsTest, compilation)
 
-    override val frameworkTaskInputs: KotlinNodeJsFacade get() = nodeJsFacade
+    override val frameworkTaskInputs: NodeJsInstallation get() = nodeJsInstallation
 
-    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
+    override val executable: Provider<String> = nodeJsInstallation.nodeJsExecutable
 
     override val workingDir: Provider<Directory> =
         if (compilation.target.wasmTargetType != KotlinWasmTargetType.WASI) {

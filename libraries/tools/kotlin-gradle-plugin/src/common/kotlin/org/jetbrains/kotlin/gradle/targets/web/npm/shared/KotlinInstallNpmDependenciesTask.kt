@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.internal.execWithProgress
 import org.jetbrains.kotlin.gradle.internal.newBuildOpLogger
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
 import java.io.File
 import javax.inject.Inject
 
@@ -74,7 +74,7 @@ internal constructor(
     abstract val ignoreScripts: Property<Boolean>
 
     @get:Nested
-    internal abstract val nodeJsFacade: Property<KotlinNodeJsFacade>
+    internal abstract val nodeJsInstallation: Property<NodeJsInstallation>
 
     @get:Internal
     internal abstract val windowsHost: Property<Boolean>
@@ -108,8 +108,8 @@ internal constructor(
 
     @TaskAction
     protected fun install() {
-        val nodeJsFacade = nodeJsFacade.get()
-        val nodeExecutable = nodeJsFacade.nodeJsExecutable.get()
+        val nodeJsInstallation = this@KotlinInstallNpmDependenciesTask.nodeJsInstallation.get()
+        val nodeExecutable = nodeJsInstallation.nodeJsExecutable.get()
 
         val sharedNpmProjectDirectory = sharedNpmProjectDirectory.get().asFile
 
@@ -118,7 +118,7 @@ internal constructor(
             storedLockFile.get().asFile.copyTo(lockFileOutput.get().asFile, overwrite = true)
         }
 
-        val npmCli = nodeJsFacade.bundledNpmCliFile.orNull
+        val npmCli = nodeJsInstallation.bundledNpmCliFile.orNull
 
         val npmCommand = if (npmCli != null) {
             NpmCommand(nodeExecutable, listOf(npmCli.absolutePath), File(nodeExecutable).parentFile)

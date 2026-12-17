@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.gradle.targets.js.testing
 
 import org.gradle.api.DefaultTask
-import org.gradle.api.file.ConfigurableFileTree
 import org.gradle.api.file.Directory
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFile
@@ -36,8 +35,8 @@ import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackOutput
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackRunner
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.utils.getFile
@@ -67,7 +66,7 @@ constructor(
     private val npmProjectDir: Provider<Directory> = npmProject.dir
 
     @get:Nested
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(this, compilation)
 
     /** This flag prevents from installing NPM dependencies that not going to be used.
      * i.e. task is registered but wasn't requested for execution.
@@ -189,7 +188,7 @@ constructor(
         val runner = KotlinWebpackRunner(
             name = name,
             npmProjectDir = npmProject.dir.get().asFile,
-            nodeExecutable = nodeJsFacade.nodeJsExecutable.get(),
+            nodeExecutable = nodeJsInstallation.nodeJsExecutable.get(),
             logger = logger,
             configFile = webpackConfigFile.get().asFile,
             tool = "webpack/bin/webpack.js",

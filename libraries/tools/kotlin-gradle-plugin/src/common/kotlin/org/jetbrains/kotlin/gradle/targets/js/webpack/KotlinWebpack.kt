@@ -31,8 +31,8 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig.Mode
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.gradle.utils.processes.ExecAsyncHandle
 import java.io.File
@@ -233,7 +233,7 @@ internal constructor(
         mutableListOf()
 
     @get:Nested
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(this, compilation)
 
 
     private val platformType by project.provider {
@@ -284,7 +284,7 @@ internal constructor(
         return KotlinWebpackRunner(
             name = npmProject.compilationName,
             npmProjectDir = npmProject.dir.get().asFile,
-            nodeExecutable = nodeJsFacade.nodeJsExecutable.get(),
+            nodeExecutable = nodeJsInstallation.nodeJsExecutable.get(),
             logger = logger,
             configFile = configFile.get(),
             tool = bin,

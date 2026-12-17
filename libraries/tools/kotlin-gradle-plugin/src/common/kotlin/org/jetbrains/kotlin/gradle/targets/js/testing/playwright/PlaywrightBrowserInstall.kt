@@ -26,8 +26,8 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.OsType
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.native.internal.KotlinInterprocessDirectoryLock
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.currentHostOs
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
@@ -44,7 +44,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
 ) : RequiresNpmDependenciesTask, DefaultTask() {
 
     @get:Nested
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(this, compilation)
 
     @get:Input
     internal val browsers = objects.setProperty(String::class.java).convention(emptyList())
@@ -107,7 +107,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
 
         val lock = KotlinInterprocessDirectoryLock(outputDir.getFile())
 
-        val nodeJsExecutable = nodeJsFacade.nodeJsExecutable.get()
+        val nodeJsExecutable = nodeJsInstallation.nodeJsExecutable.get()
 
         lock.withLock {
             execOperations.exec { spec ->

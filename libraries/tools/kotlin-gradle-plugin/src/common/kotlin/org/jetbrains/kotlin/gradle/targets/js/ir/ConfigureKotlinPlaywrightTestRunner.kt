@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinBrowserTestRunnerDsl
 import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.KotlinPlaywrightJsTestFramework
 import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.PlaywrightBrowserInstall
 import org.jetbrains.kotlin.gradle.targets.js.testing.playwright.PwBrowserKind
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import kotlin.time.toJavaDuration
 
@@ -80,7 +80,7 @@ internal val ConfigureKotlinPlaywrightTestRunner = KotlinTargetSideEffect { targ
             inputs.playwrightBrowsersDirectory.set(browserInstallTasks.first().flatMap { it.outputDir })
 
             inputs.ideDebugSessionUrl.set(project.kotlinPropertiesProvider.jsIdeDebugSessionUrl)
-            inputs.nodeJsFacade.set(createNodeJsFacade(testTask, testCompilation))
+            inputs.nodeJsInstallation.set(createNodeJsInstallation(testTask, testCompilation))
 
             inputs.chromiumRunners.set(
                 browserTestDsl.chromiumRunners.map { runner ->

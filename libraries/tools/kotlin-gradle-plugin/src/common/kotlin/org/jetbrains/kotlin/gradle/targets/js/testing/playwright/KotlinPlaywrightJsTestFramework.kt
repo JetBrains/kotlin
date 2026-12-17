@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTestFramework
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinTestRunnerCliArgs
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.asPathOrNull
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.listProperty
@@ -76,7 +76,7 @@ internal class KotlinPlaywrightJsTestFramework(
         val ideDebugSessionUrl: Property<String> = objects.property<String>()
 
         @get:Nested
-        internal val nodeJsFacade: Property<KotlinNodeJsFacade> = objects.property<KotlinNodeJsFacade>()
+        internal val nodeJsInstallation: Property<NodeJsInstallation> = objects.property<NodeJsInstallation>()
     }
 
     /**
@@ -134,7 +134,7 @@ internal class KotlinPlaywrightJsTestFramework(
     @get:Internal
     internal val npmToolingEnvDir: DirectoryProperty = objects.directoryProperty().convention(compilation.npmToolingDir())
 
-    override val executable: Provider<String> = frameworkTaskInputs.nodeJsFacade.flatMap { it.nodeJsExecutable }
+    override val executable: Provider<String> = frameworkTaskInputs.nodeJsInstallation.flatMap { it.nodeJsExecutable }
 
     override fun createTestExecuter(): TestExecuter<*> = PlaywrightTestExecutor()
 

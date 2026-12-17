@@ -72,8 +72,8 @@ class NodeJsToolchainTaskWiringTest {
         val webpackTasks = project.tasks.withType(KotlinWebpack::class.java).toList()
         assertTrue(webpackTasks.isNotEmpty(), "Expected at least one KotlinWebpack task")
         webpackTasks.forEach { task ->
-            assertTrue(task.nodeJsFacade.nodeJsToolchainService.isPresent, "Expected ${task.name} to have the toolchain service")
-            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsFacade.nodeJsRequest.get().version.get().version)
+            assertTrue(task.nodeJsInstallation.nodeJsToolchainService.isPresent, "Expected ${task.name} to have the toolchain service")
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsInstallation.nodeJsRequest.get().version.get().version)
         }
     }
 
@@ -92,7 +92,7 @@ class NodeJsToolchainTaskWiringTest {
 
         val task = project.tasks.withType(WebpackBundleKotlinJsTests::class.java).singleOrNull()
         assertNotNull(task, "Expected the bundle task to be registered once a browser runner is declared")
-        assertTrue(task.nodeJsFacade.nodeJsToolchainService.isPresent)
+        assertTrue(task.nodeJsInstallation.nodeJsToolchainService.isPresent)
     }
 
     @Test
@@ -117,10 +117,10 @@ class NodeJsToolchainTaskWiringTest {
         tasks.forEach { task ->
             assertNull(task.executable, "Expected ${task.name} to resolve Node.js only at execution time")
             assertTrue(
-                !task.nodeJsFacade.legacyNodeJsExecutable.isPresent,
+                !task.nodeJsInstallation.legacyNodeJsExecutable.isPresent,
                 "Expected no legacy executable when the toolchain is enabled",
             )
-            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsFacade.nodeJsRequest.get().version.get().version)
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsInstallation.nodeJsRequest.get().version.get().version)
         }
     }
 
@@ -146,24 +146,24 @@ class NodeJsToolchainTaskWiringTest {
 
         npmInstallTasks.forEach { task ->
             assertIs<DefaultNodeJsToolchainServiceImpl>(
-                task.nodeJsFacade.get().nodeJsToolchainService.get(),
+                task.nodeJsInstallation.get().nodeJsToolchainService.get(),
                 "Expected ${task.name} to use the toolchain",
             )
-            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsFacade.get().nodeJsRequest.get().version.get().version)
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsInstallation.get().nodeJsRequest.get().version.get().version)
         }
         toolingSetupTasks.forEach { task ->
             assertIs<DefaultNodeJsToolchainServiceImpl>(
-                task.nodeJsFacade.get().nodeJsToolchainService.get(),
+                task.nodeJsInstallation.get().nodeJsToolchainService.get(),
                 "Expected ${task.name} to use the toolchain",
             )
-            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsFacade.get().nodeJsRequest.get().version.get().version)
+            assertEquals(KgpBuildConstants.DEFAULT_NODE_JS_VERSION, task.nodeJsInstallation.get().nodeJsRequest.get().version.get().version)
         }
 
         val rootPackageJsonTasks = project.tasks.withType(RootPackageJsonTask::class.java).toList()
         assertTrue(rootPackageJsonTasks.isNotEmpty(), "Expected at least one RootPackageJsonTask")
         rootPackageJsonTasks.forEach { task ->
             assertIs<DefaultNodeJsToolchainServiceImpl>(
-                task.nodeJsFacade.get().nodeJsToolchainService.get(),
+                task.nodeJsInstallation.get().nodeJsToolchainService.get(),
                 "Expected ${task.name} to use the toolchain",
             )
         }
@@ -252,7 +252,7 @@ class NodeJsToolchainTaskWiringTest {
         project.evaluate()
         assertIs<DefaultNodeJsToolchainServiceImpl>(project.registeredService())
         project.tasks.withType(NodeJsExec::class.java).forEach { task ->
-            val legacyExecutable = task.nodeJsFacade.legacyNodeJsExecutable
+            val legacyExecutable = task.nodeJsInstallation.legacyNodeJsExecutable
             assertTrue(!legacyExecutable.isPresent, "Expected no legacy executable when the toolchain service is enabled")
         }
     }
@@ -279,7 +279,7 @@ class NodeJsToolchainTaskWiringTest {
         val mockNodeJsExecutable = project.mockNodeJsToolchainProvisioning(installationsDir)
 
         val framework = assertIs<KotlinMocha>((project.tasks.getByName("jsNodeTest") as KotlinJsTest).testFramework)
-        assertIs<KotlinNodeJsFacade>(framework.frameworkTaskInputs)
+        assertIs<NodeJsInstallation>(framework.frameworkTaskInputs)
         assertEquals(mockNodeJsExecutable.absolutePath, framework.executable.get())
     }
 
