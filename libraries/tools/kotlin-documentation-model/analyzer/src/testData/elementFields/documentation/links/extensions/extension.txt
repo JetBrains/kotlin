@@ -1,0 +1,17 @@
+fragment main
+fun usage(): Unit [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#bar#95dwh2btM4Q"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Bar.bar"
+      }
+    ]
+  }
+]

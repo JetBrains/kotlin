@@ -1,0 +1,55 @@
+fragment main
+fun x(): Unit [sample//x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Refs to classes rather than functions: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections/List"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " or "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections/Set"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Set"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\nFully qualified: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections/List"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.collections.List"
+      }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+fragment main
+fun protocol(text: String): Unit [sample//protocol/#kotlin.String/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some description with reference.\n     But with a few lines and indent "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Call"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Call"
+      }
+    ]
+  }
+]

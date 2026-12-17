@@ -1,0 +1,20 @@
+fragment main
+fun stop(): Unit [sample//stop/TypeParam(bounds=[kotlin.Any?])#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "receiver"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "this"
+      }
+    ]
+  }
+]

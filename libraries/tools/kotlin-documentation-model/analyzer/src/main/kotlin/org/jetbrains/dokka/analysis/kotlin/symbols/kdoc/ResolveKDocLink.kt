@@ -174,12 +174,13 @@ private fun resolveKDocLinkToDRI(kDocLink: KDocLink): DRI? {
  *
  * A link to the extension receiver is represented by [KdDocumentationLinkTarget.Receiver]; links to
  * value, context, and type parameters use the corresponding structured target instead of encoding the parameter
- * in an opaque [KdElementId]. Unresolved links are not supported yet, see [throwUnresolvedDocumentationLink].
+ * in an opaque [KdElementId]. Unresolved links get [UNRESOLVED_LINK_TARGET].
  */
 internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentationLinkTarget {
     analyze(this) {
         val symbol = resolveToSymbol(this@resolveKDocLinkToKdDocumentationLinkTarget)
-            ?: throwUnresolvedDocumentationLink(getLinkText())
+            // TODO: KT-90413 KDM: Handling of unresolved references
+            ?: return UNRESOLVED_LINK_TARGET
         return when (symbol) {
             is KaReceiverParameterSymbol -> KdDocumentationLinkTarget.Receiver
             is KaValueParameterSymbol -> {
@@ -244,11 +245,11 @@ internal fun KdDocumentationLinkTarget.toKdSubjectElementId(link: String): KdEle
     (this as? KdDocumentationLinkTarget.Element)?.elementId
         ?: error("Documentation tag subject '$link' does not refer to an API element: $this")
 
-/**
- * Fails on a documentation link or tag subject that could not be resolved.
- *
- * @param link the original link text.
- */
 // TODO: KT-90413 KDM: Handling of unresolved references
-internal fun throwUnresolvedDocumentationLink(link: String): Nothing =
-    error("Unresolved documentation link: '$link'")
+internal val UNRESOLVED_ELEMENT_ID: KdElementId = KdElementId("<UNRESOLVED>")
+
+// TODO: KT-90413 KDM: Handling of unresolved references
+internal val UNRESOLVED_LINK_TARGET: KdDocumentationLinkTarget = KdDocumentationLinkTarget.Element(UNRESOLVED_ELEMENT_ID)
+
+internal fun throwMissingDocumentationTagSubject(link: String): Nothing =
+    error("Missing documentation tag subject: '$link'")

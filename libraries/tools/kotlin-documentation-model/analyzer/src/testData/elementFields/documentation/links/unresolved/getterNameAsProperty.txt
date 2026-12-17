@@ -1,0 +1,21 @@
+fragment main
+fun usage(): Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "property"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved: there is no property with the name of the Kotlin getter, see #3681"
+  }
+]

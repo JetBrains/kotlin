@@ -1,0 +1,20 @@
+fragment main
+fun stop(): Unit [sample//stop/kotlin.String#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "receiver"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "this"
+      }
+    ]
+  }
+]

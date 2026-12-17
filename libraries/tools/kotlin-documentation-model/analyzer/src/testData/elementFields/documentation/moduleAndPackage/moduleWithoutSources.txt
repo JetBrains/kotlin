@@ -1,0 +1,60 @@
+fragment moduleA
+fragment moduleB
+package example [example////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "example/Foo"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "example.Foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "example/Bar"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Bar"
+      }
+    ]
+  }
+]
+
+module moduleWithoutSources [////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "example/Foo"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "example.Foo"
+      }
+    ]
+  }
+]
