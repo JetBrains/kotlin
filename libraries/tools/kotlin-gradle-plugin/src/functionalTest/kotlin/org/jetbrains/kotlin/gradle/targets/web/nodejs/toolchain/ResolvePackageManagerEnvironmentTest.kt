@@ -169,7 +169,12 @@ class ResolvePackageManagerEnvironmentTest {
             "Expected npm-cli.js to be run by the provisioned node, keeping ignoreScripts and overrides",
         )
         assertEquals(listOf("is-number"), legacyNpmEnv.overrides.map { it.path })
-        assertEquals(listOf(NodeJsVersion("24.0.0")), service.requests.map { it.version.get() }.distinct())
+        assertEquals(
+            listOf(
+                // expect two calls to the "service" when  with the same node.js version
+                NodeJsVersion("24.0.0"), // when nodeJsEnv is built
+                NodeJsVersion("24.0.0"), // when packageManagerEnv is built
+            ), service.requests.map { it.version.get() })
     }
 
     @Test
