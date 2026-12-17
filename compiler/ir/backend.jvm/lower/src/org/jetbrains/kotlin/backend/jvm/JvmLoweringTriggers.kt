@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrLocalDelegatedProperty
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrTypeAlias
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.expressions.IrBlock
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -31,6 +32,7 @@ internal enum class JvmLoweringTrigger {
     FOR_LOOP,
     IN_CALL,
     LATEINIT,
+    ANNOTATED_TYPE_ALIAS,
 }
 
 private var IrFile.loweringTriggers: Set<JvmLoweringTrigger>? by irAttribute(copyByDefault = false)
@@ -84,6 +86,13 @@ private class TriggerCollectingVisitor : IrVisitorVoid() {
             triggers += JvmLoweringTrigger.LATEINIT
         }
         super.visitVariable(declaration)
+    }
+
+    override fun visitTypeAlias(declaration: IrTypeAlias) {
+        if (declaration.annotations.isNotEmpty()) {
+            triggers += JvmLoweringTrigger.ANNOTATED_TYPE_ALIAS
+        }
+        super.visitTypeAlias(declaration)
     }
 
     override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
