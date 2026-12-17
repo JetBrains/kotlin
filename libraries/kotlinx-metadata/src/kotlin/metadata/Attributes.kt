@@ -13,7 +13,6 @@ import kotlin.metadata.internal.EnumFlagDelegate
 import kotlin.metadata.internal.classBooleanFlag
 import kotlin.metadata.internal.constructorBooleanFlag
 import kotlin.contracts.ExperimentalContracts
-import kotlin.experimental.ExperimentalRichErrors
 import kotlin.metadata.internal.FlagImpl
 import org.jetbrains.kotlin.metadata.deserialization.Flags as ProtoFlags
 
@@ -180,7 +179,7 @@ public var KmClass.hasEnumEntries: Boolean by classBooleanFlag(FlagImpl(ProtoFla
 /**
  * Indicates that the corresponding class is an `error class`.
  */
-@ExperimentalRichErrors
+@ExperimentalRichErrorApi
 public var KmClass.isRichError: Boolean by classBooleanFlag(FlagImpl(ProtoFlags.IS_RICH_ERROR))
 
 // --- CONSTRUCTOR ---

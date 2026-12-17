@@ -10,6 +10,7 @@ import kotlin.annotation.AnnotationTarget.*
 
 /**
  * This annotation marks the experimental API for handling [rich errors][RichError].
+ * See [KEEP-462](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0462-rich-errors.md).
  *
  * Note that the experimental rich-error-related compiler features have to be enabled using
  * the compiler argument `-Xrich-errors`.
@@ -19,7 +20,10 @@ import kotlin.annotation.AnnotationTarget.*
  * annotating that usage with the [OptIn] annotation, e.g. `@OptIn(ExperimentalRichErrorApi::class)`,
  * or by using the compiler argument `-opt-in=kotlin.ExperimentalRichErrorApi`.
  */
-@RequiresOptIn(level = RequiresOptIn.Level.ERROR)
+@RequiresOptIn(
+    "This API is related to the experimental feature \"rich errors\" (see KEEP-462) and may be changed or removed in any future release.",
+    level = RequiresOptIn.Level.ERROR
+)
 @Retention(AnnotationRetention.BINARY)
 @Target(
     CLASS,
@@ -37,3 +41,4 @@ import kotlin.annotation.AnnotationTarget.*
 @MustBeDocumented
 @SinceKotlin("2.5")
 public annotation class ExperimentalRichErrorApi
+

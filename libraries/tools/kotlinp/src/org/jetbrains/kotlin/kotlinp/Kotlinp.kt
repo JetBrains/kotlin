@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.kotlinp
 
 import kotlin.contracts.ExperimentalContracts
-import kotlin.experimental.ExperimentalRichErrors
 import kotlin.metadata.*
 
 abstract class Kotlinp(protected val settings: Settings) {
@@ -87,7 +86,7 @@ abstract class Kotlinp(protected val settings: Settings) {
         }
     }
 
-    @OptIn(ExperimentalRichErrors::class)
+    @OptIn(ExperimentalRichErrorApi::class)
     fun renderClass(clazz: KmClass, printer: Printer): Unit = with(printer) {
         appendOrigin(clazz)
         appendVersionRequirements(clazz.versionRequirements)
@@ -429,7 +428,7 @@ abstract class Kotlinp(protected val settings: Settings) {
         appendCollectionIfNotEmpty(typeParameters, prefix = "<", postfix = ">$postfix") { renderTypeParameter(it, this) }
     }
 
-    @OptIn(ExperimentalRichErrors::class)
+    @OptIn(ExperimentalRichErrorApi::class)
     fun renderType(type: KmType, printer: Printer) {
         val classifier = when (val cls = type.classifier) {
             is KmClassifier.Class -> cls.name
