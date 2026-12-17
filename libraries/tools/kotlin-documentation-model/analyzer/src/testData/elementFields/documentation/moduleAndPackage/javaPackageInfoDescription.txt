@@ -1,0 +1,8 @@
+fragment main
+package sample [sample////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Here comes description from package-info"
+  }
+]
