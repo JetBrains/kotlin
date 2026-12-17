@@ -9,6 +9,7 @@ import org.gradle.api.Project
 import org.gradle.api.attributes.*
 import org.gradle.api.attributes.LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE
 import org.gradle.api.attributes.Usage.*
+import org.gradle.api.model.ObjectFactory
 import org.jetbrains.kotlin.gradle.internal.attributes.chooseCandidateByName
 import org.jetbrains.kotlin.gradle.internal.attributes.getCandidateNames
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
@@ -16,6 +17,11 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType.*
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.attributeValueByName
 import org.jetbrains.kotlin.gradle.plugin.usageByName
+import org.jetbrains.kotlin.gradle.targets.js.KotlinWasmTargetAttribute
+import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.SharedNpmProjectArtifactsResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.setupSharedNpmProjectConsumableConfigurations
+import org.jetbrains.kotlin.gradle.utils.named
 
 object KotlinUsages {
     const val KOTLIN_API = "kotlin-api"
@@ -62,6 +68,47 @@ object KotlinUsages {
      * such as `commonMain`, must not trigger resolution failures.
      */
     internal const val KOTLIN_NPM_RUNTIME_DEPENDENCIES = "kotlin-npm-runtime-dependencies"
+
+    private const val NPM_DEPENDENCIES_REPORT_USAGE = "kotlinNpmDependenciesReport"
+
+    private const val SHARED_NPM_PROJECT_USAGE = "kotlinSharedNpmProject"
+
+    /**
+     * The attributes of the installed shared npm project,
+     * see [setupSharedNpmProjectConsumableConfigurations] and [SharedNpmProjectArtifactsResolver].
+     */
+    internal fun sharedNpmProjectAttributes(
+        objects: ObjectFactory,
+        attributes: AttributeContainer,
+        platform: KotlinWebPlatformType,
+    ) {
+        attributes.attribute(USAGE_ATTRIBUTE, objects.named(SHARED_NPM_PROJECT_USAGE))
+        attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attributes.platformAttributes(platform)
+    }
+
+    /** The attributes of the npm dependency reports that the projects with [platform] targets offer to the shared npm project. */
+    internal fun npmDependenciesReportAttributes(
+        objects: ObjectFactory,
+        attributes: AttributeContainer,
+        platform: KotlinWebPlatformType,
+    ) {
+        attributes.attribute(USAGE_ATTRIBUTE, objects.named(NPM_DEPENDENCIES_REPORT_USAGE))
+        attributes.attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attributes.platformAttributes(platform)
+    }
+
+    /** Sets the attributes that tell the JS and the WasmJS variants apart. */
+    private fun AttributeContainer.platformAttributes(platform: KotlinWebPlatformType) {
+        when (platform) {
+            KotlinWebPlatformType.JS ->
+                attribute(KotlinPlatformType.attribute, js)
+            KotlinWebPlatformType.WasmJS -> {
+                attribute(KotlinPlatformType.attribute, wasm)
+                attribute(KotlinWasmTargetAttribute.wasmTargetAttribute, KotlinWasmTargetAttribute.js)
+            }
+        }
+    }
 
     /**
      * WIT declarations of a Wasm WASI project, offered to the projects that depend on it.

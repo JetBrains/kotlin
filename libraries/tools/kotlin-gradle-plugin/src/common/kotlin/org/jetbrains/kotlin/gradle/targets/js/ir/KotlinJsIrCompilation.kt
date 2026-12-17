@@ -5,8 +5,10 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.ir
 
+import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.file.Directory
+import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.npm.KotlinNpmDependency
 import org.jetbrains.kotlin.gradle.npm.npmDependenciesCollector
@@ -20,16 +22,17 @@ import org.jetbrains.kotlin.gradle.targets.js.webTargetVariant
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin
+import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmInstallDirectory
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
-import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.checkWebIsolatedProjectsSupportOff
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.SharedNpmProjectArtifactsResolver
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmProjectDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.sharedNpmWorkspaceDirectory
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.webPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.platform.wasm.WasmTarget
-import java.io.File
 import javax.inject.Inject
 
 open class KotlinJsIrCompilation @Inject internal constructor(
@@ -78,20 +81,15 @@ open class KotlinJsIrCompilation @Inject internal constructor(
  * **Don't forget:** to call [Task.dependsOnNpmTooling] when setting [npmToolingDir] to task property.
  */
 @ObsoleteNpmDependencyModel
-internal fun KotlinJsIrCompilation.npmToolingDir(): Provider<Directory> {
-    val npmToolingDir: Provider<File> = webTargetVariant(
-        jsVariant = { npmProject.dir.map { it.asFile } },
-        wasmVariant = {
-            when (project.webIsolatedProjectsSupport) {
-                WebIsolatedProjectsSupport.Off -> (nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }
-                // The npm tooling dependencies are dev dependencies of each workspace of the shared npm project.
-                WebIsolatedProjectsSupport.Preview -> sharedNpmWorkspaceDirectory().map { it.asFile }
-            }
-        },
-    )
-
-    return project.objects.directoryProperty().fileProvider(npmToolingDir)
-}
+internal fun KotlinJsIrCompilation.npmToolingDir(): Provider<Directory> =
+    when (project.webIsolatedProjectsSupport) {
+        // The npm tooling dependencies are dev dependencies of each workspace of the shared npm project.
+        WebIsolatedProjectsSupport.Preview -> sharedNpmWorkspaceDirectory()
+        WebIsolatedProjectsSupport.Off -> webTargetVariant(
+            jsVariant = { npmProject.dir },
+            wasmVariant = { project.layout.dir((nodeJsRoot() as WasmNodeJsRootExtension).npmTooling.map { it.dir }) },
+        )
+    }
 
 @ObsoleteNpmDependencyModel
 internal fun Task.dependsOnNpmTooling(compilation: KotlinJsIrCompilation) {
@@ -103,7 +101,7 @@ internal fun Task.dependsOnNpmTooling(compilation: KotlinJsIrCompilation) {
         task.dependsOn(nodeJsRoot.npmInstallTaskProvider)
         task.dependsOn(nodeJsRoot.packageManagerExtension.map { it.postInstallTasks })
 
-        if (isWasm) {
+        if (target.isWasm) {
             task.dependsOn((nodeJsRoot as WasmNodeJsRootExtension).toolingInstallTaskProvider)
         }
     }
@@ -133,12 +131,12 @@ internal fun KotlinJsIrCompilation.npmVersions(): NpmVersions =
 /**
  * The npm project whose `node_modules` holds this compilation's npm dependencies.
  *
- * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmInstallDirectory] and [nodeJsRoot] is not accessed.
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectDirectory] and [nodeJsRoot] is not accessed.
  */
 internal fun KotlinJsIrCompilation.npmRootPackageDirectory(): Provider<Directory> =
     when (project.webIsolatedProjectsSupport) {
         WebIsolatedProjectsSupport.Off -> nodeJsRoot().rootPackageDirectory
-        WebIsolatedProjectsSupport.Preview -> project.sharedNpmInstallDirectory(
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectDirectory(
             checkNotNull(target.webPlatformType) { "$this does not use npm" }
         )
     }
@@ -179,3 +177,25 @@ internal fun KotlinJsIrCompilation.npmDependencies(): Provider<Set<KotlinNpmDepe
             .map { it.toSet() }
     }
 }
+
+/**
+ * Task input to use in place of `node_modules`.
+ * It changes when the installed dependencies change and carries the task dependency on the install.
+ *
+ * With [WebIsolatedProjectsSupport.Preview] it is [sharedNpmProjectPackageLock].
+ */
+internal fun KotlinJsIrCompilation.npmInstallArtifacts(): FileCollection =
+    when (project.webIsolatedProjectsSupport) {
+        WebIsolatedProjectsSupport.Off -> project.files(nodeJsRoot().npmInstallTaskProvider.map { it.additionalFiles })
+        WebIsolatedProjectsSupport.Preview -> project.sharedNpmProjectPackageLock(
+            checkNotNull(target.webPlatformType) { "$this does not use npm" }
+        )
+    }
+
+/**
+ * `package-lock.json` file for the shared npm project. Used as a task input (instead of `node_modules/` dirs, which are too large to fingerprint).
+ *
+ * Automatically triggers the npm install task when resolved.
+ */
+private fun Project.sharedNpmProjectPackageLock(platform: KotlinWebPlatformType): FileCollection =
+    SharedNpmProjectArtifactsResolver(this, platform).packageLock
