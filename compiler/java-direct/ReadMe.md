@@ -42,8 +42,8 @@ caching on top.
 ### Parser
 
 The module uses lightweight KMP parsers infrastructure being developed in the IntelliJ platform, but without pulling the heavy
-parts of the platform with it. The libraries (`org.jetbrains:syntax-api` and `org.jetbrains:java-syntax`) are extracted and published
-independently by the Fleet team.
+parts of the platform with it. It is compiled only against the syntax libraries (`org.jetbrains:syntax-api` and
+`com.jetbrains.intellij.java:java-syntax`), not against the whole IntelliJ core.
 
 The parsing produces a `LightSyntaxTree` from the `:compiler:multiplatform-parsing` module, the same tree that the Kotlin KMP parser
 produces. See the KDoc of `LightSyntaxTree` for its properties (layout, safety for concurrent reading). `LightSyntaxTree.isKotlin` is
