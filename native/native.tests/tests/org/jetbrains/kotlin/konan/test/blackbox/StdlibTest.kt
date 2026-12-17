@@ -37,6 +37,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.group.PredefinedTestCase
             DogfoodedExperimentalFeatures.ENABLE_EXPLICIT_CONTEXT_ARGUMENTS,
             DogfoodedExperimentalFeatures.ENABLE_COMPANION_BLOCKS,
             DogfoodedExperimentalFeatures.REDUNDANT_CLI_WARNING_SUPPRESSION,
+            ENABLE_RICH_ERRORS,
             ENABLE_MPP, STDLIB_IS_A_FRIEND, ENABLE_X_STDLIB_API, ENABLE_X_ENCODING_API,
             ENABLE_X_FOREIGN_API, ENABLE_X_NATIVE_API, ENABLE_OBSOLETE_NATIVE_API, ENABLE_NATIVE_RUNTIME_API,
             ENABLE_OBSOLETE_WORKERS_API, ENABLE_INTERNAL_FOR_KOTLIN_NATIVE, ENABLE_X_UUID_API, ENABLE_X_TIME,
@@ -75,6 +76,7 @@ class StdlibTest : AbstractNativeBlackBoxTest() {
 }
 
 private const val ENABLE_MPP = "-Xmulti-platform"
+private const val ENABLE_RICH_ERRORS = "-Xrich-errors"
 internal const val STDLIB_IS_A_FRIEND = "-friend-modules=$KOTLIN_NATIVE_DISTRIBUTION/klib/common/stdlib"
 private const val ENABLE_X_STDLIB_API = "-opt-in=kotlin.ExperimentalStdlibApi"
 private const val ENABLE_X_ENCODING_API = "-opt-in=kotlin.io.encoding.ExperimentalEncodingApi"

@@ -75,6 +75,28 @@ class Preconditions {
     }
 
     @Sample
+    fun failRequireNotErrorWithLazyMessage() {
+
+        error class UnknownUser(val id: Int)
+
+        val userIdsToLogins = mapOf(15 to "John", 23 to "Mary")
+        fun userLoginById(id: Int): String | UnknownUser {
+            val login = userIdsToLogins[id]
+            if (login != null) return login
+            return UnknownUser(id)
+        }
+
+        fun greetUser(id: Int) {
+            val userName = requireNotError(userLoginById(id)) { "Can't greet an unknown user" }
+            assertPrints("Mary", userName)
+        }
+
+        assertFailsWith<IllegalArgumentException> { greetUser(-1) }
+
+        greetUser(23)
+    }
+
+    @Sample
     fun failCheckWithLazyMessage() {
 
         var someState: String? = null
@@ -92,5 +114,25 @@ class Preconditions {
 
         someState = "non-empty-state"
         assertPrints(getStateValue(), "non-empty-state")
+    }
+
+    @Sample
+    fun failCheckNotErrorWithLazyMessage() {
+
+        error class NetworkError
+
+        var connectedToNetwork = false
+        fun openPage(url: String): String | NetworkError =
+            if (connectedToNetwork) "<the body of $url>" else NetworkError()
+        fun openExampleCom(): String {
+            val requestResult = openPage("https://example.com/")
+            val pageContents = checkNotError(requestResult) { "Check your connection" }
+            return pageContents
+        }
+
+        assertFailsWith<IllegalStateException> { openExampleCom() }
+
+        connectedToNetwork = true
+        assertPrints(openExampleCom(), "<the body of https://example.com/>")
     }
 }

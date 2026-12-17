@@ -3731,6 +3731,15 @@ final class kotlin/NotImplementedError : kotlin/Error { // kotlin/NotImplemented
 
 final class kotlin/Nothing // kotlin/Nothing|null[0]
 
+final class kotlin/RichErrorException : kotlin/RuntimeException { // kotlin/RichErrorException|null[0]
+    constructor <init>(kotlin/RichError, kotlin/String? = ...) // kotlin/RichErrorException.<init>|<init>(kotlin.RichError;kotlin.String?){}[0]
+
+    final val error // kotlin/RichErrorException.error|{}error[0]
+        final fun <get-error>(): kotlin/RichError // kotlin/RichErrorException.error.<get-error>|<get-error>(){}[0]
+    final val message // kotlin/RichErrorException.message|{}message[0]
+        final fun <get-message>(): kotlin/String // kotlin/RichErrorException.message.<get-message>|<get-message>(){}[0]
+}
+
 final class kotlin/Short : kotlin/Comparable<kotlin/Short>, kotlin/Number { // kotlin/Short|null[0]
     final fun compareTo(kotlin/Short): kotlin/Int // kotlin/Short.compareTo|compareTo(kotlin.Short){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // kotlin/Short.equals|equals(kotlin.Any?){}[0]
@@ -8705,8 +8714,14 @@ final inline fun <#A: kotlin/Any?, #B: kotlin/Comparable<#B>> (kotlin/Array<out 
 final inline fun <#A: kotlin/Any?, #B: kotlin/Comparable<#B>> (kotlin/Array<out #A>).kotlin.collections/sortByDescending(crossinline kotlin/Function1<#A, #B?>) // kotlin.collections/sortByDescending|sortByDescending@kotlin.Array<out|0:0>(kotlin.Function1<0:0,0:1?>){0§<kotlin.Any?>;1§<kotlin.Comparable<0:1>>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Comparable<#B>> (kotlin/Array<out #A>).kotlin.collections/sortedBy(crossinline kotlin/Function1<#A, #B?>): kotlin.collections/List<#A> // kotlin.collections/sortedBy|sortedBy@kotlin.Array<out|0:0>(kotlin.Function1<0:0,0:1?>){0§<kotlin.Any?>;1§<kotlin.Comparable<0:1>>}[0]
 final inline fun <#A: kotlin/Any?, #B: kotlin/Comparable<#B>> (kotlin/Array<out #A>).kotlin.collections/sortedByDescending(crossinline kotlin/Function1<#A, #B?>): kotlin.collections/List<#A> // kotlin.collections/sortedByDescending|sortedByDescending@kotlin.Array<out|0:0>(kotlin.Function1<0:0,0:1?>){0§<kotlin.Any?>;1§<kotlin.Comparable<0:1>>}[0]
+final inline fun <#A: kotlin/Any?, #B: kotlin/RichError, #C: kotlin/RichError> (kotlin/Any?).kotlin/ifError(kotlin/Function1<#B, kotlin/Any?>): kotlin/Any? // kotlin/ifError|ifError@kotlin.Any?(kotlin.Function1<0:1,kotlin.Any?>){0§<kotlin.Any?>;1§<kotlin.RichError>;2§<kotlin.RichError>}[0]
+final inline fun <#A: kotlin/Any?, #B: kotlin/RichError> kotlin/checkNotError(kotlin/Any?): #A // kotlin/checkNotError|checkNotError(kotlin.Any?){0§<kotlin.Any?>;1§<kotlin.RichError>}[0]
+final inline fun <#A: kotlin/Any?, #B: kotlin/RichError> kotlin/checkNotError(kotlin/Any?, kotlin/Function1<#B, kotlin/Any>): #A // kotlin/checkNotError|checkNotError(kotlin.Any?;kotlin.Function1<0:1,kotlin.Any>){0§<kotlin.Any?>;1§<kotlin.RichError>}[0]
+final inline fun <#A: kotlin/Any?, #B: kotlin/RichError> kotlin/requireNotError(kotlin/Any?): #A // kotlin/requireNotError|requireNotError(kotlin.Any?){0§<kotlin.Any?>;1§<kotlin.RichError>}[0]
+final inline fun <#A: kotlin/Any?, #B: kotlin/RichError> kotlin/requireNotError(kotlin/Any?, kotlin/Function1<#B, kotlin/Any>): #A // kotlin/requireNotError|requireNotError(kotlin.Any?;kotlin.Function1<0:1,kotlin.Any>){0§<kotlin.Any?>;1§<kotlin.RichError>}[0]
 final inline fun <#A: kotlin/Any?> (#A).kotlin/also(kotlin/Function1<#A, kotlin/Unit>): #A // kotlin/also|also@0:0(kotlin.Function1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (#A).kotlin/apply(kotlin/Function1<#A, kotlin/Unit>): #A // kotlin/apply|apply@0:0(kotlin.Function1<0:0,kotlin.Unit>){0§<kotlin.Any?>}[0]
+final inline fun <#A: kotlin/Any?> (#A).kotlin/ifError(kotlin/Function1<kotlin/RichError, kotlin/Any?>): #A // kotlin/ifError|ifError@0:0(kotlin.Function1<kotlin.RichError,kotlin.Any?>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (#A).kotlin/takeIf(kotlin/Function1<#A, kotlin/Boolean>): #A? // kotlin/takeIf|takeIf@0:0(kotlin.Function1<0:0,kotlin.Boolean>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (#A).kotlin/takeUnless(kotlin/Function1<#A, kotlin/Boolean>): #A? // kotlin/takeUnless|takeUnless@0:0(kotlin.Function1<0:0,kotlin.Boolean>){0§<kotlin.Any?>}[0]
 final inline fun <#A: kotlin/Any?> (context(#A)).kotlin/contextOf(): #A // kotlin/contextOf|contextOf(0:0)(){0§<kotlin.Any?>}[0]

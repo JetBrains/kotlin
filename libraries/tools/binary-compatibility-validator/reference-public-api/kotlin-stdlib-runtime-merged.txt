@@ -273,6 +273,18 @@ public abstract class kotlin/RichError {
 	public fun <init> ()V
 }
 
+public final class kotlin/RichErrorException : java/lang/RuntimeException {
+	public fun <init> (Lkotlin/RichError;Ljava/lang/String;)V
+	public synthetic fun <init> (Lkotlin/RichError;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getError ()Lkotlin/RichError;
+	public fun getMessage ()Ljava/lang/String;
+}
+
+public final class kotlin/RichErrorsKt {
+	public static final fun ifError (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun ifErrorRedundant (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
 public abstract interface annotation class kotlin/SinceKotlin : java/lang/annotation/Annotation {
 	public abstract fun version ()Ljava/lang/String;
 }

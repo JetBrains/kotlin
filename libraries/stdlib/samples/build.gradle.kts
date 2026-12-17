@@ -26,5 +26,6 @@ tasks.compileTestKotlin {
                 "kotlin.ExperimentalUnsignedTypes",
                 "kotlin.time.ExperimentalTime",
         )
+        freeCompilerArgs.add("-Xrich-errors")
     }
 }
