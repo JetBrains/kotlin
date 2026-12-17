@@ -1,0 +1,8 @@
+fragment main
+fun something(bar: Bar!): Unit [sample/Foo/something/#Bar/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "function"
+  }
+]
