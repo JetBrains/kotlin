@@ -2615,6 +2615,26 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    internal object KotlinCompilerArgumentsUnavailable : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
+        /**
+         * @param unavailableArguments Build Tools API ids of the arguments mapped to the compiler versions they are available since
+         */
+        operator fun invoke(
+            unavailableArguments: Map<String, String>,
+            compilerVersion: String
+        ) = build {
+            title { "Kotlin compiler arguments are unavailable" }
+                .description {
+                    val arguments = unavailableArguments.entries.joinToString { (name, sinceVersion) -> "'$name' (since $sinceVersion)" }
+                    "Kotlin compiler $compilerVersion used in this build does not support compiler arguments: $arguments. " +
+                            "These arguments were not passed to the compiler."
+                }
+                .solution {
+                    "Set 'kotlin.compilerVersion' to a version that supports these arguments, or stop configuring them."
+                }
+        }
+    }
+
     internal object KotlinCompilerVersionNotFound : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
         operator fun invoke(compilerVersion: String, attemptedVersion: String, resolutionFailure: String?) = build {
             val message = if (attemptedVersion == compilerVersion) {
