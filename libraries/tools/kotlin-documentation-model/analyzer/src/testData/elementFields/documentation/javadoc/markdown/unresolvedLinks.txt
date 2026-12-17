@@ -1,0 +1,76 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "UnresolvedLink"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util/HashMap///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util.HashMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is resolved"
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "UnresolvedLink"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util/HashMap///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util.HashMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is resolved"
+  }
+]
