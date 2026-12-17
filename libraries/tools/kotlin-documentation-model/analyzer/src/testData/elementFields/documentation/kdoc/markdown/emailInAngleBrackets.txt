@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Klass/Klass/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "<me@mail.com>"
+  }
+]
+
+class Klass [sample/Klass///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "<me@mail.com>"
+  }
+]
