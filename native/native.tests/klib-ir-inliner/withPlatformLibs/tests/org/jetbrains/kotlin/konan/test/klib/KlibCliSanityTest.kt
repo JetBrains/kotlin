@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.common.signatureIndex
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.K2NativeCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
+import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.konan.library.KLIB_INTEROP_IR_PROVIDER_IDENTIFIER
 import org.jetbrains.kotlin.konan.library.KlibNativeDistributionLibraryProvider
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
@@ -23,6 +24,8 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.ObjCFramewor
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationArtifact.KLIB
 import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.TestCompilationResult
+import org.jetbrains.kotlin.konan.test.blackbox.support.compilation.callCompilerWithoutOutputInterceptor
+import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeClassLoader
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeHome
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.KotlinNativeTargets
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_DEPENDS
@@ -33,6 +36,8 @@ import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.metadata.parsePackageFragment
 import org.jetbrains.kotlin.library.packageFqName
+import org.jetbrains.kotlin.native.executors.ExecuteRequest
+import org.jetbrains.kotlin.native.executors.HostExecutor
 import org.jetbrains.kotlin.test.services.JUnit5Assertions
 import org.jetbrains.kotlin.test.utils.patchManifestAsMap
 import org.jetbrains.kotlin.test.utils.patchManifestToBumpAbiVersion
@@ -41,14 +46,19 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Path
+import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.absolute
 import kotlin.io.path.absolutePathString
+import kotlin.io.path.createDirectories
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.pathString
 import kotlin.io.path.relativeTo
 import kotlin.reflect.KProperty1
+import kotlin.time.Duration.Companion.minutes
 
 @Tag("klib")
 @HostDependent
@@ -803,6 +813,201 @@ class KlibCliSanityTest : AbstractNativeSimpleTest() {
                 "Unexpected signature index in metadata-only library: $generatedKlibPath"
             }
         }
+    }
+
+    @Test
+    fun `Compiler chooses a declaration among duplicates in multiple libraries in CLI-order`() {
+        // Caches are fully supported only on Apple targets now.
+        assumeTrue(testRunSettings.get<KotlinNativeTargets>().hostTarget.family.isAppleFamily)
+
+        fun String.capitalize() = replaceFirstChar(Char::titlecase)
+
+        fun callerFunction(calleeName: String, libraryName: String): String =
+            "call${calleeName.capitalize()}In${libraryName.capitalize()}()"
+
+        fun generateLibrarySource(libraryName: String): String =
+            """
+                fun foo(): String = "foo() from $libraryName"
+                fun ${callerFunction("foo", libraryName)} = foo()
+                
+                val p1: String get() = "p1 from $libraryName"
+                fun ${callerFunction("p1", libraryName)} = p1
+
+                val p2: String = "p2 from $libraryName"
+                fun ${callerFunction("p2", libraryName)} = p2
+
+                class C { override fun toString() = "C from $libraryName" }
+                fun ${callerFunction("C", libraryName)} = C().toString()
+            """.trimIndent()
+
+        fun StringBuilder.appendPrintln(callee: String) {
+            appendLine($$"  println(\"$$callee = ${$$callee}\")")
+        }
+
+        fun generateMainSource(vararg dependencyNames: String): String = buildString {
+            appendLine("fun main() {")
+
+            appendPrintln("foo()")
+            for (dependencyName in dependencyNames)
+                appendPrintln(callerFunction("foo", dependencyName))
+
+            appendPrintln("p1")
+            for (dependencyName in dependencyNames)
+                appendPrintln(callerFunction("p1", dependencyName))
+
+            appendPrintln("p2")
+            for (dependencyName in dependencyNames)
+                appendPrintln(callerFunction("p2", dependencyName))
+
+            appendPrintln("C().toString()")
+            for (dependencyName in dependencyNames)
+                appendPrintln(callerFunction("C", dependencyName))
+
+            appendLine("}")
+        }
+
+        fun generateExpectedMainOutput(vararg dependencyNames: String): Set<String> = buildSet {
+            val first = dependencyNames.first()
+
+            this += "foo() = foo() from $first"
+            for (dependencyName in dependencyNames)
+                this += callerFunction("foo", dependencyName) + " = foo() from $first"
+
+            this += "p1 = p1 from $first"
+            for (dependencyName in dependencyNames)
+                this += callerFunction("p1", dependencyName) + " = p1 from $first"
+
+            this += "p2 = p2 from $first"
+            for (dependencyName in dependencyNames)
+                this += callerFunction("p2", dependencyName) + " = p2 from $first"
+
+            this += "C().toString() = C from $first"
+            for (dependencyName in dependencyNames)
+                this += callerFunction("C", dependencyName) + " = C from $first"
+        }
+
+        val libsDir: Path = buildDir.resolve("libs").apply { mkdirs() }.toPath()
+
+        fun generateLibrary(libraryName: String, librarySource: String, vararg dependencies: Path): Path {
+            val srcFile = buildDir.resolve("sources").resolve(libraryName).apply { mkdirs() }.resolve("$libraryName.kt")
+            srcFile.writeText(librarySource)
+
+            val libFile = libsDir.resolve("$libraryName.klib")
+
+            (val exitCode, val toolOutputHasErrors) = callCompilerWithoutOutputInterceptor(
+                compilerArgs = arrayOf(
+                    "-p", "library",
+                    *dependencies.flatMap { listOf("-l", it.absolutePathString()) }.toTypedArray(),
+                    "-o", libFile.absolutePathString(),
+                    srcFile.absolutePath,
+                ),
+                kotlinNativeClassLoader = testRunSettings.get<KotlinNativeClassLoader>().classLoader,
+            )
+
+            assertEquals(ExitCode.OK, exitCode)
+            assertFalse(toolOutputHasErrors)
+
+            return libFile
+        }
+
+        val klibs: MutableMap<String, Path> = hashMapOf()
+
+        klibs["a"] = generateLibrary(libraryName = "a", librarySource = generateLibrarySource("a"))
+        klibs["b"] = generateLibrary(libraryName = "b", librarySource = generateLibrarySource("b"))
+
+        klibs["main"] = generateLibrary(
+            libraryName = "main",
+            librarySource = generateMainSource("a", "b"),
+            klibs.getValue("a"),
+            klibs.getValue("b"),
+        )
+
+        val outputDir: Path = buildDir.toPath().resolve("app")
+
+        fun Path.ensureEmptyDirectory() {
+            @OptIn(ExperimentalPathApi::class)
+            deleteRecursively()
+            createDirectories()
+        }
+
+        fun check(first: String, second: String, extraCliArgs: List<String>) {
+            outputDir.ensureEmptyDirectory()
+
+            val app: Path = outputDir.resolve("app.kexe")
+
+            val cliArgs = listOf(
+                "-p", "program",
+                "-l", klibs.getValue(first).pathString,
+                "-l", klibs.getValue(second).pathString,
+                "-Xinclude=${klibs.getValue("main").pathString}",
+                "-o", app.pathString,
+                *extraCliArgs.toTypedArray(),
+            )
+
+            (val exitCode, val toolOutput, val toolOutputHasErrors) = callCompilerWithoutOutputInterceptor(
+                compilerArgs = cliArgs.toTypedArray(),
+                kotlinNativeClassLoader = testRunSettings.get<KotlinNativeClassLoader>().classLoader,
+            )
+
+            assertTrue(exitCode == ExitCode.OK && !toolOutputHasErrors) {
+                buildString {
+                    appendLine("Compilation failed.")
+                    appendLine("CLI args: $cliArgs")
+                    appendLine("Exit code: $exitCode (output has errors: $toolOutputHasErrors)")
+                    appendLine("=== OUTPUT (BEGIN) ===")
+                    appendLine(toolOutput.trim { it.isWhitespace() })
+                    appendLine("=== OUTPUT (END) ===")
+                }
+            }
+
+            val stdout = ByteArrayOutputStream()
+
+            val appExitCode = HostExecutor().execute(
+                ExecuteRequest(
+                    executableAbsolutePath = app.canonicalPathString(),
+                    stdout = stdout,
+                    timeout = 1.minutes,
+                )
+            ).exitCode
+
+            assertEquals(0, appExitCode)
+
+            val output: Set<String> = stdout.toString().lineSequence().filter { it.isNotBlank() }.toSet()
+            assertEquals(
+                /* expected = */ generateExpectedMainOutput(first, second),
+                /* actual = */ output,
+            )
+        }
+
+        /* No caches */
+        val noCaches = emptyList<String>()
+        check("a", "b", noCaches)
+        check("b", "a", noCaches)
+
+        /* Per-module caches */
+        val cacheDir = buildDir.resolve("cache").apply { mkdirs() }.toPath()
+        val perModuleCaches = listOf(
+            "-g",
+            "-Xauto-cache-from=$libsDir",
+            "-Xauto-cache-dir=$cacheDir",
+        )
+
+        cacheDir.ensureEmptyDirectory()
+        check("a", "b", perModuleCaches)
+        cacheDir.ensureEmptyDirectory()
+        check("b", "a", perModuleCaches)
+
+        /* Per-file caches */
+        val perFileCaches = listOf(
+            "-g",
+            "-Xenable-incremental-compilation",
+            "-Xic-cache-dir=$cacheDir",
+        )
+
+        cacheDir.ensureEmptyDirectory()
+        check("a", "b", perFileCaches)
+        cacheDir.ensureEmptyDirectory()
+        check("b", "a", perFileCaches)
     }
 
     private fun TestCompilationResult.Success<out KLIB>.assertNoKlibLoaderIssues() {
