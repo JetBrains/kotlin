@@ -889,8 +889,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         // The module of a file outside the content roots.
         val outsideModule = KotlinProjectStructureProvider.getModule(project, outsideFile, useSiteModule = null)
         requireIsInstance<KaNotUnderContentRootModule>(outsideModule)
-        // TODO: KT-92908 Expected: `CommonPlatforms.defaultCommonPlatform`.
-        assertEquals(JvmPlatforms.defaultJvmPlatform, outsideModule.targetPlatform)
+        assertEquals(CommonPlatforms.defaultCommonPlatform, outsideModule.targetPlatform)
 
         // The module without a PSI file, which is the context module of a dangling file without a context.
         val danglingFile = KtPsiFactory(project).createFile("dangling.kt", "fun dangling() {}")
@@ -899,8 +898,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         val contextModule = danglingModule.contextModule
         requireIsInstance<KaNotUnderContentRootModule>(contextModule)
         Assertions.assertNull(contextModule.file)
-        // TODO: KT-92908 Expected: `CommonPlatforms.defaultCommonPlatform`.
-        assertEquals(JvmPlatforms.defaultJvmPlatform, contextModule.targetPlatform)
+        assertEquals(CommonPlatforms.defaultCommonPlatform, contextModule.targetPlatform)
     }
 
     @Test

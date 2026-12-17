@@ -35,6 +35,7 @@ internal class KotlinStandaloneProjectStructureProvider(
         KaNotUnderContentRootModuleImpl(
             name = "unnamed-outside-content-root",
             moduleDescription = "Standalone not-under-content-root module without a PSI file.",
+            targetPlatform = platform,
             project = project,
         )
     }
@@ -75,6 +76,7 @@ internal class KotlinStandaloneProjectStructureProvider(
                 file = containingFile,
                 name = "unnamed-outside-content-root",
                 moduleDescription = "Standalone not-under-content-root module with a PSI file.",
+                targetPlatform = platform,
                 project = project,
             )
     }

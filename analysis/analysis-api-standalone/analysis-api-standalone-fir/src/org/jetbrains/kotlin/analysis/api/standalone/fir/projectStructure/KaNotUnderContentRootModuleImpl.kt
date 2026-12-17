@@ -12,14 +12,13 @@ import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaModuleBase
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaNotUnderContentRootModule
 import org.jetbrains.kotlin.platform.TargetPlatform
-import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 
 internal class KaNotUnderContentRootModuleImpl(
     override val name: String,
     override val directRegularDependencies: List<KaModule> = emptyList(),
     override val directDependsOnDependencies: List<KaModule> = emptyList(),
     override val directFriendDependencies: List<KaModule> = emptyList(),
-    override val targetPlatform: TargetPlatform = JvmPlatforms.defaultJvmPlatform,
+    override val targetPlatform: TargetPlatform,
     override val file: PsiFile? = null,
     override val moduleDescription: String,
     override val project: Project,
