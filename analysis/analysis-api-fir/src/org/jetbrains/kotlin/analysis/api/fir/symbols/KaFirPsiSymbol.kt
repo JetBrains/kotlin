@@ -273,6 +273,7 @@ internal fun KtCallableDeclaration.psiBasedDefaultKaModality(
     }
 }
 
+@OptIn(KtExperimentalApi::class)
 context(analysisSession: KaFirSession)
 internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperTypes(): List<KaType> {
     /**
@@ -282,7 +283,12 @@ internal fun KaFirKtBasedSymbol<KtClassOrObject, FirClassSymbol<*>>.createSuperT
      */
     val backingPsi = ifSource { backingPsi }
 
-    if (backingPsi?.superTypeListEntries?.isNotEmpty() != false || hasCompilerPluginForSupertypes(backingPsi, analysisSession = analysisSession)) {
+    if (backingPsi == null ||
+        backingPsi.superTypeListEntries.isNotEmpty() ||
+        // An error class implicitly extends `kotlin.RichError`, which its PSI doesn't show
+        backingPsi.isRichError ||
+        hasCompilerPluginForSupertypes(backingPsi, analysisSession = analysisSession)
+    ) {
         return firSymbol.superTypesList()
     }
 
