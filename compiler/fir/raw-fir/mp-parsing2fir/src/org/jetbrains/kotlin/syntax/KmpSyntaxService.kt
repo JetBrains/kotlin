@@ -411,4 +411,6 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
     override fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean {
         return unwrap().tree === fileSource.unwrap().tree
     }
+
+    override fun KtSourceElement.isKotlinSource(): Boolean = this is KmpSourceElement && tree.isKotlin // TODO: KT-92911
 }

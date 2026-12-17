@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.diagnostics.nameIdentifier
 import org.jetbrains.kotlin.diagnostics.selector
 import org.jetbrains.kotlin.diagnostics.userType
 import org.jetbrains.kotlin.diagnostics.valOrVarKeyword
+import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.lexer.KtModifierKeywordToken
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.Name
@@ -391,4 +392,7 @@ object LightTreeSyntaxService : SyntaxService<KtLightSourceElement>() {
         val tree = source.treeStructure
         return generateSequence(tree.getParent(source.lighterASTNode)) { tree.getParent(it) }.any { it == fileNode }
     }
+
+    override fun KtSourceElement.isKotlinSource(): Boolean =
+        this is KtLightSourceElement && treeStructure.root.tokenType.language == KotlinLanguage.INSTANCE // TODO: KT-92911
 }

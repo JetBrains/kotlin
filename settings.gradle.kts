@@ -279,6 +279,7 @@ include(
     ":core:language.targets.native",
     ":core:language.targets.common",
     ":core:language.version-settings",
+    ":core:source.elements",
     ":core:compiler.common",
     ":core:compiler.common.jvm",
     ":core:compiler.common.js",

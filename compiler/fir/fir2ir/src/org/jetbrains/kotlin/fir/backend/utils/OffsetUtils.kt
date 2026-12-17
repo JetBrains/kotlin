@@ -5,10 +5,7 @@
 
 package org.jetbrains.kotlin.fir.backend.utils
 
-import com.intellij.psi.PsiCompiledElement
 import org.jetbrains.kotlin.KtFakeSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
-import org.jetbrains.kotlin.KtPsiSourceElement
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.FirElement
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
@@ -20,10 +17,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularPropertySymbol
 import org.jetbrains.kotlin.syntax.SyntaxIdPredicate
 import org.jetbrains.kotlin.fir.syntax.withSyntax
-import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
-import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.syntax.KotlinSyntaxIdSets
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxIdSet
@@ -90,7 +85,7 @@ internal inline fun <T : IrElement> KtSourceElement?.convertWithOffsets(
 
     if (
         this == null ||
-        !isKotlinSource() ||
+        !withSyntax { isKotlinSource() } ||
         kind is KtFakeSourceElementKind.DataClassGeneratedMembers ||
         kind == KtFakeSourceElementKind.ImplicitThisReceiverExpression ||
         kind == KtFakeSourceElementKind.ImplicitContextParameterArgument
@@ -150,7 +145,7 @@ internal inline fun <T : IrElement> FirStatement.convertWithOffsets(
     // (`foo(x)` in `a.foo(x)`), so both sources are needed: a range with a single defined offset is meaningless.
     if (source == null ||
         calleeReferenceSource == null ||
-        !source.isKotlinSource() ||
+        !withSyntax { source.isKotlinSource() } ||
         calleeReferenceSource.kind == KtFakeSourceElementKind.ImplicitContextParameterArgument
     ) {
         startOffset = UNDEFINED_OFFSET
@@ -160,32 +155,6 @@ internal inline fun <T : IrElement> FirStatement.convertWithOffsets(
         endOffset = source.endOffset
     }
     return f(startOffset, endOffset)
-}
-
-/**
- * Returns `false` for Java sources and for compiled (including stub-based) declarations.
- *
- * The syntax services (like `getStartOffsetSkippingComments`) work correctly only for Kotlin sources: they rely on Kotlin
- * token sets (like `KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET`) and handle Kotlin-specific syntax (like `val`/`var`).
- * So they must not be called for other sources, which get `UNDEFINED_OFFSET` instead.
- */
-private fun KtSourceElement.isKotlinSource(): Boolean {
-    if (this is KtLightSourceElement && treeStructure.root.tokenType.language != KotlinLanguage.INSTANCE) {
-        // The light tree of java-direct is recognized by the language of its nodes: this module can't depend on java-direct,
-        // which is absent in the Analysis API.
-        // TODO: KT-92378 Replace with an `isJava` check of the source's tree
-        //  instead of checking the parse-tree-specific `KtLightSourceElement`
-        return false
-    }
-
-    val psi = (this as? KtPsiSourceElement)?.psi ?: return true
-
-    if (psi is PsiCompiledElement) {
-        return false
-    }
-
-    val containingFile = psi.containingFile
-    return containingFile is KtFile && !containingFile.isCompiled
 }
 
 /**

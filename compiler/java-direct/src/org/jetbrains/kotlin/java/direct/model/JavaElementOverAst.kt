@@ -9,13 +9,11 @@ import com.intellij.java.syntax.element.JavaSyntaxElementType
 import com.intellij.java.syntax.element.JavaSyntaxTokenType
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.KtSourceElementKind
-import org.jetbrains.kotlin.KtLightSourceElement
 import org.jetbrains.kotlin.fir.java.JavaDirectSourceElementOwner
-import org.jetbrains.kotlin.java.direct.parse.JavaLightAstNode
-import org.jetbrains.kotlin.java.direct.parse.JavaLightTreeStructure
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.load.java.structure.JavaElement
+import org.jetbrains.kotlin.syntax.KmpSourceElement
 
 abstract class JavaElementOverAst(
     val node: LightNode,
@@ -38,13 +36,7 @@ abstract class JavaElementOverAst(
         get() = tree.findChildByType(node, JavaSyntaxElementType.MODIFIER_LIST)
 
     override fun toKtSourceElement(kind: KtSourceElementKind): KtSourceElement =
-        KtLightSourceElement(
-            JavaLightAstNode(tree, node),
-            tree.getStartOffset(node),
-            tree.getEndOffset(node),
-            tree.lightSourceTreeStructure as JavaLightTreeStructure,
-            kind,
-        )
+        KmpSourceElement(node, tree, kind = kind)
 
     override fun equals(other: Any?): Boolean =
         other is JavaElementOverAst && node == other.node && tree === other.tree

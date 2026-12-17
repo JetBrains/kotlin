@@ -6,7 +6,11 @@
 package org.jetbrains.kotlin
 
 import org.jetbrains.kotlin.util.ArrayLiteralResolution
-import java.util.Objects
+
+/**
+ * The qualified name of [KtFakeSourceElementKind] followed by a dot, or `null` if qualified names are not available.
+ */
+private val fakeSourceElementKindNamePrefix: String? = KtFakeSourceElementKind::class.qualifiedName?.let { "$it." }
 
 /**
  * The kind of [KtSourceElement], used to distinguish different source elements backed by the same real source.
@@ -40,7 +44,13 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
      * For example, [EnumGeneratedDeclaration.ValuesFunction.ReturnType] has the full name
      * `EnumGeneratedDeclaration.ValuesFunction.ReturnType`.
      */
-    private val fullName: String = javaClass.name.substringAfter('$').replace('$', '.')
+    private val fullName: String
+        get() {
+            val kindClass = this::class
+            val qualifiedName = kindClass.qualifiedName ?: return kindClass.simpleName.orEmpty()
+            val prefix = fakeSourceElementKindNamePrefix ?: return qualifiedName
+            return qualifiedName.removePrefix(prefix)
+        }
 
     override fun toString(): String = fullName
 
@@ -505,7 +515,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
                 this::class == other::class &&
                 generatedElementKind == other.generatedElementKind
 
-        override fun hashCode(): Int = Objects.hash(this::class, generatedElementKind)
+        override fun hashCode(): Int = 31 * this::class.hashCode() + generatedElementKind.hashCode()
 
         override fun toString(): String = "${super.toString()}($generatedElementKind)"
     }
@@ -667,7 +677,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
      */
     class LambdaContextParameter(private val index: Int) : KtFakeSourceElementKind() {
         override fun equals(other: Any?): Boolean = this === other || other is LambdaContextParameter && index == other.index
-        override fun hashCode(): Int = Objects.hash(this::class, index.hashCode())
+        override fun hashCode(): Int = 31 * this::class.hashCode() + index.hashCode()
         override fun toString(): String = "${super.toString()}($index)"
     }
 
@@ -834,7 +844,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
             override fun equals(other: Any?): Boolean =
                 this === other || other is BaseClassConstructorParameter && index == other.index
 
-            override fun hashCode(): Int = Objects.hash(this::class, index)
+            override fun hashCode(): Int = 31 * this::class.hashCode() + index.hashCode()
 
             override fun toString(): String = "${super.toString()}($index)"
         }
@@ -846,7 +856,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
             override fun equals(other: Any?): Boolean =
                 this === other || other is ImplicitReceiver && index == other.index
 
-            override fun hashCode(): Int = Objects.hash(this::class, index)
+            override fun hashCode(): Int = 31 * this::class.hashCode() + index.hashCode()
 
             override fun toString(): String = "${super.toString()}($index)"
         }
@@ -858,7 +868,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
             override fun equals(other: Any?): Boolean =
                 this === other || other is ProvidedProperty && index == other.index
 
-            override fun hashCode(): Int = Objects.hash(this::class, index)
+            override fun hashCode(): Int = 31 * this::class.hashCode() + index.hashCode()
 
             override fun toString(): String = "${super.toString()}($index)"
         }
@@ -886,7 +896,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
 
     /**
      * When an object of a builtin numeric type is implicitly converted to or from a custom numeric expect class marked with
-     * [org.jetbrains.kotlin.name.StandardClassIds.Annotations.NumericClass].
+     * `org.jetbrains.kotlin.name.StandardClassIds.Annotations.NumericClass`.
      */
     object NumericClassConversion : KtFakeSourceElementKind()
 
@@ -940,7 +950,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
             override fun equals(other: Any?): Boolean =
                 this === other || other is Custom && marker == other.marker
 
-            override fun hashCode(): Int = Objects.hash(this::class, marker)
+            override fun hashCode(): Int = 31 * this::class.hashCode() + marker.hashCode()
 
             override fun toString(): String = "${super.toString()}($marker)"
         }
@@ -955,7 +965,7 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
 
     /**
      * To store some diagnostic for erroneously resolved top-level lambda
-     * See [org.jetbrains.kotlin.config.LanguageFeature.ResolveTopLevelLambdasAsSyntheticCallArgument] and its usages
+     * See `org.jetbrains.kotlin.config.LanguageFeature.ResolveTopLevelLambdasAsSyntheticCallArgument` and its usages
      */
     object ErrorExpressionForTopLevelLambda : KtFakeSourceElementKind()
 

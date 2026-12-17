@@ -271,6 +271,15 @@ abstract class SyntaxService<T : KtSourceElement> {
     abstract fun KtSourceElement.isInsideFile(fileSource: KtSourceElement): Boolean
 
     /**
+     * Returns whether the element comes from Kotlin source code, i.e., the other operations of this service can process it.
+     * Returns `false` for Java sources and for compiled (including stub-based) declarations.
+     *
+     * Unlike the other operations, it accepts elements that are based on any parse tree:
+     * the tree of Java sources doesn't depend on the tree that is used for Kotlin sources.
+     */
+    abstract fun KtSourceElement.isKotlinSource(): Boolean
+
+    /**
      * The path of the PSI file that contains the element, or `null` if the element isn't based on PSI.
      */
     @PsiSpecificApi
