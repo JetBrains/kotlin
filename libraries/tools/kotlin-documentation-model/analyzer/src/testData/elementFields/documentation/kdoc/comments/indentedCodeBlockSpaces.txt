@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Foo/Foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Welcome:\n\n```kotlin\nfun main() {\n    println(\"Hello World!\")\n}\n```\n\n    fun thisIsACodeBlock() {\n        val butWhy = \"per markdown spec, because four-spaces prefix\"\n    }"
+  }
+]
+
+class Foo [sample/Foo///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Welcome:\n\n```kotlin\nfun main() {\n    println(\"Hello World!\")\n}\n```\n\n    fun thisIsACodeBlock() {\n        val butWhy = \"per markdown spec, because four-spaces prefix\"\n    }"
+  }
+]
