@@ -373,6 +373,17 @@ The default value is 1.""".asReleaseDependent()
         )
     }
 
+    compilerArgument {
+        name = "Xrun-lowerings-unconditionally"
+        description = "Run JVM IR lowerings even when their triggers are absent from a file.".asReleaseDependent()
+        valueType = BooleanType.defaultFalse
+        affectsCompilationOutcome = false
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_5_20,
+        )
+    }
+
     @OptIn(ExperimentalArgumentApi::class)
     compilerArgument {
         name = "Xassertions"
