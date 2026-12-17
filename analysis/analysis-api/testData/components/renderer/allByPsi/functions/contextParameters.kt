@@ -13,3 +13,8 @@ fun foo() = Unit
 
 context(_: Context2<C<String>>)
 fun bar() {}
+
+annotation class Anno
+
+context(@Anno s: String)
+fun annotated() {}
