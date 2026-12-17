@@ -197,21 +197,21 @@ abstract class KotlinIrLinker(
     }
 
     /**
-     * Looks up the symbol with the given [signature] and [kind] in the modules known to this linker
+     * Looks up the symbol with the given [SignatureAndKind.signature] and [SignatureAndKind.kind] in the modules known to this linker
      * and schedules the corresponding declaration for deserialization.
      *
-     * The symbol is taken from the first module that contains [signature].
+     * The symbol is taken from the first module that contains [SignatureAndKind].
      * Whether the declaration is already deserialized when this function returns depends on the linkage phase:
      * - Before [finalizeIrLinkage]: the declaration is only put into the deserialization queue, so the returned symbol
      *   may be unbound. It becomes bound when the queue is processed [drainDeserializationQueue].
      * - After [finalizeIrLinkage]: the queue is processed immediately, so the returned symbol is bound.
      *
-     * @return The symbol, or `null` if none of the modules contains a declaration with the given [signature].
+     * @return The symbol, or `null` if none of the modules contains a declaration with the given [signatureAndKind].
      */
-    fun getSymbolAndPutIntoQueue(signature: IdSignature, kind: BinarySymbolData.SymbolKind): IrSymbol? {
+    fun getSymbolAndPutIntoQueue(signatureAndKind: SignatureAndKind): IrSymbol? {
         state.checkInitializationCompleted()
 
-        val symbol = findAndEnqueueSymbolOrNull(signature and kind)
+        val symbol = findAndEnqueueSymbolOrNull(signatureAndKind)
         if (symbol != null && state.isFinalized) deserializationQueue.drain()
 
         return symbol
