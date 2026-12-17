@@ -33,9 +33,31 @@ fun fPure(n: Int) { gPure(n); pure() }
 fun gPure(n: Int) { hPure(n - 1); }
 fun hPure(n: Int) { if (n > 0) fPure(n - 1) }
 
+// FUNCTION_HAS_EFFECTS: function=outgoingA WRITE
+// FUNCTION_HAS_EFFECTS: function=outgoingB WRITE
+// FUNCTION_HAS_EFFECTS: function=outgoingC WRITE
+// FUNCTION_HAS_EFFECTS: function=outgoingD WRITE
+@JsExport fun outgoingA(n: Int): Int {
+    val prefix = if (n > 0) outgoingB(n - 1) else 0
+    return prefix + outgoingC(1)
+}
+@JsExport fun outgoingB(n: Int): Int = if (n > 0) outgoingA(n - 1) else 0
+@JsExport fun outgoingC(n: Int): Int = if (n > 0) outgoingD(n - 1) else outgoingLeaf()
+@JsExport fun outgoingD(n: Int): Int = outgoingC(n)
+fun outgoingLeaf(): Int { OutgoingState.writes++; return 7 }
+object OutgoingState { var writes = 0 }
+class OutgoingAHolder { val unused = outgoingA(0) }
+class OutgoingBHolder { val unused = outgoingB(1) }
+
 fun box(): String {
     fWrite(5)
     fRead(5)
     fPure(5)
+    OutgoingState.writes = 0
+    OutgoingAHolder()
+    if (OutgoingState.writes != 1) return "Discarded outgoing A: ${OutgoingState.writes}"
+    OutgoingState.writes = 0
+    OutgoingBHolder()
+    if (OutgoingState.writes != 1) return "Discarded outgoing B: ${OutgoingState.writes}"
     return "OK"
 }
