@@ -50,18 +50,31 @@ class FrameworkTest : AbstractNativeSimpleTest() {
     }
 
     @Test
-    fun testSignextZeroext() {
+    fun testSignextZeroext() = runObjCFileCheckTest(
+        testName = "SignextZeroext",
+        testDataFileName = "signext_zeroext_objc_export.kt",
+        bundleId = "signextZeroext",
+    )
+
+    @Test
+    fun testAddressSpaceObjcExport() = runObjCFileCheckTest(
+        testName = "AddressSpaceObjcExport",
+        testDataFileName = "address_space_objc_export.kt",
+        bundleId = "addressSpaceObjcExport",
+    )
+
+    private fun runObjCFileCheckTest(testName: String, testDataFileName: String, bundleId: String) {
         Assumptions.assumeTrue(targets.testTarget.family.isAppleFamily)
         val fileCheckStage = "CStubs"
-        val testDataFile = testSuiteDir.resolve("signext_zeroext_objc_export.kt")
+        val testDataFile = testSuiteDir.resolve(testDataFileName)
         val testCase = generateObjCFrameworkTestCase(
             TestKind.STANDALONE_NO_TR,
             extras,
-            "SignextZeroext",
+            testName,
             listOf(testDataFile),
             TestCompilerArgs(
                 listOf(
-                    "-Xbinary=bundleId=signextZeroext",
+                    "-Xbinary=bundleId=$bundleId",
                     "-Xsave-llvm-ir-after=$fileCheckStage",
                     "-Xsave-llvm-ir-directory=${buildDir.absolutePath}",
                 )
