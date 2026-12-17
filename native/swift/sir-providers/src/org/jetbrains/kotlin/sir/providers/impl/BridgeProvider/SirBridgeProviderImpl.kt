@@ -33,7 +33,17 @@ private const val cinterop = "kotlinx.cinterop.*"
 private const val stdintHeader = "stdint.h"
 private const val foundationHeader = "Foundation/Foundation.h"
 
-public class SirBridgeProviderImpl(private val session: SirSession, private val typeNamer: SirTypeNamer) : SirBridgeProvider {
+public class SirBridgeProviderImpl(
+    private val session: SirSession,
+    private val typeNamer: SirTypeNamer,
+    private val bridgeModuleNames: Map<String, String>
+) : SirBridgeProvider {
+
+    override fun generateBridgesImport(module: SirModule): SirImport? {
+        val bridgeModuleName = bridgeModuleNames[module.name] ?: return null
+        return SirImport("${bridgeModuleName}_${module.name}", SirImport.Mode.ImplementationOnly)
+    }
+
     override fun generateTypeBridge(
         kotlinFqName: FqName?,
         kotlinOptIns: List<ClassId>,

@@ -6,6 +6,8 @@
 @file:kotlin.native.internal.objc.BindClassToObjCName(MutableBarList::class, "13CollectionsV214MutableBarListC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(MyListImpl::class, "13CollectionsV210MyListImplC")
 @file:kotlin.native.internal.objc.BindClassToObjCName(MyMutableListImpl::class, "13CollectionsV217MyMutableListImplC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(StringListImpl::class, "13CollectionsV214StringListImplC")
+@file:kotlin.native.internal.objc.BindClassToObjCName(StringList::class, "_CollectionsV2_StringList")
 
 import kotlin.native.internal.objc.BindReverseBridgeToMethod
 import kotlin.native.internal.ImportedBridge
@@ -937,6 +939,83 @@ public fun MyMutableListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32_
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
+@ExportedBridge("StringListImpl_contains__TypesOfArguments__Swift_String__")
+public fun StringListImpl_contains__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __element = interpretObjCPointer<kotlin.String>(element)
+    val _result = __self.contains(__element)
+    return _result
+}
+
+@ExportedBridge("StringListImpl_get__TypesOfArguments__Swift_Int32__")
+public fun StringListImpl_get__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __index = index
+    val _result = __self.`get`(__index)
+    return _result.objcPtr()
+}
+
+@ExportedBridge("StringListImpl_indexOf__TypesOfArguments__Swift_String__")
+public fun StringListImpl_indexOf__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __element = interpretObjCPointer<kotlin.String>(element)
+    val _result = __self.indexOf(__element)
+    return _result
+}
+
+@ExportedBridge("StringListImpl_isEmpty")
+public fun StringListImpl_isEmpty(self: kotlin.native.internal.NativePtr): Boolean {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val _result = __self.isEmpty()
+    return _result
+}
+
+@ExportedBridge("StringListImpl_iterator")
+public fun StringListImpl_iterator(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val _result = __self.iterator()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("StringListImpl_lastIndexOf__TypesOfArguments__Swift_String__")
+public fun StringListImpl_lastIndexOf__TypesOfArguments__Swift_String__(self: kotlin.native.internal.NativePtr, element: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __element = interpretObjCPointer<kotlin.String>(element)
+    val _result = __self.lastIndexOf(__element)
+    return _result
+}
+
+@ExportedBridge("StringListImpl_listIterator")
+public fun StringListImpl_listIterator(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val _result = __self.listIterator()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("StringListImpl_listIterator__TypesOfArguments__Swift_Int32__")
+public fun StringListImpl_listIterator__TypesOfArguments__Swift_Int32__(self: kotlin.native.internal.NativePtr, index: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __index = index
+    val _result = __self.listIterator(__index)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("StringListImpl_size_get")
+public fun StringListImpl_size_get(self: kotlin.native.internal.NativePtr): Int {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val _result = __self.size
+    return _result
+}
+
+@ExportedBridge("StringListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32__")
+public fun StringListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self: kotlin.native.internal.NativePtr, fromIndex: Int, toIndex: Int): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as StringListImpl
+    val __fromIndex = fromIndex
+    val __toIndex = toIndex
+    val _result = __self.subList(__fromIndex, __toIndex)
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
 @ExportedBridge("__root___BarList_init_allocate")
 public fun __root___BarList_init_allocate(): kotlin.native.internal.NativePtr {
     val _result = kotlin.native.internal.createUninitializedInstance<BarList>()
@@ -1032,6 +1111,20 @@ public fun __root___MyMutableListImpl_init_initialize__TypesOfArguments__Swift_U
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     val __impl = kotlin.native.internal.ref.dereferenceExternalRCRef(impl) as kotlin.collections.MutableList<kotlin.Any?>
     kotlin.native.internal.initInstance(____kt, MyMutableListImpl<kotlin.Any?>(__impl))
+    return true
+}
+
+@ExportedBridge("__root___StringListImpl_init_allocate")
+public fun __root___StringListImpl_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<StringListImpl>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___StringListImpl_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20CollectionsV2_StringList__")
+public fun __root___StringListImpl_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20CollectionsV2_StringList__(__kt: kotlin.native.internal.NativePtr, impl: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    val __impl = kotlin.native.internal.ref.dereferenceExternalRCRef(impl) as StringList
+    kotlin.native.internal.initInstance(____kt, StringListImpl(__impl))
     return true
 }
 

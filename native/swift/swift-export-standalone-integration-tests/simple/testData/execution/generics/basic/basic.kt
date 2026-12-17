@@ -17,3 +17,8 @@ class TripleBox(i: Int): Box<Box<Box<Foo>>>(DefaultBox(DefaultBox(Foo(i)))) {
     }
 }
 
+class Bar(private val value: Int) : Comparable<Bar> {
+    override fun compareTo(other: Bar): Int = value.compareTo(other.value)
+}
+
+fun barAsComparable(value: Int): Comparable<*> = Bar(value)

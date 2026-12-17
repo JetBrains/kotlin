@@ -227,6 +227,26 @@ int32_t MyMutableListImpl_size_get(void * self);
 
 void * MyMutableListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(void * self, int32_t fromIndex, int32_t toIndex);
 
+_Bool StringListImpl_contains__TypesOfArguments__Swift_String__(void * self, NSString * element);
+
+NSString * StringListImpl_get__TypesOfArguments__Swift_Int32__(void * self, int32_t index);
+
+int32_t StringListImpl_indexOf__TypesOfArguments__Swift_String__(void * self, NSString * element);
+
+_Bool StringListImpl_isEmpty(void * self);
+
+void * StringListImpl_iterator(void * self);
+
+int32_t StringListImpl_lastIndexOf__TypesOfArguments__Swift_String__(void * self, NSString * element);
+
+void * StringListImpl_listIterator(void * self);
+
+void * StringListImpl_listIterator__TypesOfArguments__Swift_Int32__(void * self, int32_t index);
+
+int32_t StringListImpl_size_get(void * self);
+
+void * StringListImpl_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(void * self, int32_t fromIndex, int32_t toIndex);
+
 void * __root___BarList_init_allocate();
 
 _Bool __root___BarList_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_CollectionsV2_Bar___(void * __kt, void * impl);
@@ -254,6 +274,10 @@ _Bool __root___MyListImpl_init_initialize__TypesOfArguments__Swift_UnsafeMutable
 void * __root___MyMutableListImpl_init_allocate();
 
 _Bool __root___MyMutableListImpl_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_collections_MutableList_Typed_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable____(void * __kt, void * impl);
+
+void * __root___StringListImpl_init_allocate();
+
+_Bool __root___StringListImpl_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20CollectionsV2_StringList__(void * __kt, void * impl);
 
 void * __root___testMyListImplInt__TypesOfArguments__anyU20CollectionsV2_MyListImpl_Typed_Swift_Int32___(void * l);
 

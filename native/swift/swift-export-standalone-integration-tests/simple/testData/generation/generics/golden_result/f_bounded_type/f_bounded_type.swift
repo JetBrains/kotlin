@@ -38,7 +38,7 @@ public final class ConcreteSelfReferencing: f_bounded_type.SelfReferencing {
         super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
     }
 }
-open class SelfReferencing: KotlinRuntime.KotlinBase {
+open class SelfReferencing: KotlinRuntime.KotlinBase, f_bounded_type.MyComparable, f_bounded_type.__MyComparable {
     package override init(
         __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
         options: KotlinRuntime.KotlinBaseConstructionOptions

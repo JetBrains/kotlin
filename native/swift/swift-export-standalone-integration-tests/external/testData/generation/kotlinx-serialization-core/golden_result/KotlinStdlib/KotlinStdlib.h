@@ -19,6 +19,8 @@ int32_t kotlin_CharSequence_length_get__reverse_swift(void * self);
 
 void * kotlin_CharSequence_subSequence__TypesOfArguments__Swift_Int32_Swift_Int32____reverse_swift(void * self, int32_t startIndex, int32_t endIndex);
 
+int32_t kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_____reverse_swift(void * self, void * _Nullable other);
+
 int8_t kotlin_Number_toByte__reverse_swift(void * self);
 
 uint16_t kotlin_Number_toChar__reverse_swift(void * self);
@@ -68,6 +70,22 @@ void * _Nullable kotlin_collections_Iterator_next__reverse_swift(void * self);
 _Bool kotlin_ranges_CharProgression_isEmpty__reverse_swift(void * self);
 
 void * kotlin_ranges_CharProgression_iterator__reverse_swift(void * self);
+
+_Bool kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable____reverse_swift(void * self, void * value);
+
+void * kotlin_ranges_ClosedRange_endInclusive_get__reverse_swift(void * self);
+
+_Bool kotlin_ranges_ClosedRange_isEmpty__reverse_swift(void * self);
+
+void * kotlin_ranges_ClosedRange_start_get__reverse_swift(void * self);
+
+_Bool kotlin_ranges_OpenEndRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable____reverse_swift(void * self, void * value);
+
+void * kotlin_ranges_OpenEndRange_endExclusive_get__reverse_swift(void * self);
+
+_Bool kotlin_ranges_OpenEndRange_isEmpty__reverse_swift(void * self);
+
+void * kotlin_ranges_OpenEndRange_start_get__reverse_swift(void * self);
 
 _Bool kotlin_ranges_UIntProgression_isEmpty__reverse_swift(void * self);
 
@@ -292,6 +310,8 @@ int32_t kotlin_Char_toInt(void * self);
 int64_t kotlin_Char_toLong(void * self);
 
 int16_t kotlin_Char_toShort(void * self);
+
+int32_t kotlin_Comparable_compareTo__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * self, void * _Nullable other);
 
 double kotlin_Double_Companion_MAX_VALUE_get(void * self);
 
@@ -1520,6 +1540,30 @@ _Bool kotlin_ranges_CharRange_init_initialize__TypesOfArguments__Swift_UnsafeMut
 _Bool kotlin_ranges_CharRange_isEmpty(void * self);
 
 uint16_t kotlin_ranges_CharRange_start_get(void * self);
+
+_Bool kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable__(void * self, void * value);
+
+_Bool kotlin_ranges_ClosedRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable___direct(void * self, void * value);
+
+void * kotlin_ranges_ClosedRange_endInclusive_get(void * self);
+
+_Bool kotlin_ranges_ClosedRange_isEmpty(void * self);
+
+_Bool kotlin_ranges_ClosedRange_isEmpty_direct(void * self);
+
+void * kotlin_ranges_ClosedRange_start_get(void * self);
+
+_Bool kotlin_ranges_OpenEndRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable__(void * self, void * value);
+
+_Bool kotlin_ranges_OpenEndRange_contains__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_Comparable___direct(void * self, void * value);
+
+void * kotlin_ranges_OpenEndRange_endExclusive_get(void * self);
+
+_Bool kotlin_ranges_OpenEndRange_isEmpty(void * self);
+
+_Bool kotlin_ranges_OpenEndRange_isEmpty_direct(void * self);
+
+void * kotlin_ranges_OpenEndRange_start_get(void * self);
 
 void * kotlin_ranges_UIntProgression_Companion_fromClosedRange__TypesOfArguments__Swift_UInt32_Swift_UInt32_Swift_Int32__(void * self, uint32_t rangeStart, uint32_t rangeEnd, int32_t step);
 

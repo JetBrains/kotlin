@@ -67,6 +67,7 @@ public class SirDeclarationFromKtSymbolProvider(
                         SirTranslationResult.RegularClass(
                             declaration = declaration,
                             sealedType = declaration.sealedType,
+                            intersectionOverrideExtensions = declaration.intersectionOverrideExtensions,
                             typedListDeclarations = declaration.typedListDeclarations?.asTriple()
                         )
                     }
