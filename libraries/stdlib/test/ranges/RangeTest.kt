@@ -394,6 +394,37 @@ public class RangeTest {
     }
 
     @Test
+    fun floatingPointRangeSignedZeroEqualsHashCode() {
+        fun <T> assertEqualAndHashSetCompatible(vararg elements: T) {
+            assertAllEqual(*elements)
+            for (element in elements) {
+                val set = hashSetOf(element)
+                for (other in elements) {
+                    assertTrue(other in set, "Expected $other to be in hashSetOf($element)")
+                }
+            }
+        }
+
+        // ClosedDoubleRange
+        assertEqualAndHashSetCompatible(0.0..0.0, -0.0..0.0, 0.0..-0.0, -0.0..-0.0)
+        assertEqualAndHashSetCompatible(0.0..1.0, -0.0..1.0)
+        assertEqualAndHashSetCompatible(-1.0..0.0, -1.0..-0.0)
+
+        // OpenEndDoubleRange
+        assertEqualAndHashSetCompatible(0.0..<1.0, -0.0..<1.0)
+        assertEqualAndHashSetCompatible(-1.0..<0.0, -1.0..<-0.0)
+
+        // ClosedFloatRange
+        assertEqualAndHashSetCompatible(0.0f..0.0f, -0.0f..0.0f, 0.0f..-0.0f, -0.0f..-0.0f)
+        assertEqualAndHashSetCompatible(0.0f..1.0f, -0.0f..1.0f)
+        assertEqualAndHashSetCompatible(-1.0f..0.0f, -1.0f..-0.0f)
+
+        // OpenEndFloatRange
+        assertEqualAndHashSetCompatible(0.0f..<1.0f, -0.0f..<1.0f)
+        assertEqualAndHashSetCompatible(-1.0f..<0.0f, -1.0f..<-0.0f)
+    }
+
+    @Test
     fun nonEmptyRangeHashCode() {
         fun <N : Comparable<N>, R> checkIterableRangeHashCode(range: R) where R : ClosedRange<N>, R : Iterable<N> {
             assertEquals(31 * 31 * range.start.hashCode() + 31 * range.endInclusive.hashCode() + 1, range.hashCode())
