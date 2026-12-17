@@ -991,8 +991,9 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
 
     private fun IrFunction.hashSuffix(): String? = InlineClassAbi.hashSuffix(
         this,
+        context.defaultTypeMapper,
         mangleReturnTypes = true,
-        useOldMangleRules = context.config.useOldManglingSchemeForFunctionsWithInlineClassesInSignatures
+        useOldInlineClassMangleRules = context.config.useOldManglingSchemeForFunctionsWithInlineClassesInSignatures
     )
 
     private fun transformSimpleFunctionFlat(function: IrSimpleFunction, replacement: IrSimpleFunction): List<IrDeclaration> {
@@ -1091,8 +1092,9 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         val mangledName = when {
             function.isValueClassTypedEquals -> InlineClassAbi.mangledNameFor(
                 function,
+                context.defaultTypeMapper,
                 mangleReturnTypes = false,
-                useOldMangleRules = false
+                useOldInlineClassMangleRules = false
             )
             // If the original function has signature which need mangling we still need to replace it with a mangled version.
             (!function.isFakeOverride ||

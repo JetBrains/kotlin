@@ -350,7 +350,12 @@ class MemoizedInlineClassReplacements(
             else ->
                 replacementOrigin
         }
-        name = InlineClassAbi.mangledNameFor(function, mangleReturnTypes = true, useOldMangleRules = useOldManglingScheme)
+        name = InlineClassAbi.mangledNameFor(
+            function,
+            context.defaultTypeMapper,
+            mangleReturnTypes = true,
+            useOldInlineClassMangleRules = useOldManglingScheme,
+        )
     }
 }
 
