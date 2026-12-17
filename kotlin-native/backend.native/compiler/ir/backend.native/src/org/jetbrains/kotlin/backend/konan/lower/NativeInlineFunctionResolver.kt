@@ -22,9 +22,9 @@ import org.jetbrains.kotlin.ir.inline.OuterThisInInlineFunctionsSpecialAccessorL
 import org.jetbrains.kotlin.ir.inline.SyntheticAccessorLowering
 
 internal class NativeInlineFunctionResolver(
-        context: NativeLoweringContext,
+        symbols: PreSerializationSymbols,
         inlineMode: InlineMode,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<NativeLoweringContext>(context, inlineMode)
+) : InlineFunctionResolverReplacingCoroutineIntrinsics(symbols, inlineMode)
 
 // Inline functions loaded for 2-nd stage inlining that come from cached Klibs are not included in the module lowerings
 // (as cached Klibs are not lowered), so they need to undergo the pre-inliner lowerings separately.
