@@ -13,12 +13,9 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
-import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
@@ -29,13 +26,14 @@ import org.jetbrains.kotlin.gradle.targets.js.nodejs.OsType
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.native.internal.KotlinInterprocessDirectoryLock
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.*
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.currentHostOs
 import org.jetbrains.kotlin.gradle.utils.getFile
 import java.io.File
 import javax.inject.Inject
 
 @DisableCachingByDefault(because = "Playwright cli manages caches on its own")
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal abstract class PlaywrightBrowserInstall @Inject constructor(
     @Internal
     @Transient
@@ -43,15 +41,10 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
     objects: ObjectFactory,
     private val execOperations: ExecOperations,
     private val providers: ProviderFactory,
-) : RequiresNpmDependenciesTask, DefaultTask(), UsesNodeJsToolchainService {
+) : RequiresNpmDependenciesTask, DefaultTask() {
 
-    @get:Input
-    @get:Optional
-    internal val nodeExecutable: Provider<String> = nodeJsToolchainService.legacyNodeJsExecutable(objects, compilation)
-
-    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     @get:Nested
-    internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
 
     @get:Input
     internal val browsers = objects.setProperty(String::class.java).convention(emptyList())
@@ -106,7 +99,6 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
             }
         }
 
-    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     @TaskAction
     fun installBrowsers() {
         val modules = NpmProjectModules(npmToolingEnvDir.getFile())
@@ -115,7 +107,7 @@ internal abstract class PlaywrightBrowserInstall @Inject constructor(
 
         val lock = KotlinInterprocessDirectoryLock(outputDir.getFile())
 
-        val nodeJsExecutable = nodeJsToolchainService.get().resolveNodeJsExecutable(nodeExecutable, nodeJsRequest)
+        val nodeJsExecutable = nodeJsFacade.nodeJsExecutable.get()
 
         lock.withLock {
             execOperations.exec { spec ->

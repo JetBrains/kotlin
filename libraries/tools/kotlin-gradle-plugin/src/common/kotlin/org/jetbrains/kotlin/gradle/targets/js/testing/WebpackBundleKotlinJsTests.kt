@@ -18,8 +18,6 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.*
 import org.gradle.process.ExecOperations
 import org.gradle.work.NormalizeLineEndings
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
 import org.jetbrains.kotlin.gradle.targets.js.RequiredKotlinJsDependency
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
@@ -38,9 +36,8 @@ import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackOutput
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackRunner
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.locateOrRegisterTask
 import org.jetbrains.kotlin.gradle.utils.getFile
@@ -55,7 +52,6 @@ import kotlin.io.path.name
 import kotlin.io.path.readText
 
 @CacheableTask
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal abstract class WebpackBundleKotlinJsTests
 @Inject
 constructor(
@@ -65,13 +61,13 @@ constructor(
     private val objects: ObjectFactory,
     private val providers: ProviderFactory,
     private val execOps: ExecOperations,
-) : DefaultTask(), RequiresNpmDependenciesTask, UsesNodeJsToolchainService {
+) : DefaultTask(), RequiresNpmDependenciesTask {
 
     private val npmProject = compilation.npmProject
     private val npmProjectDir: Provider<Directory> = npmProject.dir
 
     @get:Nested
-    internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
 
     /** This flag prevents from installing NPM dependencies that not going to be used.
      * i.e. task is registered but wasn't requested for execution.
@@ -193,7 +189,7 @@ constructor(
         val runner = KotlinWebpackRunner(
             name = name,
             npmProjectDir = npmProject.dir.get().asFile,
-            nodeExecutable = nodeJsToolchainService.get().resolveNodeJsExecutable(npmProject, nodeJsRequest),
+            nodeExecutable = nodeJsFacade.nodeJsExecutable.get(),
             logger = logger,
             configFile = webpackConfigFile.get().asFile,
             tool = "webpack/bin/webpack.js",
