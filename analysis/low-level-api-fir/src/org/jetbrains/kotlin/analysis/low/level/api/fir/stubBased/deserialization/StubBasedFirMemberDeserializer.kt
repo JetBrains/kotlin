@@ -868,10 +868,6 @@ internal class StubBasedFirMemberDeserializer(
             containerSource = c.containerSource
             deprecationsProvider = annotations.getDeprecationsProviderFromAnnotations(c.session, fromJava = false)
 
-            constructor.contextParameters.mapTo(contextParameters) {
-                local.memberDeserializer.loadContextParameter(it, symbol)
-            }
-
             applyKDoc(kdocText)
         }.build().apply {
             containingClassForStaticMemberAttr = c.dispatchReceiver!!.lookupTag
