@@ -220,7 +220,7 @@ class FileDeserializationState(
         }
 
         override fun deserializeDeclaration(signatureAndKind: SignatureAndKind) {
-            val symbol = symbolDeserializer.deserializedSymbolsWithOwnersInCurrentFile[signatureAndKind.signature]
+            val symbol = symbolDeserializer.deserializedSymbolsWithOwnersInCurrentFile[signatureAndKind]
 
             // TODO(KT-91417): This is a temporary workaround. The deserialization queue needs to be reworked.
             val shouldDeserialize = when {
@@ -231,7 +231,7 @@ class FileDeserializationState(
                         md != this@FileDeserializationState.moduleDeserializer && (md as? BasicIrModuleDeserializer)
                             ?.getFileDeserializationState(signatureAndKind.signature)
                             ?.symbolDeserializer
-                            ?.deserializedSymbolsWithOwnersInCurrentFile?.get(signatureAndKind.signature) != null
+                            ?.deserializedSymbolsWithOwnersInCurrentFile?.get(signatureAndKind) != null
                     }
                 }
                 else -> !symbol.isBound
