@@ -10,9 +10,11 @@ import org.jetbrains.kotlin.backend.common.ir.inline
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.JvmLoweringTrigger
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
 import org.jetbrains.kotlin.backend.jvm.ir.fileParentOrNull
 import org.jetbrains.kotlin.backend.jvm.lower.JvmPropertiesLowering.Companion.createSyntheticMethodForPropertyDelegate
+import org.jetbrains.kotlin.backend.jvm.shouldSkipByAbsenceOfTriggers
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.IrBlockBuilder
@@ -55,6 +57,7 @@ import org.jetbrains.kotlin.name.Name
  */
 internal class PropertyReferenceDelegationLowering(val context: JvmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
+        if (irFile.shouldSkipByAbsenceOfTriggers(context, JvmLoweringTrigger.DELEGATED_PROPERTY)) return
         irFile.transform(PropertyReferenceDelegationTransformer(context), null)
     }
 }
