@@ -98,7 +98,7 @@ class SourceStubsTest : AbstractAnalysisApiExecutionTest("testData/source/custom
             collect(freshFile.node)
         }
 
-        testServices.assertions.assertEquals(11, kdocs.size)
+        testServices.assertions.assertEquals(12, kdocs.size)
 
         // Nothing inside KDoc is stubbed, so it is skipped
         for (kdoc in kdocs) {

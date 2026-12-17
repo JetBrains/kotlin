@@ -6,25 +6,25 @@ FILE[kind=File[packageFqName=foo.bar.goo]]
         REFERENCE_EXPRESSION[referencedName=bar]
       REFERENCE_EXPRESSION[referencedName=goo]
   IMPORT_LIST
-    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=false]
+    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=true]
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=foo]
         REFERENCE_EXPRESSION[referencedName=bar]
-    IMPORT_DIRECTIVE[importedFqName=foo.baz, isAllUnder=false, isValid=false]
+    IMPORT_DIRECTIVE[importedFqName=foo.baz, isAllUnder=false, isValid=true]
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=foo]
         REFERENCE_EXPRESSION[referencedName=baz]
-    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=false]
+    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=true]
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=foo]
         REFERENCE_EXPRESSION[referencedName=bar]
       IMPORT_ALIAS[name=qux]
-    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=false]
+    IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=true]
       DOT_QUALIFIED_EXPRESSION
         REFERENCE_EXPRESSION[referencedName=foo]
         REFERENCE_EXPRESSION[referencedName=bar]
       IMPORT_ALIAS[name=qux]
-    IMPORT_DIRECTIVE[importedFqName=foo, isAllUnder=true, isValid=false]
+    IMPORT_DIRECTIVE[importedFqName=foo, isAllUnder=true, isValid=true]
       REFERENCE_EXPRESSION[referencedName=foo]
     IMPORT_DIRECTIVE[importedFqName=foo.bar, isAllUnder=false, isValid=true]
       DOT_QUALIFIED_EXPRESSION

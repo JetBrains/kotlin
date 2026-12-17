@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
-import com.intellij.psi.util.PsiTreeUtil;
+import com.intellij.psi.PsiComment;
+import com.intellij.psi.PsiErrorElement;
+import com.intellij.psi.SyntaxTraverser;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -134,13 +136,22 @@ public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveSt
         return new ImportPath(importFqn, isAllUnder(), alias);
     }
 
-    /** Returns {@code true} if this import is syntactically valid, that is, it contains no error elements. */
+    /**
+     * Returns {@code true} if this import is syntactically valid, that is, it contains no error elements.
+     * Errors inside comments, such as a broken KDoc link, don't count.
+     */
     public boolean isValidImport() {
         KotlinImportDirectiveStub stub = getGreenStub();
         if (stub != null) {
             return stub.isValid();
         }
-        return !PsiTreeUtil.hasErrorElements(this);
+
+        // Not expanding comments also keeps KDoc unparsed while stubs are built
+        return SyntaxTraverser.psiTraverser(this)
+                .expand(element -> !(element instanceof PsiComment))
+                .traverse()
+                .filter(PsiErrorElement.class)
+                .isEmpty();
     }
 
     @Override
