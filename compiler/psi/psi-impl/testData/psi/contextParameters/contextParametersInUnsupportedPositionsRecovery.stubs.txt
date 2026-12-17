@@ -300,12 +300,7 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
             OBJECT_LITERAL
               OBJECT_DECLARATION[classId=null, fqName=null, isObjectLiteral=true, isTopLevel=false, name=null, superNames=[]]
                 CLASS_BODY
-                  MODIFIER_LIST[]
-                    CONTEXT_PARAMETER_LIST
-                      VALUE_PARAMETER[fqName=null, hasDefaultValue=true, hasValOrVar=false, isMutable=false, name=c]
-                        TYPE_REFERENCE
-                          USER_TYPE
-                            REFERENCE_EXPRESSION[referencedName=C]
                   CLASS[classId=null, fqName=null, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=Inner, superNames=[]]
+                    MODIFIER_LIST[]
   CLASS[classId=/C3, fqName=C3, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=C3, superNames=[]]
     MODIFIER_LIST[]

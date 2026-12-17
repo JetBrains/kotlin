@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.parsing;
 import com.intellij.lang.impl.PsiBuilderAdapter;
 import com.intellij.psi.tree.IElementType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class SemanticWhitespaceAwarePsiBuilderAdapter extends PsiBuilderAdapter implements SemanticWhitespaceAwarePsiBuilder {
 
@@ -65,13 +66,13 @@ public class SemanticWhitespaceAwarePsiBuilderAdapter extends PsiBuilderAdapter 
     }
 
     @Override
-    public boolean atRememberedClassModifierList() {
-        return myBuilder.atRememberedClassModifierList();
+    public int @Nullable [] getContextParameterListsOfRememberedClassModifierList() {
+        return myBuilder.getContextParameterListsOfRememberedClassModifierList();
     }
 
     @Override
-    public void rememberClassModifierList(int startOffset) {
-        myBuilder.rememberClassModifierList(startOffset);
+    public void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets) {
+        myBuilder.rememberClassModifierList(startOffset, contextParameterListOffsets);
     }
 
     @Override

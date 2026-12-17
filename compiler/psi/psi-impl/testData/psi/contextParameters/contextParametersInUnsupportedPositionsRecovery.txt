@@ -1016,72 +1016,44 @@ KtFile: contextParametersInUnsupportedPositionsRecovery.kt
                 CLASS_BODY
                   PsiElement(LBRACE)('{')
                   PsiWhiteSpace(' ')
-                  MODIFIER_LIST
-                    CONTEXT_PARAMETER_LIST
-                      PsiElement(context)('context')
-                      PsiElement(LPAR)('(')
-                      VALUE_PARAMETER
+                  CLASS
+                    MODIFIER_LIST
+                      PsiErrorElement:Context parameters on classes are unsupported
+                        PsiElement(context)('context')
+                        PsiElement(LPAR)('(')
                         PsiElement(IDENTIFIER)('c')
                         PsiElement(COLON)(':')
                         PsiWhiteSpace(' ')
-                        TYPE_REFERENCE
-                          USER_TYPE
-                            REFERENCE_EXPRESSION
-                              PsiElement(IDENTIFIER)('C')
+                        PsiElement(IDENTIFIER)('C')
                         PsiWhiteSpace(' ')
                         PsiElement(EQ)('=')
                         PsiWhiteSpace(' ')
-                        PROPERTY
-                          MODIFIER_LIST
-                            ANNOTATION_ENTRY
-                              PsiElement(AT)('@')
-                              CONSTRUCTOR_CALLEE
-                                TYPE_REFERENCE
-                                  USER_TYPE
-                                    REFERENCE_EXPRESSION
-                                      PsiElement(IDENTIFIER)('A')
-                          PsiWhiteSpace(' ')
-                          PsiElement(val)('val')
-                          PsiWhiteSpace(' ')
-                          TYPE_PARAMETER_LIST
-                            PsiElement(LT)('<')
-                            TYPE_PARAMETER
-                              PsiElement(IDENTIFIER)('T')
-                            PsiWhiteSpace(' ')
-                            PsiErrorElement:Missing '>'
-                              PsiElement(dynamic)('dynamic')
-                          PsiWhiteSpace(' ')
-                          TYPE_REFERENCE
-                            PsiErrorElement:Type expected
-                              <empty list>
-                          PsiElement(DOT)('.')
-                          PsiWhiteSpace(' ')
-                          PsiErrorElement:Expecting property name
-                            PsiElement(DOT)('.')
-                      PsiErrorElement:Expecting comma or ')'
-                        <empty list>
-                      PsiWhiteSpace(' ')
-                      PsiErrorElement:Expecting ')'
+                        PsiElement(AT)('@')
+                        PsiElement(IDENTIFIER)('A')
+                        PsiWhiteSpace(' ')
+                        PsiElement(val)('val')
+                        PsiWhiteSpace(' ')
+                        PsiElement(LT)('<')
+                        PsiElement(IDENTIFIER)('T')
+                        PsiWhiteSpace(' ')
+                        PsiElement(dynamic)('dynamic')
+                        PsiWhiteSpace(' ')
+                        PsiElement(DOT)('.')
+                        PsiWhiteSpace(' ')
+                        PsiElement(DOT)('.')
+                        PsiWhiteSpace(' ')
                         PsiElement(LPAR)('(')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(IDENTIFIER)('x')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(COMMA)(',')
-                  PsiWhiteSpace(' ')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(IDENTIFIER)('y')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(RPAR)(')')
-                  PsiWhiteSpace(' ')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(EQ)('=')
-                  PsiWhiteSpace(' ')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(IDENTIFIER)('pair')
-                  PsiErrorElement:Expecting member declaration
-                    PsiElement(RPAR)(')')
-                  PsiWhiteSpace(' ')
-                  CLASS
+                        PsiElement(IDENTIFIER)('x')
+                        PsiElement(COMMA)(',')
+                        PsiWhiteSpace(' ')
+                        PsiElement(IDENTIFIER)('y')
+                        PsiElement(RPAR)(')')
+                        PsiWhiteSpace(' ')
+                        PsiElement(EQ)('=')
+                        PsiWhiteSpace(' ')
+                        PsiElement(IDENTIFIER)('pair')
+                        PsiElement(RPAR)(')')
+                    PsiWhiteSpace(' ')
                     PsiElement(class)('class')
                     PsiWhiteSpace(' ')
                     PsiElement(IDENTIFIER)('Inner')
