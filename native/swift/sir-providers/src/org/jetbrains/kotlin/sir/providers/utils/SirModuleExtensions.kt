@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.sir.SirAttribute
 import org.jetbrains.kotlin.sir.SirDeclaration
 import org.jetbrains.kotlin.sir.SirImport
 import org.jetbrains.kotlin.sir.SirModule
+import org.jetbrains.kotlin.sir.providers.SirSession
 import org.jetbrains.kotlin.sir.util.SirSwiftModule
 
 public fun SirModule.updateImport(newImport: SirImport) {
@@ -38,9 +39,12 @@ public fun SirDeclaration.containingModule(): SirModule = when (val parent = par
     is SirDeclaration -> parent.containingModule()
 }
 
-public fun SirModule.updateImportFor(declaration: SirDeclaration) {
-    val moduleName = declaration.containingModule().name
+context(sirSession: SirSession)
+public fun SirModule.updateImportFor(declaration: SirDeclaration, withBridges: Boolean = false) {
+    val module = declaration.containingModule()
     val spi = declaration.attributes.filterIsInstance<SirAttribute.SPI>()
-    val import = SirImport(moduleName, spi = spi)
+    val import = SirImport(module.name, spi = spi)
     updateImport(import)
+    if (!withBridges) return
+    sirSession.bridgeProvider.generateBridgesImport(module)?.let(::updateImport)
 }

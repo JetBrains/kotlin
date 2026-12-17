@@ -1,9 +1,10 @@
 @_exported import ExportedKotlinPackages
 import KotlinRuntime
+@_implementationOnly import KotlinBridges_KotlinStdlib
+@_implementationOnly import KotlinBridges_KotlinxCoroutinesCore
 import KotlinRuntimeSupport
 @_exported import KotlinCoroutineSupport
 import KotlinxAtomicFu
-@_implementationOnly import KotlinBridges_KotlinxCoroutinesCore
 @_spi(kotlin$ExperimentalStdlibApi) import KotlinStdlib
 
 public typealias channels = ExportedKotlinPackages.kotlinx.coroutines.channels
@@ -80,7 +81,7 @@ public typealias __Runnable = ExportedKotlinPackages.kotlinx.coroutines.__Runnab
 public typealias TimeoutCancellationException = ExportedKotlinPackages.kotlinx.coroutines.TimeoutCancellationException
 public typealias CancellationException = ExportedKotlinPackages.kotlinx.coroutines.CancellationException
 public typealias CompletionHandler = ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
-public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
     public static var shared: KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key {
         get {
             return KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_CoroutineExceptionHandler_Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineExceptionHandler_Key_get())
@@ -96,7 +97,7 @@ public final class _ExportedKotlinPackages_kotlinx_coroutines_CoroutineException
         fatalError()
     }
 }
-public final class _ExportedKotlinPackages_kotlinx_coroutines_Job_Key: KotlinRuntime.KotlinBase {
+public final class _ExportedKotlinPackages_kotlinx_coroutines_Job_Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
     public static var shared: KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_Job_Key {
         get {
             return KotlinxCoroutinesCore._ExportedKotlinPackages_kotlinx_coroutines_Job_Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_Key_get())
@@ -661,7 +662,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
     public protocol __Runnable: KotlinRuntimeSupport._KotlinBridgeable {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi) @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.JobSupport")
-    open class AbstractCoroutine: ExportedKotlinPackages.kotlinx.coroutines.JobSupport, ExportedKotlinPackages.kotlinx.coroutines.CoroutineScope, ExportedKotlinPackages.kotlinx.coroutines.__CoroutineScope {
+    open class AbstractCoroutine: ExportedKotlinPackages.kotlinx.coroutines.JobSupport, ExportedKotlinPackages.kotlin.coroutines.Continuation, ExportedKotlinPackages.kotlin.coroutines.__Continuation, ExportedKotlinPackages.kotlinx.coroutines.CoroutineScope, ExportedKotlinPackages.kotlinx.coroutines.__CoroutineScope {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public final var context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -851,7 +852,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines {
         }
     }
     public final class CoroutineName: ExportedKotlinPackages.kotlin.coroutines.AbstractCoroutineContextElement {
-        public final class Key: KotlinRuntime.KotlinBase {
+        public final class Key: KotlinRuntime.KotlinBase, KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key, KotlinStdlib.___ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
             public static var shared: ExportedKotlinPackages.kotlinx.coroutines.CoroutineName.Key {
                 get {
                     return ExportedKotlinPackages.kotlinx.coroutines.CoroutineName.Key.__createClassWrapper(externalRCRef: kotlinx_coroutines_CoroutineName_Key_get())
@@ -1869,7 +1870,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels {
         }
     }
     @available(*, deprecated, message: "ConflatedBroadcastChannel is deprecated in the favour of SharedFlow and is no longer supported") @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
-    public final class ConflatedBroadcastChannel: KotlinRuntime.KotlinBase {
+    public final class ConflatedBroadcastChannel: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.channels.BroadcastChannel, ExportedKotlinPackages.kotlinx.coroutines.channels.__BroadcastChannel {
         @_spi(kotlinx$coroutines$DelicateCoroutinesApi) @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
         public var isClosedForSend: Swift.Bool {
             @_spi(kotlinx$coroutines$DelicateCoroutinesApi) @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
@@ -2235,7 +2236,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow {
     public protocol __StateFlow: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.coroutines.flow.__SharedFlow {
     }
     @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
-    open class AbstractFlow: KotlinRuntime.KotlinBase {
+    open class AbstractFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, ExportedKotlinPackages.kotlinx.coroutines.flow.__Flow {
         @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
         public final func collect(
             collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
@@ -3396,7 +3397,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
     public protocol __FusibleFlow: KotlinRuntimeSupport._KotlinBridgeable, ExportedKotlinPackages.kotlinx.coroutines.flow.__Flow {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    open class ChannelFlow: KotlinRuntime.KotlinBase {
+    open class ChannelFlow: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.FusibleFlow, ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.__FusibleFlow {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public final var capacity: Swift.Int32 {
             @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -3481,7 +3482,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal` {
         }
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public final class SendingCollector: KotlinRuntime.KotlinBase {
+    public final class SendingCollector: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector, ExportedKotlinPackages.kotlinx.coroutines.flow.__FlowCollector {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         public func emit(
             value: (any KotlinRuntimeSupport._KotlinBridgeable)?
@@ -3787,6 +3788,24 @@ extension ExportedKotlinPackages.kotlinx.coroutines.intrinsics {
     }
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects {
+    public enum SelectBuilder_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType.Unknown)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public enum SelectClause_SealedType: KotlinRuntimeSupport.SealedType {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
@@ -3825,6 +3844,66 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             }
         }
     }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectClause1_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectClause2_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public enum SelectInstance_SealedType: KotlinRuntimeSupport.SealedType {
+        case unknown(ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType.Unknown)
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        public struct Unknown: KotlinRuntimeSupport.SealedType {
+            public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance
+            init(
+                _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance
+            ) {
+                self.value = value
+            }
+        }
+        public var value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance {
+            get {
+                switch self {
+                case let .unknown(type): type.value
+                }
+            }
+        }
+    }
     public protocol SelectBuilder: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectBuilder {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
         func invoke(
@@ -3847,6 +3926,7 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             _ receiver: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2,
             block: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?) async throws -> (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Void
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectBuilder)
     public protocol _SelectBuilder {
@@ -3885,6 +3965,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol SelectClause1: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
         func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause1)
@@ -3896,6 +3978,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol SelectClause2: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause, ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
         @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
         func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause2)
@@ -3924,30 +4008,14 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects {
             clauseObject: any KotlinRuntimeSupport._KotlinBridgeable,
             result: (any KotlinRuntimeSupport._KotlinBridgeable)?
         ) -> Swift.Bool
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType
     }
     @objc(_ExportedKotlinPackages_kotlinx_coroutines_selects_SelectInstance)
     public protocol _SelectInstance {
     }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public protocol __SelectInstance: KotlinRuntimeSupport._KotlinBridgeable {
-    }
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public struct SelectClause1_SealedType: KotlinRuntimeSupport.SealedType {
-        public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
-        init(
-            _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
-        ) {
-            self.value = value
-        }
-    }
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
-    public struct SelectClause2_SealedType: KotlinRuntimeSupport.SealedType {
-        public let value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
-        init(
-            _ value: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
-        ) {
-            self.value = value
-        }
     }
     public static func select(
         builder: @escaping (any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder) -> Swift.Void
@@ -4249,6 +4317,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.CancellableContinuation wher
             return kotlinx_coroutines_CancellableContinuation_isCompleted_get(self.__externalRCRef())
         }
     }
+    public var context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_Continuation_context_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+        }
+    }
     public func cancel(
         cause: ExportedKotlinPackages.kotlin.Throwable?
     ) -> Swift.Bool {
@@ -4310,6 +4383,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.CancellableContinuation wher
         exception: ExportedKotlinPackages.kotlin.Throwable
     ) -> Swift.Void {
         return { kotlinx_coroutines_CancellableContinuation_resumeUndispatchedWithException__TypesOfArgumentsE__ExportedKotlinPackages_kotlinx_coroutines_CoroutineDispatcher_ExportedKotlinPackages_kotlin_Throwable__(self.__externalRCRef(), receiver.__externalRCRef(), exception.__externalRCRef()); return () }()
+    }
+    public func resumeWith(
+        result: ExportedKotlinPackages.kotlin.Result
+    ) -> Swift.Void {
+        return { kotlin_coroutines_Continuation_resumeWith__TypesOfArguments__ExportedKotlinPackages_kotlin_Result__(self.__externalRCRef(), result.__externalRCRef()); return () }()
     }
 }
 @_documentation(visibility: internal)
@@ -4387,6 +4465,9 @@ extension ExportedKotlinPackages.kotlinx.coroutines.ChildHandle where Self : Exp
     ) -> Swift.Bool {
         return kotlinx_coroutines_ChildHandle_childCancelled__TypesOfArguments__ExportedKotlinPackages_kotlin_Throwable__(self.__externalRCRef(), cause.__externalRCRef())
     }
+    public func dispose() -> Swift.Void {
+        return { kotlinx_coroutines_DisposableHandle_dispose(self.__externalRCRef()); return () }()
+    }
 }
 @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.ChildHandle") @_documentation(visibility: internal)
 package extension KotlinRuntimeSupport._KotlinExistentialPenBox {
@@ -4399,6 +4480,86 @@ extension ExportedKotlinPackages.kotlinx.coroutines.ChildHandle {
 }
 @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.ChildJob") @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.ChildJob where Self : ExportedKotlinPackages.kotlinx.coroutines.__ChildJob {
+    public var children: any ExportedKotlinPackages.kotlin.sequences.Sequence {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_children_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.sequences.Sequence.Type.self) as! any ExportedKotlinPackages.kotlin.sequences.Sequence
+        }
+    }
+    public var isActive: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isActive_get(self.__externalRCRef())
+        }
+    }
+    public var isCancelled: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCancelled_get(self.__externalRCRef())
+        }
+    }
+    public var isCompleted: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCompleted_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onJoin: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_onJoin_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var parent: (any ExportedKotlinPackages.kotlinx.coroutines.Job)? {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
+        }
+    }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func getCancellationException() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
+        return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_getCancellationException(self.__externalRCRef()))
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func invokeOnCompletion(
+        onCancelling: Swift.Bool,
+        invokeImmediately: Swift.Bool,
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__Swift_Bool_Swift_Bool_U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), onCancelling, invokeImmediately, Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func invokeOnCompletion(
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func join() async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Job_join(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func start() -> Swift.Bool {
+        return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
 }
 @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.ChildJob") @_documentation(visibility: internal)
 package extension KotlinRuntimeSupport._KotlinExistentialPenBox {
@@ -4411,6 +4572,52 @@ extension ExportedKotlinPackages.kotlinx.coroutines.ChildJob {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.CompletableDeferred where Self : ExportedKotlinPackages.kotlinx.coroutines.__CompletableDeferred {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onAwait: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Deferred_onAwait_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+        }
+    }
+    public var children: any ExportedKotlinPackages.kotlin.sequences.Sequence {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_children_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.sequences.Sequence.Type.self) as! any ExportedKotlinPackages.kotlin.sequences.Sequence
+        }
+    }
+    public var isActive: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isActive_get(self.__externalRCRef())
+        }
+    }
+    public var isCancelled: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCancelled_get(self.__externalRCRef())
+        }
+    }
+    public var isCompleted: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCompleted_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onJoin: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_onJoin_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var parent: (any ExportedKotlinPackages.kotlinx.coroutines.Job)? {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
+        }
+    }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     public func complete(
         value: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> Swift.Bool {
@@ -4420,6 +4627,60 @@ extension ExportedKotlinPackages.kotlinx.coroutines.CompletableDeferred where Se
         exception: ExportedKotlinPackages.kotlin.Throwable
     ) -> Swift.Bool {
         return kotlinx_coroutines_CompletableDeferred_completeExceptionally__TypesOfArguments__ExportedKotlinPackages_kotlin_Throwable__(self.__externalRCRef(), exception.__externalRCRef())
+    }
+    public func `await`() async throws -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Deferred_await(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public func getCompleted() -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlinx_coroutines_Deferred_getCompleted(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public func getCompletionExceptionOrNull() -> ExportedKotlinPackages.kotlin.Throwable? {
+        return { switch kotlinx_coroutines_Deferred_getCompletionExceptionOrNull(self.__externalRCRef()) { case nil: .none; case let res?: ExportedKotlinPackages.kotlin.Throwable.__createClassWrapper(externalRCRef: res); } }()
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func getCancellationException() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
+        return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_getCancellationException(self.__externalRCRef()))
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func invokeOnCompletion(
+        onCancelling: Swift.Bool,
+        invokeImmediately: Swift.Bool,
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__Swift_Bool_Swift_Bool_U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), onCancelling, invokeImmediately, Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func invokeOnCompletion(
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func join() async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Job_join(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func start() -> Swift.Bool {
+        return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @_documentation(visibility: internal)
@@ -4432,6 +4693,45 @@ extension ExportedKotlinPackages.kotlinx.coroutines.CompletableDeferred {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.CompletableJob where Self : ExportedKotlinPackages.kotlinx.coroutines.__CompletableJob {
+    public var children: any ExportedKotlinPackages.kotlin.sequences.Sequence {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_children_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.sequences.Sequence.Type.self) as! any ExportedKotlinPackages.kotlin.sequences.Sequence
+        }
+    }
+    public var isActive: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isActive_get(self.__externalRCRef())
+        }
+    }
+    public var isCancelled: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCancelled_get(self.__externalRCRef())
+        }
+    }
+    public var isCompleted: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCompleted_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onJoin: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_onJoin_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var parent: (any ExportedKotlinPackages.kotlinx.coroutines.Job)? {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
+        }
+    }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     public func complete() -> Swift.Bool {
         return kotlinx_coroutines_CompletableJob_complete(self.__externalRCRef())
     }
@@ -4439,6 +4739,47 @@ extension ExportedKotlinPackages.kotlinx.coroutines.CompletableJob where Self : 
         exception: ExportedKotlinPackages.kotlin.Throwable
     ) -> Swift.Bool {
         return kotlinx_coroutines_CompletableJob_completeExceptionally__TypesOfArguments__ExportedKotlinPackages_kotlin_Throwable__(self.__externalRCRef(), exception.__externalRCRef())
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func getCancellationException() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
+        return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_getCancellationException(self.__externalRCRef()))
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func invokeOnCompletion(
+        onCancelling: Swift.Bool,
+        invokeImmediately: Swift.Bool,
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__Swift_Bool_Swift_Bool_U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), onCancelling, invokeImmediately, Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func invokeOnCompletion(
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func join() async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Job_join(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func start() -> Swift.Bool {
+        return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @_documentation(visibility: internal)
@@ -4450,12 +4791,51 @@ extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlin
 extension ExportedKotlinPackages.kotlinx.coroutines.CompletableJob {
 }
 @_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext where Self : ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
+    public func _get(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        return { switch kotlin_coroutines_CoroutineContext_get__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element; } }()
+    }
+    public subscript(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> (any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element)? {
+        get {
+            _get(key: key)
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.coroutines.CoroutineContext where Self : ExportedKotlinPackages.kotlinx.coroutines.CoroutineDispatcher {
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+    }
+}
+@_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.CoroutineExceptionHandler where Self : ExportedKotlinPackages.kotlinx.coroutines.__CoroutineExceptionHandler {
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     public func handleException(
         context: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext,
         exception: ExportedKotlinPackages.kotlin.Throwable
     ) -> Swift.Void {
         return { kotlinx_coroutines_CoroutineExceptionHandler_handleException__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ExportedKotlinPackages_kotlin_Throwable__(self.__externalRCRef(), context.__externalRCRef(), exception.__externalRCRef()); return () }()
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @_documentation(visibility: internal)
@@ -4492,6 +4872,45 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Deferred where Self : Export
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Deferred_onAwait_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
         }
     }
+    public var children: any ExportedKotlinPackages.kotlin.sequences.Sequence {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_children_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.sequences.Sequence.Type.self) as! any ExportedKotlinPackages.kotlin.sequences.Sequence
+        }
+    }
+    public var isActive: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isActive_get(self.__externalRCRef())
+        }
+    }
+    public var isCancelled: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCancelled_get(self.__externalRCRef())
+        }
+    }
+    public var isCompleted: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCompleted_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onJoin: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_onJoin_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var parent: (any ExportedKotlinPackages.kotlinx.coroutines.Job)? {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
+        }
+    }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     public func `await`() async throws -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
         return try await withKotlinContinuation { continuation, exception, cancellation in
             let _: Bool = kotlinx_coroutines_Deferred_await(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
@@ -4504,6 +4923,47 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Deferred where Self : Export
     @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
     public func getCompletionExceptionOrNull() -> ExportedKotlinPackages.kotlin.Throwable? {
         return { switch kotlinx_coroutines_Deferred_getCompletionExceptionOrNull(self.__externalRCRef()) { case nil: .none; case let res?: ExportedKotlinPackages.kotlin.Throwable.__createClassWrapper(externalRCRef: res); } }()
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func getCancellationException() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
+        return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_getCancellationException(self.__externalRCRef()))
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func invokeOnCompletion(
+        onCancelling: Swift.Bool,
+        invokeImmediately: Swift.Bool,
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__Swift_Bool_Swift_Bool_U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), onCancelling, invokeImmediately, Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func invokeOnCompletion(
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func join() async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Job_join(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func start() -> Swift.Bool {
+        return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @_documentation(visibility: internal)
@@ -4613,6 +5073,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Job where Self : ExportedKot
             return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
         }
     }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     public func cancel(
         cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
     ) -> Swift.Void {
@@ -4642,6 +5107,17 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Job where Self : ExportedKot
     }
     public func start() -> Swift.Bool {
         return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @_documentation(visibility: internal)
@@ -4681,9 +5157,89 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Job {
 }
 @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.ParentJob") @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.ParentJob where Self : ExportedKotlinPackages.kotlinx.coroutines.__ParentJob {
+    public var children: any ExportedKotlinPackages.kotlin.sequences.Sequence {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_children_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.sequences.Sequence.Type.self) as! any ExportedKotlinPackages.kotlin.sequences.Sequence
+        }
+    }
+    public var isActive: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isActive_get(self.__externalRCRef())
+        }
+    }
+    public var isCancelled: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCancelled_get(self.__externalRCRef())
+        }
+    }
+    public var isCompleted: Swift.Bool {
+        get {
+            return kotlinx_coroutines_Job_isCompleted_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onJoin: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_onJoin_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var parent: (any ExportedKotlinPackages.kotlinx.coroutines.Job)? {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return { switch kotlinx_coroutines_Job_parent_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: res, conformsTo: ExportedKotlinPackages.kotlinx.coroutines.Job.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.Job; } }()
+        }
+    }
+    public var key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_key_get(self.__externalRCRef()), conformsTo: KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key.Type.self) as! any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+        }
+    }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public func getChildJobCancellationCause() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
         return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_ParentJob_getChildJobCancellationCause(self.__externalRCRef()))
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func getCancellationException() -> ExportedKotlinPackages.kotlinx.coroutines.CancellationException {
+        return ExportedKotlinPackages.kotlin.coroutines.cancellation.CancellationException.__createClassWrapper(externalRCRef: kotlinx_coroutines_Job_getCancellationException(self.__externalRCRef()))
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func invokeOnCompletion(
+        onCancelling: Swift.Bool,
+        invokeImmediately: Swift.Bool,
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__Swift_Bool_Swift_Bool_U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), onCancelling, invokeImmediately, Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func invokeOnCompletion(
+        handler: @escaping ExportedKotlinPackages.kotlinx.coroutines.CompletionHandler
+    ) -> any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_Job_invokeOnCompletion__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.DisposableHandle
+    }
+    public func join() async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_Job_join(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func start() -> Swift.Bool {
+        return kotlinx_coroutines_Job_start(self.__externalRCRef())
+    }
+    public func fold(
+        initial: (any KotlinRuntimeSupport._KotlinBridgeable)?,
+        operation: @escaping ((any KotlinRuntimeSupport._KotlinBridgeable)?, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch kotlin_coroutines_CoroutineContext_Element_fold__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__U20anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_ElementU29202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), initial.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((operation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>, any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Element) -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func minusKey(
+        key: any KotlinStdlib._ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key
+    ) -> any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_coroutines_CoroutineContext_Element_minusKey__TypesOfArguments__anyU20KotlinStdlib__ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Key__(self.__externalRCRef(), key.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
     }
 }
 @available(*, unavailable, message: "Unavailable type(s): ExportedKotlinPackages.kotlinx.coroutines.ParentJob") @_documentation(visibility: internal)
@@ -4711,6 +5267,20 @@ extension ExportedKotlinPackages.kotlinx.coroutines.Runnable {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.channels.BroadcastChannel where Self : ExportedKotlinPackages.kotlinx.coroutines.channels.__BroadcastChannel {
+    @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+    public var isClosedForSend: Swift.Bool {
+        @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+        get {
+            return kotlinx_coroutines_channels_SendChannel_isClosedForSend_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onSend: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_onSend_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+        }
+    }
     @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
     public func cancel(
         cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
@@ -4720,6 +5290,28 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels.BroadcastChannel wh
     @_spi(kotlinx$coroutines$ObsoleteCoroutinesApi)
     public func openSubscription() -> any ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_BroadcastChannel_openSubscription(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.channels.ReceiveChannel
+    }
+    public func close(
+        cause: ExportedKotlinPackages.kotlin.Throwable?
+    ) -> Swift.Bool {
+        return kotlinx_coroutines_channels_SendChannel_close__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_Throwable___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func invokeOnClose(
+        handler: @escaping (ExportedKotlinPackages.kotlin.Throwable?) -> Swift.Void
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_channels_SendChannel_invokeOnClose__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+    }
+    public func send(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_channels_SendChannel_send__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func trySend(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult {
+        return ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult.__createClassWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_trySend__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil))
     }
 }
 @_documentation(visibility: internal)
@@ -4732,6 +5324,88 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels.BroadcastChannel {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.channels.Channel where Self : ExportedKotlinPackages.kotlinx.coroutines.channels.__Channel {
+    @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+    public var isClosedForSend: Swift.Bool {
+        @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+        get {
+            return kotlinx_coroutines_channels_SendChannel_isClosedForSend_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onSend: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_onSend_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+        }
+    }
+    @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+    public var isClosedForReceive: Swift.Bool {
+        @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+        get {
+            return kotlinx_coroutines_channels_ReceiveChannel_isClosedForReceive_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public var isEmpty: Swift.Bool {
+        @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+        get {
+            return kotlinx_coroutines_channels_ReceiveChannel_isEmpty_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onReceive: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_ReceiveChannel_onReceive_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onReceiveCatching: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_ReceiveChannel_onReceiveCatching_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1
+        }
+    }
+    public func close(
+        cause: ExportedKotlinPackages.kotlin.Throwable?
+    ) -> Swift.Bool {
+        return kotlinx_coroutines_channels_SendChannel_close__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_Throwable___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func invokeOnClose(
+        handler: @escaping (ExportedKotlinPackages.kotlin.Throwable?) -> Swift.Void
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_channels_SendChannel_invokeOnClose__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+    }
+    public func send(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_channels_SendChannel_send__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func trySend(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult {
+        return ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult.__createClassWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_trySend__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil))
+    }
+    public func cancel(
+        cause: ExportedKotlinPackages.kotlinx.coroutines.CancellationException?
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_channels_ReceiveChannel_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    public func receive() async throws -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_channels_ReceiveChannel_receive(self.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func receiveCatching() async throws -> ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_channels_ReceiveChannel_receiveCatching(self.__externalRCRef(), Unmanaged.passRetained((continuation as (ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func tryReceive() -> ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult {
+        return ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult.__createClassWrapper(externalRCRef: kotlinx_coroutines_channels_ReceiveChannel_tryReceive(self.__externalRCRef()))
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.channels._Channel {
@@ -4767,6 +5441,47 @@ extension ExportedKotlinPackages.kotlinx.coroutines.channels.ProducerScope where
         get {
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_ProducerScope_channel_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.channels.SendChannel.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.channels.SendChannel
         }
+    }
+    public var coroutineContext: any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext {
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_CoroutineScope_coroutineContext_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.coroutines.CoroutineContext.Type.self) as! any ExportedKotlinPackages.kotlin.coroutines.CoroutineContext
+        }
+    }
+    @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+    public var isClosedForSend: Swift.Bool {
+        @_spi(kotlinx$coroutines$DelicateCoroutinesApi)
+        get {
+            return kotlinx_coroutines_channels_SendChannel_isClosedForSend_get(self.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var onSend: any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_onSend_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2
+        }
+    }
+    public func close(
+        cause: ExportedKotlinPackages.kotlin.Throwable?
+    ) -> Swift.Bool {
+        return kotlinx_coroutines_channels_SendChannel_close__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_Throwable___(self.__externalRCRef(), cause.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func invokeOnClose(
+        handler: @escaping (ExportedKotlinPackages.kotlin.Throwable?) -> Swift.Void
+    ) -> Swift.Void {
+        return { kotlinx_coroutines_channels_SendChannel_invokeOnClose__TypesOfArguments__U28Swift_Optional_ExportedKotlinPackages_kotlin_Throwable_U29202D_U20Swift_Void__(self.__externalRCRef(), Unmanaged.passRetained((handler as (Swift.Optional<ExportedKotlinPackages.kotlin.Throwable>) -> Swift.Void) as AnyObject).toOpaque()); return () }()
+    }
+    public func send(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_channels_SendChannel_send__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func trySend(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult {
+        return ExportedKotlinPackages.kotlinx.coroutines.channels.ChannelResult.__createClassWrapper(externalRCRef: kotlinx_coroutines_channels_SendChannel_trySend__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil))
     }
 }
 @_documentation(visibility: internal)
@@ -4969,6 +5684,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.MutableSharedFlow where
             return KotlinCoroutineSupport._KotlinTypedStateFlowImpl<Swift.Int32>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_MutableSharedFlow_subscriptionCount_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow, Swift.Int32.Type.self)
         }
     }
+    public var replayCache: [(any KotlinRuntimeSupport._KotlinBridgeable)?] {
+        get {
+            return kotlinx_coroutines_flow_SharedFlow_replayCache_get(self.__externalRCRef()) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
+        }
+    }
     public func emit(
         value: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) async throws -> Swift.Void {
@@ -4984,6 +5704,13 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.MutableSharedFlow where
         value: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> Swift.Bool {
         return kotlinx_coroutines_flow_MutableSharedFlow_tryEmit__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func collect(
+        collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
+    ) async throws -> Swift.Never {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_flow_SharedFlow_collect__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Never) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -5008,11 +5735,44 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.MutableStateFlow where 
             return { kotlinx_coroutines_flow_MutableStateFlow_value_set__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), newValue.map { it in it.__externalRCRef() } ?? nil); return () }()
         }
     }
+    public var replayCache: [(any KotlinRuntimeSupport._KotlinBridgeable)?] {
+        get {
+            return kotlinx_coroutines_flow_SharedFlow_replayCache_get(self.__externalRCRef()) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
+        }
+    }
+    public var subscriptionCount: any KotlinCoroutineSupport.KotlinTypedStateFlow<Swift.Int32> {
+        get {
+            return KotlinCoroutineSupport._KotlinTypedStateFlowImpl<Swift.Int32>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_MutableSharedFlow_subscriptionCount_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow, Swift.Int32.Type.self)
+        }
+    }
     public func compareAndSet(
         expect: (any KotlinRuntimeSupport._KotlinBridgeable)?,
         update: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> Swift.Bool {
         return kotlinx_coroutines_flow_MutableStateFlow_compareAndSet__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), expect.map { it in it.__externalRCRef() } ?? nil, update.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func collect(
+        collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
+    ) async throws -> Swift.Never {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_flow_SharedFlow_collect__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Never) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    public func emit(
+        value: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_flow_MutableSharedFlow_emit__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil, Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
+    @_spi(kotlinx$coroutines$ExperimentalCoroutinesApi)
+    public func resetReplayCache() -> Swift.Void {
+        return { kotlinx_coroutines_flow_MutableSharedFlow_resetReplayCache(self.__externalRCRef()); return () }()
+    }
+    public func tryEmit(
+        value: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlinx_coroutines_flow_MutableSharedFlow_tryEmit__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil)
     }
 }
 @_documentation(visibility: internal)
@@ -5070,6 +5830,18 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.StateFlow where Self : 
             return { switch kotlinx_coroutines_flow_StateFlow_value_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
         }
     }
+    public var replayCache: [(any KotlinRuntimeSupport._KotlinBridgeable)?] {
+        get {
+            return kotlinx_coroutines_flow_SharedFlow_replayCache_get(self.__externalRCRef()) as! Swift.Array<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>
+        }
+    }
+    public func collect(
+        collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
+    ) async throws -> Swift.Never {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_flow_SharedFlow_collect__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Never) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.flow._StateFlow {
@@ -5088,6 +5860,13 @@ extension ExportedKotlinPackages.kotlinx.coroutines.flow.`internal`.FusibleFlow 
         onBufferOverflow: ExportedKotlinPackages.kotlinx.coroutines.channels.BufferOverflow
     ) -> any KotlinCoroutineSupport.KotlinTypedFlow<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>> {
         return KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlinx_coroutines_flow_internal_FusibleFlow_fuse__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext_Swift_Int32_ExportedKotlinPackages_kotlinx_coroutines_channels_BufferOverflow__(self.__externalRCRef(), context.__externalRCRef(), capacity, onBufferOverflow.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, KotlinRuntimeSupport._KotlinBridgeable.Type.self)
+    }
+    public func collect(
+        collector: any ExportedKotlinPackages.kotlinx.coroutines.flow.FlowCollector
+    ) async throws -> Swift.Void {
+        return try await withKotlinContinuation { continuation, exception, cancellation in
+            let _: Bool = kotlinx_coroutines_flow_Flow_collect__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_coroutines_flow_FlowCollector__(self.__externalRCRef(), collector.__externalRCRef(), Unmanaged.passRetained((continuation as (Swift.Void) -> Swift.Void) as AnyObject).toOpaque(), Unmanaged.passRetained((exception as (Swift.Optional<Swift.Error>) -> Swift.Void) as AnyObject).toOpaque(), cancellation.__externalRCRef())
+        }
     }
 }
 @_documentation(visibility: internal)
@@ -5183,6 +5962,11 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder where 
     ) -> Swift.Void {
         return { kotlinx_coroutines_selects_SelectBuilder_invoke__TypesOfArgumentsE__anyU20ExportedKotlinPackages_kotlinx_coroutines_selects_SelectClause2_U28Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable_U2920asyncU20throwsU202D_U20Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), receiver.__externalRCRef(), Unmanaged.passRetained((block as (Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) async throws -> Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>) as AnyObject).toOpaque()); return () }()
     }
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectBuilder_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectBuilder {
@@ -5234,8 +6018,8 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause where S
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
         switch self {
         case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0: .selectClause0(value.sealedType())
-        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1: .selectClause1(.init(value))
-        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2: .selectClause2(.init(value))
+        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1: .selectClause1(value.sealedType())
+        case let value as ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2: .selectClause2(value.sealedType())
         default: fatalError("missing sealedType for \(self)")
         }
     }
@@ -5250,6 +6034,13 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 where Self : ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause0 {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var clauseObject: any KotlinRuntimeSupport._KotlinBridgeable {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: kotlinx_coroutines_selects_SelectClause_clauseObject_get(self.__externalRCRef()))
+        }
+    }
     @_spi(kotlinx$coroutines$InternalCoroutinesApi)
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0_SealedType {
         switch self {
@@ -5271,6 +6062,19 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause0 {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 where Self : ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause1 {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var clauseObject: any KotlinRuntimeSupport._KotlinBridgeable {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: kotlinx_coroutines_selects_SelectClause_clauseObject_get(self.__externalRCRef()))
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
@@ -5279,13 +6083,26 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1, ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause1 where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause1 {
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause1 {
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
-        .selectClause1(.init(self))
+        .selectClause1(sealedType())
     }
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 where Self : ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause2 {
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public var clauseObject: any KotlinRuntimeSupport._KotlinBridgeable {
+        @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+        get {
+            return KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: kotlinx_coroutines_selects_SelectClause_clauseObject_get(self.__externalRCRef()))
+        }
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
+    }
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
@@ -5294,9 +6111,9 @@ extension KotlinRuntimeSupport._KotlinExistentialPenBox: ExportedKotlinPackages.
 extension KotlinRuntimeSupport._KotlinExistential: ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2, ExportedKotlinPackages.kotlinx.coroutines.selects.__SelectClause2 where Wrapped : ExportedKotlinPackages.kotlinx.coroutines.selects._SelectClause2 {
 }
 extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause2 {
-    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi) @_disfavoredOverload
     public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectClause_SealedType {
-        .selectClause2(.init(self))
+        .selectClause2(sealedType())
     }
 }
 @_documentation(visibility: internal)
@@ -5326,6 +6143,12 @@ extension ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance where
         result: (any KotlinRuntimeSupport._KotlinBridgeable)?
     ) -> Swift.Bool {
         return kotlinx_coroutines_selects_SelectInstance_trySelect__TypesOfArguments__anyU20KotlinRuntimeSupport__KotlinBridgeable_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), clauseObject.__externalRCRef(), result.map { it in it.__externalRCRef() } ?? nil)
+    }
+    @_spi(kotlinx$coroutines$InternalCoroutinesApi)
+    public func sealedType() -> ExportedKotlinPackages.kotlinx.coroutines.selects.SelectInstance_SealedType {
+        switch self {
+        default: .unknown(.init(self))
+        }
     }
 }
 @_documentation(visibility: internal)

@@ -63,7 +63,7 @@ class TestSirSession(
         SirTrampolineDeclarationsProviderImpl(sirSession, null)
 
     override val bridgeProvider: SirBridgeProvider
-        get() = SirBridgeProviderImpl(this, SirTypeNamer())
+        get() = SirBridgeProviderImpl(this, SirTypeNamer(), emptyMap())
 }
 
 inline fun <R> translate(

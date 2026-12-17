@@ -569,16 +569,6 @@ public fun kotlinx_serialization_encoding_AbstractDecoder_endStructure__TypesOfA
     return run<Unit> { _result }
 }
 
-@ImportedBridge("kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get__reverse_swift")
-internal external fun kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get__reverse_swift(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
-
-@BindReverseBridgeToMethod(kotlinx.serialization.encoding.AbstractDecoder::class, "<get-serializersModule>")
-public fun kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get__reverse(self: kotlinx.serialization.encoding.AbstractDecoder): kotlinx.serialization.modules.SerializersModule {
-    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
-    val _result = kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get__reverse_swift(__self)
-    return kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as kotlinx.serialization.modules.SerializersModule
-}
-
 @ImportedBridge("kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32____reverse_swift")
 internal external fun kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32____reverse_swift(self: kotlin.native.internal.NativePtr, descriptor: kotlin.native.internal.NativePtr, collectionSize: Int): kotlin.native.internal.NativePtr
 
@@ -815,16 +805,6 @@ public fun kotlinx_serialization_encoding_AbstractEncoder_endStructure__TypesOfA
     val __descriptor = kotlin.native.internal.ref.createRetainedExternalRCRef(descriptor)
     val _result = kotlinx_serialization_encoding_AbstractEncoder_endStructure__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor____reverse_swift(__self, __descriptor)
     return run<Unit> { _result }
-}
-
-@ImportedBridge("kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get__reverse_swift")
-internal external fun kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get__reverse_swift(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr
-
-@BindReverseBridgeToMethod(kotlinx.serialization.encoding.AbstractEncoder::class, "<get-serializersModule>")
-public fun kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get__reverse(self: kotlinx.serialization.encoding.AbstractEncoder): kotlinx.serialization.modules.SerializersModule {
-    val __self = kotlin.native.internal.ref.createRetainedExternalRCRef(self)
-    val _result = kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get__reverse_swift(__self)
-    return kotlin.native.internal.ref.dereferenceExternalRCRef(_result) as kotlinx.serialization.modules.SerializersModule
 }
 
 @ImportedBridge("kotlinx_serialization_encoding_AbstractEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32____reverse_swift")
@@ -3305,14 +3285,6 @@ public fun kotlinx_serialization_encoding_AbstractDecoder_init_initialize__Types
     return true
 }
 
-@ExportedBridge("kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get")
-@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
-public fun kotlinx_serialization_encoding_AbstractDecoder_serializersModule_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as kotlinx.serialization.encoding.AbstractDecoder
-    val _result = __self.serializersModule
-    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
-}
-
 @ExportedBridge("kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__")
 public fun kotlinx_serialization_encoding_AbstractEncoder_beginCollection__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__(self: kotlin.native.internal.NativePtr, descriptor: kotlin.native.internal.NativePtr, collectionSize: Int): kotlin.native.internal.NativePtr {
     val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as kotlinx.serialization.encoding.AbstractEncoder
@@ -3838,14 +3810,6 @@ public fun kotlinx_serialization_encoding_AbstractEncoder_init_initialize__Types
     val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
     kotlin.native.internal.initInstance(____kt, kotlinx.serialization.encoding.AbstractEncoder())
     return true
-}
-
-@ExportedBridge("kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get")
-@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
-public fun kotlinx_serialization_encoding_AbstractEncoder_serializersModule_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
-    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as kotlinx.serialization.encoding.AbstractEncoder
-    val _result = __self.serializersModule
-    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
 }
 
 @ExportedBridge("kotlinx_serialization_encoding_AbstractEncoder_shouldEncodeElementDefault__TypesOfArguments__anyU20ExportedKotlinPackages_kotlinx_serialization_descriptors_SerialDescriptor_Swift_Int32__")

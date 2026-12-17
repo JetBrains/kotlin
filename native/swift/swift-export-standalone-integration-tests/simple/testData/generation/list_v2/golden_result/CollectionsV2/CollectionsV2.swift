@@ -1,13 +1,14 @@
 @_implementationOnly import KotlinBridges_CollectionsV2
+@_implementationOnly import KotlinBridges_KotlinStdlib
 import KotlinRuntime
 import KotlinRuntimeSupport
 import KotlinStdlib
 
-public protocol MyListImpl_Typed<Element>: KotlinRuntimeSupport.TypedList {
+public protocol MyListImpl_Typed<Element>: ExportedKotlinPackages.kotlin.collections.List_Typed {
 }
-public protocol MyMutableListImpl_Typed<Element>: KotlinRuntimeSupport.TypedMutableList, CollectionsV2.MyListImpl_Typed {
+public protocol MyMutableListImpl_Typed<Element>: CollectionsV2.MyListImpl_Typed, ExportedKotlinPackages.kotlin.collections.MutableList_Typed {
 }
-open class MyListImpl: KotlinRuntime.KotlinBase {
+open class MyListImpl: KotlinRuntime.KotlinBase, ExportedKotlinPackages.kotlin.collections.List, ExportedKotlinPackages.kotlin.collections.__List {
     open var size: Swift.Int32 {
         get {
             if Self.self == CollectionsV2.MyListImpl.self {
@@ -134,7 +135,7 @@ open class MyListImpl: KotlinRuntime.KotlinBase {
         }
     }
 }
-public final class MyMutableListImpl: CollectionsV2.MyListImpl {
+public final class MyMutableListImpl: CollectionsV2.MyListImpl, ExportedKotlinPackages.kotlin.collections.MutableList, ExportedKotlinPackages.kotlin.collections.__MutableList {
     public override var size: Swift.Int32 {
         get {
             return MyMutableListImpl_size_get(self.__externalRCRef())
@@ -305,6 +306,164 @@ public func testMyMutableListImplInt(
     l: any CollectionsV2.MyMutableListImpl_Typed<Swift.Int32>
 ) -> any CollectionsV2.MyMutableListImpl_Typed<Swift.Int32> {
     return CollectionsV2.MyMutableListImpl_TypedImpl<Swift.Int32>(rawList: CollectionsV2.MyMutableListImpl.__createClassWrapper(externalRCRef: __root___testMyMutableListImplInt__TypesOfArguments__anyU20CollectionsV2_MyMutableListImpl_Typed_Swift_Int32___(l.__rawCollection.__externalRCRef())), conformsTo: { $0 is Swift.Int32 })
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyListImpl {
+    public func contains(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_Collection_contains__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public static func ~=(
+        this: Self,
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this.contains(element: element)
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyListImpl {
+    public func containsAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_Collection_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyListImpl {
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_collections_Collection_isEmpty(self.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyListImpl {
+    public func iterator() -> any ExportedKotlinPackages.kotlin.collections.Iterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_Collection_iterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.Iterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.Iterator
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyListImpl {
+    public var size: Swift.Int32 {
+        get {
+            return kotlin_collections_Collection_size_get(self.__externalRCRef())
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyMutableListImpl {
+    public func contains(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_Collection_contains__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public static func ~=(
+        this: Self,
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this.contains(element: element)
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyMutableListImpl {
+    public func containsAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_Collection_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyMutableListImpl {
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_collections_Collection_isEmpty(self.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyMutableListImpl {
+    public func iterator() -> any ExportedKotlinPackages.kotlin.collections.Iterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_Collection_iterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.Iterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.Iterator
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.Collection where Self : CollectionsV2.MyMutableListImpl {
+    public var size: Swift.Int32 {
+        get {
+            return kotlin_collections_Collection_size_get(self.__externalRCRef())
+        }
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    @discardableResult
+    public func add(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_MutableCollection_add__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    @discardableResult
+    public func addAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_MutableCollection_addAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    public func clear() -> Swift.Void {
+        return { kotlin_collections_MutableCollection_clear(self.__externalRCRef()); return () }()
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    @discardableResult
+    public func remove(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_MutableCollection_remove__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    @discardableResult
+    public func removeAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_MutableCollection_removeAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : CollectionsV2.MyMutableListImpl {
+    @discardableResult
+    public func retainAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_MutableCollection_retainAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableList where Self : CollectionsV2.MyMutableListImpl {
+    public func listIterator() -> any ExportedKotlinPackages.kotlin.collections.MutableListIterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableList_listIterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableListIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableListIterator
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableList where Self : CollectionsV2.MyMutableListImpl {
+    public func listIterator(
+        index: Swift.Int32
+    ) -> any ExportedKotlinPackages.kotlin.collections.MutableListIterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableList_listIterator__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableListIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableListIterator
+    }
+}
+@_documentation(visibility: internal)
+extension ExportedKotlinPackages.kotlin.collections.MutableList where Self : CollectionsV2.MyMutableListImpl {
+    public func subList(
+        fromIndex: Swift.Int32,
+        toIndex: Swift.Int32
+    ) -> any ExportedKotlinPackages.kotlin.collections.MutableList_Typed<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>> {
+        return ExportedKotlinPackages.kotlin.collections.MutableList_TypedImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>(rawList: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableList_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), fromIndex, toIndex), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableList.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableList, conformsTo: { $0 is any KotlinRuntimeSupport._KotlinBridgeable })
+    }
 }
 extension CollectionsV2.MyListImpl_Typed {
     public var rawList: CollectionsV2.MyListImpl {

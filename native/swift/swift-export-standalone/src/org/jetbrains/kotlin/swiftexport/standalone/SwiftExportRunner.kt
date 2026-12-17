@@ -168,10 +168,11 @@ private fun translateModules(
         platformLibraries = config.platformLibsInputModule,
         cinteropReexportLibraries = cinteropReexportLibs,
     )
+    val bridgeModuleNames = allModules.associate { (val name, val config) -> name to config.bridgeModuleName }
     kaModules.use { kaModules ->
         val explicitModulesTranslationResults = allModules
             .filter { it.config.exportMode == SwiftModuleExportMode.Full }
-            .map { translateModulePublicApi(it, kaModules, config) }
+            .map { translateModulePublicApi(it, kaModules, config, bridgeModuleNames) }
         val transitiveExportRoots = allModules
             .filterNot { it.config.exportMode == SwiftModuleExportMode.Full }
             .mapNotNull { kaModules.inputsToModules[it] }
@@ -179,7 +180,7 @@ private fun translateModules(
                 explicitModulesTranslationResults
                     .flatMap { it.externalTypeDeclarationReferences[inputModule] ?: emptyList() }
             }
-        val transitiveModulesTranslationResults = translateCrossReferencingModulesTransitively(transitiveExportRoots, kaModules, config)
+        val transitiveModulesTranslationResults = translateCrossReferencingModulesTransitively(transitiveExportRoots, kaModules, config, bridgeModuleNames)
         return explicitModulesTranslationResults + transitiveModulesTranslationResults
     }
 }

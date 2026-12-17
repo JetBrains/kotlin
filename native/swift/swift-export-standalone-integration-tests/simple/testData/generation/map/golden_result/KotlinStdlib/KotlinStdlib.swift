@@ -126,6 +126,11 @@ extension ExportedKotlinPackages.kotlin.collections.Map {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self : ExportedKotlinPackages.kotlin.collections.__MutableCollection {
+    public var size: Swift.Int32 {
+        get {
+            return kotlin_collections_Collection_size_get(self.__externalRCRef())
+        }
+    }
     @discardableResult
     public func add(
         element: (any KotlinRuntimeSupport._KotlinBridgeable)?
@@ -140,6 +145,14 @@ extension ExportedKotlinPackages.kotlin.collections.MutableCollection where Self
     }
     public func clear() -> Swift.Void {
         return { kotlin_collections_MutableCollection_clear(self.__externalRCRef()); return () }()
+    }
+    public func containsAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_Collection_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_collections_Collection_isEmpty(self.__externalRCRef())
     }
     public func iterator() -> any ExportedKotlinPackages.kotlin.collections.MutableIterator {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableCollection_iterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableIterator
@@ -193,6 +206,11 @@ extension ExportedKotlinPackages.kotlin.collections.MutableMap where Self : Expo
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableMap_keys_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableSet.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableSet
         }
     }
+    public var size: Swift.Int32 {
+        get {
+            return kotlin_collections_Map_size_get(self.__externalRCRef())
+        }
+    }
     public var values: any ExportedKotlinPackages.kotlin.collections.MutableCollection {
         get {
             return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableMap_values_get(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableCollection.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableCollection
@@ -200,6 +218,19 @@ extension ExportedKotlinPackages.kotlin.collections.MutableMap where Self : Expo
     }
     public func clear() -> Swift.Void {
         return { kotlin_collections_MutableMap_clear(self.__externalRCRef()); return () }()
+    }
+    public func containsKey(
+        key: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_Map_containsKey__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), key.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func containsValue(
+        value: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return kotlin_collections_Map_containsValue__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), value.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_collections_Map_isEmpty(self.__externalRCRef())
     }
     @discardableResult
     public func put(
@@ -225,6 +256,11 @@ extension ExportedKotlinPackages.kotlin.collections.MutableMap {
 }
 @_documentation(visibility: internal)
 extension ExportedKotlinPackages.kotlin.collections.MutableSet where Self : ExportedKotlinPackages.kotlin.collections.__MutableSet {
+    public var size: Swift.Int32 {
+        get {
+            return kotlin_collections_Set_size_get(self.__externalRCRef())
+        }
+    }
     @discardableResult
     public func add(
         element: (any KotlinRuntimeSupport._KotlinBridgeable)?
@@ -239,6 +275,14 @@ extension ExportedKotlinPackages.kotlin.collections.MutableSet where Self : Expo
     }
     public func clear() -> Swift.Void {
         return { kotlin_collections_MutableSet_clear(self.__externalRCRef()); return () }()
+    }
+    public func containsAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return kotlin_collections_Set_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+    public func isEmpty() -> Swift.Bool {
+        return kotlin_collections_Set_isEmpty(self.__externalRCRef())
     }
     public func iterator() -> any ExportedKotlinPackages.kotlin.collections.MutableIterator {
         return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: kotlin_collections_MutableSet_iterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableIterator
@@ -313,6 +357,16 @@ extension KotlinStdlib._ExportedKotlinPackages_kotlin_collections_Map_Entry {
 }
 @_documentation(visibility: internal)
 extension KotlinStdlib._ExportedKotlinPackages_kotlin_collections_MutableMap_MutableEntry where Self : KotlinStdlib.___ExportedKotlinPackages_kotlin_collections_MutableMap_MutableEntry {
+    public var key: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch kotlin_collections_Map_Entry_key_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    public var value: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch kotlin_collections_Map_Entry_value_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
     @discardableResult
     public func setValue(
         newValue: (any KotlinRuntimeSupport._KotlinBridgeable)?

@@ -158,6 +158,9 @@ extension edge_cases.InterfaceB where Self : edge_cases.__InterfaceB {
     public func bar() -> Swift.Void {
         return { InterfaceB_bar(self.__externalRCRef()); return () }()
     }
+    public func foo() -> Swift.Void {
+        return { InterfaceA_foo(self.__externalRCRef()); return () }()
+    }
 }
 extension edge_cases.InterfaceB {
 }
