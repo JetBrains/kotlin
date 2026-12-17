@@ -26,7 +26,7 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
     override val LightNode.elementType: SyntaxElementType
         get() = tree.getType(this)
 
-    override fun SyntaxElementType.typeToTokenId(): SyntaxId = syntaxId
+    override fun SyntaxElementType.typeToSyntaxId(): SyntaxId = syntaxId
 
     override fun LightNode.toFirSourceElement(kind: KtFakeSourceElementKind?): KtSourceElement {
         return KmpSourceElement(this, tree, kind = kind ?: KtRealSourceElementKind)
@@ -42,9 +42,8 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
     override val LightNode.asText: String
         get() = tree.getText(this).toString()
 
-    override fun LightNode.getParent(): LightNode? {
-        return tree.getParent(this)
-    }
+    override val LightNode.parent: LightNode?
+        get() = tree.getParent(this)
 
     override fun LightNode.getChildren(): List<LightNode> {
         return tree.getChildren(this)
