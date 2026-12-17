@@ -1,0 +1,193 @@
+FILE: superBuilderDataClass.kt
+    @R|lombok/experimental/SuperBuilder|() public open class Entity : R|kotlin/Any| {
+        public constructor(id: R|kotlin/Long|): R|Entity| {
+            super<R|kotlin/Any|>()
+        }
+
+        public open val id: R|kotlin/Long| = R|<local>/id|
+            public get(): R|kotlin/Long|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Entity.EntityBuilder<*, *>|
+
+            private constructor(): R|Entity.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class EntityBuilder<C : R|Entity|, B : R|Entity.EntityBuilder<C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun id(id: R|kotlin/Long|): R|B|
+
+            protected open var id: R|kotlin/Long|
+                protected get(): R|kotlin/Long|
+                protected set(value: R|kotlin/Long|): R|kotlin/Unit|
+
+            internal constructor<C : R|Entity|, B : R|Entity.EntityBuilder<C, B>|>(): R|Entity.EntityBuilder<C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        private final class EntityBuilderImpl : R|Entity.EntityBuilder<Entity, Entity.EntityBuilderImpl>| {
+            protected final override fun self(): R|Entity.EntityBuilderImpl|
+
+            public final override fun build(): R|Entity|
+
+            internal constructor(): R|Entity.EntityBuilderImpl| {
+                super<R|Entity.EntityBuilder<Entity, Entity.EntityBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public final data class User : R|Entity| {
+        public constructor(id: R|kotlin/Long|, name: R|kotlin/String|, email: R|kotlin/String|): R|User| {
+            super<R|Entity|>(R|<local>/id|)
+        }
+
+        public open override val id: R|kotlin/Long| = R|<local>/id|
+            public get(): R|kotlin/Long|
+
+        public final val name: R|kotlin/String| = R|<local>/name|
+            public get(): R|kotlin/String|
+
+        public final val email: R|kotlin/String| = R|<local>/email|
+            public get(): R|kotlin/String|
+
+        public final operator fun component1(): R|kotlin/Long|
+
+        public final operator fun component2(): R|kotlin/String|
+
+        public final operator fun component3(): R|kotlin/String|
+
+        public final fun copy(id: R|kotlin/Long| = this@R|/User|.R|/User.id|, name: R|kotlin/String| = this@R|/User|.R|/User.name|, email: R|kotlin/String| = this@R|/User|.R|/User.email|): R|User|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|User.UserBuilder<*, *>|
+
+            private constructor(): R|User.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class UserBuilder<C : R|User|, B : R|User.UserBuilder<C, B>|> : R|Entity.EntityBuilder<C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun id(id: R|kotlin/Long|): R|B|
+
+            protected open var id: R|kotlin/Long|
+                protected get(): R|kotlin/Long|
+                protected set(value: R|kotlin/Long|): R|kotlin/Unit|
+
+            public open fun name(name: R|kotlin/String|): R|B|
+
+            protected open var name: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            public open fun email(email: R|kotlin/String|): R|B|
+
+            protected open var email: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            internal constructor<C : R|User|, B : R|User.UserBuilder<C, B>|>(): R|User.UserBuilder<C, B>| {
+                super<R|Entity.EntityBuilder<C, B>|>()
+            }
+
+        }
+
+        private final class UserBuilderImpl : R|User.UserBuilder<User, User.UserBuilderImpl>| {
+            protected final override fun self(): R|User.UserBuilderImpl|
+
+            public final override fun build(): R|User|
+
+            internal constructor(): R|User.UserBuilderImpl| {
+                super<R|User.UserBuilder<User, User.UserBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|(toBuilder = Boolean(true) [evaluated = Boolean(true)]) public final data class Standalone : R|kotlin/Any| {
+        public constructor(x: R|kotlin/Int|, y: R|kotlin/String|): R|Standalone| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val x: R|kotlin/Int| = R|<local>/x|
+            public get(): R|kotlin/Int|
+
+        public final val y: R|kotlin/String| = R|<local>/y|
+            public get(): R|kotlin/String|
+
+        public final operator fun component1(): R|kotlin/Int|
+
+        public final operator fun component2(): R|kotlin/String|
+
+        public final fun copy(x: R|kotlin/Int| = this@R|/Standalone|.R|/Standalone.x|, y: R|kotlin/String| = this@R|/Standalone|.R|/Standalone.y|): R|Standalone|
+
+        public open fun toBuilder(): R|Standalone.StandaloneBuilder<*, *>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Standalone.StandaloneBuilder<*, *>|
+
+            private constructor(): R|Standalone.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class StandaloneBuilder<C : R|Standalone|, B : R|Standalone.StandaloneBuilder<C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun x(x: R|kotlin/Int|): R|B|
+
+            protected open var x: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            public open fun y(y: R|kotlin/String|): R|B|
+
+            protected open var y: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            internal constructor<C : R|Standalone|, B : R|Standalone.StandaloneBuilder<C, B>|>(): R|Standalone.StandaloneBuilder<C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        private final class StandaloneBuilderImpl : R|Standalone.StandaloneBuilder<Standalone, Standalone.StandaloneBuilderImpl>| {
+            protected final override fun self(): R|Standalone.StandaloneBuilderImpl|
+
+            public final override fun build(): R|Standalone|
+
+            internal constructor(): R|Standalone.StandaloneBuilderImpl| {
+                super<R|Standalone.StandaloneBuilder<Standalone, Standalone.StandaloneBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval user: R|User| = Q|User(.<companion>)|.R|/User.Companion.builder|().R|SubstitutionOverride</User.UserBuilder.id: R|CapturedType(*)|>|(Long(1)).R|SubstitutionOverride</User.UserBuilder.name: R|CapturedType(*)|>|(String(Ann)).R|SubstitutionOverride</User.UserBuilder.email: R|CapturedType(*)|>|(String(ann@example.com)).R|SubstitutionOverride</User.UserBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Long|>(Long(1), R|<local>/user|.R|/User.id|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(Ann), R|<local>/user|.R|/User.name|)
+        R|kotlin/test/assertEquals|<R|User|>(R|/User.User|(Long(1), String(Ann), String(ann@example.com)), R|<local>/user|)
+        lval standalone: R|Standalone| = Q|Standalone(.<companion>)|.R|/Standalone.Companion.builder|().R|SubstitutionOverride</Standalone.StandaloneBuilder.x: R|CapturedType(*)|>|(Int(1)).R|SubstitutionOverride</Standalone.StandaloneBuilder.y: R|CapturedType(*)|>|(String(y)).R|SubstitutionOverride</Standalone.StandaloneBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|Standalone|>(R|/Standalone.Standalone|(Int(1), String(y)), R|<local>/standalone|)
+        R|kotlin/test/assertEquals|<R|Standalone|>(R|/Standalone.Standalone|(Int(2), String(y)), R|<local>/standalone|.R|/Standalone.toBuilder|().R|SubstitutionOverride</Standalone.StandaloneBuilder.x: R|CapturedType(*)|>|(Int(2)).R|SubstitutionOverride</Standalone.StandaloneBuilder.build: R|CapturedType(*)|>|())
+        R|kotlin/test/assertEquals|<R|Standalone|>(R|<local>/standalone|.R|/Standalone.copy|(String(z)), R|<local>/standalone|.R|/Standalone.toBuilder|().R|SubstitutionOverride</Standalone.StandaloneBuilder.y: R|CapturedType(*)|>|(String(z)).R|SubstitutionOverride</Standalone.StandaloneBuilder.build: R|CapturedType(*)|>|())
+        ^box String(OK)
+    }

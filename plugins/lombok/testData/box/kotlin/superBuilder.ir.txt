@@ -64,47 +64,47 @@ FILE fqName:<root> fileName:/superBuilder.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
         overridden:
           protected abstract fun self (): B of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder
-      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final make: kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open make: kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
-      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+            protected open fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
+      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final model: kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open model: kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
-      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:FINAL [var]
+            protected open fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:OPEN [var]
         FIELD PROPERTY_BACKING_FIELD name:numberOfDoors type:kotlin.Int visibility:private
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-numberOfDoors> visibility:protected modality:FINAL returnType:kotlin.Int
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-numberOfDoors> visibility:protected modality:OPEN returnType:kotlin.Int
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:OPEN [var]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='protected final fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilder'
+            RETURN type=kotlin.Nothing from='protected open fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilder'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:numberOfDoors type:kotlin.Int visibility:private' type=kotlin.Int origin=null
                 receiver: GET_VAR '<this>: <root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> declared in <root>.Car.CarBuilder.<get-numberOfDoors>' type=<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-numberOfDoors> visibility:protected modality:FINAL returnType:kotlin.Unit
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-numberOfDoors> visibility:protected modality:OPEN returnType:kotlin.Unit
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:numberOfDoors visibility:protected modality:OPEN [var]
           BLOCK_BODY
             SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:numberOfDoors type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
               receiver: GET_VAR '<this>: <root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> declared in <root>.Car.CarBuilder.<set-numberOfDoors>' type=<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> origin=null
@@ -151,13 +151,13 @@ FILE fqName:<root> fileName:/superBuilder.kt
           public abstract fun build (): C of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder
         BLOCK_BODY
           VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.String [val]
-            CALL 'protected final fun <get-make> (): kotlin.String declared in <root>.Car.CarBuilderImpl' type=kotlin.String origin=null
+            CALL 'protected open fun <get-make> (): kotlin.String declared in <root>.Car.CarBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Car.CarBuilderImpl declared in <root>.Car.CarBuilderImpl.build' type=<root>.Car.CarBuilderImpl origin=null
           VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.String [val]
-            CALL 'protected final fun <get-model> (): kotlin.String declared in <root>.Car.CarBuilderImpl' type=kotlin.String origin=null
+            CALL 'protected open fun <get-model> (): kotlin.String declared in <root>.Car.CarBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Car.CarBuilderImpl declared in <root>.Car.CarBuilderImpl.build' type=<root>.Car.CarBuilderImpl origin=null
           VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:kotlin.Int [val]
-            CALL 'protected final fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilderImpl' type=kotlin.Int origin=null
+            CALL 'protected open fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilderImpl' type=kotlin.Int origin=null
               ARG <this>: GET_VAR '<this>: <root>.Car.CarBuilderImpl declared in <root>.Car.CarBuilderImpl.build' type=<root>.Car.CarBuilderImpl origin=null
           RETURN type=kotlin.Nothing from='public final fun build (): <root>.Car declared in <root>.Car.CarBuilderImpl'
             CONSTRUCTOR_CALL 'public constructor <init> (make: kotlin.String, model: kotlin.String, numberOfDoors: kotlin.Int) declared in <root>.Car' type=<root>.Car origin=null
@@ -171,48 +171,48 @@ FILE fqName:<root> fileName:/superBuilder.kt
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='protected final fun self (): <root>.Car.CarBuilderImpl declared in <root>.Car.CarBuilderImpl'
             GET_VAR '<this>: <root>.Car.CarBuilderImpl declared in <root>.Car.CarBuilderImpl.self' type=<root>.Car.CarBuilderImpl origin=null
-      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final make: kotlin.String declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open make: kotlin.String declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-make> (): kotlin.String declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-make> (): kotlin.String declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Car.CarBuilder
-      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+            protected open fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Car.CarBuilder
+      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final model: kotlin.String declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open model: kotlin.String declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-model> (): kotlin.String declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-model> (): kotlin.String declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Car.CarBuilder
-      PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:FINAL [fake_override,var]
+            protected open fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Car.CarBuilder
+      PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final numberOfDoors: kotlin.Int declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<get-numberOfDoors> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          protected open numberOfDoors: kotlin.Int declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<get-numberOfDoors> visibility:protected modality:OPEN returnType:kotlin.Int [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.CarBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilder
-        FUN FAKE_OVERRIDE name:<set-numberOfDoors> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-numberOfDoors> (): kotlin.Int declared in <root>.Car.CarBuilder
+        FUN FAKE_OVERRIDE name:<set-numberOfDoors> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.CarBuilder<<root>.Car, <root>.Car.CarBuilderImpl>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:numberOfDoors visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-numberOfDoors> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Car.CarBuilder
+            protected open fun <set-numberOfDoors> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Car.CarBuilder
     CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Car.Companion
       CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.Car.Companion [primary]
@@ -346,36 +346,36 @@ FILE fqName:<root> fileName:/superBuilder.kt
             GET_VAR '<this>: <root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> declared in <root>.Vehicle.VehicleBuilder.model' type=<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:ABSTRACT returnType:B of <root>.Vehicle.VehicleBuilder
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
-      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:FINAL [var]
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:OPEN [var]
         FIELD PROPERTY_BACKING_FIELD name:make type:kotlin.String visibility:private
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-make> visibility:protected modality:FINAL returnType:kotlin.String
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-make> visibility:protected modality:OPEN returnType:kotlin.String
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:OPEN [var]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='protected final fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder'
+            RETURN type=kotlin.Nothing from='protected open fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:make type:kotlin.String visibility:private' type=kotlin.String origin=null
                 receiver: GET_VAR '<this>: <root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> declared in <root>.Vehicle.VehicleBuilder.<get-make>' type=<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-make> visibility:protected modality:FINAL returnType:kotlin.Unit
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-make> visibility:protected modality:OPEN returnType:kotlin.Unit
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:make visibility:protected modality:OPEN [var]
           BLOCK_BODY
             SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:make type:kotlin.String visibility:private' type=kotlin.Unit origin=null
               receiver: GET_VAR '<this>: <root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> declared in <root>.Vehicle.VehicleBuilder.<set-make>' type=<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> origin=null
               value: GET_VAR '<set-?>: kotlin.String declared in <root>.Vehicle.VehicleBuilder.<set-make>' type=kotlin.String origin=null
-      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:FINAL [var]
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:OPEN [var]
         FIELD PROPERTY_BACKING_FIELD name:model type:kotlin.String visibility:private
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-model> visibility:protected modality:FINAL returnType:kotlin.String
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-model> visibility:protected modality:OPEN returnType:kotlin.String
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:OPEN [var]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='protected final fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder'
+            RETURN type=kotlin.Nothing from='protected open fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:model type:kotlin.String visibility:private' type=kotlin.String origin=null
                 receiver: GET_VAR '<this>: <root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> declared in <root>.Vehicle.VehicleBuilder.<get-model>' type=<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-model> visibility:protected modality:FINAL returnType:kotlin.Unit
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-model> visibility:protected modality:OPEN returnType:kotlin.Unit
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:FINAL [var]
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:model visibility:protected modality:OPEN [var]
           BLOCK_BODY
             SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:model type:kotlin.String visibility:private' type=kotlin.Unit origin=null
               receiver: GET_VAR '<this>: <root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> declared in <root>.Vehicle.VehicleBuilder.<set-model>' type=<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> origin=null
@@ -417,10 +417,10 @@ FILE fqName:<root> fileName:/superBuilder.kt
           public abstract fun build (): C of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder
         BLOCK_BODY
           VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.String [val]
-            CALL 'protected final fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
+            CALL 'protected open fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl.build' type=<root>.Vehicle.VehicleBuilderImpl origin=null
           VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.String [val]
-            CALL 'protected final fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
+            CALL 'protected open fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl.build' type=<root>.Vehicle.VehicleBuilderImpl origin=null
           RETURN type=kotlin.Nothing from='public final fun build (): <root>.Vehicle declared in <root>.Vehicle.VehicleBuilderImpl'
             CONSTRUCTOR_CALL 'public constructor <init> (make: kotlin.String, model: kotlin.String) declared in <root>.Vehicle' type=<root>.Vehicle origin=null
@@ -433,34 +433,34 @@ FILE fqName:<root> fileName:/superBuilder.kt
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='protected final fun self (): <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl'
             GET_VAR '<this>: <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl.self' type=<root>.Vehicle.VehicleBuilderImpl origin=null
-      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+      PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final make: kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open make: kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<get-make> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<set-make> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:make visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
-      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+            protected open fun <set-make> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
+      PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
         overridden:
-          protected final model: kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          protected open model: kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<get-model> visibility:protected modality:OPEN returnType:kotlin.String [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
-        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+            protected open fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilder
+        FUN FAKE_OVERRIDE name:<set-model> visibility:protected modality:OPEN returnType:kotlin.Unit [fake_override]
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>
           VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
-          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:FINAL [fake_override,var]
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:model visibility:protected modality:OPEN [fake_override,var]
           overridden:
-            protected final fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
+            protected open fun <set-model> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Vehicle.VehicleBuilder
     CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Vehicle.Companion
       CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.Vehicle.Companion [primary]

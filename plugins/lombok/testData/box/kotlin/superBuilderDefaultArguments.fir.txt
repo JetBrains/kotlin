@@ -32,27 +32,27 @@ FILE: superBuilderDefaultArguments.kt
 
             public open fun timeout(timeout: R|kotlin/Int|): R|B|
 
-            protected final var timeout: R|kotlin/Int|
+            protected open var timeout: R|kotlin/Int|
                 protected get(): R|kotlin/Int|
                 protected set(value: R|kotlin/Int|): R|kotlin/Unit|
 
-            protected final var timeout$set: R|kotlin/Boolean|
+            protected open var timeout$set: R|kotlin/Boolean|
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 
             public open fun name(name: R|kotlin/String|): R|B|
 
-            protected final var name: R|kotlin/String|
+            protected open var name: R|kotlin/String|
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
-            protected final var name$set: R|kotlin/Boolean|
+            protected open var name$set: R|kotlin/Boolean|
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 
             public open fun required(required: R|kotlin/String|): R|B|
 
-            protected final var required: R|kotlin/String|
+            protected open var required: R|kotlin/String|
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
@@ -108,31 +108,31 @@ FILE: superBuilderDefaultArguments.kt
 
             public open fun retries(retries: R|kotlin/Int|): R|B|
 
-            protected final var retries: R|kotlin/Int|
+            protected open var retries: R|kotlin/Int|
                 protected get(): R|kotlin/Int|
                 protected set(value: R|kotlin/Int|): R|kotlin/Unit|
 
-            protected final var retries$set: R|kotlin/Boolean|
+            protected open var retries$set: R|kotlin/Boolean|
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 
             public open fun tags(tags: R|kotlin/collections/List<kotlin/String>|): R|B|
 
-            protected final var tags: R|kotlin/collections/List<kotlin/String>|
+            protected open var tags: R|kotlin/collections/List<kotlin/String>|
                 protected get(): R|kotlin/collections/List<kotlin/String>|
                 protected set(value: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
 
-            protected final var tags$set: R|kotlin/Boolean|
+            protected open var tags$set: R|kotlin/Boolean|
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 
             public open fun serial(serial: R|kotlin/Int|): R|B|
 
-            protected final var serial: R|kotlin/Int|
+            protected open var serial: R|kotlin/Int|
                 protected get(): R|kotlin/Int|
                 protected set(value: R|kotlin/Int|): R|kotlin/Unit|
 
-            protected final var serial$set: R|kotlin/Boolean|
+            protected open var serial$set: R|kotlin/Boolean|
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 

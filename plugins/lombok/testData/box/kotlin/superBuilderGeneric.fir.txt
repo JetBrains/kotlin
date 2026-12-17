@@ -23,7 +23,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun value(value: R|BT|): R|B|
 
-            protected final var value: R|BT|
+            protected open var value: R|BT|
                 protected get(): R|BT|
                 protected set(value: R|BT|): R|kotlin/Unit|
 
@@ -69,7 +69,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun name(name: R|kotlin/String|): R|B|
 
-            protected final var name: R|kotlin/String|
+            protected open var name: R|kotlin/String|
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
@@ -115,7 +115,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun doubled(doubled: R|kotlin/Int|): R|B|
 
-            protected final var doubled: R|kotlin/Int|
+            protected open var doubled: R|kotlin/Int|
                 protected get(): R|kotlin/Int|
                 protected set(value: R|kotlin/Int|): R|kotlin/Unit|
 
@@ -161,7 +161,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun second(second: R|U|): R|B|
 
-            protected final var second: R|U|
+            protected open var second: R|U|
                 protected get(): R|U|
                 protected set(value: R|U|): R|kotlin/Unit|
 
@@ -207,7 +207,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun number(number: R|N|): R|B|
 
-            protected final var number: R|N|
+            protected open var number: R|N|
                 protected get(): R|N|
                 protected set(value: R|N|): R|kotlin/Unit|
 
@@ -253,7 +253,7 @@ FILE: superBuilderGeneric.kt
 
             public open fun limit(limit: R|N|): R|B|
 
-            protected final var limit: R|N|
+            protected open var limit: R|N|
                 protected get(): R|N|
                 protected set(value: R|N|): R|kotlin/Unit|
 
