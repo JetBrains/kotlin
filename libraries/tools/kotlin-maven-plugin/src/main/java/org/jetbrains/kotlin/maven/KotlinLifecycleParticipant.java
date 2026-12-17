@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.maven;
 
 import org.apache.maven.AbstractMavenLifecycleParticipant;
+import org.apache.maven.MavenExecutionException;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Plugin;
@@ -21,7 +22,10 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
 
 public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipant implements LogEnabled {
     private static final String KOTLIN_MAVEN_PLUGIN_GROUP_ID = "org.jetbrains.kotlin";
@@ -34,7 +38,9 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     private static final String MAVEN_COMPILER_PLUGIN_GROUP_ID = "org.apache.maven.plugins";
     private static final String MAVEN_COMPILER_PLUGIN_ARTIFACT_ID = "maven-compiler-plugin";
 
-    /** Minimum supported Java version for Kotlin's jvmTarget. */
+    /**
+     * Minimum supported Java version for Kotlin's jvmTarget.
+     */
     private static final int MIN_SUPPORTED_JAVA_VERSION = 8;
 
     private Logger logger;
@@ -45,16 +51,40 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     }
 
     @Override
-    public void afterProjectsRead(MavenSession session) {
+    public void afterProjectsRead(MavenSession session) throws MavenExecutionException {
         for (MavenProject project : session.getProjects()) {
             Plugin kotlinMavenPlugin = getKotlinMavenPlugin(project);
             if (kotlinMavenPlugin == null || !isExtensionsEnabled(kotlinMavenPlugin)) {
                 continue;
             }
+
+            reportConfigurationDiagnostics(session, project, kotlinMavenPlugin);
+
             if (isSmartDefaultsEnabled(project)) {
                 configureSmartDefaults(project, kotlinMavenPlugin);
             }
             declareBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin);
+        }
+    }
+
+    private void reportConfigurationDiagnostics(
+            MavenSession session,
+            MavenProject project,
+            Plugin kotlinMavenPlugin
+    ) throws MavenExecutionException {
+        List<String> legacyWrapperDependencies = kotlinMavenPlugin.getDependencies().stream()
+                .filter(KotlinCompilerPlugin::isLegacyWrapperDependency)
+                .map(dependency -> dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion())
+                .collect(Collectors.toList());
+        if (!legacyWrapperDependencies.isEmpty()) {
+            MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies).reportFromLifecycleParticipant(
+                    ONCE_PER_PROJECT,
+                    session,
+                    project,
+                    message -> {
+                        if (logger != null) logger.warn(message);
+                    }
+            );
         }
     }
 
