@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.arguments.dsl.base.*
 import org.jetbrains.kotlin.arguments.dsl.defaultEmpty
 import org.jetbrains.kotlin.arguments.dsl.defaultFalse
 import org.jetbrains.kotlin.arguments.dsl.defaultNull
-import org.jetbrains.kotlin.arguments.dsl.defaultOne
 import org.jetbrains.kotlin.arguments.dsl.defaultTrue
 import org.jetbrains.kotlin.arguments.dsl.types.*
 import org.jetbrains.kotlin.cli.common.arguments.Enables
@@ -245,8 +244,8 @@ to force diagnostics to be reported.""".asReleaseDependent()
         name = "Xbackend-threads"
         description = """Run codegen phase in N parallel threads.
 0 means use one thread per processor core.
-The default value is 1.""".asReleaseDependent()
-        valueType = IntType.defaultOne
+The default value is 0.""".asReleaseDependent()
+        valueType = IntType(defaultValue = 0.asReleaseDependent())
         valueDescription = "<N>".asReleaseDependent()
         affectsCompilationOutcome = false
 

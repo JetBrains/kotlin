@@ -112,9 +112,9 @@ default: legacy""",
         valueDescription = "<N>",
         description = """Run codegen phase in N parallel threads.
 0 means use one thread per processor core.
-The default value is 1.""",
+The default value is 0.""",
     )
-    var backendThreads: String = "1"
+    var backendThreads: String = "0"
         set(value) {
             checkFrozen()
             field = value

@@ -1,0 +1,27 @@
+gradle.projectsEvaluated {
+    def coreProject = gradle.rootProject.findProject(":kotlinx-coroutines-core")
+    if (coreProject != null) {
+        coreProject.tasks.configureEach { task ->
+            if (task.name == "compileKotlinJvm") {
+                def backendThreads = gradle.startParameter.projectProperties.getOrDefault("benchmarkBackendThreads", "0")
+                def perfFile = gradle.startParameter.projectProperties.get("benchmarkPerfPath")
+                def compilerArgs = task.compilerOptions.freeCompilerArgs.get().findAll {
+                    !it.startsWith("-Xbackend-threads") && !it.startsWith("-Xdump-perf") && it != "-Xreport-perf"
+                }
+                compilerArgs.add("-Xbackend-threads=${backendThreads}")
+                if (perfFile != null) {
+                    compilerArgs.add("-Xdump-perf=${perfFile}")
+                }
+                task.compilerOptions.freeCompilerArgs.set(compilerArgs)
+                println("Coroutines benchmark compiler args: ${task.compilerOptions.freeCompilerArgs.get().findAll { it.startsWith('-Xbackend-threads') || it.startsWith('-Xdump-perf') }}")
+                task.doFirst {
+                    task.ext.coroutinesBenchmarkStartedAt = System.nanoTime()
+                }
+                task.doLast {
+                    def elapsedSeconds = (System.nanoTime() - task.ext.coroutinesBenchmarkStartedAt) / 1_000_000_000.0
+                    println(String.format(Locale.ROOT, "Coroutines JVM compile task elapsed: %.3f s", elapsedSeconds))
+                }
+            }
+        }
+    }
+}

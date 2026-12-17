@@ -1,0 +1,95 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index b6ea330..2ff61ce 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -73,0 +74,2 @@ allprojects {
++        mavenLocal()
++
+diff --git a/buildSrc/build.gradle.kts b/buildSrc/build.gradle.kts
+index ef767ac..4b7b5e2 100644
+--- a/buildSrc/build.gradle.kts
++++ b/buildSrc/build.gradle.kts
+@@ -11,0 +12,2 @@ repositories {
++    mavenLocal()
++
+@@ -43 +45 @@ kotlin {
+-        allWarningsAsErrors = true
++        allWarningsAsErrors = false
+diff --git a/buildSrc/src/main/kotlin/kotlin-jvm-conventions.gradle.kts b/buildSrc/src/main/kotlin/kotlin-jvm-conventions.gradle.kts
+index c493e2e..f0b7fb7 100644
+--- a/buildSrc/src/main/kotlin/kotlin-jvm-conventions.gradle.kts
++++ b/buildSrc/src/main/kotlin/kotlin-jvm-conventions.gradle.kts
+@@ -5 +4,0 @@ import org.jetbrains.kotlin.gradle.dsl.*
+-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+@@ -18,4 +16,0 @@ kotlin {
+-    @OptIn(ExperimentalAbiValidation::class)
+-    abiValidation {
+-        enabled = abiCheckEnabled
+-    }
+@@ -48,3 +42,0 @@ tasks.withType<Test> {
+-tasks.check {
+-   dependsOn(tasks.checkLegacyAbi)
+-}
+diff --git a/buildSrc/src/main/kotlin/kotlin-multiplatform-conventions.gradle.kts b/buildSrc/src/main/kotlin/kotlin-multiplatform-conventions.gradle.kts
+index c459ba8..3c164d6 100644
+--- a/buildSrc/src/main/kotlin/kotlin-multiplatform-conventions.gradle.kts
++++ b/buildSrc/src/main/kotlin/kotlin-multiplatform-conventions.gradle.kts
+@@ -4 +3,0 @@ import org.jetbrains.kotlin.gradle.dsl.*
+-import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+@@ -17,4 +15,0 @@ kotlin {
+-    @OptIn(ExperimentalAbiValidation::class)
+-    abiValidation {
+-        enabled = abiCheckEnabled
+-    }
+@@ -39 +33,0 @@ kotlin {
+-        watchosArm32()
+@@ -153,3 +146,0 @@ tasks.named("jvmTest", Test::class) {
+-tasks.check {
+-   dependsOn(tasks.checkLegacyAbi)
+-}
+diff --git a/gradle.properties b/gradle.properties
+index 1948eb7..72d62a8 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -7 +7 @@ group=org.jetbrains.kotlinx
+-kotlin_version=2.2.20
++kotlin_version=2.5.255-SNAPSHOT
+diff --git a/kotlinx-coroutines-core/build.gradle.kts b/kotlinx-coroutines-core/build.gradle.kts
+index 05688da..657acb2 100644
+--- a/kotlinx-coroutines-core/build.gradle.kts
++++ b/kotlinx-coroutines-core/build.gradle.kts
+@@ -323,0 +324,17 @@ plugins.withId("org.jetbrains.kotlin.multiplatform") {
++
++
++val benchmarkBackendThreads = providers.gradleProperty("benchmarkBackendThreads").orNull
++val benchmarkPerfPath = providers.gradleProperty("benchmarkPerfPath").orNull
++val benchmarkKmpParser = providers.gradleProperty("benchmarkKmpParser").isPresent
++
++
++tasks.named<KotlinCompilationTask<*>>("compileKotlinJvm") {
++    compilerOptions {
++        allWarningsAsErrors = false
++        freeCompilerArgs.set(freeCompilerArgs.get().filterNot { compilerArg -> compilerArg == "-Werror" })
++        if (benchmarkKmpParser) freeCompilerArgs.add("-Xuse-kmp-parser")
++
++        benchmarkBackendThreads?.let { freeCompilerArgs.add("-Xbackend-threads=$it") }
++        benchmarkPerfPath?.let { freeCompilerArgs.add("-Xdump-perf=$it") }
++    }
++}
+diff --git a/kotlinx-coroutines-core/common/src/channels/Deprecated.kt b/kotlinx-coroutines-core/common/src/channels/Deprecated.kt
+index 01bb068..244eae7 100644
+--- a/kotlinx-coroutines-core/common/src/channels/Deprecated.kt
++++ b/kotlinx-coroutines-core/common/src/channels/Deprecated.kt
+@@ -659 +659 @@ public fun <E> CoroutineScope.produce(
+-    @BuilderInference block: suspend ProducerScope<E>.() -> Unit
++    block: suspend ProducerScope<E>.() -> Unit
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 423c613..07bd625 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -27 +26,0 @@ build_snapshot_train = if (prop != null && prop != "") "true" else "false"
+-include("benchmarks")
+@@ -49,3 +47,0 @@ module("ui/kotlinx-coroutines-android/android-unit-tests")
+-if (JavaVersion.current().isJava11Compatible()) {
+-    module("ui/kotlinx-coroutines-javafx")
+-}

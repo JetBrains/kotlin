@@ -8192,7 +8192,7 @@
                                 "shortName": null,
                                 "deprecatedName": null,
                                 "description": {
-                                    "current": "Run codegen phase in N parallel threads.\n0 means use one thread per processor core.\nThe default value is 1.",
+                                    "current": "Run codegen phase in N parallel threads.\n0 means use one thread per processor core.\nThe default value is 0.",
                                     "valueInVersions": []
                                 },
                                 "delimiter": null,
@@ -8205,7 +8205,7 @@
                                         "valueInVersions": []
                                     },
                                     "defaultValue": {
-                                        "current": 1,
+                                        "current": 0,
                                         "valueInVersions": []
                                     }
                                 },
@@ -8226,7 +8226,7 @@
                                         "valueInVersions": []
                                     },
                                     "defaultValue": {
-                                        "current": 1,
+                                        "current": 0,
                                         "valueInVersions": []
                                     }
                                 },

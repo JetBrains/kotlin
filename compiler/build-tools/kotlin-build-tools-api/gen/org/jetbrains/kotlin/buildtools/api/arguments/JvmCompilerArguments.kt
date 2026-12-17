@@ -192,7 +192,7 @@ public interface JvmCompilerArguments : CommonCompilerArguments {
     /**
      * Run codegen phase in N parallel threads.
      * 0 means use one thread per processor core.
-     * The default value is 1.
+     * The default value is 0.
      *
      * WARNING: this option is EXPERIMENTAL and it may be changed in the future without notice or may be removed entirely.
      */
