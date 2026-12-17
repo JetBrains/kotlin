@@ -1,0 +1,9 @@
+fragment main
+fun getProperty(k: String!): String! [sample/Source/getProperty/#java.lang.String/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "sample/Source/getProperty/#java.lang.String#java.lang.String/PointingToDeclaration/"
+  }
+]
