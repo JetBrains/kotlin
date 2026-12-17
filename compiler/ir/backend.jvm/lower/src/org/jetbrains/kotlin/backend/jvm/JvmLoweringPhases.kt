@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.backend.jvm
 
 import org.jetbrains.annotations.TestOnly
 import org.jetbrains.kotlin.backend.common.lower.*
-import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase
 import org.jetbrains.kotlin.backend.common.phaser.createFilePhases
 import org.jetbrains.kotlin.backend.common.phaser.createModulePhases
@@ -66,7 +65,7 @@ private val jvmFilePhases = createFilePhases(
     ::JvmBuiltInsLowering,
 
     ::RangeContainsLowering,
-    ::ForLoopsLowering,
+    ::JvmForLoopsLowering,
     ::CollectionStubMethodLowering,
     ::JvmSingleAbstractMethodLowering,
     ::JvmInlineClassLowering,
