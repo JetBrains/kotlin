@@ -332,6 +332,7 @@ public abstract class Random {
  * The algorithm and period of the returned generator are not part of the API contract.
  *
  * Two generators with the same seed produce the same sequence of values within the same version of Kotlin runtime.
+ * This also applies to the `Long` overload called with the same seed extended to `Long`.
  * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
  * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
@@ -353,8 +354,7 @@ public fun Random(seed: Int): Random = XorWowRandom(seed, seed.shr(31))
  * The algorithm and period of the returned generator are not part of the API contract.
  *
  * Two generators with the same seed produce the same sequence of values within the same version of Kotlin runtime.
- * For [seed] values within `Int.MIN_VALUE..Int.MAX_VALUE`, the returned generator is currently equivalent to the one returned by the `Int`
- * seed overload.
+ * This also applies to the `Int` overload called with the same seed as long as it's within `Int.MIN_VALUE..Int.MAX_VALUE`.
  * Future versions of Kotlin may change the implementation and therefore produce a different sequence for the same seed.
  *
  * **Do not use this generator for cryptography or other security-sensitive purposes, or when a PRNG with particular statistical
