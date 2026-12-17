@@ -1,0 +1,39 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|main"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILE
+      coverage: DEPENDENCY_COVERAGE_ALL
+    }
+    artifact_roots: "binary-root"
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-stdlib"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-stdlib-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains"
+          module: "annotations"
+          version: "13.0"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "annotations-13.0.jar"
+        }
+      }
+    }
+  }
+}

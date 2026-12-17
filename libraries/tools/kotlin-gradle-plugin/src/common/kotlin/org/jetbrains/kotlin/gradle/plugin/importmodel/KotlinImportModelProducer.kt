@@ -10,7 +10,9 @@ import org.jetbrains.kotlin.importmodels.KotlinImportModelIds
 import org.jetbrains.kotlin.importmodels.internal.KotlinImportModelSerialization
 import org.jetbrains.kotlin.importmodels.internal.KotlinImportModelSerialization.errorResult
 import org.jetbrains.kotlin.importmodels.internal.ModelParametersDecodingException
+import org.jetbrains.kotlin.importmodels.proto.CompilationUnitId
 import org.jetbrains.kotlin.importmodels.proto.CompilationUnitModel
+import org.jetbrains.kotlin.importmodels.proto.DependenciesModel
 import org.jetbrains.kotlin.importmodels.proto.Error
 
 internal class KotlinImportModelProducer(private val project: Project) {
@@ -20,6 +22,8 @@ internal class KotlinImportModelProducer(private val project: Project) {
         add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
         project.importModelUnits().forEach { unit ->
             add(Request(KotlinImportModelIds.COMPILATION_UNIT, compilationUnitRequestParameters(unit)))
+            // TODO KT-92751 KT-92752 Enumerate the runtime and compiler-plugin scopes
+            add(Request(KotlinImportModelIds.DEPENDENCIES, dependenciesRequestParameters(unit)))
         }
     }
 
@@ -38,6 +42,10 @@ internal class KotlinImportModelProducer(private val project: Project) {
                 KotlinImportModelIds.COMPILATION_UNIT -> {
                     val (parsed, unit) = compilationUnitRequest(modelId, parameters)
                     project.compilationUnitImportModel(parsed, unit)
+                }
+                KotlinImportModelIds.DEPENDENCIES -> {
+                    val (parsed, unit) = dependenciesRequest(modelId, parameters)
+                    project.dependenciesImportModel(parsed, unit)
                 }
                 else -> unservableRequest(
                     Error.Type.ERROR_TYPE_UNKNOWN_MODEL_ID,
@@ -68,12 +76,34 @@ internal class KotlinImportModelProducer(private val project: Project) {
         val parsed = parseModelParameters(modelId, parameters) { bytes ->
             CompilationUnitModel.Parameters.parseFrom(bytes)
         }
-        val unitId = requiredModelParam(modelId, "compilation unit id", parsed.compilationUnitId.value)
-        val unit = project.resolveImportModelUnit(parsed.compilationUnitId) ?: unservableRequest(
+        return parsed to resolveRequestedUnit(modelId, parsed.compilationUnitId)
+    }
+
+    private fun dependenciesRequest(
+        modelId: String,
+        parameters: ByteArray?,
+    ): Pair<DependenciesModel.Parameters, ImportModelUnit> {
+        val parsed = parseModelParameters(modelId, parameters) { bytes ->
+            DependenciesModel.Parameters.parseFrom(bytes)
+        }
+        val unit = resolveRequestedUnit(modelId, parsed.compilationUnitId)
+        if (parsed.scope != DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE) unservableRequest(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            "Kotlin import model '$modelId' does not serve scope '${parsed.scopeValue}'",
+        )
+        if (parsed.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) unservableRequest(
+            Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
+            "Kotlin import model '$modelId' does not serve coverage '${parsed.coverageValue}'",
+        )
+        return parsed to unit
+    }
+
+    private fun resolveRequestedUnit(modelId: String, requestedUnitId: CompilationUnitId): ImportModelUnit {
+        val unitId = requiredModelParam(modelId, "compilation unit id", requestedUnitId.value)
+        return project.resolveImportModelUnit(requestedUnitId) ?: unservableRequest(
             Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
             "Kotlin import model '$modelId' does not serve compilation unit '$unitId'",
         )
-        return parsed to unit
     }
 
     class Request(val modelId: String, val parameters: ByteArray? = null)
