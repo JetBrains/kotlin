@@ -6,14 +6,15 @@ FILE[kind=File[packageFqName=<root>]]
     TYPE_REFERENCE
       USER_TYPE
         REFERENCE_EXPRESSION[referencedName=A]
-          isClassRef: true
+          kind: CLASS
     VALUE_PARAMETER_LIST
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=myRequireNotNull, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=true, mayHaveContract=true, name=myRequireNotNull]
     contract: [ effect:Returns(WILDCARD) -> param(-1) != null ]
     MODIFIER_LIST[public]
@@ -22,15 +23,17 @@ FILE[kind=File[packageFqName=<root>]]
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Any]
-            isClassRef: true
+            kind: CLASS
     VALUE_PARAMETER_LIST
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   CLASS[classId=/A, fqName=A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=true, isTopLevel=true, name=A, superNames=[]]
     MODIFIER_LIST[public]
     CLASS_BODY

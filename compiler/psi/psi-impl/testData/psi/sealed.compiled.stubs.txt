@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/Sealed, fqName=test.Sealed, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Sealed, superNames=[]]
     classFileMajorVersion: <current_major_version>
@@ -21,8 +22,9 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Sealed]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY
       OBJECT_DECLARATION[classId=test/Sealed.Top, fqName=test.Sealed.Top, isObjectLiteral=false, isTopLevel=false, name=Top, superNames=[Sealed]]
         classFileMajorVersion: <current_major_version>
@@ -33,6 +35,7 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=test]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Sealed]
-                  isClassRef: true
+                  kind: CLASS
         CLASS_BODY

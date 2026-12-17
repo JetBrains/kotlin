@@ -2,6 +2,7 @@ Retained.class:
   FILE[kind=File[packageFqName=lib]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=lib]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=lib/Retained, fqName=lib.Retained, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Retained, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -14,9 +15,11 @@ Retained.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Retention]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -36,9 +39,11 @@ Retained.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -60,8 +65,9 @@ Retained.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -69,6 +75,7 @@ SourceOnly.class:
   FILE[kind=File[packageFqName=lib]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=lib]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=lib/SourceOnly, fqName=lib.SourceOnly, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=SourceOnly, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -81,9 +88,11 @@ SourceOnly.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Retention]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -103,9 +112,11 @@ SourceOnly.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -127,8 +138,9 @@ SourceOnly.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -136,6 +148,7 @@ WithThrows.class:
   FILE[kind=File[packageFqName=lib]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=lib]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=lib/WithThrows, fqName=lib.WithThrows, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=WithThrows, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -149,8 +162,9 @@ WithThrows.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=lib]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Retained]
-                    isClassRef: true
+                    kind: CLASS
           ANNOTATION_ENTRY[hasValueArguments=true, shortName=Throws]
             valueArguments: [ exceptionClasses -> [NormalClass(value=java/io/IOException), NormalClass(value=java/lang/IllegalStateException)] ]
             CONSTRUCTOR_CALLEE
@@ -159,9 +173,11 @@ WithThrows.class:
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=jvm]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Throws]
-                    isClassRef: true
+                    kind: CLASS
             VALUE_ARGUMENT_LIST
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
@@ -185,8 +201,9 @@ WithThrows.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
       CLASS_BODY
         PROPERTY[fqName=lib.WithThrows.value, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=value]
           MODIFIER_LIST[public final]
@@ -194,5 +211,6 @@ WithThrows.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=String]
-                isClassRef: true
+                kind: CLASS

@@ -3,6 +3,7 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
   partSimpleName: "NonStubbedInitializersKt"
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   PROPERTY[fqName=test.lambdaArgument, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=lambdaArgument]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -11,8 +12,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.namedLambdaArgument, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=namedLambdaArgument]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -20,8 +22,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.positionalLambdaArgument, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=positionalLambdaArgument]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -29,8 +32,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.mixedArguments, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=mixedArguments]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -38,8 +42,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.parenthesizedLambdaArgument, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=parenthesizedLambdaArgument]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -47,8 +52,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.lambda, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=lambda]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -59,8 +65,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
   PROPERTY[fqName=test.conditional, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=conditional]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -68,8 +75,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.whenExpression, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=whenExpression]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -77,8 +85,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.objectLiteral, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=objectLiteral]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -86,8 +95,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Any]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.callableReference, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=callableReference]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -98,8 +108,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
   PROPERTY[fqName=test.interpolation, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=interpolation]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -107,8 +118,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=String]
-          isClassRef: true
+          kind: CLASS
   PROPERTY[fqName=test.localDeclaration, hasBackingField=true, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=true, isVar=false, name=localDeclaration]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -116,8 +128,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.compute, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=compute]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -126,8 +139,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.evaluate, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=evaluate]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -140,14 +154,16 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.combine, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=combine]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -157,8 +173,9 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -167,14 +184,16 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=test.expressionBodyWithLambda, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=expressionBodyWithLambda]
     origin: Facade(className=test/NonStubbedInitializersKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
     MODIFIER_LIST[public]
@@ -183,5 +202,6 @@ FILE[kind=Facade[packageFqName=test, facadeFqName=test.NonStubbedInitializersKt]
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Int]
-          isClassRef: true
+          kind: CLASS

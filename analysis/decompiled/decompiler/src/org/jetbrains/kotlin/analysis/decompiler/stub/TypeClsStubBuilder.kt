@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.metadata.ProtoBuf.Type
 import org.jetbrains.kotlin.metadata.ProtoBuf.Type.Argument.Projection
 import org.jetbrains.kotlin.metadata.ProtoBuf.TypeParameter.Variance
 import org.jetbrains.kotlin.metadata.deserialization.*
-import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.metadata.jvm.JvmProtoBuf
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -150,22 +150,29 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable)!!)
         } else null
 
-        val typeParameterClassId = ClassId.topLevel(FqName.topLevel(name))
         if (Flags.DEFINITELY_NOT_NULL_TYPE.get(type.flags)) {
-            createDefinitelyNotNullTypeStub(parent, typeParameterClassId, upperBoundType)
+            createDefinitelyNotNullTypeStub(parent, name, upperBoundType)
         } else {
-            val nullableParentWrapper = nullableTypeParent(parent, type)
-            createStubForTypeName(typeParameterClassId, nullableParentWrapper, upperBoundFun = { upperBoundType })
+            createTypeParameterNameStub(nullableTypeParent(parent, type), name, upperBoundType)
         }
     }
 
-    private fun createDefinitelyNotNullTypeStub(parent: KotlinStubBaseImpl<*>, classId: ClassId, upperBoundType: KotlinTypeBean?) {
+    private fun createDefinitelyNotNullTypeStub(parent: KotlinStubBaseImpl<*>, typeParameterName: Name, upperBoundType: KotlinTypeBean?) {
         val intersectionType = KotlinPlaceHolderStubImpl<KtIntersectionType>(parent = parent, elementType = KtNodeTypes.INTERSECTION_TYPE)
         val leftReference = KotlinPlaceHolderStubImpl<KtTypeReference>(parent = intersectionType, elementType = KtNodeTypes.TYPE_REFERENCE)
-        createStubForTypeName(classId, leftReference, upperBoundFun = { upperBoundType })
+        createTypeParameterNameStub(leftReference, typeParameterName, upperBoundType)
 
         val rightReference = KotlinPlaceHolderStubImpl<KtTypeReference>(parent = intersectionType, elementType = KtNodeTypes.TYPE_REFERENCE)
         createStubForTypeName(StandardClassIds.Any, rightReference)
+    }
+
+    private fun createTypeParameterNameStub(parent: StubElement<out PsiElement>, name: Name, upperBoundType: KotlinTypeBean?) {
+        val userType = KotlinUserTypeStubImpl(parent = parent, upperBound = upperBoundType, isRaw = false, abbreviatedType = null)
+        KotlinNameReferenceExpressionStubImpl(
+            parent = userType,
+            referencedNameRef = name.ref(),
+            kind = KotlinNameReferenceKind.TYPE_PARAMETER,
+        )
     }
 
     private fun createClassReferenceTypeStub(
@@ -248,12 +255,20 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                     else -> null
                 }
             },
+            isRaw = withFlexibleUpperBound && type.isRaw,
             bindTypeArguments = { userTypeStub, index ->
                 val arguments = if (index == 0) typeArguments else outerTypeChain.getOrNull(index)?.argumentList
                 arguments?.let { createTypeArgumentListStub(userTypeStub, it) }
             },
         )
     }
+
+    /**
+     * Whether [this] type is a raw flexible type.
+     * Only the JVM metadata marks raw types, and it marks their upper bounds as well, which are not flexible types themselves.
+     */
+    private val Type.isRaw: Boolean
+        get() = hasFlexibleTypeCapabilitiesId() && hasExtension(JvmProtoBuf.isRaw)
 
     /**
      * Creates a bean of [type] with its own type annotations.
@@ -271,7 +286,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
     private fun createKotlinTypeBean(type: Type, annotations: List<KotlinAnnotationBean>): KotlinTypeBean {
         val lowerBound = createRigidTypeBean(type, annotations)
         val upperBound = createKotlinTypeBeanWithoutAnnotations(type.flexibleUpperBound(c.typeTable)) ?: return lowerBound
-        return KotlinFlexibleTypeBean(lowerBound, upperBound)
+        return KotlinFlexibleTypeBean(lowerBound, upperBound, isRaw = type.isRaw)
     }
 
     private fun loadTypeAnnotationBeans(type: Type): List<KotlinAnnotationBean> =
@@ -666,7 +681,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
                     KotlinNameReferenceExpressionStubImpl(
                         parent = parameterStub,
                         referencedNameRef = StringRef.fromString(COMPILED_DEFAULT_PARAMETER_VALUE),
-                        isClassRef = false,
+                        kind = KotlinNameReferenceKind.UNKNOWN,
                     )
                 }
             }
@@ -728,7 +743,7 @@ class TypeClsStubBuilder(private val c: ClsStubBuilderContext) {
             KotlinNameReferenceExpressionStubImpl(
                 parent = typeConstraintStub,
                 referencedNameRef = name.ref(),
-                isClassRef = false,
+                kind = KotlinNameReferenceKind.TYPE_PARAMETER,
             )
 
             createTypeReferenceStub(typeConstraintStub, type)

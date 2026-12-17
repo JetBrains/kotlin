@@ -14,8 +14,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Boolean]
-                isClassRef: true
+                kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -24,14 +25,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=testConditionInDescription2, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testConditionInDescription2]
     contract: [ effect:param(0) is KotlinClassTypeBean(classId=kotlin/Boolean, arguments=[], nullable=false, abbreviatedType=null) HoldsIn(param(1)) ]
     origin: Facade(className=DifferentConditionsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -43,8 +46,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Boolean]
-                isClassRef: true
+                kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -53,14 +57,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=testConditionInDescription3, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testConditionInDescription3]
     contract: [ effect:bparam(0) && bparam(1) HoldsIn(param(2)) ]
     origin: Facade(className=DifferentConditionsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -71,15 +77,17 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=condition2]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -88,14 +96,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=testConditionInDescription4, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testConditionInDescription4]
     contract: [ effect:!bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=DifferentConditionsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -106,8 +116,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -116,14 +127,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=testConditionInDescription6, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testConditionInDescription6]
     contract: [ effect:bparam(0) && bparam(1) HoldsIn(param(2)) ]
     origin: Facade(className=DifferentConditionsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -134,15 +147,17 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=condition2]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -151,14 +166,16 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS
   FUNCTION[fqName=testConditionInDescription10, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=true, name=testConditionInDescription10]
     contract: [ effect:bparam(0) HoldsIn(param(1)) ]
     origin: Facade(className=DifferentConditionsKt, jvmClassName=null, classFileMajorVersion=<current_major_version>)
@@ -169,8 +186,9 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Boolean]
-              isClassRef: true
+              kind: CLASS
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=block]
         TYPE_REFERENCE
           FUNCTION_TYPE
@@ -179,11 +197,13 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=DifferentConditionsKt]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Unit]
-                  isClassRef: true
+                  kind: CLASS
     TYPE_REFERENCE
       USER_TYPE
         USER_TYPE
           REFERENCE_EXPRESSION[referencedName=kotlin]
+            kind: PACKAGE
         REFERENCE_EXPRESSION[referencedName=Unit]
-          isClassRef: true
+          kind: CLASS

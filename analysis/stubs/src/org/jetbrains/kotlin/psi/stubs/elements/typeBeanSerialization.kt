@@ -61,6 +61,7 @@ internal fun serializeTypeBean(dataStream: StubOutputStream, type: KotlinTypeBea
         is KotlinFlexibleTypeBean -> {
             serializeTypeBean(dataStream, type.lowerBound)
             serializeTypeBean(dataStream, type.upperBound)
+            dataStream.writeBoolean(type.isRaw)
         }
 
         is KotlinUnionTypeBean -> {
@@ -132,8 +133,9 @@ internal fun deserializeTypeBean(dataStream: StubInputStream): KotlinTypeBean? {
         }
 
         KotlinTypeBeanKind.FLEXIBLE -> KotlinFlexibleTypeBean(
-            requireNotNull(deserializeTypeBean(dataStream)),
-            requireNotNull(deserializeTypeBean(dataStream)),
+            lowerBound = requireNotNull(deserializeTypeBean(dataStream)),
+            upperBound = requireNotNull(deserializeTypeBean(dataStream)),
+            isRaw = dataStream.readBoolean(),
         )
 
         KotlinTypeBeanKind.UNION -> {

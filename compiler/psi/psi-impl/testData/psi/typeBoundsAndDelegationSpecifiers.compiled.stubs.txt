@@ -2,6 +2,7 @@ A.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/A, fqName=test.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=A, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -16,6 +17,7 @@ AnnotatedAnyBound.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/AnnotatedAnyBound, fqName=test.AnnotatedAnyBound, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=AnnotatedAnyBound, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -31,14 +33,16 @@ AnnotatedAnyBound.class:
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=test]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=TypeAnn]
-                        isClassRef: true
+                        kind: CLASS
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Any]
-                  isClassRef: true
+                  kind: CLASS
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=AnnotatedAnyBound]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
@@ -49,6 +53,7 @@ T.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/T, fqName=test.T, isClsStubCompiledToJvmDefaultImplementation=true, isInterface=true, isTopLevel=true, name=T, superNames=[]]
       classFileMajorVersion: <current_major_version>
@@ -60,6 +65,7 @@ TypeAnn.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/TypeAnn, fqName=test.TypeAnn, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=TypeAnn, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -72,9 +78,11 @@ TypeAnn.class:
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -96,8 +104,9 @@ TypeAnn.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -105,6 +114,7 @@ TypeBoundsAndDelegationSpecifiers.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/TypeBoundsAndDelegationSpecifiers, fqName=test.TypeBoundsAndDelegationSpecifiers, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=TypeBoundsAndDelegationSpecifiers, superNames=[A, T]]
       classFileMajorVersion: <current_major_version>
@@ -116,22 +126,25 @@ TypeBoundsAndDelegationSpecifiers.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Any]
-                  isClassRef: true
+                  kind: CLASS
         TYPE_PARAMETER[fqName=null, name=G]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Any]
-                isClassRef: true
+                kind: CLASS
         TYPE_PARAMETER[fqName=null, name=C]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=T]
-                isClassRef: true
+                kind: CLASS
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=TypeBoundsAndDelegationSpecifiers]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
@@ -141,49 +154,59 @@ TypeBoundsAndDelegationSpecifiers.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=A]
-                isClassRef: true
+                kind: CLASS
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=test]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=T]
-                isClassRef: true
+                kind: CLASS
       TYPE_CONSTRAINT_LIST
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=H]
+            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=collections]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=List]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=String]
-                        isClassRef: true
+                        kind: CLASS
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=G]
+            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=CharSequence]
-                isClassRef: true
+                kind: CLASS
         TYPE_CONSTRAINT
           REFERENCE_EXPRESSION[referencedName=C]
+            kind: TYPE_PARAMETER
           TYPE_REFERENCE
             NULLABLE_TYPE
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Any]
-                  isClassRef: true
+                  kind: CLASS
       CLASS_BODY

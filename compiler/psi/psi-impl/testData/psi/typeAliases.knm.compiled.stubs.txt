@@ -2,6 +2,7 @@
   FILE[kind=File[packageFqName=dependency]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=dependency]
+        kind: PACKAGE
     IMPORT_LIST
     FUNCTION[fqName=dependency.foo, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=foo]
       MODIFIER_LIST[public]
@@ -15,14 +16,16 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
       TYPE_REFERENCE
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=kotlin]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=Unit]
-            isClassRef: true
+            kind: CLASS
     TYPEALIAS[classId=dependency/A, fqName=dependency.A, isTopLevel=true, name=A]
       MODIFIER_LIST[public]
       TYPE_REFERENCE
@@ -32,8 +35,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
     CLASS[classId=dependency/SomeClass, fqName=dependency.SomeClass, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=SomeClass, superNames=[]]
       MODIFIER_LIST[public final]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=SomeClass]
@@ -46,6 +50,7 @@
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     TYPEALIAS[classId=test/Z, fqName=test.Z, isTopLevel=true, name=Z]
       MODIFIER_LIST[public]
@@ -53,8 +58,9 @@
         USER_TYPE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=dependency]
+              kind: PACKAGE
           REFERENCE_EXPRESSION[referencedName=SomeClass]
-            isClassRef: true
+            kind: CLASS
     CLASS[classId=test/Outer, fqName=test.Outer, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Outer, superNames=[]]
       MODIFIER_LIST[public final]
       TYPE_PARAMETER_LIST
@@ -81,9 +87,11 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=collections]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Map]
-                    isClassRef: true
+                    kind: CLASS
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
@@ -91,40 +99,44 @@
                           USER_TYPE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=collections]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Map]
-                            isClassRef: true
+                            kind: CLASS
                           TYPE_ARGUMENT_LIST
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=E]
-                                    isClassRef: true
+                                    kind: TYPE_PARAMETER
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=F]
-                                    isClassRef: true
+                                    kind: TYPE_PARAMETER
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           USER_TYPE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=collections]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Map]
-                            isClassRef: true
+                            kind: CLASS
                           TYPE_ARGUMENT_LIST
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=G]
-                                    isClassRef: true
+                                    kind: TYPE_PARAMETER
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   REFERENCE_EXPRESSION[referencedName=H]
-                                    isClassRef: true
+                                    kind: TYPE_PARAMETER
     CLASS[classId=test/Ann, fqName=test.Ann, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Ann, superNames=[Annotation]]
       MODIFIER_LIST[public final annotation]
         ANNOTATION_ENTRY[hasValueArguments=true, shortName=Target]
@@ -135,9 +147,11 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=annotation]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Target]
-                  isClassRef: true
+                  kind: CLASS
           VALUE_ARGUMENT_LIST
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
@@ -159,8 +173,9 @@
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
     CLASS[classId=test/TypeAliases, fqName=test.TypeAliases, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=TypeAliases, superNames=[]]
       MODIFIER_LIST[public final]
@@ -180,8 +195,9 @@
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Unit]
-                        isClassRef: true
+                        kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
               TYPE_REFERENCE
                 FUNCTION_TYPE
@@ -196,14 +212,16 @@
                             USER_TYPE
                               USER_TYPE
                                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                                  kind: PACKAGE
                               REFERENCE_EXPRESSION[referencedName=Unit]
-                                isClassRef: true
+                                kind: CLASS
                   TYPE_REFERENCE
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=kotlin]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=Unit]
-                        isClassRef: true
+                        kind: CLASS
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=ta]
               TYPE_REFERENCE
                 USER_TYPE
@@ -211,9 +229,11 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=collections]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Map]
-                    isClassRef: true
+                    kind: CLASS
                   TYPE_ARGUMENT_LIST
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
@@ -221,54 +241,63 @@
                           USER_TYPE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=collections]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Map]
-                            isClassRef: true
+                            kind: CLASS
                           TYPE_ARGUMENT_LIST
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                                      kind: PACKAGE
                                   REFERENCE_EXPRESSION[referencedName=String]
-                                    isClassRef: true
+                                    kind: CLASS
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                                      kind: PACKAGE
                                   REFERENCE_EXPRESSION[referencedName=Double]
-                                    isClassRef: true
+                                    kind: CLASS
                     TYPE_PROJECTION[projectionKind=NONE]
                       TYPE_REFERENCE
                         USER_TYPE
                           USER_TYPE
                             USER_TYPE
                               REFERENCE_EXPRESSION[referencedName=kotlin]
+                                kind: PACKAGE
                             REFERENCE_EXPRESSION[referencedName=collections]
+                              kind: PACKAGE
                           REFERENCE_EXPRESSION[referencedName=Map]
-                            isClassRef: true
+                            kind: CLASS
                           TYPE_ARGUMENT_LIST
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                                      kind: PACKAGE
                                   REFERENCE_EXPRESSION[referencedName=Int]
-                                    isClassRef: true
+                                    kind: CLASS
                             TYPE_PROJECTION[projectionKind=NONE]
                               TYPE_REFERENCE
                                 USER_TYPE
                                   USER_TYPE
                                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                                      kind: PACKAGE
                                   REFERENCE_EXPRESSION[referencedName=Boolean]
-                                    isClassRef: true
+                                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.TypeAliases.order, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=order]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -277,14 +306,16 @@
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=String]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         FUNCTION[fqName=test.TypeAliases.order, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=order]
           MODIFIER_LIST[public final]
           VALUE_PARAMETER_LIST
@@ -294,14 +325,16 @@
                   abbreviatedType: test.Z
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=dependency]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=SomeClass]
-                    isClassRef: true
+                    kind: CLASS
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Unit]
-                isClassRef: true
+                kind: CLASS
         CLASS[classId=test/TypeAliases.OrderB, fqName=test.TypeAliases.OrderB, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=OrderB, superNames=[]]
           MODIFIER_LIST[public final]
           PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=OrderB]
@@ -324,14 +357,16 @@
                     USER_TYPE
                       USER_TYPE
                         REFERENCE_EXPRESSION[referencedName=dependency]
+                          kind: PACKAGE
                       REFERENCE_EXPRESSION[referencedName=A]
-                        isClassRef: true
+                        kind: CLASS
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=kotlin]
+                      kind: PACKAGE
                   REFERENCE_EXPRESSION[referencedName=Unit]
-                    isClassRef: true
+                    kind: CLASS
         TYPEALIAS[classId=test/TypeAliases.Parametrized, fqName=test.TypeAliases.Parametrized, isTopLevel=false, name=Parametrized]
           MODIFIER_LIST[private]
             ANNOTATION_ENTRY[hasValueArguments=false, shortName=Ann]
@@ -341,8 +376,9 @@
                   USER_TYPE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=test]
+                        kind: PACKAGE
                     REFERENCE_EXPRESSION[referencedName=Ann]
-                      isClassRef: true
+                      kind: CLASS
           TYPE_PARAMETER_LIST
             TYPE_PARAMETER[fqName=null, name=E]
             TYPE_PARAMETER[fqName=null, name=F]
@@ -351,17 +387,19 @@
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=collections]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Map]
-                isClassRef: true
+                kind: CLASS
               TYPE_ARGUMENT_LIST
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=E]
-                        isClassRef: true
+                        kind: TYPE_PARAMETER
                 TYPE_PROJECTION[projectionKind=NONE]
                   TYPE_REFERENCE
                     USER_TYPE
                       REFERENCE_EXPRESSION[referencedName=F]
-                        isClassRef: true
+                        kind: TYPE_PARAMETER

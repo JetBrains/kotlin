@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   CLASS[classId=test/NamedCompanionObject, fqName=test.NamedCompanionObject, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=NamedCompanionObject, superNames=[]]
     MODIFIER_LIST[public final]
@@ -17,8 +18,9 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           FUNCTION[fqName=test.NamedCompanionObject.Named.z, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=z]
             MODIFIER_LIST[public final]
             VALUE_PARAMETER_LIST
@@ -26,8 +28,9 @@ FILE[kind=File[packageFqName=test]]
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
           CLASS[classId=test/NamedCompanionObject.Named.A, fqName=test.NamedCompanionObject.Named.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=A, superNames=[]]
             MODIFIER_LIST[public final]
             PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=A]
@@ -46,8 +49,9 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Int]
-                          isClassRef: true
+                          kind: CLASS
                   FUNCTION[fqName=test.NamedCompanionObject.Named.A.B.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
                     MODIFIER_LIST[public final]
                     VALUE_PARAMETER_LIST
@@ -55,16 +59,18 @@ FILE[kind=File[packageFqName=test]]
                       USER_TYPE
                         USER_TYPE
                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                            kind: PACKAGE
                         REFERENCE_EXPRESSION[referencedName=Int]
-                          isClassRef: true
+                          kind: CLASS
       PROPERTY[fqName=test.NamedCompanionObject.c, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=c]
         MODIFIER_LIST[public final]
         TYPE_REFERENCE
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
       FUNCTION[fqName=test.NamedCompanionObject.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
         MODIFIER_LIST[public final]
         VALUE_PARAMETER_LIST
@@ -72,8 +78,9 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Unit]
-              isClassRef: true
+              kind: CLASS
       CLASS[classId=test/NamedCompanionObject.B, fqName=test.NamedCompanionObject.B, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=B, superNames=[]]
         MODIFIER_LIST[public final]
         PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=B]
@@ -107,8 +114,9 @@ FILE[kind=File[packageFqName=test]]
                                   USER_TYPE
                                     USER_TYPE
                                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                                        kind: PACKAGE
                                     REFERENCE_EXPRESSION[referencedName=Int]
-                                      isClassRef: true
+                                      kind: CLASS
                               FUNCTION[fqName=test.NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.f, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
                                 MODIFIER_LIST[public final]
                                 VALUE_PARAMETER_LIST
@@ -116,8 +124,9 @@ FILE[kind=File[packageFqName=test]]
                                   USER_TYPE
                                     USER_TYPE
                                       REFERENCE_EXPRESSION[referencedName=kotlin]
+                                        kind: PACKAGE
                                     REFERENCE_EXPRESSION[referencedName=Unit]
-                                      isClassRef: true
+                                      kind: CLASS
                               CLASS[classId=test/NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.En, fqName=test.NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.En, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=En, superNames=[Enum]]
                                 MODIFIER_LIST[public final enum]
                                 PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=En]
@@ -129,8 +138,9 @@ FILE[kind=File[packageFqName=test]]
                                       USER_TYPE
                                         USER_TYPE
                                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                                            kind: PACKAGE
                                         REFERENCE_EXPRESSION[referencedName=Enum]
-                                          isClassRef: true
+                                          kind: CLASS
                                         TYPE_ARGUMENT_LIST
                                           TYPE_PROJECTION[projectionKind=NONE]
                                             TYPE_REFERENCE
@@ -144,22 +154,23 @@ FILE[kind=File[packageFqName=test]]
                                                             USER_TYPE
                                                               USER_TYPE
                                                                 REFERENCE_EXPRESSION[referencedName=test]
+                                                                  kind: PACKAGE
                                                               REFERENCE_EXPRESSION[referencedName=NamedCompanionObject]
-                                                                isClassRef: true
+                                                                kind: CLASS
                                                             REFERENCE_EXPRESSION[referencedName=B]
-                                                              isClassRef: true
+                                                              kind: CLASS
                                                           REFERENCE_EXPRESSION[referencedName=NamedInB]
-                                                            isClassRef: true
+                                                            kind: CLASS
                                                         REFERENCE_EXPRESSION[referencedName=C]
-                                                          isClassRef: true
+                                                          kind: CLASS
                                                       REFERENCE_EXPRESSION[referencedName=NamedInC]
-                                                        isClassRef: true
+                                                        kind: CLASS
                                                     REFERENCE_EXPRESSION[referencedName=D]
-                                                      isClassRef: true
+                                                      kind: CLASS
                                                   REFERENCE_EXPRESSION[referencedName=Companion]
-                                                    isClassRef: true
+                                                    kind: CLASS
                                                 REFERENCE_EXPRESSION[referencedName=En]
-                                                  isClassRef: true
+                                                  kind: CLASS
                                 CLASS_BODY
                                   ENUM_ENTRY[classId=null, fqName=test.NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.En.A, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=A, superNames=[]]
                                   OBJECT_DECLARATION[classId=test/NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.En.NamedInEn, fqName=test.NamedCompanionObject.B.NamedInB.C.NamedInC.D.Companion.En.NamedInEn, isObjectLiteral=false, isTopLevel=false, name=NamedInEn, superNames=[]]
@@ -176,6 +187,7 @@ FILE[kind=File[packageFqName=test]]
                                       USER_TYPE
                                         USER_TYPE
                                           REFERENCE_EXPRESSION[referencedName=kotlin]
+                                            kind: PACKAGE
                                         REFERENCE_EXPRESSION[referencedName=Annotation]
-                                          isClassRef: true
+                                          kind: CLASS
                                 CLASS_BODY

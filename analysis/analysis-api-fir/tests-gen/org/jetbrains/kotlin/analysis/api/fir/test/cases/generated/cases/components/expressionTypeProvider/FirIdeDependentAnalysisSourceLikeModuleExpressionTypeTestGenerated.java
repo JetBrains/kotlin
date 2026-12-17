@@ -657,6 +657,12 @@ public class FirIdeDependentAnalysisSourceLikeModuleExpressionTypeTestGenerated 
   }
 
   @Test
+  @TestMetadata("topLevelClassNamedAsTypeParameterFromLibrary.kt")
+  public void testTopLevelClassNamedAsTypeParameterFromLibrary() {
+    run("topLevelClassNamedAsTypeParameterFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("tryExpression.kt")
   public void testTryExpression() {
     run("tryExpression.kt");

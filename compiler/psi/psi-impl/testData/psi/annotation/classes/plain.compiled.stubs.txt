@@ -2,6 +2,7 @@ Defaults.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Defaults, fqName=test.Defaults, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Defaults, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -16,8 +17,9 @@ Defaults.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=Int]
-                  isClassRef: true
+                  kind: CLASS
             INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
           VALUE_PARAMETER[fqName=test.Defaults.string, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=string]
             constantInitializer: "s"
@@ -26,8 +28,9 @@ Defaults.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
             STRING_TEMPLATE
               LITERAL_STRING_TEMPLATE_ENTRY[text=s]
           VALUE_PARAMETER[fqName=test.Defaults.array, hasDefaultValue=true, hasValOrVar=true, isMutable=false, name=array]
@@ -37,8 +40,9 @@ Defaults.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=IntArray]
-                  isClassRef: true
+                  kind: CLASS
             COLLECTION_LITERAL_EXPRESSION[innerExpressionCount=2]
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
               INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=2]
@@ -48,8 +52,9 @@ Defaults.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -57,6 +62,7 @@ Empty.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Empty, fqName=test.Empty, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Empty, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -70,8 +76,9 @@ Empty.class:
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -79,6 +86,7 @@ Single.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Single, fqName=test.Single, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Single, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -92,16 +100,18 @@ Single.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY
 
 
@@ -109,6 +119,7 @@ Varargs.class:
   FILE[kind=File[packageFqName=test]]
     PACKAGE_DIRECTIVE
       REFERENCE_EXPRESSION[referencedName=test]
+        kind: PACKAGE
     IMPORT_LIST
     CLASS[classId=test/Varargs, fqName=test.Varargs, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Varargs, superNames=[Annotation]]
       classFileMajorVersion: <current_major_version>
@@ -122,14 +133,16 @@ Varargs.class:
               USER_TYPE
                 USER_TYPE
                   REFERENCE_EXPRESSION[referencedName=kotlin]
+                    kind: PACKAGE
                 REFERENCE_EXPRESSION[referencedName=String]
-                  isClassRef: true
+                  kind: CLASS
       SUPER_TYPE_LIST
         SUPER_TYPE_ENTRY
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
+                  kind: PACKAGE
               REFERENCE_EXPRESSION[referencedName=Annotation]
-                isClassRef: true
+                kind: CLASS
       CLASS_BODY

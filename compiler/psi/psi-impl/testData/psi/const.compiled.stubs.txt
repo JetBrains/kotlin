@@ -1,6 +1,7 @@
 FILE[kind=File[packageFqName=test]]
   PACKAGE_DIRECTIVE
     REFERENCE_EXPRESSION[referencedName=test]
+      kind: PACKAGE
   IMPORT_LIST
   OBJECT_DECLARATION[classId=test/Const, fqName=test.Const, isObjectLiteral=false, isTopLevel=true, name=Const, superNames=[]]
     classFileMajorVersion: <current_major_version>
@@ -13,6 +14,7 @@ FILE[kind=File[packageFqName=test]]
           USER_TYPE
             USER_TYPE
               REFERENCE_EXPRESSION[referencedName=kotlin]
+                kind: PACKAGE
             REFERENCE_EXPRESSION[referencedName=Int]
-              isClassRef: true
+              kind: CLASS
         INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
