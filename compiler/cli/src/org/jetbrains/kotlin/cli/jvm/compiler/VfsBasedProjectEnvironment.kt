@@ -76,6 +76,12 @@ open class VfsBasedProjectEnvironment(
         }
     }
 
+    /** Whether [rootId] is an indexed classpath root, which is found by [findIndexedClasspathRoot] only; by default, a registered one. */
+    protected open fun isIndexedClasspathRoot(rootId: JvmClasspathRootId): Boolean = rootId in indexedClasspathRoots
+
+    /** The file of the indexed classpath root [rootId] (see [isIndexedClasspathRoot]). */
+    protected open fun findIndexedClasspathRoot(rootId: JvmClasspathRootId): VirtualFile? = indexedClasspathRoots[rootId]?.invoke()
+
     /**
      * The classpath this environment was created with; by default, the one registered in the project (see
      * [JvmClasspathEnvironment.registerProjectServices]), `null` if the project has none.
@@ -123,7 +129,7 @@ open class VfsBasedProjectEnvironment(
 
     private fun classPathScope(roots: List<JvmClasspathRootId>): GlobalSearchScope =
         roots
-            .mapNotNull { rootId -> indexedClasspathRoots[rootId].let { if (it != null) it() else findRootInFileSystems(rootId) } }
+            .mapNotNull { rootId -> if (isIndexedClasspathRoot(rootId)) findIndexedClasspathRoot(rootId) else findRootInFileSystems(rootId) }
             .takeIf { it.isNotEmpty() }
             ?.let { ClassPathScope(project, it) }
             ?: GlobalSearchScope.EMPTY_SCOPE
@@ -274,11 +280,14 @@ fun KotlinCoreEnvironment.toVfsBasedProjectEnvironment(): VfsBasedProjectEnviron
         override val classpathEnvironment: JvmClasspathEnvironment
             get() = coreEnvironment.classpathEnvironment
 
-        init {
-            registerIndexedClasspathRoots(coreEnvironment.indexedClasspathRootIds, coreEnvironment::findIndexedClasspathRoot)
-            // The roots added later, also by those who grow the classpath environment directly, e.g. the source collectors.
-            classpathEnvironment.onRootsAdded { rootIds -> registerIndexedClasspathRoots(rootIds, coreEnvironment::findIndexedClasspathRoot) }
-        }
+        // The roots are looked up in the classpath environment, which also sees the roots added directly to it, e.g. by the source
+        // collectors, rather than registered here: a hook on the classpath environment would keep this view as long as the environment.
+        override fun isIndexedClasspathRoot(rootId: JvmClasspathRootId): Boolean =
+            super.isIndexedClasspathRoot(rootId) || classpathEnvironment.isIndexedRoot(rootId)
+
+        override fun findIndexedClasspathRoot(rootId: JvmClasspathRootId): VirtualFile? =
+            if (super.isIndexedClasspathRoot(rootId)) super.findIndexedClasspathRoot(rootId)
+            else coreEnvironment.findIndexedClasspathRoot(rootId)
 
         override fun ensurePsiClasspathRootsRegistered() {
             coreEnvironment.ensurePsiClasspathRootsRegistered()
