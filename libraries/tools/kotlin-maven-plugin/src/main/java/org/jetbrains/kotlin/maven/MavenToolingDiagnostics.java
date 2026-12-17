@@ -20,12 +20,54 @@ final class MavenToolingDiagnostics {
     }
 
     /**
+     * @see LegacyCompilerPluginsConfiguration
+     */
+    @NotNull
+    static MavenToolingDiagnostic legacyCompilerPluginsConfiguration(@NotNull LegacyCompilerPluginsMigration migration) {
+        return LegacyCompilerPluginsConfiguration.INSTANCE.create(migration);
+    }
+
+    /**
      * @param dependencies the redundant dependencies rendered as Maven coordinates
      * @see RedundantKotlinMavenPluginDependencies
      */
     @NotNull
     static MavenToolingDiagnostic redundantKotlinMavenPluginDependencies(@NotNull List<String> dependencies) {
         return RedundantKotlinMavenPluginDependencies.INSTANCE.create(dependencies);
+    }
+
+    /**
+     * The bundled compiler plugins are configured with {@code <compilerPlugins>} and {@code <pluginOptions>}
+     * instead of the settings DSL, see {@link CompilerPluginSettings}.
+     */
+    private static final class LegacyCompilerPluginsConfiguration extends MavenToolingDiagnosticFactory {
+        private static final LegacyCompilerPluginsConfiguration INSTANCE = new LegacyCompilerPluginsConfiguration();
+
+        private LegacyCompilerPluginsConfiguration() {
+            super("LegacyCompilerPluginsConfiguration", WARNING);
+        }
+
+        @NotNull
+        MavenToolingDiagnostic create(@NotNull LegacyCompilerPluginsMigration migration) {
+            StringBuilder description = new StringBuilder();
+            description.append("The Kotlin compiler plugins ")
+                    .append(quoted(migration.migratedPluginNames()))
+                    .append(" are configured with the <compilerPlugins> and <pluginOptions> parameters of kotlin-maven-plugin.\n")
+                    .append("Configure them with the dedicated tags in the <configuration> of kotlin-maven-plugin instead, ")
+                    .append("which IDEs can validate and complete:\n\n")
+                    .append(indent(migration.renderDsl()));
+
+            boolean hasRemainingEntries = migration.hasRemainingEntries();
+            if (hasRemainingEntries) {
+                description.append("\nThe following entries have no dedicated tags, keep them as they are:\n\n")
+                        .append(indent(migration.renderRemainingEntries()));
+            }
+
+            String solution = hasRemainingEntries
+                              ? "Replace the listed <compilerPlugins> and <pluginOptions> entries with the tags above."
+                              : "Replace the <compilerPlugins> and <pluginOptions> parameters with the tags above.";
+            return build(null, "Legacy Kotlin Compiler Plugins Configuration", description.toString(), solution);
+        }
     }
 
     /**

@@ -264,6 +264,13 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     }
 
     private void reportConfigurationDiagnostics() throws MojoExecutionException {
+        LegacyCompilerPluginsMigration migration = LegacyCompilerPluginsMigration.create(
+                compilerPlugins, pluginOptions, project != null ? project.getBasedir() : null
+        );
+        if (migration.hasMigratablePlugins()) {
+            MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration).report(ONCE_PER_PROJECT, session, project, getLog());
+        }
+
         if (mojoExecution != null && mojoExecution.getPlugin() != null) {
             List<String> legacyWrapperDependencies = mojoExecution.getPlugin().getDependencies().stream()
                     .filter(KotlinCompilerPlugin::isLegacyWrapperDependency)

@@ -204,6 +204,161 @@ class MavenToolingDiagnosticsTest {
         assertEquals(emptyList(), warnings)
     }
     @Test
+    fun `legacy compiler plugins - bundled plugins and their options migrate to the DSL, the rest stays`() {
+        val migration = LegacyCompilerPluginsMigration.create(
+            listOf("all-open", "spring", "my-plugin"),
+            listOf("all-open:annotation=test.AllOpen", "all-open:unknown=x", "my-plugin:foo=bar"),
+            null,
+        )
+
+        val diagnostic = MavenToolingDiagnostics.legacyCompilerPluginsConfiguration(migration)
+
+        assertEquals(MavenToolingDiagnostic.Severity.WARNING, diagnostic.severity)
+        assertEquals(
+            """
+            [LegacyCompilerPluginsConfiguration] Legacy Kotlin Compiler Plugins Configuration
+            The Kotlin compiler plugins 'all-open', 'spring' are configured with the <compilerPlugins> and <pluginOptions> parameters of kotlin-maven-plugin.
+            Configure them with the dedicated tags in the <configuration> of kotlin-maven-plugin instead, which IDEs can validate and complete:
+
+                <allOpen>
+                    <annotations>
+                        <annotation>test.AllOpen</annotation>
+                    </annotations>
+                </allOpen>
+                <spring/>
+
+            The following entries have no dedicated tags, keep them as they are:
+
+                <compilerPlugins>
+                    <plugin>my-plugin</plugin>
+                </compilerPlugins>
+                <pluginOptions>
+                    <option>all-open:unknown=x</option>
+                    <option>my-plugin:foo=bar</option>
+                </pluginOptions>
+            Solution: Replace the listed <compilerPlugins> and <pluginOptions> entries with the tags above.
+            """.trimIndent(),
+            diagnostic.render()
+        )
+    }
+
+    @Test
+    fun `legacy compiler plugins - options of a plugin enabled through the DSL also migrate`() {
+        val migration = LegacyCompilerPluginsMigration.create(
+            null,
+            listOf("no-arg:annotation=test.NoArg", "no-arg:invokeInitializers=false", "no-arg:invokeInitializers=true", "lombok:config=a&b"),
+            null,
+        )
+
+        assertTrue(migration.hasMigratablePlugins())
+        assertFalse(migration.hasRemainingEntries())
+        assertEquals(listOf("no-arg", "lombok"), migration.migratedPluginNames())
+        assertEquals(
+            """
+            <noArg>
+                <annotations>
+                    <annotation>test.NoArg</annotation>
+                </annotations>
+                <invokeInitializers>true</invokeInitializers>
+            </noArg>
+            <lombok>
+                <config>a&amp;b</config>
+            </lombok>
+
+            """.trimIndent(),
+            migration.renderDsl()
+        )
+    }
+
+    @Test
+    fun `legacy compiler plugins - only third-party plugins need no migration`() {
+        val migration = LegacyCompilerPluginsMigration.create(listOf("my-plugin"), listOf("my-plugin:foo=bar", "malformed"), null)
+
+        assertFalse(migration.hasMigratablePlugins())
+    }
+
+    @Test
+    fun `legacy compiler plugins - the project base directory is rendered as an expression`() {
+        val basedir = File("project").absoluteFile
+        val migration = LegacyCompilerPluginsMigration.create(
+            null,
+            listOf(
+                "lombok:config=$basedir/lombok.config",
+                "kotlin-dataframe:schemasPath=$basedir",
+                "my-plugin:path=$basedir${File.separator}x",
+                "my-plugin:sibling=${basedir}2/x",
+            ),
+            basedir,
+        )
+
+        assertEquals(
+            """
+            <lombok>
+                <config>${'$'}{project.basedir}/lombok.config</config>
+            </lombok>
+            <dataframe>
+                <schemasPath>${'$'}{project.basedir}</schemasPath>
+            </dataframe>
+
+            """.trimIndent(),
+            migration.renderDsl()
+        )
+        assertEquals(
+            """
+            <pluginOptions>
+                <option>my-plugin:path=${'$'}{project.basedir}${File.separator}x</option>
+                <option>my-plugin:sibling=${basedir}2/x</option>
+            </pluginOptions>
+
+            """.trimIndent(),
+            migration.renderRemainingEntries()
+        )
+    }
+
+    @Test
+    fun `legacy compiler plugins - the base directory is recognized through a symlink`() {
+        val tempDir = Files.createTempDirectory("legacy-compiler-plugins").toFile().canonicalFile
+        try {
+            val realBasedir = File(tempDir, "real").apply { mkdirs() }
+            val linkedBasedir = File(tempDir, "link")
+            if (runCatching { Files.createSymbolicLink(linkedBasedir.toPath(), realBasedir.toPath()) }.isFailure) {
+                return // Symlinks are not available, e.g. on Windows without the privilege
+            }
+
+            val migration = LegacyCompilerPluginsMigration.create(null, listOf("lombok:config=$realBasedir/lombok.config"), linkedBasedir)
+
+            assertTrue(migration.renderDsl().contains("<config>${'$'}{project.basedir}/lombok.config</config>"), migration.renderDsl())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `legacy compiler plugins - DSL options match the settings beans`() {
+        for (plugin in KotlinCompilerPlugin.entries) {
+            val beanClass = KotlinCompileMojoBase::class.java.getDeclaredField(plugin.dslTagName).type
+            val dslOptions = LegacyCompilerPluginsMigration.dslOptions(plugin)
+
+            assertEquals(
+                beanClass.fields.map { it.name }.toSet(),
+                dslOptions.map { it.listTag ?: it.key }.toSet(),
+                "DSL options of ${plugin.pluginName}"
+            )
+
+            val bean = beanClass.getConstructor().newInstance() as CompilerPluginSettings
+            for (option in dslOptions) {
+                val field = beanClass.getField(option.listTag ?: option.key)
+                field.set(bean, if (option.listTag != null) listOf("value") else if (field.type == Boolean::class.javaObjectType) true else "value")
+            }
+            assertEquals(
+                dslOptions.map { it.key }.toSet(),
+                bean.toPluginOptions().map { it.key }.toSet(),
+                "Plugin options rendered by the settings bean of ${plugin.pluginName}"
+            )
+        }
+    }
+
+    @Test
     fun `redundant kotlin-maven dependencies - rendered with the dependency coordinates`() {
         val diagnostic = MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(
             listOf("org.jetbrains.kotlin:kotlin-maven-allopen:2.5.0", "org.jetbrains.kotlin:kotlin-maven-noarg:2.5.0")
