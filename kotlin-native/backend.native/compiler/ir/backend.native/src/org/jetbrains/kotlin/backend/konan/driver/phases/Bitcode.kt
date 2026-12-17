@@ -5,9 +5,12 @@
 
 package org.jetbrains.kotlin.backend.konan.driver.phases
 
+import kotlinx.cinterop.toKString
 import llvm.LLVMDumpModule
+import llvm.LLVMGetDataLayout
 import llvm.LLVMIsDeclaration
 import llvm.LLVMModuleRef
+import llvm.LLVMSetDataLayout
 import llvm.LLVMWriteBitcodeToFile
 import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.backend.common.phaser.PhaseEngine
@@ -168,6 +171,11 @@ internal val PrintBitcodePhase = createSimpleNamedCompilerPhase<NativeBackendPha
 )
 
 internal fun <T : BitcodePostProcessingContext> PhaseEngine<T>.runBitcodePostProcessing() {
+    val bitcodeModule = context.llvmModule
+    val originalDataLayout = LLVMGetDataLayout(bitcodeModule)!!.toKString()
+    val optimizerDataLayout = if (originalDataLayout.endsWith("-ni:1")) originalDataLayout else "$originalDataLayout-ni:1"
+    // Keep Kotlin references non-integral while optimizers run so they cannot be hidden in integers.
+    LLVMSetDataLayout(bitcodeModule, optimizerDataLayout)
     val optimizationConfig = createLTOFinalPipelineConfig(
             context,
             context.llvm.targetTriple,
@@ -204,4 +212,5 @@ internal fun <T : BitcodePostProcessingContext> PhaseEngine<T>.runBitcodePostPro
     if (context.config.runLLVMPassesInCompiler) {
         runAndMeasurePhase(RemoveRedundantSafepointsPhaseInCompiler)
     }
+    LLVMSetDataLayout(bitcodeModule, originalDataLayout)
 }
