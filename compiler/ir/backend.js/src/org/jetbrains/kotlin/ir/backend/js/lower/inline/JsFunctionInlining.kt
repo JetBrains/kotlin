@@ -5,9 +5,9 @@
 
 package org.jetbrains.kotlin.ir.backend.js.lower.inline
 
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.ir.backend.js.JsIrBackendContext
 import org.jetbrains.kotlin.ir.inline.FunctionInlining
-import org.jetbrains.kotlin.ir.inline.InlineMode
 
 internal class JsPrivateFunctionInlining(context: JsIrBackendContext) : FunctionInlining(
     context,
