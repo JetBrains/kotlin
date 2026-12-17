@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin.GeneratedByPlugin
 import org.jetbrains.kotlin.ir.expressions.IrBranch
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
+import org.jetbrains.kotlin.ir.expressions.IrDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrExpressionBody
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
@@ -48,6 +49,7 @@ import org.jetbrains.kotlin.ir.util.parentClassOrNull
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.superClass
 import org.jetbrains.kotlin.ir.util.remapTypes
+import org.jetbrains.kotlin.ir.util.statements
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.lombok.generators.BuilderDeclarationType
 import org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey
@@ -127,7 +129,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         val field = builderClass.findBuilderField(parameter.name) ?: return
 
         +irSetField(irGet(thisParameter), field, irGet(parameter))
-        builderClass.defaultFlagField(parameter.name)?.let { flagField ->
+        builderClass.defaultFlagProperty(parameter.name)?.backingField?.let { flagField ->
             +irSetField(irGet(thisParameter), flagField, irTrue())
         }
         +irReturn(irGet(thisParameter))
@@ -203,7 +205,8 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         for (parameter in regularParameters) {
             val value = buildSingularOrRegularValue(
                 builderClass, declaration, thisParameter,
-                parameter.name, typeRemapper.remapType(parameter.type), parameter.defaultValue,
+                parameter.name, typeRemapper.remapType(parameter.type),
+                parameter.defaultValue ?: callable.delegatedDefaultValue(parameter),
                 singularFieldNames, build.useGuavaForSingular, valueRemapper, typeRemapper
             ) ?: continue
             val temp = irTemporary(value, nameHint = parameter.name.identifier)
@@ -257,6 +260,19 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
     }
 
+    @OptIn(UnsafeDuringIrConstructionAPI::class)
+    private fun IrFunction.delegatedDefaultValue(parameter: IrValueParameter): IrExpressionBody? {
+        var constructor = this as? IrConstructor
+        while (constructor != null) {
+            val delegatedCall = constructor.body?.statements[0] as? IrDelegatingConstructorCall ?: return null
+            constructor = delegatedCall.symbol.owner
+            val correspondingParameter = constructor.parameters.firstOrNull { it.name == parameter.name }
+            val defaultValue = correspondingParameter?.defaultValue
+            if (defaultValue != null) return defaultValue
+        }
+        return null
+    }
+
     /**
      * Generate a value for a builder item (it can be a parameter or a property).
      *
@@ -284,9 +300,9 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         return when {
             itemName in singularFieldNames ->
                 buildSingularResult(field!!, thisParameter, itemType, useGuavaForSingular)
-            else -> builderClass.defaultFlagField(itemName)?.let { flagField ->
+            else -> builderClass.defaultFlagProperty(itemName)?.let { flagProperty ->
                 buildDefaultOrSetValue(
-                    declaration, itemDefaultValue, itemType, flagField, thisParameter, fieldRead, valueRemapper, typeRemapper
+                    declaration, itemDefaultValue, itemType, flagProperty, thisParameter, fieldRead, valueRemapper, typeRemapper
                 )
             } ?: fieldRead
         }
@@ -302,7 +318,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         declaration: IrSimpleFunction,
         defaultValue: IrExpressionBody?,
         valueType: IrType,
-        flagField: IrField,
+        flagProperty: IrProperty,
         thisParameter: IrValueParameter,
         fieldRead: IrExpression,
         valueRemapper: DefaultValueRemapper,
@@ -310,9 +326,15 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
     ): IrExpression {
         val defaultExpression = defaultValue?.expression ?: return fieldRead
         val copiedDefault = valueRemapper.remap(defaultExpression, declaration).also { it.remapTypes(typeRemapper) }
+        val flagField = flagProperty.backingField
+        val flagRead = if (flagField != null && flagProperty.parentClassOrNull == declaration.parentClassOrNull) {
+            irGetField(irGet(thisParameter), flagField)
+        } else {
+            irCall(flagProperty.getter!!.symbol).apply { arguments[0] = irGet(thisParameter) }
+        }
         return irIfThenElse(
             valueType,
-            irGetField(irGet(thisParameter), flagField),
+            flagRead,
             fieldRead,
             copiedDefault,
         )
@@ -426,7 +448,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             }
 
             // The entity's current value must be preserved verbatim on `build()`, not silently re-defaulted.
-            builderClass.defaultFlagField(field.name)?.let { flagField ->
+            builderClass.defaultFlagProperty(field.name)?.backingField?.let { flagField ->
                 +irSetField(irGet(builder), flagField, irTrue())
             }
         }
@@ -471,14 +493,12 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         ((origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey)?.type is BuilderDeclarationType.DefaultFlagField
 
     /** The hidden `$set` flag field backing a `@Builder.Default` field named [fieldName], if one was generated. */
-    @OptIn(UnsafeDuringIrConstructionAPI::class)
-    private fun IrClass.defaultFlagField(fieldName: Name): IrField? =
-        declarations.firstNotNullOfOrNull { declaration ->
-            val property = declaration as? IrProperty ?: return@firstNotNullOfOrNull null
+    private fun IrClass.defaultFlagProperty(fieldName: Name): IrProperty? =
+        builderProperties().firstNotNullOfOrNull { property ->
             val type = ((property.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey)?.type
             (type as? BuilderDeclarationType.DefaultFlagField)
                 ?.takeIf { it.fieldName == fieldName }
-                ?.let { property.backingField }
+                ?.let { property }
         }
 
     // -------------------------------- @Singular support --------------------------------
