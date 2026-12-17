@@ -65,7 +65,7 @@ class ResolvePackageManagerEnvironmentTest {
         }
 
         fun resolve(service: NodeJsToolchainService<*>): Pair<NodeJsEnvironment, PackageManagerEnvironment> {
-            val facade = project.objects.newInstance<KotlinNodeJsFacade>().apply {
+            val facade = project.objects.newInstance<NodeJsInstallation>().apply {
                 nodeJsToolchainService.set(service)
                 nodeJsRequest.set(this@JsProject.nodeJsRequest)
                 if (service.isNodeJsToolchainDisabled()) legacyNodeJsExecutable.set(nodeJs.executable)

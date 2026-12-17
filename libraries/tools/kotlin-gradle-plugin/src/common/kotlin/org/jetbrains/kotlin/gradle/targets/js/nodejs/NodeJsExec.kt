@@ -24,8 +24,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProjectModules
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.nodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.newFileProperty
@@ -47,7 +47,7 @@ constructor(
     val npmProject = compilation.npmProject
 
     @get:Nested
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(this, compilation)
 
     init {
         this.onlyIf {
@@ -84,7 +84,7 @@ constructor(
     internal fun resolveExecutableIfNotCustomized() {
         // A custom executable set by the user takes precedence over the toolchain
         if (executable.isNullOrBlank()) {
-            executable = nodeJsFacade.nodeJsExecutable.get()
+            executable = nodeJsInstallation.nodeJsExecutable.get()
         }
     }
 

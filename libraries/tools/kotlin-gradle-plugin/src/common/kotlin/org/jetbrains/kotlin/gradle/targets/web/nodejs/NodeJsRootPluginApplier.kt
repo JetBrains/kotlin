@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmCachesSetup
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.web.HasPlatformDisambiguator
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.tasks.withType
@@ -379,8 +379,8 @@ internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
-    nodeJsFacade
-        .value(createNodeJsFacade(this, legacyNodeJsExecutable = nodeJs.executable))
+    nodeJsInstallation
+        .value(createNodeJsInstallation(this, legacyNodeJsExecutable = nodeJs.executable))
         .disallowChanges()
 
     val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
@@ -389,14 +389,14 @@ internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
 
     nodeJsEnvironment
         .value(
-            nodeJsFacade.flatMap { it.nodeJsExecutable }
+            nodeJsInstallation.flatMap { it.nodeJsExecutable }
                 .map { executable -> NodeJsEnvironment(rootPackageDirectory, executable, packageManager.get()) }
         )
         .disallowChanges()
 
     packageManagerEnv
         .value(
-            nodeJsFacade.flatMap { facade ->
+            nodeJsInstallation.flatMap { facade ->
                 facade.bundledNpmCliFile.map { bundledNpmCliFile ->
                     packageManagerEnvironment(legacyPackageManagerEnvironment.get(), bundledNpmCliFile)
                 }.orElse(legacyPackageManagerEnvironment)

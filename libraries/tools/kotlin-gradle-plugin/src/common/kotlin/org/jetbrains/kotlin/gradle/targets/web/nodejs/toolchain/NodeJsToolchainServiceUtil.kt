@@ -77,7 +77,7 @@ internal fun registerIfAbsent(
 /**
  * Registers the [NodeJsToolchainService] selected for the build.
  *
- * Tasks get the service through [KotlinNodeJsFacade], see [createNodeJsFacade].
+ * Tasks get the service through [NodeJsInstallation], see [createNodeJsInstallation].
  */
 internal fun registerNodeJsToolchainServiceIfAbsent(
     project: Project,

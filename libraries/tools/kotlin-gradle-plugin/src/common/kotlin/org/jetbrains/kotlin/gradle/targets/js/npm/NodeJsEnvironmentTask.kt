@@ -11,7 +11,7 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 
 @ObsoleteNpmDependencyModel
@@ -29,5 +29,5 @@ internal interface NodeJsEnvironmentTask : Task {
      */
     @get:Nested
     @InternalKotlinGradlePluginApi
-    val nodeJsFacade: Property<KotlinNodeJsFacade>
+    val nodeJsInstallation: Property<NodeJsInstallation>
 }

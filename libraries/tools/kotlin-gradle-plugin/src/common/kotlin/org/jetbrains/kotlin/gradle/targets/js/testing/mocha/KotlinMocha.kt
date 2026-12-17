@@ -20,8 +20,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTestFramework
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinTestRunnerCliArgs
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.getValue
 import org.jetbrains.kotlin.gradle.utils.processes.ProcessLaunchOptions
@@ -43,12 +43,12 @@ class KotlinMocha internal constructor(
 
     private val npmProjectDir by project.provider { npmProject.dir }
 
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(kotlinJsTest, compilation)
 
-    override val frameworkTaskInputs: Any get() = nodeJsFacade
+    override val frameworkTaskInputs: Any get() = nodeJsInstallation
 
     /** Node.js executable */
-    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
+    override val executable: Provider<String> = nodeJsInstallation.nodeJsExecutable
 
     override val workingDir: Provider<Directory>
         get() = npmProjectDir

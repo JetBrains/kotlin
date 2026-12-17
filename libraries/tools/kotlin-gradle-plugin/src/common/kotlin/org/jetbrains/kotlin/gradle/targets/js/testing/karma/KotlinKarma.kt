@@ -34,8 +34,8 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.testing.*
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 import org.jetbrains.kotlin.gradle.targets.wasm.internal.isWasm
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsInstallation
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.utils.appendLine
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.getValue
@@ -64,11 +64,11 @@ class KotlinKarma internal constructor(
         compilation.npmVersions()
     }
 
-    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(kotlinJsTest, compilation)
+    internal val nodeJsInstallation: NodeJsInstallation = createNodeJsInstallation(kotlinJsTest, compilation)
 
-    override val frameworkTaskInputs: Any get() = nodeJsFacade
+    override val frameworkTaskInputs: Any get() = nodeJsInstallation
 
-    override val executable: Provider<String> = nodeJsFacade.nodeJsExecutable
+    override val executable: Provider<String> = nodeJsInstallation.nodeJsExecutable
 
     private val config: KarmaConfig = KarmaConfig()
     private val requiredDependencies = mutableSetOf<RequiredKotlinJsDependency>()

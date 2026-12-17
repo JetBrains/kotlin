@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsInstallation
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.detectBuildPlatform
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isWindows
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
@@ -122,7 +122,7 @@ internal constructor(
         val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> = project.registerTask<KotlinInstallNpmDependenciesTask>(
             installNpmDependenciesTaskName(platform)
         ) { task ->
-            task.nodeJsFacade.value(createNodeJsFacade(task, legacyNodeJsExecutable = null)).disallowChanges()
+            task.nodeJsInstallation.value(createNodeJsInstallation(task, legacyNodeJsExecutable = null)).disallowChanges()
             task.windowsHost.value(providers.detectBuildPlatform().map { it.isWindows }).disallowChanges()
             task.group = KOTLIN_NPM_TASK_GROUP
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
