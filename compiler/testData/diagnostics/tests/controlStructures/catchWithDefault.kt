@@ -9,7 +9,7 @@ fun test() {
 
 private fun makeException(message: String): Exception = Exception(message)
 
-fun defaultValueDoesNotSmartCast(text: String?) {
+fun smartCastAfterElvisReturnInDefault(text: String?) {
     try {
         throw Exception()
     } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text ?: return)<!>) {
@@ -17,7 +17,7 @@ fun defaultValueDoesNotSmartCast(text: String?) {
     }
 }
 
-fun defaultValueDoesNotAssign(input: String?) {
+fun assignmentInDefault(input: String?) {
     var text = input
     if (text != null) {
         try {
@@ -45,7 +45,7 @@ fun capturedVar(input: String?) {
 
 private fun later(change: () -> Unit): Exception = Exception()
 
-fun defaultValueDoesNotCapture(input: String?) {
+fun captureInDefault(input: String?) {
     var text: String? = input
     val keepNonNull = { text = "updated" }
     if (text != null) {
@@ -77,7 +77,7 @@ fun smartCastInDefault(text: Any) {
     ) { }
 }
 
-fun defaultValueDoesNotAffectEarlierLambda(input: String?) {
+fun lambdaBeforeAssignmentInDefault(input: String?) {
     var text: String? = input
     if (text != null) {
         val read = { text.length }
@@ -103,18 +103,28 @@ fun defaultValueDoesNotAlias(input: Throwable) {
     }
 }
 
-private fun take2(value: Unit, length: Int) {}
+private fun <T : Throwable> create(): T = throw Exception()
 
-fun defaultLambdaInCall(b: Boolean, input: String?) {
-    var text: String? = input
-    if (text != null) {
-        take2(
-            try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = if (b) run {
-                text = null
-                Exception()
-            } else Exception()<!>) {},
-            text.length
-        )
+fun expectedTypeInDefault() {
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = <!CANNOT_INFER_PARAMETER_TYPE!>create<!>()<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE, THROWABLE_TYPE_MISMATCH!>e: (Int) -> Int = { <!UNRESOLVED_REFERENCE!>it<!> }<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { "string" }<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = "string"<!>) {}
+}
+
+fun builderInferenceInDefault() {
+    val list = buildList {
+        add("")
+        try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { add(1); Exception() }<!>) {}
+    }
+    val strings: List<String> = <!INITIALIZER_TYPE_MISMATCH!>list<!>
+}
+
+fun catchParameterKeepsDeclaredType(input: Throwable) {
+    if (input is Exception) {
+        try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Throwable = input<!>) {
+            takeException(<!ARGUMENT_TYPE_MISMATCH!>e<!>)
+        }
     }
 }
 
