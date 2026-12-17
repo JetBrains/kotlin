@@ -13,15 +13,12 @@ import org.gradle.api.file.RegularFile
 import org.gradle.api.plugins.BasePlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportOncePerGradleBuild
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.toolingDiagnosticsContext
 import org.jetbrains.kotlin.gradle.targets.js.internal.checkIsJsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.internal.jsToolingProject
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.TasksRequirements
 import org.jetbrains.kotlin.gradle.targets.js.npm.*
 import org.jetbrains.kotlin.gradle.targets.js.npm.resolver.KotlinRootNpmResolver
@@ -30,13 +27,13 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmCachesSetup
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.RootPackageJsonTask
 import org.jetbrains.kotlin.gradle.targets.web.HasPlatformDisambiguator
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolvePackageManagerEnvironment
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.utils.providerWithLazyConvention
+import java.io.File
 import kotlin.reflect.KClass
 
 @ObsoleteNpmDependencyModel
@@ -378,33 +375,57 @@ internal class NodeJsRootPluginApplier(
 }
 
 @ObsoleteNpmDependencyModel
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal fun NodeJsEnvironmentTask.configureNodeJsEnvironmentTasks(
     nodeJsRoot: BaseNodeJsRootExtension,
     nodeJs: BaseNodeJsEnvSpec,
 ) {
-    nodeJsRequest
-        .convention(project.requestDefaultNodeJs())
+    nodeJsFacade
+        .value(createNodeJsFacade(this, legacyNodeJsExecutable = nodeJs.executable))
         .disallowChanges()
 
-    val diagnosticsCollector = project.kotlinToolingDiagnosticsCollectorProvider
-    val diagnosticsContext = project.toolingDiagnosticsContext
-    val environments = nodeJsToolchainService.resolvePackageManagerEnvironment(
-        nodeJsRoot,
-        nodeJs,
-        nodeJsRequest,
-    ) { diagnostic ->
-        diagnosticsCollector.get().reportOncePerGradleBuild(diagnosticsContext, diagnostic)
-    }
+    val rootPackageDirectory = nodeJsRoot.rootPackageDirectory
+    val packageManager = nodeJsRoot.packageManagerExtension.map { it.packageManager }
+    val legacyPackageManagerEnvironment = nodeJsRoot.packageManagerExtension.map { it.environment }
 
     nodeJsEnvironment
-        .value(environments.map { it.first })
+        .value(
+            nodeJsFacade.flatMap { it.nodeJsExecutable }
+                .map { executable -> NodeJsEnvironment(rootPackageDirectory, executable, packageManager.get()) }
+        )
         .disallowChanges()
 
     packageManagerEnv
-        .value(environments.map { it.second })
+        .value(
+            nodeJsFacade.flatMap { facade ->
+                facade.bundledNpmCliFile.map { bundledNpmCliFile ->
+                    packageManagerEnvironment(legacyPackageManagerEnvironment.get(), bundledNpmCliFile)
+                }.orElse(legacyPackageManagerEnvironment)
+            }
+        )
         .disallowChanges()
 }
+
+/**
+ * The [PackageManagerEnvironment] to run the package manager with.
+ *
+ * npm is run from [bundledNpmCliFile], the npm-cli.js bundled with the Node.js provisioned by the toolchain, if there is one (KT-91711).
+ * Otherwise, the [legacyEnvironment] of the package manager is used.
+ */
+@ObsoleteNpmDependencyModel
+internal fun packageManagerEnvironment(
+    legacyEnvironment: PackageManagerEnvironment,
+    bundledNpmCliFile: File?,
+): PackageManagerEnvironment =
+    if (legacyEnvironment is NpmEnvironment && bundledNpmCliFile != null) {
+        NpmEnvironment(
+            executable = bundledNpmCliFile.absolutePath,
+            ignoreScripts = legacyEnvironment.ignoreScripts,
+            standalone = false,
+            overrides = legacyEnvironment.overrides,
+        )
+    } else {
+        legacyEnvironment
+    }
 
 /**
  * The [NodeJsEnvironment] of the old (non-toolchain) setup.

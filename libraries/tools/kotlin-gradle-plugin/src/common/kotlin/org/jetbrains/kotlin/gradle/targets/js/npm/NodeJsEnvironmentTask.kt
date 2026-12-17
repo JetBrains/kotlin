@@ -5,19 +5,17 @@
 
 package org.jetbrains.kotlin.gradle.targets.js.npm
 
+import org.gradle.api.Task
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
 import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
 
 @ObsoleteNpmDependencyModel
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
-internal interface NodeJsEnvironmentTask : UsesNodeJsToolchainService {
+internal interface NodeJsEnvironmentTask : Task {
     @get:Internal
     @InternalKotlinGradlePluginApi
     val nodeJsEnvironment: Property<NodeJsEnvironment>
@@ -27,9 +25,9 @@ internal interface NodeJsEnvironmentTask : UsesNodeJsToolchainService {
     val packageManagerEnv: Property<PackageManagerEnvironment>
 
     /**
-     * The Node.js requested from the toolchain service to run the package manager with.
+     * The Node.js to run the package manager with.
      */
     @get:Nested
     @InternalKotlinGradlePluginApi
-    val nodeJsRequest: Property<NodeJsRequest>
+    val nodeJsFacade: Property<KotlinNodeJsFacade>
 }

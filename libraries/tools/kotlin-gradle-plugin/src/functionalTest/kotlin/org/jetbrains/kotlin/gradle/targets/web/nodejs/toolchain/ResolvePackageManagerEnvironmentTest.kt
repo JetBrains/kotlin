@@ -13,8 +13,12 @@ import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.*
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinDiagnosticsException
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.createAnExceptionForFatalDiagnostic
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.toolingDiagnosticsContext
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension
@@ -24,6 +28,7 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.BaseNpmExtension
 import org.jetbrains.kotlin.gradle.targets.js.npm.NodeJsEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnEnvironment
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.packageManagerEnvironment
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import org.jetbrains.kotlin.gradle.utils.newInstance
@@ -31,8 +36,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class ResolvePackageManagerEnvironmentTest {
@@ -59,14 +64,23 @@ class ResolvePackageManagerEnvironmentTest {
             }
         }
 
-        fun resolve(service: NodeJsToolchainService<*>): Pair<NodeJsEnvironment, PackageManagerEnvironment> =
-            resolveOrNull(service) ?: error("No environment was resolved")
+        fun resolve(service: NodeJsToolchainService<*>): Pair<NodeJsEnvironment, PackageManagerEnvironment> {
+            val facade = project.objects.newInstance<KotlinNodeJsFacade>().apply {
+                nodeJsToolchainService.set(service)
+                nodeJsRequest.set(this@JsProject.nodeJsRequest)
+                if (service.isNodeJsToolchainDisabled()) legacyNodeJsExecutable.set(nodeJs.executable)
+                setupKotlinToolingDiagnosticsParameters(project)
+            }
+            val nodeJsEnv = NodeJsEnvironment(
+                nodeJsRoot.rootPackageDirectory,
+                facade.nodeJsExecutable.get(),
+                nodeJsRoot.packageManagerExtension.get().packageManager,
+            )
+            return nodeJsEnv to packageManagerEnvironment(legacyPackageManagerEnv, facade.bundledNpmCliFile.orNull)
+        }
 
-        fun resolveOrNull(
-            service: NodeJsToolchainService<*>,
-            reportDiagnostic: (ToolingDiagnostic) -> Unit = {},
-        ): Pair<NodeJsEnvironment, PackageManagerEnvironment>? =
-            project.provider { service }.resolvePackageManagerEnvironment(nodeJsRoot, nodeJs, nodeJsRequest, reportDiagnostic).orNull
+        fun fatalDiagnosticException(diagnostic: ToolingDiagnostic): KotlinDiagnosticsException =
+            diagnostic.createAnExceptionForFatalDiagnostic(project.toolingDiagnosticsContext.renderingOptions)
     }
 
     private fun jsProject(yarn: Boolean = false): JsProject {
@@ -155,7 +169,7 @@ class ResolvePackageManagerEnvironmentTest {
             "Expected npm-cli.js to be run by the provisioned node, keeping ignoreScripts and overrides",
         )
         assertEquals(listOf("is-number"), legacyNpmEnv.overrides.map { it.path })
-        assertEquals(listOf(NodeJsVersion("24.0.0")), service.requests.map { it.version.get() })
+        assertEquals(listOf(NodeJsVersion("24.0.0")), service.requests.map { it.version.get() }.distinct())
     }
 
     @Test
@@ -198,11 +212,9 @@ class ResolvePackageManagerEnvironmentTest {
     fun `reports a diagnostic when the toolchain does not provision a node js executable`() {
         val js = jsProject()
         val service = NodeJsToolchainMockService(js.project, executable = null)
-        val reportedDiagnostics = mutableListOf<ToolingDiagnostic>()
 
-        val environments = js.resolveOrNull(service) { reportedDiagnostics.add(it) }
+        val exception = assertFailsWith<KotlinDiagnosticsException> { js.resolve(service) }
 
-        assertNull(environments)
-        assertEquals(listOf(KotlinToolingDiagnostics.NodeJsExecutableNotProvisioned.id), reportedDiagnostics.map { it.id })
+        assertEquals(js.fatalDiagnosticException(KotlinToolingDiagnostics.NodeJsExecutableNotProvisioned()).message, exception.message)
     }
 }
