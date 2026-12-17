@@ -121,6 +121,11 @@ internal class DokkaSymbolVisitor(
         SyntheticElementDocumentationProvider(it, analysisContext.getModule(sourceSet).project)
     }
 
+    /** The Markdown fragments of the module and package documentation from the `includes` files. */
+    private val includesFragments: List<ModuleAndPackageDocumentationFragment> by lazy {
+        sourceSet.includes.flatMap { parseModuleAndPackageDocumentationFragments(it) }
+    }
+
     private fun <T> T.toSourceSetDependent() = if (this != null) mapOf(sourceSet to this) else emptyMap()
 
     private fun <T : KaSymbol> Sequence<T>.filterSymbolsInSourceSet(
@@ -214,6 +219,7 @@ internal class DokkaSymbolVisitor(
         }.orEmpty()
 
         val packageAnnotations = packageInfo?.packageStatement?.annotationList?.annotations
+        val packageFqName = packageSymbol.fqName.asString()
 
         return DPackage(
             dri = dri,
@@ -225,7 +231,8 @@ internal class DokkaSymbolVisitor(
             sourceSets = setOf(sourceSet),
             extra = PropertyContainer.withAll(
                 psiHelper.convertAnnotations(packageAnnotations?.toList().orEmpty()).toSourceSetDependent().toAnnotations(),
-                kdPackageDocumentationExtra(packageSymbol.fqName.asString()),
+                getKdPackageDocumentationFrom(packageFqName, includesFragments, packageInfo)
+                    ?.toSourceSetDependent()?.toKdDocumentationExtra(),
             )
         )
     }
@@ -1135,17 +1142,6 @@ internal class DokkaSymbolVisitor(
             isJavaDocEnabled = javadocParser != null,
             syntheticJavaDocProvider = syntheticJavaDocProvider,
         )?.toSourceSetDependent()?.toKdDocumentationExtra()
-
-    /** The Markdown fragments of the module and package documentation from the `includes` files. */
-    private val includesFragments: List<ModuleAndPackageDocumentationFragment> by lazy {
-        sourceSet.includes.flatMap { parseModuleAndPackageDocumentationFragments(it) }
-    }
-
-    /** The KDM documentation of a package, see [getKdPackageDocumentationFrom]. */
-    context(_: KaSession)
-    private fun kdPackageDocumentationExtra(packageFqName: String): KdDocumentationExtra? =
-        getKdPackageDocumentationFrom(packageFqName, includesFragments)
-            ?.toSourceSetDependent()?.toKdDocumentationExtra()
 
     context(_: KaSession)
     private fun getDocumentation(symbol: KaSymbol) = when (symbol.origin) {

@@ -9,9 +9,7 @@ import com.intellij.codeInsight.javadoc.JavaDocUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.JavaDocTokenType
 import com.intellij.psi.PsiJavaFile
-import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiDocCommentOwner
-import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiParameter
@@ -32,10 +30,7 @@ import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.util.from
 import org.jetbrains.dokka.analysis.java.util.referenceElementOrSelf
 import org.jetbrains.dokka.analysis.java.util.resolveToGetDri
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
-import org.jetbrains.kotlin.analysis.api.session.useSiteModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
@@ -64,30 +59,8 @@ internal fun getKdJavaDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParse
      */
     symbol.findJavaDocComment()?.toKdDocumentation(symbol.psi as? PsiNamedElement)
 
-/**
- * Builds the KDM documentation of a package from the JavaDoc comment of its `package-info.java`
- * among the Java sources of the use-site module, or null if there is no such file or comment.
- *
- * The use-site module must be a [KaSourceModule].
- */
-context(session: KaSession)
-internal fun getKdPackageJavaDocDocumentationFrom(packageFqName: String): KdParsedDocumentation? {
-    /** The Java files in this file system item: the item itself or the files of its directory tree. */
-    fun PsiFileSystemItem.javaFiles(): Sequence<PsiJavaFile> = when (this) {
-        is PsiJavaFile -> sequenceOf(this)
-        is PsiDirectory -> files.asSequence().filterIsInstance<PsiJavaFile>() +
-                subdirectories.asSequence().flatMap { it.javaFiles() }
-        else -> emptySequence()
-    }
-
-
-    val module = session.useSiteModule as? KaSourceModule
-        ?: error("Package documentation can be built only in a source module, not ${session.useSiteModule}")
-    @OptIn(KaExperimentalApi::class)
-    return module.psiRoots.asSequence()
-        .flatMap { it.javaFiles() }
-        .singleOrNull { it.name == "package-info.java" && it.packageName == packageFqName }
-        ?.let { PsiTreeUtil.getChildOfType(it, PsiDocComment::class.java) }
+internal fun getKdPackageJavaDocDocumentationFrom(packageInfo: PsiJavaFile): KdParsedDocumentation? {
+    return PsiTreeUtil.getChildOfType(packageInfo, PsiDocComment::class.java)
         ?.toKdDocumentation()
 }
 
