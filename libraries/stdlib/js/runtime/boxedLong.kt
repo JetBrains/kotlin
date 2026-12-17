@@ -22,9 +22,7 @@ package kotlin.js.internal.boxedLong
 import withType
 import kotlin.internal.InlineOnly
 import kotlin.internal.UsedFromCompilerGeneratedCode
-import kotlin.js.internal.longAsBigInt.LongAsBigIntApi
 import kotlin.math.floor
-import kotlin.reflect.js.internal.PrimitiveKClassImpl
 
 /* Several algorithms come from "the JS Long paper":
  *   S. Doeraene and T. Schlatter,
@@ -437,9 +435,9 @@ internal fun fromNumber(value: Double): Long {
      * https://github.com/scala-js/scala-js/blob/v1.22.0/linker-private-library/src/main/scala/org/scalajs/linker/runtime/RuntimeLong.scala#L402
      */
     if (value <= -TWO_PWR_63_DBL_) {
-        return MIN_VALUE;
+        return Constants.MIN_VALUE;
     } else if (value >= TWO_PWR_63_DBL_) {
-        return MAX_VALUE;
+        return Constants.MAX_VALUE;
     } else {
         val rawLow = jsToInt32(value)
         val rawHigh = jsToInt32(value * TWO_PWR_M32_DBL_)
@@ -451,23 +449,21 @@ internal fun fromNumber(value: Double): Long {
 }
 
 @BoxedLongApi
+private object Constants {
+    // These constants live in an object rather than on the top level because we don't want each function in this file to have a call
+    // to the file initializer, because it makes DCE retain a lot more declarations in this file than necessary.
+
+    val ONE = fromInt(1)
+    val MAX_VALUE = Long(-1, -1 ushr 1)
+    val MIN_VALUE = Long(0, 1 shl 31)
+
+    val ToStringTable: Array<ToStringTableEntry?> = makeToStringTable()
+}
+
+@BoxedLongApi
 @UsedFromCompilerGeneratedCode
-@OptIn(ExperimentalStdlibApi::class)
-@Suppress("DEPRECATION")
-@EagerInitialization
-internal val ONE = fromInt(1)
-
-@BoxedLongApi
-@OptIn(ExperimentalStdlibApi::class)
-@Suppress("DEPRECATION")
-@EagerInitialization
-private val MAX_VALUE = Long(-1, -1 ushr 1)
-
-@BoxedLongApi
-@OptIn(ExperimentalStdlibApi::class)
-@Suppress("DEPRECATION")
-@EagerInitialization
-private val MIN_VALUE = Long(0, 1 shl 31)
+internal val ONE: Long
+    get() = Constants.ONE
 
 @BoxedLongApi
 @UsedFromCompilerGeneratedCode
@@ -624,11 +620,6 @@ private fun makeToStringTable(): Array<ToStringTableEntry?> {
     return r
 }
 
-@OptIn(ExperimentalStdlibApi::class)
-@Suppress("DEPRECATION")
-@EagerInitialization
-private val ToStringTable: Array<ToStringTableEntry?> = makeToStringTable()
-
 @BoxedLongApi
 @UsedFromCompilerGeneratedCode
 internal fun ulongToString(value: Long, base: Int): String {
@@ -656,7 +647,7 @@ internal fun ulongToString(value: Long, base: Int): String {
 private fun ulongToStringLarge(value: Long, base: Int): String {
     // JS Long paper, Algorithm 12
 
-    val entry = ToStringTable[base]!!
+    val entry = Constants.ToStringTable[base]!!
     val d = entry.d
 
     // initial approximation of the quotient and remainder
