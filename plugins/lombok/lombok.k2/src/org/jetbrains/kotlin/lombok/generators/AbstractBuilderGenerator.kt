@@ -560,7 +560,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             isVal = false,
                         ) {
                             modality = Modality.FINAL
-                            visibility = Visibilities.Private
+                            visibility = builderItemFieldVisibility
                             source = newSource
                         }.symbol
                     }

@@ -1,0 +1,1178 @@
+FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
+  PROPERTY name:counter visibility:private modality:FINAL [var]
+    FIELD PROPERTY_BACKING_FIELD name:counter type:kotlin.Int visibility:private [static]
+      EXPRESSION_BODY
+        CONST Int type=kotlin.Int value=0
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<get-counter> visibility:private modality:FINAL returnType:kotlin.Int
+      correspondingProperty: PROPERTY name:counter visibility:private modality:FINAL [var]
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='private final fun <get-counter> (): kotlin.Int declared in <root>'
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:counter type:kotlin.Int visibility:private [static]' type=kotlin.Int origin=null
+    FUN DEFAULT_PROPERTY_ACCESSOR name:<set-counter> visibility:private modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:Regular name:<set-?> index:0 type:kotlin.Int
+      correspondingProperty: PROPERTY name:counter visibility:private modality:FINAL [var]
+      BLOCK_BODY
+        SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:counter type:kotlin.Int visibility:private [static]' type=kotlin.Unit origin=null
+          value: GET_VAR '<set-?>: kotlin.Int declared in <root>.<set-counter>' type=kotlin.Int origin=null
+  CLASS CLASS name:ExtendedSettings modality:FINAL visibility:public superTypes:[<root>.Settings]
+    annotations:
+      SuperBuilder(builderMethodName = <null>, buildMethodName = <null>, toBuilder = <null>, setterPrefix = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings
+    PROPERTY name:retries visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'retries: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-retries> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings
+        correspondingProperty: PROPERTY name:retries visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings declared in <root>.ExtendedSettings.<get-retries>' type=<root>.ExtendedSettings origin=null
+    PROPERTY name:tags visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'tags: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.<init>' type=kotlin.collections.List<kotlin.String> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-tags> visibility:public modality:FINAL returnType:kotlin.collections.List<kotlin.String>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings
+        correspondingProperty: PROPERTY name:tags visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private [final]' type=kotlin.collections.List<kotlin.String> origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings declared in <root>.ExtendedSettings.<get-tags>' type=<root>.ExtendedSettings origin=null
+    PROPERTY name:serial visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'serial: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-serial> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings
+        correspondingProperty: PROPERTY name:serial visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings declared in <root>.ExtendedSettings.<get-serial>' type=<root>.ExtendedSettings origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilder modality:ABSTRACT visibility:public superTypes:[<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+      TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.ExtendedSettings] reified:false
+      TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>] reified:false
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilder'
+            TYPE_ARG C: C of <root>.ExtendedSettings.ExtendedSettingsBuilder
+            TYPE_ARG B: B of <root>.ExtendedSettings.ExtendedSettingsBuilder
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilder modality:ABSTRACT visibility:public superTypes:[<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:name visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+        overridden:
+          public open fun name (name: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:required visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER kind:Regular name:required index:1 type:kotlin.String
+        overridden:
+          public open fun required (required: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:timeout visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER kind:Regular name:timeout index:1 type:kotlin.Int
+        overridden:
+          public open fun timeout (timeout: kotlin.Int): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in <root>.Settings.SettingsBuilder
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:build visibility:public modality:ABSTRACT returnType:C of <root>.ExtendedSettings.ExtendedSettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        overridden:
+          public abstract fun build (): C of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:retries index:1 type:kotlin.Int
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.retries' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: GET_VAR 'retries: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.retries' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.retries' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: CONST Boolean type=kotlin.Boolean value=true
+          RETURN type=kotlin.Nothing from='public open fun retries (retries: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+            GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.retries' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:ABSTRACT returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        overridden:
+          protected abstract fun self (): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:serial index:1 type:kotlin.Int
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.serial' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: GET_VAR 'serial: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.serial' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.serial' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: CONST Boolean type=kotlin.Boolean value=true
+          RETURN type=kotlin.Nothing from='public open fun serial (serial: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+            GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.serial' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags visibility:public modality:OPEN returnType:B of <root>.ExtendedSettings.ExtendedSettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:tags index:1 type:kotlin.collections.List<kotlin.String>
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.tags' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: GET_VAR 'tags: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.tags' type=kotlin.collections.List<kotlin.String> origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.tags' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+            value: CONST Boolean type=kotlin.Boolean value=true
+          RETURN type=kotlin.Nothing from='public open fun tags (tags: kotlin.collections.List<kotlin.String>): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+            GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.tags' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+      PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name: kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name> (): kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name$set: kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final required: kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-required> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-required> (): kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-required> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-required> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout: kotlin.Int declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout> (): kotlin.Int declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout$set: kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-retries> visibility:protected modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-retries>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-retries> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-retries>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-retries>' type=kotlin.Int origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries$set visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:retries$set type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-retries$set> visibility:protected modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-retries$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries$set type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-retries$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-retries$set> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:retries$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:retries$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-retries$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-retries$set>' type=kotlin.Boolean origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-serial> visibility:protected modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-serial>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-serial> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-serial>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-serial>' type=kotlin.Int origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial$set visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:serial$set type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-serial$set> visibility:protected modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-serial$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial$set type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-serial$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-serial$set> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:serial$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:serial$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-serial$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-serial$set>' type=kotlin.Boolean origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-tags> visibility:protected modality:FINAL returnType:kotlin.collections.List<kotlin.String>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private' type=kotlin.collections.List<kotlin.String> origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-tags>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-tags> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.collections.List<kotlin.String>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:kotlin.collections.List<kotlin.String> visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-tags>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-tags>' type=kotlin.collections.List<kotlin.String> origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags$set visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:tags$set type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-tags$set> visibility:protected modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-tags$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags$set type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<get-tags$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-tags$set> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:tags$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-tags$set>' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-tags$set>' type=kotlin.Boolean origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+            TYPE_ARG C: <root>.ExtendedSettings
+            TYPE_ARG B: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:name visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+        overridden:
+          public open fun name (name: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:required visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:required index:1 type:kotlin.String
+        overridden:
+          public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:retries visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:retries index:1 type:kotlin.Int
+        overridden:
+          public open fun retries (retries: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:serial visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:serial index:1 type:kotlin.Int
+        overridden:
+          public open fun serial (serial: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:tags visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:tags index:1 type:kotlin.collections.List<kotlin.String>
+        overridden:
+          public open fun tags (tags: kotlin.collections.List<kotlin.String>): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:timeout visibility:public modality:OPEN returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:timeout index:1 type:kotlin.Int
+        overridden:
+          public open fun timeout (timeout: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:build visibility:public modality:FINAL returnType:<root>.ExtendedSettings
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl
+        overridden:
+          public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        BLOCK_BODY
+          VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.Int [val]
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-timeout> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST Int type=kotlin.Int value=30
+          VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.String [val]
+            WHEN type=kotlin.String origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-name> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.String origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST String type=kotlin.String value="default"
+          VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:kotlin.String [val]
+            CALL 'protected final fun <get-required> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.String origin=null
+              ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+          VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.Int [val]
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-retries$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST Int type=kotlin.Int value=3
+          VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.collections.List<kotlin.String> [val]
+            WHEN type=kotlin.collections.List<kotlin.String> origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-tags$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.collections.List<kotlin.String> origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+                  TYPE_ARG T: kotlin.String
+                  ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+                    CONST String type=kotlin.String value="a"
+                    CONST String type=kotlin.String value="b"
+          VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Int [val]
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-serial$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: BLOCK type=kotlin.Int origin=PREFIX_INCR
+                  CALL 'private final fun <set-counter> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PREFIX_INCR
+                    ARG <set-?>: CALL 'public final fun inc (): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=PREFIX_INCR
+                      ARG <this>: CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+                  CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+          RETURN type=kotlin.Nothing from='public final fun build (): <root>.ExtendedSettings declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl'
+            CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String, retries: kotlin.Int, tags: kotlin.collections.List<kotlin.String>, serial: kotlin.Int) declared in <root>.ExtendedSettings' type=<root>.ExtendedSettings origin=null
+              ARG timeout: GET_VAR 'val tmp_0: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.Int origin=null
+              ARG name: GET_VAR 'val tmp_1: kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.String origin=null
+              ARG required: GET_VAR 'val tmp_2: kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.String origin=null
+              ARG retries: GET_VAR 'val tmp_3: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.Int origin=null
+              ARG tags: GET_VAR 'val tmp_4: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.collections.List<kotlin.String> origin=null
+              ARG serial: GET_VAR 'val tmp_5: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.build' type=kotlin.Int origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:FINAL returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl
+        overridden:
+          protected abstract fun self (): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='protected final fun self (): <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl'
+            GET_VAR '<this>: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl.self' type=<root>.ExtendedSettings.ExtendedSettingsBuilderImpl origin=null
+      PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name: kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name$set: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final required: kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-required> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-required> (): kotlin.String declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-required> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-required> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:retries visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final retries: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-retries> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:retries visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-retries> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:retries visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-retries> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:retries$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final retries$set: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-retries$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:retries$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-retries$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-retries$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:retries$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-retries$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:serial visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final serial: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-serial> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:serial visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-serial> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:serial visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-serial> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:serial$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final serial$set: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-serial$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:serial$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-serial$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-serial$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:serial$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-serial$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:tags visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final tags: kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-tags> visibility:protected modality:FINAL returnType:kotlin.collections.List<kotlin.String> [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:tags visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-tags> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.collections.List<kotlin.String>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:tags visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-tags> (<set-?>: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:tags$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final tags$set: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-tags$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:tags$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-tags$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-tags$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:tags$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-tags$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout: kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout> (): kotlin.Int declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout$set: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.ExtendedSettings.ExtendedSettingsBuilder
+    CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings.Companion
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.ExtendedSettings.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.ExtendedSettings.Companion
+        annotations:
+          JvmStatic
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.ExtendedSettings [primary]
+      VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+      VALUE_PARAMETER kind:Regular name:required index:2 type:kotlin.String
+      VALUE_PARAMETER kind:Regular name:retries index:3 type:kotlin.Int
+        EXPRESSION_BODY
+          CONST Int type=kotlin.Int value=3
+      VALUE_PARAMETER kind:Regular name:tags index:4 type:kotlin.collections.List<kotlin.String>
+        EXPRESSION_BODY
+          CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+            TYPE_ARG T: kotlin.String
+            ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+              CONST String type=kotlin.String value="a"
+              CONST String type=kotlin.String value="b"
+      VALUE_PARAMETER kind:Regular name:serial index:5 type:kotlin.Int
+        EXPRESSION_BODY
+          BLOCK type=kotlin.Int origin=PREFIX_INCR
+            CALL 'private final fun <set-counter> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>' type=kotlin.Unit origin=PREFIX_INCR
+              ARG <set-?>: CALL 'public final fun inc (): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=PREFIX_INCR
+                ARG <this>: CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+            CALL 'private final fun <get-counter> (): kotlin.Int declared in <root>' type=kotlin.Int origin=PREFIX_INCR
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String) declared in <root>.Settings'
+          ARG timeout: GET_VAR 'timeout: kotlin.Int declared in <root>.ExtendedSettings.<init>' type=kotlin.Int origin=null
+          ARG name: GET_VAR 'name: kotlin.String declared in <root>.ExtendedSettings.<init>' type=kotlin.String origin=null
+          ARG required: GET_VAR 'required: kotlin.String declared in <root>.ExtendedSettings.<init>' type=kotlin.String origin=null
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ExtendedSettings modality:FINAL visibility:public superTypes:[<root>.Settings]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Settings
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in <root>.Settings
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in <root>.Settings
+    PROPERTY FAKE_OVERRIDE name:name visibility:public modality:FINAL [fake_override,val]
+      overridden:
+        public final name: kotlin.String declared in <root>.Settings
+      FUN FAKE_OVERRIDE name:<get-name> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-name> (): kotlin.String declared in <root>.Settings
+    PROPERTY FAKE_OVERRIDE name:required visibility:public modality:FINAL [fake_override,val]
+      overridden:
+        public final required: kotlin.String declared in <root>.Settings
+      FUN FAKE_OVERRIDE name:<get-required> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-required> (): kotlin.String declared in <root>.Settings
+    PROPERTY FAKE_OVERRIDE name:timeout visibility:public modality:FINAL [fake_override,val]
+      overridden:
+        public final timeout: kotlin.Int declared in <root>.Settings
+      FUN FAKE_OVERRIDE name:<get-timeout> visibility:public modality:FINAL returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-timeout> (): kotlin.Int declared in <root>.Settings
+  CLASS CLASS name:Settings modality:OPEN visibility:public superTypes:[kotlin.Any]
+    annotations:
+      SuperBuilder(builderMethodName = <null>, buildMethodName = <null>, toBuilder = <null>, setterPrefix = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings
+    PROPERTY name:timeout visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'timeout: kotlin.Int declared in <root>.Settings.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-timeout> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY name:timeout visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-timeout> (): kotlin.Int declared in <root>.Settings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: <root>.Settings declared in <root>.Settings.<get-timeout>' type=<root>.Settings origin=null
+    PROPERTY name:name visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'name: kotlin.String declared in <root>.Settings.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY name:name visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-name> (): kotlin.String declared in <root>.Settings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Settings declared in <root>.Settings.<get-name>' type=<root>.Settings origin=null
+    PROPERTY name:required visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'required: kotlin.String declared in <root>.Settings.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-required> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings
+        correspondingProperty: PROPERTY name:required visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-required> (): kotlin.String declared in <root>.Settings'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: <root>.Settings declared in <root>.Settings.<get-required>' type=<root>.Settings origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilder modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+      TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.Settings] reified:false
+      TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>] reified:false
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilder modality:ABSTRACT visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:build visibility:public modality:ABSTRACT returnType:C of <root>.Settings.SettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name visibility:public modality:OPEN returnType:B of <root>.Settings.SettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:name index:1 type:kotlin.String
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.name' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+            value: GET_VAR 'name: kotlin.String declared in <root>.Settings.SettingsBuilder.name' type=kotlin.String origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.name' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+            value: CONST Boolean type=kotlin.Boolean value=true
+          RETURN type=kotlin.Nothing from='public open fun name (name: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder'
+            GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.name' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:required visibility:public modality:OPEN returnType:B of <root>.Settings.SettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:required index:1 type:kotlin.String
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.required' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+            value: GET_VAR 'required: kotlin.String declared in <root>.Settings.SettingsBuilder.required' type=kotlin.String origin=null
+          RETURN type=kotlin.Nothing from='public open fun required (required: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder'
+            GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.required' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:ABSTRACT returnType:B of <root>.Settings.SettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout visibility:public modality:OPEN returnType:B of <root>.Settings.SettingsBuilder
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+        VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:timeout index:1 type:kotlin.Int
+        BLOCK_BODY
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.timeout' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+            value: GET_VAR 'timeout: kotlin.Int declared in <root>.Settings.SettingsBuilder.timeout' type=kotlin.Int origin=null
+          SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+            receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.timeout' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+            value: CONST Boolean type=kotlin.Boolean value=true
+          RETURN type=kotlin.Nothing from='public open fun timeout (timeout: kotlin.Int): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder'
+            GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.timeout' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:protected modality:FINAL returnType:kotlin.String
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-name> (): kotlin.String declared in <root>.Settings.SettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private' type=kotlin.String origin=null
+                receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<get-name>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-name> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<set-name>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.String declared in <root>.Settings.SettingsBuilder.<set-name>' type=kotlin.String origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name$set visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:name$set type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name$set> visibility:protected modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$set type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<get-name$set>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-name$set> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:name$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<set-name$set>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.Settings.SettingsBuilder.<set-name$set>' type=kotlin.Boolean origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:required visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-required> visibility:protected modality:FINAL returnType:kotlin.String
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:required visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-required> (): kotlin.String declared in <root>.Settings.SettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private' type=kotlin.String origin=null
+                receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<get-required>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-required> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:required visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:required type:kotlin.String visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<set-required>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.String declared in <root>.Settings.SettingsBuilder.<set-required>' type=kotlin.String origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-timeout> visibility:protected modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-timeout> (): kotlin.Int declared in <root>.Settings.SettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<get-timeout>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-timeout> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout type:kotlin.Int visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<set-timeout>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Settings.SettingsBuilder.<set-timeout>' type=kotlin.Int origin=null
+      PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout$set visibility:protected modality:FINAL [var]
+        FIELD PROPERTY_BACKING_FIELD name:timeout$set type:kotlin.Boolean visibility:private
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Boolean
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout$set type:kotlin.Boolean visibility:private' type=kotlin.Boolean origin=null
+                receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<get-timeout$set>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<set-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:timeout$set visibility:protected modality:FINAL [var]
+          BLOCK_BODY
+            SET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:timeout$set type:kotlin.Boolean visibility:private' type=kotlin.Unit origin=null
+              receiver: GET_VAR '<this>: <root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> declared in <root>.Settings.SettingsBuilder.<set-timeout$set>' type=<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> origin=null
+              value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.Settings.SettingsBuilder.<set-timeout$set>' type=kotlin.Boolean origin=null
+    CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings.SettingsBuilderImpl
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Settings.SettingsBuilderImpl [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilder'
+            TYPE_ARG C: <root>.Settings
+            TYPE_ARG B: <root>.Settings.SettingsBuilderImpl
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:name visibility:public modality:OPEN returnType:<root>.Settings.SettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+        overridden:
+          public open fun name (name: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:required visibility:public modality:OPEN returnType:<root>.Settings.SettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:required index:1 type:kotlin.String
+        overridden:
+          public open fun required (required: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:timeout visibility:public modality:OPEN returnType:<root>.Settings.SettingsBuilderImpl [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+        VALUE_PARAMETER kind:Regular name:timeout index:1 type:kotlin.Int
+        overridden:
+          public open fun timeout (timeout: kotlin.Int): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in <root>.Settings.SettingsBuilder
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:build visibility:public modality:FINAL returnType:<root>.Settings
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilderImpl
+        overridden:
+          public abstract fun build (): C of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+        BLOCK_BODY
+          VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int [val]
+            WHEN type=kotlin.Int origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-timeout> (): kotlin.Int declared in <root>.Settings.SettingsBuilderImpl' type=kotlin.Int origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST Int type=kotlin.Int value=30
+          VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.String [val]
+            WHEN type=kotlin.String origin=null
+              BRANCH
+                if: CALL 'protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
+                then: CALL 'protected final fun <get-name> (): kotlin.String declared in <root>.Settings.SettingsBuilderImpl' type=kotlin.String origin=null
+                  ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CONST String type=kotlin.String value="default"
+          VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.String [val]
+            CALL 'protected final fun <get-required> (): kotlin.String declared in <root>.Settings.SettingsBuilderImpl' type=kotlin.String origin=null
+              ARG <this>: GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.build' type=<root>.Settings.SettingsBuilderImpl origin=null
+          RETURN type=kotlin.Nothing from='public final fun build (): <root>.Settings declared in <root>.Settings.SettingsBuilderImpl'
+            CONSTRUCTOR_CALL 'public constructor <init> (timeout: kotlin.Int, name: kotlin.String, required: kotlin.String) declared in <root>.Settings' type=<root>.Settings origin=null
+              ARG timeout: GET_VAR 'val tmp_6: kotlin.Int declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.Int origin=null
+              ARG name: GET_VAR 'val tmp_7: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
+              ARG required: GET_VAR 'val tmp_8: kotlin.String declared in <root>.Settings.SettingsBuilderImpl.build' type=kotlin.String origin=null
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:FINAL returnType:<root>.Settings.SettingsBuilderImpl
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilderImpl
+        overridden:
+          protected abstract fun self (): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='protected final fun self (): <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl'
+            GET_VAR '<this>: <root>.Settings.SettingsBuilderImpl declared in <root>.Settings.SettingsBuilderImpl.self' type=<root>.Settings.SettingsBuilderImpl origin=null
+      PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name: kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name> (): kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final name$set: kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-name$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-name$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-name$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:name$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-name$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final required: kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-required> visibility:protected modality:FINAL returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-required> (): kotlin.String declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-required> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.String
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:required visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-required> (<set-?>: kotlin.String): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout: kotlin.Int declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout> visibility:protected modality:FINAL returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout> (): kotlin.Int declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout> (<set-?>: kotlin.Int): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+      PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+        overridden:
+          protected final timeout$set: kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<get-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Boolean [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <get-timeout$set> (): kotlin.Boolean declared in <root>.Settings.SettingsBuilder
+        FUN FAKE_OVERRIDE name:<set-timeout$set> visibility:protected modality:FINAL returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>
+          VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Boolean
+          correspondingProperty: PROPERTY FAKE_OVERRIDE name:timeout$set visibility:protected modality:FINAL [fake_override,var]
+          overridden:
+            protected final fun <set-timeout$set> (<set-?>: kotlin.Boolean): kotlin.Unit declared in <root>.Settings.SettingsBuilder
+    CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings.Companion
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.fir.scopes.impl.GeneratedCompanionConstructorKey] visibility:private returnType:<root>.Settings.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.Settings.SettingsBuilder<*, *>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Settings.Companion
+        annotations:
+          JvmStatic
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilderImpl' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+    CONSTRUCTOR visibility:public returnType:<root>.Settings [primary]
+      VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
+        EXPRESSION_BODY
+          CONST Int type=kotlin.Int value=30
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+        EXPRESSION_BODY
+          CONST String type=kotlin.String value="default"
+      VALUE_PARAMETER kind:Regular name:required index:2 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Settings modality:OPEN visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  FUN name:box visibility:public modality:FINAL returnType:kotlin.String
+    BLOCK_BODY
+      VAR name:defaults type:<root>.ExtendedSettings [val]
+        CALL 'public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings origin=null
+          ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
+            ARG required: CONST String type=kotlin.String value="r"
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=30
+        ARG actual: CALL 'public final fun <get-timeout> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String
+        ARG expected: CONST String type=kotlin.String value="default"
+        ARG actual: CALL 'public final fun <get-name> (): kotlin.String declared in <root>.ExtendedSettings' type=kotlin.String origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String
+        ARG expected: CONST String type=kotlin.String value="r"
+        ARG actual: CALL 'public final fun <get-required> (): kotlin.String declared in <root>.ExtendedSettings' type=kotlin.String origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=3
+        ARG actual: CALL 'public final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.collections.List<kotlin.String>
+        ARG expected: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+          ARG elements: VARARG type=kotlin.Array<out kotlin.String> varargElementType=kotlin.String
+            CONST String type=kotlin.String value="a"
+            CONST String type=kotlin.String value="b"
+        ARG actual: CALL 'public final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings' type=kotlin.collections.List<kotlin.String> origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=1
+        ARG actual: CALL 'public final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val defaults: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      VAR name:custom type:<root>.ExtendedSettings [val]
+        CALL 'public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings origin=null
+          ARG <this>: CALL 'public open fun serial (serial: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            ARG <this>: CALL 'public open fun tags (tags: kotlin.collections.List<kotlin.String>): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              ARG <this>: CALL 'public open fun retries (retries: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                  ARG <this>: CALL 'public open fun name (name: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                    ARG <this>: CALL 'public open fun timeout (timeout: kotlin.Int): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                      ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                        ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
+                      ARG timeout: CONST Int type=kotlin.Int value=10
+                    ARG name: CONST String type=kotlin.String value="custom"
+                  ARG required: CONST String type=kotlin.String value="q"
+                ARG retries: CONST Int type=kotlin.Int value=0
+              ARG tags: CALL 'public final fun emptyList <T> (): kotlin.collections.List<T of kotlin.collections.emptyList> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+                TYPE_ARG T: kotlin.String
+            ARG serial: CONST Int type=kotlin.Int value=100
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=10
+        ARG actual: CALL 'public final fun <get-timeout> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String
+        ARG expected: CONST String type=kotlin.String value="custom"
+        ARG actual: CALL 'public final fun <get-name> (): kotlin.String declared in <root>.ExtendedSettings' type=kotlin.String origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String
+        ARG expected: CONST String type=kotlin.String value="q"
+        ARG actual: CALL 'public final fun <get-required> (): kotlin.String declared in <root>.ExtendedSettings' type=kotlin.String origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=0
+        ARG actual: CALL 'public final fun <get-retries> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.collections.List<kotlin.String>
+        ARG expected: CALL 'public final fun emptyList <T> (): kotlin.collections.List<T of kotlin.collections.emptyList> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+          TYPE_ARG T: kotlin.String
+        ARG actual: CALL 'public final fun <get-tags> (): kotlin.collections.List<kotlin.String> declared in <root>.ExtendedSettings' type=kotlin.collections.List<kotlin.String> origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=100
+        ARG actual: CALL 'public final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val custom: <root>.ExtendedSettings declared in <root>.box' type=<root>.ExtendedSettings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=2
+        ARG actual: CALL 'public final fun <get-serial> (): kotlin.Int declared in <root>.ExtendedSettings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: CALL 'public abstract fun build (): C of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings origin=null
+            ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.ExtendedSettings.ExtendedSettingsBuilder declared in <root>.ExtendedSettings.ExtendedSettingsBuilder' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+              ARG <this>: CALL 'public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+                ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.ExtendedSettings.Companion
+              ARG required: CONST String type=kotlin.String value="r"
+      VAR name:parent type:<root>.Settings [val]
+        CALL 'public abstract fun build (): C of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings origin=null
+          ARG <this>: CALL 'public open fun name (name: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+            ARG <this>: CALL 'public open fun required (required: kotlin.String): B of <root>.Settings.SettingsBuilder declared in <root>.Settings.SettingsBuilder' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+              ARG <this>: CALL 'public final fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+                ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Settings.Companion
+              ARG required: CONST String type=kotlin.String value="p"
+            ARG name: CONST String type=kotlin.String value="n"
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.Int
+        ARG expected: CONST Int type=kotlin.Int value=30
+        ARG actual: CALL 'public final fun <get-timeout> (): kotlin.Int declared in <root>.Settings' type=kotlin.Int origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val parent: <root>.Settings declared in <root>.box' type=<root>.Settings origin=null
+      CALL 'public final fun assertEquals <T> (expected: T of kotlin.test.assertEquals, actual: T of kotlin.test.assertEquals, message: kotlin.String?): kotlin.Unit declared in kotlin.test' type=kotlin.Unit origin=null
+        TYPE_ARG T: kotlin.String
+        ARG expected: CONST String type=kotlin.String value="n"
+        ARG actual: CALL 'public final fun <get-name> (): kotlin.String declared in <root>.Settings' type=kotlin.String origin=GET_PROPERTY
+          ARG <this>: GET_VAR 'val parent: <root>.Settings declared in <root>.box' type=<root>.Settings origin=null
+      RETURN type=kotlin.Nothing from='public final fun box (): kotlin.String declared in <root>'
+        CONST String type=kotlin.String value="OK"
