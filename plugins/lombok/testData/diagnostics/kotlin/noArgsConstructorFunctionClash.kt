@@ -4,11 +4,16 @@
 
 import lombok.NoArgsConstructor
 
-class <!CONFLICTING_OVERLOADS!>Outer<!> {
+class Outer {
     @NoArgsConstructor
-    class Nested(var x: Int)
+    class <!CONFLICTING_OVERLOADS!>Nested(var x: Int)<!>
 
     <!CONFLICTING_OVERLOADS!>fun Nested()<!> {}
 }
+
+@NoArgsConstructor
+class <!CONFLICTING_OVERLOADS!>TopLevel(var x: Int)<!>
+
+<!CONFLICTING_OVERLOADS!>fun TopLevel()<!> {}
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, nestedClass, primaryConstructor, propertyDeclaration */

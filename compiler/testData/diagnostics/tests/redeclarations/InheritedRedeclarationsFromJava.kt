@@ -21,7 +21,7 @@ public class JavaCollapsing<T, R> {
 
 // FILE: main.kt
 
-class <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS!>DerivedFromJava<!> : JavaBase() {
+class DerivedFromJava : JavaBase() {
     fun foo() {}
 }
 

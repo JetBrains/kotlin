@@ -28,11 +28,11 @@ open class Collapsing<T, R> {
 // FILE: derived.kt
 
 class DerivedFromBase : Base() {
-    fun fo<!CONFLICTING_OVERLOADS!>o(x: Int)<!> {}
-    <!CONFLICTING_OVERLOADS!>val Strin<!>g.bar: Int get() <!REDECLARATION!>= 1<!>
+    fun foo(x: Int) {}
+    val String.bar: Int get() = 1
 }
 
-class <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS, REDECLARATION, REDECLARATION!>DerivedFromGeneric<!><!REDECLARATION!> : <!>Generic<String>() {
+class <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS, REDECLARATION, REDECLARATION!>DerivedFromGeneric<!> : Generic<String>() {
     fun foo() {}
     val Int.bar: Int get() = 1
 }
@@ -61,8 +61,8 @@ class WithNestedClass {
 // FILE: sameFile.kt
 
 open class SameFileBase {
-    <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS!>fun foo()<!> {}
-    <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS!>fun foo()<!> {}
+    <!CONFLICTING_OVERLOADS!>fun foo()<!> {}
+    <!CONFLICTING_OVERLOADS!>fun foo()<!> {}
 }
 
 class SameFileDerived : SameFileBase() {
@@ -74,8 +74,8 @@ enum class EnumWithConflict {
         fun foo(x: Int) {}
     };
 
-    <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS!>fun foo()<!> {}
-    <!CONFLICTING_OVERLOADS, CONFLICTING_OVERLOADS!>fun foo()<!> {}
+    <!CONFLICTING_OVERLOADS!>fun foo()<!> {}
+    <!CONFLICTING_OVERLOADS!>fun foo()<!> {}
 }
 
 // FILE: redeclaredClass.kt

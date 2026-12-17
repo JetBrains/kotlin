@@ -61,11 +61,11 @@ class DerivedFromContextualLast : ContextualLast() {
     val String.qux: Int get() = 1
 }
 
-class DerivedFromGeneric : Generic<<!CONTEXTUAL_OVERLOAD_SHADOWED!>String>()<!> {
+class DerivedFromGeneric : Generic<String>() {
     fun foo() {}
 }
 
-class <!CONTEXTUAL_OVERLOAD_SHADOWED!>ShadowingInherited<!> : GenericCo<!CONTEXTUAL_OVERLOAD_SHADOWED!>ntextual<String><!>() {
+class <!CONTEXTUAL_OVERLOAD_SHADOWED!>ShadowingInherited<!> : GenericContextual<String>() {
     fun foo(s: String) {}
 }
 
@@ -107,7 +107,7 @@ enum class EnumWithContextualLast {
     };
 
     fun foo() {}
-    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED, CONTEXTUAL_OVERLOAD_SHADOWED, CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> {}
+    context(_: String) <!CONTEXTUAL_OVERLOAD_SHADOWED!>fun foo()<!> {}
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, functionDeclarationWithContext, getter,
