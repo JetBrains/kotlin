@@ -34,6 +34,8 @@ internal class KaProjectStructureBuilderImpl(
 
         @StandaloneWorkaroundApi
         var libraryScopeConstructionMode: StandaloneLibraryScopeConstructionMode = StandaloneLibraryScopeConstructionMode.ParentTraversal
+
+        val languageVersionBuilder: KaLanguageVersionBuilderImpl = KaLanguageVersionBuilderImpl(defaults = null)
     }
 
     /**
@@ -55,6 +57,10 @@ internal class KaProjectStructureBuilderImpl(
         set(value) {
             blockDefaults.libraryScopeConstructionMode = value
         }
+
+    override fun defaultLanguageVersion(init: KaLanguageVersionBuilder.() -> Unit) {
+        blockDefaults.languageVersionBuilder.init()
+    }
 
     private val moduleBuilders: MutableList<KaModuleBuilderBase<*>> = mutableListOf()
 

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.standalone.projectStructure
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.config.LanguageVersionSettings
 
 /**
  * Configures a [script module][org.jetbrains.kotlin.analysis.api.projectStructure.KaScriptModule]
@@ -17,7 +16,10 @@ import org.jetbrains.kotlin.config.LanguageVersionSettings
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaScriptModuleBuilder : KaModuleBuilder {
     /**
-     * The language version settings of the script. The default is the latest stable language version with the latest API version.
+     * Configures the language version settings of the script in [init]. Everything which the script doesn't set is taken from the
+     * [project structure's defaults][KaProjectStructureBuilder.defaultLanguageVersion].
+     *
+     * [languageVersion] can be called several times. All calls configure the same settings.
      */
-    public var languageVersionSettings: LanguageVersionSettings
+    public fun languageVersion(init: KaLanguageVersionBuilder.() -> Unit)
 }

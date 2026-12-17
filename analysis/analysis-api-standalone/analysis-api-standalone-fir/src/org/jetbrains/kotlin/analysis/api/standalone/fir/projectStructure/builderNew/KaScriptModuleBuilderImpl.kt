@@ -13,10 +13,8 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaScriptModule
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KaScriptModuleImpl
+import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaLanguageVersionBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaScriptModuleBuilder
-import org.jetbrains.kotlin.config.LanguageVersion
-import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import java.nio.file.Path
@@ -29,8 +27,11 @@ internal class KaScriptModuleBuilderImpl(
     override val debugName: String
         get() = file.name
 
-    override var languageVersionSettings: LanguageVersionSettings =
-        LanguageVersionSettingsImpl(LanguageVersion.LATEST_STABLE, LATEST)
+    private val languageVersionBuilder = KaLanguageVersionBuilderImpl(blockDefaults.languageVersionBuilder)
+
+    override fun languageVersion(init: KaLanguageVersionBuilder.() -> Unit) {
+        languageVersionBuilder.init()
+    }
 
     override fun createModule(): KaScriptModule {
         return KaScriptModuleImpl(
@@ -40,7 +41,7 @@ internal class KaScriptModuleBuilderImpl(
             targetPlatform,
             projectStructureBuilder.project,
             file,
-            languageVersionSettings,
+            languageVersionBuilder.build(),
         )
     }
 }

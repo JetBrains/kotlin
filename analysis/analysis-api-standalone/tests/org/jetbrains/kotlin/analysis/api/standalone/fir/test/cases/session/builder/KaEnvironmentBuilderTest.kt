@@ -48,6 +48,7 @@ import org.jetbrains.kotlin.analysis.api.standalone.StandaloneWorkaroundApi
 import org.jetbrains.kotlin.analysis.api.standalone.buildAnalysisEnvironment
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.test.AbstractStandaloneTest
+import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaLanguageVersionBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaModuleHandle
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaProjectStructureBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.StandaloneLibraryScopeConstructionMode
@@ -62,9 +63,10 @@ import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.classId
 import org.jetbrains.kotlin.analysis.api.types.fullyExpandedType
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.ApiVersion
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.config.LanguageVersion
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.light.classes.symbol.withMultiplatformLightClassSupport
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -1077,38 +1079,57 @@ class KaEnvironmentBuilderTest : AbstractStandaloneTest() {
     }
 
     @Test
-    fun testLanguageVersionSettings() {
+    fun testLanguageVersionOfSourceAndScriptModules() {
         val firstScript = tempDir.resolve("first.kts").apply { writeText(SCRIPT_TEXT) }
         val secondScript = tempDir.resolve("second.kts").apply { writeText(SCRIPT_TEXT) }
-        val explicitSettings = LanguageVersionSettingsImpl(LanguageVersion.KOTLIN_2_0, ApiVersion.KOTLIN_2_0)
         val defaultSourceHandle = KaModuleHandle.new<KaSourceModule>()
         val explicitSourceHandle = KaModuleHandle.new<KaSourceModule>()
         val defaultScriptHandle = KaModuleHandle.new<KaScriptModule>()
         val explicitScriptHandle = KaModuleHandle.new<KaScriptModule>()
 
+        // Several `languageVersion` calls configure the same settings, and a later call overrides an earlier one.
+        val configure: KaLanguageVersionBuilder.() -> Unit = {
+            version = LanguageVersion.KOTLIN_2_0
+            enable(LanguageFeature.ContextParameters)
+        }
+        val reconfigure: KaLanguageVersionBuilder.() -> Unit = {
+            apiVersion = ApiVersion.KOTLIN_1_9
+            disable(LanguageFeature.ContextParameters)
+        }
+
         buildAnalysisEnvironment {
             projectStructure {
                 sourceModule("default", defaultSourceHandle)
                 sourceModule("explicit", explicitSourceHandle) {
-                    languageVersionSettings = explicitSettings
+                    languageVersion(configure)
+                    languageVersion(reconfigure)
                 }
                 scriptModule(firstScript, defaultScriptHandle)
                 scriptModule(secondScript, explicitScriptHandle) {
-                    languageVersionSettings = explicitSettings
+                    languageVersion(configure)
+                    languageVersion(reconfigure)
                 }
             }
         }.use {
-            // The default is the latest stable language version with the latest API version.
+            // Without any settings, the language version is the latest stable one, and the API version follows it.
             val defaultSettings = listOf(
                 assertNotNull(defaultSourceHandle.module).languageVersionSettings,
                 assertNotNull(defaultScriptHandle.module).languageVersionSettings,
             )
             for (settings in defaultSettings) {
                 assertEquals(LanguageVersion.LATEST_STABLE, settings.languageVersion)
-                assertEquals(ApiVersion.LATEST, settings.apiVersion)
+                assertEquals(ApiVersion.createByLanguageVersion(LanguageVersion.LATEST_STABLE), settings.apiVersion)
             }
-            assertSame(explicitSettings, assertNotNull(explicitSourceHandle.module).languageVersionSettings)
-            assertSame(explicitSettings, assertNotNull(explicitScriptHandle.module).languageVersionSettings)
+
+            val explicitSettings = listOf(
+                assertNotNull(explicitSourceHandle.module).languageVersionSettings,
+                assertNotNull(explicitScriptHandle.module).languageVersionSettings,
+            )
+            for (settings in explicitSettings) {
+                assertEquals(LanguageVersion.KOTLIN_2_0, settings.languageVersion)
+                assertEquals(ApiVersion.KOTLIN_1_9, settings.apiVersion)
+                assertEquals(LanguageFeature.State.DISABLED, settings.getFeatureSupport(LanguageFeature.ContextParameters))
+            }
         }
     }
 
@@ -1606,6 +1627,109 @@ class KaEnvironmentBuilderTest : AbstractStandaloneTest() {
 
             environment.singleFileOf("main").findDescendantOfType<KtCallExpression>()!!
                 .assertIsSuccessfulCallOf(CallableId(FqName.ROOT, Name.identifier("foo")))
+        }
+    }
+
+    @Test
+    fun testLanguageVersionDefaultsAndOverrides() {
+        val mainHandle = KaModuleHandle.new<KaSourceModule>()
+        val otherHandle = KaModuleHandle.new<KaSourceModule>()
+
+        buildAnalysisEnvironment {
+            projectStructure {
+                sourceModule("main", mainHandle) {
+                    languageVersion {
+                        apiVersion = ApiVersion.KOTLIN_2_0
+                        disable(LanguageFeature.ContextParameters)
+                    }
+                }
+                sourceModule("other", otherHandle)
+
+                // The defaults are set after the modules are declared, but still apply to them.
+                defaultLanguageVersion {
+                    version = LanguageVersion.KOTLIN_2_2
+                    enable(LanguageFeature.ContextParameters)
+                }
+            }
+        }.use {
+            val main = assertNotNull(mainHandle.module).languageVersionSettings
+            assertEquals(LanguageVersion.KOTLIN_2_2, main.languageVersion)
+            assertEquals(ApiVersion.KOTLIN_2_0, main.apiVersion)
+            assertEquals(LanguageFeature.State.DISABLED, main.getFeatureSupport(LanguageFeature.ContextParameters))
+
+            // Without an explicit API version, the API version follows the language version.
+            val other = assertNotNull(otherHandle.module).languageVersionSettings
+            assertEquals(LanguageVersion.KOTLIN_2_2, other.languageVersion)
+            assertEquals(ApiVersion.KOTLIN_2_2, other.apiVersion)
+            assertEquals(LanguageFeature.State.ENABLED, other.getFeatureSupport(LanguageFeature.ContextParameters))
+        }
+    }
+
+    @Test
+    fun testLanguageVersionDefaultsAreLocalToProjectStructureCall() {
+        val mainHandle = KaModuleHandle.new<KaSourceModule>()
+        val otherHandle = KaModuleHandle.new<KaSourceModule>()
+
+        buildAnalysisEnvironment {
+            projectStructure {
+                defaultLanguageVersion {
+                    version = LanguageVersion.KOTLIN_2_0
+                }
+                sourceModule("main", mainHandle)
+            }
+            projectStructure {
+                sourceModule("other", otherHandle)
+            }
+        }.use {
+            assertEquals(LanguageVersion.KOTLIN_2_0, assertNotNull(mainHandle.module).languageVersionSettings.languageVersion)
+
+            // The second call starts with fresh defaults.
+            assertEquals(LanguageVersion.LATEST_STABLE, assertNotNull(otherHandle.module).languageVersionSettings.languageVersion)
+        }
+    }
+
+    @Test
+    fun testAnalysisFlagDefaultsAndOverrides() {
+        val mainHandle = KaModuleHandle.new<KaSourceModule>()
+        val otherHandle = KaModuleHandle.new<KaSourceModule>()
+
+        buildAnalysisEnvironment {
+            projectStructure {
+                defaultLanguageVersion {
+                    enable(AnalysisFlags.allowKotlinPackage)
+                    disable(AnalysisFlags.expandTypeAliasesInTypeResolution)
+                }
+                sourceModule("main", mainHandle) {
+                    languageVersion {
+                        enable(AnalysisFlags.expandTypeAliasesInTypeResolution)
+                    }
+                }
+                sourceModule("other", otherHandle)
+            }
+        }.use {
+            val main = assertNotNull(mainHandle.module).languageVersionSettings
+            assertTrue(main.getFlag(AnalysisFlags.allowKotlinPackage))
+            assertTrue(main.getFlag(AnalysisFlags.expandTypeAliasesInTypeResolution))
+
+            // `expandTypeAliasesInTypeResolution` is enabled by default, so the defaults disable it.
+            val other = assertNotNull(otherHandle.module).languageVersionSettings
+            assertTrue(other.getFlag(AnalysisFlags.allowKotlinPackage))
+            assertFalse(other.getFlag(AnalysisFlags.expandTypeAliasesInTypeResolution))
+        }
+    }
+
+    @Test
+    fun testApiVersionGreaterThanLanguageVersionFails() {
+        assertThrows<IllegalArgumentException> {
+            buildAnalysisEnvironment {
+                projectStructure {
+                    defaultLanguageVersion {
+                        version = LanguageVersion.KOTLIN_2_0
+                        apiVersion = ApiVersion.KOTLIN_2_2
+                    }
+                    sourceModule("main")
+                }
+            }
         }
     }
 

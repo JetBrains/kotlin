@@ -9,7 +9,6 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.config.LanguageVersionSettings
 import java.nio.file.Path
 
 /**
@@ -20,9 +19,12 @@ import java.nio.file.Path
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSourceModuleBuilder : KaModuleBuilder {
     /**
-     * The language version settings of the module. The default is the latest stable language version with the latest API version.
+     * Configures the language version settings of the module in [init]. Everything which the module doesn't set is taken from the
+     * [project structure's defaults][KaProjectStructureBuilder.defaultLanguageVersion].
+     *
+     * [languageVersion] can be called several times. All calls configure the same settings.
      */
-    public var languageVersionSettings: LanguageVersionSettings
+    public fun languageVersion(init: KaLanguageVersionBuilder.() -> Unit)
 
     /**
      * The source files added so far, in the order in which they were added, including the files added via [Path].

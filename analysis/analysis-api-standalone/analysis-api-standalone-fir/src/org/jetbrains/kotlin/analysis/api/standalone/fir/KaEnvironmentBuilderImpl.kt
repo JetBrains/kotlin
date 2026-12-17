@@ -74,6 +74,7 @@ internal class KaEnvironmentBuilderImpl(
         // traversal.
         val libraryRoots = StandaloneProjectFactory.getBinaryRootFiles(allModules, kotlinCoreProjectEnvironment.environment)
 
+        // The language version defaults are local to each `projectStructure` call, so the project-wide services use the latest settings.
         StandaloneProjectFactory.registerServicesForProjectEnvironment(
             kotlinCoreProjectEnvironment,
             projectStructureProvider,

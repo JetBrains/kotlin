@@ -66,6 +66,17 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/ext
 	public abstract fun provideExtensionsFor (Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;)Ljava/util/List;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaLanguageVersionBuilder {
+	public abstract fun disable (Lorg/jetbrains/kotlin/config/AnalysisFlag;)V
+	public abstract fun disable (Lorg/jetbrains/kotlin/config/LanguageFeature;)V
+	public abstract fun enable (Lorg/jetbrains/kotlin/config/AnalysisFlag;)V
+	public abstract fun enable (Lorg/jetbrains/kotlin/config/LanguageFeature;)V
+	public abstract fun getApiVersion ()Lorg/jetbrains/kotlin/config/ApiVersion;
+	public abstract fun getVersion ()Lorg/jetbrains/kotlin/config/LanguageVersion;
+	public abstract fun setApiVersion (Lorg/jetbrains/kotlin/config/ApiVersion;)V
+	public abstract fun setVersion (Lorg/jetbrains/kotlin/config/LanguageVersion;)V
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaLibraryModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
 	public abstract fun binaryRoot (Ljava/nio/file/Path;)V
 	public abstract fun binaryRoots (Ljava/util/Collection;)V
@@ -105,6 +116,7 @@ public final class org/jetbrains/kotlin/analysis/api/standalone/projectStructure
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder {
+	public abstract fun defaultLanguageVersion (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun getDefaultLibraryScopeConstructionMode ()Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode;
 	public abstract fun getDefaultTargetPlatform ()Lorg/jetbrains/kotlin/platform/TargetPlatform;
 	public abstract fun libraryModule (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
@@ -128,14 +140,12 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/pro
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaScriptModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
-	public abstract fun getLanguageVersionSettings ()Lorg/jetbrains/kotlin/config/LanguageVersionSettings;
-	public abstract fun setLanguageVersionSettings (Lorg/jetbrains/kotlin/config/LanguageVersionSettings;)V
+	public abstract fun languageVersion (Lkotlin/jvm/functions/Function1;)V
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaSourceModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
-	public abstract fun getLanguageVersionSettings ()Lorg/jetbrains/kotlin/config/LanguageVersionSettings;
 	public abstract fun getSourceRoots ()Ljava/util/List;
-	public abstract fun setLanguageVersionSettings (Lorg/jetbrains/kotlin/config/LanguageVersionSettings;)V
+	public abstract fun languageVersion (Lkotlin/jvm/functions/Function1;)V
 	public abstract fun sourceRoot (Ljava/nio/file/Path;)V
 	public abstract fun sourceRoots (Ljava/util/Collection;)V
 	public abstract fun sourceVirtualFile (Lcom/intellij/openapi/vfs/VirtualFile;)V

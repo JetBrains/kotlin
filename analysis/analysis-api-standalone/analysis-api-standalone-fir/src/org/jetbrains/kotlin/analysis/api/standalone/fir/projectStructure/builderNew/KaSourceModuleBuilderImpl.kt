@@ -12,10 +12,8 @@ import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KaSourceModuleImpl
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.getFilesForAnalysis
+import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaLanguageVersionBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaSourceModuleBuilder
-import org.jetbrains.kotlin.config.LanguageVersion
-import org.jetbrains.kotlin.config.LanguageVersionSettings
-import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import java.nio.file.Path
 
 internal class KaSourceModuleBuilderImpl(
@@ -26,8 +24,11 @@ internal class KaSourceModuleBuilderImpl(
     override val debugName: String
         get() = name
 
-    override var languageVersionSettings: LanguageVersionSettings =
-        LanguageVersionSettingsImpl(LanguageVersion.LATEST_STABLE, LATEST)
+    private val languageVersionBuilder = KaLanguageVersionBuilderImpl(blockDefaults.languageVersionBuilder)
+
+    override fun languageVersion(init: KaLanguageVersionBuilder.() -> Unit) {
+        languageVersionBuilder.init()
+    }
 
     override var baseContentScope: GlobalSearchScope? = null
 
@@ -68,7 +69,7 @@ internal class KaSourceModuleBuilderImpl(
             targetPlatform,
             project,
             name,
-            languageVersionSettings,
+            languageVersionBuilder.build(),
             psiFiles,
         )
     }

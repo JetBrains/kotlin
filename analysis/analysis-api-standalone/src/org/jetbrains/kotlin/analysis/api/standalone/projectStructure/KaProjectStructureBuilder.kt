@@ -46,6 +46,23 @@ public interface KaProjectStructureBuilder {
     public var defaultTargetPlatform: TargetPlatform
 
     /**
+     * Configures, in [init], the default language version settings of the modules declared in the same
+     * [projectStructure][org.jetbrains.kotlin.analysis.api.standalone.KaEnvironmentBuilder.projectStructure] call.
+     *
+     * A source or script module uses these defaults for everything which it doesn't set in its own `languageVersion` block:
+     * [KaLanguageVersionBuilder.version], [KaLanguageVersionBuilder.apiVersion], the state of each language feature, and the value of
+     * each analysis flag.
+     *
+     * Default value: the latest stable language version, the API version of that language version, and the default state of each
+     * language feature and analysis flag.
+     *
+     * The defaults don't affect the modules declared in other calls. Within a call, the defaults are read when the environment is built,
+     * so they also apply to the modules declared before the defaults are set. [defaultLanguageVersion] can be called several times in one
+     * call. All of these calls configure the same defaults.
+     */
+    public fun defaultLanguageVersion(init: KaLanguageVersionBuilder.() -> Unit)
+
+    /**
      * Declares a binary library module with the given [library name][KaLibraryModule.libraryName], configured by [init],
      * and returns a fresh [KaModuleHandle] for the constructed module.
      *
