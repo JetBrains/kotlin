@@ -56,7 +56,7 @@ FILE: superBuilderDefaultArguments.kt
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
-            internal constructor<C : R|Settings|, B : R|Settings.SettingsBuilder<C, B>|>(): R|Settings.SettingsBuilder<C, B>| {
+            public constructor<C : R|Settings|, B : R|Settings.SettingsBuilder<C, B>|>(): R|Settings.SettingsBuilder<C, B>| {
                 super<R|kotlin/Any|>()
             }
 
@@ -67,7 +67,7 @@ FILE: superBuilderDefaultArguments.kt
 
             public final override fun build(): R|Settings|
 
-            internal constructor(): R|Settings.SettingsBuilderImpl| {
+            public constructor(): R|Settings.SettingsBuilderImpl| {
                 super<R|Settings.SettingsBuilder<Settings, Settings.SettingsBuilderImpl>|>()
             }
 
@@ -136,7 +136,7 @@ FILE: superBuilderDefaultArguments.kt
                 protected get(): R|kotlin/Boolean|
                 protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
 
-            internal constructor<C : R|ExtendedSettings|, B : R|ExtendedSettings.ExtendedSettingsBuilder<C, B>|>(): R|ExtendedSettings.ExtendedSettingsBuilder<C, B>| {
+            public constructor<C : R|ExtendedSettings|, B : R|ExtendedSettings.ExtendedSettingsBuilder<C, B>|>(): R|ExtendedSettings.ExtendedSettingsBuilder<C, B>| {
                 super<R|Settings.SettingsBuilder<C, B>|>()
             }
 
@@ -147,7 +147,7 @@ FILE: superBuilderDefaultArguments.kt
 
             public final override fun build(): R|ExtendedSettings|
 
-            internal constructor(): R|ExtendedSettings.ExtendedSettingsBuilderImpl| {
+            public constructor(): R|ExtendedSettings.ExtendedSettingsBuilderImpl| {
                 super<R|ExtendedSettings.ExtendedSettingsBuilder<ExtendedSettings, ExtendedSettings.ExtendedSettingsBuilderImpl>|>()
             }
 
