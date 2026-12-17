@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.settings.Timeouts
 import org.jetbrains.kotlin.konan.test.blackbox.support.settings.provisionedXcodeCompilerArgs
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.BeforeEach
@@ -552,6 +553,34 @@ class NativeStaticCacheSanityTest : AbstractNativeSimpleTest() {
                 testNames = listOf(TestName("main"))
             ),
         )
+    }
+
+    // A Linux host builds caches of Apple targets without Xcode, from their runtime, which only cross distributions contain:
+    // see kotlin-native/build-tools/src/main/kotlin/org/jetbrains/kotlin/nativeFullCrossDist.kt.
+    @Test
+    fun appleStdlibCacheIsBuiltOnLinuxHost() {
+        assumeTrue(HostManager.hostIsLinux) { "Only Linux hosts build caches of Apple targets without Xcode" }
+        val nativeHome = testRunSettings.get<KotlinNativeHome>()
+        // See native/native.tests/build.gradle.kts. In a cross distribution, a missing runtime fails the test.
+        assumeTrue(
+            java.lang.Boolean.getBoolean("kotlin.native.internal.fullCrossDistEnabled") ||
+                    nativeHome.dir.resolve("konan/targets/ios_arm64").isDirectory
+        ) { "Not a cross distribution" }
+        val cacheDir = createDir("cache")
+
+        callNativeCompiler(
+            "-g",
+            "-target", "ios_arm64",
+            "-p", "static_cache",
+            "-Xadd-cache=${nativeHome.stdlibFile.absolutePath}",
+            "-Xcache-directory=${cacheDir.absolutePath}",
+            // Archives with llvm-libtool-darwin instead of Xcode's libtool. Only the dev LLVM distribution has it.
+            "-Xbinary=useLlvmLibtoolDarwin=true",
+            "-Xllvm-variant=dev",
+        )
+
+        val archive = cacheDir.resolve("stdlib-cache/bin/libstdlib-cache.a")
+        assertTrue(archive.isFile) { "Cache archive not found: $archive" }
     }
 
     private fun assumeExecutableIsRun() {
