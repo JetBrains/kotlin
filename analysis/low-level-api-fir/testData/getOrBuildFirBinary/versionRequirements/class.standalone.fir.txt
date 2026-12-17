@@ -1,0 +1,14 @@
+KT element: KtClass
+KT element text:
+public final class RequiringClass public constructor() {
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] class RequiringClass : R|kotlin/Any| {
+    public [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=RequiringClass] constructor(): R|test/RequiringClass|
+
+}
+
+VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.9 ERROR

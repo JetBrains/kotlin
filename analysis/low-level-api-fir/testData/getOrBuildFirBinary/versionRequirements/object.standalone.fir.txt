@@ -1,0 +1,14 @@
+KT element: KtObjectDeclaration
+KT element text:
+public object RequiringObject {
+}
+FIR element: FirRegularClassImpl
+
+FIR element rendered:
+public final [ResolvedTo(BODY_RESOLVE)] object RequiringObject : R|kotlin/Any| {
+    private [ResolvedTo(BODY_RESOLVE)] [ContainingClassKey=RequiringObject] constructor(): R|test/RequiringObject|
+
+}
+
+VERSION REQUIREMENTS:
+LANGUAGE_VERSION since 9.9 WARNING

@@ -1791,4 +1791,72 @@ public class LibraryGetOrBuildFirTestGenerated extends AbstractLibraryGetOrBuild
       run("inheritedEqualityBound.kt");
     }
   }
+
+  @Nested
+  @TestMetadata("analysis/low-level-api-fir/testData/getOrBuildFirBinary/versionRequirements")
+  @TestDataPath("$PROJECT_ROOT")
+  public class VersionRequirements {
+    private void run(String fileName) {
+      runTest("analysis/low-level-api-fir/testData/getOrBuildFirBinary/versionRequirements/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInVersionRequirements() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("analysis/low-level-api-fir/testData/getOrBuildFirBinary/versionRequirements"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("class.kt")
+    public void testClass() {
+      run("class.kt");
+    }
+
+    @Test
+    @TestMetadata("function.kt")
+    public void testFunction() {
+      run("function.kt");
+    }
+
+    @Test
+    @TestMetadata("object.kt")
+    public void testObject() {
+      run("object.kt");
+    }
+
+    @Test
+    @TestMetadata("primaryConstructor.kt")
+    public void testPrimaryConstructor() {
+      run("primaryConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("property.kt")
+    public void testProperty() {
+      run("property.kt");
+    }
+
+    @Test
+    @TestMetadata("propertyGetter.kt")
+    public void testPropertyGetter() {
+      run("propertyGetter.kt");
+    }
+
+    @Test
+    @TestMetadata("propertySetter.kt")
+    public void testPropertySetter() {
+      run("propertySetter.kt");
+    }
+
+    @Test
+    @TestMetadata("secondaryConstructor.kt")
+    public void testSecondaryConstructor() {
+      run("secondaryConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("typeAlias.kt")
+    public void testTypeAlias() {
+      run("typeAlias.kt");
+    }
+  }
 }

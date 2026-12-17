@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.fir.declarations.FirDeclaration
+import org.jetbrains.kotlin.fir.declarations.versionRequirements
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.js.JsPlatforms
@@ -81,6 +82,9 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
             if (Directives.RENDER_TYPE_REFERENCES in testServices.moduleStructure.allDirectives) {
                 appendTypeReferences(declaration, FirDeclarationForCompiledElementSearcher(session))
             }
+            if (Directives.RENDER_VERSION_REQUIREMENTS in testServices.moduleStructure.allDirectives) {
+                appendVersionRequirements(fir)
+            }
         }
 
         testServices.assertions.assertEqualsToTestOutputFile(actual)
@@ -110,6 +114,17 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         for (typeReference in typeReferences) {
             val fir = searcher.findTypeReference(typeReference)
             appendLine("${typeReference.text} -> ${fir?.render() ?: "null"}")
+        }
+    }
+
+    /**
+     * Renders the version requirements of [fir], which the FIR renderer doesn't render.
+     */
+    private fun StringBuilder.appendVersionRequirements(fir: FirDeclaration) {
+        appendLine()
+        appendLine("VERSION REQUIREMENTS:")
+        for (requirement in fir.versionRequirements.orEmpty()) {
+            appendLine("${requirement.kind} $requirement")
         }
     }
 
@@ -175,5 +190,7 @@ abstract class AbstractLibraryGetOrBuildFirTest : AbstractAnalysisApiBasedTest()
         // The cases with this directive should move to the Analysis API `typeReferenceInResolvedDeclaration` tests, and the directive
         // should be dropped, once the Analysis API supports union types
         val RENDER_TYPE_REFERENCES by directive("Render the deserialized type ref of each type reference of the declaration")
+
+        val RENDER_VERSION_REQUIREMENTS by directive("Render the version requirements of the declaration")
     }
 }
