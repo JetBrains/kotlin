@@ -7,16 +7,15 @@ package org.jetbrains.kotlin.fir.resolve.providers.impl
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
+import org.jetbrains.kotlin.fir.declarations.utils.isExpect
 import org.jetbrains.kotlin.fir.resolve.calls.overloads.ConeEquivalentCallConflictResolver
 import org.jetbrains.kotlin.fir.resolve.providers.FirCompositeSymbolNamesProvider
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolNamesProvider
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProvider
 import org.jetbrains.kotlin.fir.resolve.providers.FirSymbolProviderInternals
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -33,7 +32,6 @@ import org.jetbrains.kotlin.name.Name
  * It works in the following way: for each request the provider lookups both in the platform and common dependencies
  * and stores the common/platform mapping in case if the declaration(s) was found in both providers.
  */
-@OptIn(SymbolInternals::class)
 class FirCommonDeclarationsMappingCollectingSymbolProvider(
     session: FirSession,
     val commonSymbolProvider: FirSymbolProvider,
@@ -55,9 +53,13 @@ class FirCommonDeclarationsMappingCollectingSymbolProvider(
 
     override fun getClassLikeSymbolByClassId(classId: ClassId): FirClassLikeSymbol<*>? {
         val commonSymbol = commonSymbolProvider.getClassLikeSymbolByClassId(classId)
-        val platformSymbol = platformSymbolProvider.getClassLikeSymbolByClassId(classId)
+        var platformSymbol = platformSymbolProvider.getClassLikeSymbolByClassId(classId)
 
         if (commonSymbol == null && platformSymbol == null) return null
+
+        if (commonSymbol != null && platformSymbol == null) {
+            platformSymbol = tryToFindNestedClassOfActualTypealias(classId)
+        }
 
         classMapping[classId] = ClassPair(commonSymbol, platformSymbol)
 
@@ -67,6 +69,26 @@ class FirCommonDeclarationsMappingCollectingSymbolProvider(
             commonSymbol == platformSymbol -> commonSymbol
             else -> platformSymbol
         }
+    }
+
+    private fun tryToFindNestedClassOfActualTypealias(classId: ClassId): FirClassLikeSymbol<*>? {
+        if (!classId.isNestedClass) return null
+
+        val namesStack = ArrayDeque<Name>()
+        var topmostClassId = classId
+        while (topmostClassId.isNestedClass) {
+            namesStack.addLast(topmostClassId.shortClassName)
+            topmostClassId = topmostClassId.outerClassId!!
+        }
+        val commonActualTopmostClass = commonSymbolProvider.getClassLikeSymbolByClassId(topmostClassId) ?: return null
+        if (!commonActualTopmostClass.isExpect) return null
+        val platformActualTopmostTypealias = platformSymbolProvider.getClassLikeSymbolByClassId(topmostClassId) as? FirTypeAliasSymbol ?: return null
+        val platformActualTopmostClass = platformActualTopmostTypealias.resolvedExpandedTypeRef.coneType.toRegularClassSymbol(session) ?: return null
+        var expandedClassId = platformActualTopmostClass.classId
+        while (namesStack.isNotEmpty()) {
+            expandedClassId = expandedClassId.createNestedClassId(namesStack.removeLast())
+        }
+        return platformSymbolProvider.getClassLikeSymbolByClassId(expandedClassId)
     }
 
     override fun getTopLevelCallableSymbols(packageFqName: FqName, name: Name): List<FirCallableSymbol<*>> {

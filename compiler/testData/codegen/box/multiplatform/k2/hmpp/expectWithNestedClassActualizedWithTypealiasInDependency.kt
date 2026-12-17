@@ -1,4 +1,3 @@
-// IGNORE_HMPP: ANY
 // LANGUAGE: +MultiPlatformProjects
 // ISSUE: KT-90251
 
