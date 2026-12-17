@@ -1,0 +1,21 @@
+fragment main
+fun stop(hammerTime: String, waitAMinute: String): Unit [sample//stop/#kotlin.String#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "waitAMinute"
+      }
+    ]
+  }
+]

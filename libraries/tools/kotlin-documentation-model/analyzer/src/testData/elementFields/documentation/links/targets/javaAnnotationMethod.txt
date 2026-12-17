@@ -1,0 +1,34 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#value#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.value"
+      }
+    ]
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#value#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.value"
+      }
+    ]
+  }
+]

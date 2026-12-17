@@ -1,0 +1,44 @@
+fragment main
+fun m(p: Int): R! [sample/Test/m/#int/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Links to the type parameter "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "R"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "typeParameter",
+      "index": 0,
+      "containerElementId": "sample/Test/m/#int/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the same type parameter"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "."
+  }
+]

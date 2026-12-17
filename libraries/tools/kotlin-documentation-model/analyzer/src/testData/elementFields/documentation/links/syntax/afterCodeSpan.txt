@@ -1,0 +1,42 @@
+fragment main
+fun saveFromResponse(url: String): Unit [sample//saveFromResponse/#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Markdown syntax ```code```\nThese references should work: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/System#currentTimeMillis#jIdvB92_wHY"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "System.currentTimeMillis"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/JavaNetCookieJar"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "JavaNetCookieJar"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "."
+  }
+]

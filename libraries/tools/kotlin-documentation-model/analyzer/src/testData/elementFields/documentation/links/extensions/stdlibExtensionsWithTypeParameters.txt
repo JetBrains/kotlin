@@ -1,0 +1,140 @@
+fragment main
+fun usage(): Unit [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "all should be resolved to extensions on Iterable\n(see KEEP-0385 kdoc-links-to-extensions)\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#map#rHoZezvyVWg"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Iterable.map"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#flatMap#n4n9xZ4Qqnk"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Iterable.flatMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#flatten#MbupZwhxZgA"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Iterable.flatten"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#min#vHbFCqG5wMw"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Iterable.min"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#map#rHoZezvyVWg"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List.map"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#flatMap#n4n9xZ4Qqnk"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List.flatMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#flatten#MbupZwhxZgA"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List.flatten"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections#min#vHbFCqG5wMw"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List.min"
+      }
+    ]
+  }
+]

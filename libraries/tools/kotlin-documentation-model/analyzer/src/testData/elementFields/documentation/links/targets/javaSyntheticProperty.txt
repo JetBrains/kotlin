@@ -1,0 +1,84 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "setValue: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#setValue#VMudsCHwk_c"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.setValue"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\nprop: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#prop#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.prop"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " refers to a Java synthetic property, see KT-86394"
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "setValue: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#setValue#VMudsCHwk_c"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.setValue"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\nprop: "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Storage#prop#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Storage.prop"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " refers to a Java synthetic property, see KT-86394"
+  }
+]

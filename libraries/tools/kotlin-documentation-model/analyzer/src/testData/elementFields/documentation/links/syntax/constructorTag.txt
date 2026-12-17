@@ -1,0 +1,42 @@
+fragment main
+constructor(paramInt: Int, paramStr: String) [sample/AllKDocTagsClass/AllKDocTagsClass/#kotlin.Int#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "reference in constructor "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/AllKDocTagsClass"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "AllKDocTagsClass"
+      }
+    ]
+  }
+]
+
+constructor(text: String) [sample/A/A/#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "text some description with reference.\n     But with a few lines and indent "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Call"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Call"
+      }
+    ]
+  }
+]

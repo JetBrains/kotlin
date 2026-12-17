@@ -1,0 +1,63 @@
+fragment main
+constructor() [sample/Testing/Testing/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to !"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Testing#property#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Testing.property"
+      }
+    ]
+  }
+]
+
+fun stop(hammerTime: String, waitAMinute: String): Unit [sample/Testing/stop/#kotlin.String#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to !"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "valueParameter",
+      "index": 1
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "waitAMinute"
+      }
+    ]
+  }
+]
+
+class Testing [sample/Testing///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Link to !"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Testing#property#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Testing.property"
+      }
+    ]
+  }
+]
