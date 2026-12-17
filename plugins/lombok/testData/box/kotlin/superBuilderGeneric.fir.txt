@@ -7,8 +7,10 @@ FILE: superBuilderGeneric.kt
         public final val value: R|BT| = R|<local>/value|
             public get(): R|BT|
 
+        protected constructor<BT>(b: R|Box.BoxBuilder<BT, *, *>|): R|Box<BT>|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun <BT> builder(): R|Box.BoxBuilder<BT, *, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun <BT> builder(): R|Box.BoxBuilder<BT, *, *>|
 
             private constructor(): R|Box.Companion| {
                 super<R|kotlin/Any|>()
@@ -53,8 +55,10 @@ FILE: superBuilderGeneric.kt
         public final val name: R|kotlin/String| = R|<local>/name|
             public get(): R|kotlin/String|
 
+        protected constructor<NT>(b: R|NamedBox.NamedBoxBuilder<NT, *, *>|): R|NamedBox<NT>|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun <NT> builder(): R|NamedBox.NamedBoxBuilder<NT, *, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun <NT> builder(): R|NamedBox.NamedBoxBuilder<NT, *, *>|
 
             private constructor(): R|NamedBox.Companion| {
                 super<R|kotlin/Any|>()
@@ -99,8 +103,10 @@ FILE: superBuilderGeneric.kt
         public final val doubled: R|kotlin/Int| = R|<local>/doubled|
             public get(): R|kotlin/Int|
 
+        protected constructor(b: R|IntBox.IntBoxBuilder<*, *>|): R|IntBox|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|IntBox.IntBoxBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|IntBox.IntBoxBuilder<*, *>|
 
             private constructor(): R|IntBox.Companion| {
                 super<R|kotlin/Any|>()
@@ -145,8 +151,10 @@ FILE: superBuilderGeneric.kt
         public final val second: R|U| = R|<local>/second|
             public get(): R|U|
 
+        protected constructor<T, U>(b: R|PairBox.PairBoxBuilder<T, U, *, *>|): R|PairBox<T, U>|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun <T, U> builder(): R|PairBox.PairBoxBuilder<T, U, *, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun <T, U> builder(): R|PairBox.PairBoxBuilder<T, U, *, *>|
 
             private constructor(): R|PairBox.Companion| {
                 super<R|kotlin/Any|>()
@@ -191,8 +199,10 @@ FILE: superBuilderGeneric.kt
         public final val number: R|N| = R|<local>/number|
             public get(): R|N|
 
+        protected constructor<N : R|kotlin/Number|>(b: R|NumberHolder.NumberHolderBuilder<N, *, *>|): R|NumberHolder<N>|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun <N : R|kotlin/Number|> builder(): R|NumberHolder.NumberHolderBuilder<N, *, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun <N : R|kotlin/Number|> builder(): R|NumberHolder.NumberHolderBuilder<N, *, *>|
 
             private constructor(): R|NumberHolder.Companion| {
                 super<R|kotlin/Any|>()
@@ -237,8 +247,10 @@ FILE: superBuilderGeneric.kt
         public final val limit: R|N| = R|<local>/limit|
             public get(): R|N|
 
+        protected constructor<N : R|kotlin/Number|, R|kotlin/Comparable<N>|>(b: R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, *, *>|): R|ComparableNumberHolder<N>|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun <N : R|kotlin/Number|, R|kotlin/Comparable<N>|> builder(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, *, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun <N : R|kotlin/Number|, R|kotlin/Comparable<N>|> builder(): R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, *, *>|
 
             private constructor(): R|ComparableNumberHolder.Companion| {
                 super<R|kotlin/Any|>()

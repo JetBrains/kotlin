@@ -232,13 +232,29 @@ FILE fqName:<root> fileName:/superBuilder.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.Car.CarBuilder<*, *>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:OPEN returnType:<root>.Car.CarBuilder<*, *>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Car.Companion
         annotations:
           JvmStatic
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion'
+          RETURN type=kotlin.Nothing from='public open fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Car.CarBuilderImpl' type=<root>.Car.CarBuilder<*, *> origin=null
+    CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:protected returnType:<root>.Car
+      VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:b index:0 type:<root>.Car.CarBuilder<*, *>
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.String [val]
+          CALL 'protected open fun <get-make> (): kotlin.String declared in <root>.Car.CarBuilder' type=kotlin.String origin=null
+            ARG <this>: GET_VAR 'b: <root>.Car.CarBuilder<*, *> declared in <root>.Car.<init>' type=<root>.Car.CarBuilder<*, *> origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.String [val]
+          CALL 'protected open fun <get-model> (): kotlin.String declared in <root>.Car.CarBuilder' type=kotlin.String origin=null
+            ARG <this>: GET_VAR 'b: <root>.Car.CarBuilder<*, *> declared in <root>.Car.<init>' type=<root>.Car.CarBuilder<*, *> origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Int [val]
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:numberOfDoors type:kotlin.Int visibility:private' type=kotlin.Int origin=null
+            receiver: GET_VAR 'b: <root>.Car.CarBuilder<*, *> declared in <root>.Car.<init>' type=<root>.Car.CarBuilder<*, *> origin=null
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (make: kotlin.String, model: kotlin.String, numberOfDoors: kotlin.Int) declared in <root>.Car'
+          ARG make: GET_VAR 'val tmp_3: kotlin.String declared in <root>.Car.<init>' type=kotlin.String origin=null
+          ARG model: GET_VAR 'val tmp_4: kotlin.String declared in <root>.Car.<init>' type=kotlin.String origin=null
+          ARG numberOfDoors: GET_VAR 'val tmp_5: kotlin.Int declared in <root>.Car.<init>' type=kotlin.Int origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Car [primary]
       VALUE_PARAMETER kind:Regular name:make index:0 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:model index:1 type:kotlin.String
@@ -416,16 +432,16 @@ FILE fqName:<root> fileName:/superBuilder.kt
         overridden:
           public abstract fun build (): C of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder
         BLOCK_BODY
-          VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.String [val]
+          VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.String [val]
             CALL 'protected open fun <get-make> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl.build' type=<root>.Vehicle.VehicleBuilderImpl origin=null
-          VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.String [val]
+          VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.String [val]
             CALL 'protected open fun <get-model> (): kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl' type=kotlin.String origin=null
               ARG <this>: GET_VAR '<this>: <root>.Vehicle.VehicleBuilderImpl declared in <root>.Vehicle.VehicleBuilderImpl.build' type=<root>.Vehicle.VehicleBuilderImpl origin=null
           RETURN type=kotlin.Nothing from='public final fun build (): <root>.Vehicle declared in <root>.Vehicle.VehicleBuilderImpl'
             CONSTRUCTOR_CALL 'public constructor <init> (make: kotlin.String, model: kotlin.String) declared in <root>.Vehicle' type=<root>.Vehicle origin=null
-              ARG make: GET_VAR 'val tmp_3: kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl.build' type=kotlin.String origin=null
-              ARG model: GET_VAR 'val tmp_4: kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl.build' type=kotlin.String origin=null
+              ARG make: GET_VAR 'val tmp_6: kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl.build' type=kotlin.String origin=null
+              ARG model: GET_VAR 'val tmp_7: kotlin.String declared in <root>.Vehicle.VehicleBuilderImpl.build' type=kotlin.String origin=null
       FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:self visibility:protected modality:FINAL returnType:<root>.Vehicle.VehicleBuilderImpl
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.VehicleBuilderImpl
         overridden:
@@ -480,13 +496,25 @@ FILE fqName:<root> fileName:/superBuilder.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:FINAL returnType:<root>.Vehicle.VehicleBuilder<*, *>
+      FUN GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] name:builder visibility:public modality:OPEN returnType:<root>.Vehicle.VehicleBuilder<*, *>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:<root>.Vehicle.Companion
         annotations:
           JvmStatic
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.Companion'
+          RETURN type=kotlin.Nothing from='public open fun builder (): <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Vehicle.VehicleBuilderImpl' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
+    CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:protected returnType:<root>.Vehicle
+      VALUE_PARAMETER GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] kind:Regular name:b index:0 type:<root>.Vehicle.VehicleBuilder<*, *>
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.String [val]
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:make type:kotlin.String visibility:private' type=kotlin.String origin=null
+            receiver: GET_VAR 'b: <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.<init>' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
+        VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.String [val]
+          GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:model type:kotlin.String visibility:private' type=kotlin.String origin=null
+            receiver: GET_VAR 'b: <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.<init>' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (make: kotlin.String, model: kotlin.String) declared in <root>.Vehicle'
+          ARG make: GET_VAR 'val tmp_8: kotlin.String declared in <root>.Vehicle.<init>' type=kotlin.String origin=null
+          ARG model: GET_VAR 'val tmp_9: kotlin.String declared in <root>.Vehicle.<init>' type=kotlin.String origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Vehicle [primary]
       VALUE_PARAMETER kind:Regular name:make index:0 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:model index:1 type:kotlin.String
@@ -513,7 +541,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
           ARG <this>: CALL 'public open fun model (model: kotlin.String): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
             ARG <this>: CALL 'public open fun make (make: kotlin.String): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
               ARG <this>: CALL 'public open fun numberOfDoors (numberOfDoors: kotlin.Int): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
-                ARG <this>: CALL 'public final fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion' type=<root>.Car.CarBuilder<*, *> origin=null
+                ARG <this>: CALL 'public open fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion' type=<root>.Car.CarBuilder<*, *> origin=null
                   ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Car.Companion
                 ARG numberOfDoors: CONST Int type=kotlin.Int value=4
               ARG make: CONST String type=kotlin.String value="Ford"
@@ -538,7 +566,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
           ARG <this>: CALL 'public open fun model (model: kotlin.String): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
             ARG <this>: CALL 'public open fun numberOfDoors (numberOfDoors: kotlin.Int): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
               ARG <this>: CALL 'public open fun make (make: kotlin.String): B of <root>.Car.CarBuilder declared in <root>.Car.CarBuilder' type=<root>.Car.CarBuilder<*, *> origin=null
-                ARG <this>: CALL 'public final fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion' type=<root>.Car.CarBuilder<*, *> origin=null
+                ARG <this>: CALL 'public open fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion' type=<root>.Car.CarBuilder<*, *> origin=null
                   ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Car.Companion
                 ARG make: CONST String type=kotlin.String value="Opel"
               ARG numberOfDoors: CONST Int type=kotlin.Int value=2
@@ -562,7 +590,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
         CALL 'public abstract fun build (): C of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder' type=<root>.Vehicle origin=null
           ARG <this>: CALL 'public open fun model (model: kotlin.String): B of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
             ARG <this>: CALL 'public open fun make (make: kotlin.String): B of <root>.Vehicle.VehicleBuilder declared in <root>.Vehicle.VehicleBuilder' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
-              ARG <this>: CALL 'public final fun builder (): <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.Companion' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
+              ARG <this>: CALL 'public open fun builder (): <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.Companion' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
                 ARG <this>: GET_OBJECT 'CLASS SHARED[org.jetbrains.kotlin.lombok.generators.LombokCompanionObjectKey] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=<root>.Vehicle.Companion
               ARG make: CONST String type=kotlin.String value="VW"
             ARG model: CONST String type=kotlin.String value="Golf"
