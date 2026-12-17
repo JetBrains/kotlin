@@ -7,22 +7,20 @@ package org.jetbrains.kotlin.analysis.api.standalone.fir.packages
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.StandardFileSystems
-import com.intellij.openapi.vfs.VfsUtilCore
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.platform.mergeSpecificProviders
 import org.jetbrains.kotlin.analysis.api.platform.packages.*
 import org.jetbrains.kotlin.analysis.api.standalone.fir.declarations.KotlinStandaloneDeclarationProviderFactory
-import org.jetbrains.kotlin.library.KlibConstants.KLIB_FILE_EXTENSION
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.toKlibPathOrNull
 import org.jetbrains.kotlin.library.components.metadata
 import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtFile
 import java.nio.file.Path
-import kotlin.io.path.extension
 
 internal class KotlinStandalonePackageProvider(
     project: Project,
@@ -59,19 +57,10 @@ class KotlinStandalonePackageProviderFactory(
     libraryRoots: List<VirtualFile>
 ) : KotlinCachingPackageProviderFactory(project) {
     /** A mapping between the library root and its containing KLib file. */
+    @OptIn(LLFirInternals::class)
     private val klibFiles: Map<VirtualFile, Path> = buildMap {
         for (libraryRoot in libraryRoots) {
-            if (libraryRoot.fileSystem.protocol == StandardFileSystems.JAR_PROTOCOL) {
-                // Root entry in the Klib archive
-                val libraryFile = runCatching { VfsUtilCore.getVirtualFileForJar(libraryRoot)?.toNioPath() }.getOrNull() ?: continue
-                if (libraryFile.extension.lowercase() == KLIB_FILE_EXTENSION) {
-                    put(libraryRoot, libraryFile)
-                }
-            } else if (libraryRoot.isDirectory) {
-                // Unpacked Kotlin library (a tree of directories with individual '.knm' files)
-                val libraryFile = runCatching { libraryRoot.toNioPath() }.getOrNull() ?: continue
-                put(libraryRoot, libraryFile)
-            }
+            put(libraryRoot, libraryRoot.toKlibPathOrNull() ?: continue)
         }
     }
 
