@@ -64,13 +64,6 @@ fun KtCallExpression.assertIsCallOf(
     }
 }
 
-@OptIn(KaExperimentalApi::class)
-fun KtCallExpression.assertIsUnresolvedCall() {
-    analyze(this) {
-        Assertions.assertNull(resolveSuccessfulCall(), "The call `$text` must not be resolved")
-    }
-}
-
 internal fun compileCommonKlib(kLibSourcesRoot: Path, outputParentDirectory: Path): Path {
     val ktFiles = Files.walk(kLibSourcesRoot).use { paths -> paths.asSequence().filter { it.extension == "kt" }.toList() }
     val testKlib = createTempDirectory(outputParentDirectory, "testLibrary").resolve("library.klib")
