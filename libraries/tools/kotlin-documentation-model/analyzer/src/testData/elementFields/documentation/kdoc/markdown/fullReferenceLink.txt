@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/FullReferenceLink/FullReferenceLink/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm a reference-style link][Arbitrary case-insensitive reference text]\n\n[arbitrary case-insensitive reference text]: https://www.mozilla.org"
+  }
+]
+
+class FullReferenceLink [sample/FullReferenceLink///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm a reference-style link][Arbitrary case-insensitive reference text]\n\n[arbitrary case-insensitive reference text]: https://www.mozilla.org"
+  }
+]

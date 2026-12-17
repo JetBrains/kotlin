@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Strikethrough/Strikethrough/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is ~~strikethroughed~~"
+  }
+]
+
+class Strikethrough [sample/Strikethrough///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is ~~strikethroughed~~"
+  }
+]

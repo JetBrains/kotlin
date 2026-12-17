@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/ShortReferenceLink/ShortReferenceLink/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Or leave it empty and use the [link text itself].\n\n[link text itself]: http://www.reddit.com"
+  }
+]
+
+class ShortReferenceLink [sample/ShortReferenceLink///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Or leave it empty and use the [link text itself].\n\n[link text itself]: http://www.reddit.com"
+  }
+]

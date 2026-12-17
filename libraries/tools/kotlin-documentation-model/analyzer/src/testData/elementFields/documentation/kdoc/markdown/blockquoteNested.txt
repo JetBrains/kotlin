@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/BlockquoteNested/BlockquoteNested/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote"
+  }
+]
+
+class BlockquoteNested [sample/BlockquoteNested///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote"
+  }
+]

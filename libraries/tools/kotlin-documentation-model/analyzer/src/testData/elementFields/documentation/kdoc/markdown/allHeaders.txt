@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/AllHeaders/AllHeaders/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Header 1\nText 1\n## Header 2\nText 2\n### Header 3\nText 3\n#### Header 4\nText 4\n##### Header 5\nText 5\n###### Header 6\nText 6"
+  }
+]
+
+class AllHeaders [sample/AllHeaders///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Header 1\nText 1\n## Header 2\nText 2\n### Header 3\nText 3\n#### Header 4\nText 4\n##### Header 5\nText 5\n###### Header 6\nText 6"
+  }
+]

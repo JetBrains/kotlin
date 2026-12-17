@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/UnderscoresThatAreNotEmphasis/UnderscoresThatAreNotEmphasis/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "text_with_underscores"
+  }
+]
+
+class UnderscoresThatAreNotEmphasis [sample/UnderscoresThatAreNotEmphasis///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "text_with_underscores"
+  }
+]

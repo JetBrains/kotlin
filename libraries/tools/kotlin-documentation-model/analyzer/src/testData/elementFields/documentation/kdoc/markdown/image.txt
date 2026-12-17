@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Image/Image/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "![Sample image](https://www.google.pl/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png)"
+  }
+]
+
+class Image [sample/Image///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "![Sample image](https://www.google.pl/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png)"
+  }
+]

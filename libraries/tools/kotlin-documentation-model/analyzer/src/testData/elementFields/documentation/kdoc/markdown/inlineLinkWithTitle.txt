@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/InlineLinkWithTitle/InlineLinkWithTitle/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link with title](https://www.google.com \"Google's Homepage\")"
+  }
+]
+
+class InlineLinkWithTitle [sample/InlineLinkWithTitle///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link with title](https://www.google.com \"Google's Homepage\")"
+  }
+]
