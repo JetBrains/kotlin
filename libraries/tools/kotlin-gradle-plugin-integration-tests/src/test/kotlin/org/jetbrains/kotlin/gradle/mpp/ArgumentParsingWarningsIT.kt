@@ -65,8 +65,7 @@ class ArgumentParsingWarningsIT : KGPBaseTest() {
                 )
                 assertProblemsReportContainsDiagnostic(
                     "kotlin-language-or-api-version-in-free-compiler-arguments",
-                    "'freeCompilerArgs' contains '-api-version=2.4', which overrides 'compilerOptions.apiVersion' " +
-                            "set by the Kotlin Gradle plugin version",
+                    "'freeCompilerArgs' contains '-api-version=2.4'.",
                     gradleVersion,
                 )
             }

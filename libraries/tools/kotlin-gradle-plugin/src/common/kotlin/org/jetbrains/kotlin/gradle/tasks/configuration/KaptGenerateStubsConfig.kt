@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.tasks.BaseKapt
 import org.jetbrains.kotlin.gradle.tasks.CompilerPluginOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.tasks.withType
+import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.whenKaptEnabled
 
 internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStubsTask> {
@@ -150,11 +151,14 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
                 into = kaptGenerateStubsTask.compilerOptions
             )
 
+            val stubsCompilerOptions = kaptGenerateStubsTask.compilerOptions
+            val stubsLanguageVersion = stubsCompilerOptions.languageVersionFromFreeArgs(kaptGenerateStubsTask.project.providers)
+                .orElse(stubsCompilerOptions.languageVersion)
             val apiVersionCappedByStubsLanguageVersion =
-                taskCompilerOptions.apiVersion.zip(kaptGenerateStubsTask.compilerOptions.languageVersion) { apiVersion, languageVersion ->
+                taskCompilerOptions.apiVersion.zip(stubsLanguageVersion) { apiVersion, languageVersion ->
                     minOf(apiVersion, languageVersion)
                 }
-            kaptGenerateStubsTask.compilerOptions.apiVersion.convention(
+            stubsCompilerOptions.apiVersion.convention(
                 apiVersionCappedByStubsLanguageVersion.orElse(taskCompilerOptions.apiVersion)
             )
 

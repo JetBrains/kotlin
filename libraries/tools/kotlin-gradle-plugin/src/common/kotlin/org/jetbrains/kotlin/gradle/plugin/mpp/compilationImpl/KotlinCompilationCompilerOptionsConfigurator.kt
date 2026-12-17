@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory.KotlinCompilationImplFactory
 import org.jetbrains.kotlin.gradle.plugin.mpp.moduleNameForCompilation
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
+import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.mapOrNull
 import org.jetbrains.kotlin.gradle.utils.moduleName
 
@@ -77,7 +78,9 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
             targetCompilerOptions.languageVersion.orElse(compilerLanguageLevel)
         )
         compilerOptions.apiVersion.convention(
-            targetCompilerOptions.apiVersion.orElse(compilerOptions.languageVersion)
+            targetCompilerOptions.apiVersion
+                .orElse(compilerOptions.languageVersionFromFreeArgs(project.providers))
+                .orElse(compilerOptions.languageVersion)
         )
     }
 

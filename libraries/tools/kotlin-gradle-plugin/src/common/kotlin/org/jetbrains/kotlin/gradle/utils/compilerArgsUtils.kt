@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.gradle.utils
 
+import org.gradle.api.provider.Provider
+import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
@@ -32,7 +34,7 @@ internal fun CommonCompilerArguments.overrideLanguageAndApiVersionIfSetInFreeArg
 
     if (apiVersionFromFreeArgs != null) {
         apiVersion = apiVersionFromFreeArgs.version
-    } else if (languageVersionFromFreeArgs != null && isDefaultApiVersionHigherThan(languageVersionFromFreeArgs)) {
+    } else if (languageVersionFromFreeArgs != null && isApiVersionHigherThan(languageVersionFromFreeArgs)) {
         apiVersion = languageVersionFromFreeArgs.version
     }
 
@@ -41,18 +43,9 @@ internal fun CommonCompilerArguments.overrideLanguageAndApiVersionIfSetInFreeArg
     }
 }
 
-private fun CommonCompilerArguments.isDefaultApiVersionHigherThan(newLanguageVersion: KotlinVersion): Boolean {
-    val currentApiVersion = apiVersion?.toKotlinVersionOrNull()
-    if (currentApiVersion == null) {
-        return false
-    }
-
-    val isSameAsCurrentLanguageVersion = apiVersion == languageVersion
-    if (!isSameAsCurrentLanguageVersion) {
-        return false
-    }
-
-    return currentApiVersion > newLanguageVersion
+private fun CommonCompilerArguments.isApiVersionHigherThan(version: KotlinVersion): Boolean {
+    val currentApiVersion = apiVersion?.toKotlinVersionOrNull() ?: return false
+    return currentApiVersion > version
 }
 
 internal fun KotlinCommonCompilerOptions.languageVersionFromFreeArgsOrOptions(): KotlinVersion? {
@@ -63,6 +56,9 @@ internal fun KotlinCommonCompilerOptions.languageVersionFromFreeArgsOrOptions():
 
     return languageVersion.orNull
 }
+
+internal fun KotlinCommonCompilerOptions.languageVersionFromFreeArgs(providers: ProviderFactory): Provider<KotlinVersion> =
+    freeCompilerArgs.mapOrNull(providers) { it.findLastKotlinVersionOrNull(LANGUAGE_VERSION_ARGUMENT) }
 
 private fun List<String>.findLastKotlinVersionOrNull(argumentName: String): KotlinVersion? {
     val value = findLastArgumentValueOrNull(argumentName)

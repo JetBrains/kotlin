@@ -10,12 +10,14 @@ import org.gradle.api.internal.project.ProjectInternal
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KaptStubGenerationScheme
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.internal.Kapt3GradleSubplugin
 import org.jetbrains.kotlin.gradle.internal.KaptDetectMemoryLeaksMode
 import org.jetbrains.kotlin.gradle.internal.KaptGenerateStubsTask
 import org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask
 import org.jetbrains.kotlin.gradle.plugin.KaptExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinApiPlugin
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.lenient
 import org.jetbrains.kotlin.gradle.plugin.KotlinJvmFactory
 import org.jetbrains.kotlin.gradle.tasks.Kapt
 import org.jetbrains.kotlin.gradle.tasks.KaptGenerateStubs
@@ -317,6 +319,20 @@ class KaptApiTest {
 
         val compileTask = project.tasks.named("compileKotlin", KotlinCompile::class.java).get()
         assertEquals(KotlinVersion.DEFAULT, compileTask.compilerOptions.apiVersion.get())
+    }
+
+    @Test
+    fun testGenerateStubsApiVersionFollowsFreeCompilerArgsLanguageVersion() {
+        val project = buildProjectWithJvm {
+            plugins.apply(Kapt3GradleSubplugin::class.java)
+        }
+        project.kotlinJvmExtension.compilerOptions.freeCompilerArgs.add("-language-version=2.6")
+        project.evaluate()
+
+        val stubsTask = project.tasks.named("kaptGenerateStubsKotlin", KaptGenerateStubsTask::class.java).get()
+        val arguments = stubsTask.createCompilerArguments(lenient)
+        assertEquals("2.6", arguments.languageVersion)
+        assertEquals("2.6", arguments.apiVersion)
     }
 
     @Test

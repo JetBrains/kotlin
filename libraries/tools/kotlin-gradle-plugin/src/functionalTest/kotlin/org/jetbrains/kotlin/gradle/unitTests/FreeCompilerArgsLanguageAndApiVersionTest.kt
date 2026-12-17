@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer
@@ -23,58 +24,49 @@ import kotlin.test.assertEquals
 class FreeCompilerArgsLanguageAndApiVersionTest {
 
     @Test
-    fun `freeCompilerArgs language version overrides compilerVersion and caps api version`() {
-        val project = buildProjectWithJvm()
-        project.kotlinJvmExtension.apply {
-            compilerVersion.set("2.4.0")
-            compilerOptions.freeCompilerArgs.add("-language-version=2.2")
-        }
-        project.evaluate()
-
+    fun `default api version follows freeCompilerArgs language version`() {
         assertEquals(
-            mapOf("languageVersion" to "2.2", "apiVersion" to "2.2"),
-            project.kotlinJvmExtension.target.compilations.main.compileTaskProvider.get().languageAndApiVersionArguments(),
+            mapOf("languageVersion" to "2.6", "apiVersion" to "2.6"),
+            jvmLanguageAndApiVersionArguments { compilerOptions.freeCompilerArgs.add("-language-version=2.6") },
+        )
+        assertEquals(
+            mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"),
+            jvmLanguageAndApiVersionArguments {
+                compilerVersion.set("2.4.0")
+                compilerOptions.freeCompilerArgs.add("-language-version=2.3")
+            },
         )
     }
 
     @Test
-    fun `freeCompilerArgs language version keeps conflicting explicit api version`() {
-        val project = buildProjectWithJvm()
-        project.kotlinJvmExtension.compilerOptions.apply {
-            apiVersion.set(KotlinVersion.KOTLIN_2_4)
-            freeCompilerArgs.add("-language-version=2.3")
-        }
-        project.evaluate()
-
+    fun `explicit api version is kept with higher freeCompilerArgs language version`() {
         assertEquals(
-            mapOf("languageVersion" to "2.3", "apiVersion" to "2.4"),
-            project.kotlinJvmExtension.target.compilations.main.compileTaskProvider.get().languageAndApiVersionArguments(),
+            mapOf("languageVersion" to "2.6", "apiVersion" to "2.5"),
+            jvmLanguageAndApiVersionArguments {
+                compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_5)
+                compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_2_5)
+                compilerOptions.freeCompilerArgs.add("-language-version=2.6")
+            },
         )
     }
 
     @Test
-    fun `freeCompilerArgs api version overrides plugin version`() {
-        val defaultVersion = KotlinVersion.DEFAULT.version
-        val project = buildProjectWithJvm()
-        project.kotlinJvmExtension.compilerOptions.freeCompilerArgs.addAll("-language-version=$defaultVersion", "-api-version", "2.2")
-        project.evaluate()
-
+    fun `explicit api version higher than freeCompilerArgs language version is lowered`() {
         assertEquals(
-            mapOf("languageVersion" to defaultVersion, "apiVersion" to "2.2"),
-            project.kotlinJvmExtension.target.compilations.main.compileTaskProvider.get().languageAndApiVersionArguments(),
+            mapOf("languageVersion" to "2.3", "apiVersion" to "2.3"),
+            jvmLanguageAndApiVersionArguments {
+                compilerOptions.apiVersion.set(KotlinVersion.KOTLIN_2_4)
+                compilerOptions.freeCompilerArgs.add("-language-version=2.3")
+            },
         )
     }
 
     @Test
     fun `freeCompilerArgs language version without value is ignored`() {
-        val project = buildProjectWithJvm()
-        project.kotlinJvmExtension.compilerOptions.freeCompilerArgs.add("-language-version=")
-        project.evaluate()
-
         val defaultVersion = KotlinVersion.DEFAULT.version
         assertEquals(
             mapOf("languageVersion" to defaultVersion, "apiVersion" to defaultVersion),
-            project.kotlinJvmExtension.target.compilations.main.compileTaskProvider.get().languageAndApiVersionArguments(),
+            jvmLanguageAndApiVersionArguments { compilerOptions.freeCompilerArgs.add("-language-version=") },
         )
     }
 
@@ -86,14 +78,14 @@ class FreeCompilerArgsLanguageAndApiVersionTest {
                 js()
                 linuxX64()
                 compilerOptions {
-                    languageVersion.set(KotlinVersion.KOTLIN_2_3)
-                    apiVersion.set(KotlinVersion.KOTLIN_2_3)
-                    freeCompilerArgs.addAll("-language-version=2.2", "-api-version=2.2")
+                    languageVersion.set(KotlinVersion.KOTLIN_2_5)
+                    apiVersion.set(KotlinVersion.KOTLIN_2_5)
+                    freeCompilerArgs.addAll("-language-version=2.4", "-api-version", "2.3")
                 }
             }
         }.evaluate()
 
-        val versions = mapOf("languageVersion" to "2.2", "apiVersion" to "2.2")
+        val versions = mapOf("languageVersion" to "2.4", "apiVersion" to "2.3")
         project.tasks.withType(KotlinCompilationTask::class.java).forEach { task ->
             assertEquals(versions, task.languageAndApiVersionArguments(), task.name)
         }
@@ -147,10 +139,19 @@ class FreeCompilerArgsLanguageAndApiVersionTest {
     @Test
     fun `overridden version source names where the typed version comes from`() {
         val default = KotlinVersion.DEFAULT
-        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(default, false, "2.5.20", "2.5.20"))
-        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(null, true, "2.4.0", "2.5.20"))
-        assertEquals("'kotlin.compilerVersion'", overriddenVersionSource(KotlinVersion.KOTLIN_2_4, false, "2.4.0", "2.5.20"))
-        assertEquals("the 'compilerOptions' DSL", overriddenVersionSource(KotlinVersion.KOTLIN_2_3, false, "2.5.20", "2.5.20"))
+        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(default, "2.6", null, false, "2.5.20", "2.5.20"))
+        assertEquals("the Kotlin Gradle plugin version", overriddenVersionSource(null, "2.6", null, true, "2.4.0", "2.5.20"))
+        assertEquals("'kotlin.compilerVersion'", overriddenVersionSource(KotlinVersion.KOTLIN_2_4, "2.6", null, false, "2.4.0", "2.5.20"))
+        assertEquals("the 'compilerOptions' DSL", overriddenVersionSource(KotlinVersion.KOTLIN_2_3, "2.6", null, false, "2.5.20", "2.5.20"))
+        assertEquals(null, overriddenVersionSource(KotlinVersion.KOTLIN_2_3, "2.3", null, false, "2.5.20", "2.5.20"))
+        assertEquals(null, overriddenVersionSource(KotlinVersion.KOTLIN_2_4, "2.3", "2.4", false, "2.5.20", "2.5.20"))
+    }
+
+    private fun jvmLanguageAndApiVersionArguments(configure: KotlinJvmProjectExtension.() -> Unit): Map<String, String?> {
+        val project = buildProjectWithJvm()
+        project.kotlinJvmExtension.configure()
+        project.evaluate()
+        return project.kotlinJvmExtension.target.compilations.main.compileTaskProvider.get().languageAndApiVersionArguments()
     }
 
     private fun KotlinCompilationTask<*>.languageAndApiVersionArguments(): Map<String, String?> {

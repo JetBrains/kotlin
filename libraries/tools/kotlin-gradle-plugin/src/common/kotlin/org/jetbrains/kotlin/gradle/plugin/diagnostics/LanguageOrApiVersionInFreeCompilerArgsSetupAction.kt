@@ -33,7 +33,7 @@ internal val LanguageOrApiVersionInFreeCompilerArgsSetupAction = KotlinProjectSe
         )
         task.reportVersionInFreeCompilerArgs(
             options.freeCompilerArgs, API_VERSION_ARGUMENT, "apiVersion", options.apiVersion,
-            usesBundledCompiler, compilerVersion, pluginVersion,
+            usesBundledCompiler, compilerVersion, pluginVersion, fallbackArgument = LANGUAGE_VERSION_ARGUMENT,
         )
     }
 }
@@ -46,17 +46,20 @@ private fun UsesKotlinToolingDiagnostics.reportVersionInFreeCompilerArgs(
     usesBundledCompiler: Boolean,
     compilerVersion: Provider<String>,
     pluginVersion: String,
+    fallbackArgument: String? = null,
 ) {
     doFirst {
-        val freeArgsValue = freeCompilerArgs.get().findLastArgumentValueOrNull(argument) ?: return@doFirst
-        val overriddenVersion = typedVersion.orNull
-        val overriddenVersionSource =
-            if (overriddenVersion?.version == freeArgsValue) null
-            else overriddenVersionSource(overriddenVersion, usesBundledCompiler, compilerVersion.getOrElse(pluginVersion), pluginVersion)
+        val freeArgs = freeCompilerArgs.get()
+        val versionFromFreeArgs = freeArgs.findLastArgumentValueOrNull(argument) ?: return@doFirst
+        val fallbackVersionFromFreeArgs = fallbackArgument?.let(freeArgs::findLastArgumentValueOrNull)
+        val overriddenVersionSource = overriddenVersionSource(
+            typedVersion.orNull, versionFromFreeArgs, fallbackVersionFromFreeArgs,
+            usesBundledCompiler, compilerVersion.getOrElse(pluginVersion), pluginVersion,
+        )
         val projectPath = toolingDiagnosticsContext.get().projectPath
         toolingDiagnosticsCollector.get().report(
             this,
-            LanguageOrApiVersionInFreeCompilerArgs(argument, compilerOption, freeArgsValue, overriddenVersionSource),
+            LanguageOrApiVersionInFreeCompilerArgs(argument, compilerOption, versionFromFreeArgs, overriddenVersionSource),
             reportOnce = true,
             key = "$projectPath#${LanguageOrApiVersionInFreeCompilerArgs.id}$argument${overriddenVersionSource.orEmpty()}",
         )
@@ -65,10 +68,14 @@ private fun UsesKotlinToolingDiagnostics.reportVersionInFreeCompilerArgs(
 
 internal fun overriddenVersionSource(
     overriddenVersion: KotlinVersion?,
+    versionFromFreeArgs: String,
+    fallbackVersionFromFreeArgs: String?,
     usesBundledCompiler: Boolean,
     compilerVersion: String,
     pluginVersion: String,
-): String {
+): String? {
+    if (overriddenVersion?.version == versionFromFreeArgs) return null
+    if (fallbackVersionFromFreeArgs != null && overriddenVersion?.version == fallbackVersionFromFreeArgs) return null
     val defaultVersion = if (usesBundledCompiler) null else selectedCompilerVersion(compilerVersion, pluginVersion)
     return when {
         overriddenVersion != defaultVersion -> "the 'compilerOptions' DSL"
