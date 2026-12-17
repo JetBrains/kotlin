@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
+import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -39,7 +40,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
@@ -48,6 +48,7 @@ import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 
 class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<SuperBuilder>(session) {
@@ -128,9 +129,31 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         return false
     }
 
-    override fun List<FirValueParameterSymbol>.toBuilderVariables(): List<FirVariableSymbol<*>> {
-        return filter { it.correspondingProperty != null }
+    /**
+     * A primary constructor parameter declared without `val` is usually passed up to the superclass constructor,
+     * as `make` in `class Car(make: String, val doors: Int) : Vehicle(make)`: when a superclass builder already
+     * has a field of that name, `build()` takes the value from there, and the builder of the subclass doesn't
+     * declare one of its own. Otherwise, it is a builder field like any other, as for `@Builder`.
+     */
+    override fun FirClassSymbol<*>.inheritsBuilderItem(item: BuilderItem): Boolean {
+        val parameter = item.variable as? FirValueParameterSymbol ?: return false
+        if (parameter.correspondingProperty != null) return false
+        var superBuilder = superClassSymbolExcludingAny()
+        while (superBuilder != null) {
+            var found = false
+            session.declaredMemberScope(superBuilder, memberRequiredPhase = null).processPropertiesByName(item.name) {
+                found = true
+            }
+            if (found) return true
+            superBuilder = superBuilder.superClassSymbolExcludingAny()
+        }
+        return false
     }
+
+    private fun FirClassSymbol<*>.superClassSymbolExcludingAny(): FirRegularClassSymbol? =
+        resolvedSuperTypeRefs.firstNotNullOfOrNull { superTypeRef ->
+            superTypeRef.toRegularClassSymbol(session)?.takeIf { it.isClass && it.classId != StandardClassIds.Any }
+        }
 
     override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
         return !hasJavaOrigin && instantiatable

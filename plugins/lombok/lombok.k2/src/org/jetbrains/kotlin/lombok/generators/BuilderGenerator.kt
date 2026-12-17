@@ -29,8 +29,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
@@ -92,10 +90,6 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
 
     override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
         return lombokService.getSuperBuilder(classSymbol) != null
-    }
-
-    override fun List<FirValueParameterSymbol>.toBuilderVariables(): List<FirVariableSymbol<*>> {
-        return this
     }
 
     override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
