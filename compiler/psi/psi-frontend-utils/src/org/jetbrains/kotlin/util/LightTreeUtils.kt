@@ -13,8 +13,11 @@ import com.intellij.util.diff.FlyweightCapableTreeStructure
 fun LighterASTNode.getChildren(tree: FlyweightCapableTreeStructure<LighterASTNode>): List<LighterASTNode> {
     val children = Ref<Array<LighterASTNode?>>()
     val count = tree.getChildren(this, children)
+    if (count <= 0) return emptyList()
+    // The array may have unused `null` elements after the first `count` ones.
+    // `subList` cuts them off without copying the children, unlike `take`.
     @Suppress("UNCHECKED_CAST")
-    return if (count > 0) children.get().take(count) as List<LighterASTNode> else emptyList()
+    return (children.get().asList() as List<LighterASTNode>).subList(0, count)
 }
 
 /**
