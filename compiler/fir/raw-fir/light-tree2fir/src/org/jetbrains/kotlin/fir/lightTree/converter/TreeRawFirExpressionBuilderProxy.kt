@@ -756,11 +756,10 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     kind = FirSafeCallKind.ErrorSafe
                     isSelector = true
                 }
-                else -> {
-                    val isEffectiveSelector = isSelector && tokenType != BasicSyntaxElementTypeIds.NO_ID
+                else -> if (it.isExpression()) {
                     val firExpression =
-                        getAsFirExpression<FirExpression>(it, "Incorrect ${if (isEffectiveSelector) "selector" else "receiver"} expression")
-                    if (isEffectiveSelector) {
+                        getAsFirExpression<FirExpression>(it, "Incorrect ${if (isSelector) "selector" else "receiver"} expression")
+                    if (isSelector) {
                         val callExpressionCallee = if (tokenType == KotlinSyntaxNodeTypeIds.CALL_EXPRESSION) it.getFirstChildExpressionUnwrapped() else null
                         firSelector =
                             if (tokenType == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION ||
@@ -836,7 +835,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     KotlinSyntaxNodeTypeIds.SUPER_EXPRESSION -> {
                         superNode = node
                     }
-                    KotlinSyntaxNodeTypeIds.PARENTHESIZED -> if (node.toTokenId() != BasicSyntaxElementTypeIds.NO_ID) {
+                    KotlinSyntaxNodeTypeIds.PARENTHESIZED -> {
                         additionalArgument = getAsFirExpression(
                             node.getExpressionInParentheses(),
                             "Incorrect invoke receiver",
@@ -850,7 +849,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                         hasArguments = true
                         valueArguments += node
                     }
-                    else -> if (node.toTokenId() != BasicSyntaxElementTypeIds.NO_ID) {
+                    else -> if (node.isExpression()) {
                         additionalArgument = getAsFirExpression(node, "Incorrect invoke receiver")
                     }
                 }
@@ -949,7 +948,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         this?.forEachChildren {
             when (it.toTokenId()) {
                 KotlinSyntaxTokenIds.LONG_TEMPLATE_ENTRY_START, KotlinSyntaxTokenIds.LONG_TEMPLATE_ENTRY_END, KotlinSyntaxTokenIds.SHORT_TEMPLATE_ENTRY_START -> return@forEachChildren
-                else -> firExpressions.add(getAsFirExpression(it, errorReason))
+                else -> if (it.isExpression()) firExpressions.add(getAsFirExpression(it, errorReason))
             }
         }
         return firExpressions

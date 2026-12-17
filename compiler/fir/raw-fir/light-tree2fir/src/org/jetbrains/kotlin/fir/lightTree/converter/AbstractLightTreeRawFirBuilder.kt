@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.lightTree.converter
 
 import com.intellij.lang.LighterASTNode
 import com.intellij.openapi.util.Ref
-import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.*
@@ -69,8 +68,8 @@ abstract class AbstractLightTreeRawFirBuilder(
             var candidate: LighterASTNode? = null
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return if (candidate?.elementType != TokenType.ERROR_ELEMENT) candidate else null
-                    else -> candidate = it
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return candidate
+                    else -> if (it.isExpression()) candidate = it
                 }
             }
             return null
@@ -82,9 +81,7 @@ abstract class AbstractLightTreeRawFirBuilder(
             forEachChildren {
                 when (it.tokenType) {
                     DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> isSelector = true
-                    else -> if (isSelector) {
-                        return if (it.elementType != TokenType.ERROR_ELEMENT) it else null
-                    }
+                    else -> if (isSelector && it.isExpression()) return it
                 }
             }
             return null

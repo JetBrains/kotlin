@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.fir.builder
 
 import com.intellij.platform.syntax.SyntaxElementType
-import com.intellij.platform.syntax.element.SyntaxTokenTypes.ERROR_ELEMENT
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtRealSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
@@ -59,8 +58,8 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
             var candidate: LightNode? = null
             forEachChildren {
                 when (it.tokenType) {
-                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return if (candidate?.tokenType != ERROR_ELEMENT) candidate else null
-                    else -> candidate = it
+                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return candidate
+                    else -> if (it.toTokenId().isExpression()) candidate = it
                 }
             }
             return null
@@ -72,9 +71,7 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
             forEachChildren {
                 when (it.tokenType) {
                     DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> isSelector = true
-                    else -> if (isSelector) {
-                        return if (it.tokenType != ERROR_ELEMENT) it else null
-                    }
+                    else -> if (isSelector && it.toTokenId().isExpression()) return it
                 }
             }
             return null
