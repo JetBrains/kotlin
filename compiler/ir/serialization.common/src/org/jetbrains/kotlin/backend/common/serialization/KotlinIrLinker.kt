@@ -307,13 +307,7 @@ abstract class KotlinIrLinker(
     fun finalizeIrLinkage(irBuiltIns: IrBuiltIns) {
         state.switchTo(FINALIZED)
 
-        // We have to exclude classifiers with unbound symbols in supertypes and in type parameter upper bounds from F.O. generation
-        // to avoid failing with `Symbol for <signature> is unbound` error or generating fake overrides with incorrect signatures.
-        partialLinkageSupport.exploreClassifiers(fakeOverrideBuilder)
-        partialLinkageSupport.preprocessBeforeFakeOverridesBuilding(symbolTable, fakeOverrideBuilder)
-
-        // Fake override generator creates new IR declarations. This may have effect of binding for certain symbols.
-        fakeOverrideBuilder.provideFakeOverrides(createTypeSystemContext(irBuiltIns))
+        buildFakeOverrides(irBuiltIns)
         triedToDeserializeDeclarationForSymbol.clear()
 
         // Finally, generate stubs for the remaining unbound symbols and patch every usage of any unbound symbol inside the IR tree.
@@ -321,6 +315,16 @@ abstract class KotlinIrLinker(
         allModuleDeserializers.forEach { if (it is IrModuleDeserializerWithBuiltIns) it.finish(irBuiltIns) }
 
         checkNoUnboundSymbols("at the end of IR linkage process")
+    }
+
+    protected fun buildFakeOverrides(irBuiltIns: IrBuiltIns) {
+        // We have to exclude classifiers with unbound symbols in supertypes and in type parameter upper bounds from F.O. generation
+        // to avoid failing with `Symbol for <signature> is unbound` error or generating fake overrides with incorrect signatures.
+        partialLinkageSupport.exploreClassifiers(fakeOverrideBuilder)
+        partialLinkageSupport.preprocessBeforeFakeOverridesBuilding(symbolTable, fakeOverrideBuilder)
+
+        // Fake override generator creates new IR declarations. This may have effect of binding for certain symbols.
+        fakeOverrideBuilder.provideFakeOverrides(createTypeSystemContext(irBuiltIns))
     }
 
     fun createAndRegisterModuleDeserializer(

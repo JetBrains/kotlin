@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.konan.serialization
 
+import org.jetbrains.kotlin.backend.common.InlineFunctionResolver
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageIssueSink
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSupportForLinker
 import org.jetbrains.kotlin.backend.common.linkage.partial.createPartialLinkageSupportForLinker
@@ -16,16 +17,18 @@ import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.common.serialization.inlineFunctionProtoBodyIndex
 import org.jetbrains.kotlin.backend.common.serialization.inlineFunctionParameterProtoBodyIndex
 import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrBody
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrFunctionReference
+import org.jetbrains.kotlin.ir.expressions.IrPropertyReference
 import org.jetbrains.kotlin.ir.objcinterop.isObjCClass
 import org.jetbrains.kotlin.ir.overrides.IrExternalOverridabilityCondition
+import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.util.KotlinMangler
 import org.jetbrains.kotlin.ir.util.SymbolTable
@@ -134,12 +137,18 @@ class KonanIrLinker(
      * That's also a reason for lazy loading - as more dependency Klibs will come from the 2.5.0+ compiler, less inline functions
      * will need to be inlined on the 2-nd stage.
      */
-    fun loadInlineFunctionsFromCachedKlibs(modulesWithInlineCalls: List<IrModuleFragment>, intrinsicFunctionsToLoad: List<IrSimpleFunction>) {
+    fun loadInlineFunctionsFromCachedKlibs(
+        irBuiltIns: IrBuiltIns,
+        inlineFunctionResolver: InlineFunctionResolver,
+        modulesWithInlineCalls: List<IrModuleFragment>,
+    ) {
         val inlineFunctionsLoadQueue = mutableSetOf<IrSimpleFunction>()
-        inlineFunctionsLoadQueue.addAll(intrinsicFunctionsToLoad)
 
+        // Build fake overrides for already deserialized classes, so that any F/O symbols of inline functions are properly recognized
+        // and can navigate to the real inline function.
+        buildFakeOverrides(irBuiltIns)
         for (module in modulesWithInlineCalls) {
-            module.acceptVoid(CalledLoadableInlineFunctionsCollector(inlineFunctionsLoadQueue))
+            module.acceptVoid(CalledLoadableInlineFunctionsCollector(inlineFunctionResolver, inlineFunctionsLoadQueue))
         }
 
         while (true) {
@@ -167,16 +176,19 @@ class KonanIrLinker(
                 }
             }
 
+            // Link and build F/Os, if needed, for everything that the inline function body references.
             drainDeserializationQueue()
+            buildFakeOverrides(irBuiltIns)
 
             // Scan the loaded body for any additional calls of inline functions.
-            function.acceptVoid(CalledLoadableInlineFunctionsCollector(inlineFunctionsLoadQueue))
+            function.acceptVoid(CalledLoadableInlineFunctionsCollector(inlineFunctionResolver, inlineFunctionsLoadQueue))
 
             inlineFunctionsFromCachedKlibs += function
         }
     }
 
     private class CalledLoadableInlineFunctionsCollector(
+        private val inlineFunctionResolver: InlineFunctionResolver,
         private val calledLoadableFunctions: MutableSet<IrSimpleFunction>,
     ) : IrVisitorVoid() {
         override fun visitElement(element: IrElement) {
@@ -206,10 +218,9 @@ class KonanIrLinker(
         }
 
         private fun visitInlineableCall(symbol: IrSimpleFunctionSymbol) {
-            if (!symbol.isBound) return
-            val function = symbol.owner
-            if (function.isInline && function.body == null && function.inlineFunctionProtoBodyIndex != null) {
-                calledLoadableFunctions.add(function)
+            val inlineFunction = inlineFunctionResolver.getFunctionDeclaration(symbol) as? IrSimpleFunction ?: return
+            if (inlineFunction.body == null && inlineFunction.inlineFunctionProtoBodyIndex != null) {
+                calledLoadableFunctions.add(inlineFunction)
             }
         }
     }
