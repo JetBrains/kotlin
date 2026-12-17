@@ -374,6 +374,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("richError.kt")
+  public void testRichError() {
+    run("richError.kt");
+  }
+
+  @Test
   @TestMetadata("samConstructor.kt")
   public void testSamConstructor() {
     run("samConstructor.kt");

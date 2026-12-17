@@ -1,0 +1,16 @@
+[type]
+NotFound
+
+[direct super types]
+kotlin.RichError
+
+[approximated direct super types]
+kotlin.RichError
+
+[all super types]
+kotlin.RichError
+kotlin.Any
+
+[approximated all super types]
+kotlin.RichError
+kotlin.Any

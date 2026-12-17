@@ -168,6 +168,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleRendererTestGenerated extends A
     }
 
     @Test
+    @TestMetadata("errorClasses.kt")
+    public void testErrorClasses() {
+      run("errorClasses.kt");
+    }
+
+    @Test
     @TestMetadata("explicitInlineValueClass.kt")
     public void testExplicitInlineValueClass() {
       run("explicitInlineValueClass.kt");
@@ -231,6 +237,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleRendererTestGenerated extends A
     @TestMetadata("noPrimaryConstructor.kt")
     public void testNoPrimaryConstructor() {
       run("noPrimaryConstructor.kt");
+    }
+
+    @Test
+    @TestMetadata("richErrorSupertypeOfNonErrorClass.kt")
+    public void testRichErrorSupertypeOfNonErrorClass() {
+      run("richErrorSupertypeOfNonErrorClass.kt");
     }
 
     @Test
