@@ -1,0 +1,322 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "- a package "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a class "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a field "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#CASE_INSENSITIVE_ORDER"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a method "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/isEmpty/#/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#isEmpty()"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the java.util package"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a class"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a field"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/isEmpty/#/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a method"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- escaped square brackets in reference "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/copyValueOf/#char[]/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#copyValueOf(char\\[\\])"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- [jetbrains](https://www.jetbrains.com/)"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "- a package "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a class "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a field "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#CASE_INSENSITIVE_ORDER"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- a method "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/isEmpty/#/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#isEmpty()"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util////PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "the java.util package"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a class"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a field"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/isEmpty/#/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "a method"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- escaped square brackets in reference "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/String/copyValueOf/#char[]/companion/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "String#copyValueOf(char\\[\\])"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- [jetbrains](https://www.jetbrains.com/)"
+  }
+]
