@@ -34,7 +34,6 @@ internal fun Project.dependenciesImportModel(
     parameters: DependenciesModel.Parameters,
     unit: ImportModelUnit,
 ): DependenciesModel {
-    // TODO KT-92752 Serve the compiler-plugin scope
     // TODO KT-92753 Serve LOCAL coverage
     if (parameters.coverage != DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL) unservableRequest(
         Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,
@@ -82,12 +81,16 @@ internal val ImportModelUnit.compileDependencyConfiguration: Configuration
 internal val ImportModelUnit.runtimeDependencyConfiguration: Configuration?
     get() = compilation.internal.configurations.runtimeDependencyConfiguration
 
+internal val ImportModelUnit.compilerPluginDependencyConfiguration: Configuration
+    get() = compilation.internal.configurations.pluginConfiguration
+
 private fun dependencyConfigurationOf(
     parameters: DependenciesModel.Parameters,
     unit: ImportModelUnit,
 ): Configuration = when (parameters.scope) {
     DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE -> unit.compileDependencyConfiguration
     DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME -> unit.runtimeDependencyConfiguration
+    DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN -> unit.compilerPluginDependencyConfiguration
     else -> null
 } ?: unservableRequest(
     Error.Type.ERROR_TYPE_UNSUPPORTED_MODEL_PARAMS,

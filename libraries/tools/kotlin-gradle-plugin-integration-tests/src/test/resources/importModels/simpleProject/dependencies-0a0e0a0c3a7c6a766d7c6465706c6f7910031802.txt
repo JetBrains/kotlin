@@ -1,0 +1,104 @@
+model {
+  [type.googleapis.com/org.jetbrains.kotlin.importmodels.proto.DependenciesModel] {
+    id: "dependencies"
+    parameters {
+      compilation_unit_id {
+        value: ":|jvm|deploy"
+      }
+      scope: DEPENDENCY_SCOPE_COMPILER_PLUGIN
+      coverage: DEPENDENCY_COVERAGE_ALL
+    }
+    artifact_roots: "binary-root"
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-scripting-compiler-embeddable"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-scripting-compiler-embeddable-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-scripting-compiler-impl-embeddable"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-scripting-compiler-impl-embeddable-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-scripting-jvm"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-scripting-jvm-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-scripting-common"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-scripting-common-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-stdlib"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-stdlib-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains.kotlin"
+          module: "kotlin-script-runtime"
+          version: "<KOTLIN_VERSION>"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "kotlin-script-runtime-<KOTLIN_VERSION>.jar"
+        }
+      }
+    }
+    classpath_entries {
+      binary {
+        coordinates {
+          group: "org.jetbrains"
+          module: "annotations"
+          version: "13.0"
+        }
+        artifact_path {
+          root_index: 0
+          relative_path: "annotations-13.0.jar"
+        }
+      }
+    }
+  }
+}
