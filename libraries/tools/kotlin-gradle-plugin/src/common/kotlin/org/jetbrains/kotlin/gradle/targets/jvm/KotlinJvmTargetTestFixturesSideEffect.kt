@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.gradle.targets.jvm
 
 import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.internal.component.external.model.TestFixturesSupport.TEST_FIXTURE_SOURCESET_NAME
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
