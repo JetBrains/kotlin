@@ -21,10 +21,10 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.nio.file.Path
+import kotlin.io.path.appendText
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
 import kotlin.io.path.pathString
-import kotlin.io.path.writeText
 import kotlin.test.assertTrue
 
 @DisplayName("Kotlin project persistent cache directory")
@@ -111,7 +111,7 @@ class PersistentCacheDirIT : KGPBaseTest() {
         kotlinProjectPersistentDir: String?,
     ) {
         if (kotlinProjectPersistentDir != null) {
-            gradleProperties.writeText(
+            gradleProperties.appendText(
                 """
             kotlin.project.persistent.dir=${kotlinProjectPersistentDir.replace(File.separatorChar, '/')}
             
