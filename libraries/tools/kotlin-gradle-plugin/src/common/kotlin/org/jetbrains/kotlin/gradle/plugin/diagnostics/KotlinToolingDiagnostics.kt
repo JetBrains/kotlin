@@ -2942,7 +2942,7 @@ internal object KotlinToolingDiagnostics {
         operator fun invoke() = build {
             title("Node.js executable is not provisioned")
                 .description {
-                    "The Node.js toolchain service did not provide a Node.js executable for the requested Node.js."
+                    "The Node.js toolchain service did not provide an executable for the requested Node.js version."
                 }
                 .solution {
                     "Check the configuration of the Node.js toolchain, or set 'kotlin.js.nodeJsToolchainMode=download' to let the Kotlin Gradle Plugin download Node.js."
@@ -3009,7 +3009,7 @@ internal object KotlinToolingDiagnostics {
     ) {
         operator fun invoke() = build {
             title { "Node.js toolchain is disabled" }
-                .description { "The task requires Node.js provided but Node.js toolchain was disabled." }
+                .description { "The task requires Node.js, but the Node.js toolchain is disabled." }
                 .solution { "Set the Gradle property 'kotlin.js.nodeJsToolchainMode' to 'download' or 'preinstalled'." }
         }
     }
