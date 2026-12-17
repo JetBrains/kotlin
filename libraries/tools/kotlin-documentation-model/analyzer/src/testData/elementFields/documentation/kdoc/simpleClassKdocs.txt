@@ -1,0 +1,32 @@
+fragment main
+constructor(xd: String) [sample/XD/XD/#kotlin.String/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "But the fat Hobbit, he knows. Eyes always watching."
+  }
+]
+
+fun custom(): String [sample/XD/custom/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "But the fat Hobbit, he knows. Eyes always watching."
+  }
+]
+
+fun equals(other: Any?): Boolean [sample/XD/equals/#kotlin.Any?/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Memory is not what the heart desires. That is only a mirror."
+  }
+]
+
+class XD [sample/XD///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "But the fat Hobbit, he knows. Eyes always watching."
+  }
+]
