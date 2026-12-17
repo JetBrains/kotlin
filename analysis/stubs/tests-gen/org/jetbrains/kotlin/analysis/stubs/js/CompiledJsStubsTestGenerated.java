@@ -767,6 +767,12 @@ public class CompiledJsStubsTestGenerated extends AbstractCompiledJsStubsTest {
   }
 
   @Test
+  @TestMetadata("ImportsWithComments_ERR.kt")
+  public void testImportsWithComments_ERR() {
+    run("ImportsWithComments_ERR.kt");
+  }
+
+  @Test
   @TestMetadata("Imports_ERR.kt")
   public void testImports_ERR() {
     run("Imports_ERR.kt");

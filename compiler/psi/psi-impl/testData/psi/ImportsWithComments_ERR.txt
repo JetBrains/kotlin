@@ -1,0 +1,233 @@
+KtFile: ImportsWithComments_ERR.kt
+  PsiComment(EOL_COMMENT)('// COMPILATION_ERRORS')
+  PsiWhiteSpace('\n\n')
+  PACKAGE_DIRECTIVE
+    PsiElement(package)('package')
+    PsiWhiteSpace(' ')
+    DOT_QUALIFIED_EXPRESSION
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+      PsiElement(DOT)('.')
+      REFERENCE_EXPRESSION
+        PsiElement(IDENTIFIER)('goo')
+  PsiWhiteSpace('\n\n')
+  IMPORT_LIST
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      KDoc
+        PsiElement(KDOC_START)('/**')
+        KDOC_SECTION
+          PsiElement(KDOC_TEXT)(' ')
+          KDOC_MARKDOWN_LINK
+            PsiElement(LBRACKET)('[')
+            KDOC_NAME
+              PsiElement(IDENTIFIER)('A')
+            PsiElement(DOT)('.')
+            PsiErrorElement:Identifier expected
+              <empty list>
+            PsiElement(RBRACKET)(']')
+          PsiElement(KDOC_TEXT)(' ')
+        PsiElement(KDOC_END)('*/')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        KDoc
+          PsiElement(KDOC_START)('/**')
+          KDOC_SECTION
+            PsiElement(KDOC_TEXT)(' ')
+            KDOC_MARKDOWN_LINK
+              PsiElement(LBRACKET)('[')
+              KDOC_NAME
+                PsiElement(IDENTIFIER)('A')
+              PsiElement(DOT)('.')
+              PsiErrorElement:Identifier expected
+                <empty list>
+              PsiElement(RBRACKET)(']')
+            PsiElement(KDOC_TEXT)(' ')
+          PsiElement(KDOC_END)('*/')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('baz')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+      PsiWhiteSpace(' ')
+      KDoc
+        PsiElement(KDOC_START)('/**')
+        KDOC_SECTION
+          PsiElement(KDOC_TEXT)(' ')
+          KDOC_MARKDOWN_LINK
+            PsiElement(LBRACKET)('[')
+            KDOC_NAME
+              PsiElement(IDENTIFIER)('A')
+            PsiElement(DOT)('.')
+            PsiErrorElement:Identifier expected
+              <empty list>
+            PsiElement(RBRACKET)(']')
+          PsiElement(KDOC_TEXT)(' ')
+        PsiElement(KDOC_END)('*/')
+      PsiWhiteSpace(' ')
+      IMPORT_ALIAS
+        PsiElement(as)('as')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('qux')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+      PsiWhiteSpace(' ')
+      IMPORT_ALIAS
+        PsiElement(as)('as')
+        PsiWhiteSpace(' ')
+        KDoc
+          PsiElement(KDOC_START)('/**')
+          KDOC_SECTION
+            PsiElement(KDOC_TEXT)(' ')
+            KDOC_MARKDOWN_LINK
+              PsiElement(LBRACKET)('[')
+              KDOC_NAME
+                PsiElement(IDENTIFIER)('A')
+              PsiElement(DOT)('.')
+              PsiErrorElement:Identifier expected
+                <empty list>
+              PsiElement(RBRACKET)(']')
+            PsiElement(KDOC_TEXT)(' ')
+          PsiElement(KDOC_END)('*/')
+        PsiWhiteSpace(' ')
+        PsiElement(IDENTIFIER)('qux')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      REFERENCE_EXPRESSION
+        PsiElement(IDENTIFIER)('foo')
+      PsiWhiteSpace(' ')
+      KDoc
+        PsiElement(KDOC_START)('/**')
+        KDOC_SECTION
+          PsiElement(KDOC_TEXT)(' ')
+          KDOC_MARKDOWN_LINK
+            PsiElement(LBRACKET)('[')
+            KDOC_NAME
+              PsiElement(IDENTIFIER)('A')
+            PsiElement(DOT)('.')
+            PsiErrorElement:Identifier expected
+              <empty list>
+            PsiElement(RBRACKET)(']')
+          PsiElement(KDOC_TEXT)(' ')
+        PsiElement(KDOC_END)('*/')
+      PsiWhiteSpace(' ')
+      PsiElement(DOT)('.')
+      PsiElement(MUL)('*')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      KDoc
+        PsiElement(KDOC_START)('/**')
+        KDOC_SECTION
+          PsiElement(KDOC_TEXT)(' ')
+          KDOC_MARKDOWN_LINK
+            PsiElement(LBRACKET)('[')
+            KDOC_NAME
+              PsiElement(IDENTIFIER)('A')
+            PsiElement(RBRACKET)(']')
+          PsiElement(KDOC_TEXT)(' ')
+        PsiElement(KDOC_END)('*/')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      PsiComment(BLOCK_COMMENT)('/* [A.] */')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      KDoc
+        PsiElement(KDOC_START)('/**')
+        KDOC_SECTION
+          PsiElement(KDOC_TEXT)(' ')
+          KDOC_MARKDOWN_LINK
+            PsiElement(LBRACKET)('[')
+            KDOC_NAME
+              PsiElement(IDENTIFIER)('A')
+            PsiElement(DOT)('.')
+            PsiErrorElement:Identifier expected
+              <empty list>
+            PsiElement(RBRACKET)(']')
+          PsiElement(KDOC_TEXT)(' ')
+        PsiElement(KDOC_END)('*/')
+      PsiWhiteSpace(' ')
+      REFERENCE_EXPRESSION
+        PsiElement(IDENTIFIER)('foo')
+      PsiElement(DOT)('.')
+      PsiErrorElement:Import must be placed on a single line
+        <empty list>
+    PsiWhiteSpace('\n')
+    IMPORT_DIRECTIVE
+      PsiElement(import)('import')
+      PsiWhiteSpace(' ')
+      DOT_QUALIFIED_EXPRESSION
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('foo')
+        PsiElement(DOT)('.')
+        REFERENCE_EXPRESSION
+          PsiElement(IDENTIFIER)('bar')
+  PsiWhiteSpace(' ')
+  KDoc
+    PsiElement(KDOC_START)('/**')
+    KDOC_SECTION
+      PsiElement(KDOC_TEXT)(' ')
+      KDOC_MARKDOWN_LINK
+        PsiElement(LBRACKET)('[')
+        KDOC_NAME
+          PsiElement(IDENTIFIER)('A')
+        PsiElement(DOT)('.')
+        PsiErrorElement:Identifier expected
+          <empty list>
+        PsiElement(RBRACKET)(']')
+      PsiElement(KDOC_TEXT)(' ')
+    PsiElement(KDOC_END)('*/')
