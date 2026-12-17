@@ -8,13 +8,13 @@ class Context2Impl<A>(value: A) : Context2<A> {
   override fun getContextElement(): A
 }
 
-context(b@B, `fun`@A)
+context(b: B, `fun`: A)
 fun foo()
 
-context(`<unused var>`@Context2<C<String>>)
+context(`<unused var>`: Context2<C<String>>)
 fun bar()
 
 annotation class Anno
 
-context(s@String)
+context(@Anno s: String)
 fun annotated()

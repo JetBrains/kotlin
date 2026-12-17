@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.renderer.base.KaKeywordsRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.base.annotations.KaAnnotationRenderer
-import org.jetbrains.kotlin.analysis.api.renderer.base.contextReceivers.KaContextReceiversRenderer
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaRendererTypeApproximator
 import org.jetbrains.kotlin.analysis.api.renderer.types.renderers.*
 import org.jetbrains.kotlin.analysis.api.symbols.KaTypeAliasSymbol
@@ -36,7 +35,6 @@ public class KaTypeRenderer private constructor(
     public val typeApproximator: KaRendererTypeApproximator,
     public val typeProjectionRenderer: KaTypeProjectionRenderer,
     public val annotationsRenderer: KaAnnotationRenderer,
-    public val contextReceiversRenderer: KaContextReceiversRenderer,
     public val keywordsRenderer: KaKeywordsRenderer,
 ) {
     public fun renderType(analysisSession: KaSession, type: KaType, printer: PrettyPrinter) {
@@ -135,7 +133,6 @@ public class KaTypeRenderer private constructor(
             this.typeApproximator = renderer.typeApproximator
             this.typeProjectionRenderer = renderer.typeProjectionRenderer
             this.annotationsRenderer = renderer.annotationsRenderer
-            this.contextReceiversRenderer = renderer.contextReceiversRenderer
             this.keywordsRenderer = renderer.keywordsRenderer
             action()
         }
@@ -165,7 +162,6 @@ public class KaTypeRenderer private constructor(
         public lateinit var typeApproximator: KaRendererTypeApproximator
         public lateinit var typeProjectionRenderer: KaTypeProjectionRenderer
         public lateinit var annotationsRenderer: KaAnnotationRenderer
-        public lateinit var contextReceiversRenderer: KaContextReceiversRenderer
         public lateinit var keywordsRenderer: KaKeywordsRenderer
 
         public fun build(): KaTypeRenderer = KaTypeRenderer(
@@ -185,7 +181,6 @@ public class KaTypeRenderer private constructor(
             typeApproximator,
             typeProjectionRenderer,
             annotationsRenderer,
-            contextReceiversRenderer,
             keywordsRenderer,
         )
     }

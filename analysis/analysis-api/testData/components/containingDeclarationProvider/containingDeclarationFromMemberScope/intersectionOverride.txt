@@ -1,4 +1,4 @@
-context(c@T)
+context(c: T)
 fun <T> Int.foo(x: T) fromClass Y
   T from /Y.foo
   c: T from /Y.foo

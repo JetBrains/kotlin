@@ -1,1 +1,1 @@
-`<no name provided>`: kotlin.String
+kotlin.String

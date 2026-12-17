@@ -59,7 +59,7 @@ scopes:
       class A
       class B
     callables: 1
-      context(a@A)
+      context(a: A)
       fun <T1> B.foo(param: kotlin.Int, param2: kotlin.String)
     constructors: 0
 

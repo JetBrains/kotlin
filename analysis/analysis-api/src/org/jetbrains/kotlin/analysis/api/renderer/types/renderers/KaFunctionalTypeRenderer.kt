@@ -71,8 +71,8 @@ public interface KaFunctionalTypeRenderer {
                         }
                     },
                     {
-                        if (type.contextParameterTypes.isNotEmpty()) {
-                            typeRenderer.contextReceiversRenderer.renderContextReceivers(analysisSession, type, typeRenderer, printer)
+                        printCollectionIfNotEmpty(type.contextParameterTypes, prefix = "context(", postfix = ")") { contextParameterType ->
+                            typeRenderer.renderType(analysisSession, contextParameterType, this)
                         }
                     },
                     {

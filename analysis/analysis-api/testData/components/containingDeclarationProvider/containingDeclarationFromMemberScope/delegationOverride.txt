@@ -1,4 +1,4 @@
-context(xx@Int)
+context(xx: Int)
 fun <T> Int.foo(x: T) fromClass Delegating
   T from /Delegating.foo
   xx: Int from /Delegating.foo

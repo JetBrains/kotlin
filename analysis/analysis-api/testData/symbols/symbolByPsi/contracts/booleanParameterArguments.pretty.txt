@@ -10,7 +10,7 @@ fun kotlin.Boolean.receiverIsNotNull()
 
 fun kotlin.Boolean.returnsReceiver(): kotlin.Boolean
 
-context(c@kotlin.Boolean)
+context(c: kotlin.Boolean)
 fun contextParameterIsInstance()
 
 fun callsInPlaceOnBoolean(b: kotlin.Boolean)

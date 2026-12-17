@@ -27,7 +27,7 @@ scopes:
       class A
       class B
     callables: 1
-      context(a@A)
+      context(a: A)
       val <T1, T2> B.foo: kotlin.Boolean
         get()
     constructors: 0
