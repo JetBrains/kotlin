@@ -3,6 +3,8 @@
  */
 package foo
 
+import /** An import with a [link]. */ kotlin.String
+
 /**
  * A class with a [Nested] link.
  *
