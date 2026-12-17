@@ -292,7 +292,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                     val valueParameterSymbols = primaryConstructor?.symbol?.valueParameterSymbols.orEmpty()
                     val parameterNames = valueParameterSymbols.mapTo(mutableSetOf()) { it.name }
 
-                    valueParameterSymbols.toBuilderVariables() + declarations.mapNotNull { declaration ->
+                    valueParameterSymbols + declarations.mapNotNull { declaration ->
                         (declaration as? FirProperty)?.takeIf {
                             it.symbol.whyNotIncludedInBuilder(parameterNames, resolveInProcess = true) == null
                         }?.symbol
@@ -304,8 +304,6 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             else -> emptyList()
         }
     }
-
-    protected abstract fun List<FirValueParameterSymbol>.toBuilderVariables(): List<FirVariableSymbol<*>>
 
     protected fun calculateBuilderItems(
         entityClass: FirRegularClass,
@@ -497,6 +495,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             generatedFunctions.addSpecialBuilderMethods(builder, builderSymbol, ownerDeclarationSymbol, substitutor, existingFunctionNames)
             if (builderSymbol.builderGeneratorKey?.type is BuilderDeclarationType.Class.BuilderImpl) continue
             for (item in items) {
+                if (builderSymbol.inheritsBuilderItem(item)) continue
                 val itemName = item.name
                 val itemSymbol = item.variable
                 val singular = item.singular
@@ -588,6 +587,12 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             }
         }
     }
+
+    /**
+     * Whether [item] is already provided by a superclass of this builder class, so this builder class declares
+     * neither a field nor setters for it.
+     */
+    protected open fun FirClassSymbol<*>.inheritsBuilderItem(item: BuilderItem): Boolean = false
 
     protected abstract val builderItemFieldVisibility: Visibility
 
