@@ -167,13 +167,6 @@ abstract class AbstractJsSteppingSplitTest : AbstractJsSteppingTest(
     }
 }
 
-abstract class AbstractJsCodegenWasmJsInteropTest(
-    testGroupOutputDirPrefix: String = "codegen/boxWasmJsInteropJs/"
-) : AbstractJsTest(
-    pathToTestDir = "compiler/testData/codegen/boxWasmJsInterop/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix
-)
-
 fun TestConfigurationBuilder.setUpFirstStageForJsBoxTest(parser: FirParser) {
     setUpDefaultDirectivesForJsBoxTest(parser)
     defaultDirectives {
