@@ -10,8 +10,12 @@ package org.jetbrains.kotlin.gradle.targets.js.npm
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParser
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.gradle.api.Action
 import org.gradle.api.GradleException
+import org.jetbrains.kotlin.gradle.internal.json.KgpJson
+import org.jetbrains.kotlin.gradle.internal.json.removeBom
 import java.io.File
 import java.io.Serializable
 import kotlin.io.path.createDirectories
@@ -124,6 +128,10 @@ fun fromSrcPackageJson(packageJson: File?): PackageJson? =
     packageJson?.reader()?.use {
         Gson().fromJson(it, PackageJson::class.java)
     }
+
+/** Strips a byte order mark, as Node does. */
+internal fun parsePackageJsonObject(file: File): JsonObject =
+    KgpJson.lenient.parseToJsonElement(file.readText().removeBom()).jsonObject
 
 internal fun packageJson(
     name: String,
