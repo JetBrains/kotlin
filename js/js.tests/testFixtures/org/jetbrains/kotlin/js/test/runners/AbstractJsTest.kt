@@ -116,32 +116,6 @@ abstract class AbstractJsCodegenBoxTestBase(
     }
 }
 
-abstract class AbstractJsCodegenBoxInlineTest(
-    testGroupOutputDirPrefix: String = "codegen/boxInline/",
-) : AbstractJsCodegenBoxTestBase(
-    pathToTestDir = "compiler/testData/codegen/boxInline",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
-) {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureLoweredIrDumpHandlers()
-    }
-}
-
-abstract class AbstractJsCodegenBoxInlineWithInlineAnonymousFunctionsTest(
-    testGroupOutputDirPrefix: String = "codegen/boxInlineWithInlineAnonymousFunctions/",
-) : AbstractJsCodegenBoxInlineTest(testGroupOutputDirPrefix) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
-        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-        }
-    }
-}
-
 abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsCodegenBoxTestBase(
     pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
     testGroupOutputDirPrefix = "klib/syntheticAccessors/"

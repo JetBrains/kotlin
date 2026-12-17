@@ -175,3 +175,26 @@ abstract class AbstractJsCodegenBoxWithInlineAnonymousFunctionsTest(
         }
     }
 }
+
+abstract class AbstractJsCodegenBoxInlineTest(
+    testGroupOutputDirPrefix: String = "codegen/boxInline/",
+) : AbstractJsCodegenBoxTest(
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    pathToTestDir = "compiler/testData/codegen/boxInline",
+)
+
+abstract class AbstractJsCodegenBoxInlineWithInlineAnonymousFunctionsTest(
+    testGroupOutputDirPrefix: String = "codegen/boxInlineWithInlineAnonymousFunctions/",
+) : AbstractJsCodegenBoxInlineTest(testGroupOutputDirPrefix) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
