@@ -25,16 +25,22 @@ import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
+import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
+import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
 import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.grouping.AbstractTwoStageKotlinCompilerJsTest
+import org.jetbrains.kotlin.test.grouping.AllTestsIsolator
 import org.jetbrains.kotlin.test.klib.KlibOnlyFirstStageStateReleaser
 import org.jetbrains.kotlin.test.klib.KlibZipFileSystemCacheCloser
 import org.jetbrains.kotlin.test.klib.KlibZipFileSystemCacheConfigurator
@@ -43,6 +49,8 @@ import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.CompilationStage
+import org.jetbrains.kotlin.test.services.SplittingModuleTransformerForBoxTests
+import org.jetbrains.kotlin.test.services.SplittingTestConfigurator
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
 import org.jetbrains.kotlin.utils.bind
@@ -206,3 +214,36 @@ abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsTwoStageCodeg
     pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
     testGroupOutputDirPrefix = "klib/syntheticAccessors/",
 )
+
+abstract class AbstractJsCodegenSplittingTest(
+    pathToTestDir: String = "compiler/testData/codegen/",
+    testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
+) : AbstractJsTwoStageCodegenBoxTestBase(pathToTestDir, testGroupOutputDirPrefix) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_BACKEND_MULTI_MODULE)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        nonGroupingStage {
+            // Every test is split into two modules, the second one being a friend of the first one.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
+            @OptIn(TestInfrastructureInternals::class)
+            useModuleStructureTransformers(::SplittingModuleTransformerForBoxTests)
+            useMetaTestConfigurators(::SplittingTestConfigurator)
+            configureIrHandlersStep {
+                useHandlers(
+                    { testServices, artifactKind ->
+                        IrTextDumpHandler(
+                            testServices = testServices,
+                            artifactKind = artifactKind,
+                            customExtension = "splitted.ir",
+                            directive = DUMP_IR_AFTER_SPLITTING,
+                            directiveForIrDifference = DUMP_IR_AFTER_SPLITTING_DIFFERENCE,
+                            showOffsets = true,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
