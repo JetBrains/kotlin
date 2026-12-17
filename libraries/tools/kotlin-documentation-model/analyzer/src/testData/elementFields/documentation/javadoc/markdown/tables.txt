@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Basic Table\n\n| Header 1 | Header 2 | Header 3 |\n|----------|----------|----------|\n| Row 1, Col 1 | Row 1, Col 2 | Row 1, Col 3 |\n| Row 2, Col 1 | Row 2, Col 2 | Row 2, Col 3 |\n| Row 3, Col 1 | Row 3, Col 2 | Row 3, Col 3 |\n\n## Complex Table\n\n| Method | Description | Return Type | Throws |\n|--------|-------------|-------------|--------|\n| `get(Object key)` | Returns the value to which the specified key is mapped | `V` | `ClassCastException`,`NullPointerException` |\n| `put(K key, V value)` | Associates the specified value with the specified key | `V` | `ClassCastException`,`NullPointerException`,`UnsupportedOperationException` |\n| `remove(Object key)` | Removes the mapping for a key from this map if it is present | `V` | `UnsupportedOperationException`,`ClassCastException`,`NullPointerException` |"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Basic Table\n\n| Header 1 | Header 2 | Header 3 |\n|----------|----------|----------|\n| Row 1, Col 1 | Row 1, Col 2 | Row 1, Col 3 |\n| Row 2, Col 1 | Row 2, Col 2 | Row 2, Col 3 |\n| Row 3, Col 1 | Row 3, Col 2 | Row 3, Col 3 |\n\n## Complex Table\n\n| Method | Description | Return Type | Throws |\n|--------|-------------|-------------|--------|\n| `get(Object key)` | Returns the value to which the specified key is mapped | `V` | `ClassCastException`,`NullPointerException` |\n| `put(K key, V value)` | Associates the specified value with the specified key | `V` | `ClassCastException`,`NullPointerException`,`UnsupportedOperationException` |\n| `remove(Object key)` | Removes the mapping for a key from this map if it is present | `V` | `UnsupportedOperationException`,`ClassCastException`,`NullPointerException` |"
+  }
+]

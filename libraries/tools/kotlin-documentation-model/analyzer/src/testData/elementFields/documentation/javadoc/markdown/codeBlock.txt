@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inline `code` block.\nTraditional code block:\n```\n/// /** Hello World! */\n/// public class HelloWorld {\n///     public static void main(String... args) {\n///         System.out.println(\"Hello World!\"); // the traditional example\n///     }\n/// }\n/// ```\nCode block with specified language:\n```kotlin\n/// val sum: (Int, Int) -> Int = { x: Int, y: Int -> x + y }\n/// ```"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Inline `code` block.\nTraditional code block:\n```\n/// /** Hello World! */\n/// public class HelloWorld {\n///     public static void main(String... args) {\n///         System.out.println(\"Hello World!\"); // the traditional example\n///     }\n/// }\n/// ```\nCode block with specified language:\n```kotlin\n/// val sum: (Int, Int) -> Int = { x: Int, y: Int -> x + y }\n/// ```"
+  }
+]

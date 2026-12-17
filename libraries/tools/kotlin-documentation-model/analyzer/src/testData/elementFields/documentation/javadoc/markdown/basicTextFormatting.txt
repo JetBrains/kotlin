@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Inline Formatting\n- **Bold text** is created using double asterisks or double underscores\n- *Italic text* is created using single asterisks or single underscores\n- ***Bold and italic*** is created using triple asterisks\n- `Inline code` is created using backticks\n\n## Escaping Special Characters\nYou can escape special characters using a backslash:\n\\*This text is not in italics\\*"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "## Inline Formatting\n- **Bold text** is created using double asterisks or double underscores\n- *Italic text* is created using single asterisks or single underscores\n- ***Bold and italic*** is created using triple asterisks\n- `Inline code` is created using backticks\n\n## Escaping Special Characters\nYou can escape special characters using a backslash:\n\\*This text is not in italics\\*"
+  }
+]
