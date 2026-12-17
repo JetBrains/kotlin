@@ -1,0 +1,66 @@
+fragment main
+fun getProperty(): String [sample//getProperty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Summary\n"
+  }
+]
+fun getProperty(): String [sample//getProperty/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "one",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "section one"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "two",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "section two"
+      }
+    ]
+  }
+]
+
+val property: String [sample//property/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Summary\n"
+  }
+]
+val property: String [sample//property/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "one",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "section one"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "two",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "section two"
+      }
+    ]
+  }
+]
