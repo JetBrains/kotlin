@@ -1,0 +1,166 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns a hash code value for the object. This method is\nsupported for the benefit of hash tables such as those provided by\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util/HashMap///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util.HashMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": ".\n\nThe general contract of `hashCode` is:\n\n  - Whenever it is invoked on the same object more than once during\n    an execution of a Java application, the `hashCode` method\n    must consistently return the same integer, provided no information\n    used in `equals` comparisons on the object is modified.\n    This integer need not remain consistent from one execution of an\n    application to another execution of the same application.\n  - If two objects are equal according to the\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "equals"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " method, then calling the\n`hashCode` method on each of the two objects must produce the\n    same integer result.\n  - It is _not_ required that if two objects are unequal\n    according to the "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "equals"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " method, then\n    calling the `hashCode` method on each of the two objects\n    must produce distinct integer results.  However, the programmer\n    should be aware that producing distinct integer results for\n    unequal objects may improve the performance of hash tables."
+  }
+]
+constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "a hash code value for this object."
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/Object///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/System///PointingToDeclaration/"
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Returns a hash code value for the object. This method is\nsupported for the benefit of hash tables such as those provided by\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util/HashMap///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.util.HashMap"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": ".\n\nThe general contract of `hashCode` is:\n\n  - Whenever it is invoked on the same object more than once during\n    an execution of a Java application, the `hashCode` method\n    must consistently return the same integer, provided no information\n    used in `equals` comparisons on the object is modified.\n    This integer need not remain consistent from one execution of an\n    application to another execution of the same application.\n  - If two objects are equal according to the\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "equals"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " method, then calling the\n`hashCode` method on each of the two objects must produce the\n    same integer result.\n  - It is _not_ required that if two objects are unequal\n    according to the "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.lang/Object/equals/#java.lang.Object/PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "equals"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " method, then\n    calling the `hashCode` method on each of the two objects\n    must produce distinct integer results.  However, the programmer\n    should be aware that producing distinct integer results for\n    unequal objects may improve the performance of hash tables."
+  }
+]
+class Test [sample/Test///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "a hash code value for this object."
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/Object///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/System///PointingToDeclaration/"
+  }
+]
