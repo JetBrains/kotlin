@@ -129,8 +129,6 @@ abstract class KotlinIrLinker(
 
     abstract val partialLinkageSupport: PartialLinkageSupportForLinker
 
-    open val moduleDependencyTracker: IrModuleDependencyTracker get() = IrModuleDependencyTracker.DISABLED
-
     // TODO(KT-90301): Drop this function. Call `KotlinIrLinker.findAndEnqueueSymbolOrUnbound()` instead!
     @IrLinkerInternalApi
     fun deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
@@ -150,15 +148,6 @@ abstract class KotlinIrLinker(
             val symbol: IrSymbol = moduleDeserializerContainingSearchedSymbol.findAndEnqueueSymbolOrNull(signatureAndKind)
                 ?: // Not found. Continue lookup with the next module deserializer.
                 return@firstNotNullOfModuleDeserializersOrNull null
-
-            // Note: This is a workaround that we need to maintain temporarily until signature indices are implemented for
-            // Kotlin/JS and Kotlin/Wasm (KT-89836) and the topo-sorting method is switched to KLIB DAG (KT-90301).
-            if (moduleDependencyTracker !== IrModuleDependencyTracker.DISABLED) {
-                moduleDependencyTracker.trackDependency(
-                    fromModule = moduleDeserializer.moduleFragment,
-                    toModule = moduleDeserializerContainingSearchedSymbol.moduleFragment
-                )
-            }
 
             symbol
         }
@@ -356,8 +345,6 @@ abstract class KotlinIrLinker(
                 moduleDeserializersByPackageName.putToMultiMap(packageName, deserializer)
             }
         }
-
-        moduleDependencyTracker.addModuleForTracking(module = deserializer.moduleFragment)
 
         return deserializer
     }
