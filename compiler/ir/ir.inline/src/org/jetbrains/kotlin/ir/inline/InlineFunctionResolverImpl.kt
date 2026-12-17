@@ -5,13 +5,15 @@
 
 package org.jetbrains.kotlin.ir.inline
 
+import org.jetbrains.kotlin.backend.common.InlineFunctionResolver
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.backend.common.LoweringContext
 import org.jetbrains.kotlin.backend.common.PreSerializationLoweringContext
+import org.jetbrains.kotlin.backend.common.ir.PreSerializationSymbols
 import org.jetbrains.kotlin.backend.common.serialization.NonLinkingIrInlineFunctionDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSignatureComputer
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
 import org.jetbrains.kotlin.ir.overrides.isEffectivelyPrivate
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.util.*
@@ -29,20 +31,6 @@ fun IrFunctionSymbol.isConsideredAsPrivateForInlining(): Boolean = this.isBound 
  * - Local declarations are always fine because they will be copied with inline declaration.
  */
 fun IrFunctionSymbol.isConsideredAsPrivateAndNotLocalForInlining(): Boolean = this.isBound && owner.isEffectivelyPrivate() && !owner.isLocal
-
-enum class InlineMode {
-    PRIVATE_INLINE_FUNCTIONS,
-    INTRA_MODULE_INLINE_FUNCTIONS,
-    ALL_INLINE_FUNCTIONS,
-}
-
-abstract class InlineFunctionResolver() {
-    protected abstract fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction?
-
-    fun getFunctionDeclarationToInline(expression: IrMemberAccessExpression<IrFunctionSymbol>): IrFunction? {
-        return getFunctionDeclaration(expression.symbol)
-    }
-}
 
 abstract class InlineFunctionResolverReplacingCoroutineIntrinsics<Ctx : LoweringContext>(
     protected val context: Ctx,
