@@ -177,10 +177,6 @@ class SbomTest {
             "kotlin-bom",
             "kotlin-dist-for-jps-meta",
             "kotlin-gradle-plugins-bom",
-
-            // Built with Gradle, but no SBOM is configured for them
-            "kotlin-js-plain-objects",
-            "kotlinx-atomicfu-runtime",
         )
 
         /**

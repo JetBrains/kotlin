@@ -38,7 +38,7 @@ val emptyJavadocJar = tasks.register("emptyJavadocJar", Jar::class) {
 }
 publishing {
     publications {
-        create<MavenPublication>("maven") {
+        val mavenPublication = register<MavenPublication>("maven") {
             // FIXME: Remove customized publication in KT-83065
             from(kotlin.js().components.single())
             configureKotlinPomAttributes(project, "Runtime library for the Atomicfu compiler plugin", packaging = "klib")
@@ -46,6 +46,15 @@ publishing {
         withType<MavenPublication> {
             artifact(emptyJavadocJar)
         }
+        val mainCompilation = kotlin.js().compilations.getByName("main")
+        configureSbom(
+            target = "Maven",
+            gradleConfigurations = setOf(
+                mainCompilation.compileDependencyConfigurationName,
+                mainCompilation.runtimeDependencyConfigurationName,
+            ),
+            publication = mavenPublication,
+        )
     }
 }
 configureDefaultPublishing()

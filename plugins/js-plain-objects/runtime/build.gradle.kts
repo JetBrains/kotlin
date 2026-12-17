@@ -41,7 +41,7 @@ configureDefaultPublishing()
 
 publishing {
     publications {
-        create<MavenPublication>("maven") {
+        val mavenPublication = register<MavenPublication>("maven") {
             artifactId = "kotlin-js-plain-objects"
             // FIXME: Remove customized publication in KT-83065
             from(kotlin.js().components.single())
@@ -50,5 +50,15 @@ publishing {
         withType<MavenPublication> {
             artifact(emptyJavadocJar)
         }
+        val mainCompilation = kotlin.js().compilations.getByName("main")
+        configureSbom(
+            target = "Maven",
+            documentName = "kotlin-js-plain-objects",
+            gradleConfigurations = setOf(
+                mainCompilation.compileDependencyConfigurationName,
+                mainCompilation.runtimeDependencyConfigurationName,
+            ),
+            publication = mavenPublication,
+        )
     }
 }
