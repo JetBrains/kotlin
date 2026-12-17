@@ -22,6 +22,7 @@ public class TestInputsChecker {
     @Nullable private final String internalKlibStdlibCacheDir;
     private final Set<String> declaredInputs;
     private final Set<String> undeclaredInputs;
+    private final Set<String> observedAbsentPaths;
     private final boolean failFast;
 
     public static void initialize(
@@ -56,7 +57,25 @@ public class TestInputsChecker {
         this.internalKlibStdlibCacheDir = internalKlibStdlibCacheDir;
         this.declaredInputs = Collections.unmodifiableSet(new HashSet<>(declaredInputs));
         this.undeclaredInputs = ConcurrentHashMap.newKeySet();
+        this.observedAbsentPaths = ConcurrentHashMap.newKeySet();
         this.failFast = failFast;
+    }
+
+    public void recordAbsentPath(String path) {
+        if (path == null) {
+            return;
+        }
+        File file = new File(path).getAbsoluteFile();
+
+        if (isOutsideRootDir(file) || isInsideBuildDir(file)) {
+            return;
+        }
+        observedAbsentPaths.add(file.getPath());
+
+        File canonicalFile = convertToCanonicalIfNecessary(file);
+        if (!canonicalFile.equals(file)) {
+            observedAbsentPaths.add(canonicalFile.getPath());
+        }
     }
 
     public void checkPath(String path) {
@@ -92,7 +111,8 @@ public class TestInputsChecker {
         return isOutsideRootDir(file) ||
                isInsideBuildDir(file) ||
                isDynamicallyCreatedKlibCache(file) ||
-               declaredInputs.contains(file.getPath());
+               declaredInputs.contains(file.getPath()) ||
+               observedAbsentPaths.contains(file.getPath());
     }
 
     /**

@@ -59,6 +59,9 @@ class TestInputsFixture(
     val klibCacheFiles: Set<String> field = mutableSetOf()
     val klibStdlibCacheFiles: Set<String> field = mutableSetOf()
     val directories: Set<String> field = mutableSetOf()
+    val createdAfterObservedAsAbsent: Set<String> field = mutableSetOf()
+
+    private val absenceObservations: MutableList<AbsenceObservation> = mutableListOf()
 
     init {
         outsideRootDir.createDirectories()
@@ -91,6 +94,10 @@ class TestInputsFixture(
             declaredInputs,
             failFast,
         )
+        absenceObservations.forEach { observation ->
+            TestInputsChecker.getInstance().recordAbsentPath(observation.observedPath)
+            observation.file.createFile()
+        }
     }
 
     context(_: ConfigurationScope)
@@ -158,6 +165,20 @@ class TestInputsFixture(
         directories.add(path)
     }
 
+    context(_: ConfigurationScope)
+    fun createFileAfterObservingItsAbsence(suffix: Int? = null) {
+        val file = srcKotlin.resolve("CreatedAfterObservedAsAbsent${suffix.orEmptyString()}.kt")
+        absenceObservations.add(AbsenceObservation(file.absolutePathString(), file))
+        createdAfterObservedAsAbsent.add(file.absolutePathString())
+    }
+
+    context(_: ConfigurationScope)
+    fun createFileAfterObservingItsAbsenceViaNonCanonicalPath(suffix: Int? = null) {
+        val file = srcKotlin.resolve("CreatedAfterObservedAsAbsentViaNonCanonicalPath${suffix.orEmptyString()}.kt")
+        absenceObservations.add(AbsenceObservation(file.absolutePathString().toNonCanonical(), file))
+        createdAfterObservedAsAbsent.add(file.absolutePathString())
+    }
+
     val allPaths: List<String?>
         get() = buildList {
             addAll(declared)
@@ -171,6 +192,7 @@ class TestInputsFixture(
             addAll(klibCacheFiles)
             addAll(klibStdlibCacheFiles)
             addAll(directories)
+            addAll(createdAfterObservedAsAbsent)
         }.shuffled()
 
     val declaredInputs: Set<String>
@@ -186,6 +208,11 @@ class TestInputsFixture(
             addAll(klibStdlibCacheFiles)
         }
 }
+
+private class AbsenceObservation(
+    val observedPath: String,
+    val file: Path
+)
 
 private fun captureJfrEvents(observedCodeBlock: () -> Unit): Set<String> =
     buildSet {
