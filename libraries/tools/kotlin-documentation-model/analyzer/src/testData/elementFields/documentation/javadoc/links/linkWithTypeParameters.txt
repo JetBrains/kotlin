@@ -1,0 +1,31 @@
+fragment main
+fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.util/List///PointingToDeclaration/"
+    },
+    "label": [
+      {
+        "kind": "html",
+        "content": "<I>"
+      }
+    ]
+  }
+]
+fun foo(): MutableList<I!>..List<I!>? [sample/Foo/foo/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.util/List///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "<I>"
+      }
+    ]
+  }
+]

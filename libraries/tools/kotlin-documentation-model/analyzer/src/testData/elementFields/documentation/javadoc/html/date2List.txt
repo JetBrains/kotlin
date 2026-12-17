@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Date2/Date2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "In all methods of class <code>Date</code> that accept or return\n year, month, date, hours, minutes, and seconds values, the\n following representations are used:\n <ul>\n <li>A year <i>y</i> is represented by the integer\n     <i>y</i>&nbsp;<code>-&nbsp;1900</code>.\n <li>A month is represented by an integer from 0 to 11; 0 is January,\n     1 is February, and so forth; thus 11 is December.\n <li>A date (day of month) is represented by an integer from 1 to 31\n     in the usual manner.\n <li>An hour is represented by an integer from 0 to 23. Thus, the hour\n     from midnight to 1 a.m. is hour 0, and the hour from noon to 1\n     p.m. is hour 12.\n <li>A minute is represented by an integer from 0 to 59 in the usual manner.\n <li>A second is represented by an integer from 0 to 61; the values 60 and\n     61 occur only for leap seconds and even then only in Java\n     implementations that actually track leap seconds correctly. Because\n     of the manner in which leap seconds are currently introduced, it is\n     extremely unlikely that two leap seconds will occur in the same\n     minute, but this specification follows the date and time conventions\n     for ISO C.\n </ul>"
+  }
+]
+
+class Date2 [sample/Date2///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "In all methods of class <code>Date</code> that accept or return\n year, month, date, hours, minutes, and seconds values, the\n following representations are used:\n <ul>\n <li>A year <i>y</i> is represented by the integer\n     <i>y</i>&nbsp;<code>-&nbsp;1900</code>.\n <li>A month is represented by an integer from 0 to 11; 0 is January,\n     1 is February, and so forth; thus 11 is December.\n <li>A date (day of month) is represented by an integer from 1 to 31\n     in the usual manner.\n <li>An hour is represented by an integer from 0 to 23. Thus, the hour\n     from midnight to 1 a.m. is hour 0, and the hour from noon to 1\n     p.m. is hour 12.\n <li>A minute is represented by an integer from 0 to 59 in the usual manner.\n <li>A second is represented by an integer from 0 to 61; the values 60 and\n     61 occur only for leap seconds and even then only in Java\n     implementations that actually track leap seconds correctly. Because\n     of the manner in which leap seconds are currently introduced, it is\n     extremely unlikely that two leap seconds will occur in the same\n     minute, but this specification follows the date and time conventions\n     for ISO C.\n </ul>"
+  }
+]
