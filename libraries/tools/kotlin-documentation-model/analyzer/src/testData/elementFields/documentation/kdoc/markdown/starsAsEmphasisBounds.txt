@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/StarsAsEmphasisBounds/StarsAsEmphasisBounds/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "The abstract syntax tree node for a multiplying expression.  A multiplying\nexpression is a binary expression where the operator is a multiplying operator\nsuch as \"*\", \"/\", or \"mod\".  A simple example would be \"5*x\"."
+  }
+]
+
+class StarsAsEmphasisBounds [sample/StarsAsEmphasisBounds///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "The abstract syntax tree node for a multiplying expression.  A multiplying\nexpression is a binary expression where the operator is a multiplying operator\nsuch as \"*\", \"/\", or \"mod\".  A simple example would be \"5*x\"."
+  }
+]

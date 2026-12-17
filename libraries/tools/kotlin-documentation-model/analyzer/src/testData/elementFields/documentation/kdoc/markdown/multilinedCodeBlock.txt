@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/MultilinedCodeBlock/MultilinedCodeBlock/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```kotlin\n@Suppress(\"UNUSED_VARIABLE\")\nval x: Int = 0\nval y: String = \"Text\"\n\n    val z: Boolean = true\nfor(i in 0..10) {\n    println(i)\n}\n```\nSample text"
+  }
+]
+
+class MultilinedCodeBlock [sample/MultilinedCodeBlock///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```kotlin\n@Suppress(\"UNUSED_VARIABLE\")\nval x: Int = 0\nval y: String = \"Text\"\n\n    val z: Boolean = true\nfor(i in 0..10) {\n    println(i)\n}\n```\nSample text"
+  }
+]

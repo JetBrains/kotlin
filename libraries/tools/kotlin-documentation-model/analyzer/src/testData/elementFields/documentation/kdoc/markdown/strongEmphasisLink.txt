@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/StrongEmphasisAndLink/StrongEmphasisAndLink/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "It's very easy to make some words **strong** and other words *emphasis* with Markdown.\nYou can even [link to Google!](http://google.com)"
+  }
+]
+
+class StrongEmphasisAndLink [sample/StrongEmphasisAndLink///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "It's very easy to make some words **strong** and other words *emphasis* with Markdown.\nYou can even [link to Google!](http://google.com)"
+  }
+]

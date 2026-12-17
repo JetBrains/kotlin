@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/TextWithColon/TextWithColon/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple text with: colon!"
+  }
+]
+
+class TextWithColon [sample/TextWithColon///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple text with: colon!"
+  }
+]
