@@ -92,6 +92,7 @@ class CoroutineTransformer(
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
                 sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
                 config = inliningContext.config,
+                canBeRegeneratedByInliner = generateForInline,
             )
 
             if (generateForInline)
@@ -122,6 +123,7 @@ class CoroutineTransformer(
                 lineNumber = inliningContext.callSiteInfo.lineNumber,
                 sourceFile = inliningContext.callSiteInfo.file?.name ?: "",
                 config = inliningContext.config,
+                canBeRegeneratedByInliner = generateForInline,
                 needDispatchReceiver = true,
                 internalNameForDispatchReceiver = classBuilder.thisName,
             )

@@ -3340,6 +3340,7 @@ public final class kotlin/coroutines/intrinsics/IntrinsicsKt {
 
 public abstract class kotlin/coroutines/jvm/internal/BaseContinuationImpl : java/io/Serializable, kotlin/coroutines/Continuation, kotlin/coroutines/jvm/internal/CoroutineStackFrame {
 	public fun <init> (Lkotlin/coroutines/Continuation;)V
+	protected fun canSkipOnFailure ()Z
 	public fun create (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 	public fun create (Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;
 	public fun getCallerFrame ()Lkotlin/coroutines/jvm/internal/CoroutineStackFrame;

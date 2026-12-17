@@ -35,6 +35,7 @@ internal class NativeSuspendFunctionsLowering(
     private val fileLowerState = generationState.fileLowerState
     private val saveCoroutineState = symbols.saveCoroutineState
     private val restoreCoroutineState = symbols.restoreCoroutineState
+    private val coroutinesExceptionFastPath = generationState.config.coroutinesExceptionFastPath
 
     override val stateMachineMethodName = Name.identifier("invokeSuspend")
 
@@ -118,10 +119,6 @@ internal class NativeSuspendFunctionsLowering(
 
         val [thisReceiver, resultArgument] = stateMachineFunction.parameters.also { check(it.size == 2) }
 
-        val coroutineClass = stateMachineFunction.parentAsClass
-
-        val labelField = coroutineClass.addField(Name.identifier("label"), symbols.nativePtrType, true)
-
         val startOffset = transformingFunction.startOffset
         val endOffset = transformingFunction.endOffset
 
@@ -130,8 +127,8 @@ internal class NativeSuspendFunctionsLowering(
             val suspendResult = irVar("suspendResult".synthesizedName, context.irBuiltIns.anyNType, true)
 
             // Extract all suspend calls to temporaries in order to make correct jumps to them.
-            originalBody.transformChildrenVoid(
-                    ExpressionSlicer(labelField.type, transformingFunction, suspendResult, resultArgument, thisReceiver, labelField))
+            val slicer = ExpressionSlicer(irBuiltIns.longType, transformingFunction, suspendResult, resultArgument, thisReceiver)
+            originalBody.transformChildrenVoid(slicer)
 
             originalBody.transformChildrenVoid(object : IrElementTransformerVoid() {
                 // Replace returns to refer to the new function.
@@ -167,13 +164,55 @@ internal class NativeSuspendFunctionsLowering(
             +IrSuspendableExpressionImpl(
                     startOffset, endOffset,
                     context.irBuiltIns.unitType,
-                    suspensionPointId = irGetField(irGet(stateMachineFunction.dispatchReceiverParameter!!), labelField),
+                    suspensionPointId = irDecodeLabel(thisReceiver, slicer.hasSuspensionPointsInsideTry),
                     result = irBlock(startOffset, endOffset) {
                         +irThrowIfNotNull(irExceptionOrNull(irGet(resultArgument))) // Coroutine might start with an exception.
                         (originalBody as IrBlockBody).statements.forEach { +it }
                     })
             if (transformingFunction.returnType.isUnit())
                 +irReturn(irGetObject(irBuiltIns.unitClass))                             // Insert explicit return for Unit functions.
+        }
+    }
+
+    private fun IrBuilderWithScope.bitInverse(expression: IrExpression): IrExpression =
+            irCall(symbols.longInv).apply { arguments[0] = expression }
+
+    /**
+     * Generates equivalent of `if (isInsideTry) label.inv() else label` (only one branch as isInsideTry known compile-time)
+     */
+    private fun IrBuilderWithScope.irSetLabel(receiver: IrValueParameter, value: IrExpression, isInsideTry: Boolean): IrExpression {
+        return irCall(symbols.baseContinuationImplLabelSetter).apply {
+            arguments[0] = irGet(receiver)
+            arguments[1] = if (isInsideTry) {
+                bitInverse(value)
+            } else {
+                value
+            }
+        }
+    }
+
+    /**
+     * Generates equivalent of `if (this.label < 0) label.inv() else label`
+     */
+    private fun IrBuilderWithScope.irDecodeLabel(thisReceiver: IrValueParameter, hasSuspensionPointsInsideTry: Boolean): IrExpression {
+        val label = irCall(symbols.baseContinuationImplLabelGetter).apply {
+            arguments[0] = irGet(thisReceiver)
+        }
+        return if (!hasSuspensionPointsInsideTry) {
+            label
+        } else {
+            irBlock(resultType = irBuiltIns.longType) {
+                val labelValue = irTemporary(label, nameHint = "label")
+                +irIfThenElse(
+                        irBuiltIns.longType,
+                        irCall(irBuiltIns.lessFunByOperandType[irBuiltIns.longClass]!!).apply {
+                            arguments[0] = irGet(labelValue)
+                            arguments[1] = irLong(0)
+                        },
+                        bitInverse(irGet(labelValue)),
+                        irGet(labelValue)
+                )
+            }
         }
     }
 
@@ -186,9 +225,22 @@ internal class NativeSuspendFunctionsLowering(
             val suspendResult: IrVariable,
             val resultArgument: IrValueParameter,
             val thisReceiver: IrValueParameter,
-            val labelField: IrField,
     ) : IrElementTransformerVoid() {
         // TODO: optimize - it has square complexity.
+
+        private var tryDepth = 0
+
+        var hasSuspensionPointsInsideTry = false
+            private set
+
+        override fun visitTry(aTry: IrTry): IrExpression {
+            tryDepth++
+            aTry.tryResult = aTry.tryResult.transform(this, null)
+            tryDepth--
+            aTry.catches.forEach { it.transform(this, null) }
+            aTry.finallyExpression = aTry.finallyExpression?.transform(this, null)
+            return aTry
+        }
 
         override fun visitSetField(expression: IrSetField): IrExpression {
             expression.transformChildrenVoid(this)
@@ -254,13 +306,12 @@ internal class NativeSuspendFunctionsLowering(
                     irVar("suspensionPointId${suspensionPointIdIndex++}".synthesizedName, suspensionPointIdType)
                 }
 
+                // A failure in such a state must go to invokeSuspend, see the label encoding.
+                val isInsideTry = tryDepth > 0 || !coroutinesExceptionFastPath
+
                 fun saveState() = irBlock {
                     +irCall(saveCoroutineState)
-                    +irSetField(
-                            irGet(thisReceiver),
-                            labelField,
-                            irGet(suspensionPointIdParameter)
-                    )
+                    +irSetLabel(thisReceiver, irGet(suspensionPointIdParameter), isInsideTry)
                 }
 
                 var calledSaveState = false
@@ -312,6 +363,7 @@ internal class NativeSuspendFunctionsLowering(
 
                 if (suspendCall == null)
                     return irWrap(expression, tempStatements)
+                hasSuspensionPointsInsideTry = hasSuspensionPointsInsideTry || isInsideTry
 
                 val suspensionPoint = IrSuspensionPointImpl(
                         startOffset                = startOffset,

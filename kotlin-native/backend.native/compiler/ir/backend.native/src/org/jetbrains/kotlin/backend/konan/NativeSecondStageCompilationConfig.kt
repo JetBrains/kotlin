@@ -154,6 +154,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         get() = configuration.get(BinaryOptions.gc) ?: defaultGC
     val runtimeAssertsMode: RuntimeAssertsMode get() = configuration.get(BinaryOptions.runtimeAssertionsMode) ?: RuntimeAssertsMode.IGNORE
     val checkStateAtExternalCalls: Boolean get() = configuration.get(BinaryOptions.checkStateAtExternalCalls) ?: false
+    private val defaultCoroutinesExceptionFastPath = true
+    val coroutinesExceptionFastPath: Boolean get() = configuration.get(BinaryOptions.coroutinesExceptionFastPath) ?: defaultCoroutinesExceptionFastPath
     private val defaultDisableMmap get() = target.family == Family.MINGW || !pagedAllocator
     val disableMmap: Boolean by lazy {
         when (configuration.get(BinaryOptions.disableMmap)) {
@@ -575,6 +577,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
             append("-latin1_strings${if (latin1Strings) "ENABLE" else "DISABLE"}")
         if (assertsEnabled != defaultAsserts)
             append("-asserts${if (assertsEnabled) "ENABLE" else "DISABLE"}")
+        if (coroutinesExceptionFastPath != defaultCoroutinesExceptionFastPath)
+            append("-coroutines_exception_fast_path${if (coroutinesExceptionFastPath) "ENABLE" else "DISABLE"}")
     }
 
     private val systemCacheFlavorString = buildString {

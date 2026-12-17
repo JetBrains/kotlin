@@ -226,6 +226,8 @@ private object CallableIds {
     val executeImpl = CallableId(KonanFqNames.packageName.child(Name.identifier("concurrent")), Name.identifier("executeImpl"))
     val coroutineSuspended = CallableId(StandardNames.COROUTINES_INTRINSICS_PACKAGE_FQ_NAME, StandardNames.COROUTINE_SUSPENDED_NAME)
     val invokeSuspend = CallableId(ClassIds.baseContinuationImpl, Name.identifier("invokeSuspend"))
+    val baseContinuationImplLabel = CallableId(ClassIds.baseContinuationImpl, Name.identifier("label"))
+    val longInv = CallableId(StandardClassIds.Long, OperatorNameConventions.INV)
     val anyEquals = CallableId(StandardClassIds.Any, StandardNames.EQUALS_NAME)
 
     // collections functions
@@ -590,6 +592,8 @@ class BackendNativeSymbols(
     val continuationImpl = ClassIds.continuationImpl.classSymbol()
 
     val invokeSuspendFunction by CallableIds.invokeSuspend.functionSymbol()
+    val baseContinuationImplLabelGetter by CallableIds.baseContinuationImplLabel.getterSymbol()
+    val baseContinuationImplLabelSetter by CallableIds.baseContinuationImplLabel.setterSymbol()
 
     override val coroutineSuspendedGetter by CallableIds.coroutineSuspended.getterSymbol()
 
@@ -603,6 +607,8 @@ class BackendNativeSymbols(
     val kotlinResultGetOrThrow by CallableIds.getOrThrow.functionSymbol {
         it.extensionReceiverClass == kotlinResult
     }
+
+    val longInv by CallableIds.longInv.functionSymbol()
 
     override val functionAdapter = ClassIds.functionAdapter.classSymbol()
 
