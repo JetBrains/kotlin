@@ -19,17 +19,10 @@ import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.internal.execWithProgress
 import org.jetbrains.kotlin.gradle.internal.newBuildOpLogger
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.findBundledNpmCliFile
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isNodeJsToolchainDisabled
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isWindows
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
 import java.io.File
 import javax.inject.Inject
 
@@ -37,14 +30,13 @@ import javax.inject.Inject
  * Installs the npm dependencies of KMP projects in the current build.
  */
 @ExperimentalKotlinGradlePluginApi
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 @DisableCachingByDefault(because = "node_modules is large and contains symbolic links, so caching it is not beneficial")
 abstract class KotlinInstallNpmDependenciesTask
 @Inject
 internal constructor(
     private val objects: ObjectFactory,
     private val execOperations: ExecOperations,
-) : DefaultTask(), UsesNodeJsToolchainService, UsesKotlinToolingDiagnostics {
+) : DefaultTask() {
 
     /**
      * The shared npm project assembled by [KotlinSetupSharedNpmProjectTask].
@@ -82,7 +74,10 @@ internal constructor(
     abstract val ignoreScripts: Property<Boolean>
 
     @get:Nested
-    internal abstract val nodeJsRequest: Property<NodeJsRequest>
+    internal abstract val nodeJsFacade: Property<KotlinNodeJsFacade>
+
+    @get:Internal
+    internal abstract val windowsHost: Property<Boolean>
 
     @get:Internal
     internal abstract val offline: Property<Boolean>
@@ -113,11 +108,8 @@ internal constructor(
 
     @TaskAction
     protected fun install() {
-        val toolchainService = nodeJsToolchainService.get()
-        if (toolchainService.isNodeJsToolchainDisabled()) {
-            reportDiagnostic(KotlinToolingDiagnostics.SharedNpmProjectNodeJsToolchainDisabled(path))
-            return
-        }
+        val nodeJsFacade = nodeJsFacade.get()
+        val nodeExecutable = nodeJsFacade.nodeJsExecutable.get()
 
         val sharedNpmProjectDirectory = sharedNpmProjectDirectory.get().asFile
 
@@ -126,14 +118,12 @@ internal constructor(
             storedLockFile.get().asFile.copyTo(lockFileOutput.get().asFile, overwrite = true)
         }
 
-        val nodeJs = toolchainService.request(nodeJsRequest.get()).get()
-        val npmCli = nodeJs.findBundledNpmCliFile()
+        val npmCli = nodeJsFacade.bundledNpmCliFile.orNull
 
         val npmCommand = if (npmCli != null) {
-            val executable = nodeJs.executable.get()
-            NpmCommand(executable, listOf(npmCli.absolutePath), File(executable).parentFile)
+            NpmCommand(nodeExecutable, listOf(npmCli.absolutePath), File(nodeExecutable).parentFile)
         } else {
-            NpmCommand(if (nodeJs.platform.get().isWindows) "npm.cmd" else "npm", emptyList(), null)
+            NpmCommand(if (windowsHost.get()) "npm.cmd" else "npm", emptyList(), null)
         }
 
         execWithProgress(objects.newBuildOpLogger(), "npm install in $sharedNpmProjectDirectory", execOps = execOperations) { execSpec ->

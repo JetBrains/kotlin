@@ -24,8 +24,9 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.detectBuildPlatform
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.isWindows
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
@@ -111,7 +112,6 @@ internal constructor(
             task.setupKotlinToolingDiagnosticsParameters(project)
         }
 
-        val nodeJsRequest = project.requestDefaultNodeJs()
         // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
         // so the lock files users have committed keep working.
         val storedLockFilePath = when (platform) {
@@ -122,15 +122,8 @@ internal constructor(
         val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> = project.registerTask<KotlinInstallNpmDependenciesTask>(
             installNpmDependenciesTaskName(platform)
         ) { task ->
-            // When the Kotlin plugin is applied to this project too, it has already set the toolchain service
-            // of every UsesNodeJsToolchainService task, and disallowed changing it.
-            if (!task.nodeJsToolchainService.isPresent) {
-                // The toolchain service is selected lazily: selecting it may report diagnostics,
-                // which require the Kotlin plugin variant, applied by the subprojects, not by this plugin.
-                val nodeJsToolchainService = registerIfAbsent(project)
-                task.nodeJsToolchainService.convention(nodeJsToolchainService)
-                task.usesService(nodeJsToolchainService)
-            }
+            task.nodeJsFacade.value(createNodeJsFacade(task, legacyNodeJsExecutable = null)).disallowChanges()
+            task.windowsHost.value(providers.detectBuildPlatform().map { it.isWindows }).disallowChanges()
             task.group = KOTLIN_NPM_TASK_GROUP
             task.description = "Installs the npm dependencies of the '$rootDirectoryName' shared npm project"
 
@@ -142,10 +135,7 @@ internal constructor(
             task.storedLockFile.convention(layout.projectDirectory.file(storedLockFilePath))
             task.args.convention(emptyList())
             task.ignoreScripts.convention(true)
-            task.nodeJsRequest.convention(nodeJsRequest)
             task.offline.convention(project.gradle.startParameter.isOffline)
-            task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
-            task.setupKotlinToolingDiagnosticsParameters(project)
         }
 
         npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
