@@ -5,22 +5,6 @@
 package translators
 
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.Description
-import org.jetbrains.dokka.model.doc.Text
-
-internal fun DModule.documentationOf(className: String, functionName: String? = null): String =
-    descriptionOf(className, functionName)
-        ?.firstMemberOfType<Text>()
-        ?.body.orEmpty()
-
-internal fun DModule.descriptionOf(className: String, functionName: String? = null): Description? {
-    val classlike = packages.single()
-        .classlikes.single { it.name == className }
-    val target: Documentable =
-        if (functionName != null) classlike.functions.single { it.name == functionName } else classlike
-    return target.documentation.values.singleOrNull()
-        ?.firstChildOfTypeOrNull<Description>()
-}
 
 internal fun DModule.findPackage(packageName: String? = null) =
     packageName?.let { packages.firstOrNull { pkg -> pkg.packageName == packageName }
