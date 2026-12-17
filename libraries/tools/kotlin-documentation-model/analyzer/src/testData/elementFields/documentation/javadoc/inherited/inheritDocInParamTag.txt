@@ -1,0 +1,40 @@
+fragment main
+fun test2(xd: String!, asd: Int!): Unit [sample/Superclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "String superclass"
+  }
+]
+fun test2(xd: String!, asd: Int!): Unit [sample/Superclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Integer superclass"
+  }
+]
+
+fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "html",
+    "content": "string subclass, "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]
+fun test2(xd2: String!, asd2: Int!): Unit [sample/Subclass/test2/#java.lang.String#java.lang.Integer/PointingToDeclaration/].valueParameters[1].documentation:
+[
+  {
+    "kind": "html",
+    "content": "integer subclass, "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]

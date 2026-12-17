@@ -1,0 +1,70 @@
+fragment main
+constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "super author"
+      }
+    ]
+  }
+]
+
+class Superclass [sample/Superclass///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "super author"
+      }
+    ]
+  }
+]
+
+constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Ja, "
+      },
+      {
+        "kind": "tag",
+        "name": "inheritDoc",
+        "subject": null
+      }
+    ]
+  }
+]
+
+class Subclass [sample/Subclass///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "author",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "Ja, "
+      },
+      {
+        "kind": "tag",
+        "name": "inheritDoc",
+        "subject": null
+      }
+    ]
+  }
+]

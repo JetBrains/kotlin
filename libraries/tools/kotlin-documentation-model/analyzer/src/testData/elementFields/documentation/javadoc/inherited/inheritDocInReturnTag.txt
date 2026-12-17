@@ -1,0 +1,54 @@
+fragment main
+fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample super method"
+  }
+]
+fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "super string"
+      }
+    ]
+  }
+]
+
+fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Sample sub method. "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]
+fun test(): String! [sample/Subclass/test/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "\"sample string\". "
+      },
+      {
+        "kind": "tag",
+        "name": "inheritDoc",
+        "subject": null
+      }
+    ]
+  }
+]
