@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/Date2/Date2/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<pre class=\"prettyprint\">\n class MyFragment extends Fragment {\n   public MyFragment() {\n     super(R.layout.fragment_main);\n}\n}\n </pre>"
+  }
+]
+
+class Date2 [sample/Date2///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "<pre class=\"prettyprint\">\n class MyFragment extends Fragment {\n   public MyFragment() {\n     super(R.layout.fragment_main);\n}\n}\n </pre>"
+  }
+]

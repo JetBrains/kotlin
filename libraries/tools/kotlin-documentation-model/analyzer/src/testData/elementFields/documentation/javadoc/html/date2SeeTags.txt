@@ -1,0 +1,28 @@
+fragment main
+constructor() [sample/Date2/Date2/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.text/DateFormat///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.util/Calendar///PointingToDeclaration/"
+  }
+]
+
+class Date2 [sample/Date2///PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.text/DateFormat///PointingToDeclaration/"
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.util/Calendar///PointingToDeclaration/"
+  }
+]
