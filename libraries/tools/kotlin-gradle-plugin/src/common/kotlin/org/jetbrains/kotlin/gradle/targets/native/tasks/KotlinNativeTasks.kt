@@ -67,8 +67,10 @@ import org.jetbrains.kotlin.konan.util.DefFile
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.security.MessageDigest
 import javax.inject.Inject
+import kotlin.io.path.writeText
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencies as KResolvedDependencies
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport as KResolvedDependenciesSupport
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependency as KResolvedDependency
@@ -666,7 +668,7 @@ internal class ExternalDependenciesBuilder(
     companion object {
         @Suppress("unused") // Used for tests only. Accessed via reflection.
         @JvmStatic
-        fun buildExternalDependenciesFileForTests(project: Project): File? {
+        fun buildExternalDependenciesFileForTests(project: Project): Path? {
             val compilation = project.tasks.asSequence()
                 .filterIsInstance<KotlinNativeLink>()
                 .map { it.binary }
@@ -677,7 +679,7 @@ internal class ExternalDependenciesBuilder(
 
             return with(ExternalDependenciesBuilder(project, compilation)) {
                 val serializedDependencies = serializeDependencies(buildDependencies().sortedBy { it.id.toString() }) ?: return null
-                Files.createTempFile("kotlin-native-external-dependencies", ".deps").toAbsolutePath().toFile().apply {
+                Files.createTempFile("kotlin-native-external-dependencies", ".deps").apply {
                     writeText(serializedDependencies)
                 }
             }
