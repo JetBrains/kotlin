@@ -13,9 +13,7 @@ import org.jetbrains.kotlin.fir.builder.Context
 import org.jetbrains.kotlin.fir.declarations.FirReplSnippet
 import org.jetbrains.kotlin.fir.declarations.builder.FirReplSnippetBuilder
 import org.jetbrains.kotlin.fir.expressions.builder.FirBlockBuilder
-import org.jetbrains.kotlin.syntax.BasicSyntaxElementTypeIds
 import org.jetbrains.kotlin.syntax.SyntaxId
-import org.jetbrains.kotlin.syntax.SyntaxIdSet
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.isExpression
@@ -100,7 +98,6 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         val kidsArray = getChildrenAsArray()
         for (kid in kidsArray) {
             if (kid == null) break
-            if (isIgnoredToken(kid.toTokenId())) continue
             f(kid)
         }
     }
@@ -111,7 +108,6 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         val container = mutableListOf<T>()
         for (kid in kidsArray) {
             if (kid == null) break
-            if (isIgnoredToken(kid.toTokenId())) continue
             f(kid, container)
         }
 
@@ -201,16 +197,5 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         statementsSetup: MutableList<FirElement>.() -> Unit,
     ): FirReplSnippet {
         shouldNotBeCalled("REPL snippets are converted by TreeRawFirDeclarationBuilderProxy")
-    }
-
-    companion object {
-        val ignoredTokensId: SyntaxIdSet = SyntaxIdSet.of(
-            KotlinSyntaxTokenIds.EOL_COMMENT, KotlinSyntaxTokenIds.BLOCK_COMMENT, KotlinSyntaxTokenIds.DOC_COMMENT, KotlinSyntaxTokenIds.SHEBANG_COMMENT,
-            BasicSyntaxElementTypeIds.WHITE_SPACE, BasicSyntaxElementTypeIds.BAD_CHARACTER, BasicSyntaxElementTypeIds.ERROR_ELEMENT,
-            KotlinSyntaxTokenIds.SEMICOLON,
-        )
-
-        // TODO: the `NO_ID` check should be removed, KT-91283
-        fun isIgnoredToken(tokenId: SyntaxId): Boolean = tokenId == BasicSyntaxElementTypeIds.NO_ID || tokenId in ignoredTokensId
     }
 }
