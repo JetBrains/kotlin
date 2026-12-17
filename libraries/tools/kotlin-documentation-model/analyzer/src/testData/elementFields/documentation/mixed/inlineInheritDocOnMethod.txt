@@ -1,0 +1,55 @@
+fragment main
+constructor() [sample/ParentInKotlin/ParentInKotlin/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parent function docs\n"
+  }
+]
+fun parentFun(): Unit [sample/ParentInKotlin/parentFun/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "java.lang/String",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "string"
+      }
+    ]
+  }
+]
+
+class ParentInKotlin [sample/ParentInKotlin///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Sample description from parent"
+  }
+]
+
+fun parentFun(): Unit [sample/ChildInJava/parentFun/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Start "
+  },
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " end"
+  }
+]
