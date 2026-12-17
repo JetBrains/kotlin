@@ -6,7 +6,7 @@ class A {
 }
 
 val a: String
-    <!UNSUPPORTED!>context(c: A)<!>
+    <!SYNTAX!>context(c: A)<!>
     get() = ""
 
 <!MUST_BE_INITIALIZED!>var <!REDECLARATION!>b<!>: String<!>
@@ -14,7 +14,7 @@ val a: String
 
 var <!REDECLARATION!>b<!>: String
     get() = ""
-    <!UNSUPPORTED!>context(c: A)<!>
+    <!SYNTAX!>context(c: A)<!>
     set(value) { }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, getter, propertyDeclaration, setter, stringLiteral */

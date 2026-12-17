@@ -1179,7 +1179,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 this.valueParameters += valueParameters.map { it.firValueParameter }
                 delegatedConstructor = firDelegatedCall
                 this.body = null
-                contextParameters.addContextParameters(modifiers.contextLists, constructorSymbol)
             }
 
             return PrimaryConstructor(
@@ -1320,7 +1319,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 this.body = body?.takeIf { it.statements.isNotEmpty() }
                 contractDescription?.let { this.contractDescription = it }
                 context.firFunctionTargets.removeLast()
-                this.contextParameters.addContextParameters(modifiers?.contextLists, constructorSymbol)
             }.also {
                 it.containingClassForStaticMemberAttr = currentDispatchReceiverType(context)!!.lookupTag
                 target.bind(it)

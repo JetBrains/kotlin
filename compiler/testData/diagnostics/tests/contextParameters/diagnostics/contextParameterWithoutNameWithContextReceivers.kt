@@ -14,7 +14,7 @@ val property: Int get() = 0
 class Class
 
 class WithConstructor {
-    context(A)
+    <!SYNTAX!>context(A)<!>
     constructor()
 }
 

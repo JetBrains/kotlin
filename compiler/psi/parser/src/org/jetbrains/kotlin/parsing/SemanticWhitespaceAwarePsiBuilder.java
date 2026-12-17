@@ -36,13 +36,13 @@ public interface SemanticWhitespaceAwarePsiBuilder extends PsiBuilder {
     /**
      * Returns the start and end offsets of the context parameter lists of the remembered modifier list at the current offset,
      * in pairs, or {@code null} if the modifier list at the current offset isn't remembered. The parser remembers the modifier
-     * lists that had a context parameter list and were followed by a class, interface or object in both of their parses.
+     * lists whose context parameter lists became errors because the declaration after them can't have context parameters.
      * A rollback doesn't make the builder forget a list, so that the next parse of it starts with its context parameter lists
      * as errors and skips to their ends, see {@code KotlinParsing.doParseModifierList}.
      */
-    int @Nullable [] getContextParameterListsOfRememberedClassModifierList();
-    void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets);
-    void forgetClassModifierList(int startOffset);
+    int @Nullable [] getContextParameterListsOfRememberedModifierList();
+    void rememberModifierListWithContextErrors(int startOffset, int @NotNull [] contextParameterListOffsets);
+    void forgetModifierListWithContextErrors(int startOffset);
 
     @Override
     boolean isWhitespaceOrComment(@NotNull IElementType elementType);

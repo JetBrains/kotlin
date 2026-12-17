@@ -4,13 +4,13 @@
 open class Base
 class A
 
-class Test1 <!UNSUPPORTED!>context(c: A)<!> constructor(firstName: String)
+class Test1 <!SYNTAX!>context(c: A)<!> constructor(firstName: String)
 
 class Test2 {
-    <!UNSUPPORTED!>context(c: A)<!>
+    <!SYNTAX!>context(c: A)<!>
     constructor() {}
 
-    <!UNSUPPORTED!>context(c: A)<!>
+    <!SYNTAX!>context(c: A)<!>
     constructor(a: String) {}
 }
 
@@ -26,7 +26,7 @@ class Test4(val a: context(A) ()-> String = {""}) {
 
 class Test5 {
     class Nested {
-        <!UNSUPPORTED!>context(c: A)<!>
+        <!SYNTAX!>context(c: A)<!>
         constructor(s: String)
     }
 }

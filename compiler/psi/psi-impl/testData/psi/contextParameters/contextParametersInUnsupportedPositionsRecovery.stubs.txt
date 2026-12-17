@@ -7,20 +7,10 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=null]
         MODIFIER_LIST[]
-          CONTEXT_PARAMETER_LIST
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=A]
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p]
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=Int]
   FUNCTION[fqName=emptyList, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=true, mayHaveContract=false, name=emptyList]
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p]
         MODIFIER_LIST[]
-          CONTEXT_PARAMETER_LIST
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=Int]
@@ -28,23 +18,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p]
         MODIFIER_LIST[]
-          CONTEXT_PARAMETER_LIST
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=true, hasValOrVar=false, isMutable=false, name=a]
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=A]
-              FUNCTION[fqName=null, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=f]
-                VALUE_PARAMETER_LIST
-                  VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=q]
-                    MODIFIER_LIST[]
-                      CONTEXT_PARAMETER_LIST
-                        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=b]
-                          TYPE_REFERENCE
-                            USER_TYPE
-                              REFERENCE_EXPRESSION[referencedName=B]
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION[referencedName=Int]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=Int]
@@ -52,17 +25,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     VALUE_PARAMETER_LIST
       VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=p]
         MODIFIER_LIST[]
-          CONTEXT_PARAMETER_LIST
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=q]
-              MODIFIER_LIST[]
-                CONTEXT_PARAMETER_LIST
-                  VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-                    TYPE_REFERENCE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION[referencedName=A]
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=Int]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=Int]
@@ -75,21 +37,11 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
               REFERENCE_EXPRESSION[referencedName=Ann]
         VALUE_ARGUMENT_LIST
           VALUE_ARGUMENT[isSpread=false]
-      CONTEXT_PARAMETER_LIST
-        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=A]
     TYPE_REFERENCE
       USER_TYPE
         REFERENCE_EXPRESSION[referencedName=Int]
   DESTRUCTURING_DECLARATION[hasInitializer=true, hasSquareBrackets=false, isFullForm=false, isVar=false]
     MODIFIER_LIST[]
-      CONTEXT_PARAMETER_LIST
-        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=A]
       ANNOTATION_ENTRY[hasValueArguments=true, shortName=Ann]
         CONSTRUCTOR_CALLEE
           TYPE_REFERENCE
@@ -102,11 +54,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     REFERENCE_EXPRESSION[referencedName=p]
   DESTRUCTURING_DECLARATION[hasInitializer=true, hasSquareBrackets=false, isFullForm=false, isVar=false]
     MODIFIER_LIST[]
-      CONTEXT_PARAMETER_LIST
-        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=A]
     TYPE_PARAMETER_LIST
       TYPE_PARAMETER[fqName=null, name=T]
         TYPE_REFERENCE
@@ -137,11 +84,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
   TYPEALIAS[classId=/AfterProperty, fqName=AfterProperty, isTopLevel=true, name=AfterProperty]
     MODIFIER_LIST[]
-      CONTEXT_PARAMETER_LIST
-        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=A]
     TYPE_REFERENCE
       USER_TYPE
         REFERENCE_EXPRESSION[referencedName=Int]
@@ -161,11 +103,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
     CLASS_BODY
       TYPEALIAS[classId=/E2.T, fqName=E2.T, isTopLevel=false, name=T]
         MODIFIER_LIST[]
-          CONTEXT_PARAMETER_LIST
-            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-              TYPE_REFERENCE
-                USER_TYPE
-                  REFERENCE_EXPRESSION[referencedName=A]
         TYPE_REFERENCE
           USER_TYPE
             REFERENCE_EXPRESSION[referencedName=Int]
@@ -257,11 +194,6 @@ FILE[kind=Facade[packageFqName=<root>, facadeFqName=ContextParametersInUnsupport
       INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
   DESTRUCTURING_DECLARATION[hasInitializer=true, hasSquareBrackets=false, isFullForm=false, isVar=false]
     MODIFIER_LIST[]
-      CONTEXT_PARAMETER_LIST
-        VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=a]
-          TYPE_REFERENCE
-            USER_TYPE
-              REFERENCE_EXPRESSION[referencedName=A]
     DESTRUCTURING_DECLARATION_ENTRY[fqName=c, isSingleUnderscore=false, isVar=false, name=c]
     DESTRUCTURING_DECLARATION_ENTRY[fqName=d, isSingleUnderscore=false, isVar=false, name=d]
     REFERENCE_EXPRESSION[referencedName=p]

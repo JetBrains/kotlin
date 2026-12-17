@@ -27,7 +27,7 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
 
     private final Stack<Boolean> newlinesEnabled = new Stack<>();
 
-    private @Nullable Map<Integer, int[]> rememberedClassModifierLists;
+    private @Nullable Map<Integer, int[]> rememberedModifierListsWithContextErrors;
 
     private final PsiBuilderImpl delegateImpl;
 
@@ -63,22 +63,22 @@ public class SemanticWhitespaceAwarePsiBuilderImpl extends PsiBuilderAdapter imp
     }
 
     @Override
-    public int @Nullable [] getContextParameterListsOfRememberedClassModifierList() {
-        return rememberedClassModifierLists != null ? rememberedClassModifierLists.get(getCurrentOffset()) : null;
+    public int @Nullable [] getContextParameterListsOfRememberedModifierList() {
+        return rememberedModifierListsWithContextErrors != null ? rememberedModifierListsWithContextErrors.get(getCurrentOffset()) : null;
     }
 
     @Override
-    public void rememberClassModifierList(int startOffset, int @NotNull [] contextParameterListOffsets) {
-        if (rememberedClassModifierLists == null) {
-            rememberedClassModifierLists = new HashMap<>();
+    public void rememberModifierListWithContextErrors(int startOffset, int @NotNull [] contextParameterListOffsets) {
+        if (rememberedModifierListsWithContextErrors == null) {
+            rememberedModifierListsWithContextErrors = new HashMap<>();
         }
-        rememberedClassModifierLists.put(startOffset, contextParameterListOffsets);
+        rememberedModifierListsWithContextErrors.put(startOffset, contextParameterListOffsets);
     }
 
     @Override
-    public void forgetClassModifierList(int startOffset) {
-        if (rememberedClassModifierLists != null) {
-            rememberedClassModifierLists.remove(startOffset);
+    public void forgetModifierListWithContextErrors(int startOffset) {
+        if (rememberedModifierListsWithContextErrors != null) {
+            rememberedModifierListsWithContextErrors.remove(startOffset);
         }
     }
 

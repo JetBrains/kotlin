@@ -2872,12 +2872,6 @@ public class SourceLikeGetOrBuildFirTestGenerated extends AbstractSourceLikeGetO
     }
 
     @Test
-    @TestMetadata("contextParameterOnErrorPrimaryConstructor.kt")
-    public void testContextParameterOnErrorPrimaryConstructor() {
-      run("contextParameterOnErrorPrimaryConstructor.kt");
-    }
-
-    @Test
     @TestMetadata("danglingContextInFunctionType.kt")
     public void testDanglingContextInFunctionType() {
       run("danglingContextInFunctionType.kt");

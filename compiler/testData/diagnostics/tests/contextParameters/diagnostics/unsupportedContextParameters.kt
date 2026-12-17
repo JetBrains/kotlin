@@ -4,15 +4,15 @@
 
 <!SYNTAX!>context(_: String)<!>
 class C {
-    <!UNSUPPORTED!>context(_: String)<!>
+    <!SYNTAX!>context(_: String)<!>
     constructor() {}
 }
 
 class C2 {
-    <!UNSUPPORTED!>context(_: String)<!>
+    <!SYNTAX!>context(_: String)<!>
     constructor() {}
 
-    <!UNSUPPORTED!>context(_: String)<!>
+    <!SYNTAX!>context(_: String)<!>
     init {
     }
 }
@@ -29,7 +29,7 @@ annotation class A
 <!SYNTAX!>context(_: String)<!>
 object O
 
-<!UNSUPPORTED!>context(_: String)<!>
+<!SYNTAX!>context(_: String)<!>
 typealias TA = Any
 
 val objectExpression = context(<!UNRESOLVED_REFERENCE!>_<!><!SYNTAX!>: String<!>)<!SYNTAX!><!> object<!SYNTAX!><!> {}
@@ -44,12 +44,12 @@ operator fun Any.setValue(thiz: Any?, metadata: Any?, value: String): Any = this
 operator fun Any.provideDelegate(thiz: Any?, metadata: Any?): Any = this
 
 var x: String = ""
-    <!UNSUPPORTED!>context(_: String)<!> get
-    <!UNSUPPORTED!>context(_: String)<!> set
+    <!SYNTAX!>context(_: String)<!> get
+    <!SYNTAX!>context(_: String)<!> set
 
 var y: String = <!PROPERTY_INITIALIZER_NO_BACKING_FIELD!>""<!>
-    <!UNSUPPORTED!>context(_: String)<!> get() = ""
-    <!UNSUPPORTED!>context(_: String)<!> set(v) {}
+    <!SYNTAX!>context(_: String)<!> get() = ""
+    <!SYNTAX!>context(_: String)<!> set(v) {}
 
 <!UNSUPPORTED!>context(_: String)<!>
 var Any.d <!DELEGATE_SPECIAL_FUNCTION_NONE_APPLICABLE!>by<!> ""
@@ -80,7 +80,7 @@ fun missingName() {}
 
 <!SYNTAX!>context(String)<!>
 class ClassWithContextReceiverSyntax {
-    <!UNSUPPORTED!>context(<!CONTEXT_PARAMETER_WITHOUT_NAME!>String<!>)<!>
+    <!SYNTAX!>context(String)<!>
     constructor() {}
 }
 
@@ -102,25 +102,25 @@ fun test(collection : Array<Pair<Int,Int>>) {
 
     <!UNSUPPORTED!>context(s: String)<!> val y = 1
 
-    when (<!UNSUPPORTED!>context(s: String)<!> val z = 1) {
+    when (<!SYNTAX!>context(s: String)<!> val z = 1) {
         else -> {}
     }
 
-    for (<!UNSUPPORTED!>context(a: String)<!> item: Int in 1..10) { }
+    for (<!SYNTAX!>context(a: String)<!> item: Int in 1..10) { }
 
-    for (<!UNSUPPORTED!>context(a: String)<!> (<!UNRESOLVED_REFERENCE!>b<!>, <!UNRESOLVED_REFERENCE!>c<!>) in collection) { }
-    for (<!UNSUPPORTED!>context(a: String)<!> [b, c] in collection) { }
+    for (<!SYNTAX!>context(a: String)<!> (<!UNRESOLVED_REFERENCE!>b<!>, <!UNRESOLVED_REFERENCE!>c<!>) in collection) { }
+    for (<!SYNTAX!>context(a: String)<!> [b, c] in collection) { }
 
-    <!UNSUPPORTED!>context(a: String)<!>
+    <!SYNTAX!>context(a: String)<!>
     val (<!NAME_BASED_DESTRUCTURING_UNDERSCORE_WITHOUT_RENAMING!>_<!>, <!UNRESOLVED_REFERENCE!>b<!>) = Pair(1, 2)
 
-    <!UNSUPPORTED!>context(a: String)<!>
+    <!SYNTAX!>context(a: String)<!>
     val [_, b2] = Pair(1, 2)
 
-    fun local(<!UNSUPPORTED!>context(a: A)<!> f: Int = 1) { }
+    fun local(<!SYNTAX!>context(a: A)<!> f: Int = 1) { }
 }
 
-class PropertyInConstructor(<!UNSUPPORTED!>context(a: String)<!> val k: Boolean = true)
+class PropertyInConstructor(<!SYNTAX!>context(a: String)<!> val k: Boolean = true)
 
 fun runWithA(block: context(String) () -> Unit) {
 }
@@ -141,31 +141,31 @@ fun localFunctionsContextParametersDisambiguation(a: Int) {
 }
 
 var withSetterParameter: String = ""
-    set(<!UNSUPPORTED!>context(a: String)<!> value) {}
+    set(<!SYNTAX!>context(a: String)<!> value) {}
 
 val withBackingField: String
-    <!UNSUPPORTED!>context(a: String)<!> <!REDUNDANT_EXPLICIT_BACKING_FIELD!>field<!> = ""
+    <!SYNTAX!>context(a: String)<!> <!REDUNDANT_EXPLICIT_BACKING_FIELD!>field<!> = ""
     <!PROPERTY_WITH_EXPLICIT_FIELD_AND_ACCESSORS!>get()<!> = field
 
-fun <<!UNSUPPORTED!>context(a: String)<!> T> typeParameter() {}
+fun <<!SYNTAX!>context(a: String)<!> T> typeParameter() {}
 
 enum class EnumWithEntry {
-    <!UNSUPPORTED!>context(a: String)<!> ENTRY
+    <!SYNTAX!>context(a: String)<!> ENTRY
 }
 
-context(a: String)
+<!SYNTAX!>context(a: String)<!>
 val <!NON_LOCAL_DESTRUCTURING_DECLARATION!>(<!UNRESOLVED_REFERENCE!>topLevelDestructuring1<!>, <!UNRESOLVED_REFERENCE!>topLevelDestructuring2<!>)<!> = Pair(1, 2)
 
 fun otherLocalPositions() {
     try {
-    } catch (<!UNSUPPORTED!>context(a: String)<!> e: Exception) {
+    } catch (<!SYNTAX!>context(a: String)<!> e: Exception) {
     }
 
-    val anonymous = fun(<!UNSUPPORTED!>context(a: String)<!> p: Int) {}
+    val anonymous = fun(<!SYNTAX!>context(a: String)<!> p: Int) {}
 }
 
 class WithNestedTypeAlias {
-    <!UNSUPPORTED!>context(_: String)<!>
+    <!SYNTAX!>context(_: String)<!>
     typealias Nested = Any
 }
 

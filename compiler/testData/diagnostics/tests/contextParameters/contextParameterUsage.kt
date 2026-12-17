@@ -3,7 +3,7 @@
 
 <!SYNTAX!>context(s: String)<!>
 class C {
-    <!UNSUPPORTED!>context(s: String)<!>
+    <!SYNTAX!>context(s: String)<!>
     constructor() {}
 
     context(s: String)

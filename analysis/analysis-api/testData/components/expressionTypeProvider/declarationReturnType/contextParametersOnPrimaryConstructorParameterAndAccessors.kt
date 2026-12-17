@@ -1,5 +1,4 @@
 // LANGUAGE: +ContextParameters
-// IGNORE_DECLARATION_RETURN_TYPE: KT-78430
 interface Logger {
     fun log(message: String)
 }
