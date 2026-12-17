@@ -1,0 +1,8 @@
+fragment main
+class Foo [sample/Foo///PointingToDeclaration/].typeParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "some doc"
+  }
+]
