@@ -441,8 +441,8 @@ public class K2JVMCompileMojo extends KotlinCompileMojoBase<K2JVMCompilerArgumen
                     jvmToolchain.jvmCompilationOperationBuilder(filterNonUniqueSources(allSources), destination);
 
             boolean isIncrementalCompilationEnabled = isIncremental();
-            // Same default as in the Kotlin Gradle plugin: generate CRI unless running on CI
-            boolean isCriGenerationRequired = generateCompilerRefIndex != null ? generateCompilerRefIndex : !CiEnvironment.isCiBuild();
+            // Same default as in the Kotlin Gradle plugin: generate CRI by default
+            boolean isCriGenerationRequired = !Boolean.FALSE.equals(generateCompilerRefIndex);
             if (Boolean.TRUE.equals(generateCompilerRefIndex) && !isIncrementalCompilationEnabled) {
                 getLog().warn("Compiler reference index generation requires incremental compilation ('kotlin.compiler.incremental=true') in Maven");
             }

@@ -5,9 +5,9 @@ reference index_ (CRI) stores this data on disk, and IntelliJ IDEA uses it to li
 
 This page covers generation through the Build Tools API (BTA), the output layout, and how to enable and verify it.
 
-**Status:** Since Kotlin 2.5.0, Gradle enables CRI generation by default when compilation runs through BTA outside CI.
-The `GENERATE_COMPILER_REF_INDEX` BTA option is available on `BaseCompilationOperation` since Kotlin 2.4.0. Since Kotlin 2.5.20, it is
-deprecated in favor of the `COMPILER_REF_INDEX` option, which also sets the output directory.
+**Status:** Gradle and Maven generate the index by default for Kotlin/JVM compilation through BTA, CI builds included (Maven also
+needs `kotlin.compiler.incremental=true`, off by default there). `GENERATE_COMPILER_REF_INDEX` is deprecated in favor of
+`COMPILER_REF_INDEX`, which also sets the output directory.
 
 ## Why a BTA-based index
 
@@ -128,33 +128,32 @@ systems such as Bazel require.
 
 ### Gradle
 
-Since Kotlin 2.5.0, generation is on by default when the compiler runs through BTA and the build is not detected as a CI build. CI detection
-covers the common environment variables, such as `CI`, `TEAMCITY_VERSION`, and `GITHUB_ACTIONS`.
+Generation is on by default for Kotlin/JVM compilation through BTA, on CI and locally alike. The feature is available since Kotlin 2.5.0.
 
-To enable generation explicitly, including on CI, add the following to `gradle.properties`:
+To override the default, set the property in `gradle.properties`:
 
 ```properties
-kotlin.compiler.generateCompilerRefIndex=true
+kotlin.compiler.generateCompilerRefIndex=false
 ```
 
-Set the property to `false` to disable generation.
+The value is a compile task input, so builds that share a remote build cache need the same value on CI and locally: keep the default
+everywhere, or set the same explicit value on both sides.
 
 If the property is `true` but compilation is not performed via the Build Tools API, the build reports the
 `GeneratingCompilerRefIndexWithoutBuildToolsApi` warning for JVM targets and produces no index.
 
 ### Maven
 
-Add both properties to `pom.xml`; Maven disables incremental compilation by default:
+Generation is on by default, but Maven disables incremental compilation by default, so enable it to get the index:
 
 ```xml
 <properties>
-  <kotlin.compiler.generateCompilerRefIndex>true</kotlin.compiler.generateCompilerRefIndex>
   <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
 </properties>
 ```
 
-Enabling generation without incremental compilation logs `Compiler reference index generation requires incremental compilation` and writes
-nothing.
+Set `kotlin.compiler.generateCompilerRefIndex` explicitly only to override the default. Setting it to `true` without incremental compilation
+logs `Compiler reference index generation requires incremental compilation` and writes nothing.
 
 ### JPS
 
@@ -208,6 +207,5 @@ To check consumption, use the IDE. The two diagnostic actions below require
 
 If no files appear, the usual causes are:
 
-* The build ran on CI, or a CI environment variable is set locally, and the property is not set explicitly.
 * The compiler did not run through BTA. Look for the `GeneratingCompilerRefIndexWithoutBuildToolsApi` warning.
 * Incremental compilation is disabled, which is the default in Maven.
