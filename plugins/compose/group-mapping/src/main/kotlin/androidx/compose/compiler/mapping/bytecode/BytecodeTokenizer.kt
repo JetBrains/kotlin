@@ -30,6 +30,22 @@ internal data class TokenizerContext(
         } catch (_: IndexOutOfBoundsException) {
             null
         }
+
+    fun previousInstructionIndex(steps: Int, startIndex: Int = index): Int? {
+        var current = startIndex
+        var remaining = steps
+        while (remaining > 0) {
+            current--
+            if (current < 0) return null
+            if (instructions.get(current).opcode >= 0) {
+                remaining--
+            }
+        }
+        return current
+    }
+
+    fun previousInstruction(steps: Int, startIndex: Int = index): AbstractInsnNode? =
+        previousInstructionIndex(steps, startIndex)?.let { instructions.get(it) }
 }
 
 
@@ -73,19 +89,18 @@ private val LineTokenizer = SingleInstructionTokenizer { instruction ->
 
 private object StartRestartGroupTokenizer : BytecodeTokenizer {
     override fun nextToken(context: TokenizerContext): Result<BytecodeToken>? {
-        val expectedLdc = context[0] ?: return null
-        val expectedMethodInsn = context[1] ?: return null
+        val expectedMethodInsn = context[0] ?: return null
 
         if (expectedMethodInsn is MethodInsnNode &&
             MethodId(expectedMethodInsn) == ComposeIds.Composer.startRestartGroup
         ) {
-            val keyValue = expectedLdc.intValueOrNull()
+            val expectedLdc = context.previousInstruction(1)
+            val keyValue = expectedLdc?.intValueOrNull()
                 ?: return tokenizerError("Failed parsing startRestartGroup token: expected key value")
 
             return Result.success(
-                StartRestartGroup(keyValue, listOf(expectedLdc, expectedMethodInsn))
+                StartRestartGroup(keyValue, listOf(expectedMethodInsn))
             )
-
         }
 
         return null
@@ -99,21 +114,13 @@ private object StartReplaceGroupTokenizer : BytecodeTokenizer {
         if (expectedMethodInsn is MethodInsnNode) {
             val method = MethodId(expectedMethodInsn)
             if (method == ComposeIds.Composer.startReplaceGroup || method == ComposeIds.Composer.startReplaceableGroup) {
-                val expectedLdc = when (context[-1]) {
-                    // Compose compiler sometimes generates the call on a different line from LDC instruction
-                    // This usually happens inside the if / else body (b/436584119)
-                    is LineNumberNode -> {
-                        if (context[-2] is LabelNode) context[-3] else context[-2]
-                    }
-                    else -> context[-1]
-                }
+                val expectedLdc = context.previousInstruction(1)
                 val keyValue = expectedLdc?.intValueOrNull()
                     ?: return tokenizerError("Failed parsing startReplaceGroup token: expected key value, got ${expectedLdc?.opcode}")
 
                 return Result.success(
-                    StartReplaceGroup(keyValue, listOf(expectedLdc, expectedMethodInsn))
+                    StartReplaceGroup(keyValue, listOf(expectedMethodInsn))
                 )
-
             }
         }
 
@@ -133,19 +140,21 @@ private object ComposableLambdaTokenizer : BytecodeTokenizer {
         val methodId = MethodId(composableLambdaInvoke)
         val composableLambda = methodId.toComposableLambda() ?: return null
 
-        val lambdaInsn = context[-composableLambda.lambdaOffset]
+        val lambdaIndex = context.previousInstructionIndex(composableLambda.lambdaOffset) ?: return null
+        val lambdaInsn = context.instructions.get(lambdaIndex)
         when (lambdaInsn) {
             is InvokeDynamicInsnNode -> {
                 val desc = JvmDescriptor.fromString(lambdaInsn.desc)
-                val capturesCount = captureInsnCount(context, -(composableLambda.lambdaOffset + 1), desc).getOrElse {
+                val keyStartIndex = capturesStartIndex(context, lambdaIndex, desc).getOrElse {
                     return Result.failure(it)
                 }
 
-                val keyOffset = composableLambda.lambdaOffset + capturesCount + composableLambda.keyOffset
-                val keyLdcInsn = context[-keyOffset]
-                val keyValue = keyLdcInsn?.intValueOrNull() ?: return tokenizerError(
-                    "Failed parsing $composableLambda: expected key value"
-                )
+                val keyValue = readKey(
+                    context = context,
+                    stepsBack = composableLambda.keyOffset,
+                    startIndex = keyStartIndex,
+                    composableLambda = composableLambda
+                ).getOrElse { return Result.failure(it) }
 
                 val handle = lambdaInsn.bsmArgs.getOrNull(1) as? Handle ?: return null
 
@@ -164,15 +173,16 @@ private object ComposableLambdaTokenizer : BytecodeTokenizer {
                 )
 
                 val desc = JvmDescriptor.fromString(lambdaInsn.desc)
-                val capturesCount = captureInsnCount(context, -(composableLambda.lambdaOffset + 1), desc).getOrElse {
+                val keyStartIndex = capturesStartIndex(context, lambdaIndex, desc).getOrElse {
                     return Result.failure(it)
                 }
 
-                val keyOffset = composableLambda.lambdaOffset + capturesCount + /* new + dup */ 2 + composableLambda.keyOffset
-                val keyLdcInsn = context[-keyOffset]
-                val keyValue = keyLdcInsn?.intValueOrNull() ?: return tokenizerError(
-                    "Failed parsing $composableLambda: expected key value"
-                )
+                val keyValue = readKey(
+                    context = context,
+                    stepsBack = /* new + dup */ 2 + composableLambda.keyOffset,
+                    startIndex = keyStartIndex,
+                    composableLambda = composableLambda
+                ).getOrElse { return Result.failure(it) }
 
                 val handle = Handle(
                     Opcodes.H_INVOKESPECIAL,
@@ -196,11 +206,12 @@ private object ComposableLambdaTokenizer : BytecodeTokenizer {
                     return tokenizerError("Failed parsing $composableLambda: expected GETSTATIC, but got ${lambdaInsn.opcode}")
                 }
 
-                val keyOffset = composableLambda.lambdaOffset + composableLambda.keyOffset
-                val keyLdcInsn = context[-keyOffset]
-                val keyValue = keyLdcInsn?.intValueOrNull() ?: return tokenizerError(
-                    "Failed parsing $composableLambda: expected key value"
-                )
+                val keyValue = readKey(
+                    context = context,
+                    stepsBack = composableLambda.keyOffset,
+                    startIndex = lambdaIndex,
+                    composableLambda = composableLambda
+                ).getOrElse { return Result.failure(it) }
 
                 val handle = Handle(
                     Opcodes.H_GETSTATIC,
@@ -219,35 +230,90 @@ private object ComposableLambdaTokenizer : BytecodeTokenizer {
                     )
                 )
             }
+            is VarInsnNode -> {
+                // R8 can spill the lambda creation to a local variable and pass ALOAD here.
+                // This only shows up in already minified code, which rarely keeps the
+                // metadata needed for a useful mapping, so skip it instead of tracing back.
+                return null
+            }
             else -> {
-                return tokenizerError("Failed parsing $composableLambda: unexpected opcode ${lambdaInsn?.opcode}.")
+                return tokenizerError("Failed parsing $composableLambda: unexpected opcode ${lambdaInsn.opcode}.")
             }
         }
     }
 
-    private fun captureInsnCount(context: TokenizerContext, capturesOffset: Int, desc: JvmDescriptor): Result<Int> {
-        var offset = capturesOffset
+    private fun readKey(
+        context: TokenizerContext,
+        stepsBack: Int,
+        startIndex: Int,
+        composableLambda: ComposeIds.Lambdas,
+    ): Result<Int> {
+        val keyValue = context.previousInstruction(stepsBack, startIndex)?.intValueOrNull()
+            ?: return tokenizerError("Failed parsing $composableLambda: expected key value")
+        return Result.success(keyValue)
+    }
+
+    private fun capturesStartIndex(
+        context: TokenizerContext,
+        lambdaIndex: Int,
+        desc: JvmDescriptor,
+    ): Result<Int> {
+        var cursor = lambdaIndex
         for (paramIndex in desc.parameters.lastIndex downTo 0) {
-            when (val insn = context[offset]) {
-                is FieldInsnNode -> offset -= 2
-                is VarInsnNode -> offset -= 1
-                else -> {
-                    if (desc.parameters[paramIndex] == "Z" && (insn is FrameNode || insn is LabelNode)) {
-                        // Kotlin generates if (field) true else false for some reason when
-                        // boolean captures are passed through suspend inline functions.
-                        // Traverse back to the last iload instruction to continue analyzing captures.
-                        while (true) {
-                            val i = context[offset--]
-                                ?: return tokenizerError("Could not find iload for boolean capture.")
-                            if (i.opcode == Opcodes.ILOAD) break
-                        }
-                    } else {
-                        return tokenizerError("Unexpected ${insn?.opcode}")
-                    }
+            cursor = previousCaptureStart(context, cursor, desc.parameters[paramIndex], paramIndex)
+                .getOrElse { return Result.failure(it) }
+        }
+        return Result.success(cursor)
+    }
+
+    private fun previousCaptureStart(
+        context: TokenizerContext,
+        captureEndIndex: Int,
+        paramType: String,
+        paramIndex: Int,
+    ): Result<Int> {
+        val captureIndex = context.previousInstructionIndex(1, captureEndIndex)
+            ?: return tokenizerError("Ran out of instructions while matching capture $paramIndex")
+        val insn = context.instructions.get(captureIndex)
+
+        // Kotlin generates `if (field) true else false` for boolean captures in suspend inline
+        // functions, leaving a FrameNode or LabelNode right after ICONST_0/ICONST_1.
+        if (paramType == "Z" && insn.isBooleanConst() && hasBranchTargetBetween(context, captureIndex, captureEndIndex)) {
+            return findBooleanCaptureIload(context, captureIndex)
+        }
+
+        return when {
+            insn is FieldInsnNode -> {
+                if (insn.opcode == Opcodes.GETSTATIC) {
+                    Result.success(captureIndex)
+                } else {
+                    // GETFIELD consumes a receiver pushed before it.
+                    val receiverIndex = context.previousInstructionIndex(1, captureIndex)
+                        ?: return tokenizerError("Ran out of instructions while matching capture $paramIndex")
+                    Result.success(receiverIndex)
                 }
             }
+            insn is VarInsnNode || insn.isConstantPush() -> Result.success(captureIndex)
+            else -> tokenizerError("Unexpected ${insn.opcode}")
         }
-        return Result.success(-(offset - capturesOffset))
+    }
+
+    private fun hasBranchTargetBetween(context: TokenizerContext, fromIndex: Int, toIndex: Int): Boolean {
+        for (i in fromIndex + 1 until toIndex) {
+            val node = context.instructions.get(i)
+            if (node is FrameNode || node is LabelNode) return true
+        }
+        return false
+    }
+
+    private fun findBooleanCaptureIload(context: TokenizerContext, startIndex: Int): Result<Int> {
+        // Traverse back to the last iload instruction to continue analyzing captures.
+        for (cursor in startIndex downTo 0) {
+            if (context.instructions.get(cursor).opcode == Opcodes.ILOAD) {
+                return Result.success(cursor)
+            }
+        }
+        return tokenizerError("Could not find iload for boolean capture.")
     }
 }
 
@@ -264,6 +330,7 @@ internal fun tokenizeBytecode(
         val count = if (nextResult != null) {
             val nextToken = nextResult.getOrElse { return Result.failure(it) }
             tokens.add(nextToken)
+            // Tokenizers match at the current instruction and record only it to advance by 1.
             nextToken.instructions.size
         } else {
             1 // Advance one instruction
@@ -273,6 +340,13 @@ internal fun tokenizeBytecode(
 
     return Result.success(tokens)
 }
+
+// ASM constant-push opcodes form a contiguous range from ACONST_NULL (1) through LDC (18).
+private fun AbstractInsnNode.isConstantPush(): Boolean =
+    opcode in Opcodes.ACONST_NULL..Opcodes.LDC
+
+private fun AbstractInsnNode.isBooleanConst(): Boolean =
+    opcode == Opcodes.ICONST_0 || opcode == Opcodes.ICONST_1
 
 private fun AbstractInsnNode.intValueOrNull(): Int? {
     if (this is LdcInsnNode) return this.cst as? Int
