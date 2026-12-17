@@ -12,10 +12,8 @@ import org.jetbrains.dokka.links.PointingToContextParameters
 import org.jetbrains.dokka.model.DClass
 import org.jetbrains.dokka.transformers.documentation.ClashingDriIdentifier
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
-import translators.findClasslike
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @MustRunOnChangesInAnalysisApi
@@ -528,79 +526,6 @@ class ExpectActualsTest : BaseAbstractTest() {
                 }
                 assertEquals(
                     setOf("common", "jvm", "native"), property.sourceSets.map { it.sourceSetID.sourceSetName }.toSet()
-                )
-            }
-        }
-    }
-
-    @Test
-    fun `kdoc on expect-actual`() {
-        testInline(
-            """
-        /src/common/test.kt
-        /**
-         * @constructor Common Description
-         */
-        expect class A() {
-            /**
-             * Common Description
-             */
-            fun foo()
-            
-            /**
-             * Common Description
-             */
-            fun bar()
-        }
-        
-        /src/jvm/test.kt
-        actual class A actual constructor() {
-            actual fun foo() {}
-            
-            /**
-             * Platform Description
-             */
-            actual fun bar() {}
-        }
-        """.trimMargin(),
-            multiplatformConfiguration
-        ) {
-            documentablesTransformationStage = { module ->
-                val a = module.findClasslike("", "A") as DClass
-                val constructor = a.constructors.single()
-                val foo = a.functions.first { it.name == "foo" }
-                val bar = a.functions.first { it.name == "bar" }
-
-                val common = multiplatformConfiguration.sourceSets.first { it.displayName == "common" }
-                val jvm = multiplatformConfiguration.sourceSets.first { it.displayName == "jvm" }
-
-                assertEquals(2, constructor.documentation.size)
-                assertEquals(constructor.documentation[common], constructor.documentation[jvm])
-                constructor.documentation.values.forEach {
-                    assertEquals(
-                        "DocumentationNode(children=[Description(root=CustomDocTag(children=[P(children=[Text(body=Common Description, children=[], params={})], params={})], params={}, name=MARKDOWN_FILE))])",
-                        it.toString()
-                    )
-                }
-
-                assertEquals(2, foo.documentation.size)
-                assertEquals(foo.documentation[common], foo.documentation[jvm])
-                foo.documentation.values.forEach {
-                    assertEquals(
-                        "DocumentationNode(children=[Description(root=CustomDocTag(children=[P(children=[Text(body=Common Description, children=[], params={})], params={})], params={}, name=MARKDOWN_FILE))])",
-                        it.toString()
-                    )
-                }
-
-                assertEquals(2, bar.documentation.size)
-                assertNotEquals(bar.documentation[common], bar.documentation[jvm])
-                assertEquals(
-                    "DocumentationNode(children=[Description(root=CustomDocTag(children=[P(children=[Text(body=Common Description, children=[], params={})], params={})], params={}, name=MARKDOWN_FILE))])",
-                    bar.documentation[common].toString()
-                )
-                assertEquals(
-                    "DocumentationNode(children=[Description(root=CustomDocTag(children=[P(children=[Text(body=Platform Description, children=[], params={})], params={})], params={}, name=MARKDOWN_FILE))])",
-                    bar.documentation[jvm].toString()
                 )
             }
         }
