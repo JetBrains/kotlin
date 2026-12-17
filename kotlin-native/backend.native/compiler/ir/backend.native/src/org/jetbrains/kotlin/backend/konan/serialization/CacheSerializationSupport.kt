@@ -244,8 +244,8 @@ internal class ClassInfoDeserializer(
         }
 
         fun getByClassId(classId: ClassId): IrClassSymbol {
-            val classIdSig = getPublicSignature(classId.packageFqName, classId.relativeClassName.asString())
-            return deserializer.linker.getSymbolAndPutIntoQueue(classIdSig, BinarySymbolData.SymbolKind.CLASS_SYMBOL) as IrClassSymbol?
+            val signature = getPublicSignature(classId.packageFqName, classId.relativeClassName.asString())
+            return deserializer.linker.getSymbolAndPutIntoQueue(signature and CLASS_SYMBOL) as IrClassSymbol?
                     ?: error("Failed to deserialize class: $classId")
         }
 
