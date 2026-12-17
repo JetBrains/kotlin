@@ -65,20 +65,7 @@
           "isError": false,
           "mappedTo": null,
           "typeParameters": [],
-          "superTypes": [
-            {
-              "kind": "classLike",
-              "qualifiers": [
-                {
-                  "name": "Base",
-                  "typeArguments": []
-                }
-              ],
-              "classLikeId": "test/Base///PointingToDeclaration/",
-              "isMarkedNullable": false,
-              "annotations": []
-            }
-          ],
+          "superTypes": [],
           "declarations": [
             "test/Child/Child/#/PointingToDeclaration/",
             "test/Child/foo/#/PointingToDeclaration/"
@@ -207,37 +194,7 @@
           "isError": false,
           "mappedTo": null,
           "typeParameters": [],
-          "superTypes": [
-            {
-              "kind": "classLike",
-              "qualifiers": [
-                {
-                  "name": "Comparable",
-                  "typeArguments": [
-                    {
-                      "kind": "type",
-                      "type": {
-                        "kind": "classLike",
-                        "qualifiers": [
-                          {
-                            "name": "Sortable",
-                            "typeArguments": []
-                          }
-                        ],
-                        "classLikeId": "test/Sortable///PointingToDeclaration/",
-                        "isMarkedNullable": false,
-                        "annotations": []
-                      },
-                      "variance": "INVARIANT"
-                    }
-                  ]
-                }
-              ],
-              "classLikeId": "kotlin/Comparable///PointingToDeclaration/",
-              "isMarkedNullable": false,
-              "annotations": []
-            }
-          ],
+          "superTypes": [],
           "declarations": [
             "test/Sortable/Sortable/#/PointingToDeclaration/",
             "test/Sortable/compareTo/#test.Sortable/PointingToDeclaration/",
@@ -267,71 +224,7 @@
           "annotations": []
         }
       },
-      "embeddedElements": {
-        "test/Base///PointingToDeclaration/": {
-          "kind": "class",
-          "name": "Base",
-          "classKind": "CLASS",
-          "isCompanion": false,
-          "isData": false,
-          "isValue": false,
-          "isFun": false,
-          "isInner": false,
-          "isExternal": false,
-          "isError": false,
-          "mappedTo": null,
-          "typeParameters": [],
-          "superTypes": [],
-          "declarations": [],
-          "visibility": "PUBLIC",
-          "modality": "OPEN",
-          "since": null,
-          "deprecated": null,
-          "annotations": []
-        },
-        "kotlin/Comparable///PointingToDeclaration/": {
-          "kind": "class",
-          "name": "Comparable",
-          "classKind": "INTERFACE",
-          "isCompanion": false,
-          "isData": false,
-          "isValue": false,
-          "isFun": false,
-          "isInner": false,
-          "isExternal": false,
-          "isError": false,
-          "mappedTo": null,
-          "typeParameters": [
-            {
-              "name": "T",
-              "isReified": false,
-              "upperBounds": [
-                {
-                  "kind": "classLike",
-                  "qualifiers": [
-                    {
-                      "name": "Any",
-                      "typeArguments": []
-                    }
-                  ],
-                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
-                  "isMarkedNullable": true,
-                  "annotations": []
-                }
-              ],
-              "variance": "IN",
-              "annotations": []
-            }
-          ],
-          "superTypes": [],
-          "declarations": [],
-          "visibility": "PUBLIC",
-          "modality": "FINAL",
-          "since": null,
-          "deprecated": null,
-          "annotations": []
-        }
-      }
+      "embeddedElements": {}
     }
   ],
   "expectActualMappings": []
