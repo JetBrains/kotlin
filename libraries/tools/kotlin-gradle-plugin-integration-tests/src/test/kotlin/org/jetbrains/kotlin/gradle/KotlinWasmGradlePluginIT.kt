@@ -1575,7 +1575,7 @@ abstract class AbstractKotlinWasmGradlePluginIT : KGPBaseTest() {
                 it.projectPath.resolve("src/wasmJsMain/kotlin/A.kt")
                     .replaceText(
                         "\"Hello, world\"",
-                        "bar()"
+                        "bar.bar()"
                     )
 
                 it.buildScriptInjection {
