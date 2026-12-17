@@ -70,7 +70,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      * [org.jetbrains.kotlin.parsing.KotlinParsing.parsePreamble]
      */
     fun convertFile(file: Node, sourceFile: KtSourceFile, linesMapping: KtSourceFileLinesMapping): FirFile {
-        if (file.toTokenId() != KotlinSyntaxNodeTypeIds.FILE) {
+        if (file.syntaxId != KotlinSyntaxNodeTypeIds.FILE) {
             //TODO throw error
             throw Exception()
         }
@@ -84,7 +84,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         context.packageFqName = FqName.ROOT
         var packageDirective: FirPackageDirective? = null
         file.forEachChildren { child ->
-            when (child.toTokenId()) {
+            when (child.syntaxId) {
                 KotlinSyntaxNodeTypeIds.FILE_ANNOTATION_LIST -> {
                     context.withContainerSymbol(fileSymbol) {
                         convertAnnotationsOnlyTo(child, fileAnnotations)
@@ -146,7 +146,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     ): FirBlockBuilder {
         val firStatements = block.forEachChildrenReturnList { node, container ->
             if (!convertOnlyFirstStatement || container.isEmpty()) {
-                when (node.toTokenId()) {
+                when (node.syntaxId) {
                     KotlinSyntaxNodeTypeIds.CLASS, KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION -> container += convertClass(node) as FirStatement
                     KotlinSyntaxNodeTypeIds.FUNCTION -> container += convertFunctionDeclaration(node)
                     KotlinSyntaxNodeTypeIds.PROPERTY -> container += convertPropertyDeclaration(node) as FirStatement
@@ -180,7 +180,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertPackageDirective(packageNode: Node): FirPackageDirective {
         var packageName: FqName = FqName.ROOT
         packageNode.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 //TODO separate logic for both expression types
                 KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION, KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> packageName = parsePackageName(it)
             }
@@ -204,7 +204,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
     private fun parsePackageParts(node: Node): List<String> {
         fun parse(node: Node): MutableList<String> {
-            if (node.toTokenId() == KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION) {
+            if (node.syntaxId == KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION) {
                 val children = node.getChildren()
 
                 if (children.size == 3) {
@@ -214,7 +214,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 }
             }
 
-            if (node.toTokenId() == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION) {
+            if (node.syntaxId == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION) {
                 return mutableListOf(node.getAsStringWithoutBacktick())
             }
 
@@ -226,7 +226,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
     private fun convertImportAlias(importAlias: Node): Pair<String, KtSourceElement>? {
         importAlias.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.IDENTIFIER -> return Pair(it.asText, it.toFirSourceElement())
             }
         }
@@ -243,7 +243,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var aliasName: String? = null
         var aliasSource: KtSourceElement? = null
         importDirective.forEachChildren { child ->
-            when (child.toTokenId()) {
+            when (child.syntaxId) {
                 KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION, KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION -> {
                     importedFqName = mutableListOf<String>()
                         .apply { collectSegments(child) }
@@ -271,7 +271,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     }
 
     private fun MutableList<String>.collectSegments(expression: Node) {
-        when (expression.toTokenId()) {
+        when (expression.syntaxId) {
             KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> add(expression.getAsStringWithoutBacktick())
             KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION -> {
                 expression.forEachChildren {
@@ -287,7 +287,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      */
     private fun convertImportDirectives(importList: Node): List<FirImport> {
         return importList.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.IMPORT_DIRECTIVE -> container += convertImportDirective(node)
             }
         }
@@ -321,11 +321,11 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
     private fun ModifierList<Node>.consume(modifierList: Node, isInClass: Boolean = false) {
         modifierList.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.ANNOTATION,
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> annotations += it
                 KotlinSyntaxNodeTypeIds.CONTEXT_PARAMETER_LIST -> contextLists += it
-                in KotlinSyntaxIdSets.MODIFIERS -> addModifier(it.toTokenId(), isInClass)
+                in KotlinSyntaxIdSets.MODIFIERS -> addModifier(it.syntaxId, isInClass)
             }
         }
     }
@@ -352,7 +352,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     }
 
     private fun convertAnnotationOrAnnotationEntryTo(node: Node, list: MutableList<in FirAnnotationCall>) {
-        when (node.toTokenId()) {
+        when (node.syntaxId) {
             KotlinSyntaxNodeTypeIds.ANNOTATION -> convertAnnotationTo(node, list)
             KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> list += convertAnnotationEntry(node)
         }
@@ -364,7 +364,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     fun convertAnnotationTo(node: Node, list: MutableList<in FirAnnotationCall>) {
         var annotationTarget: AnnotationUseSiteTarget? = null
         node.forEachChildren { child ->
-            when (child.toTokenId()) {
+            when (child.syntaxId) {
                 KotlinSyntaxNodeTypeIds.ANNOTATION_TARGET -> annotationTarget = convertAnnotationTarget(child)
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> list += convertAnnotationEntry(
                     child,
@@ -386,7 +386,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertAnnotationTarget(annotationUseSiteTarget: Node): AnnotationUseSiteTarget {
         lateinit var annotationTarget: AnnotationUseSiteTarget
         annotationUseSiteTarget.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.ALL_KEYWORD -> annotationTarget = ALL
                 KotlinSyntaxTokenIds.FIELD_KEYWORD -> annotationTarget = FIELD
                 KotlinSyntaxTokenIds.FILE_KEYWORD -> annotationTarget = FILE
@@ -415,7 +415,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var annotationUseSiteTarget: AnnotationUseSiteTarget? = null
         lateinit var constructorCalleePair: Pair<FirTypeRef, List<FirExpression>>
         node.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.ANNOTATION_TARGET -> annotationUseSiteTarget = convertAnnotationTarget(it)
                 KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE -> constructorCalleePair = convertConstructorInvocation(node)
             }
@@ -424,10 +424,10 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val name = qualifier?.name ?: Name.special("<no-annotation-name>")
         val theCalleeReference = buildSimpleNamedReference {
             source = node
-                .getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE)
-                ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.TYPE_REFERENCE)
-                ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.USER_TYPE)
-                ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION)
+                .getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE)
+                ?.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.TYPE_REFERENCE)
+                ?.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.USER_TYPE)
+                ?.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION)
                 ?.toFirSourceElement()
             this.name = name
         }
@@ -457,8 +457,8 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     }
 
     private fun Node.hasValueParameters(): Boolean {
-        return getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER_LIST).let {
-            it.isNotEmpty() && it.first().getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER).isNotEmpty()
+        return getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER_LIST).let {
+            it.isNotEmpty() && it.first().getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER).isNotEmpty()
         }
     }
 
@@ -477,7 +477,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var superTypeList: Node? = null
         var typeParameterList: Node? = null
         node.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifiers = convertModifierList(it, isInClass = true)
                 KotlinSyntaxTokenIds.IDENTIFIER -> identifier = it.asText
             }
@@ -485,14 +485,14 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
         val calculatedModifiers = modifiers ?: ModifierList()
         val className = identifier.nameAsSafeName(if (calculatedModifiers.isCompanion()) "Companion" else "")
-        val isLocalWithinParent = node.getParent()?.toTokenId() != KotlinSyntaxNodeTypeIds.CLASS_BODY && isClassLocal(node) { getParent() }
+        val isLocalWithinParent = node.parent?.syntaxId != KotlinSyntaxNodeTypeIds.CLASS_BODY && isClassLocal(node)
         val classIsExpect = calculatedModifiers.hasExpect() || context.containerIsExpect
 
         return context.withChildClassName(className, isExpect = classIsExpect, isLocalWithinParent) {
             val classSymbol = FirRegularClassSymbol(context.currentClassId)
             context.withContainerSymbol(classSymbol) {
                 node.forEachChildren {
-                    when (it.toTokenId()) {
+                    when (it.syntaxId) {
                         KotlinSyntaxTokenIds.CLASS_KEYWORD -> classKind = ClassKind.CLASS
                         KotlinSyntaxTokenIds.INTERFACE_KEYWORD -> classKind = ClassKind.INTERFACE
                         KotlinSyntaxTokenIds.OBJECT_KEYWORD -> classKind = ClassKind.OBJECT
@@ -598,7 +598,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
                         this.superTypeRefs += superTypeRefs
 
-                        val secondaryConstructors = classBody.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR)
+                        val secondaryConstructors = classBody.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR)
                         val classWrapper = ClassWrapper(
                             calculatedModifiers, classKind, this, hasSecondaryConstructor = secondaryConstructors.isNotEmpty(),
                             hasDefaultConstructor = if (primaryConstructor != null) !primaryConstructor.hasValueParameters()
@@ -658,7 +658,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                 addValueParameterAnnotations = { valueParam ->
                                     context.withContainerSymbol(symbol) {
                                         valueParam.forEachChildren { node ->
-                                            if (node.toTokenId() == KotlinSyntaxNodeTypeIds.MODIFIER_LIST) {
+                                            if (node.syntaxId == KotlinSyntaxNodeTypeIds.MODIFIER_LIST) {
                                                 buildList {
                                                     convertAnnotationsOnlyTo(node, this)
                                                 }.filterTo(annotations) {
@@ -684,7 +684,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 }
             }
         }.also {
-            if (node.getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.CLASS_BODY) {
+            if (node.parent?.syntaxId == KotlinSyntaxNodeTypeIds.CLASS_BODY) {
                 it.initContainingClassForLocalAttr()
             }
             it.initContainingScriptOrReplAttr()
@@ -694,27 +694,27 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         }
     }
 
-    private inline fun isClassLocal(classNode: Node, getParent: Node.() -> Node?): Boolean {
-        if (classNode.getParent()?.getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.SCRIPT) return false
+    private fun isClassLocal(classNode: Node): Boolean {
+        if (classNode.parent?.parent?.syntaxId == KotlinSyntaxNodeTypeIds.SCRIPT) return false
         var currentNode: Node? = classNode
         while (currentNode != null) {
-            val tokenType = currentNode.toTokenId()
-            val parent = currentNode.getParent()
-            val parentTokenType = parent?.toTokenId()
-            if (tokenType == KotlinSyntaxNodeTypeIds.PROPERTY || tokenType == KotlinSyntaxNodeTypeIds.FUNCTION) {
-                val grandParent = parent?.getParent()
-                when (parentTokenType) {
+            val syntaxId = currentNode.syntaxId
+            val parent = currentNode.parent
+            val parentSyntaxId = parent?.syntaxId
+            if (syntaxId == KotlinSyntaxNodeTypeIds.PROPERTY || syntaxId == KotlinSyntaxNodeTypeIds.FUNCTION) {
+                val grandParent = parent?.parent
+                when (parentSyntaxId) {
                     KotlinSyntaxNodeTypeIds.FILE -> return true
-                    KotlinSyntaxNodeTypeIds.CLASS_BODY if !(grandParent?.toTokenId() == KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION && grandParent.getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.OBJECT_LITERAL)
+                    KotlinSyntaxNodeTypeIds.CLASS_BODY if !(grandParent?.syntaxId == KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION && grandParent.parent?.syntaxId == KotlinSyntaxNodeTypeIds.OBJECT_LITERAL)
                         -> return true
-                    KotlinSyntaxNodeTypeIds.BLOCK if grandParent?.toTokenId() == KotlinSyntaxNodeTypeIds.SCRIPT -> return true
+                    KotlinSyntaxNodeTypeIds.BLOCK if grandParent?.syntaxId == KotlinSyntaxNodeTypeIds.SCRIPT -> return true
                 }
             }
             // NB: enum entry nested classes are considered local by FIR design (see discussion in KT-45115)
-            if (parentTokenType == KotlinSyntaxNodeTypeIds.ENUM_ENTRY) {
+            if (parentSyntaxId == KotlinSyntaxNodeTypeIds.ENUM_ENTRY) {
                 return true
             }
-            if (tokenType == KotlinSyntaxNodeTypeIds.BLOCK) {
+            if (syntaxId == KotlinSyntaxNodeTypeIds.BLOCK) {
                 return true
             }
             currentNode = parent
@@ -730,11 +730,11 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     fun convertObjectLiteral(node: Node): FirAnonymousObjectExpression {
         return context.withChildClassName(SpecialNames.ANONYMOUS, forceLocalContext = true, isExpect = false) {
             var delegatedFieldsMap: Map<Int, FirFieldSymbol>? = null
-            val objectDeclaration = node.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION).first()
+            val objectDeclaration = node.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION).first()
             val objectSource = objectDeclaration.toFirSourceElement()
             val anonymousObjectSymbol = FirAnonymousObjectSymbol(context.packageFqName)
             // Type parameters are prohibited for objects, but they are kept for the FIR checker and the Analysis API
-            val firTypeParameters = objectDeclaration.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.TYPE_PARAMETER_LIST)
+            val firTypeParameters = objectDeclaration.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.TYPE_PARAMETER_LIST)
                 ?.let { convertTypeParameters(it, emptyList(), anonymousObjectSymbol) }
                 .orEmpty()
             context.withCapturedTypeParameters(status = true, objectSource, firTypeParameters) {
@@ -751,7 +751,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     var delegateFields: List<FirField>? = null
 
                     objectDeclaration.forEachChildren { child ->
-                        when (child.toTokenId()) {
+                        when (child.syntaxId) {
                             KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                                 modifiers = convertModifierList(child)
                             }
@@ -794,7 +794,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                             modifiers ?: ModifierList(),
                             ClassKind.OBJECT,
                             this,
-                            hasSecondaryConstructor = classBody.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR).isNotEmpty(),
+                            hasSecondaryConstructor = classBody.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR).isNotEmpty(),
                             hasDefaultConstructor = false,
                             delegatedSelfTypeRef = delegatedSelfType,
                             delegatedSuperTypeRef = delegatedSuperType,
@@ -833,7 +833,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val enumSuperTypeCallEntry = mutableListOf<FirExpression>()
         var classBodyNode: Node? = null
         var superTypeCallEntry: Node? = null
-        enumEntry.getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
+        enumEntry.getChildNodeBySyntaxId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
             identifier = it.asText
         }
 
@@ -843,13 +843,13 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             symbol = FirEnumEntrySymbol(CallableId(context.currentClassId, enumEntryName))
             context.withContainerSymbol(symbol) {
                 enumEntry.forEachChildren {
-                    when (it.toTokenId()) {
+                    when (it.syntaxId) {
                         KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                             modifiers = convertModifierList(it)
                         }
                         KotlinSyntaxNodeTypeIds.INITIALIZER_LIST -> {
                             enumSuperTypeCallEntry += convertInitializerList(it)
-                            it.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY)?.let { superTypeCall ->
+                            it.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY)?.let { superTypeCall ->
                                 superTypeCallEntry = superTypeCall
                             }
                         }
@@ -867,7 +867,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                     isExpect = containingClassIsExpectClass
                 }
                 isLocal = context.inLocalContext
-                if (classWrapper.hasDefaultConstructor && enumEntry.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INITIALIZER_LIST) == null &&
+                if (classWrapper.hasDefaultConstructor && enumEntry.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.INITIALIZER_LIST) == null &&
                     modifiers.let { it == null || it.annotations.isEmpty() } && classBodyNode == null
                 ) {
                     return@buildEnumEntry
@@ -890,7 +890,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                                 modifiers ?: ModifierList(),
                                 ClassKind.ENUM_ENTRY,
                                 this,
-                                hasSecondaryConstructor = classBodyNode.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR).isNotEmpty(),
+                                hasSecondaryConstructor = classBodyNode.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR).isNotEmpty(),
                                 hasDefaultConstructor = false,
                                 delegatedSelfTypeRef = buildResolvedTypeRef {
                                     coneType = ConeClassLikeTypeImpl(
@@ -942,7 +942,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertInitializerList(initializerList: Node): List<FirExpression> {
         val firValueArguments = mutableListOf<FirExpression>()
         initializerList.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.SUPER_TYPE_CALL_ENTRY -> convertConstructorInvocation(it).apply {
                     firValueArguments += second
                 }
@@ -972,7 +972,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         classWrapper: ClassWrapper<Node>?,
         modifierLists: MutableList<Node>,
     ) {
-        when (node.toTokenId()) {
+        when (node.syntaxId) {
             KotlinSyntaxNodeTypeIds.ENUM_ENTRY -> container += convertEnumEntry(node, classWrapper!!)
             KotlinSyntaxNodeTypeIds.CLASS, KotlinSyntaxNodeTypeIds.OBJECT_DECLARATION -> container += convertClass(node)
             KotlinSyntaxNodeTypeIds.FUNCTION -> container += convertFunctionDeclaration(node) as FirDeclaration
@@ -989,7 +989,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             KotlinSyntaxNodeTypeIds.COMPANION_BLOCK -> {
                 classWrapper?.companionBlockCollector?.collect(node.toFirSourceElement(), isNested = isDirectlyInsideCompanionBlock)
                 context.withCompanionBlock {
-                    node.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.CLASS_BODY)?.let { container.addAll(convertClassBody(it, classWrapper)) }
+                    node.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.CLASS_BODY)?.let { container.addAll(convertClassBody(it, classWrapper)) }
                 }
             }
         }
@@ -1018,7 +1018,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             destructuringDeclaration.initializer,
             baseModuleData,
         ) { annotationContainer ->
-            node.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.MODIFIER_LIST)?.let {
+            node.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.MODIFIER_LIST)?.let {
                 convertAnnotationsOnlyTo(it, annotationContainer.annotations)
             }
         }
@@ -1083,7 +1083,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             var modifiersIfPresent: ModifierList<Node>? = null
             val valueParameters = mutableListOf<ValueParameter<Node>>()
             primaryConstructor?.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                         modifiersIfPresent = convertModifierList(it)
                     }
@@ -1125,7 +1125,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                             } else {
                                 delegatedConstructorSource
                                     ?.toNode()
-                                    ?.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE)
+                                    ?.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE)
                                     ?.toFirSourceElement(KtFakeSourceElementKind.DelegatingConstructorCall)
                                     ?: this@buildDelegatedConstructorCall.source
                             }
@@ -1209,7 +1209,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         return createAnonymousInitializer(anonymousInitializer, containingDeclarationSymbol, isLocal) { annotations ->
             var firBlock: FirBlock? = null
             anonymousInitializer.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> convertAnnotationsOnlyTo(it, annotations)
                     KotlinSyntaxNodeTypeIds.BLOCK -> context.withForcedLocalContext {
                         firBlock = convertBlock(it)
@@ -1268,7 +1268,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         return context.withContainerSymbol(constructorSymbol) {
             var delegatedConstructorNode: Node? = null
             secondaryConstructor.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                         modifiers = convertModifierList(it)
                     }
@@ -1346,7 +1346,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var thisKeywordPresent = false
         val firValueArguments = mutableListOf<FirExpression>()
         constructorDelegationCall.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.CONSTRUCTOR_DELEGATION_REFERENCE -> if (it.asText == "this") thisKeywordPresent = true
                 KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT_LIST -> firValueArguments += expressionConverter.convertValueArguments(it)
             }
@@ -1373,7 +1373,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             this.isThis = isThis
             val calleeKind =
                 if (isImplicit) KtFakeSourceElementKind.ImplicitConstructor else KtFakeSourceElementKind.DelegatingConstructorCall
-            val calleeSource = constructorDelegationCall.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_DELEGATION_REFERENCE)
+            val calleeSource = constructorDelegationCall.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.CONSTRUCTOR_DELEGATION_REFERENCE)
                 ?.toFirSourceElement(calleeKind)
                 ?: this@buildDelegatedConstructorCall.source?.fakeElement(calleeKind)
             calleeReference = if (isThis) {
@@ -1400,7 +1400,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var typeParametersNode: Node? = null
 
         node.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifiers = convertModifierList(it)
                 KotlinSyntaxTokenIds.IDENTIFIER -> identifier = it.asText
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> typeRefNode = it
@@ -1442,7 +1442,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 }
             }
         }.also {
-            if (node.getParent()?.toTokenId() == KotlinSyntaxNodeTypeIds.CLASS_BODY) {
+            if (node.parent?.syntaxId == KotlinSyntaxNodeTypeIds.CLASS_BODY) {
                 it.initContainingClassForLocalAttr()
             }
             if (isDirectlyInsideCompanionBlock) {
@@ -1472,11 +1472,11 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var propertyInitializer: FirExpression? = null
         var typeParameterList: Node? = null
         var fieldDeclaration: Node? = null
-        node.getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
+        node.getChildNodeBySyntaxId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
             identifier = it.asText
         }
 
-        val isLocal = isCallableLocal(node) { getParent() }
+        val isLocal = isCallableLocal(node)
         val isInsideScript = context.containingScriptSymbol != null && context.className == FqName.ROOT
         val propertyName = when {
             (isLocal || isInsideScript) && identifier == "_" -> SpecialNames.UNDERSCORE_FOR_UNUSED_VAR
@@ -1492,7 +1492,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         context.withContainerSymbol(propertySymbol, isLocal) {
             val propertySource = node.toFirSourceElement()
             node.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                         modifiers = convertModifierList(it)
                     }
@@ -1699,7 +1699,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val source = node.toFirSourceElement()
         var firExpression: FirExpression? = null
         node.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.LBRACKET -> hasSquareBrackets = true
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> if (convertAnnotations) convertAnnotationsOnlyTo(it, annotations)
                 KotlinSyntaxTokenIds.VAR_KEYWORD -> isVar = true
@@ -1736,7 +1736,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var initializerSource: KtSourceElement? = null
         var isFullForm = false
         entry.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifierList = it
                 KotlinSyntaxTokenIds.IDENTIFIER -> identifier = it.asText
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> typeReference = it
@@ -1804,7 +1804,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
         getterOrSetter.forEachChildren {
             if (it.asText == "set") isGetter = false
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.SET_KEYWORD -> isGetter = false
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                     modifiers = convertModifierList(it)
@@ -1913,10 +1913,10 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var backingFieldInitializer: FirExpression? = null
         this?.forEachChildren {
             when {
-                it.toTokenId() == KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
+                it.syntaxId == KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                     modifiers = convertModifierList(it)
                 }
-                it.toTokenId() == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> returnType = convertType(it)
+                it.syntaxId == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> returnType = convertType(it)
                 it.isExpression() -> {
                     backingFieldInitializer = expressionConverter.getAsFirExpression(it, "Should have initializer")
                 }
@@ -1980,7 +1980,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun extractRawEffects(rawContractDescription: Node, destination: MutableList<FirExpression>) {
         rawContractDescription.forEachChildren {
             val errorReason = "The contract effect is not an expression"
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.CONTRACT_EFFECT -> {
                     val effect = it.getFirstChild()
                     val expression = if (effect == null) {
@@ -2014,7 +2014,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var modifiers: ModifierList<Node>? = null
         lateinit var firValueParameter: FirValueParameter
         setterParameter.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifiers = convertModifierList(it)
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> firValueParameter =
                     convertValueParameter(it, functionSymbol, ValueParameterDeclaration.SETTER).firValueParameter
@@ -2055,11 +2055,11 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var hasEqToken = false
         var typeParameterList: Node? = null
         var outerContractDescription: FirContractDescription? = null
-        node.getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
+        node.getChildNodeBySyntaxId(KotlinSyntaxTokenIds.IDENTIFIER)?.let {
             identifier = it.asText
         }
 
-        val isLocal = isCallableLocal(node) { getParent() }
+        val isLocal = isCallableLocal(node)
         val functionSource = node.toFirSourceElement()
         val isAnonymousFunction = identifier == null && isLocal
         val functionName = identifier.nameAsSafeName()
@@ -2073,7 +2073,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         context.withContainerSymbol(functionSymbol, isLocal) {
             val target: FirFunctionTarget
             node.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> {
                         modifiers = convertModifierList(it)
                     }
@@ -2226,11 +2226,11 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         }
     }
 
-    private fun isCallableLocal(callableNode: Node, getParent: Node.() -> Node?): Boolean {
-        val parentNode = callableNode.getParent()
-        return when (parentNode?.toTokenId()) {
+    private fun isCallableLocal(callableNode: Node): Boolean {
+        val parentNode = callableNode.parent
+        return when (parentNode?.syntaxId) {
             KotlinSyntaxNodeTypeIds.FILE, KotlinSyntaxNodeTypeIds.CLASS_BODY -> false
-            KotlinSyntaxNodeTypeIds.BLOCK -> when (parentNode.getParent()?.toTokenId()) {
+            KotlinSyntaxNodeTypeIds.BLOCK -> when (parentNode.parent?.syntaxId) {
                 KotlinSyntaxNodeTypeIds.SCRIPT -> false
                 else -> true
             }
@@ -2280,13 +2280,13 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun isCallTheFirstStatement(sourceElement: KtSourceElement): Boolean =
         isCallTheFirstStatement(
             sourceElement.toNode(),
-            { it.toTokenId() },
+            { it.syntaxId },
             { it.getChildren() })
 
     private fun functionCallHasLabel(sourceElement: KtSourceElement): Boolean {
         return firstFunctionCallInBlockHasLambdaArgumentWithLabel(
             sourceElement.toNode(),
-            { it.toTokenId() },
+            { it.syntaxId },
             { it.getChildren() })
     }
 
@@ -2298,7 +2298,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         convertOnlyFirstStatement: Boolean = false,
     ): FirBlock {
         if (node == null) return buildEmptyExpressionBlock()
-        if (node.toTokenId() != KotlinSyntaxNodeTypeIds.BLOCK) {
+        if (node.syntaxId != KotlinSyntaxNodeTypeIds.BLOCK) {
             return FirSingleExpressionBlock(
                 expressionConverter.getAsFirStatement(node)
             )
@@ -2329,7 +2329,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val delegateFieldsMap = mutableMapOf<Int, FirFieldSymbol>()
         var index = 0
         delegationSpecifiers.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.SUPER_TYPE_ENTRY -> {
                     superTypeRefs += convertType(it)
                     index++
@@ -2359,7 +2359,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var firTypeRef: FirTypeRef = implicitType
         val firValueArguments = mutableListOf<FirExpression>()
         constructorInvocation.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.CONSTRUCTOR_CALLEE -> firTypeRef = convertType(it)
                 KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT_LIST -> firValueArguments += expressionConverter.convertValueArguments(it)
             }
@@ -2382,7 +2382,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         lateinit var firTypeRef: FirTypeRef
         var expressionNode: Node? = null
         explicitDelegation.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firTypeRef = convertType(it)
                 else -> if (it.isExpression()) expressionNode = it
             }
@@ -2420,7 +2420,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         containingDeclarationSymbol: FirBasedSymbol<*>
     ): List<FirTypeParameter> {
         return typeParameterList.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_PARAMETER -> container += convertTypeParameter(node, typeConstraints, containingDeclarationSymbol)
             }
         }
@@ -2431,7 +2431,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      */
     private fun convertTypeConstraints(typeConstraints: Node): List<TypeConstraint> {
         return typeConstraints.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_CONSTRAINT -> container += convertTypeConstraint(node)
             }
         }
@@ -2447,7 +2447,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
 
         val annotations = mutableListOf<FirAnnotation>()
         typeConstraint.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> {
                     annotations +=
                         convertAnnotationEntry(
@@ -2485,7 +2485,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var identifier: String? = null
         var firType: FirTypeRef? = null
         typeParameter.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> typeParameterModifiers = convertTypeParameterModifiers(it)
                 KotlinSyntaxTokenIds.IDENTIFIER -> identifier = it.asText
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = convertType(it)
@@ -2552,7 +2552,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         fun Node.typeElementSource(): KtSourceElement = if (danglingContextParameterList != null) toFirSourceElement() else typeRefSource
 
         type.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = convertType(it)
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> allTypeModifiers += convertModifierList(it)
                 KotlinSyntaxNodeTypeIds.USER_TYPE -> firType = convertUserType(it.typeElementSource(), it)
@@ -2599,7 +2599,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertIntersectionType(typeRefSource: KtSourceElement, intersectionType: Node, isNullable: Boolean): FirTypeRef {
         val children = arrayListOf<FirTypeRef>()
         intersectionType.forEachChildren {
-            if (it.toTokenId() == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
+            if (it.syntaxId == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
                 children.add(convertType(it))
             }
         }
@@ -2622,7 +2622,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     private fun convertUnionType(typeRefSource: KtSourceElement, unionType: Node, isNullable: Boolean): FirTypeRef {
         val children = arrayListOf<FirTypeRef>()
         unionType.forEachChildren {
-            if (it.toTokenId() == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
+            if (it.syntaxId == KotlinSyntaxNodeTypeIds.TYPE_REFERENCE) {
                 children.add(convertType(it))
             }
         }
@@ -2639,7 +2639,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      */
     private fun convertReceiverType(receiverType: Node): FirTypeRef {
         receiverType.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> return convertType(it)
             }
         }
@@ -2665,7 +2665,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         fun isInnerTypeNullable(): Boolean = danglingContextParameterList == null && isNullable
 
         nullableType.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> allTypeModifiers += convertModifierList(it)
                 KotlinSyntaxNodeTypeIds.USER_TYPE -> firType = convertUserType(it.innerTypeSource(), it, isInnerTypeNullable())
                 KotlinSyntaxNodeTypeIds.FUNCTION_TYPE -> firType =
@@ -2732,7 +2732,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val firTypeArguments = mutableListOf<FirTypeProjection>()
         var typeArgumentsSource: KtSourceElement? = null
         userType.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.USER_TYPE -> simpleFirUserType = convertUserType(typeRefSource, it) as? FirUserTypeRef //simple user type
                 KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> {
                     identifierSource = it.toFirSourceElement()
@@ -2782,7 +2782,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      */
     fun convertTypeArguments(typeArguments: Node, allowedUnderscoredTypeArgument: Boolean): List<FirTypeProjection> {
         return typeArguments.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_PROJECTION -> container += convertTypeProjection(node, allowedUnderscoredTypeArgument)
             }
         }
@@ -2796,7 +2796,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         lateinit var firType: FirTypeRef
         var isStarProjection = false
         typeProjection.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifiers = convertTypeArgumentModifierList(it)
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = convertType(it)
                 KotlinSyntaxTokenIds.MUL -> isStarProjection = true
@@ -2820,7 +2820,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     val FirUserTypeRef.isUnderscored: Boolean
         get() {
             val qualifierSource = qualifier.lastOrNull()?.source ?: return false
-            val text = qualifierSource.toNode().getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)?.asText
+            val text = qualifierSource.toNode().getChildNodeBySyntaxId(KotlinSyntaxTokenIds.IDENTIFIER)?.asText
             return text == "_"
         }
 
@@ -2838,7 +2838,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val parameters = mutableListOf<FirFunctionTypeParameter>()
         var contextList: Node? = null
         functionType.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.FUNCTION_TYPE_RECEIVER -> receiverTypeReference = convertReceiverType(it)
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER_LIST -> parameters += convertFunctionTypeParameters(it)
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> returnTypeReference = convertType(it)
@@ -2861,12 +2861,12 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         parameters: Node,
     ): List<FirFunctionTypeParameter> {
         return parameters.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> {
                     var name: Name? = null
                     var typeRef: FirTypeRef? = null
                     node.forEachChildren {
-                        when (it.toTokenId()) {
+                        when (it.syntaxId) {
                             KotlinSyntaxTokenIds.IDENTIFIER -> name = it.asText.nameAsSafeName()
                             KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> typeRef = convertType(it)
                         }
@@ -2892,7 +2892,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         additionalAnnotations: List<FirAnnotation> = emptyList()
     ): List<ValueParameter<Node>> {
         return valueParameters.forEachChildrenReturnList { node, container ->
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> container += convertValueParameter(
                     node,
                     functionSymbol,
@@ -2920,7 +2920,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         var firExpression: FirExpression? = null
         var destructuringDeclaration: DestructuringDeclaration? = null
         valueParameter.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.MODIFIER_LIST -> modifiers = convertModifierList(it)
                 KotlinSyntaxTokenIds.VAL_KEYWORD -> isVal = true
                 KotlinSyntaxTokenIds.VAR_KEYWORD -> isVar = true
@@ -2935,7 +2935,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         val valueParameterSymbol = FirValueParameterSymbol()
         context.withContainerSymbol(valueParameterSymbol, isLocal = !valueParameterDeclaration.isAnnotationOwner) {
             valueParameter.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = convertType(it)
                 }
             }
@@ -2999,7 +2999,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     ) {
         if (contextLists == null) return
         for (contextList in contextLists) {
-            contextList.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER).mapTo(this) { contextParameterElement ->
+            contextList.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.VALUE_PARAMETER).mapTo(this) { contextParameterElement ->
                 convertValueParameter(
                     valueParameter = contextParameterElement,
                     containingDeclarationSymbol = containingDeclarationSymbol,
@@ -3029,8 +3029,8 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             name = scriptName
             symbol = scriptSymbol
 
-            val childNodes = script.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.BLOCK)?.getChildren().orEmpty()
-                .filter { it.toTokenId() in scriptDeclarationTokensId }
+            val childNodes = script.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.BLOCK)?.getChildren().orEmpty()
+                .filter { it.syntaxId in scriptDeclarationTokensId }
 
             val scriptDeclarationsIter = childNodes.listIterator()
             context.withContainerScriptSymbol(symbol) {
@@ -3038,7 +3038,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
                 while (scriptDeclarationsIter.hasNext()) {
                     val declarationSource = scriptDeclarationsIter.next()
                     val isLast = !scriptDeclarationsIter.hasNext()
-                    when (declarationSource.toTokenId()) {
+                    when (declarationSource.syntaxId) {
                         KotlinSyntaxNodeTypeIds.SCRIPT_INITIALIZER -> {
                             val initializer = convertScriptInitializer(
                                 scriptInitializer = declarationSource,
@@ -3116,13 +3116,13 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         containingDeclarationSymbol: FirRegularClassSymbol,
         copiedDelegatedProperties: MutableMap<FirPropertySymbol, FirProperty>,
     ): List<FirElement> {
-        val childNodes = script.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.BLOCK)?.getChildren().orEmpty()
-            .filter { it.toTokenId() in scriptDeclarationTokensId }
+        val childNodes = script.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.BLOCK)?.getChildren().orEmpty()
+            .filter { it.syntaxId in scriptDeclarationTokensId }
 
         val result = mutableListOf<FirElement>()
         val modifierLists = mutableListOf<Node>()
         for (declarationSource in childNodes) {
-            when (declarationSource.toTokenId()) {
+            when (declarationSource.syntaxId) {
                 KotlinSyntaxNodeTypeIds.SCRIPT_INITIALIZER -> {
                     result += convertScriptInitializer(
                         scriptInitializer = declarationSource,
@@ -3210,13 +3210,12 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
     override val Node.selectorExpression: Node?
         get() = with(rootBuilder) { selectorExpression }
 
-    override fun Type.typeToTokenId(): SyntaxId {
-        return with(rootBuilder) { typeToTokenId() }
+    override fun Type.typeToSyntaxId(): SyntaxId {
+        return with(rootBuilder) { typeToSyntaxId() }
     }
 
-    override fun Node.getParent(): Node? {
-        return with(rootBuilder) { getParent() }
-    }
+    override val Node.parent: Node?
+        get() = with(rootBuilder) { parent }
 
     override fun Node.getChildren(): List<Node> {
         return with(rootBuilder) { getChildren() }
@@ -3229,7 +3228,7 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
         return with(rootBuilder) { isChildInParentheses()}
     }
 
-    private fun Node.isExpression(): Boolean = toTokenId().isExpression()
+    private fun Node.isExpression(): Boolean = syntaxId.isExpression()
 
     private val scriptDeclarationTokensId = SyntaxIdSet.of(
         KotlinSyntaxNodeTypeIds.CLASS, KotlinSyntaxNodeTypeIds.FUNCTION, KotlinSyntaxNodeTypeIds.PROPERTY,

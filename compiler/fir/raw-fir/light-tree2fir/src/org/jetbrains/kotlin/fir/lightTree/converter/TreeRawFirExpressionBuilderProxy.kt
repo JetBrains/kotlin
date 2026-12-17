@@ -108,7 +108,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
 
     /*****    EXPRESSIONS    *****/
     fun getAsFirStatement(node: Node, errorReason: String = ""): FirStatement {
-        return when (node.toTokenId()) {
+        return when (node.syntaxId) {
             // Always FirExpression
             KotlinSyntaxNodeTypeIds.LAMBDA_EXPRESSION -> convertLambdaExpression(node)
             KotlinSyntaxNodeTypeIds.BINARY_WITH_TYPE, KotlinSyntaxNodeTypeIds.IS_EXPRESSION -> convertBinaryWithTypeRHSExpression(node)
@@ -180,8 +180,8 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var hasArrow = false
 
         val functionSymbol = FirAnonymousFunctionSymbol()
-        lambdaExpression.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.FUNCTION_LITERAL).first().forEachChildren {
-            when (it.toTokenId()) {
+        lambdaExpression.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.FUNCTION_LITERAL).first().forEachChildren {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER_LIST -> valueParameterList += declarationBuilder.convertValueParameters(
                     valueParameters = it,
                     functionSymbol,
@@ -304,11 +304,11 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         input.add(binaryExpression)
         while (input.isNotEmpty()) {
             val node = input.pop()
-            when (node?.toTokenId()) {
+            when (node?.syntaxId) {
                 KotlinSyntaxNodeTypeIds.BINARY_EXPRESSION -> {
                     val [leftNode, operationReference, rightNode] = extractBinaryExpression(node)
 
-                    if (operationReference.getOperationTokenId() != KotlinSyntaxTokenIds.PLUS) {
+                    if (operationReference.getOperationSyntaxId() != KotlinSyntaxTokenIds.PLUS) {
                         return null
                     }
 
@@ -316,7 +316,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     input.add(rightNode)
                 }
                 else -> {
-                    if (node?.toTokenId() != KotlinSyntaxNodeTypeIds.STRING_TEMPLATE) {
+                    if (node?.syntaxId != KotlinSyntaxNodeTypeIds.STRING_TEMPLATE) {
                         return null
                     } else {
                         output.add(node)
@@ -352,7 +352,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var op: Node? = null
         var right: Node? = null
         binaryExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE -> {
                     op = it
                 }
@@ -372,7 +372,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         val [leftArgNode, operationReference, rightArgNode] = extractBinaryExpression(binaryExpression)
         val operationReferenceSource = operationReference.toFirSourceElement()
         val operationTokenName = operationReference.asText
-        val operationToken = operationReference.getOperationTokenId()
+        val operationToken = operationReference.getOperationSyntaxId()
         val baseSource = binaryExpression.toFirSourceElement()
         if (operationToken == KotlinSyntaxTokenIds.IDENTIFIER) {
             context.calleeNamesForLambda += operationTokenName.nameAsSafeName()
@@ -426,7 +426,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     firOperation,
                     leftArgAsFir.annotations,
                     rightArgNode,
-                    leftArgNode?.toTokenId()?.let { it in unwrappableTokenTypes } == true,
+                    leftArgNode?.syntaxId?.let { it in unwrappableTokenTypes } == true,
                 ) {
                     getAsFirExpression<FirExpression>(
                         this,
@@ -527,7 +527,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var leftArgAsFir: FirExpression? = null
         lateinit var firType: FirTypeRef
         binaryExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE -> operationReference = it
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = declarationBuilder.convertType(it)
                 else -> if (it.isExpression()) leftArgAsFir = getAsFirExpression(it, "No left operand")
@@ -536,7 +536,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
 
         return buildTypeOperatorCall {
             source = binaryExpression.toFirSourceElement()
-            operation = ktTokenToFirOperationMap.getValue(operationReference.getOperationTokenId())
+            operation = ktTokenToFirOperationMap.getValue(operationReference.getOperationSyntaxId())
             conversionTypeRef = firType
             argumentList = buildUnaryArgumentList(
                 leftArgAsFir ?: buildErrorExpression(binaryExpression.toFirSourceElement(), ConeSyntaxDiagnostic("No left operand"))
@@ -553,14 +553,14 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var labelSource: KtSourceElement? = null
         var forbiddenLabelKind: ForbiddenLabelKind? = null
 
-        val isRepetitiveLabel = labeledExpression.getLabeledExpression()?.toTokenId() == KotlinSyntaxNodeTypeIds.LABELED_EXPRESSION
+        val isRepetitiveLabel = labeledExpression.getLabeledExpression()?.syntaxId == KotlinSyntaxNodeTypeIds.LABELED_EXPRESSION
 
         labeledExpression.forEachChildren {
             context.setNewLabelUserNode(it)
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.LABEL_QUALIFIER -> {
                     val name = it.asText.dropLast(1)
-                    labelSource = it.getChildNodesByTokenId(KotlinSyntaxNodeTypeIds.LABEL).single().toFirSourceElement()
+                    labelSource = it.getChildNodesBySyntaxId(KotlinSyntaxNodeTypeIds.LABEL).single().toFirSourceElement()
                     context.addNewLabel(buildLabel(name, labelSource))
                     forbiddenLabelKind = getForbiddenLabelKind(name, isRepetitiveLabel)
                 }
@@ -590,7 +590,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var argument: Node? = null
         lateinit var operationReference: Node
         unaryExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE -> {
                     operationReference = it
                 }
@@ -598,7 +598,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
             }
         }
 
-        val operationToken = operationReference.getOperationTokenId()
+        val operationToken = operationReference.getOperationSyntaxId()
         val conventionCallName = ktTokenToUnaryOperationNameMap[operationToken]
         return when {
             operationToken == KotlinSyntaxTokenIds.EXCLEXCL -> {
@@ -621,7 +621,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                         operationReference,
                         argument,
                         callName = conventionCallName,
-                        prefix = unaryExpression.toTokenId() == KotlinSyntaxNodeTypeIds.PREFIX_EXPRESSION
+                        prefix = unaryExpression.syntaxId == KotlinSyntaxNodeTypeIds.PREFIX_EXPRESSION
                     ) { getAsFirExpression(this) }
                 }
                 val receiver = getAsFirExpression<FirExpression>(argument, "No operand", sourceWhenInvalidExpression = unaryExpression)
@@ -648,7 +648,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var firExpression: FirStatement? = null
         val firAnnotationList = mutableListOf<FirAnnotation>()
         annotatedExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.ANNOTATION -> declarationBuilder.convertAnnotationTo(it, firAnnotationList)
                 KotlinSyntaxNodeTypeIds.ANNOTATION_ENTRY -> firAnnotationList += declarationBuilder.convertAnnotationEntry(it)
                 KotlinSyntaxNodeTypeIds.BLOCK -> firExpression = declarationBuilder.convertBlockExpression(it)
@@ -697,7 +697,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var errorArgumentListNode: Node? = null
 
         for (child in callableReferenceExpression.getChildren()) {
-            when (child.toTokenId()) {
+            when (child.syntaxId) {
                 KotlinSyntaxTokenIds.COLONCOLON -> isReceiver = false
                 KotlinSyntaxTokenIds.QUEST -> hasQuestionMarkAtLhs = true
 
@@ -705,7 +705,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                 // inside an ERROR_ELEMENT child of the callable reference expression
                 BasicSyntaxElementTypeIds.ERROR_ELEMENT -> {
                     for (errorChild in child.getChildren()) {
-                        if (errorChild.toTokenId() == KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT_LIST) {
+                        if (errorChild.syntaxId == KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT_LIST) {
                             errorArgumentListNode = errorChild
                             break
                         }
@@ -746,7 +746,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var firSelector: FirExpression? = null
         var firReceiver: FirExpression? = null //before dot
         dotQualifiedExpression.forEachChildren {
-            when (val tokenType = it.toTokenId()) {
+            when (val syntaxId = it.syntaxId) {
                 KotlinSyntaxTokenIds.DOT -> isSelector = true
                 KotlinSyntaxTokenIds.SAFE_ACCESS -> {
                     kind = FirSafeCallKind.NullSafe
@@ -760,10 +760,10 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     val firExpression =
                         getAsFirExpression<FirExpression>(it, "Incorrect ${if (isSelector) "selector" else "receiver"} expression")
                     if (isSelector) {
-                        val callExpressionCallee = if (tokenType == KotlinSyntaxNodeTypeIds.CALL_EXPRESSION) it.getFirstChildExpressionUnwrapped() else null
+                        val callExpressionCallee = if (syntaxId == KotlinSyntaxNodeTypeIds.CALL_EXPRESSION) it.getFirstChildExpressionUnwrapped() else null
                         firSelector =
-                            if (tokenType == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION ||
-                                (tokenType == KotlinSyntaxNodeTypeIds.CALL_EXPRESSION && callExpressionCallee?.toTokenId() != KotlinSyntaxNodeTypeIds.LAMBDA_EXPRESSION)
+                            if (syntaxId == KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION ||
+                                (syntaxId == KotlinSyntaxNodeTypeIds.CALL_EXPRESSION && callExpressionCallee?.syntaxId != KotlinSyntaxNodeTypeIds.LAMBDA_EXPRESSION)
                             ) {
                                 firExpression
                             } else {
@@ -828,7 +828,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var superNode: Node? = null
         callSuffix.forEachChildren { child ->
             fun process(node: Node) {
-                when (node.toTokenId()) {
+                when (node.syntaxId) {
                     KotlinSyntaxNodeTypeIds.REFERENCE_EXPRESSION -> {
                         name = node.asText
                     }
@@ -863,8 +863,8 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         // TODO(KT-22765) drop workaround when suspend modifier for lambdas is implemented
         if (imitateLambdaSuspendModifier &&
             name == StandardClassIds.Callables.suspend.callableName.identifier &&
-            !callSuffix.getParent().let { it != null && it.selectorExpression == callSuffix && it.receiverExpression != null } &&
-            valueArguments.singleOrNull()?.toTokenId() == KotlinSyntaxNodeTypeIds.LAMBDA_ARGUMENT &&
+            !callSuffix.parent.let { it != null && it.selectorExpression == callSuffix && it.receiverExpression != null } &&
+            valueArguments.singleOrNull()?.syntaxId == KotlinSyntaxNodeTypeIds.LAMBDA_ARGUMENT &&
             firTypeArguments.isEmpty()
         ) {
             valueArguments.single().getFirstChild()?.let {
@@ -939,14 +939,14 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         return children.toInterpolatingCall(
             stringTemplate,
             convertTemplateEntry = { convertShortOrLongStringTemplate(it) },
-            prefix = { children.firstOrNull { it.toTokenId() == KotlinSyntaxNodeTypeIds.STRING_INTERPOLATION_PREFIX }?.asText ?: "" }
+            prefix = { children.firstOrNull { it.syntaxId == KotlinSyntaxNodeTypeIds.STRING_INTERPOLATION_PREFIX }?.asText ?: "" }
         )
     }
 
     private fun Node?.convertShortOrLongStringTemplate(errorReason: String): Collection<FirExpression> {
         val firExpressions = mutableListOf<FirExpression>()
         this?.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.LONG_TEMPLATE_ENTRY_START, KotlinSyntaxTokenIds.LONG_TEMPLATE_ENTRY_END, KotlinSyntaxTokenIds.SHORT_TEMPLATE_ENTRY_START -> return@forEachChildren
                 else -> if (it.isExpression()) firExpressions.add(getAsFirExpression(it, errorReason))
             }
@@ -971,7 +971,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         val whenEntryNodes = mutableListOf<Node>()
         val whenEntries = mutableListOf<WhenEntry<Node>>()
         whenExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.PROPERTY -> {
                     subjectVariable = (declarationBuilder.convertPropertyDeclaration(it) as FirVariable).let { variable ->
                         buildProperty {
@@ -1080,7 +1080,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var guard: FirExpression? = null
         var shouldBindSubject = false
         whenEntry.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.WHEN_CONDITION_EXPRESSION -> conditions += convertWhenConditionExpression(it, subjectVariable)
                 KotlinSyntaxNodeTypeIds.WHEN_CONDITION_IN_RANGE -> {
                     (val condition = expression, val shouldBind = shouldBindSubject) = convertWhenConditionInRange(it, subjectVariable)
@@ -1112,7 +1112,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     ): FirExpression {
         var firExpression: FirExpression? = null
         whenCondition.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "No expression in condition with expression")
             }
         }
@@ -1148,8 +1148,8 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var firExpression: FirExpression? = null
         var conditionSource: KtSourceElement? = null
         whenCondition.forEachChildren {
-            when (it.toTokenId()) {
-                KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE if it.getOperationTokenId() == KotlinSyntaxTokenIds.NOT_IN -> {
+            when (it.syntaxId) {
+                KotlinSyntaxNodeTypeIds.OPERATION_REFERENCE if it.getOperationSyntaxId() == KotlinSyntaxTokenIds.NOT_IN -> {
                     conditionSource = it.toFirSourceElement()
                     isNegate = true
                 }
@@ -1183,7 +1183,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         lateinit var firOperation: FirOperation
         var firType: FirTypeRef? = null
         whenCondition.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> firType = declarationBuilder.convertType(it)
                 KotlinSyntaxTokenIds.IS_KEYWORD -> firOperation = FirOperation.IS
                 KotlinSyntaxTokenIds.NOT_IS -> firOperation = FirOperation.NOT_IS
@@ -1235,7 +1235,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var firExpression: FirExpression? = null
         val indices: MutableList<FirExpression> = mutableListOf()
         arrayAccess.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.INDICES -> indices += convertIndices(it)
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "No array expression")
             }
@@ -1243,7 +1243,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         val getArgument = context.arraySetArgument.remove(arrayAccess)
         return buildFunctionCall {
             val isGet = getArgument == null
-            source = (if (isGet) arrayAccess else arrayAccess.getParent()!!).toFirSourceElement()
+            source = (if (isGet) arrayAccess else arrayAccess.parent!!).toFirSourceElement()
             calleeReference = buildSimpleNamedReference {
                 source = arrayAccess.toFirSourceElement().fakeElement(KtFakeSourceElementKind.ArrayAccessNameReference)
                 name = if (isGet) OperatorNameConventions.GET else OperatorNameConventions.SET
@@ -1329,7 +1329,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
             // For break/continue in the do-while loop condition, prepare the loop target first so that it can refer to the same loop.
             target = prepareTarget(doWhileLoop)
             doWhileLoop.forEachChildren {
-                when (it.toTokenId()) {
+                when (it.syntaxId) {
                     KotlinSyntaxNodeTypeIds.BODY -> block = it
                     KotlinSyntaxNodeTypeIds.CONDITION -> firCondition = getAsFirExpression(it, "No condition in do-while loop")
                 }
@@ -1349,7 +1349,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var block: Node? = null
         var firCondition: FirExpression? = null
         whileLoop.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.BODY -> block = it
                 KotlinSyntaxNodeTypeIds.CONDITION -> firCondition = getAsFirExpression(it, "No condition in while loop")
             }
@@ -1375,7 +1375,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var rangeExpression: FirExpression? = null
         var blockNode: Node? = null
         forLoop.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER -> parameter = declarationBuilder.convertValueParameter(it, null, ValueParameterDeclaration.FOR_LOOP)
                 KotlinSyntaxNodeTypeIds.LOOP_RANGE -> rangeExpression = getAsFirExpression(it, "No range in for loop")
                 KotlinSyntaxNodeTypeIds.BODY -> blockNode = it
@@ -1424,7 +1424,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
                     source = blockNode?.toFirSourceElement()
                     val valueParameter = parameter ?: return@block
                     val multiDeclaration = valueParameter.destructuringDeclaration
-                    val quotedName = valueParameter.source.toNode().getChildNodeByTokenId(KotlinSyntaxTokenIds.IDENTIFIER)?.asText
+                    val quotedName = valueParameter.source.toNode().getChildNodeBySyntaxId(KotlinSyntaxTokenIds.IDENTIFIER)?.asText
                     val firLoopParameter = generateTemporaryVariable(
                         baseModuleData,
                         valueParameter.source,
@@ -1478,10 +1478,10 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var firBlock: FirBlock? = null
         var firStatement: FirStatement? = null
         body?.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.BLOCK -> firBlock = declarationBuilder.convertBlockExpression(it)
                 KotlinSyntaxNodeTypeIds.ANNOTATED_EXPRESSION -> {
-                    if (it.getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.BLOCK) != null) {
+                    if (it.getChildNodeBySyntaxId(KotlinSyntaxNodeTypeIds.BLOCK) != null) {
                         firBlock = getAsFirExpression(it)
                     } else {
                         firStatement = getAsFirStatement(it)
@@ -1503,7 +1503,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         val catchClauses = mutableListOf<Triple<ValueParameter<Node>?, FirBlock, KtSourceElement>>()
         var finallyBlock: FirBlock? = null
         tryExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.BLOCK -> tryBlock = declarationBuilder.convertBlock(it)
                 KotlinSyntaxNodeTypeIds.CATCH -> convertCatchClause(it)?.also { oneClause -> catchClauses += oneClause }
                 KotlinSyntaxNodeTypeIds.FINALLY -> finallyBlock = convertFinally(it)
@@ -1545,7 +1545,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var blockNode: Node? = null
         var emptyValueParameterList = false
         catchClause.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_PARAMETER_LIST -> valueParameter = declarationBuilder.convertValueParameters(
                     valueParameters = it,
                     FirAnonymousFunctionSymbol(),
@@ -1566,7 +1566,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     private fun convertFinally(finallyExpression: Node): FirBlock {
         var blockNode: Node? = null
         finallyExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.BLOCK -> blockNode = it
             }
         }
@@ -1614,7 +1614,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var thenBlock: Node? = null
         var elseBlock: Node? = null
         ifExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.CONDITION -> firCondition = getAsFirExpression(it, "If statement should have condition")
                 KotlinSyntaxNodeTypeIds.THEN -> thenBlock = it
                 KotlinSyntaxNodeTypeIds.ELSE -> elseBlock = it
@@ -1625,21 +1625,21 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
 
     private val Node.usedAsExpression: Boolean
         get() {
-            var parent = getParent() ?: return true
-            while (parent.toTokenId() == KotlinSyntaxNodeTypeIds.ANNOTATED_EXPRESSION ||
-                parent.toTokenId() == KotlinSyntaxNodeTypeIds.LABELED_EXPRESSION
+            var parent = this.parent ?: return true
+            while (parent.syntaxId == KotlinSyntaxNodeTypeIds.ANNOTATED_EXPRESSION ||
+                parent.syntaxId == KotlinSyntaxNodeTypeIds.LABELED_EXPRESSION
             ) {
-                parent = parent.getParent() ?: return true
+                parent = parent.parent ?: return true
             }
-            val parentTokenType = parent.toTokenId()
-            return when (parentTokenType) {
+            val parentSyntaxId = parent.syntaxId
+            return when (parentSyntaxId) {
                 KotlinSyntaxNodeTypeIds.BLOCK -> parent.getLastChildExpression() == this && parent.usedAsExpression
                 KotlinSyntaxNodeTypeIds.TRY, KotlinSyntaxNodeTypeIds.CATCH -> parent.usedAsExpression
-                KotlinSyntaxNodeTypeIds.THEN, KotlinSyntaxNodeTypeIds.ELSE, KotlinSyntaxNodeTypeIds.WHEN_ENTRY -> parent.getParent()?.usedAsExpression ?: true
+                KotlinSyntaxNodeTypeIds.THEN, KotlinSyntaxNodeTypeIds.ELSE, KotlinSyntaxNodeTypeIds.WHEN_ENTRY -> parent.parent?.usedAsExpression ?: true
                 KotlinSyntaxNodeTypeIds.CLASS_INITIALIZER, KotlinSyntaxNodeTypeIds.SCRIPT_INITIALIZER, KotlinSyntaxNodeTypeIds.SECONDARY_CONSTRUCTOR, KotlinSyntaxNodeTypeIds.FUNCTION_LITERAL, KotlinSyntaxNodeTypeIds.FINALLY -> false
-                KotlinSyntaxNodeTypeIds.FUNCTION, KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR -> parent.getChildren().any { it.toTokenId() == KotlinSyntaxTokenIds.EQ }
+                KotlinSyntaxNodeTypeIds.FUNCTION, KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR -> parent.getChildren().any { it.syntaxId == KotlinSyntaxTokenIds.EQ }
                 KotlinSyntaxNodeTypeIds.DOT_QUALIFIED_EXPRESSION -> parent.getFirstChild() == this
-                KotlinSyntaxNodeTypeIds.BODY -> when (parent.getParent()?.toTokenId()) {
+                KotlinSyntaxNodeTypeIds.BODY -> when (parent.parent?.syntaxId) {
                     KotlinSyntaxNodeTypeIds.FOR, KotlinSyntaxNodeTypeIds.WHILE, KotlinSyntaxNodeTypeIds.DO_WHILE -> false
                     else -> true
                 }
@@ -1655,7 +1655,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     private fun convertLoopJump(jump: Node): FirLoopJump {
         var isBreak = true
         jump.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxTokenIds.CONTINUE_KEYWORD -> isBreak = false
                 //BREAK -> isBreak = true
             }
@@ -1676,7 +1676,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var labelName: String? = null
         var firExpression: FirExpression? = null
         returnExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.LABEL_QUALIFIER -> labelName = it.getAsStringWithoutBacktick().replace("@", "")
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "Incorrect return expression")
             }
@@ -1735,7 +1735,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         val label: String? = superExpression.getLabelName()
         var superTypeRef: FirTypeRef = implicitType
         superExpression.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.TYPE_REFERENCE -> superTypeRef = declarationBuilder.convertType(it)
             }
         }
@@ -1757,7 +1757,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     fun convertValueArguments(valueArguments: Node): List<FirExpression> {
         return valueArguments.forEachChildrenReturnList { node, container ->
             @Suppress("IncorrectFormatting")
-            when (node.toTokenId()) {
+            when (node.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT -> container += convertValueArgument(node)
                 KotlinSyntaxNodeTypeIds.LAMBDA_EXPRESSION,
                 KotlinSyntaxNodeTypeIds.LABELED_EXPRESSION,
@@ -1779,7 +1779,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         var isSpread = false
         var firExpression: FirExpression? = null
         valueArgument.forEachChildren {
-            when (it.toTokenId()) {
+            when (it.syntaxId) {
                 KotlinSyntaxNodeTypeIds.VALUE_ARGUMENT_NAME -> identifier = it.asText
                 KotlinSyntaxTokenIds.MUL -> isSpread = true
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "Argument is absent")
@@ -1802,7 +1802,7 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         }
     }
 
-    private fun Node.isExpression(): Boolean = toTokenId().isExpression()
+    private fun Node.isExpression(): Boolean = syntaxId.isExpression()
 
     override fun Node.toFirSourceElement(kind: KtFakeSourceElementKind?): KtSourceElement {
         return with(rootBuilder) { toFirSourceElement(kind) }
@@ -1822,8 +1822,8 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
     override val Node.selectorExpression: Node?
         get() = with(rootBuilder) { selectorExpression }
 
-    override fun Type.typeToTokenId(): SyntaxId {
-        return with(rootBuilder) { typeToTokenId() }
+    override fun Type.typeToSyntaxId(): SyntaxId {
+        return with(rootBuilder) { typeToSyntaxId() }
     }
 
     override fun convertScript(
@@ -1835,9 +1835,8 @@ class TreeRawFirExpressionBuilderProxy<Node : Any, Type : Any>(
         TODO("Not yet implemented")
     }
 
-    override fun Node.getParent(): Node? {
-        return with(rootBuilder) { getParent() }
-    }
+    override val Node.parent: Node?
+        get() = with(rootBuilder) { parent }
 
     override fun Node.getChildren(): List<Node> {
         return with(rootBuilder) { getChildren() }

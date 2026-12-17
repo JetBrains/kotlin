@@ -45,7 +45,7 @@ abstract class AbstractLightTreeRawFirBuilder(
         get() = this.tokenType
 
     @OptIn(KtImplementationDetail::class)
-    override fun IElementType.typeToTokenId(): SyntaxId = syntaxId()
+    override fun IElementType.typeToSyntaxId(): SyntaxId = syntaxId()
 
     override val LighterASTNode.asText: String
         get() = this.toString()
@@ -54,7 +54,6 @@ abstract class AbstractLightTreeRawFirBuilder(
         return getChildren(tree)
     }
 
-    override fun LighterASTNode.getParent(): LighterASTNode? {
-        return tree.getParent(this)
-    }
+    override val LighterASTNode.parent: LighterASTNode?
+        get() = tree.getParent(this)
 }
