@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.addJavaLangDeprecatedAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.createJvmIrBuilder
 import org.jetbrains.kotlin.backend.jvm.ir.replaceThisByStaticReference
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.builders.declarations.addField
 import org.jetbrains.kotlin.ir.declarations.*
@@ -29,6 +30,9 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
  * Moves and/or copies companion object fields to static fields of companion's owner.
  */
 internal class MoveOrCopyCompanionObjectFieldsLowering(val context: JvmBackendContext) : ClassLoweringPass {
+    override val requiresLocalClassLowering: Boolean =
+        !context.config.languageVersionSettings.supportsFeature(LanguageFeature.ForbidCompanionInLocalInnerClass)
+
     override fun lower(irClass: IrClass) {
         if (irClass.isNonCompanionObject) {
             irClass.handle()

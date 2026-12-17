@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.ClassLoweringPass
+import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.ir.moveBodyTo
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
  * of any other code in this interface and redirects calls to the interface to the DefaultImpls, if functions were moved completely.
  */
 @PhasePrerequisites(JvmDefaultParameterInjector::class)
-internal class InterfaceLowering(val context: JvmBackendContext) : IrElementTransformerVoid(), ClassLoweringPass {
+internal class InterfaceLowering(val context: JvmBackendContext) : IrElementTransformerVoid(), NonLocalClassLoweringPass {
     private val removedFunctions = hashMapOf<IrSimpleFunctionSymbol, IrSimpleFunctionSymbol?>()
 
     override fun lower(irClass: IrClass) {
@@ -288,4 +288,3 @@ internal class InterfaceLowering(val context: JvmBackendContext) : IrElementTran
 fun IrField.belongsToDefaultImpls(context: JvmBackendContext): Boolean =
     (!context.config.jvmDefaultMode.isEnabled && origin == JvmLoweredDeclarationOrigin.GENERATED_PROPERTY_REFERENCE) ||
             origin == JvmLoweredDeclarationOrigin.GENERATED_ASSERTION_ENABLED_FIELD
-
