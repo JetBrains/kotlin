@@ -8,14 +8,13 @@ package org.jetbrains.kotlin.backend.jvm
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.suspendFunctionOriginal
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
-import org.jetbrains.kotlin.codegen.state.md5base64
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
 
-fun IrFunction.computeUnionTypeMangleSuffix(typeMapper: IrTypeMapper, mangleReturnType: Boolean): String? {
+fun IrFunction.computeUnionTypeSignatureForMangling(typeMapper: IrTypeMapper, mangleReturnType: Boolean): String? {
     val parameters = nonDispatchParameters
     val returnType = suspendFunctionOriginal().returnType.takeIf { mangleReturnType && it.isUnion }
 
@@ -30,13 +29,13 @@ fun IrFunction.computeUnionTypeMangleSuffix(typeMapper: IrTypeMapper, mangleRetu
         }
     }
 
-    return md5base64(buildString {
+    return buildString {
         parameters.forEach { appendType(it.type) }
         returnType?.let {
             append(':')
             appendType(it)
         }
-    })
+    }
 }
 
 fun IrFunction.unionTypeShouldBeHiddenButNotMangled() =

@@ -60,27 +60,29 @@ object InlineClassAbi {
         mangleReturnTypes: Boolean,
         useOldInlineClassMangleRules: Boolean,
     ): String? {
-        val forInlineClasses = hashSuffixForInlineClasses(
+        val forInlineClasses = computeInlineClassSignatureForMangling(
             useOldInlineClassMangleRules,
             irFunction.nonDispatchParameters.map { it.type },
             irFunction.returnType.takeIf { mangleReturnTypes && irFunction.hasInlineClassMangledReturnType },
             irFunction.isSuspend,
         )
 
-        val forUnionTypes = irFunction.computeUnionTypeMangleSuffix(
+        val forUnionTypes = irFunction.computeUnionTypeSignatureForMangling(
             typeMapper,
             mangleReturnTypes,
         )
 
         return when {
-            forInlineClasses != null && forUnionTypes != null -> "$forInlineClasses-$forUnionTypes"
-            forInlineClasses != null && forUnionTypes == null -> forInlineClasses
-            forInlineClasses == null && forUnionTypes != null -> forUnionTypes
-            else -> null
+            forInlineClasses == null && forUnionTypes == null -> null
+            forInlineClasses != null && forUnionTypes == null -> md5base64(forInlineClasses)
+            else -> md5base64(buildString {
+                if (forInlineClasses != null) append("IC:$forInlineClasses\n")
+                if (forUnionTypes != null) append("U:$forUnionTypes\n")
+            })
         }
     }
 
-    private fun hashSuffixForInlineClasses(
+    private fun computeInlineClassSignatureForMangling(
         useOldMangleRules: Boolean,
         valueParameters: List<IrType>,
         returnType: IrType?,
@@ -98,7 +100,7 @@ object InlineClassAbi {
             else
                 valueParameters.map { it.asInfoForMangling() },
             returnType?.asInfoForMangling()
-        )?.let(::md5base64)
+        )
 
     private fun IrType.asInfoForMangling(): InfoForMangling =
         InfoForMangling(
