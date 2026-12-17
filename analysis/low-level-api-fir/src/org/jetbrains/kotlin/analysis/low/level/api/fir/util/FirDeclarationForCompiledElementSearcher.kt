@@ -160,7 +160,7 @@ internal class FirDeclarationForCompiledElementSearcher(private val session: LLF
             )
 
             val contextParameter = if (param.name == null) {
-                // Context parameters without names, such as the context receivers of a constructor, have the same name, so only their
+                // Context parameters without names, such as legacy context receivers, have the same name, so only their
                 // positions tell them apart
                 val contextParameterList = param.parent as KtContextParameterList
                 contextParameters.getOrNull(contextParameterList.contextParameters.indexOf(param))

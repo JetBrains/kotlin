@@ -148,11 +148,15 @@ fun deserializeClassToSymbol(
             }
         )
 
-        addDeclarations(
-            classProto.constructorList.map {
-                classDeserializer.loadConstructor(it, classProto, this)
-            }
-        )
+        // The context receivers of a class compiled with them are parameters of its constructors, which a constructor can't
+        // declare, so such constructors can't be called
+        if (classProto.contextReceiverTypes(context.typeTable).isEmpty()) {
+            addDeclarations(
+                classProto.constructorList.map {
+                    classDeserializer.loadConstructor(it, classProto, this)
+                }
+            )
+        }
 
         fun createNestedClassId(nameId: Int): ClassId {
             return classId.createNestedClassId(Name.identifier(nameResolver.getString(nameId)))

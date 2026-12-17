@@ -1,9 +1,19 @@
-compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:27:21: error: overload resolution ambiguity between candidates:
-context(Logger) constructor(): WithContextReceivers
-context(Logger) constructor(x: Int): WithContextReceivers
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:21:19: error: resolution to the classifier 'class WithContextReceivers : Any' is not appropriate here.
+    val primary = WithContextReceivers(1)
+                  ^^^^^^^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:22:21: error: resolution to the classifier 'class WithContextReceivers : Any' is not appropriate here.
+    val secondary = WithContextReceivers()
+                    ^^^^^^^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:23:20: error: unresolved reference 'x'.
+    return primary.x + secondary.x
+                   ^
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:23:34: error: unresolved reference 'x'.
+    return primary.x + secondary.x
+                                 ^
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:27:21: error: unresolved reference 'WithContextReceivers'.
 fun reference() = ::WithContextReceivers
                     ^^^^^^^^^^^^^^^^^^^^
-compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:29:18: error: no context argument for 'Logger' found.
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:29:18: error: unresolved reference '<init>'.
 class Subclass : WithContextReceivers(1)
                  ^^^^^^^^^^^^^^^^^^^^
 COMPILATION_ERROR
