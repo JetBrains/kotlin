@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.config.runLoweringsUnconditionally
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
+import org.jetbrains.kotlin.ir.expressions.IrTypeOperatorCall
 import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -18,6 +20,7 @@ import java.util.EnumSet
 
 internal enum class JvmLoweringTrigger {
     TAILREC_FUNCTION,
+    SAM_CONVERSION,
 }
 
 private var IrFile.loweringTriggers: Set<JvmLoweringTrigger>? by irAttribute(copyByDefault = false)
@@ -47,5 +50,12 @@ private class TriggerCollectingVisitor : IrVisitorVoid() {
             triggers += JvmLoweringTrigger.TAILREC_FUNCTION
         }
         super.visitSimpleFunction(declaration)
+    }
+
+    override fun visitTypeOperator(expression: IrTypeOperatorCall) {
+        if (expression.operator == IrTypeOperator.SAM_CONVERSION) {
+            triggers += JvmLoweringTrigger.SAM_CONVERSION
+        }
+        super.visitTypeOperator(expression)
     }
 }
