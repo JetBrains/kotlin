@@ -69,7 +69,7 @@ data class LoweredIrWithExtraArtifacts(
     val loweredIr: List<IrModuleFragment>,
     val backendContext: WasmBackendContext,
     val typeScriptFragment: TypeScriptFragment?,
-    val moduleDependencies: (IrModuleFragment) -> Set<IrModuleFragment>,
+    val moduleDependencies: (IrModuleFragment) -> List<IrModuleFragment>,
 )
 
 fun compileToLoweredIr(
@@ -117,7 +117,7 @@ fun compileToLoweredIr(
         moduleDependencies = { module ->
             context.klibDag.getAllDependencies(module.klib)
                 .sortedBy(context.klibDag.libraryReverseTopoRank::getValue)
-                .mapToSetOrEmpty(libraryToModule::getValue)
+                .map(libraryToModule::getValue)
         }
     )
 }
