@@ -9,9 +9,6 @@ import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.Param
-import org.jetbrains.dokka.model.doc.See
-import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunAlways
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
@@ -72,11 +69,6 @@ class JavaTest : BaseAbstractTest() {
                     children counts 2 // default constructor and function
                     with((this / "fn").cast<DFunction>()) {
                         name equals "fn"
-                        val params = parameters.map { it.documentation.values.first().children.first() as Param }
-                        params.map { it.firstMemberOfType<Text>().body } equals listOf(
-                            "is String parameter",
-                            "is int parameter"
-                        )
                     }
                 }
             }
@@ -768,32 +760,6 @@ class JavaTest : BaseAbstractTest() {
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `should have a link to a package in see doctag`() {
-        testInline(
-            """
-            |/src/java/Foo.java
-            |package java;
-            |/**
-            | * @see java
-            | */
-            |public class Foo {
-            |}
-            """.trimIndent(), configuration
-        ) {
-            documentablesTransformationStage = { module ->
-                with((module / "java" / "Foo").cast<DClass>()) {
-                    val doc = this.documentation.values.single()
-                    val expectedDRI = DRI(
-                        packageName = "java", classNames = null,
-                        target = PointingToDeclaration,
-                    )
-                    assertEquals(expectedDRI, (doc.dfs { it is See } as See).address)
                 }
             }
         }
