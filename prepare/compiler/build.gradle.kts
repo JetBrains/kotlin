@@ -219,7 +219,7 @@ dependencies {
     fatJarContents(commonDependency("org.jetbrains.intellij.deps.jna:jna")) { isTransitive = false }
     fatJarContents(commonDependency("org.jetbrains.intellij.deps.jna:jna-platform")) { isTransitive = false }
     fatJarContents(libs.intellij.fastutil)
-    fatJarContents(commonDependency("org.lz4:lz4-java")) { isTransitive = false }
+    fatJarContents(commonDependency("at.yawk.lz4:lz4-java")) { isTransitive = false }
     fatJarContents(libs.intellij.asm) { isTransitive = false }
     fatJarContents(libs.guava) { isTransitive = false }
     fatJarContents(libs.guava.failureaccess) { isTransitive = false }

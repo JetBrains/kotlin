@@ -19,7 +19,6 @@
 -dontwarn com.intellij.platform.util.progress.RawProgressReporter
 -dontwarn com.intellij.psi.util.PsiClassUtil
 -dontwarn com.intellij.ui.**
--dontwarn com.intellij.util.CompressionUtil
 -dontwarn com.intellij.util.IconUtil
 -dontwarn com.intellij.util.ImageLoader
 -dontwarn com.intellij.util.ImageLoader$ImageDesc
