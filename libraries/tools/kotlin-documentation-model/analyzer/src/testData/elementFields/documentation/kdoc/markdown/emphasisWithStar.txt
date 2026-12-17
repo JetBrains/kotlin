@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/EmphasisWithStar/EmphasisWithStar/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "*text*"
+  }
+]
+
+class EmphasisWithStar [sample/EmphasisWithStar///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "*text*"
+  }
+]

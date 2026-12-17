@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/OrderedListWithMultilines/OrderedListWithMultilines/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "2. list item 1\ncontinue 1\n3. list item 2\ncontinue 2"
+  }
+]
+
+class OrderedListWithMultilines [sample/OrderedListWithMultilines///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "2. list item 1\ncontinue 1\n3. list item 2\ncontinue 2"
+  }
+]

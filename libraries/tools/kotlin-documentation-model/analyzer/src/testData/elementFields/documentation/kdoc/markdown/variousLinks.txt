@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/VariousLinks/VariousLinks/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link](https://www.google.com)\n\n[I'm an inline-style link with\na newline](https://www.google.com)\n\n[I'm an inline-style link with title](https://www.google.com \"Google's Homepage\")\n\n[I'm a reference-style link][Arbitrary case-insensitive reference text]\n\n[You can use numbers for reference-style link definitions][1]\n\nOr leave it empty and use the [link text itself].\n\nURLs and URLs in angle brackets will automatically get turned into links.\nhttp://www.example.com or <http://www.example.com> and sometimes\nexample.com (but not on Github, for example).\n\nSome text to show that the reference links can follow later.\n\n[arbitrary case-insensitive reference text]: https://www.mozilla.org\n[1]: http://slashdot.org\n[link text itself]: http://www.reddit.com"
+  }
+]
+
+class VariousLinks [sample/VariousLinks///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[I'm an inline-style link](https://www.google.com)\n\n[I'm an inline-style link with\na newline](https://www.google.com)\n\n[I'm an inline-style link with title](https://www.google.com \"Google's Homepage\")\n\n[I'm a reference-style link][Arbitrary case-insensitive reference text]\n\n[You can use numbers for reference-style link definitions][1]\n\nOr leave it empty and use the [link text itself].\n\nURLs and URLs in angle brackets will automatically get turned into links.\nhttp://www.example.com or <http://www.example.com> and sometimes\nexample.com (but not on Github, for example).\n\nSome text to show that the reference links can follow later.\n\n[arbitrary case-insensitive reference text]: https://www.mozilla.org\n[1]: http://slashdot.org\n[link text itself]: http://www.reddit.com"
+  }
+]

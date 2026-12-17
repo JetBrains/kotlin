@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/OrderedListBeginningFromOtherNumber/OrderedListBeginningFromOtherNumber/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "9. list item 1\n12. list item 2"
+  }
+]
+
+class OrderedListBeginningFromOtherNumber [sample/OrderedListBeginningFromOtherNumber///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "9. list item 1\n12. list item 2"
+  }
+]

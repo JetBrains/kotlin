@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/HeaderAndTwoParagraphs/HeaderAndTwoParagraphs/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Header 1\nFollowing text\n\nNew paragraph"
+  }
+]
+
+class HeaderAndTwoParagraphs [sample/HeaderAndTwoParagraphs///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "# Header 1\nFollowing text\n\nNew paragraph"
+  }
+]

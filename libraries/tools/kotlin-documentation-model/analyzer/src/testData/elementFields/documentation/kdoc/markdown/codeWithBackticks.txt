@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/CodeWithBackticks/CodeWithBackticks/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "` `` `  ` ``` `"
+  }
+]
+
+class CodeWithBackticks [sample/CodeWithBackticks///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "` `` `  ` ``` `"
+  }
+]

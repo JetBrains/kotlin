@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/UnorderedList/UnorderedList/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "* list item 1\n* list item 2"
+  }
+]
+
+class UnorderedList [sample/UnorderedList///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "* list item 1\n* list item 2"
+  }
+]

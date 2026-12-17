@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/EmbeddedStar/EmbeddedStar/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Embedded*Star"
+  }
+]
+
+class EmbeddedStar [sample/EmbeddedStar///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Embedded*Star"
+  }
+]

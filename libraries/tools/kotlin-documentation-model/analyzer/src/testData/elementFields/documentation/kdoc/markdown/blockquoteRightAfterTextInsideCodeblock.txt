@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/BlockquoteInsideCodeBlock/BlockquoteInsideCodeBlock/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```md\ntext\n> quote\n> quote\n```"
+  }
+]
+
+class BlockquoteInsideCodeBlock [sample/BlockquoteInsideCodeBlock///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "```md\ntext\n> quote\n> quote\n```"
+  }
+]

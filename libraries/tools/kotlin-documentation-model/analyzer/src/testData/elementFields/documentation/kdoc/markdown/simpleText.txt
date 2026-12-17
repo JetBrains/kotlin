@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/SimpleText/SimpleText/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple test of string\nNext line"
+  }
+]
+
+class SimpleText [sample/SimpleText///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is simple test of string\nNext line"
+  }
+]

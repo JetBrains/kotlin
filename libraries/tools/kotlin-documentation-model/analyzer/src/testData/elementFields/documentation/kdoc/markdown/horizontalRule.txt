@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/HorizontalRule/HorizontalRule/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "***\ntext 1\n___\ntext 2\n***\ntext 3\n___\ntext 4\n***"
+  }
+]
+
+class HorizontalRule [sample/HorizontalRule///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "***\ntext 1\n___\ntext 2\n***\ntext 3\n___\ntext 4\n***"
+  }
+]

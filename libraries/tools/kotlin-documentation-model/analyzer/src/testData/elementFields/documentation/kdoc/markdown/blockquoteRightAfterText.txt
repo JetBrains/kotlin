@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/BlockquoteRightAfterText/BlockquoteRightAfterText/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "text\n> quote"
+  }
+]
+
+class BlockquoteRightAfterText [sample/BlockquoteRightAfterText///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "text\n> quote"
+  }
+]

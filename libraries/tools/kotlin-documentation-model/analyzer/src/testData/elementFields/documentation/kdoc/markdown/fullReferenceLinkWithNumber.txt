@@ -1,0 +1,16 @@
+fragment main
+constructor() [sample/FullReferenceLinkWithNumber/FullReferenceLinkWithNumber/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[You can use numbers for reference-style link definitions][1]\n\n[1]: http://slashdot.org"
+  }
+]
+
+class FullReferenceLinkWithNumber [sample/FullReferenceLinkWithNumber///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[You can use numbers for reference-style link definitions][1]\n\n[1]: http://slashdot.org"
+  }
+]
