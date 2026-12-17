@@ -10,4 +10,5 @@ public object KotlinImportModelIds {
     public const val BASE: String = "base"
     public const val PROJECT_INFORMATION: String = "projectInformation"
     public const val COMPILATION_UNIT: String = "compilationUnit"
+    public const val DEPENDENCIES: String = "dependencies"
 }

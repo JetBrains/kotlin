@@ -7,7 +7,8 @@ package org.jetbrains.kotlin.importmodels.proto;
 
 /**
  * <pre>
- * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+ * The opaque key of one compilation unit; consumers match whole ids across builds and never parse them,
+ * so the layout and the escaping must not change; renaming an included build, project, target or compilation gives the unit a new id
  * </pre>
  *
  * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitId}
@@ -258,7 +259,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+   * The opaque key of one compilation unit; consumers match whole ids across builds and never parse them,
+   * so the layout and the escaping must not change; renaming an included build, project, target or compilation gives the unit a new id
    * </pre>
    *
    * Protobuf type {@code org.jetbrains.kotlin.importmodels.proto.CompilationUnitId}

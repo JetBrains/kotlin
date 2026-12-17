@@ -11,7 +11,8 @@ public inline fun compilationUnitId(block: org.jetbrains.kotlin.importmodels.pro
   org.jetbrains.kotlin.importmodels.proto.CompilationUnitIdKt.Dsl._create(org.jetbrains.kotlin.importmodels.proto.CompilationUnitId.newBuilder()).apply { block() }._build()
 /**
  * ```
- * The opaque key of one compilation unit; consumers compare whole ids and never parse them
+ * The opaque key of one compilation unit; consumers match whole ids across builds and never parse them,
+ * so the layout and the escaping must not change; renaming an included build, project, target or compilation gives the unit a new id
  * ```
  *
  * Protobuf type `org.jetbrains.kotlin.importmodels.proto.CompilationUnitId`

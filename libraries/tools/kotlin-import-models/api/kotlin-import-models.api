@@ -5,6 +5,7 @@ public abstract interface class org/jetbrains/kotlin/importmodels/KotlinGradleMo
 public final class org/jetbrains/kotlin/importmodels/KotlinImportModelIds {
 	public static final field BASE Ljava/lang/String;
 	public static final field COMPILATION_UNIT Ljava/lang/String;
+	public static final field DEPENDENCIES Ljava/lang/String;
 	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/KotlinImportModelIds;
 	public static final field PROJECT_INFORMATION Ljava/lang/String;
 }
@@ -14,6 +15,122 @@ public abstract interface class org/jetbrains/kotlin/importmodels/ModelRequest {
 	public abstract fun getKotlinModelParameters ()[B
 	public abstract fun setKotlinModelId (Ljava/lang/String;)V
 	public abstract fun setKotlinModelParameters ([B)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPath : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder {
+	public static final field RELATIVE_PATH_FIELD_NUMBER I
+	public static final field ROOT_INDEX_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getRelativePath ()Ljava/lang/String;
+	public fun getRelativePathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getRootIndex ()I
+	public fun getSerializedSize ()I
+	public fun hasRelativePath ()Z
+	public fun hasRootIndex ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun clearRelativePath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun clearRootIndex ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getRelativePath ()Ljava/lang/String;
+	public fun getRelativePathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getRootIndex ()I
+	public fun hasRelativePath ()Z
+	public fun hasRootIndex ()Z
+	public final fun isInitialized ()Z
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun setRelativePath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun setRelativePathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun setRootIndex (I)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPathKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPathKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public final fun clearRelativePath ()V
+	public final fun clearRootIndex ()V
+	public final fun getRelativePath ()Ljava/lang/String;
+	public final fun getRootIndex ()I
+	public final fun hasRelativePath ()Z
+	public final fun hasRootIndex ()Z
+	public final fun setRelativePath (Ljava/lang/String;)V
+	public final fun setRootIndex (I)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPathKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPathKtKt {
+	public static final fun -initializeartifactPath (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getRelativePath ()Ljava/lang/String;
+	public abstract fun getRelativePathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getRootIndex ()I
+	public abstract fun hasRelativePath ()Z
+	public abstract fun hasRootIndex ()Z
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/BaseModel : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/BaseModelOrBuilder {
@@ -189,6 +306,134 @@ public abstract interface class org/jetbrains/kotlin/importmodels/proto/BaseMode
 	public abstract fun getPluginVersionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/VersionOrBuilder;
 	public abstract fun hasId ()Z
 	public abstract fun hasPluginVersion ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependency : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder {
+	public static final field ARTIFACT_PATH_FIELD_NUMBER I
+	public static final field COORDINATES_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun hasArtifactPath ()Z
+	public fun hasCoordinates ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun clearArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun clearCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public fun getArtifactPathBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public fun getCoordinatesBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun hasArtifactPath ()Z
+	public fun hasCoordinates ()Z
+	public final fun isInitialized ()Z
+	public fun mergeArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun mergeCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public final fun clearArtifactPath ()V
+	public final fun clearCoordinates ()V
+	public final fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public final fun getArtifactPathOrNull (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public final fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public final fun getCoordinatesOrNull (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public final fun hasArtifactPath ()Z
+	public final fun hasCoordinates ()Z
+	public final fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)V
+	public final fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/BinaryDependencyKtKt {
+	public static final fun -initializebinaryDependency (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static final fun getArtifactPathOrNull (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static final fun getCoordinatesOrNull (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public abstract fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public abstract fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public abstract fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public abstract fun hasArtifactPath ()Z
+	public abstract fun hasCoordinates ()Z
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitId : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/CompilationUnitIdOrBuilder {
@@ -872,6 +1117,821 @@ public abstract interface class org/jetbrains/kotlin/importmodels/proto/Compilat
 	public abstract fun hasTargetName ()Z
 }
 
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/DependenciesModelOrBuilder {
+	public static final field ARTIFACT_ROOTS_FIELD_NUMBER I
+	public static final field CLASSPATH_ENTRIES_FIELD_NUMBER I
+	public static final field ID_FIELD_NUMBER I
+	public static final field PARAMETERS_FIELD_NUMBER I
+	public static final field UNRESOLVED_DEPENDENCIES_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getArtifactRoots (I)Ljava/lang/String;
+	public fun getArtifactRootsBytes (I)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getArtifactRootsCount ()I
+	public synthetic fun getArtifactRootsList ()Ljava/util/List;
+	public fun getArtifactRootsList ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolStringList;
+	public fun getClasspathEntries (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public fun getClasspathEntriesCount ()I
+	public fun getClasspathEntriesList ()Ljava/util/List;
+	public fun getClasspathEntriesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder;
+	public fun getClasspathEntriesOrBuilderList ()Ljava/util/List;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getId ()Ljava/lang/String;
+	public fun getIdBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getParameters ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public fun getParametersOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun getUnresolvedDependencies (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public fun getUnresolvedDependenciesCount ()I
+	public fun getUnresolvedDependenciesList ()Ljava/util/List;
+	public fun getUnresolvedDependenciesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder;
+	public fun getUnresolvedDependenciesOrBuilderList ()Ljava/util/List;
+	public fun hasId ()Z
+	public fun hasParameters ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/DependenciesModelOrBuilder {
+	public fun addAllArtifactRoots (Ljava/lang/Iterable;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addAllClasspathEntries (Ljava/lang/Iterable;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addAllUnresolvedDependencies (Ljava/lang/Iterable;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addArtifactRoots (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addArtifactRootsBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addClasspathEntries (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addClasspathEntries (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addClasspathEntries (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addClasspathEntries (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addClasspathEntriesBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun addClasspathEntriesBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun addUnresolvedDependencies (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addUnresolvedDependencies (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun addUnresolvedDependenciesBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun addUnresolvedDependenciesBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun clearArtifactRoots ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun clearClasspathEntries ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun clearId ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun clearParameters ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun clearUnresolvedDependencies ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun getArtifactRoots (I)Ljava/lang/String;
+	public fun getArtifactRootsBytes (I)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getArtifactRootsCount ()I
+	public synthetic fun getArtifactRootsList ()Ljava/util/List;
+	public fun getArtifactRootsList ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolStringList;
+	public fun getClasspathEntries (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public fun getClasspathEntriesBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun getClasspathEntriesBuilderList ()Ljava/util/List;
+	public fun getClasspathEntriesCount ()I
+	public fun getClasspathEntriesList ()Ljava/util/List;
+	public fun getClasspathEntriesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder;
+	public fun getClasspathEntriesOrBuilderList ()Ljava/util/List;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getId ()Ljava/lang/String;
+	public fun getIdBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getParameters ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public fun getParametersBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun getParametersOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder;
+	public fun getUnresolvedDependencies (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public fun getUnresolvedDependenciesBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun getUnresolvedDependenciesBuilderList ()Ljava/util/List;
+	public fun getUnresolvedDependenciesCount ()I
+	public fun getUnresolvedDependenciesList ()Ljava/util/List;
+	public fun getUnresolvedDependenciesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder;
+	public fun getUnresolvedDependenciesOrBuilderList ()Ljava/util/List;
+	public fun hasId ()Z
+	public fun hasParameters ()Z
+	public final fun isInitialized ()Z
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun mergeParameters (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun removeClasspathEntries (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun removeUnresolvedDependencies (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setArtifactRoots (ILjava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setClasspathEntries (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setClasspathEntries (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setId (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setIdBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setParameters (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setParameters (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setUnresolvedDependencies (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+	public fun setUnresolvedDependencies (ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder {
+	public static final field BINARY_FIELD_NUMBER I
+	public static final field PROJECT_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBinary ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public fun getBinaryOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public fun getDependencyCase ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getProject ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public fun getProjectOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder;
+	public fun getSerializedSize ()I
+	public fun hasBinary ()Z
+	public fun hasProject ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun clearBinary ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun clearDependency ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun clearProject ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun getBinary ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public fun getBinaryBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;
+	public fun getBinaryOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public fun getDependencyCase ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getProject ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public fun getProjectBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun getProjectOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder;
+	public fun hasBinary ()Z
+	public fun hasProject ()Z
+	public final fun isInitialized ()Z
+	public fun mergeBinary (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun mergeProject (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun setBinary (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun setBinary (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun setProject (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+	public fun setProject (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$InternalOneOfEnum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Internal$EnumLite {
+	public static final field BINARY Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static final field DEPENDENCY_NOT_SET Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static final field PROJECT Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static fun forNumber (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public fun getNumber ()I
+	public static fun valueOf (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public static fun values ()[Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getBinary ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public abstract fun getBinaryOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependencyOrBuilder;
+	public abstract fun getDependencyCase ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public abstract fun getProject ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public abstract fun getProjectOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder;
+	public abstract fun hasBinary ()Z
+	public abstract fun hasProject ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolMessageEnum {
+	public static final field DEPENDENCY_COVERAGE_ALL Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static final field DEPENDENCY_COVERAGE_ALL_VALUE I
+	public static final field DEPENDENCY_COVERAGE_LOCAL Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static final field DEPENDENCY_COVERAGE_LOCAL_VALUE I
+	public static final field DEPENDENCY_COVERAGE_UNSPECIFIED Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static final field DEPENDENCY_COVERAGE_UNSPECIFIED_VALUE I
+	public static final field UNRECOGNIZED Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static fun forNumber (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumDescriptor;
+	public final fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumDescriptor;
+	public final fun getNumber ()I
+	public final fun getValueDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumValueDescriptor;
+	public static fun internalGetValueMap ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Internal$EnumLiteMap;
+	public static fun valueOf (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static fun valueOf (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumValueDescriptor;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public static fun values ()[Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder {
+	public static final field COMPILATION_UNIT_ID_FIELD_NUMBER I
+	public static final field COVERAGE_FIELD_NUMBER I
+	public static final field SCOPE_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCompilationUnitId ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public fun getCompilationUnitIdOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitIdOrBuilder;
+	public fun getCoverage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public fun getCoverageValue ()I
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getScope ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public fun getScopeValue ()I
+	public fun getSerializedSize ()I
+	public fun hasCompilationUnitId ()Z
+	public fun hasCoverage ()Z
+	public fun hasScope ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun clearCompilationUnitId ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun clearCoverage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun clearScope ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun getCompilationUnitId ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public fun getCompilationUnitIdBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId$Builder;
+	public fun getCompilationUnitIdOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitIdOrBuilder;
+	public fun getCoverage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public fun getCoverageValue ()I
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getScope ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public fun getScopeValue ()I
+	public fun hasCompilationUnitId ()Z
+	public fun hasCoverage ()Z
+	public fun hasScope ()Z
+	public final fun isInitialized ()Z
+	public fun mergeCompilationUnitId (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setCompilationUnitId (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setCompilationUnitId (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setCoverage (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setCoverageValue (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setScope (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+	public fun setScopeValue (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getCompilationUnitId ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public abstract fun getCompilationUnitIdOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitIdOrBuilder;
+	public abstract fun getCoverage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public abstract fun getCoverageValue ()I
+	public abstract fun getScope ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public abstract fun getScopeValue ()I
+	public abstract fun hasCompilationUnitId ()Z
+	public abstract fun hasCoverage ()Z
+	public abstract fun hasScope ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder {
+	public static final field ARTIFACT_PATH_FIELD_NUMBER I
+	public static final field BUILD_PATH_FIELD_NUMBER I
+	public static final field PROJECT_PATH_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public fun getBuildPath ()Ljava/lang/String;
+	public fun getBuildPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getProjectPath ()Ljava/lang/String;
+	public fun getProjectPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getSerializedSize ()I
+	public fun hasArtifactPath ()Z
+	public fun hasBuildPath ()Z
+	public fun hasProjectPath ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun clearArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun clearBuildPath ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun clearProjectPath ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public fun getArtifactPathBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;
+	public fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public fun getBuildPath ()Ljava/lang/String;
+	public fun getBuildPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getProjectPath ()Ljava/lang/String;
+	public fun getProjectPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasArtifactPath ()Z
+	public fun hasBuildPath ()Z
+	public fun hasProjectPath ()Z
+	public final fun isInitialized ()Z
+	public fun mergeArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setBuildPath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setBuildPathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setProjectPath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+	public fun setProjectPathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public abstract fun getArtifactPathOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder;
+	public abstract fun getBuildPath ()Ljava/lang/String;
+	public abstract fun getBuildPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getProjectPath ()Ljava/lang/String;
+	public abstract fun getProjectPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun hasArtifactPath ()Z
+	public abstract fun hasBuildPath ()Z
+	public abstract fun hasProjectPath ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolMessageEnum {
+	public static final field DEPENDENCY_SCOPE_COMPILE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static final field DEPENDENCY_SCOPE_COMPILER_PLUGIN Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static final field DEPENDENCY_SCOPE_COMPILER_PLUGIN_VALUE I
+	public static final field DEPENDENCY_SCOPE_COMPILE_VALUE I
+	public static final field DEPENDENCY_SCOPE_RUNTIME Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static final field DEPENDENCY_SCOPE_RUNTIME_VALUE I
+	public static final field DEPENDENCY_SCOPE_UNSPECIFIED Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static final field DEPENDENCY_SCOPE_UNSPECIFIED_VALUE I
+	public static final field UNRECOGNIZED Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static fun forNumber (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumDescriptor;
+	public final fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumDescriptor;
+	public final fun getNumber ()I
+	public final fun getValueDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumValueDescriptor;
+	public static fun internalGetValueMap ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Internal$EnumLiteMap;
+	public static fun valueOf (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static fun valueOf (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$EnumValueDescriptor;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public static fun values ()[Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder {
+	public static final field COORDINATES_FIELD_NUMBER I
+	public static final field FAILURE_MESSAGE_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getFailureMessage ()Ljava/lang/String;
+	public fun getFailureMessageBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun hasCoordinates ()Z
+	public fun hasFailureMessage ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun clearCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun clearFailureMessage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public fun getCoordinatesBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getFailureMessage ()Ljava/lang/String;
+	public fun getFailureMessageBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasCoordinates ()Z
+	public fun hasFailureMessage ()Z
+	public final fun isInitialized ()Z
+	public fun mergeCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun setFailureMessage (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+	public fun setFailureMessageBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public abstract fun getCoordinatesOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder;
+	public abstract fun getFailureMessage ()Ljava/lang/String;
+	public abstract fun getFailureMessageBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun hasCoordinates ()Z
+	public abstract fun hasFailureMessage ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt;
+	public final fun -initializeclasspathEntry (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public final fun -initializeparameters (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public final fun -initializeprojectDependency (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public final fun -initializeunresolved (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public final fun clearBinary ()V
+	public final fun clearDependency ()V
+	public final fun clearProject ()V
+	public final fun getBinary ()Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public final fun getDependencyCase ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$DependencyCase;
+	public final fun getProject ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public final fun hasBinary ()Z
+	public final fun hasProject ()Z
+	public final fun setBinary (Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;)V
+	public final fun setProject (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ClasspathEntryKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public final synthetic fun addAllArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun addAllClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun addAllUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun addArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/String;)V
+	public final synthetic fun addClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)V
+	public final synthetic fun addUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)V
+	public final synthetic fun clearArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
+	public final synthetic fun clearClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
+	public final fun clearId ()V
+	public final fun clearParameters ()V
+	public final synthetic fun clearUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
+	public final synthetic fun getArtifactRoots ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
+	public final synthetic fun getClasspathEntries ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getParameters ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public final fun getParametersOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public final synthetic fun getUnresolvedDependencies ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
+	public final fun hasId ()Z
+	public final fun hasParameters ()Z
+	public final synthetic fun plusAssignAllArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun plusAssignAllClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun plusAssignAllUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun plusAssignArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/String;)V
+	public final synthetic fun plusAssignClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)V
+	public final synthetic fun plusAssignUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)V
+	public final synthetic fun setArtifactRoots (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILjava/lang/String;)V
+	public final synthetic fun setClasspathEntries (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;)V
+	public final fun setId (Ljava/lang/String;)V
+	public final fun setParameters (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;)V
+	public final synthetic fun setUnresolvedDependencies (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl$ArtifactRootsProxy : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslProxy {
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl$ClasspathEntriesProxy : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslProxy {
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$Dsl$UnresolvedDependenciesProxy : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslProxy {
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public final fun clearCompilationUnitId ()V
+	public final fun clearCoverage ()V
+	public final fun clearScope ()V
+	public final fun getCompilationUnitId ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public final fun getCompilationUnitIdOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public final fun getCoverage ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;
+	public final fun getCoverageValue ()I
+	public final fun getScope ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;
+	public final fun getScopeValue ()I
+	public final fun hasCompilationUnitId ()Z
+	public final fun hasCoverage ()Z
+	public final fun hasScope ()Z
+	public final fun setCompilationUnitId (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;)V
+	public final fun setCoverage (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Coverage;)V
+	public final fun setCoverageValue (I)V
+	public final fun setScope (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Scope;)V
+	public final fun setScopeValue (I)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ParametersKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public final fun clearArtifactPath ()V
+	public final fun clearBuildPath ()V
+	public final fun clearProjectPath ()V
+	public final fun getArtifactPath ()Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public final fun getArtifactPathOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public final fun getBuildPath ()Ljava/lang/String;
+	public final fun getProjectPath ()Ljava/lang/String;
+	public final fun hasArtifactPath ()Z
+	public final fun hasBuildPath ()Z
+	public final fun hasProjectPath ()Z
+	public final fun setArtifactPath (Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;)V
+	public final fun setBuildPath (Ljava/lang/String;)V
+	public final fun setProjectPath (Ljava/lang/String;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$ProjectDependencyKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public final fun clearCoordinates ()V
+	public final fun clearFailureMessage ()V
+	public final fun getCoordinates ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public final fun getCoordinatesOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt$Dsl;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public final fun getFailureMessage ()Ljava/lang/String;
+	public final fun hasCoordinates ()Z
+	public final fun hasFailureMessage ()Z
+	public final fun setCoordinates (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)V
+	public final fun setFailureMessage (Ljava/lang/String;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelKt$UnresolvedKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/DependenciesModelKtKt {
+	public static final fun -initializedependenciesModel (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel;
+	public static final fun getArtifactPathOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependencyOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/ArtifactPath;
+	public static final fun getBinaryOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/BinaryDependency;
+	public static final fun getCompilationUnitIdOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitId;
+	public static final fun getCoordinatesOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static final fun getParametersOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModelOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public static final fun getProjectOrNull (Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ProjectDependency;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/DependenciesModelOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getArtifactRoots (I)Ljava/lang/String;
+	public abstract fun getArtifactRootsBytes (I)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getArtifactRootsCount ()I
+	public abstract fun getArtifactRootsList ()Ljava/util/List;
+	public abstract fun getClasspathEntries (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntry;
+	public abstract fun getClasspathEntriesCount ()I
+	public abstract fun getClasspathEntriesList ()Ljava/util/List;
+	public abstract fun getClasspathEntriesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ClasspathEntryOrBuilder;
+	public abstract fun getClasspathEntriesOrBuilderList ()Ljava/util/List;
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getIdBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getParameters ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Parameters;
+	public abstract fun getParametersOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$ParametersOrBuilder;
+	public abstract fun getUnresolvedDependencies (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$Unresolved;
+	public abstract fun getUnresolvedDependenciesCount ()I
+	public abstract fun getUnresolvedDependenciesList ()Ljava/util/List;
+	public abstract fun getUnresolvedDependenciesOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/DependenciesModel$UnresolvedOrBuilder;
+	public abstract fun getUnresolvedDependenciesOrBuilderList ()Ljava/util/List;
+	public abstract fun hasId ()Z
+	public abstract fun hasParameters ()Z
+}
+
 public final class org/jetbrains/kotlin/importmodels/proto/Error : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ErrorOrBuilder {
 	public static final field ERROR_MESSAGE_FIELD_NUMBER I
 	public static final field ERROR_TYPE_FIELD_NUMBER I
@@ -1028,6 +2088,143 @@ public final class org/jetbrains/kotlin/importmodels/proto/KotlinImportModels {
 	public static fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$FileDescriptor;
 	public static fun registerAllExtensions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistry;)V
 	public static fun registerAllExtensions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinates : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder {
+	public static final field GROUP_FIELD_NUMBER I
+	public static final field MODULE_FIELD_NUMBER I
+	public static final field VERSION_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getGroup ()Ljava/lang/String;
+	public fun getGroupBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getModule ()Ljava/lang/String;
+	public fun getModuleBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun getVersion ()Ljava/lang/String;
+	public fun getVersionBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasGroup ()Z
+	public fun hasModule ()Z
+	public fun hasVersion ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun clearGroup ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun clearModule ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun clearVersion ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getGroup ()Ljava/lang/String;
+	public fun getGroupBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getModule ()Ljava/lang/String;
+	public fun getModuleBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getVersion ()Ljava/lang/String;
+	public fun getVersionBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasGroup ()Z
+	public fun hasModule ()Z
+	public fun hasVersion ()Z
+	public final fun isInitialized ()Z
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setGroup (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setGroupBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setModule (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setModuleBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setVersion (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+	public fun setVersionBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public final fun clearGroup ()V
+	public final fun clearModule ()V
+	public final fun clearVersion ()V
+	public final fun getGroup ()Ljava/lang/String;
+	public final fun getModule ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public final fun hasGroup ()Z
+	public final fun hasModule ()Z
+	public final fun hasVersion ()Z
+	public final fun setGroup (Ljava/lang/String;)V
+	public final fun setModule (Ljava/lang/String;)V
+	public final fun setVersion (Ljava/lang/String;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesKtKt {
+	public static final fun -initializemavenCoordinates (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/MavenCoordinates;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/MavenCoordinatesOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getGroup ()Ljava/lang/String;
+	public abstract fun getGroupBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getModule ()Ljava/lang/String;
+	public abstract fun getModuleBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getVersion ()Ljava/lang/String;
+	public abstract fun getVersionBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun hasGroup ()Z
+	public abstract fun hasModule ()Z
+	public abstract fun hasVersion ()Z
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/ProjectModel : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ProjectModelOrBuilder {
