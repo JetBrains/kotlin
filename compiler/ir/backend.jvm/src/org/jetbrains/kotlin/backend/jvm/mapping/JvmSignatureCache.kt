@@ -41,7 +41,7 @@ fun IrType.classForInnerClassInfo(irBuiltIns: IrBuiltIns): IrClass? {
  * to write the `InnerClasses` attribute of that class. To make a cached signature usable in any class, the classes that would be recorded
  * are stored together with it in [Signature.innerClasses], and the user of the cache has to record them for the class it generates.
  */
-class JvmSignatureCache(context: JvmBackendContext) {
+class JvmSignatureCache(private val context: JvmBackendContext) {
     class Signature<out T>(
         val value: T,
         /**
@@ -51,22 +51,27 @@ class JvmSignatureCache(context: JvmBackendContext) {
         val innerClasses: List<IrClass>,
     )
 
-    // Guarded by `this`.
-    private val recordedInnerClasses = ArrayList<IrClass>()
+    /**
+     * A signature mapper that records the classes mentioned in the signatures it maps into its own list.
+     * A new one is created for each signature, so that signatures can be mapped in different threads at the same time.
+     */
+    private class RecordingSignatureMapper(context: JvmBackendContext) {
+        val innerClasses = ArrayList<IrClass>()
 
-    private val typeMapper = object : IrTypeMapper(context) {
-        override fun mapType(type: IrType, mode: TypeMappingMode, sw: JvmSignatureWriter?, materialized: Boolean): Type {
-            if (materialized) {
-                val irClass = type.classForInnerClassInfo(context.irBuiltIns)
-                if (irClass != null && !irClass.isTopLevelDeclaration) {
-                    recordedInnerClasses.add(irClass)
+        private val typeMapper = object : IrTypeMapper(context) {
+            override fun mapType(type: IrType, mode: TypeMappingMode, sw: JvmSignatureWriter?, materialized: Boolean): Type {
+                if (materialized) {
+                    val irClass = type.classForInnerClassInfo(context.irBuiltIns)
+                    if (irClass != null && !irClass.isTopLevelDeclaration) {
+                        innerClasses.add(irClass)
+                    }
                 }
+                return super.mapType(type, mode, sw, materialized)
             }
-            return super.mapType(type, mode, sw, materialized)
         }
-    }
 
-    private val methodSignatureMapper = MethodSignatureMapper(context, typeMapper)
+        val methodSignatureMapper = MethodSignatureMapper(context, typeMapper)
+    }
 
     private val callableMethods = ConcurrentHashMap<IrSimpleFunction, Signature<IrCallableMethod>>()
     private val fakeOverrideSignatures = ConcurrentHashMap<IrFunction, Signature<JvmMethodSignature>>()
@@ -77,7 +82,7 @@ class JvmSignatureCache(context: JvmBackendContext) {
      */
     fun mapToCallableMethod(expression: IrCall, caller: IrFunction?): Signature<IrCallableMethod> {
         return callableMethods.getOrPut(expression.symbol.owner) {
-            recordingInnerClasses { methodSignatureMapper.mapToCallableMethod(expression, caller) }
+            recordingInnerClasses { it.mapToCallableMethod(expression, caller) }
         }
     }
 
@@ -86,12 +91,12 @@ class JvmSignatureCache(context: JvmBackendContext) {
      */
     fun mapFakeOverrideSignatureSkipGeneric(function: IrFunction): Signature<JvmMethodSignature> =
         fakeOverrideSignatures.getOrPut(function) {
-            recordingInnerClasses { methodSignatureMapper.mapFakeOverrideSignatureSkipGeneric(function) }
+            recordingInnerClasses { it.mapFakeOverrideSignatureSkipGeneric(function) }
         }
 
-    private inline fun <T> recordingInnerClasses(map: () -> T): Signature<T> = synchronized(this) {
-        recordedInnerClasses.clear()
-        val value = map()
-        Signature(value, if (recordedInnerClasses.isEmpty()) emptyList() else ArrayList(recordedInnerClasses))
+    private inline fun <T> recordingInnerClasses(map: (MethodSignatureMapper) -> T): Signature<T> {
+        val mapper = RecordingSignatureMapper(context)
+        val value = map(mapper.methodSignatureMapper)
+        return Signature(value, mapper.innerClasses.ifEmpty { emptyList() })
     }
 }
