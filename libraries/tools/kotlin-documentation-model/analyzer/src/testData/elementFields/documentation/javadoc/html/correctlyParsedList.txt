@@ -1,0 +1,71 @@
+fragment main
+val REFRESH: AnEnumType [sample/AnEnumType.REFRESH///PointingToDeclaration/{"org.jetbrains.dokka.links.EnumEntryDRIExtra":{"key":"org.jetbrains.dokka.links.EnumEntryDRIExtra"}}].documentation:
+[
+  {
+    "kind": "html",
+    "content": "content being refreshed, which can be a result of\n invalidation, refresh that may contain content updates, or the initial load."
+  }
+]
+
+fun values(): Array<AnEnumType> [sample/AnEnumType/values/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Returns an array containing the constants of this enum\n type, in the order they're declared.  This method may be\n used to iterate over the constants."
+  }
+]
+fun values(): Array<AnEnumType> [sample/AnEnumType/values/#/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "an array containing the constants of this enum\n type, in the order they're declared"
+      }
+    ]
+  }
+]
+
+fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Returns the enum constant of this type with the specified\n name.\n The string must match exactly an identifier used to declare\n an enum constant in this type.  (Extraneous whitespace\n characters are not permitted.)"
+  }
+]
+fun valueOf(value: String): AnEnumType [sample/AnEnumType/valueOf/#kotlin.String/companion/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "return",
+    "subject": null,
+    "content": [
+      {
+        "kind": "html",
+        "content": "the enum constant with the specified name"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "html",
+        "content": "if this enum type has no\n constant with the specified name"
+      }
+    ]
+  }
+]
+
+enum class AnEnumType [sample/AnEnumType///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "class level docs"
+  }
+]
