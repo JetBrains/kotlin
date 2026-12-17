@@ -375,7 +375,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         val constructor = createDefaultConstructor(
             context.owner,
             key,
-            visibility = if (context.owner.hasJavaOrigin) JavaVisibilities.PackageVisibility else Visibilities.Internal,
+            visibility = if (context.owner.hasJavaOrigin) JavaVisibilities.PackageVisibility else builderConstructorVisibility,
             generateDelegatedNoArgConstructorCall = !context.owner.hasJavaOrigin
         )
         return listOf(constructor.symbol)
@@ -593,6 +593,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
     protected abstract val builderItemFieldVisibility: Visibility
 
     protected abstract val builderItemFieldModality: Modality
+
+    protected abstract val builderConstructorVisibility: Visibility
 
     private fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addEntityMethods(
         builderDescriptions: List<BuilderDescription<T>>,

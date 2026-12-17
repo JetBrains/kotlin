@@ -55,9 +55,9 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>
       TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.ExtendedSettings] reified:false
       TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>] reified:false
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.ExtendedSettings.ExtendedSettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder> [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Settings.SettingsBuilder'
             TYPE_ARG C: C of <root>.ExtendedSettings.ExtendedSettingsBuilder
             TYPE_ARG B: B of <root>.ExtendedSettings.ExtendedSettingsBuilder
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilder modality:ABSTRACT visibility:public superTypes:[<root>.Settings.SettingsBuilder<C of <root>.ExtendedSettings.ExtendedSettingsBuilder, B of <root>.ExtendedSettings.ExtendedSettingsBuilder>]' type=kotlin.Unit
@@ -307,9 +307,9 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
               value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.ExtendedSettings.ExtendedSettingsBuilder.<set-tags$set>' type=kotlin.Boolean origin=null
     CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.ExtendedSettings.ExtendedSettingsBuilderImpl [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilder'
             TYPE_ARG C: <root>.ExtendedSettings
             TYPE_ARG B: <root>.ExtendedSettings.ExtendedSettingsBuilderImpl
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:ExtendedSettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.ExtendedSettings.ExtendedSettingsBuilder<<root>.ExtendedSettings, <root>.ExtendedSettings.ExtendedSettingsBuilderImpl>]' type=kotlin.Unit
@@ -616,7 +616,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
           JvmStatic
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun builder (): <root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> declared in <root>.ExtendedSettings.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.ExtendedSettings.ExtendedSettingsBuilderImpl' type=<root>.ExtendedSettings.ExtendedSettingsBuilder<*, *> origin=null
     CONSTRUCTOR visibility:public returnType:<root>.ExtendedSettings [primary]
       VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
@@ -722,7 +722,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>
       TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.Settings] reified:false
       TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder>] reified:false
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Settings.SettingsBuilder<C of <root>.Settings.SettingsBuilder, B of <root>.Settings.SettingsBuilder> [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilder modality:ABSTRACT visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -863,9 +863,9 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
               value: GET_VAR '<set-?>: kotlin.Boolean declared in <root>.Settings.SettingsBuilder.<set-timeout$set>' type=kotlin.Boolean origin=null
     CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Settings.SettingsBuilderImpl
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Settings.SettingsBuilderImpl [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Settings.SettingsBuilderImpl [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Settings.SettingsBuilder'
             TYPE_ARG C: <root>.Settings
             TYPE_ARG B: <root>.Settings.SettingsBuilderImpl
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:SettingsBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Settings.SettingsBuilder<<root>.Settings, <root>.Settings.SettingsBuilderImpl>]' type=kotlin.Unit
@@ -1032,7 +1032,7 @@ FILE fqName:<root> fileName:/superBuilderDefaultArguments.kt
           JvmStatic
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Settings.SettingsBuilder<*, *> declared in <root>.Settings.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Settings.SettingsBuilderImpl' type=<root>.Settings.SettingsBuilder<*, *> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Settings.SettingsBuilderImpl' type=<root>.Settings.SettingsBuilder<*, *> origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Settings [primary]
       VALUE_PARAMETER kind:Regular name:timeout index:0 type:kotlin.Int
         EXPRESSION_BODY

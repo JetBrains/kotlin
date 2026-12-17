@@ -18,9 +18,9 @@ FILE fqName:<root> fileName:/superBuilder.kt
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>
       TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.Car] reified:false
       TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>] reified:false
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Car.CarBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder> [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Vehicle.VehicleBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Vehicle.VehicleBuilder'
             TYPE_ARG C: C of <root>.Car.CarBuilder
             TYPE_ARG B: B of <root>.Car.CarBuilder
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:CarBuilder modality:ABSTRACT visibility:public superTypes:[<root>.Vehicle.VehicleBuilder<C of <root>.Car.CarBuilder, B of <root>.Car.CarBuilder>]' type=kotlin.Unit
@@ -111,9 +111,9 @@ FILE fqName:<root> fileName:/superBuilder.kt
               value: GET_VAR '<set-?>: kotlin.Int declared in <root>.Car.CarBuilder.<set-numberOfDoors>' type=kotlin.Int origin=null
     CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:CarBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Car.CarBuilder<<root>.Car, <root>.Car.CarBuilderImpl>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Car.CarBuilderImpl
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Car.CarBuilderImpl [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Car.CarBuilderImpl [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Car.CarBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Car.CarBuilder'
             TYPE_ARG C: <root>.Car
             TYPE_ARG B: <root>.Car.CarBuilderImpl
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:CarBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Car.CarBuilder<<root>.Car, <root>.Car.CarBuilderImpl>]' type=kotlin.Unit
@@ -238,7 +238,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
           JvmStatic
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Car.CarBuilder<*, *> declared in <root>.Car.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Car.CarBuilderImpl' type=<root>.Car.CarBuilder<*, *> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Car.CarBuilderImpl' type=<root>.Car.CarBuilder<*, *> origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Car [primary]
       VALUE_PARAMETER kind:Regular name:make index:0 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:model index:1 type:kotlin.String
@@ -307,7 +307,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>
       TYPE_PARAMETER name:C index:0 variance: superTypes:[<root>.Vehicle] reified:false
       TYPE_PARAMETER name:B index:1 variance: superTypes:[<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder>] reified:false
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Vehicle.VehicleBuilder<C of <root>.Vehicle.VehicleBuilder, B of <root>.Vehicle.VehicleBuilder> [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:VehicleBuilder modality:ABSTRACT visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -382,9 +382,9 @@ FILE fqName:<root> fileName:/superBuilder.kt
               value: GET_VAR '<set-?>: kotlin.String declared in <root>.Vehicle.VehicleBuilder.<set-model>' type=kotlin.String origin=null
     CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:VehicleBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.Vehicle.VehicleBuilderImpl
-      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:internal returnType:<root>.Vehicle.VehicleBuilderImpl [primary]
+      CONSTRUCTOR GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] visibility:public returnType:<root>.Vehicle.VehicleBuilderImpl [primary]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Vehicle.VehicleBuilder'
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Vehicle.VehicleBuilder'
             TYPE_ARG C: <root>.Vehicle
             TYPE_ARG B: <root>.Vehicle.VehicleBuilderImpl
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[org.jetbrains.kotlin.lombok.generators.BuilderGeneratorKey] CLASS name:VehicleBuilderImpl modality:FINAL visibility:private superTypes:[<root>.Vehicle.VehicleBuilder<<root>.Vehicle, <root>.Vehicle.VehicleBuilderImpl>]' type=kotlin.Unit
@@ -486,7 +486,7 @@ FILE fqName:<root> fileName:/superBuilder.kt
           JvmStatic
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun builder (): <root>.Vehicle.VehicleBuilder<*, *> declared in <root>.Vehicle.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> () declared in <root>.Vehicle.VehicleBuilderImpl' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in <root>.Vehicle.VehicleBuilderImpl' type=<root>.Vehicle.VehicleBuilder<*, *> origin=null
     CONSTRUCTOR visibility:public returnType:<root>.Vehicle [primary]
       VALUE_PARAMETER kind:Regular name:make index:0 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:model index:1 type:kotlin.String

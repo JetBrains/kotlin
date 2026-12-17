@@ -27,7 +27,7 @@ FILE: superBuilderDataClass.kt
                 protected get(): R|kotlin/Long|
                 protected set(value: R|kotlin/Long|): R|kotlin/Unit|
 
-            internal constructor<C : R|Entity|, B : R|Entity.EntityBuilder<C, B>|>(): R|Entity.EntityBuilder<C, B>| {
+            public constructor<C : R|Entity|, B : R|Entity.EntityBuilder<C, B>|>(): R|Entity.EntityBuilder<C, B>| {
                 super<R|kotlin/Any|>()
             }
 
@@ -38,7 +38,7 @@ FILE: superBuilderDataClass.kt
 
             public final override fun build(): R|Entity|
 
-            internal constructor(): R|Entity.EntityBuilderImpl| {
+            public constructor(): R|Entity.EntityBuilderImpl| {
                 super<R|Entity.EntityBuilder<Entity, Entity.EntityBuilderImpl>|>()
             }
 
@@ -99,7 +99,7 @@ FILE: superBuilderDataClass.kt
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
-            internal constructor<C : R|User|, B : R|User.UserBuilder<C, B>|>(): R|User.UserBuilder<C, B>| {
+            public constructor<C : R|User|, B : R|User.UserBuilder<C, B>|>(): R|User.UserBuilder<C, B>| {
                 super<R|Entity.EntityBuilder<C, B>|>()
             }
 
@@ -110,7 +110,7 @@ FILE: superBuilderDataClass.kt
 
             public final override fun build(): R|User|
 
-            internal constructor(): R|User.UserBuilderImpl| {
+            public constructor(): R|User.UserBuilderImpl| {
                 super<R|User.UserBuilder<User, User.UserBuilderImpl>|>()
             }
 
@@ -162,7 +162,7 @@ FILE: superBuilderDataClass.kt
                 protected get(): R|kotlin/String|
                 protected set(value: R|kotlin/String|): R|kotlin/Unit|
 
-            internal constructor<C : R|Standalone|, B : R|Standalone.StandaloneBuilder<C, B>|>(): R|Standalone.StandaloneBuilder<C, B>| {
+            public constructor<C : R|Standalone|, B : R|Standalone.StandaloneBuilder<C, B>|>(): R|Standalone.StandaloneBuilder<C, B>| {
                 super<R|kotlin/Any|>()
             }
 
@@ -173,7 +173,7 @@ FILE: superBuilderDataClass.kt
 
             public final override fun build(): R|Standalone|
 
-            internal constructor(): R|Standalone.StandaloneBuilderImpl| {
+            public constructor(): R|Standalone.StandaloneBuilderImpl| {
                 super<R|Standalone.StandaloneBuilder<Standalone, Standalone.StandaloneBuilderImpl>|>()
             }
 
