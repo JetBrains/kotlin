@@ -1,0 +1,24 @@
+fragment main
+fun x(): Unit [sample/BaseClass1/x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "B1"
+  }
+]
+
+fun x(): Unit [sample/BaseClass2/x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "B2"
+  }
+]
+
+fun x(): Unit [sample/X/x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "B2"
+  }
+]
