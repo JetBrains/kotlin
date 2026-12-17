@@ -22,11 +22,11 @@ internal class KotlinImportModelProducer(private val project: Project) {
         add(Request(KotlinImportModelIds.PROJECT_INFORMATION))
         project.importModelUnits().forEach { unit ->
             add(Request(KotlinImportModelIds.COMPILATION_UNIT, compilationUnitRequestParameters(unit)))
-            // TODO KT-92752 Enumerate the compiler-plugin scope
             add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILE))
             if (unit.runtimeDependencyConfiguration != null) {
                 add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME))
             }
+            add(dependencyRequest(unit, DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN))
         }
     }
 

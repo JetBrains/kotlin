@@ -9,6 +9,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.jvm.JvmTestSuite
+import org.gradle.api.tasks.bundling.Jar
 import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
@@ -62,11 +63,13 @@ class KotlinImportModelProducerTest {
             listOf(
                 KotlinImportModelIds.BASE,
                 KotlinImportModelIds.PROJECT_INFORMATION,
-                // One compilationUnit and two dependencies requests per unit, units ordered by id
+                // One compilationUnit and three dependencies requests per unit, units ordered by id
                 KotlinImportModelIds.COMPILATION_UNIT,
                 KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.DEPENDENCIES,
+                KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.COMPILATION_UNIT,
+                KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.DEPENDENCIES,
                 KotlinImportModelIds.DEPENDENCIES,
             ),
@@ -859,6 +862,113 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
+    fun `serves the compiler plugins of the compilation's own configuration in that unit only`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { plugins.apply("java-test-fixtures") }
+        val projectPlugin = project.rootDir.resolve("project-plugin.jar").also { it.writeBytes(byteArrayOf()) }
+        val fixturesPlugin = project.rootDir.resolve("fixtures-plugin.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("kotlinCompilerPluginClasspath", project.files(projectPlugin))
+        val fixturesPluginConfiguration = project.kotlinJvmExtension.target.compilations.getByName("testFixtures")
+            .internal.configurations.pluginConfiguration.name
+        project.dependencies.add(fixturesPluginConfiguration, project.files(fixturesPlugin))
+        project.evaluate()
+
+        val producer = KotlinImportModelProducer(project)
+        fun pluginPathsOf(unitName: String) = producer.serveDependencies(
+            project.importModelUnits().singleNamed(unitName),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
+        ).sortedBinaryRelativePaths()
+
+        // The compilation's plugin configuration extends the project-level classpath, so every unit serves it
+        assertEquals(listOf("project-plugin.jar"), pluginPathsOf("main"))
+        assertEquals(listOf("project-plugin.jar"), pluginPathsOf("test"))
+        assertEquals(listOf("fixtures-plugin.jar", "project-plugin.jar"), pluginPathsOf("testFixtures"))
+    }
+
+    @Test
+    fun `serves the compile task's own plugin classpath`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
+        val firstPlugin = project.rootDir.resolve("first-plugin.jar").also { it.writeBytes(byteArrayOf()) }
+        val secondPlugin = project.rootDir.resolve("second-plugin.jar").also { it.writeBytes(byteArrayOf()) }
+        project.dependencies.add("kotlinCompilerPluginClasspath", project.files(firstPlugin, secondPlugin))
+        project.evaluate()
+        // The scripting subplugin's artifact resolves nowhere in the test environment and the task's
+        // classpath resolves strictly, so a stub module keeps the task's own resolution running
+        val scriptingArtifact = project.configurations.getByName("kotlinCompilerPluginClasspathMain")
+            .dependencies.single { it.name == "kotlin-scripting-compiler-embeddable" }
+        project.publishModuleToTestRepository(scriptingArtifact.group!!, scriptingArtifact.name, scriptingArtifact.version!!)
+
+        val compileTask = project.tasks.getByName("compileKotlin") as KotlinCompile
+        val model = KotlinImportModelProducer(project).serveDependencies(
+            project.importModelUnits().singleNamed("main"),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
+        )
+
+        // Nothing reorders the classpath, so the model's order is the task's
+        assertEquals(
+            compileTask.pluginClasspath.toList().map { it.absolutePath },
+            model.classpathEntriesList.map { model.artifactFileOf(it) },
+        )
+    }
+
+    @Test
+    fun `serves the compiler-plugin scope's coordinates and keeps failed selections beside them`() {
+        val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
+        project.publishModuleToTestRepository("org.example", "compiler-plugin", "1.0")
+        project.dependencies.add("kotlinCompilerPluginClasspath", "org.example:compiler-plugin:1.0")
+        project.dependencies.add("kotlinCompilerPluginClasspath", "org.jetbrains.missing:absent:1.0")
+        project.evaluate()
+
+        val model = KotlinImportModelProducer(project).serveDependencies(
+            project.importModelUnits().singleNamed("main"),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
+        )
+
+        val plugin = model.classpathEntriesList.single { it.hasBinary() && it.binary.hasCoordinates() }.binary
+        assertEquals("org.example", plugin.coordinates.group)
+        assertEquals("compiler-plugin", plugin.coordinates.module)
+        assertEquals("1.0", plugin.coordinates.version)
+        // KGP's own scripting plugin fails to resolve here too, so the selection filter names the module
+        val unresolved = model.unresolvedDependenciesList.single { it.coordinates.module == "absent" }
+        assertEquals("org.jetbrains.missing", unresolved.coordinates.group)
+    }
+
+    @Test
+    fun `serves a project compiler plugin through the plugin scope`() {
+        val root = buildProject()
+        val pluginProducer = buildProjectWithJvm(
+            { withParent(root).withName("pluginProducer") },
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        val consumer = buildProjectWithJvm(
+            { withParent(root).withName("consumer") },
+            preApplyCode = noDefaultStdlib,
+        ) { }
+        consumer.dependencies.add(
+            "kotlinCompilerPluginClasspath",
+            consumer.dependencies.project(mapOf("path" to ":pluginProducer")),
+        )
+        root.evaluate()
+        consumer.evaluate()
+
+        val model = KotlinImportModelProducer(consumer).serveDependencies(
+            consumer.importModelUnits().singleNamed("main"),
+            DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
+        )
+
+        val declaredJar = pluginProducer.tasks.named("jar", Jar::class.java).get().archiveFile.get().asFile.toPath()
+        val projectEntry = model.classpathEntriesList.single { it.hasProject() }
+        assertEquals(":", projectEntry.project.buildPath)
+        assertEquals(":pluginProducer", projectEntry.project.projectPath)
+        // The unbuilt producer contributes its declared jar location, not a duplicate binary entry
+        assertEquals(declaredJar.toString(), model.artifactFileOf(projectEntry))
+        assertEquals(
+            root.rootDir.toPath().invariantSeparatorsPathString,
+            model.artifactRootsList[projectEntry.project.artifactPath.rootIndex],
+        )
+        assertTrue(model.classpathEntriesList.none { it.hasBinary() && it.binary.artifactPath == projectEntry.project.artifactPath })
+    }
+
+    @Test
     fun `serves artifact paths relative to the project root and their own directories`() {
         val project = buildProjectWithJvm(preApplyCode = noDefaultStdlib) { }
         val insideRoot = project.rootDir.resolve("nested").also { it.mkdirs() }.resolve("inside.jar").also { it.writeBytes(byteArrayOf()) }
@@ -1149,7 +1259,7 @@ class KotlinImportModelProducerTest {
         val unsupported = listOf(
             parametersOf(
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN,
-                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL,
+                DependenciesModel.Coverage.DEPENDENCY_COVERAGE_LOCAL,
             ),
             parametersOf(
                 DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME,
@@ -1212,7 +1322,7 @@ class KotlinImportModelProducerTest {
     }
 
     @Test
-    fun `enumerates the compile and runtime scopes at full coverage for every unit`() {
+    fun `enumerates the compile, runtime and compiler-plugin scopes at full coverage for every unit`() {
         val project = buildProjectWithJvm { }
         project.evaluate()
         val producer = KotlinImportModelProducer(project)
@@ -1230,6 +1340,10 @@ class KotlinImportModelProducerTest {
         assertEquals(
             servedUnits,
             requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_RUNTIME }.map { it.compilationUnitId.value },
+        )
+        assertEquals(
+            servedUnits,
+            requests.filter { it.scope == DependenciesModel.Scope.DEPENDENCY_SCOPE_COMPILER_PLUGIN }.map { it.compilationUnitId.value },
         )
         assertTrue(requests.all { it.coverage == DependenciesModel.Coverage.DEPENDENCY_COVERAGE_ALL })
     }
