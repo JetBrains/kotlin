@@ -306,6 +306,7 @@ configurations.all {
 
 val asmDeprecationExclusions = listOf(
     "org.jetbrains.kotlin.gradle.**", // part of the plugin
+    "org.jetbrains.kotlin.compilerRunner.**", // part of the plugin
     "org.jetbrains.kotlin.statistics.**", // part of the plugin
     "org.jetbrains.kotlin.tooling.**", // part of the plugin
     "org.jetbrains.kotlin.org.**", // already shadowed dependencies
