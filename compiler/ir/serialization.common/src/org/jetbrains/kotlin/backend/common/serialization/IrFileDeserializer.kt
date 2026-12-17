@@ -175,10 +175,10 @@ class FileDeserializationState(
         fileSymbol = file.symbol,
         deserializedSymbolPostProcessor = linker.deserializedSymbolPostProcessor,
         irInterner = linker.irInterner,
-        deserializePublicSymbolWithOwnerInUnknownFile = { idSignature, symbolKind ->
+        deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
             // Dispatch it through IR linker to find the concrete file deserializer, and then deserialize the symbol
             // with the associated symbol deserialized.
-            linker.findAndEnqueueSymbolOrUnbound(idSignature and symbolKind)
+            linker.findAndEnqueueSymbolOrUnbound(signatureAndKind)
         })
 
     val declarationDeserializer = IrDeclarationDeserializer(
