@@ -1,0 +1,38 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "An example of using the literal tag\n"
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "a<B>c"
+      }
+    ]
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "An example of using the literal tag\n"
+  },
+  {
+    "kind": "tag",
+    "name": "literal",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "a<B>c"
+      }
+    ]
+  }
+]
