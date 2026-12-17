@@ -542,7 +542,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             returnType = fieldType,
                             isVal = false,
                         ) {
-                            modality = Modality.FINAL
+                            modality = builderItemFieldModality
                             visibility = builderItemFieldVisibility
                             source = newSource
                         }.also {
@@ -560,7 +560,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             returnType = StandardTypes.Boolean,
                             isVal = false,
                         ) {
-                            modality = Modality.FINAL
+                            modality = builderItemFieldModality
                             visibility = builderItemFieldVisibility
                             source = newSource
                         }.symbol
@@ -591,6 +591,8 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
     }
 
     protected abstract val builderItemFieldVisibility: Visibility
+
+    protected abstract val builderItemFieldModality: Modality
 
     private fun MutableMap<Name, MutableList<FirNamedFunctionSymbol>>.addEntityMethods(
         builderDescriptions: List<BuilderDescription<T>>,
