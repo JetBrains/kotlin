@@ -10,6 +10,8 @@ org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISessionBuilder
 org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISessionBuilder.registerProjectService(Class<T>)
 org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISessionBuilder.registerProjectService(Class<T>, T)
 org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.Companion.instance
+org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.buildEnvironment(KaEnvironmentBuilder.() -> Unit)
+org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.createModuleHandle()
 org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.getLibraryModuleBuilder(CoreApplicationEnvironment, Project)
 org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.getLibrarySourceModuleBuilder(Project)
 org.jetbrains.kotlin.analysis.api.standalone.internals.KaInternalsProvider.getScriptModuleBuilder(Project)

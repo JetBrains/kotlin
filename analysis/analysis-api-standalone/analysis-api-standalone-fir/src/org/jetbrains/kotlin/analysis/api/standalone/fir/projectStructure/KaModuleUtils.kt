@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure
 
 import com.intellij.ide.highlighter.JavaFileType
+import com.intellij.openapi.vfs.VfsUtilCore
+import com.intellij.openapi.vfs.VirtualFile
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.parsing.KotlinParserDefinition
 import java.io.IOException
@@ -59,9 +61,37 @@ internal fun collectSourceFilePaths(root: Path): List<Path> {
     return result
 }
 
+/**
+ * Traverses the children of [this] and returns the files that have a suitable extension, see [hasSuitableExtensionToAnalyse].
+ */
+internal fun VirtualFile.getFilesForAnalysis(): MutableList<VirtualFile> {
+    val result = mutableListOf<VirtualFile>()
+
+    VfsUtilCore.iterateChildrenRecursively(
+        /* root = */ this,
+        /* filter = */ null
+    ) { file ->
+        if (!file.isDirectory && file.hasSuitableExtensionToAnalyse()) {
+            result.add(file)
+        }
+        true
+    }
+
+    return result
+}
+
 internal fun Path.hasSuitableExtensionToAnalyse(): Boolean {
     val extension = extension
+    return extension == KotlinFileType.EXTENSION ||
+            extension == KotlinParserDefinition.STD_SCRIPT_SUFFIX ||
+            extension == JavaFileType.DEFAULT_EXTENSION
+}
 
+/**
+ * Whether the file is a Kotlin, Kotlin script, or Java source file.
+ */
+internal fun VirtualFile.hasSuitableExtensionToAnalyse(): Boolean {
+    val extension = extension
     return extension == KotlinFileType.EXTENSION ||
             extension == KotlinParserDefinition.STD_SCRIPT_SUFFIX ||
             extension == JavaFileType.DEFAULT_EXTENSION

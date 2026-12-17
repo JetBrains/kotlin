@@ -25,6 +25,13 @@ internal class KaLibraryModuleImpl(
     override val binaryRoots: Collection<Path>,
     override val binaryVirtualFiles: Collection<VirtualFile>,
     override val libraryName: String,
-    override val librarySources: KaLibrarySourceModule?,
     override val isSdk: Boolean,
-) : KaLibraryModule, KtModuleWithPlatform, KaModuleBase()
+    librarySourcesProvider: (KaLibraryModule) -> KaLibrarySourceModule?,
+) : KaLibraryModule, KtModuleWithPlatform, KaModuleBase() {
+    /**
+     * Computed lazily because the library and its paired [KaLibrarySourceModule] reference each other.
+     */
+    override val librarySources: KaLibrarySourceModule? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        librarySourcesProvider(this)
+    }
+}

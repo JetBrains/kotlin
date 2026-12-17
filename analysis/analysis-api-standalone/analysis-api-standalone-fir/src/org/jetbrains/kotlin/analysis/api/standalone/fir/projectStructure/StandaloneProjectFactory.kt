@@ -212,6 +212,7 @@ object StandaloneProjectFactory {
         projectStructureProvider: KotlinStaticProjectStructureProvider,
         languageVersionSettings: LanguageVersionSettings = latestLanguageVersionSettings,
         jdkHome: Path? = null,
+        libraryRoots: List<VirtualFile> = getAllBinaryRootFiles(projectStructureProvider.allModules, environment.environment),
     ) {
         val project = environment.project
 
@@ -227,8 +228,8 @@ object StandaloneProjectFactory {
 
         initialiseVirtualFileFinderServices(
             environment,
-            modules,
             projectStructureProvider,
+            libraryRoots,
             languageVersionSettings,
             jdkHome,
         )
@@ -236,8 +237,8 @@ object StandaloneProjectFactory {
 
     private fun initialiseVirtualFileFinderServices(
         environment: KotlinCoreProjectEnvironmentBase,
-        modules: List<KaModule>,
         projectStructureProvider: KotlinStaticProjectStructureProvider,
+        libraryRootFiles: List<VirtualFile>,
         languageVersionSettings: LanguageVersionSettings,
         jdkHome: Path?,
     ) {
@@ -249,7 +250,7 @@ object StandaloneProjectFactory {
 
         val allSourceFileRoots = sourceFiles.map { rootRegistry.javaRoot(it.virtualFile, JavaRoot.RootType.SOURCE) }
         val jdkRoots = getDefaultJdkModuleRoots(javaFileManagerModuleFinder)
-        val libraryRoots = getAllBinaryRoots(modules, environment.environment, rootRegistry)
+        val libraryRoots = libraryRootFiles.map { rootRegistry.javaRoot(it, JavaRoot.RootType.BINARY) }
 
         val rootsWithSingleJavaFileRoots = buildList {
             addAll(libraryRoots)
@@ -412,17 +413,6 @@ object StandaloneProjectFactory {
         }
     }
 
-    /** The binary roots of [modules] and their dependencies, registered in [rootRegistry]. */
-    fun getAllBinaryRoots(
-        modules: List<KaModule>,
-        environment: CoreApplicationEnvironment,
-        rootRegistry: JavaRootRegistry,
-    ): List<JavaRoot> {
-        return getAllBinaryRootFiles(modules, environment).map { root ->
-            rootRegistry.javaRoot(root, JavaRoot.RootType.BINARY)
-        }
-    }
-
     /** The [VirtualFile]s of the binary roots of [modules] and their dependencies. */
     fun getAllBinaryRootFiles(
         modules: List<KaModule>,
@@ -440,6 +430,13 @@ object StandaloneProjectFactory {
             }
         }
     }
+
+    /**
+     * The [VirtualFile]s of the binary roots of the library modules in [modules]. Unlike [getAllBinaryRootFiles], the dependencies of
+     * [modules] aren't included, so [modules] must already contain all modules of the project.
+     */
+    fun getBinaryRootFiles(modules: List<KaModule>, environment: CoreApplicationEnvironment): List<VirtualFile> =
+        modules.filterIsInstance<KaLibraryModule>().flatMap { it.getBinaryRootFiles(environment) }
 
     fun createLibraryModuleSearchScope(
         binaryRoots: Collection<Path>,
@@ -515,7 +512,9 @@ object StandaloneProjectFactory {
                 }
 
                 else -> {
-                    VirtualFileManager.getInstance().findFileByNioPath(path)
+                    // The path must be absolute: local virtual files are compared by their path, so a root found by a relative path
+                    // wouldn't be equal to the parent of a file inside it.
+                    VirtualFileManager.getInstance().findFileByNioPath(path.toAbsolutePath())
                 }
             }
         }.distinct()
