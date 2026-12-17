@@ -1,5 +1,5 @@
 main:
-  class Child : Base (declared)
+  class Child (declared)
     constructor() (declared)
     fun inheritedFunction(): Int (external)
     fun own(): Int (declared)
