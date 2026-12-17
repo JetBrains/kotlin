@@ -29,7 +29,7 @@ fun g() {
 // CHECK: {{^}}epilogue:
 
 
-// CHECK-LABEL: define ptr @"kfun:#box(){}kotlin.String"
+// CHECK-LABEL: define ptr{{( addrspace\(1\))?}} @"kfun:#box(){}kotlin.String"
 fun box(): String {
     val f = f()
     if (f != 12)
