@@ -6,10 +6,14 @@
 package org.jetbrains.kotlin.gradle.ecosystem.targets
 
 import org.gradle.api.Action
+import org.gradle.api.file.BuildLayout
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.ProviderFactory
 import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.npm.WasmJsNpmDependencyManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
-import org.jetbrains.kotlin.gradle.ecosystem.npm.WasmJsNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.targets.js.npm.internal.createNpmDependencyManagementDsl
 import javax.inject.Inject
 
 /**
@@ -21,6 +25,8 @@ import javax.inject.Inject
  */
 abstract class KotlinWasmJsSettingsDsl @Inject internal constructor(
     objects: ObjectFactory,
+    providers: ProviderFactory,
+    layout: BuildLayout,
 ) {
 
     /**
@@ -31,7 +37,13 @@ abstract class KotlinWasmJsSettingsDsl @Inject internal constructor(
      */
     @ExperimentalNpmDependencyManagementDsl
     val npmDependencyManagement: WasmJsNpmDependencyManagementDsl =
-        objects.newInstance(WasmJsNpmDependencyManagementDsl::class.java)
+        @OptIn(InternalKotlinGradlePluginApi::class)
+        createNpmDependencyManagementDsl(
+            WasmJsNpmDependencyManagementDsl::class,
+            objects,
+            providers,
+            layout.settingsDirectory.dir("kotlin-js-store/wasm")
+        )
 
     /**
      * Configures how the npm dependencies of the Kotlin/Wasm JS targets of the build are installed.

@@ -3,19 +3,34 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(
+    ExperimentalNodeJsToolchainDsl::class,
+    ExperimentalNpmDependencyManagementDsl::class,
+)
+
 package org.jetbrains.kotlin.gradle.targets.web.npm
 
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.Directory
 import org.gradle.api.file.ProjectLayout
 import org.gradle.api.plugins.BasePlugin
+import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.tasks.TaskProvider
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.DelicateKotlinGradlePluginApiKind.REQUIRES_KNOWLEDGE
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
+import org.jetbrains.kotlin.gradle.ExperimentalNpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmDependencyManagementDsl
+import org.jetbrains.kotlin.gradle.dsl.npm.NpmLockFileMismatchReport
+import org.jetbrains.kotlin.gradle.dsl.npm.SharedNpmDependenciesMode
+import org.jetbrains.kotlin.gradle.dsl.npm.internal.KotlinSharedNpmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockCopyTask
@@ -25,11 +40,12 @@ import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinNpmInstallTask
 import org.jetbrains.kotlin.gradle.targets.web.KotlinWebPlatformType
 import org.jetbrains.kotlin.gradle.targets.web.WebIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.registerIfAbsent
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestNodeJs
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.*
 import org.jetbrains.kotlin.gradle.targets.web.webIsolatedProjectsSupport
 import org.jetbrains.kotlin.gradle.tasks.registerTask
 import org.jetbrains.kotlin.gradle.utils.lowerCamelCaseName
+import org.jetbrains.kotlin.internal.KgpBuildConstants
 import javax.inject.Inject
 
 /**
@@ -44,11 +60,13 @@ internal constructor(
     private val providers: ProviderFactory,
     private val layout: ProjectLayout,
 ) : Plugin<Project> {
+
     override fun apply(project: Project) {
         // TODO KT-91824 Warn when several projects apply this plugin.
 
-        // base plugin: adds `clean` task for `build/<platform>/shared-npm-project`
         project.plugins.apply(BasePlugin::class.java)
+
+        val sharedNpmProjectExtension = createExtension(project)
 
         // The same name and group as the npm install task of the legacy NodeJsRootPlugin, so existing build scripts and CI keep working.
         // This plugin is normally applied only with Preview, but it is public and can be applied directly.
@@ -72,17 +90,70 @@ internal constructor(
         }
 
         KotlinWebPlatformType.entries.forEach { platform ->
-            setupSharedNpmProject(project, platform, npmInstallLifecycleTask, upgradePackageLockLifecycleTask)
+            setupSharedNpmProject(
+                project = project,
+                platform = platform,
+                sharedNpmProjectExtension = sharedNpmProjectExtension,
+                npmInstallLifecycleTask = npmInstallLifecycleTask,
+                upgradePackageLockLifecycleTask = upgradePackageLockLifecycleTask,
+            )
         }
+    }
+
+    private fun createExtension(project: Project): KotlinSharedNpmProjectExtension {
+        val ext = project.extensions.findByType(KotlinSharedNpmProjectExtension::class.java)
+            ?: createNpmDependencyManagementDsl()
+
+        val kotlinJsStoreDir = layout.projectDirectory.dir(LockCopyTask.KOTLIN_JS_STORE)
+        val defaultNodeJsVersion = project.kotlinPropertiesProvider.nodejsDefaultVersion
+
+        configureNpmDependencyManagementConventions(
+            npmDepMgmt = ext.js,
+            npmDepMgmtSettingsInput = ext.settingsInput.js,
+            defaultNodeJsVersion = defaultNodeJsVersion,
+            defaultLockFileDirectory = kotlinJsStoreDir,
+        )
+        configureNpmDependencyManagementConventions(
+            npmDepMgmt = ext.wasmJs,
+            npmDepMgmtSettingsInput = ext.settingsInput.wasmJs,
+            defaultNodeJsVersion = defaultNodeJsVersion,
+            defaultLockFileDirectory = kotlinJsStoreDir.dir("wasm"),
+        )
+
+        return ext
+    }
+
+    /**
+     * Sets the conventions of [npmDepMgmt]: the values set in the settings DSL, if any, otherwise the defaults.
+     *
+     * This is the single location where all [NpmDependencyManagementDsl] conventional values are set.
+     */
+    private fun configureNpmDependencyManagementConventions(
+        npmDepMgmt: NpmDependencyManagementDsl,
+        defaultNodeJsVersion: Provider<NodeJsVersion>,
+        defaultLockFileDirectory: Directory,
+    ) {
+        npmDepMgmt.ignoreScripts.convention(true)
+        npmDepMgmt.sharedNpmDependenciesMode.convention(SharedNpmDependenciesMode.SHARED_IN_ROOT_PROJECT)
+        npmDepMgmt.nodeJsVersionForDependencyResolution.convention(
+            property(PropertyNames.KOTLIN_NODEJS_DEFAULT_VERSION)
+                .orElse(KgpBuildConstants.DEFAULT_NODE_JS_VERSION)
+                .map(::NodeJsVersion)
+        )
+        npmDepMgmt.overrides.versions.convention(emptyMap())
+        npmDepMgmt.lockFile.directory.convention(defaultLockFileDirectory )
+        npmDepMgmt.lockFile.mismatchReport.convention( NpmLockFileMismatchReport.FAIL)
+        npmDepMgmt.lockFile.reportNewLockFile.convention( false)
+        npmDepMgmt.lockFile.autoReplace.convention( false)
     }
 
     /**
      * Sets up the consumer side of the shared-npm-project flow on the root project for [platform].
      */
-    @OptIn(ExperimentalNodeJsToolchainDsl::class)
     private fun setupSharedNpmProject(
         project: Project,
         platform: KotlinWebPlatformType,
+        sharedNpmProjectExtension: KotlinSharedNpmProjectExtension,
         npmInstallLifecycleTask: TaskProvider<DefaultTask>?,
         upgradePackageLockLifecycleTask: TaskProvider<DefaultTask>?,
     ) {
@@ -95,6 +166,11 @@ internal constructor(
 
         val rootDirectoryName = platform.platformName
 
+        val npmDependencyManagement = when (platform) {
+            KotlinWebPlatformType.JS -> sharedNpmProjectExtension.js
+            KotlinWebPlatformType.WasmJS -> sharedNpmProjectExtension.wasmJs
+        }
+
         val setupSharedNpmProjectTask = project.registerTask<KotlinSetupSharedNpmProjectTask>(
             setupSharedNpmProjectTaskName(platform)
         ) { task ->
@@ -106,17 +182,10 @@ internal constructor(
             task.group = KOTLIN_NPM_TASK_GROUP
             task.rootPackageName.convention(project.name)
             task.rootPackageVersion.convention(providers.provider { project.version.toString() })
+            task.overrides.convention(npmDependencyManagement.overrides.versions)
             task.sharedNpmProjectDirectory.convention(layout.buildDirectory.dir("$rootDirectoryName/shared-npm-project"))
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
-        }
-
-        val nodeJsRequest = project.requestDefaultNodeJs()
-        // The same locations as the lock files of the legacy NodeJsRootPlugin and WasmNodeJsRootPlugin,
-        // so the lock files users have committed keep working.
-        val storedLockFilePath = when (platform) {
-            KotlinWebPlatformType.JS -> "${LockCopyTask.KOTLIN_JS_STORE}/${LockCopyTask.PACKAGE_LOCK}"
-            KotlinWebPlatformType.WasmJS -> "${LockCopyTask.KOTLIN_JS_STORE}/wasm/${LockCopyTask.PACKAGE_LOCK}"
         }
 
         val platformNpmInstallTask: TaskProvider<KotlinInstallNpmDependenciesTask> = project.registerTask<KotlinInstallNpmDependenciesTask>(
@@ -139,10 +208,10 @@ internal constructor(
             task.sharedNpmProjectDirectory.convention(setupSharedNpmProjectTask.flatMap { it.sharedNpmProjectDirectory })
             task.dependsOn(setupSharedNpmProjectTask)
 
-            task.storedLockFile.convention(layout.projectDirectory.file(storedLockFilePath))
+            task.storedLockFile.convention(npmDependencyManagement.lockFile.directory.file(LockCopyTask.PACKAGE_LOCK))
             task.args.convention(emptyList())
-            task.ignoreScripts.convention(true)
-            task.nodeJsRequest.convention(nodeJsRequest)
+            task.ignoreScripts.convention(npmDependencyManagement.ignoreScripts)
+            task.nodeJsRequest.convention(project.requestNodeJs(npmDependencyManagement.nodeJsVersionForDependencyResolution))
             task.offline.convention(project.gradle.startParameter.isOffline)
             task.usesService(project.kotlinToolingDiagnosticsCollectorProvider)
             task.setupKotlinToolingDiagnosticsParameters(project)
@@ -150,7 +219,13 @@ internal constructor(
 
         npmInstallLifecycleTask?.configure { it.dependsOn(platformNpmInstallTask) }
 
-        setupPackageLockTasks(project, platform, platformNpmInstallTask, upgradePackageLockLifecycleTask)
+        setupPackageLockTasks(
+            project = project,
+            platform = platform,
+            npmDependencyManagement = npmDependencyManagement,
+            installTask = platformNpmInstallTask,
+            upgradePackageLockLifecycleTask = upgradePackageLockLifecycleTask,
+        )
 
         createSharedNpmProjectElements(
             project = project,
@@ -174,6 +249,7 @@ internal constructor(
     private fun setupPackageLockTasks(
         project: Project,
         platform: KotlinWebPlatformType,
+        npmDependencyManagement: NpmDependencyManagementDsl,
         installTask: TaskProvider<KotlinInstallNpmDependenciesTask>,
         upgradePackageLockLifecycleTask: TaskProvider<DefaultTask>?,
     ) {
@@ -201,9 +277,10 @@ internal constructor(
                     "and checks that it matches the stored one"
             task.group = KOTLIN_NPM_TASK_GROUP
             task.configureLockFiles()
-            task.lockFileMismatchReport.convention(LockFileMismatchReport.FAIL)
-            task.reportNewLockFile.convention(false)
-            task.lockFileAutoReplace.convention(false)
+            val lockFile = npmDependencyManagement.lockFile
+            task.lockFileMismatchReport.convention(lockFile.mismatchReport.map { it.toLockFileMismatchReport() })
+            task.reportNewLockFile.convention(lockFile.reportNewLockFile)
+            task.lockFileAutoReplace.convention(lockFile.autoReplace)
             task.mismatchMessage.convention(LockCopyTask.packageLockMismatchMessage(upgradeTask.name))
             // When the lock file is upgraded in the same build, the store task must check the upgraded lock file.
             task.mustRunAfter(upgradeTask)
@@ -214,6 +291,14 @@ internal constructor(
     }
 
     internal companion object {
+        /**
+         * Extension name for [KotlinSharedNpmProjectExtension].
+         *
+         * The prefix `internal.` intentionally has a `.` to stop Gradle generating DSL accessors for it,
+         * and to indicate to users this extension should not be used directly.
+         */
+        private const val KOTLIN_SHARED_NPM_PROJECT_EXTENSION_NAME = "internal.kotlinSharedNpmProject"
+
         internal const val KOTLIN_NPM_TASK_GROUP = "kotlin npm"
 
         /**
@@ -241,3 +326,10 @@ internal constructor(
             lowerCamelCaseName("kotlin", LockCopyTask.UPGRADE_PACKAGE_LOCK_BASE_NAME)
     }
 }
+
+private fun NpmLockFileMismatchReport.toLockFileMismatchReport(): LockFileMismatchReport =
+    when (this) {
+        NpmLockFileMismatchReport.NONE -> LockFileMismatchReport.NONE
+        NpmLockFileMismatchReport.WARNING -> LockFileMismatchReport.WARNING
+        NpmLockFileMismatchReport.FAIL -> LockFileMismatchReport.FAIL
+    }

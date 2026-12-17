@@ -22,6 +22,7 @@ pluginApiReference {
             }
 
             reportUndocumented = true
+            suppressAnnotatedWith.add("org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi")
             includes.from("api-reference-description.md")
         }
     }

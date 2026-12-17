@@ -9,6 +9,7 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileTree
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
@@ -40,6 +41,14 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
 
     @get:Input
     abstract val rootPackageVersion: Property<String>
+
+    /**
+     * Versions of npm packages that replace the versions requested anywhere in the dependency tree, by package name.
+     *
+     * Written to the `overrides` field of the root `package.json`, which is left out when there are none.
+     */
+    @get:Input
+    internal abstract val overrides: MapProperty<String, String>
 
     /**
      * Not tracked as a whole: npm installs the dependencies into it, see [packageJsonFiles].
@@ -81,9 +90,11 @@ abstract class KotlinSetupSharedNpmProjectTask internal constructor() : DefaultT
         // Remove unused workspaces with their content dependencies.
         packagesDirectory.listFiles()?.filter { it.name !in workspaceNames }?.forEach { it.deleteRecursively() }
 
+        val overrideVersions = overrides.get().toSortedMap()
         PackageJson(rootPackageName.get(), rootPackageVersion.get()).apply {
             private = true
             workspaces = workspaceNames.map { "$SHARED_NPM_PACKAGES_DIRECTORY/$it" }
+            overrides = overrideVersions.takeIf { it.isNotEmpty() }
         }.saveTo(outputDirectory.resolve(NpmProject.PACKAGE_JSON))
     }
 
