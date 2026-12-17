@@ -1,0 +1,35 @@
+fragment commonMain
+fragment jvmAndJsMain
+fragment jvmMain
+package example [example////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is JVM documentation for package example"
+  }
+]
+
+module includeModuleAndPackageDocumentation [////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is JVM documentation for module includeModuleAndPackageDocumentation"
+  }
+]
+
+fragment jsMain
+package greeter [greeter////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is JS documentation for package greeter"
+  }
+]
+
+module includeModuleAndPackageDocumentation [////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "This is JS documentation for module includeModuleAndPackageDocumentation"
+  }
+]
