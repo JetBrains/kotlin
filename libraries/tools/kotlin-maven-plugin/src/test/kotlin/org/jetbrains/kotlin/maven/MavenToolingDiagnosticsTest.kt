@@ -203,4 +203,36 @@ class MavenToolingDiagnosticsTest {
         assertEquals(diagnostic.render(), exception.message)
         assertEquals(emptyList(), warnings)
     }
+    @Test
+    fun `redundant kotlin-maven dependencies - rendered with the dependency coordinates`() {
+        val diagnostic = MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(
+            listOf("org.jetbrains.kotlin:kotlin-maven-allopen:2.5.0", "org.jetbrains.kotlin:kotlin-maven-noarg:2.5.0")
+        )
+
+        assertEquals(MavenToolingDiagnostic.Severity.WARNING, diagnostic.severity)
+        assertEquals(
+            """
+            [RedundantKotlinMavenPluginDependencies] Redundant kotlin-maven-* Dependencies
+            kotlin-maven-plugin resolves the Kotlin compiler plugins itself, so the following dependencies of kotlin-maven-plugin are not needed:
+                org.jetbrains.kotlin:kotlin-maven-allopen:2.5.0
+                org.jetbrains.kotlin:kotlin-maven-noarg:2.5.0
+            They make kotlin-maven-plugin load the Kotlin compiler with a different classpath, which slows down the compilation.
+            Solution: Remove these dependencies from the <dependencies> of kotlin-maven-plugin.
+            """.trimIndent(),
+            diagnostic.render()
+        )
+    }
+
+    @Test
+    fun `redundant kotlin-maven dependencies - only the legacy wrappers are detected`() {
+        fun dependency(groupId: String, artifactId: String) = Dependency().apply {
+            this.groupId = groupId
+            this.artifactId = artifactId
+        }
+
+        assertTrue(KotlinCompilerPlugin.isLegacyWrapperDependency(dependency("org.jetbrains.kotlin", "kotlin-maven-allopen")))
+        assertTrue(KotlinCompilerPlugin.isLegacyWrapperDependency(dependency("org.jetbrains.kotlin", "kotlin-maven-serialization")))
+        assertFalse(KotlinCompilerPlugin.isLegacyWrapperDependency(dependency("org.jetbrains.kotlin", "kotlin-allopen-compiler-plugin-embeddable")))
+        assertFalse(KotlinCompilerPlugin.isLegacyWrapperDependency(dependency("com.example", "kotlin-maven-allopen")))
+    }
 }

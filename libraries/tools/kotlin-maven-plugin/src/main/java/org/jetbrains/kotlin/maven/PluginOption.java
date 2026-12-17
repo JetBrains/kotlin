@@ -17,8 +17,14 @@
 package org.jetbrains.kotlin.maven;
 
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public class PluginOption {
+    /**
+     * The format of a user-provided {@code <pluginOptions>} entry: {@code pluginName:key=value}.
+     */
+    static final Pattern RAW_OPTION_PATTERN = Pattern.compile("([^:]+):([^=]+)=(.*)");
+
     /** The plugin name in Maven, e.g. "all-open" */
     public final String pluginName;
 

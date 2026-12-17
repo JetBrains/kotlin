@@ -39,10 +39,10 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.jetbrains.kotlin.maven.MavenToolingDiagnostic.ReportingFrequency.ONCE_PER_PROJECT;
 import static org.jetbrains.kotlin.maven.Util.joinArrays;
 
 public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> extends AbstractMojo {
@@ -228,8 +228,6 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
     @Parameter
     public List<String> args;
 
-    private final static Pattern OPTION_PATTERN = Pattern.compile("([^:]+):([^=]+)=(.*)");
-
     static {
         if (System.getProperty("kotlin.compiler.X.enable.idea.logger") != null) {
             Logger.setFactory(IdeaCoreLoggerFactory.class);
@@ -246,6 +244,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
             return;
         }
 
+        reportConfigurationDiagnostics();
+
         A arguments = createCompilerArguments();
         CLICompiler<A> compiler = createCompiler();
 
@@ -260,6 +260,18 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
 
         if (exitCode != ExitCode.OK) {
             messageCollector.throwKotlinCompilerException();
+        }
+    }
+
+    private void reportConfigurationDiagnostics() throws MojoExecutionException {
+        if (mojoExecution != null && mojoExecution.getPlugin() != null) {
+            List<String> legacyWrapperDependencies = mojoExecution.getPlugin().getDependencies().stream()
+                    .filter(KotlinCompilerPlugin::isLegacyWrapperDependency)
+                    .map(dependency -> dependency.getGroupId() + ":" + dependency.getArtifactId() + ":" + dependency.getVersion())
+                    .collect(Collectors.toList());
+            if (!legacyWrapperDependencies.isEmpty()) {
+                MavenToolingDiagnostics.redundantKotlinMavenPluginDependencies(legacyWrapperDependencies).report(ONCE_PER_PROJECT, session, project, getLog());
+            }
         }
     }
 
@@ -359,8 +371,8 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         String className = extension.getClass().getName();
         getLog().debug("Got plugin instance " + pluginName + " of type " + className);
         if (KotlinCompilerPlugin.isLegacyExtensionWithUnalignedVersion(className)) {
-            getLog().warn("An unaligned version of Kotlin compiler plugin '" + pluginName + "' has been loaded from " + className
-                          + ". Remove the legacy kotlin-maven-* wrapper dependency or align its version with kotlin-maven-plugin.");
+            // The legacy kotlin-maven-* wrapper dependency that provides it is reported by RedundantKotlinMavenPluginDependencies
+            getLog().debug("Ignoring an unaligned version of Kotlin compiler plugin '" + pluginName + "' loaded from " + className);
             return null;
         } else {
             return extension;
@@ -493,7 +505,7 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         List<PluginOption> pluginOptions = new ArrayList<>(rawOptions.size());
 
         for (String rawOption : rawOptions) {
-            Matcher matcher = OPTION_PATTERN.matcher(rawOption);
+            Matcher matcher = PluginOption.RAW_OPTION_PATTERN.matcher(rawOption);
             if (!matcher.matches()) {
                 throw new PluginOptionIllegalFormatException(rawOption);
             }
