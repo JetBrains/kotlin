@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.gradle
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.Directory
 import org.gradle.api.logging.LogLevel
+import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
@@ -30,7 +31,6 @@ import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsTestsLocation
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.IsolatedProjectsMode
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
@@ -38,6 +38,7 @@ import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.testbase.includeBuild
 import org.jetbrains.kotlin.gradle.util.filterBackwardCompatibilityKotlinFusFiles
 import org.jetbrains.kotlin.gradle.util.filterKotlinFusFiles
+import org.jetbrains.kotlin.gradle.util.registeredNodeJsToolchainService
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.gradle.util.swiftExportEmbedAndSignEnvVariables
 import org.jetbrains.kotlin.konan.target.HostManager
@@ -1282,13 +1283,19 @@ class FusStatisticsIT : KGPBaseTest() {
 private fun GradleProjectBuildScriptInjectionContext.registerTaskToPrintNodeJsToolchainService() {
     project.applyMultiplatform {} //kotlin plugin is required for FUS to be collected
     project.plugins.apply(NodeJsPlugin::class.java)
-    abstract class PrintNodeJsToolchainServiceTask : DefaultTask(), UsesNodeJsToolchainService {
+    abstract class PrintNodeJsToolchainServiceTask : DefaultTask() {
+        @get:Internal
+        abstract val nodeJsToolchainService: Property<NodeJsToolchainService<*>>
+
         @TaskAction
         fun action() {
             println("Node JS Toolchain Service is ${nodeJsToolchainService.get().javaClass.simpleName}")
         }
     }
-    project.tasks.register("printNodeJsToolchainService", PrintNodeJsToolchainServiceTask::class.java) {
+    project.tasks.register("printNodeJsToolchainService", PrintNodeJsToolchainServiceTask::class.java) { task ->
+        val nodeJsToolchainService = project.registeredNodeJsToolchainService()
+        task.nodeJsToolchainService.set(nodeJsToolchainService)
+        task.usesService(nodeJsToolchainService)
     }
 }
 

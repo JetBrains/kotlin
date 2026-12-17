@@ -10,29 +10,15 @@ package org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain
 import org.gradle.api.Project
 import org.gradle.api.invocation.Gradle
 import org.gradle.api.logging.Logger
-import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.*
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.statistics.NodeJsToolchainServiceMetrics
-import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.PackageManagerEnvironment
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNodeBinDir
 import org.jetbrains.kotlin.gradle.targets.js.nodejs.computeNpmScriptFile
-import org.jetbrains.kotlin.gradle.targets.js.npm.NodeJsEnvironment
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmEnvironment
-import org.jetbrains.kotlin.gradle.targets.js.npm.NpmProject
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.BaseNodeJsRootExtension
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.nodeJsEnvSpec
-import org.jetbrains.kotlin.gradle.targets.web.npm.ObsoleteNpmDependencyModel
-import org.jetbrains.kotlin.gradle.tasks.withType
 import org.jetbrains.kotlin.gradle.utils.SingleActionPerProject
 import org.jetbrains.kotlin.gradle.utils.newInstance
-import org.jetbrains.kotlin.gradle.utils.property
 import java.io.File
 
 private val serviceClass = NodeJsToolchainService::class.java
@@ -89,20 +75,16 @@ internal fun registerIfAbsent(
 
 
 /**
- * Registers the [NodeJsToolchainService] selected for the build, and makes every
- * [UsesNodeJsToolchainService] task in [project] use it.
+ * Registers the [NodeJsToolchainService] selected for the build.
+ *
+ * Tasks get the service through [KotlinNodeJsFacade], see [createNodeJsFacade].
  */
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 internal fun registerNodeJsToolchainServiceIfAbsent(
     project: Project,
 ): Provider<out NodeJsToolchainService<out NodeJsToolchainService.Parameters>> {
     val serviceProvider = registerIfAbsent(project)
 
-    SingleActionPerProject.run(project, UsesNodeJsToolchainService::class.java.name) {
-        project.tasks.withType<UsesNodeJsToolchainService>().configureEach { task ->
-            task.nodeJsToolchainService.value(serviceProvider).disallowChanges()
-            task.usesService(serviceProvider)
-        }
+    SingleActionPerProject.run(project, "collectNodeJsToolchainServiceMetrics") {
         NodeJsToolchainServiceMetrics.collectServiceCreated(project, serviceProvider)
     }
     return serviceProvider
