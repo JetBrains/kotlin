@@ -1,0 +1,118 @@
+fragment main
+constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "%08x"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "%d"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+
+val CONST: Int [sample/Test/CONST/#/companion/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "The constant "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null
+  },
+  {
+    "kind": "html",
+    "content": " or "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": null,
+    "content": [
+      {
+        "kind": "text",
+        "content": "%x"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]
+
+class Test [sample/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/"
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "%08x"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": ", "
+  },
+  {
+    "kind": "tag",
+    "name": "value",
+    "subject": "sample/Test/CONST/#/companion/PointingToDeclaration/",
+    "content": [
+      {
+        "kind": "text",
+        "content": "%d"
+      }
+    ]
+  },
+  {
+    "kind": "html",
+    "content": "."
+  }
+]

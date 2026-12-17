@@ -213,8 +213,9 @@ private fun PsiDocTag.toKdDocumentationContent(isMarkdownComment: Boolean): List
 private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
     (subjectElement as? PsiMarkdownReferenceLink)?.let { return it.resolveKdElementDri() }
     val resolvedElement = (subjectElement as? PsiDocParamRef)?.resolveToGetDri()
-        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
+    // a member reference such as `Foo#bar` is checked first: its first child is only the `Foo` qualifier
         ?: subjectElement.takeIf { it.node.elementType == JavaDocElementType.DOC_METHOD_OR_FIELD_REF }?.resolveToGetDri()
+        ?: subjectElement.firstChild?.referenceElementOrSelf()?.resolveToGetDri()
     return resolvedElement?.let { DRI.from(it) }
 }
 
@@ -339,6 +340,28 @@ private fun List<PsiElement>.toKdDocumentationContent(
     return nodes
 }
 
+/** The braces and the name of an inline tag, which are not part of its body. */
+private val inlineTagDelimiterTypes = setOf(
+    JavaDocTokenType.DOC_TAG_NAME,
+    JavaDocTokenType.DOC_INLINE_TAG_START,
+    JavaDocTokenType.DOC_INLINE_TAG_END,
+)
+
+/**
+ * The body of this inline tag without its braces and name, with nested inline tags kept as nodes.
+ * When [skipFirstDataElement] is set, the leading reference or term (e.g. of `{@link}`) is dropped too.
+ */
+private fun PsiInlineDocTag.inlineContent(
+    isMarkdownComment: Boolean,
+    skipFirstDataElement: Boolean = false,
+): List<KdDocumentationNode> {
+    val firstDataElement = if (skipFirstDataElement) dataElements.firstOrNull() else null
+    return children
+        .filterNot { it.node?.elementType in inlineTagDelimiterTypes }
+        .filterNot { it == firstDataElement }
+        .toKdDocumentationContent(isMarkdownComment, preserveSpacesBetweenDataElements = true)
+}
+
 private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean): KdDocumentationNode {
     fun PsiInlineDocTag.toKdGeneralTag() =
         KdDocumentationNode.Tag(
@@ -351,16 +374,35 @@ private fun PsiInlineDocTag.toKdDocumentationElement(isMarkdownComment: Boolean)
         "link", "linkplain" -> {
             // the first data element is the reference, e.g. `Foo#bar()`; the rest is the optional label
             val reference = dataElements.firstOrNull()?.text
-            val label = dataElements.drop(1).joinToString("") { it.text }.ifBlank { reference }
-            val labelElements = listOf(label.orEmpty().toKdRawText(isMarkdownComment))
+            // the label may contain nested inline tags, e.g. `{@link Foo the {@code Foo} class}`
+            val labelElements = inlineContent(isMarkdownComment, skipFirstDataElement = true)
+                .ifEmpty { listOf(reference.orEmpty().toKdRawText(isMarkdownComment)) }
             val target = resolveKdLinkTarget()
             KdDocumentationNode.Link(
                 target = target,
                 label = labelElements,
             )
         }
+        // the body may contain nested inline tags, e.g. `{@summary A {@code Foo} summary.}`
+        "return", "summary" -> KdDocumentationNode.Tag(name = name, subject = null, content = inlineContent(isMarkdownComment))
+        // `{@value [format] [package.class#field]}`: the subject is the optional constant, without it the tag refers
+        // to the documented field itself; the content is the optional format, e.g. `%5.2f`
+        "value" -> {
+            val reference = valueElement?.takeIf { it.text.isNotBlank() }
+            val format = children
+                .filterNot { it == reference || it.node?.elementType in inlineTagDelimiterTypes }
+                .joinToString("") { it.text }.trim()
+                .takeIf { it.isNotEmpty() }
+            KdDocumentationNode.Tag(
+                name = name,
+                subject = reference?.let(::resolveKdSubjectElementId),
+                content = listOfNotNull(format?.let { KdDocumentationNode.Text(it) }),
+            )
+        }
         "inheritDoc" -> KdDocumentationNode.Tag(name = name, subject = null) // TODO: resolve the subject
         "snippet" -> (this as? PsiSnippetDocTag)?.toKdSample() ?: toKdGeneralTag()
+        // tags with a literal body, e.g. `{@code}`, `{@literal}`, `{@systemProperty}`, as well as `{@docRoot}`, `{@index}`
+        // (JavaDoc renders only its term and keeps the description as plain search-index text) and unknown tags
         else -> toKdGeneralTag()
     }
 }

@@ -4,7 +4,11 @@ package sample;
 
 /**
  * Inline tags: {@link Test the test class}, {@linkplain #m(int) the m method},
- * {@value #CONST}, {@literal <b>literal</b>}, {@index term} and {@unknownTag data}.
+ * {@value #CONST},
+ * {@literal <b>literal</b>},
+ * {@index term},
+ * {@systemProperty user.home}
+ * and {@unknownTag data}.
  *
  * @param <T> type parameter doc
  * @param
