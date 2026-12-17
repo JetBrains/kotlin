@@ -1,0 +1,16 @@
+fragment main
+fun getProperty(): String [sample//getProperty/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Rotates paths by `amount` **radians** around (`x`, `y`)."
+  }
+]
+
+val property: String [sample//property/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Rotates paths by `amount` **radians** around (`x`, `y`)."
+  }
+]
