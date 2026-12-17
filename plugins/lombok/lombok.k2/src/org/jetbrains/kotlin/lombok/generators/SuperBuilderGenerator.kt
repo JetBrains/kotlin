@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
 import org.jetbrains.kotlin.fir.caches.getValue
 import org.jetbrains.kotlin.fir.correspondingProperty
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameter
@@ -25,9 +26,11 @@ import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
 import org.jetbrains.kotlin.fir.diagnostics.DiagnosticKind
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
+import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
 import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.plugin.createConstructor
 import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
@@ -36,6 +39,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
@@ -45,9 +49,11 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.lombok.LombokNames
+import org.jetbrains.kotlin.lombok.checkers.isSuperBuilderCapableClass
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 
@@ -57,6 +63,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         const val BUILDER_TYPE_PARAMETER_INDEX_FROM_END = 1
         private val startProjectionsList = listOf(ConeStarProjection, ConeStarProjection)
         private val SELF = Name.identifier("self")
+        private val BUILDER_PARAMETER = Name.identifier("b")
 
         private val PREDICATE = DeclarationPredicate.create {
             annotated(
@@ -159,6 +166,10 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         return !hasJavaOrigin && instantiatable
     }
 
+    // A Java subclass compiled by Lombok declares a static `builder()` of its own, which can't hide a final one.
+    override val builderFactoryModality: Modality
+        get() = Modality.OPEN
+
     override val builderItemFieldVisibility: Visibility
         get() = Visibilities.Protected
 
@@ -217,6 +228,37 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
     }
 
     override fun SuperBuilder.getSpecialBuilderMethodNames(): List<Name> = listOf(SELF, Name.identifier(buildMethodName))
+
+    override fun getCallableNamesForClass(classSymbol: FirClassSymbol<*>, context: MemberGenerationContext): Set<Name> {
+        val names = super.getCallableNamesForClass(classSymbol, context)
+        return if (classSymbol.builderConstructorParameterType() != null) names + SpecialNames.INIT else names
+    }
+
+    override fun generateConstructors(context: MemberGenerationContext): List<FirConstructorSymbol> {
+        val builderType = context.owner.builderConstructorParameterType() ?: return super.generateConstructors(context)
+        val key = BuilderGeneratorKey(BuilderDeclarationType.BuilderConstructor(lombokService.config.singularUseGuava))
+        val constructor = createConstructor(context.owner, key) {
+            visibility = Visibilities.Protected
+            valueParameter(BUILDER_PARAMETER, builderType)
+        }
+        return listOf(constructor.symbol)
+    }
+
+    /**
+     * The type of the builder a Kotlin entity is constructed from, `EntityBuilder<*, *>`, if the entity gets a
+     * constructor taking it (see [BuilderDeclarationType.BuilderConstructor]). The constructor delegates to the
+     * primary one, so an entity without it gets none.
+     */
+    private fun FirClassSymbol<*>.builderConstructorParameterType(): ConeKotlinType? {
+        if (hasJavaOrigin || this !is FirRegularClassSymbol || !isSuperBuilderCapableClass) return null
+        @OptIn(DirectDeclarationsAccess::class)
+        if (declarationSymbols.none { it is FirConstructorSymbol && it.isPrimary }) return null
+        val [builder, ownerDeclarationSymbol] = builderDescriptionsCache.getValue(this)?.singleOrNull() ?: return null
+        val builderClassName = builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: return null
+        return classId.createNestedClassId(Name.identifier(builderClassName)).constructClassLikeType(
+            (typeParameterSymbols.map { it.toConeType() } + startProjectionsList).toTypedArray()
+        )
+    }
 
     override fun FirRegularClassBuilder.completeBuilder(
         classSymbol: FirClassSymbol<*>,

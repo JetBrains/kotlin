@@ -7,8 +7,10 @@ FILE: superBuilderDataClass.kt
         public open val id: R|kotlin/Long| = R|<local>/id|
             public get(): R|kotlin/Long|
 
+        protected constructor(b: R|Entity.EntityBuilder<*, *>|): R|Entity|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Entity.EntityBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|Entity.EntityBuilder<*, *>|
 
             private constructor(): R|Entity.Companion| {
                 super<R|kotlin/Any|>()
@@ -67,8 +69,10 @@ FILE: superBuilderDataClass.kt
 
         public final fun copy(id: R|kotlin/Long| = this@R|/User|.R|/User.id|, name: R|kotlin/String| = this@R|/User|.R|/User.name|, email: R|kotlin/String| = this@R|/User|.R|/User.email|): R|User|
 
+        protected constructor(b: R|User.UserBuilder<*, *>|): R|User|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|User.UserBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|User.UserBuilder<*, *>|
 
             private constructor(): R|User.Companion| {
                 super<R|kotlin/Any|>()
@@ -136,8 +140,10 @@ FILE: superBuilderDataClass.kt
 
         public open fun toBuilder(): R|Standalone.StandaloneBuilder<*, *>|
 
+        protected constructor(b: R|Standalone.StandaloneBuilder<*, *>|): R|Standalone|
+
         public final companion object Companion : R|kotlin/Any| {
-            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Standalone.StandaloneBuilder<*, *>|
+            @R|kotlin/jvm/JvmStatic|() public open fun builder(): R|Standalone.StandaloneBuilder<*, *>|
 
             private constructor(): R|Standalone.Companion| {
                 super<R|kotlin/Any|>()

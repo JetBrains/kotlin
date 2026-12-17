@@ -38,6 +38,11 @@ abstract class AbstractParent {
 
   }
 
+  protected constructor(b: AbstractParentBuilder<*, *>) {
+    val tmp_0: Int = b.#x
+    this/*AbstractParent*/(x = tmp_0)
+  }
+
   constructor(x: Int) /* primary */ {
     super/*Any*/()
     /* <init>() */
@@ -77,9 +82,9 @@ open class Parent {
     abstract fun build(): C
 
     open fun clearTags(): B {
-      val tmp_0: MutableList<String>? = <this>.#tags
+      val tmp_1: MutableList<String>? = <this>.#tags
       when {
-        EQEQ(arg0 = tmp_0, arg1 = null).not() -> tmp_0 /*as MutableList<String> */.clear()
+        EQEQ(arg0 = tmp_1, arg1 = null).not() -> tmp_1 /*as MutableList<String> */.clear()
       }
       return <this>
     }
@@ -136,26 +141,26 @@ open class Parent {
     }
 
     override fun build(): Parent {
-      val tmp_1: String = <this>.<get-a>()
-      val tmp_2: Int = when {
+      val tmp_2: String = <this>.<get-a>()
+      val tmp_3: Int = when {
         <this>.<get-defaulted$set>() -> <this>.<get-defaulted>()
         else -> 42
       }
-      val tmp_3: MutableList<String>? = <this>.<get-tags>()
-      val tmp_4: Int = when {
-        EQEQ(arg0 = tmp_3, arg1 = null) -> 0
-        else -> tmp_3 /*as MutableList<String> */.<get-size>()
+      val tmp_4: MutableList<String>? = <this>.<get-tags>()
+      val tmp_5: Int = when {
+        EQEQ(arg0 = tmp_4, arg1 = null) -> 0
+        else -> tmp_4 /*as MutableList<String> */.<get-size>()
       }
-      val tmp_5: List<String> = when {
-        EQEQ(arg0 = tmp_4, arg1 = 0) -> emptyList<String>()
-        EQEQ(arg0 = tmp_4, arg1 = 1) -> listOf<String>(element = tmp_3 /*as MutableList<String> */.iterator().next())
+      val tmp_6: List<String> = when {
+        EQEQ(arg0 = tmp_5, arg1 = 0) -> emptyList<String>()
+        EQEQ(arg0 = tmp_5, arg1 = 1) -> listOf<String>(element = tmp_4 /*as MutableList<String> */.iterator().next())
         else -> unmodifiableList<String>(p0 = { // BLOCK
-          val tmp_6: ArrayList<String> = ArrayList<String>()
-          tmp_6.addAll(elements = tmp_3 /*as MutableList<String> */)
-          tmp_6
+          val tmp_7: ArrayList<String> = ArrayList<String>()
+          tmp_7.addAll(elements = tmp_4 /*as MutableList<String> */)
+          tmp_7
         })
       }
-      return Parent(a = tmp_1, defaulted = tmp_2, tags = tmp_5)
+      return Parent(a = tmp_2, defaulted = tmp_3, tags = tmp_6)
     }
 
     protected override fun self(): ParentBuilderImpl {
@@ -172,10 +177,33 @@ open class Parent {
     }
 
     @JvmStatic
-    fun builder(): ParentBuilder<*, *> {
+    open fun builder(): ParentBuilder<*, *> {
       return ParentBuilderImpl()
     }
 
+  }
+
+  protected constructor(b: ParentBuilder<*, *>) {
+    val tmp_8: String = b.#a
+    val tmp_9: Int = when {
+      b.<get-defaulted$set>() -> b.#defaulted
+      else -> 42
+    }
+    val tmp_10: MutableList<String>? = b.#tags
+    val tmp_11: Int = when {
+      EQEQ(arg0 = tmp_10, arg1 = null) -> 0
+      else -> tmp_10 /*as MutableList<String> */.<get-size>()
+    }
+    val tmp_12: List<String> = when {
+      EQEQ(arg0 = tmp_11, arg1 = 0) -> emptyList<String>()
+      EQEQ(arg0 = tmp_11, arg1 = 1) -> listOf<String>(element = tmp_10 /*as MutableList<String> */.iterator().next())
+      else -> unmodifiableList<String>(p0 = { // BLOCK
+        val tmp_13: ArrayList<String> = ArrayList<String>()
+        tmp_13.addAll(elements = tmp_10 /*as MutableList<String> */)
+        tmp_13
+      })
+    }
+    this/*Parent*/(a = tmp_8, defaulted = tmp_9, tags = tmp_12)
   }
 
   constructor(a: String, defaulted: Int = 42, tags: List<String>) /* primary */ {
@@ -185,16 +213,16 @@ open class Parent {
   }
 
   open fun toBuilder(): ParentBuilder<*, *> {
-    val tmp_7: ParentBuilder<*, *> = ParentBuilderImpl()
-    tmp_7.<set-a>(<set-?> = <this>.<get-a>())
-    tmp_7.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
-    tmp_7.#defaulted$set = true
-    tmp_7.<set-tags>(<set-?> = { // BLOCK
-      val tmp_8: ArrayList<String> = ArrayList<String>()
-      tmp_8.addAll(elements = <this>.<get-tags>())
-      tmp_8
+    val tmp_14: ParentBuilder<*, *> = ParentBuilderImpl()
+    tmp_14.<set-a>(<set-?> = <this>.<get-a>())
+    tmp_14.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
+    tmp_14.#defaulted$set = true
+    tmp_14.<set-tags>(<set-?> = { // BLOCK
+      val tmp_15: ArrayList<String> = ArrayList<String>()
+      tmp_15.addAll(elements = <this>.<get-tags>())
+      tmp_15
     })
-    return tmp_7
+    return tmp_14
   }
 
 }
@@ -259,10 +287,18 @@ class Child : Parent {
     }
 
     @JvmStatic
-    fun builder(): ChildBuilder<*, *> {
+    open fun builder(): ChildBuilder<*, *> {
       return ChildBuilderImpl()
     }
 
+  }
+
+  protected constructor(b: ChildBuilder<*, *>) {
+    val tmp_4: String = b.<get-a>()
+    val tmp_5: Int = b.<get-defaulted>()
+    val tmp_6: MutableList<String>? = b.<get-tags>()
+    val tmp_7: Int = b.#b
+    this/*Child*/(a = tmp_4, defaulted = tmp_5, tags = tmp_6, b = tmp_7)
   }
 
   constructor(a: String, defaulted: Int, tags: List<String>, b: Int) /* primary */ {
@@ -272,12 +308,12 @@ class Child : Parent {
   }
 
   override fun toBuilder(): ChildBuilder<*, *> {
-    val tmp_4: ChildBuilder<*, *> = ChildBuilderImpl()
-    tmp_4.<set-b>(<set-?> = <this>.<get-b>())
-    tmp_4.<set-a>(<set-?> = <this>.<get-a>())
-    tmp_4.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
-    tmp_4.<set-tags>(<set-?> = <this>.<get-tags>())
-    return tmp_4
+    val tmp_8: ChildBuilder<*, *> = ChildBuilderImpl()
+    tmp_8.<set-b>(<set-?> = <this>.<get-b>())
+    tmp_8.<set-a>(<set-?> = <this>.<get-a>())
+    tmp_8.<set-defaulted>(<set-?> = <this>.<get-defaulted>())
+    tmp_8.<set-tags>(<set-?> = <this>.<get-tags>())
+    return tmp_8
   }
 
 }
@@ -318,9 +354,9 @@ class ConcreteChild : AbstractParent {
     }
 
     override fun build(): ConcreteChild {
-      val tmp_5: Int = <this>.<get-x>()
-      val tmp_6: Int = <this>.<get-y>()
-      return ConcreteChild(x = tmp_5, y = tmp_6)
+      val tmp_9: Int = <this>.<get-x>()
+      val tmp_10: Int = <this>.<get-y>()
+      return ConcreteChild(x = tmp_9, y = tmp_10)
     }
 
     protected override fun self(): ConcreteChildBuilderImpl {
@@ -337,10 +373,16 @@ class ConcreteChild : AbstractParent {
     }
 
     @JvmStatic
-    fun builder(): ConcreteChildBuilder<*, *> {
+    open fun builder(): ConcreteChildBuilder<*, *> {
       return ConcreteChildBuilderImpl()
     }
 
+  }
+
+  protected constructor(b: ConcreteChildBuilder<*, *>) {
+    val tmp_11: Int = b.<get-x>()
+    val tmp_12: Int = b.#y
+    this/*ConcreteChild*/(x = tmp_11, y = tmp_12)
   }
 
   constructor(x: Int, y: Int) /* primary */ {
@@ -350,10 +392,10 @@ class ConcreteChild : AbstractParent {
   }
 
   override fun toBuilder(): ConcreteChildBuilder<*, *> {
-    val tmp_7: ConcreteChildBuilder<*, *> = ConcreteChildBuilderImpl()
-    tmp_7.<set-y>(<set-?> = <this>.<get-y>())
-    tmp_7.<set-x>(<set-?> = <this>.<get-x>())
-    return tmp_7
+    val tmp_13: ConcreteChildBuilder<*, *> = ConcreteChildBuilderImpl()
+    tmp_13.<set-y>(<set-?> = <this>.<get-y>())
+    tmp_13.<set-x>(<set-?> = <this>.<get-x>())
+    return tmp_13
   }
 
 }

@@ -79,6 +79,13 @@ sealed class BuilderDeclarationType {
 
     class DefaultFlagField(val fieldName: Name) : BuilderDeclarationType()
 
+    /**
+     * `protected constructor(b: EntityBuilder<*, *>)` of a Kotlin `@SuperBuilder` entity: Lombok's way to construct
+     * an entity from its builder, which a Java subclass compiled by Lombok calls as `super(b)`.
+     * [useGuavaForSingular] means the same as for [Function.Build].
+     */
+    class BuilderConstructor(val useGuavaForSingular: Boolean) : BuilderDeclarationType()
+
     sealed class Function : BuilderDeclarationType() {
         object Setter : Function()
 
@@ -594,6 +601,10 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
      */
     protected open fun FirClassSymbol<*>.inheritsBuilderItem(item: BuilderItem): Boolean = false
 
+    /** The modality of a Kotlin `builder()` factory, which, for a companion one, its `@JvmStatic` proxy gets too. */
+    protected open val builderFactoryModality: Modality
+        get() = Modality.FINAL
+
     protected abstract val builderItemFieldVisibility: Visibility
 
     protected abstract val builderItemFieldModality: Modality
@@ -679,6 +690,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                             },
                             config = {
                                 this.visibility = visibility
+                                this.modality = builderFactoryModality
                                 builderTypeParameters.forEach { typeParameter ->
                                     typeParameter(typeParameter.name, typeParameter.variance) {
                                         typeParameter.resolvedBounds.forEach { bound(it.coneType) }
