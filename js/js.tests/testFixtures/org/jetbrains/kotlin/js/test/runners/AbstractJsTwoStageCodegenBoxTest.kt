@@ -25,11 +25,17 @@ import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
+import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
+import org.jetbrains.kotlin.test.builders.NonGroupingStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
+import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
 import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
@@ -41,6 +47,8 @@ import org.jetbrains.kotlin.test.model.ArtifactKinds
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.CompilationStage
+import org.jetbrains.kotlin.test.services.SplittingModuleTransformerForBoxTests
+import org.jetbrains.kotlin.test.services.SplittingTestConfigurator
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
 import org.jetbrains.kotlin.utils.bind
@@ -55,6 +63,13 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
 
     protected open val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
         get() = null
+
+    /**
+     * Registers the module structure transformers that must run before `JsGroupedTestHelpersModuleTransformer`:
+     * it moves the helpers of a test that is not isolated into a module of their own, so a transformer that
+     * runs after it sees a multi-module test.
+     */
+    protected open fun NonGroupingStageTestConfigurationBuilder.configureModuleStructure() {}
 
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         commonConfiguration {
@@ -72,6 +87,7 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
 
         nonGroupingStage {
             useGroupingTestIsolators(::createGroupingTestIsolator)
+            configureModuleStructure()
             @OptIn(TestInfrastructureInternals::class)
             useModuleStructureTransformers(::JsGroupedTestHelpersModuleTransformer)
 
@@ -203,3 +219,37 @@ abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsTwoStageCodeg
     pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
     testGroupOutputDirPrefix = "klib/syntheticAccessors/",
 )
+
+abstract class AbstractJsCodegenSplittingTest(
+    pathToTestDir: String = "compiler/testData/codegen/",
+    testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
+) : AbstractJsTwoStageCodegenBoxTestBase(pathToTestDir, testGroupOutputDirPrefix) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_BACKEND_MULTI_MODULE)
+
+    override fun NonGroupingStageTestConfigurationBuilder.configureModuleStructure() {
+        @OptIn(TestInfrastructureInternals::class)
+        useModuleStructureTransformers(::SplittingModuleTransformerForBoxTests)
+        useMetaTestConfigurators(::SplittingTestConfigurator)
+    }
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        nonGroupingStage {
+            configureIrHandlersStep {
+                useHandlers(
+                    { testServices, artifactKind ->
+                        IrTextDumpHandler(
+                            testServices = testServices,
+                            artifactKind = artifactKind,
+                            customExtension = "splitted.ir",
+                            directive = DUMP_IR_AFTER_SPLITTING,
+                            directiveForIrDifference = DUMP_IR_AFTER_SPLITTING_DIFFERENCE,
+                            showOffsets = true,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
