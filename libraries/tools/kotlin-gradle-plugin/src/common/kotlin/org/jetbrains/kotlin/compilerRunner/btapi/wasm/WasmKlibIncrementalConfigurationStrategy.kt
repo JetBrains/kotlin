@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi.wasm
 
+import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.wasm.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.wasm.WasmHistoryBasedIncrementalCompilationConfiguration
@@ -19,6 +20,7 @@ internal class WasmKlibIncrementalConfigurationStrategy(
     val icEnv: IncrementalCompilationEnvironment,
     val incrementalModuleInfo: IncrementalModuleInfo?,
     val outputDirs: List<Path>,
+    private val compilerVersion: KotlinReleaseVersion,
 ) :
     IncrementalConfigurationStrategy<WasmKlibCompilationOperation.Builder> {
     @OptIn(ExperimentalCompilerArgument::class)
@@ -43,6 +45,10 @@ internal class WasmKlibIncrementalConfigurationStrategy(
                     incrementalModuleInfo?.rootProjectBuildDir?.toPath()
                 this[WasmHistoryBasedIncrementalCompilationConfiguration.HISTORY_FILE_DIR] =
                     icEnv.multiModuleICSettings.buildHistoryFile.parentFile.toPath()
+                if (compilerVersion >= WasmHistoryBasedIncrementalCompilationConfiguration.ENABLE_ERROR_RECOVERY_ROUND.availableSinceVersion) {
+                    this[WasmHistoryBasedIncrementalCompilationConfiguration.ENABLE_ERROR_RECOVERY_ROUND] =
+                        icEnv.icFeatures.enableErrorRecoveryRound
+                }
             }.build()
     }
 }

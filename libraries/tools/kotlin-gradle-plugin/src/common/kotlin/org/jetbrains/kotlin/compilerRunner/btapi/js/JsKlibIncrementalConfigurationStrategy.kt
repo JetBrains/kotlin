@@ -5,6 +5,8 @@
 
 package org.jetbrains.kotlin.compilerRunner.btapi.js
 
+import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.js.IncrementalModule
 import org.jetbrains.kotlin.buildtools.api.js.JsHistoryBasedIncrementalCompilationConfiguration
 import org.jetbrains.kotlin.buildtools.api.js.operations.JsKlibCompilationOperation
@@ -18,6 +20,7 @@ internal class JsKlibIncrementalConfigurationStrategy(
     val icEnv: IncrementalCompilationEnvironment,
     val incrementalModuleInfo: IncrementalModuleInfo?,
     val outputDirs: List<Path>,
+    private val compilerVersion: KotlinReleaseVersion,
 ) :
     IncrementalConfigurationStrategy<JsKlibCompilationOperation.Builder> {
     override fun configureIncrementalCompilationConfiguration(buildOperation: JsKlibCompilationOperation.Builder) {
@@ -41,6 +44,11 @@ internal class JsKlibIncrementalConfigurationStrategy(
                     incrementalModuleInfo?.rootProjectBuildDir?.toPath()
                 this[JsHistoryBasedIncrementalCompilationConfiguration.HISTORY_FILE_DIR] =
                     icEnv.multiModuleICSettings.buildHistoryFile.parentFile.toPath()
+                @OptIn(ExperimentalCompilerArgument::class)
+                if (compilerVersion >= JsHistoryBasedIncrementalCompilationConfiguration.ENABLE_ERROR_RECOVERY_ROUND.availableSinceVersion) {
+                    this[JsHistoryBasedIncrementalCompilationConfiguration.ENABLE_ERROR_RECOVERY_ROUND] =
+                        icEnv.icFeatures.enableErrorRecoveryRound
+                }
             }.build()
     }
 }
