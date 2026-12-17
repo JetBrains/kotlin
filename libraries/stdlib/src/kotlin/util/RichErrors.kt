@@ -31,7 +31,7 @@ public inline fun <T : NonError?, E : RichError, ER : RichError> (T | E).ifError
         callsInPlace(transform, InvocationKind.AT_MOST_ONCE)
         (this@ifError is RichError) holdsIn transform
     }
-    return if (this is RichError) transform(this) else this
+    return if (this is RichError) transform(this as E /* TODO: remove `as E` */) else this
 }
 
 /**

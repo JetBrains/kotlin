@@ -81,24 +81,30 @@ class PreconditionsTest() {
         assertFalse(lazyCalled, "Message is not evaluated if the condition is met")
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotError() {
         val s1: String | RichError = "S1"
-        val r1: String = requireNotError(s1)
+        val r1: String = requireNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1)
         assertEquals("S1", r1)
         assertSame(r1, s1)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotErrorContract() {
         val s1: String | RichError = "S1"
-        requireNotError(s1)
-        assertEquals(2, s1.length) // will not compile without the `implies (value is NonError?)` contract
+        requireNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1)
+        assertEquals(2, (s1 as String /* TODO: remove the cast */).length) // will not compile without the `implies (value is NonError?)` contract
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotErrorFails() {
         val error = MyRichError()
         assertFailsWith<IllegalArgumentException> {
             val s2: String | RichError = error
-            requireNotError(s2)
+            requireNotError<String, RichError>/* TODO: remove explicit generic parameters */(s2)
         }.apply {
             assertIs<RichErrorException>(cause).let {
                 assertSame(error, it.error)
@@ -106,10 +112,12 @@ class PreconditionsTest() {
         }
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotErrorWithLazyMessage() {
         var lazyCalled: Boolean = false
         val s1: String | RichError = "S1"
-        val r1: String = requireNotError(s1) {
+        val r1: String = requireNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1) {
             lazyCalled = true
             "Message"
         }
@@ -118,22 +126,26 @@ class PreconditionsTest() {
         assertFalse(lazyCalled)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotErrorWithLazyMessageContract() {
         var lazyCalled: Boolean = false
         val s1: String | RichError = "S1"
-        requireNotError(s1) {
+        requireNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1) {
             lazyCalled = true
             "Message"
         }
-        assertEquals(2, s1.length)
+        assertEquals(2, (s1 as String /* TODO: remove the cast */).length)
         assertFalse(lazyCalled)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class)
     @Test fun requireNotErrorWithLazyMessageFails() {
         val error = MyRichError()
         assertFailsWith<IllegalArgumentException> {
             val s2: String | MyRichError = error
-            requireNotError(s2) {
+            requireNotError<String, MyRichError>/* TODO: remove explicit generic parameters */(s2) {
                 assertEquals(3, it.foo())
                 "Message <$it>"
             }
@@ -158,24 +170,30 @@ class PreconditionsTest() {
         }
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotError() {
         val s1: String | RichError = "S1"
-        val r1: String = checkNotError(s1)
+        val r1: String = checkNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1)
         assertEquals("S1", r1)
         assertSame(r1, s1)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotErrorContract() {
         val s1: String | RichError = "S1"
-        checkNotError(s1)
-        assertEquals(2, s1.length) // will not compile without the `implies (value is NonError?)` contract
+        checkNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1)
+        assertEquals(2, (s1 as String /* TODO: remove the cast */).length) // will not compile without the `implies (value is NonError?)` contract
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotErrorFails() {
         val error = MyRichError()
         assertFailsWith<IllegalStateException> {
             val s2: String | RichError = error
-            checkNotError(s2)
+            checkNotError<String, RichError>/* TODO: remove explicit generic parameters */(s2)
         }.apply {
             assertIs<RichErrorException>(cause).let {
                 assertSame(error, it.error)
@@ -183,10 +201,12 @@ class PreconditionsTest() {
         }
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotErrorWithLazyMessage() {
         var lazyCalled: Boolean = false
         val s1: String | RichError = "S1"
-        val r1: String = checkNotError(s1) {
+        val r1: String = checkNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1) {
             lazyCalled = true
             "Message"
         }
@@ -195,22 +215,26 @@ class PreconditionsTest() {
         assertFalse(lazyCalled)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotErrorWithLazyMessageContract() {
         var lazyCalled: Boolean = false
         val s1: String | RichError = "S1"
-        checkNotError(s1) {
+        checkNotError<String, RichError>/* TODO: remove explicit generic parameters */(s1) {
             lazyCalled = true
             "Message"
         }
-        assertEquals(2, s1.length)
+        assertEquals(2, (s1 as String /* TODO: remove the cast */).length)
         assertFalse(lazyCalled)
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
     @Test fun checkNotErrorWithLazyMessageFails() {
         val error = MyRichError()
         assertFailsWith<IllegalStateException> {
             val s2: String | MyRichError = error
-            checkNotError(s2) {
+            checkNotError<String, MyRichError>/* TODO: remove explicit generic parameters */(s2) {
                 assertEquals(3, it.foo())
                 "Message <$it>"
             }

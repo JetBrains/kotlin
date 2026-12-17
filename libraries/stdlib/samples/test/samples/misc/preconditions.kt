@@ -74,10 +74,9 @@ class Preconditions {
         printRequiredParamByUpperCase(params) // prints "NON-EMPTY-PARAM"
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
     @Sample
     fun failRequireNotErrorWithLazyMessage() {
-
-        error class UnknownUser(val id: Int)
 
         val userIdsToLogins = mapOf(15 to "John", 23 to "Mary")
         fun userLoginById(id: Int): String | UnknownUser {
@@ -87,7 +86,7 @@ class Preconditions {
         }
 
         fun greetUser(id: Int) {
-            val userName = requireNotError(userLoginById(id)) { "Can't greet an unknown user" }
+            val userName = requireNotError<String, UnknownUser>/* TODO: remove explicit generic parameters */(userLoginById(id)) { "Can't greet an unknown user" }
             assertPrints("Mary", userName)
         }
 
@@ -116,17 +115,16 @@ class Preconditions {
         assertPrints(getStateValue(), "non-empty-state")
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
     @Sample
     fun failCheckNotErrorWithLazyMessage() {
 
-        error class NetworkError
-
         var connectedToNetwork = false
         fun openPage(url: String): String | NetworkError =
-            if (connectedToNetwork) "<the body of $url>" else NetworkError()
+            if (connectedToNetwork) "<the body of $url>" else NetworkError
         fun openExampleCom(): String {
             val requestResult = openPage("https://example.com/")
-            val pageContents = checkNotError(requestResult) { "Check your connection" }
+            val pageContents = checkNotError<String, NetworkError>/* TODO: remove explicit generic parameters */(requestResult) { "Check your connection" }
             return pageContents
         }
 
@@ -135,4 +133,8 @@ class Preconditions {
         connectedToNetwork = true
         assertPrints(openExampleCom(), "<the body of https://example.com/>")
     }
+
+    // TODO: make into local classes to support running the samples on play.kotlinlang.org
+    private error class UnknownUser(val id: Int)
+    private error object NetworkError
 }

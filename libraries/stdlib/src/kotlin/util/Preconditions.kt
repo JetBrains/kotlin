@@ -89,7 +89,12 @@ public inline fun <T : NonError?, E: RichError> requireNotError(value: (T | E)):
     contract {
         returns() implies (value is NonError?)
     }
-    return requireNotError(value) { "Required non-erroneous value was a RichError." }
+    // TODO: return requireNotError(value) { "Required non-erroneous value was a RichError." }
+    if (value is RichError) {
+        throw IllegalArgumentException("Required non-erroneous value was a RichError.", RichErrorException(value))
+    } else {
+        return value
+    }
 }
 
 /**
@@ -110,7 +115,7 @@ public inline fun <T : NonError?, E: RichError> requireNotError(value: (T | E), 
         returns() implies (value is NonError?)
     }
     if (value is RichError) {
-        val message = lazyMessage(value)
+        val message = lazyMessage(value as E /* TODO: remove `as E` */)
         throw IllegalArgumentException(message.toString(), RichErrorException(value))
     } else {
         return value
@@ -201,7 +206,12 @@ public inline fun <T : NonError?, E: RichError> checkNotError(value: (T | E)): T
     contract {
         returns() implies (value is NonError?)
     }
-    return checkNotError(value) { "Required non-erroneous value was a RichError." }
+    // TODO: return checkNotError(value) { "Required non-erroneous value was a RichError." }
+    if (value is RichError) {
+        throw IllegalStateException("Required non-erroneous value was a RichError.", RichErrorException(value))
+    } else {
+        return value
+    }
 }
 
 /**
@@ -222,7 +232,7 @@ public inline fun <T : NonError?, E: RichError> checkNotError(value: (T | E), la
         returns() implies (value is NonError?)
     }
     if (value is RichError) {
-        val message = lazyMessage(value)
+        val message = lazyMessage(value as E /* TODO: remove `as E` */)
         throw IllegalStateException(message.toString(), RichErrorException(value))
     } else {
         return value

@@ -35,6 +35,8 @@ RepoArtifacts.javadocJar(project)
 compileKotlin {
     compilerOptions.freeCompilerArgs = [
         "-Xallow-kotlin-package",
+        // TODO: remove once the bootstrap compiler no longer marks -Xrich-errors stdlib binaries as pre-release
+        "-Xskip-prerelease-check",
     ]
     compilerOptions.moduleName = project.name
 }

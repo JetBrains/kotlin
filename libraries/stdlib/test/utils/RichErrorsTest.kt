@@ -7,8 +7,10 @@ package test.utils
 
 import kotlin.test.*
 
+@OptIn(ExperimentalRichErrorApi::class) // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler
 class RichErrorsTest() {
 
+    /* // TODO: uncomment once `ifError` can be invoked
     @Test fun ifErrorOnNonError() {
         val s1: String | MyRichError = "OK"
         var called = false
@@ -49,6 +51,7 @@ class RichErrorsTest() {
             return@ifErrorContracts // ensure `ifError` is `inline`
         }
     }
+    */
 
     @Test fun richErrorExceptionStrings() {
         assertEquals(

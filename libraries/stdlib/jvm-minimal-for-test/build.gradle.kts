@@ -115,6 +115,8 @@ kotlin {
                                 *dogfoodedExperimentalFeatures.toTypedArray(),
                                 redundantCliArgWarningSuppression,
                                 "-Xreturn-value-checker=full",
+                                // TODO: remove once the bootstrap compiler no longer marks -Xrich-errors stdlib binaries as pre-release
+                                "-Xskip-prerelease-check",
                             )
                         )
                     }
