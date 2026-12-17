@@ -166,6 +166,12 @@ class KaptIT : KotlinMavenTestBase() {
                     "another-annotation-processor-1.0-SNAPSHOT.jar'",
                     "Add corresponding dependencies to the <annotationProcessorPaths> section of the kapt configuration."
                 )
+                // The warning must be emitted once per goal: the check runs in execute() before the skip
+                // decision and must not run a second time in configureSpecificCompilerArguments.
+                assertBuildLogLineCount(
+                    "[WARNING] Annotation processors discovery from compile classpath is deprecated.",
+                    1
+                )
                 assertJarExistsAndNotEmpty("app/target/app-1.0-SNAPSHOT.jar")
                 assertFileExists(
                     "app/target/generated-sources/kaptKotlin/compile/MyClass.kt"
@@ -343,6 +349,50 @@ class KaptIT : KotlinMavenTestBase() {
                 }
                 assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile")
                 assertFileDoesNotExist("app/target/kaptStubs/compile")
+            }
+        }
+    }
+
+    @MavenTest
+    @DisplayName("KT-91878: compile-classpath deprecation warning is emitted even when the kapt goals are skipped")
+    fun testKaptWarnsAboutCompileClasspathProcessorsWhenSkipping(mavenVersion: TestVersions.Maven) {
+        testProject("test-kapt-compile-classpath-processor-without-paths", mavenVersion) {
+            build(
+                "package", "-X",
+                expectedToFail = false
+            ) {
+                assertSmartDefaultsEnabled()
+
+                // No <annotationProcessorPaths> is configured: both goals skip ...
+                assertGoalLogContains("kapt", "Skipping kapt: no annotation processors to run")
+                assertGoalLogContains("test-kapt", "Skipping kapt: no annotation processors to run")
+
+                // ... but the build author is still warned that the processor on the compile classpath is
+                // only reachable via the deprecated compile-classpath discovery.
+                assertGoalLogContains(
+                    "kapt",
+                    "[WARNING] Annotation processors discovery from compile classpath is deprecated.",
+                    "Set 'kapt.include.compile.classpath=false' to disable discovery.",
+                    "annotation-processor-1.0-SNAPSHOT.jar'",
+                    "Add corresponding dependencies to the <annotationProcessorPaths> section of the kapt configuration."
+                )
+                assertGoalLogContains(
+                    "test-kapt",
+                    "[WARNING] Annotation processors discovery from compile classpath is deprecated."
+                )
+
+                // Classpath-discovered processors don't run on an empty annotation processor path (KT-92572),
+                // so nothing is generated and the goals never reach the compiler.
+                assertBuildLogDoesNotContain("[kapt] No annotation processors provided. Skip KAPT processing.")
+                assertFileDoesNotExist("app/target/generated-sources/kaptKotlin/compile") {
+                    "Kapt generated-sources directory was created even though annotation processing was skipped"
+                }
+                assertFileDoesNotExist("app/target/kaptStubs") {
+                    "Kapt stubs directory was created even though annotation processing was skipped"
+                }
+
+                assertFileExists("app/target/classes/app/MainKt.class")
+                assertTestsPassed(1)
             }
         }
     }
