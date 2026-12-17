@@ -1,45 +1,45 @@
 // WITH_STDLIB
 // LANGUAGE: +CustomEqualsInValueClasses
-// TARGET_BACKEND: JVM
+// WORKS_WHEN_VALUE_CLASS
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class A(val x: Int) {
     operator fun equals(other: A) = true
 }
 
 class C
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class B1(val x: A)
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class B2(val x: A?)
 
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class D1(val x: C) {
     operator fun equals(other: D1) = true
 }
 
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class D2(val x: C?) {
     operator fun equals(other: D2) = true
 }
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class E1(val x: D1)
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class E2(val x: D2)
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class F<T>(val x: T)
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class G<T : D1>(val x: T)
 
-@JvmInline
+OPTIONAL_JVM_INLINE_ANNOTATION
 value class H<T>(val x: F<T>)
 
 fun box(): String {
