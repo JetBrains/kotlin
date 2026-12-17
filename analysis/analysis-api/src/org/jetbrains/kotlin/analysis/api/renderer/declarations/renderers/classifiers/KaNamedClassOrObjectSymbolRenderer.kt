@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRenderer
-import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderAnnotationsModifiersAndContextReceivers
+import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderAnnotationsModifiersAndContextParameters
 import org.jetbrains.kotlin.analysis.api.symbols.KaAnonymousObjectSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassKind
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
@@ -54,7 +54,7 @@ public interface KaNamedClassSymbolRenderer {
                 }
 
                 " ".separated(
-                    { renderAnnotationsModifiersAndContextReceivers(analysisSession, symbol, declarationRenderer, printer, keywords) },
+                    { renderAnnotationsModifiersAndContextParameters(analysisSession, symbol, declarationRenderer, printer, keywords) },
                     {
                         val primaryConstructor = if (withPrimaryConstructor)
                             declarationRenderer.bodyMemberScopeProvider.getMemberScope(analysisSession, symbol).filterIsInstance<KaConstructorSymbol>()
@@ -66,7 +66,7 @@ public interface KaNamedClassSymbolRenderer {
                         if (primaryConstructor != null) {
                             val annotationsPrinted = checkIfPrinted {
                                 withPrefix(" ") {
-                                    renderAnnotationsModifiersAndContextReceivers(
+                                    renderAnnotationsModifiersAndContextParameters(
                                         analysisSession,
                                         primaryConstructor,
                                         declarationRenderer,

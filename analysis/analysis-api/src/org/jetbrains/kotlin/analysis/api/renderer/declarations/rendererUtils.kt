@@ -14,18 +14,18 @@ import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 import org.jetbrains.kotlin.lexer.KtKeywordToken
 
 @KaExperimentalApi
-public fun <S> renderAnnotationsModifiersAndContextReceivers(
+public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,
     symbol: S,
     declarationRenderer: KaDeclarationRenderer,
     printer: PrettyPrinter,
     keyword: KtKeywordToken,
 ): Unit where S : KaAnnotated, S : KaDeclarationSymbol = printer {
-    renderAnnotationsModifiersAndContextReceivers(analysisSession, symbol, declarationRenderer, printer, listOf(keyword))
+    renderAnnotationsModifiersAndContextParameters(analysisSession, symbol, declarationRenderer, printer, listOf(keyword))
 }
 
 @KaExperimentalApi
-public fun <S> renderAnnotationsModifiersAndContextReceivers(
+public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,
     symbol: S,
     declarationRenderer: KaDeclarationRenderer,
@@ -54,7 +54,7 @@ public fun <S> renderAnnotationsModifiersAndContextReceivers(
 }
 
 @KaExperimentalApi
-public fun <S> renderAnnotationsModifiersAndContextReceivers(
+public fun <S> renderAnnotationsModifiersAndContextParameters(
     analysisSession: KaSession,
     symbol: S,
     declarationRenderer: KaDeclarationRenderer,
@@ -76,7 +76,7 @@ private fun renderContextParameters(
 ): Unit = printer {
     if (symbol !is KaCallableSymbol) return
 
-    withSuffix(declarationRenderer.codeStyle.getSeparatorAfterContextReceivers(analysisSession)) {
+    withSuffix(declarationRenderer.codeStyle.getSeparatorAfterContextParameters(analysisSession)) {
         printCollectionIfNotEmpty(symbol.contextParameters, prefix = "context(", postfix = ")") { contextParameter ->
             declarationRenderer.contextParameterRenderer.renderSymbol(analysisSession, contextParameter, declarationRenderer, printer)
         }

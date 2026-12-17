@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 public interface KaRendererCodeStyle {
     public fun getIndentSize(analysisSession: KaSession): Int
 
-    public fun getSeparatorAfterContextReceivers(analysisSession: KaSession): String
+    public fun getSeparatorAfterContextParameters(analysisSession: KaSession): String
 
     public fun getSeparatorBetweenAnnotationAndOwner(analysisSession: KaSession, symbol: KaAnnotated): String
 
@@ -39,7 +39,7 @@ public interface KaRendererCodeStyle {
 public object KaRecommendedRendererCodeStyle : KaRendererCodeStyle {
     override fun getIndentSize(analysisSession: KaSession): Int = 4
 
-    override fun getSeparatorAfterContextReceivers(analysisSession: KaSession): String = "\n"
+    override fun getSeparatorAfterContextParameters(analysisSession: KaSession): String = "\n"
 
     override fun getSeparatorBetweenAnnotationAndOwner(analysisSession: KaSession, symbol: KaAnnotated): String = when (symbol) {
         is KaType -> " "

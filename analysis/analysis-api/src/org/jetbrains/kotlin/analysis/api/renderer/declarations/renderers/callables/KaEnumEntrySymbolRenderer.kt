@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.KaSpi
 import org.jetbrains.kotlin.analysis.api.renderer.declarations.KaDeclarationRenderer
-import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderAnnotationsModifiersAndContextReceivers
+import org.jetbrains.kotlin.analysis.api.renderer.declarations.renderAnnotationsModifiersAndContextParameters
 import org.jetbrains.kotlin.analysis.api.symbols.KaEnumEntrySymbol
 import org.jetbrains.kotlin.analysis.utils.printer.PrettyPrinter
 
@@ -32,7 +32,7 @@ public interface KaEnumEntrySymbolRenderer {
             printer: PrettyPrinter,
         ): Unit = printer {
             " ".separated(
-                { renderAnnotationsModifiersAndContextReceivers(analysisSession, symbol, declarationRenderer, printer) },
+                { renderAnnotationsModifiersAndContextParameters(analysisSession, symbol, declarationRenderer, printer) },
                 { declarationRenderer.nameRenderer.renderName(analysisSession, symbol, declarationRenderer, printer) },
                 {
                     symbol.initializer?.let {
