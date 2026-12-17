@@ -1066,6 +1066,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleSingleSymbolByPsiTestGenerated 
     }
 
     @Test
+    @TestMetadata("lambdaWithImplicitContextParameter.kt")
+    public void testLambdaWithImplicitContextParameter() {
+      run("lambdaWithImplicitContextParameter.kt");
+    }
+
+    @Test
     @TestMetadata("propertyWithContextParameters.kt")
     public void testPropertyWithContextParameters() {
       run("propertyWithContextParameters.kt");

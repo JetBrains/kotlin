@@ -14,3 +14,7 @@ fun foo()
 context(`<unused var>`@Context2<C<String>>)
 fun bar()
 
+annotation class Anno
+
+context(s@String)
+fun annotated()
