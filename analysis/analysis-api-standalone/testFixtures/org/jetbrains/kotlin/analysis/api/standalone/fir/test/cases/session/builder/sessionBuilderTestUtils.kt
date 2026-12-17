@@ -14,12 +14,15 @@ import org.jetbrains.kotlin.analysis.api.resolution.*
 import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.symbols.KaFunctionSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
+import org.jetbrains.kotlin.io.zipDirAs
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.services.StandardLibrariesPathProviderForKotlinProject
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assumptions
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.file.Files
@@ -27,6 +30,7 @@ import java.nio.file.Path
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import kotlin.io.path.absolutePathString
+import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.extension
 import kotlin.streams.asSequence
@@ -60,6 +64,13 @@ fun KtCallExpression.assertIsCallOf(
     }
 }
 
+@OptIn(KaExperimentalApi::class)
+fun KtCallExpression.assertIsUnresolvedCall() {
+    analyze(this) {
+        Assertions.assertNull(resolveSuccessfulCall(), "The call `$text` must not be resolved")
+    }
+}
+
 internal fun compileCommonKlib(kLibSourcesRoot: Path, outputParentDirectory: Path): Path {
     val ktFiles = Files.walk(kLibSourcesRoot).use { paths -> paths.asSequence().filter { it.extension == "kt" }.toList() }
     val testKlib = createTempDirectory(outputParentDirectory, "testLibrary").resolve("library.klib")
@@ -75,6 +86,27 @@ internal fun compileCommonKlib(kLibSourcesRoot: Path, outputParentDirectory: Pat
 
     return testKlib
 }
+
+/**
+ * Packs the unpacked [klib] (e.g. from [compileCommonKlib]) into a sibling KLib archive.
+ */
+internal fun packKlib(klib: Path): Path {
+    val packedKlib = klib.resolveSibling("packed.klib")
+    klib.zipDirAs(packedKlib)
+    return packedKlib
+}
+
+/**
+ * Creates a symbolic [link] to [target], or skips the test if symbolic links cannot be created (e.g. on Windows without the privilege).
+ */
+internal fun createSymbolicLinkOrSkip(link: Path, target: Path): Path =
+    try {
+        link.createSymbolicLinkPointingTo(target)
+    } catch (e: IOException) {
+        Assumptions.abort("Cannot create a symbolic link: $e")
+    } catch (e: UnsupportedOperationException) {
+        Assumptions.abort("Cannot create a symbolic link: $e")
+    }
 
 internal fun compileToJar(sourceRoot: Path, outputParentDirectory: Path): Path =
     compileToJar(sourceRoot, outputParentDirectory, additionalArguments = emptyList())
