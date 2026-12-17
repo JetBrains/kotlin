@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.js
 
+import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.CliDiagnostics.WEB_ARGUMENT_WARNING
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
@@ -39,11 +40,11 @@ class K2JSCompiler : KotlinWebCompilerBase<K2JSCompilerArguments>() {
     ): ExitCode {
         @Suppress("DEPRECATION")
         return if (arguments.wasm) {
-            WasmCliPipeline(defaultPerformanceManager).execute(
-                arguments.toWasmArguments(basicMessageCollector),
-                services,
-                basicMessageCollector,
+            basicMessageCollector.report(
+                CompilerMessageSeverity.ERROR,
+                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
             )
+            error("`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly.")
         } else {
             JsCliPipeline(defaultPerformanceManager).execute(arguments, services, basicMessageCollector)
         }

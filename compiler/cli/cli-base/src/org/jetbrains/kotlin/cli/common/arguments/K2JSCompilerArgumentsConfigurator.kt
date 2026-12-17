@@ -33,7 +33,12 @@ class K2JSCompilerArgumentsConfigurator : CommonKlibBasedCompilerArgumentsConfig
 
         super.configureAnalysisFlags(arguments, reporter, languageVersion).apply {
             @Suppress("DEPRECATION")
-            putAnalysisFlag(allowFullyQualifiedNameInKClass, wasm && wasmKClassFqn) //Only enabled WASM BE supports this flag
+            if (wasm && wasmKClassFqn) {
+                reporter.report(
+                    CliDiagnostics.WEB_ARGUMENT_ERROR,
+                    "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
+                )
+            }
         }
     }
 
@@ -50,7 +55,10 @@ class K2JSCompilerArgumentsConfigurator : CommonKlibBasedCompilerArgumentsConfig
         }
         @Suppress("DEPRECATION")
         if (wasm) {
-            result[LanguageFeature.JsAllowImplementingFunctionInterface] = LanguageFeature.State.ENABLED
+            reporter.report(
+                CliDiagnostics.WEB_ARGUMENT_ERROR,
+                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
+            )
         }
         return result
     }
