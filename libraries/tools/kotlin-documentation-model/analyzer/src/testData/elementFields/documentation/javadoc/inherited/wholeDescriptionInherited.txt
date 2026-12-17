@@ -1,0 +1,34 @@
+fragment main
+constructor() [sample/Superclass/Superclass/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Superclass docs"
+  }
+]
+
+class Superclass [sample/Superclass///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Superclass docs"
+  }
+]
+
+constructor() [sample/Subclass/Subclass/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]
+
+class Subclass [sample/Subclass///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "tag",
+    "name": "inheritDoc",
+    "subject": null
+  }
+]
