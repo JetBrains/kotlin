@@ -220,6 +220,13 @@ abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsTwoStageCodeg
     testGroupOutputDirPrefix = "klib/syntheticAccessors/",
 )
 
+abstract class AbstractJsCodegenWasmJsInteropTest(
+    testGroupOutputDirPrefix: String = "codegen/boxWasmJsInteropJs/",
+) : AbstractJsTwoStageCodegenBoxTestBase(
+    pathToTestDir = "compiler/testData/codegen/boxWasmJsInterop/",
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+)
+
 abstract class AbstractJsCodegenSplittingTest(
     pathToTestDir: String = "compiler/testData/codegen/",
     testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
