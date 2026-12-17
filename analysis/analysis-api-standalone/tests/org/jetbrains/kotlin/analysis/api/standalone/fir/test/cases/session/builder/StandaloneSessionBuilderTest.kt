@@ -262,13 +262,13 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     }
 
     @Test
-    fun testResolveAgainstCommonKlibVirtualFile() = checkResolveAgainstCommonKlib(isResolved = false) { klib, toVirtualFile ->
+    fun testResolveAgainstCommonKlibVirtualFile() = checkResolveAgainstCommonKlib { klib, toVirtualFile ->
         // A directory in the local file system.
         addBinaryVirtualFile(toVirtualFile(klib))
     }
 
     @Test
-    fun testResolveAgainstPackedCommonKlibVirtualFile() = checkResolveAgainstCommonKlib(isResolved = false) { klib, toVirtualFile ->
+    fun testResolveAgainstPackedCommonKlibVirtualFile() = checkResolveAgainstCommonKlib { klib, toVirtualFile ->
         // The root of the KLib archive in the JAR file system.
         addBinaryVirtualFile(toVirtualFile(packKlib(klib)))
     }
@@ -311,11 +311,10 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
     // An in-memory root has no path, so it cannot be loaded as a KLib and must be skipped.
     @Test
-    fun testResolveAgainstCommonKlibVirtualFileWithInMemoryRoot() =
-        checkResolveAgainstCommonKlib(isResolved = false) { klib, toVirtualFile ->
-            addBinaryVirtualFile(toVirtualFile(klib))
-            addBinaryVirtualFile(MockVirtualFileSystem().file("inMemory/default/manifest", "").root.findChild("inMemory")!!)
-        }
+    fun testResolveAgainstCommonKlibVirtualFileWithInMemoryRoot() = checkResolveAgainstCommonKlib { klib, toVirtualFile ->
+        addBinaryVirtualFile(toVirtualFile(klib))
+        addBinaryVirtualFile(MockVirtualFileSystem().file("inMemory/default/manifest", "").root.findChild("inMemory")!!)
+    }
 
     // A root that doesn't exist must not hide an existing root with the same normalized path.
     @Test
@@ -326,7 +325,6 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     }
 
     private fun checkResolveAgainstCommonKlib(
-        isResolved: Boolean = true,
         addKlib: KtLibraryModuleBuilder.(klib: Path, toVirtualFile: (Path) -> VirtualFile) -> Unit,
     ) {
         val root = "resolveAgainstCommonKLib"
@@ -357,15 +355,11 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val ktCallExpression = ktFile.findDescendantOfType<KtCallExpression>()!!
         val callableId = CallableId(FqName("commonKLib"), Name.identifier("commonKLibFunction"))
-        if (isResolved) {
-            ktCallExpression.assertIsSuccessfulCallOf(callableId)
-        } else {
-            ktCallExpression.assertIsUnresolvedCall()
-        }
+        ktCallExpression.assertIsSuccessfulCallOf(callableId)
 
         // Call resolution tolerates duplicate KLibs, as it discards equivalent candidates, so the symbols are checked directly.
         analyze(ktFile) {
-            assertEquals(if (isResolved) 1 else 0, findTopLevelCallables(callableId.packageName, callableId.callableName).count())
+            assertEquals(1, findTopLevelCallables(callableId.packageName, callableId.callableName).count())
         }
     }
 

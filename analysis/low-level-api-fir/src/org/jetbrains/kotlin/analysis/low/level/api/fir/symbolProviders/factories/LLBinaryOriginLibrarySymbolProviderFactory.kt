@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.LLFirMod
 import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.moduleData
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.symbolProviders.LLJvmClassFileBasedSymbolProvider
+import org.jetbrains.kotlin.analysis.low.level.api.fir.util.toKlibPathOrNull
 import org.jetbrains.kotlin.fir.FirBinaryDependenciesModuleData
 import org.jetbrains.kotlin.fir.deserialization.SingleModuleDataProvider
 import org.jetbrains.kotlin.fir.java.FirJavaFacade
@@ -38,7 +39,6 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.utils.exceptions.rethrowIntellijPlatformExceptionIfNeeded
-import java.nio.file.Path
 import kotlin.io.path.absolutePathString
 import kotlin.io.path.extension
 import kotlin.io.path.isDirectory
@@ -160,18 +160,16 @@ internal object LLBinaryOriginLibrarySymbolProviderFactory : LLLibrarySymbolProv
     private fun LLFirModuleData.getLibraryKLibs(): List<KotlinLibrary> {
         val ktLibraryModule = ktModule as? KaLibraryModule ?: return emptyList()
 
-        return ktLibraryModule.binaryRoots
-            .filter { it.isDirectory() || it.extension == KLIB_FILE_EXTENSION }
-            .mapNotNull { it.tryResolveAsKLib() }
-    }
+        val pathRoots = ktLibraryModule.binaryRoots.filter { it.isDirectory() || it.extension == KLIB_FILE_EXTENSION }
+        val virtualFileRoots = ktLibraryModule.binaryVirtualFiles.mapNotNull { it.toKlibPathOrNull() }
 
-    private fun Path.tryResolveAsKLib(): KotlinLibrary? {
+        val libraryPaths = (pathRoots + virtualFileRoots).map { it.absolutePathString() }
         return try {
-            KlibLoader { libraryPaths(absolutePathString()) }.load().librariesStdlibFirst.singleOrNull()
+            KlibLoader { libraryPaths(libraryPaths) }.load().librariesStdlibFirst
         } catch (e: Exception) {
             rethrowIntellijPlatformExceptionIfNeeded(e)
-            LOG.warn("Cannot resolve a KLib $this", e)
-            null
+            LOG.warn("Cannot load KLibs from $libraryPaths", e)
+            emptyList()
         }
     }
 
