@@ -10,12 +10,9 @@ import com.intellij.openapi.util.Ref
 import com.intellij.psi.tree.IElementType
 import com.intellij.util.diff.FlyweightCapableTreeStructure
 import org.jetbrains.kotlin.*
-import org.jetbrains.kotlin.diagnostics.isExpression
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.builder.Context
-import org.jetbrains.kotlin.lexer.KtTokens.*
 import org.jetbrains.kotlin.psi.KtImplementationDetail
-import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.syntaxId
 import org.jetbrains.kotlin.syntax.SyntaxId
 import org.jetbrains.kotlin.util.getChildren
@@ -45,11 +42,6 @@ abstract class AbstractLightTreeRawFirBuilder(
         return (this as KtLightSourceElement).lighterASTNode
     }
 
-    override fun KtSourceElement.isChildInParentheses(): Boolean {
-        require(this is KtLightSourceElement)
-        return treeStructure.getParent(lighterASTNode)?.tokenType == KtNodeTypes.PARENTHESIZED
-    }
-
     override val LighterASTNode.elementType: IElementType
         get() = this.tokenType
 
@@ -62,33 +54,6 @@ abstract class AbstractLightTreeRawFirBuilder(
     override fun LighterASTNode.getChildren(): List<LighterASTNode> {
         return getChildren(tree)
     }
-
-    override val LighterASTNode.receiverExpression: LighterASTNode?
-        get() {
-            var candidate: LighterASTNode? = null
-            forEachChildren {
-                when (it.tokenType) {
-                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> return candidate
-                    else -> if (it.isExpression()) candidate = it
-                }
-            }
-            return null
-        }
-
-    override val LighterASTNode.selectorExpression: LighterASTNode?
-        get() {
-            var isSelector = false
-            forEachChildren {
-                when (it.tokenType) {
-                    DOT, SAFE_ACCESS, ERROR_SAFE_ACCESS -> isSelector = true
-                    else -> if (isSelector && it.isExpression()) return it
-                }
-            }
-            return null
-        }
-
-    override val LighterASTNode.indexExpressions: List<LighterASTNode>?
-        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.getChildrenAsArray()?.filterNotNull()?.filter { it.isExpression() }
 
     override fun LighterASTNode.getParent(): LighterASTNode? {
         return tree.getParent(this)
