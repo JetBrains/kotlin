@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation.Companion.IC
 import org.jetbrains.kotlin.buildtools.api.CompilationResult
 import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
 import org.jetbrains.kotlin.buildtools.api.ExecutionPolicy
+import org.jetbrains.kotlin.buildtools.api.KotlinCompilationProcessFailedException
 import org.jetbrains.kotlin.buildtools.api.KotlinLogger
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.KotlinToolchains
@@ -47,6 +48,7 @@ import org.jetbrains.kotlin.gradle.internal.ParentClassLoaderProvider
 import org.jetbrains.kotlin.gradle.logging.*
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinDiagnosticsException
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
@@ -61,6 +63,7 @@ import org.jetbrains.kotlin.gradle.tasks.*
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import javax.inject.Inject
 import kotlin.io.path.absolutePathString
@@ -186,6 +189,93 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         }
     }
 
+    /**
+     * Fallback to in-process on any unexpected problem, like daemon communication exception or uncaught compiler exception.
+     * Normally, valid [CompilationResult] does not lead to a fallback except [CompilationResult.COMPILER_INTERNAL_ERROR].
+     */
+    private fun compileInNativeImageDaemon(
+        buildSession: KotlinToolchains.BuildSession,
+        runner: BtaCompilerRunner<*>,
+        nativeImageDistPath: Path,
+        log: KotlinLogger,
+        tryFallback: Boolean,
+        compilerMessageRenderer: ProblemsApiCompilerMessageRenderer,
+        // Tasks created via KotlinJvmFactory does not have collector available
+        toolingDiagnosticsCollector: KotlinToolingDiagnosticsCollector?,
+    ): Pair<CompilationResult, KotlinCompilerExecutionStrategy> {
+        val fallback: (Throwable?, ExecutionPolicy?) -> Pair<CompilationResult, KotlinCompilerExecutionStrategy> = { t, executionPolicy ->
+            val daemonLogPath = if (executionPolicy is ExecutionPolicy.NativeImageDaemon) {
+                executionPolicy[ExecutionPolicy.NativeImageDaemon.LOGS_PATH]
+            } else {
+                null
+            }
+
+            toolingDiagnosticsCollector?.report(
+                parameters,
+                KotlinToolingDiagnostics.KotlinCompilationInDaemonHasFailed(
+                    t,
+                    tryFallback,
+                    daemonLogPath,
+                )
+            )
+
+            if (tryFallback) {
+                // We don't want to fail the build on Gradle 9.6+ because of error diagnostic from initial attempt
+                compilerMessageRenderer.lowerErrorSeveritiesToWarning()
+
+                val compilationResult = runner.performCompilation(
+                    buildSession,
+                    KotlinCompilerExecutionStrategy.IN_PROCESS,
+                    log,
+                    compilerMessageRenderer,
+                )
+                compilationResult.first to KotlinCompilerExecutionStrategy.IN_PROCESS
+            } else {
+                CompilationResult.COMPILER_INTERNAL_ERROR to KotlinCompilerExecutionStrategy.NATIVE_DAEMON
+            }
+        }
+
+        return try {
+            val daemonCompilationResult = runner.performCompilation(
+                buildSession,
+                KotlinCompilerExecutionStrategy.NATIVE_DAEMON,
+                log,
+                compilerMessageRenderer,
+                nativeImageDistPath = nativeImageDistPath,
+            )
+            if (daemonCompilationResult.first != CompilationResult.COMPILER_INTERNAL_ERROR) {
+                daemonCompilationResult.first to KotlinCompilerExecutionStrategy.NATIVE_DAEMON
+            } else {
+                fallback(null, daemonCompilationResult.second)
+            }
+        } catch (e: CompilerArgumentsParseException) {
+            throw e
+        } catch (e: UnsupportedToolchainException) {
+            // The fallback would use the same compiler, so it cannot provide the toolchain either
+            throw e
+        } catch (t: Throwable) {
+            fallback(t, null)
+        }
+    }
+
+    private fun checkNativeImageDaemonIsSupported(kotlinToolchains: KotlinToolchains) {
+        if (kotlinToolchains.has(CompilerVersionTrait.COMPILER_SUPPORTS_NATIVE_IMAGE_DAEMON)) return
+        val compilerVersion = kotlinToolchains.getCompilerVersion()
+        val minVersion = KotlinToolingDiagnostics.NativeImageDaemonUnsupportedCompilerVersion.NATIVE_IMAGE_DAEMON_MIN_COMPILER_VERSION
+        parameters.toolingDiagnosticsCollector.orNull?.report(
+            parameters,
+            KotlinToolingDiagnostics.NativeImageDaemonUnsupportedCompilerVersion(
+                taskPath,
+                compilerVersion,
+                workArguments.kotlinPluginVersion,
+            ),
+        )
+        throw KotlinDiagnosticsException(
+            "Kotlin compiler version '$compilerVersion' does not support the native image daemon execution strategy. " +
+                    "Use Kotlin compiler version '$minVersion' or later, or set 'kotlin.compiler.execution.strategy' to 'daemon' or 'in-process'."
+        )
+    }
+
     override fun execute() {
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
@@ -238,6 +328,23 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
                     compileInDaemon(
                         buildSession,
                         runner,
+                        log,
+                        tryFallback,
+                        compilerMessageRenderer,
+                        parameters.toolingDiagnosticsCollector.orNull,
+                    )
+                }
+                KotlinCompilerExecutionStrategy.NATIVE_DAEMON -> {
+                    checkNativeImageDaemonIsSupported(buildSession.kotlinToolchains)
+                    val tryFallback = workArguments.compilerExecutionSettings.useDaemonFallbackStrategy
+                    val nativeImageDistPath = workArguments.compilerExecutionSettings.nativeImageDistPath?.toPath()
+                        ?: throw KotlinCompilationProcessFailedException(
+                            "Can't start Kotlin native image daemon, because the path to the native image distribution is not specified"
+                        )
+                    compileInNativeImageDaemon(
+                        buildSession,
+                        runner,
+                        nativeImageDistPath,
                         log,
                         tryFallback,
                         compilerMessageRenderer,

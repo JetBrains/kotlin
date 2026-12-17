@@ -184,6 +184,9 @@ abstract class AbstractKotlinCompile<T : CommonCompilerArguments> @Inject constr
         .propertyWithNewInstance({ null })
 
     @get:Internal
+    internal abstract val nativeImageDistPath: DirectoryProperty
+
+    @get:Internal
     internal val compilerRunner: Provider<GradleCompilerRunner> =
         objectFactory.propertyWithConvention(
             gradleCompileTaskProvider.flatMap { taskProvider ->
@@ -203,6 +206,7 @@ abstract class AbstractKotlinCompile<T : CommonCompilerArguments> @Inject constr
                                         strategy = params.second,
                                         useDaemonFallbackStrategy = useDaemonFallbackStrategy.get(),
                                         generateCompilerRefIndex = generateCompilerRefIndex.get(),
+                                        nativeImageDistPath = nativeImageDistPath.asFile.orNull,
                                     ),
                                     params.first,
                                     workerExecutor,

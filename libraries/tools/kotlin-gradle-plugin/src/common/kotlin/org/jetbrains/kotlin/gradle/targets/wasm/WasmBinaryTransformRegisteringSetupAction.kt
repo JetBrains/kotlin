@@ -137,6 +137,9 @@ internal val WasmBinaryTransformRegisteringSetupAction = KotlinCompilationSideEf
                     .finalizeValueOnRead()
                 parameters.useDaemonFallbackStrategy.convention(propertiesProvider.kotlinDaemonUseFallbackStrategy)
                     .finalizeValueOnRead()
+                parameters.nativeImageDistPath
+                    .convention(project.isolated.rootProject.projectDirectory.dir(propertiesProvider.nativeImageDistPath))
+                    .finalizeValueOnRead()
 
                 project.plugins.apply(BinaryenPlugin::class.java)
                 parameters.binaryenExec.set(project.extensions.findByType(BinaryenEnvSpec::class.java)!!.executable)

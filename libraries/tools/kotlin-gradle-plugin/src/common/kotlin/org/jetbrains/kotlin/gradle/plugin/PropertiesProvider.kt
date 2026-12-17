@@ -461,7 +461,20 @@ internal class PropertiesProvider private constructor(private val project: Proje
     val kotlinCompilerExecutionStrategy: KotlinCompilerExecutionStrategy
         get() = KotlinCompilerExecutionStrategy.fromProperty(
             this.property("kotlin.compiler.execution.strategy").orNull?.toLowerCaseAsciiOnly()
-        )
+        ).also {
+            if (it == KotlinCompilerExecutionStrategy.NATIVE_DAEMON) {
+                project.reportDiagnosticOncePerBuild(
+                    KotlinToolingDiagnostics.ExperimentalFeatureWarning(
+                        "Native image daemon",
+                        "https://kotl.in/issue",
+                    ),
+                    key = "NativeImageDaemon"
+                )
+            }
+        }
+
+    val nativeImageDistPath: Provider<String>
+        get() = property(PropertyNames.KOTLIN_NATIVE_IMAGE_DIST_PATH)
 
     val kotlinDaemonUseFallbackStrategy: Boolean
         get() = booleanProperty("kotlin.daemon.useFallbackStrategy") ?: true
@@ -1086,6 +1099,8 @@ internal class PropertiesProvider private constructor(private val project: Proje
 
         val NPM_SHARED_DEPENDENCIES_PROJECT_MODE = property("$KOTLIN_INTERNAL_NAMESPACE.npm.sharedNpmDependenciesProjectMode")
         val KOTLIN_WEB_ISOLATED_PROJECTS_SUPPORT = property("kotlin.npmIsolatedProjectsSupport")
+
+        val KOTLIN_NATIVE_IMAGE_DIST_PATH = property("$KOTLIN_INTERNAL_NAMESPACE.nativeImage.distPath")
     }
 
     companion object {
