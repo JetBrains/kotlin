@@ -30,7 +30,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isScriptTopLevelDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.memberDeclarationNameOrNull
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.extensions.scriptResolutionHacksComponent
-import org.jetbrains.kotlin.fir.isCatchParameter
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.realPsi
 import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
@@ -1136,7 +1135,7 @@ private class ContextCollectorVisitor(
                     }
 
                     onActive {
-                        context.withPropertyInitializerContext(property) {
+                        context.forPropertyInitializerIfNonLocal(property) {
                             process(property.initializer)
                             process(property.delegate)
                             process(property.backingField)
@@ -1154,17 +1153,21 @@ private class ContextCollectorVisitor(
     }
 
     /**
-     * Local variable initializers can introduce implicit receivers into the enclosing scope.
-     * Catch parameter defaults have their own scope because they are only resolved for error recovery.
+     * Executes [f] wrapped with [BodyResolveContext.forPropertyInitializer] if the [property] is not local.
+     * Note that [BodyResolveContext.forPropertyInitializer] performs the tower data cleanup in the [BodyResolveContext], unless
+     * the `skipCleanup` is set to `true`.
+     *
+     * Otherwise, just calls [f] with no cleanup.
+     *
+     * We need to disable the context cleanup for local properties
+     * to preserve the implicit receivers introduced by the [addReceiversFromExtensions].
      */
-    private fun BodyResolveContext.withPropertyInitializerContext(property: FirProperty, f: () -> Unit) {
+    private fun BodyResolveContext.forPropertyInitializerIfNonLocal(property: FirProperty, f: () -> Unit) {
         if (property.symbol is FirRegularPropertySymbol) {
             // TODO: the [skipCleanup] hack should be reverted on fixing KT-79107
             val skipCleanup = property.isScriptTopLevelDeclaration == true &&
                     getSessionHolder(property).session.scriptResolutionHacksComponent?.skipTowerDataCleanupForTopLevelInitializers == true
             forPropertyInitializer(skipCleanup, f)
-        } else if (property.initializer != null && property.isCatchParameter == true) {
-            forCatchParameterDefault(bodyHolder.session, f)
         } else {
             f()
         }

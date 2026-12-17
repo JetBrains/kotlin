@@ -6,11 +6,20 @@ KaDataFlowExitPointSnapshot:
             consume(2)
         }
     type = kotlin.Unit
-  hasEscapingJumps = false
-  hasJumps = false
+  hasEscapingJumps = true
+  hasJumps = true
   hasMultipleJumpKinds = false
   hasMultipleJumpTargets = false
-  jumpExpressions = []
-  returnValueType = null
-  valuedReturnExpressions = []
-  variableReassignments = []
+  jumpExpressions = [
+    return 1
+  ]
+  returnValueType = kotlin.Int
+  valuedReturnExpressions = [
+    return 1
+  ]
+  variableReassignments = [
+    VariableReassignment:
+      expression = x = 2
+      isAugmented = false
+      variable = var x: kotlin.Int
+  ]

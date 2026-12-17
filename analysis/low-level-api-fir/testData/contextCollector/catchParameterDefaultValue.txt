@@ -21,8 +21,6 @@ Tower Data Context:
         Scope: FirLocalScope
     Element 9
         Scope: FirLocalScope
-    Element 10
-        Scope: FirLocalScope
 Expression Stability: STABLE_VALUE
 Smart Casts:
     FirValueParameterSymbol text: R|kotlin/Any|

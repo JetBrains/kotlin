@@ -13,7 +13,7 @@ fun smartCastAfterElvisReturnInDefault(text: String?) {
     try {
         throw Exception()
     } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = makeException(text ?: return)<!>) {
-        text<!UNSAFE_CALL!>.<!>length
+        text.length
     }
 }
 
@@ -28,7 +28,7 @@ fun assignmentInDefault(input: String?) {
                 Exception()
             }
         }<!>) {
-            text.length
+            text<!UNSAFE_CALL!>.<!>length
         }
     }
 }
@@ -53,9 +53,9 @@ fun captureInDefault(input: String?) {
             later { text = null }
             makeException(<!SMARTCAST_IMPOSSIBLE!>text<!>)
         }<!>) {
-            text.length
+            <!SMARTCAST_IMPOSSIBLE!>text<!>.length
         }
-        text.length
+        <!SMARTCAST_IMPOSSIBLE!>text<!>.length
     }
     keepNonNull()
 }
@@ -67,7 +67,7 @@ fun smartCastFromOuter(text: Any) {
 }
 
 fun returnValueFromOuterLambda(): String = run {
-    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@run 1<!>) { }
+    try { } catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = return@run <!RETURN_TYPE_MISMATCH!>1<!><!>) { }
     "x"
 }
 
@@ -80,7 +80,7 @@ fun smartCastInDefault(text: Any) {
 fun lambdaBeforeAssignmentInDefault(input: String?) {
     var text: String? = input
     if (text != null) {
-        val read = { text.length }
+        val read = { <!SMARTCAST_IMPOSSIBLE!>text<!>.length }
         try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { text = null; Exception() }<!>) {}
         read()
     }
@@ -106,10 +106,10 @@ fun defaultValueDoesNotAlias(input: Throwable) {
 private fun <T : Throwable> create(): T = throw Exception()
 
 fun expectedTypeInDefault() {
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = <!CANNOT_INFER_PARAMETER_TYPE!>create<!>()<!>) {}
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE, THROWABLE_TYPE_MISMATCH!>e: (Int) -> Int = { <!UNRESOLVED_REFERENCE!>it<!> }<!>) {}
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { "string" }<!>) {}
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = "string"<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = create()<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE, THROWABLE_TYPE_MISMATCH!>e: (Int) -> Int = { it }<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = run { <!RETURN_TYPE_MISMATCH!>"string"<!> }<!>) {}
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception <!INITIALIZER_TYPE_MISMATCH!>=<!> "string"<!>) {}
 }
 
 fun builderInferenceInDefault() {
@@ -131,14 +131,14 @@ fun catchParameterKeepsDeclaredType(input: Throwable) {
 annotation class Ann(val value: String)
 
 fun Any.receiverCast() {
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = this as String<!>) {
-        <!UNRESOLVED_REFERENCE!>length<!>
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception <!INITIALIZER_TYPE_MISMATCH!>=<!> this as String<!>) {
+        length
     }
 }
 
 fun Any.receiverCastWithAnnotation() {
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>@Ann("") e: Exception = this as String<!>) {
-        <!UNRESOLVED_REFERENCE!>length<!>
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>@Ann("") e: Exception <!INITIALIZER_TYPE_MISMATCH!>=<!> this as String<!>) {
+        length
     }
 }
 

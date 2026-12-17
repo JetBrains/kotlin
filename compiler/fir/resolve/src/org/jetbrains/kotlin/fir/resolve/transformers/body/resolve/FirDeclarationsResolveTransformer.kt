@@ -694,21 +694,13 @@ open class FirDeclarationsResolveTransformer(
             } else {
                 val resolutionMode = withExpectedType(variable.returnTypeRef)
                 if (variable.initializer != null && variable.bodyResolveState < FirPropertyBodyResolveState.INITIALIZER_RESOLVED) {
-                    if (variable.isCatchParameter == true) {
-                        context.forCatchParameterDefault(session) {
-                            dataFlowAnalyzer.resolveCatchDefaultValue(variable) {
-                                variable.transformInitializer(transformer, ResolutionMode.ContextIndependent)
-                            }
-                        }
-                    } else {
-                        variable.transformInitializer(transformer, resolutionMode)
-                        val initializer = variable.initializer
-                        val expectedType = variable.returnTypeRef.coneTypeOrNull
-                        if (initializer != null && expectedType != null) {
-                            variable.replaceInitializer(initializer.wrapIntoNumericClassConversionIfNeeded(expectedType, session))
-                        }
-                        storeVariableReturnType(variable)
+                    variable.transformInitializer(transformer, resolutionMode)
+                    val initializer = variable.initializer
+                    val expectedType = variable.returnTypeRef.coneTypeOrNull
+                    if (initializer != null && expectedType != null) {
+                        variable.replaceInitializer(initializer.wrapIntoNumericClassConversionIfNeeded(expectedType, session))
                     }
+                    storeVariableReturnType(variable)
                 }
                 variable.transformBackingField(transformer, withExpectedType(variable.returnTypeRef))
                 variable.resolveAccessors(mayResolveSetterBody = true)

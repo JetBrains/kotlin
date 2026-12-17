@@ -34,7 +34,7 @@ FILE: receiverInjection.kt
         try {
         }
         catch (e: R|{kotlin/Exception=} java/lang/Exception| = R|/injectAlgebra|<R|A|>()) {
-            R|<local>/a1|.<Unresolved name: plus (+)>#(R|<local>/a2|)
+            (this@R|/test_3|, R|<local>/a1|).R|SubstitutionOverride</Algebra.plus: R|A|>|(R|<local>/a2|)
         }
 
         R|<local>/a1|.<Unresolved name: plus (+)>#(R|<local>/a2|)

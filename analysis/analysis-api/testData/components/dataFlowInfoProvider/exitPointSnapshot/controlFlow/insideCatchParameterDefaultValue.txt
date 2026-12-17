@@ -1,8 +1,8 @@
 KaDataFlowExitPointSnapshot:
   defaultExpressionInfo = DefaultExpressionInfo:
     expression = if (b) return 1 else Exception()
-    type = java.lang.Exception
-  hasEscapingJumps = false
+    type = {kotlin.Exception=} java.lang.Exception
+  hasEscapingJumps = true
   hasJumps = true
   hasMultipleJumpKinds = false
   hasMultipleJumpTargets = false

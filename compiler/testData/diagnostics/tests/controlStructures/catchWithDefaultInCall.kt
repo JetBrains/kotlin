@@ -1,6 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-91946
+// IGNORE_CONTEXT_COLLECTOR_CONSISTENCY: KT-92098
 
 private fun take2(value: Unit, length: Int) {}
 
@@ -12,7 +13,7 @@ fun defaultLambdaInCall(b: Boolean, input: String?) {
                 text = null
                 Exception()
             } else Exception()<!>) {},
-            text.length
+            <!SMARTCAST_IMPOSSIBLE!>text<!>.length
         )
     }
 }

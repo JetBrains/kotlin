@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.fir.extensions.scriptResolutionHacksComponent
 import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.resolve.calls.*
 import org.jetbrains.kotlin.fir.resolve.dfa.DataFlowAnalyzerContext
-import org.jetbrains.kotlin.fir.resolve.dfa.cfg.CfgInternals
 import org.jetbrains.kotlin.fir.resolve.inference.FirInferenceSession
 import org.jetbrains.kotlin.fir.resolve.transformers.ReturnTypeCalculator
 import org.jetbrains.kotlin.fir.resolve.transformers.publishedApiEffectiveVisibility
@@ -131,22 +130,7 @@ class BodyResolveContext(
         }
     }
 
-    var anonymousFunctionsAnalyzedInDependentContext: MutableSet<FirFunctionSymbol<*>> = mutableSetOf()
-        private set
-
-    @OptIn(CfgInternals::class)
-    fun forCatchParameterDefault(session: FirSession, action: () -> Unit) {
-        // Returns from this expression are never completed by an enclosing lambda's inference session.
-        val outerLambdas = anonymousFunctionsAnalyzedInDependentContext
-        anonymousFunctionsAnalyzedInDependentContext = mutableSetOf()
-        try {
-            dataFlowAnalyzerContext.variableAssignmentAnalyzer.withIsolatedScopes {
-                forBlock(session, action)
-            }
-        } finally {
-            anonymousFunctionsAnalyzedInDependentContext = outerLambdas
-        }
-    }
+    val anonymousFunctionsAnalyzedInDependentContext: MutableSet<FirFunctionSymbol<*>> = mutableSetOf()
 
     var containingClassDeclarations: ArrayDeque<FirClass> = ArrayDeque()
 

@@ -33,8 +33,8 @@ fun test_2(a1: A, a2: A, cond: Boolean) {
 }
 
 fun test_3(a1: A, a2: A) {
-    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = injectAlgebra<A>()<!>) {
-        a1 <!UNRESOLVED_REFERENCE!>+<!> a2
+    try {} catch (<!CATCH_PARAMETER_WITH_DEFAULT_VALUE!>e: Exception = <!INITIALIZER_TYPE_MISMATCH!>injectAlgebra<!><A>()<!>) {
+        a1 + a2
     }
     a1 <!UNRESOLVED_REFERENCE!>+<!> a2
 }
