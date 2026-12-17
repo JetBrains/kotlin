@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.konan.config.NativeConfigurationKeys
+import org.jetbrains.kotlin.konan.config.autoCacheableFrom
 import org.jetbrains.kotlin.konan.config.filesToCache
 import org.jetbrains.kotlin.konan.config.konanLibraryToAddToCache
 import org.jetbrains.kotlin.konan.config.makePerFileCache
@@ -64,13 +65,14 @@ fun KotlinLibrary.getFileFqNames(filePaths: List<String>): List<String> {
     }
 }
 
-class CacheSupport(
+internal class CacheSupport(
         private val configuration: CompilerConfiguration,
         internal val klibDag: KlibDAG,
         ignoreCacheReason: String?,
         systemCacheDirectory: Path,
         autoCacheDirectory: Path,
         incrementalCacheDirectory: Path?,
+        externalLibraries: ExternalLibraries,
         target: KonanTarget,
         val produce: CompilerOutputKind
 ) {
@@ -80,20 +82,14 @@ class CacheSupport(
     private fun findLibrary(path: Path): KotlinLibrary? =
             runCatching { path.toRealPath() }.getOrNull()?.let { pathToLibrary[it] }
 
-    private val autoCacheableFrom = configuration[NativeConfigurationKeys.AUTO_CACHEABLE_FROM]!!
-            .map {
-                Path(it).takeIf { it.isDirectory() }
-                        ?: configuration.reportCompilationErrorAndThrow("auto cacheable root $it is not found or is not a directory")
-            }
-
     private val implicitCacheDirectories = buildList {
         configuration[NativeConfigurationKeys.CACHE_DIRECTORIES]!!.forEach {
             add(Path(it).takeIf { it.isDirectory() }
                     ?: configuration.reportCompilationErrorAndThrow("cache directory $it is not found or is not a directory"))
         }
-        systemCacheDirectory.takeIf { autoCacheableFrom.isNotEmpty() || incrementalCacheDirectory != null }?.let { add(it) }
-        autoCacheDirectory.takeIf { autoCacheableFrom.isNotEmpty() }?.let { add(it) }
-        incrementalCacheDirectory?.let { add(it) }
+        val hasAutoCacheableFrom = configuration.autoCacheableFrom.isNotEmpty()
+        systemCacheDirectory.takeIf { hasAutoCacheableFrom || incrementalCacheDirectory != null }?.let { add(it) }
+        autoCacheDirectory.takeIf { hasAutoCacheableFrom }?.let { add(it) }
     }
 
     internal fun tryGetImplicitOutput(cacheInfo: PartialCacheInfo?): String? {
@@ -148,8 +144,9 @@ class CacheSupport(
                 klibDag = klibDag,
                 explicitCaches = if (ignoreCachedLibraries) emptyMap() else explicitCaches,
                 implicitCacheDirectories = if (ignoreCachedLibraries) emptyList() else implicitCacheDirectories,
-                autoCacheDirectory = autoCacheDirectory,
-                autoCacheableFrom = if (ignoreCachedLibraries) emptyList() else autoCacheableFrom,
+                autoCacheDirectory = autoCacheDirectory.takeUnless { ignoreCachedLibraries },
+                incrementalCacheDirectory = incrementalCacheDirectory.takeUnless { ignoreCachedLibraries },
+                externalLibraries = externalLibraries,
                 filesBeingCached = requestedFilesToCache,
         )
     }

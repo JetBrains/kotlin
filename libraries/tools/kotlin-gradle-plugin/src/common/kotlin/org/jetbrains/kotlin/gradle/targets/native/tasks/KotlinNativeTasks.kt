@@ -67,8 +67,10 @@ import org.jetbrains.kotlin.konan.util.DefFile
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Path
 import java.security.MessageDigest
 import javax.inject.Inject
+import kotlin.io.path.writeText
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependencies as KResolvedDependencies
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependenciesSupport as KResolvedDependenciesSupport
 import org.jetbrains.kotlin.gradle.tasks.ResolvedDependency as KResolvedDependency
@@ -531,13 +533,7 @@ internal class ExternalDependenciesBuilder(
     private val sourceCodeModuleId: KResolvedDependencyId =
         intermediateLibraryName?.let { KResolvedDependencyId(it) } ?: KResolvedDependencyId.DEFAULT_SOURCE_CODE_MODULE_ID
 
-    fun buildCompilerArgs(): List<String> {
-        val dependenciesFile = writeDependenciesFile(buildDependencies(), deleteOnExit = true)
-        return if (dependenciesFile != null)
-            listOf("-Xexternal-dependencies=${dependenciesFile.path}")
-        else
-            emptyList()
-    }
+    fun buildSerializedDependencies(): String? = serializeDependencies(buildDependencies())
 
     private fun buildDependencies(): Collection<KResolvedDependency> {
         // Collect all artifacts.
@@ -564,9 +560,16 @@ internal class ExternalDependenciesBuilder(
             if (resolvedDependency.isConstraint) return
             if (!processedDependencies.add(resolvedDependency)) return
 
-            val requestedModule = resolvedDependency.requested as? ModuleComponentSelector ?: return
             val selectedModule = resolvedDependency.selected
-            val selectedModuleId = selectedModule.id as? ModuleComponentIdentifier ?: return
+            val selectedModuleId = selectedModule.id as? ModuleComponentIdentifier
+            if (selectedModuleId == null) {
+                // This is another project of the build. It isn't external by itself, but its dependencies might be.
+                // Such a project is a part of the source code, so attribute its dependencies to the source code module.
+                selectedModule.dependencies.forEach { processModule(it, incomingDependencyId = sourceCodeModuleId) }
+                return
+            }
+            // A project might be substituted with a module, then there is no requested version.
+            val requestedVersion = (resolvedDependency.requested as? ModuleComponentSelector)?.version ?: selectedModuleId.version
 
             val moduleId = KResolvedDependencyId(selectedModuleId.uniqueName)
             val module = plainModules.getOrPut(moduleId) {
@@ -584,7 +587,7 @@ internal class ExternalDependenciesBuilder(
             }
 
             // Record the requested version of the module by the current incoming dependency.
-            module.requestedVersionsByIncomingDependencies[incomingDependencyId] = KResolvedDependencyVersion(requestedModule.version)
+            module.requestedVersionsByIncomingDependencies[incomingDependencyId] = KResolvedDependencyVersion(requestedVersion)
 
             // TODO: Use [ResolvedDependencyResult.resolvedVariant.externalVariant] to find a connection between platform-specific
             //  and common modules when "resolvedVariant" and "externalVariant" graduate from incubating state.
@@ -654,13 +657,9 @@ internal class ExternalDependenciesBuilder(
         return mergedModules.values
     }
 
-    private fun writeDependenciesFile(dependencies: Collection<KResolvedDependency>, deleteOnExit: Boolean): File? {
+    private fun serializeDependencies(dependencies: Collection<KResolvedDependency>): String? {
         if (dependencies.isEmpty()) return null
-
-        val dependenciesFile = Files.createTempFile("kotlin-native-external-dependencies", ".deps").toAbsolutePath().toFile()
-        if (deleteOnExit) dependenciesFile.deleteOnExit()
-        dependenciesFile.writeText(KResolvedDependenciesSupport.serialize(KResolvedDependencies(dependencies, sourceCodeModuleId)))
-        return dependenciesFile
+        return KResolvedDependenciesSupport.serialize(KResolvedDependencies(dependencies, sourceCodeModuleId))
     }
 
     private val ModuleComponentIdentifier.uniqueName: String
@@ -669,7 +668,7 @@ internal class ExternalDependenciesBuilder(
     companion object {
         @Suppress("unused") // Used for tests only. Accessed via reflection.
         @JvmStatic
-        fun buildExternalDependenciesFileForTests(project: Project): File? {
+        fun buildExternalDependenciesFileForTests(project: Project): Path? {
             val compilation = project.tasks.asSequence()
                 .filterIsInstance<KotlinNativeLink>()
                 .map { it.binary }
@@ -679,8 +678,10 @@ internal class ExternalDependenciesBuilder(
                 ?: return null
 
             return with(ExternalDependenciesBuilder(project, compilation)) {
-                val dependencies = buildDependencies().sortedBy { it.id.toString() }
-                writeDependenciesFile(dependencies, deleteOnExit = false)
+                val serializedDependencies = serializeDependencies(buildDependencies().sortedBy { it.id.toString() }) ?: return null
+                Files.createTempFile("kotlin-native-external-dependencies", ".deps").apply {
+                    writeText(serializedDependencies)
+                }
             }
         }
     }

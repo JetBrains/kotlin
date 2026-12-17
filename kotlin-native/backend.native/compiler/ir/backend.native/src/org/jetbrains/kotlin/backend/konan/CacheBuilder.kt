@@ -65,7 +65,6 @@ class CacheBuilder(
         val compilationSpawner: CompilationSpawner
 ) {
     private val configuration = config.configuration
-    private val autoCacheableFrom = configuration[NativeConfigurationKeys.AUTO_CACHEABLE_FROM]!!.map { Path(Path(it).canonicalPathString()) }
     private val icEnabled = configuration[CommonConfigurationKeys.INCREMENTAL_COMPILATION]!!
     private val includedLibraries = configuration.konanIncludedLibraries
             .map { Path(it).canonicalPathString() }.toSet()
@@ -73,7 +72,7 @@ class CacheBuilder(
 
     fun needToBuild() = config.ignoreCacheReason == null
             && (config.isFinalBinary || config.produce.isFullCache)
-            && (autoCacheableFrom.isNotEmpty() || icEnabled)
+            && (configuration.autoCacheableFrom.isNotEmpty() || icEnabled)
 
     // Note: It's not totally clear, but likely the libraries in `uniqueNameToLibrary` should be in the reverse topo-order.
     private val uniqueNameToLibrary by lazy { config.klibDag.librariesReverseTopoSorted.associateBy { it.uniqueName } }
@@ -127,14 +126,8 @@ class CacheBuilder(
         override fun toString() = "${library.uniqueName}|$file"
     }
 
-    private val KotlinLibrary.isExternal: Boolean
-        get() {
-            val libraryCanonicalPath = Path(path.canonicalPathString())
-            return autoCacheableFrom.any { libraryCanonicalPath.startsWith(it) }
-        }
-
     private val KotlinLibrary.isSubjectOfIC: Boolean
-        get() = isExplicitlySpecifiedByUserInCLIArgument && !isExternal && !isNativeStdlib
+        get() = isExplicitlySpecifiedByUserInCLIArgument && this !in config.externalLibraries && !isNativeStdlib
 
     // Among the IC'ed libraries only the cinterop ones are cached monolithically (see buildLibraryCache).
     private val KotlinLibrary.isCachedPerFile: Boolean
@@ -183,21 +176,28 @@ class CacheBuilder(
      * The dirty-file analysis only sees the libraries being linked: the cache of a library which is not among them is not updated
      * along with its dependencies, and nothing would notice that when the library comes back, since a recorded dependency
      * keeps no version of the file it points to. So remove such caches: they are rebuilt from scratch if their libraries return.
+     * The same goes for a library which is linked, but is not a subject of the incremental compilation, e.g. a module of the project
+     * has been replaced with its published version: the dependencies of that module might change before it is switched back,
+     * and its own unchanged files would then be considered up to date.
      *
      * Note: this implies that the incremental cache directory is not shared between the links of different binaries.
      */
     @OptIn(ExperimentalPathApi::class)
-    private fun removeCachesOfNotLinkedLibraries() {
+    private fun removeCachesOfNotIncrementallyCompiledLibraries() {
         val cacheDirectory = config.incrementalCacheDirectory!!
         // The directory is only created along with the first cache built in it.
         if (!cacheDirectory.isDirectory()) return
-        val cacheNamesOfLinkedLibraries = config.klibDag.librariesReverseTopoSorted.flatMapTo(mutableSetOf()) {
-            listOf(CachedLibraries.getPerFileCachedLibraryName(it), CachedLibraries.getCachedLibraryName(it))
-        }
+        val actualCacheNames = config.klibDag.librariesReverseTopoSorted
+                .filter { it.isSubjectOfIC }
+                .flatMapTo(mutableSetOf()) {
+                    listOf(CachedLibraries.getPerFileCachedLibraryName(it), CachedLibraries.getCachedLibraryName(it))
+                }
         cacheDirectory.listDirectoryEntries()
-                .filter { it.isDirectory() && it.name !in cacheNamesOfLinkedLibraries }
+                .filter { it.isDirectory() && it.name !in actualCacheNames }
                 .forEach {
-                    configuration.reportLog("Removing the incremental cache of a library which is not linked: $it")
+                    configuration.reportLog(
+                            "Removing the incremental cache of a library which is not linked or not compiled incrementally: $it"
+                    )
                     it.deleteRecursively()
                 }
     }
@@ -247,7 +247,7 @@ class CacheBuilder(
             return
         }
 
-        removeCachesOfNotLinkedLibraries()
+        removeCachesOfNotIncrementallyCompiledLibraries()
 
         // The incremental dirty-file check later on only compares the IR content hash of each source file. So switching to
         // a different compiler without running `clean` would silently reuse the bitcode produced by the previous compiler,

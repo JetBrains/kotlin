@@ -69,6 +69,44 @@ class CachesAutoBuildTest : AbstractNativeSimpleTest() {
         assertFalse(autoCacheDir.resolve(cacheFlavor).resolve("userLib").exists())
     }
 
+    // KT-92850: an external library might reside outside of the auto-cacheable directories.
+    @Test
+    @TestMetadata("dontCacheUserLib")
+    fun testExternalDependenciesFile() {
+        Assumptions.assumeFalse(testRunSettings.get<ThreadStateChecker>() == ThreadStateChecker.ENABLED)
+        val rootDir = ForTestCompileRuntime.transformTestDataPath("$TEST_SUITE_PATH/dontCacheUserLib")
+        val externalLib = compileToLibrary(rootDir.resolve("externalLib"), buildDir.resolve("readOnlyDependencies"))
+        val userLib = compileToLibrary(rootDir.resolve("userLib"), buildDir.resolve("user"), externalLib)
+        val autoCacheFrom = buildDir.resolve("external").apply { mkdirs() }
+        val icCacheDir = buildDir.resolve("__ic_cache__").apply { mkdirs() }
+        val icArgs = listOf("-Xenable-incremental-compilation", "-Xic-cache-dir=${icCacheDir.absolutePath}")
+
+        fun autoCache(libraryName: String) = autoCacheDir.resolve(cacheFlavor).resolve(libraryName)
+        fun incrementalCache(libraryName: String) = icCacheDir.resolve(cacheFlavor).resolve("$libraryName-per-file-cache")
+
+        // Nothing tells the compiler that the library is external, so it is compiled incrementally.
+        compileToExecutable(rootDir.resolve("main"), autoCacheFrom, emptyList(), icArgs, externalLib, userLib)
+        assertFalse(autoCache("externalLib").exists())
+        assertTrue(incrementalCache("externalLib").exists())
+        assertTrue(incrementalCache("userLib").exists())
+
+        val externalDependenciesFile = buildDir.resolve("external.deps")
+        externalDependenciesFile.writeText(
+            "0 main\n1 org.example:externalLib[1.0] #0[1.0]\n\t${externalLib.klibFile.absolutePath}\n"
+        )
+        val main = compileToExecutable(
+            rootDir.resolve("main"), autoCacheFrom, emptyList(),
+            icArgs + "-Xexternal-dependencies=${externalDependenciesFile.absolutePath}",
+            externalLib, userLib
+        )
+        assertTrue(autoCache("externalLib").exists())
+        assertFalse(autoCache("userLib").exists())
+        // The cache left from the previous compilation must be neither used nor kept.
+        assertFalse(incrementalCache("externalLib").exists())
+        assertTrue(incrementalCache("userLib").exists())
+        runExecutableAndVerify(main.testCase, main.testExecutable)
+    }
+
     @Test
     @TestMetadata("cacheDirPrioritizesOverAutoCacheDir")
     fun testCacheDirPrioritizesOverAutoCacheDir() {

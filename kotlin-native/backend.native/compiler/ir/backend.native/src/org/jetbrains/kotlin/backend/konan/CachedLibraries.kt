@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.cli.CliDiagnostics
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.io.listDirectoryEntriesIfDirectoryExists
 import org.jetbrains.kotlin.konan.target.CompilerOutputKind
 import org.jetbrains.kotlin.konan.target.KonanTarget
@@ -44,14 +43,15 @@ private class LibraryHashComputer {
 private fun getArtifactName(target: KonanTarget, baseName: String, kind: CompilerOutputKind) =
         "${kind.prefix(target)}$baseName${kind.suffix(target)}"
 
-class CachedLibraries(
+class CachedLibraries internal constructor(
         private val configuration: CompilerConfiguration,
         private val target: KonanTarget,
         klibDag: KlibDAG,
         explicitCaches: Map<KotlinLibrary, String>,
         implicitCacheDirectories: List<Path>,
-        autoCacheDirectory: Path,
-        autoCacheableFrom: List<Path>,
+        autoCacheDirectory: Path?,
+        incrementalCacheDirectory: Path?,
+        externalLibraries: ExternalLibraries,
         private val filesBeingCached: Map<KotlinLibrary, List<String>>,
 ) {
     enum class Kind { DYNAMIC, STATIC, HEADER }
@@ -271,9 +271,12 @@ class CachedLibraries(
         }
     }
 
-    private val cacheNameToImplicitDirMapping: Map<String, Path> =
-            implicitCacheDirectories.flatMap { dir -> dir.listDirectoryEntriesIfDirectoryExists().map { it.name to it } }
-                    .toMap()
+    private fun List<Path>.mapCacheNamesToDirs(): Map<String, Path> =
+            flatMap { dir -> dir.listDirectoryEntriesIfDirectoryExists().map { it.name to it } }.toMap()
+
+    private val cacheNameToImplicitDirMapping: Map<String, Path> = implicitCacheDirectories.mapCacheNamesToDirs()
+
+    private val cacheNameToIncrementalDirMapping: Map<String, Path> = listOfNotNull(incrementalCacheDirectory).mapCacheNamesToDirs()
 
     private fun KotlinLibrary.trySelectCacheAt(dirBuilder: (String) -> Path?) =
             sequenceOf(getPerFileCachedLibraryName(this), getCachedLibraryName(this))
@@ -288,13 +291,19 @@ class CachedLibraries(
             Path(explicitPath).trySelectCacheFor(library)
                     ?: error("No cache found for library ${library.path} at $explicitPath")
         } else {
-            val libraryPath = library.path.canonicalPathString()
-            library.trySelectCacheAt { cacheNameToImplicitDirMapping[it] }
-                    ?: autoCacheDirectory.takeIf { autoCacheableFrom.any { libraryPath.startsWith(it.canonicalPathString()) } }
-                            ?.let {
-                                val dir = computeLibraryCacheDirectory(it, library, klibDag)
-                                library.trySelectCacheAt { cacheName -> dir.resolve(cacheName) }
-                            }
+            val isExternal = library in externalLibraries
+            library.trySelectCacheAt { cacheName ->
+                cacheNameToIncrementalDirMapping[cacheName]
+                        // Skip external libraries: a cache left from when the library was compiled incrementally
+                        // isn't kept up to date.
+                        .takeUnless { isExternal }
+                        ?: cacheNameToImplicitDirMapping[cacheName]
+            } ?: autoCacheDirectory
+                    .takeIf { isExternal }
+                    ?.let {
+                        val dir = computeLibraryCacheDirectory(it, library, klibDag)
+                        library.trySelectCacheAt { cacheName -> dir.resolve(cacheName) }
+                    }
         }
 
         cache?.let {

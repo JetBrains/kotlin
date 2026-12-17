@@ -285,8 +285,18 @@ constructor(
     @get:Internal
     val apiFiles: ConfigurableFileCollection = objectFactory.fileCollection()
 
+    /**
+     * The graph of the external dependencies (see [ResolvedDependenciesSupport]), if there are any.
+     * The compiler uses it to tell the external libraries, which are cached once, from the ones built within the project,
+     * which are compiled incrementally.
+     *
+     * The graph itself is kept here rather than a file with it: the value is stored in the configuration cache,
+     * so a file written while computing it might not exist anymore by the time the task is executed.
+     *
+     * Not an input: it affects only the way the caches are organized, and the libraries themselves are tracked by [libraries].
+     */
     @get:Internal
-    internal val externalDependenciesBuildCompilerArgs: ListProperty<String> = objectFactory.listProperty<String>().empty()
+    internal val externalDependencies: Property<String> = objectFactory.property(String::class.java)
 
     private class CacheSettings(
         val icEnabled: Boolean,
@@ -507,7 +517,11 @@ constructor(
             output.parentFile.mkdirs()
 
             val additionalOptions = mutableListOf<String>().apply {
-                addAll(externalDependenciesBuildCompilerArgs.get())
+                externalDependencies.orNull?.let {
+                    val externalDependenciesFile = temporaryDir.resolve("external-dependencies.deps")
+                    externalDependenciesFile.writeText(it)
+                    add("-Xexternal-dependencies=${externalDependenciesFile.path}")
+                }
                 if (konanCacheKind.get() != NativeCacheKind.NONE
                     && (!optimized || cacheSettings.enabledWithOptimizations)
                     && konanPropertiesService.get().cacheWorksFor(konanTarget)
