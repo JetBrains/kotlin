@@ -1745,6 +1745,12 @@ public class CliTestGenerated extends AbstractCliTest {
     }
 
     @Test
+    @TestMetadata("constructorOfClassWithContextReceivers.args")
+    public void testConstructorOfClassWithContextReceivers() {
+      run("constructorOfClassWithContextReceivers.args");
+    }
+
+    @Test
     @TestMetadata("contextParameters.args")
     public void testContextParameters() {
       run("contextParameters.args");

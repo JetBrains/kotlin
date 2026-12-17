@@ -1,0 +1,9 @@
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:27:21: error: overload resolution ambiguity between candidates:
+context(Logger) constructor(): WithContextReceivers
+context(Logger) constructor(x: Int): WithContextReceivers
+fun reference() = ::WithContextReceivers
+                    ^^^^^^^^^^^^^^^^^^^^
+compiler/testData/cli/jvm/constructorOfClassWithContextReceivers.kt:29:18: error: no context argument for 'Logger' found.
+class Subclass : WithContextReceivers(1)
+                 ^^^^^^^^^^^^^^^^^^^^
+COMPILATION_ERROR

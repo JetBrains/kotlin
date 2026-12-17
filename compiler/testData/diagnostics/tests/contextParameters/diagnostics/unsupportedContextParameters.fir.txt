@@ -224,3 +224,54 @@ FILE: unsupportedContextParameters.kt
         }
 
     }
+    public final var withSetterParameter: R|kotlin/String| = String()
+        public get(): R|kotlin/String|
+        public set(value: R|kotlin/String|): R|kotlin/Unit| {
+        }
+    public final val withBackingField: R|kotlin/String|
+        private final backing field field: R|kotlin/String| = String()
+        public get(): R|kotlin/String| {
+            ^ F|/withBackingField|
+        }
+    public final fun <T> typeParameter(): R|kotlin/Unit| {
+    }
+    public final enum class EnumWithEntry : R|kotlin/Enum<EnumWithEntry>| {
+        private constructor(): R|EnumWithEntry| {
+            super<R|kotlin/Enum<EnumWithEntry>|>()
+        }
+
+        public final static enum entry ENTRY: R|EnumWithEntry|
+        public final static fun values(): R|kotlin/Array<EnumWithEntry>| {
+        }
+
+        public final static fun valueOf(value: R|kotlin/String|): R|EnumWithEntry| {
+        }
+
+        public final static val entries: R|kotlin/enums/EnumEntries<EnumWithEntry>|
+            public static get(): R|kotlin/enums/EnumEntries<EnumWithEntry>|
+
+    }
+    private final val <destruct>: R|kotlin/Pair<kotlin/Int, kotlin/Int>| = R|kotlin/Pair.Pair|<R|kotlin/Int|, R|kotlin/Int|>(Int(1), Int(2))
+        private get(): R|kotlin/Pair<kotlin/Int, kotlin/Int>|
+    public final val topLevelDestructuring1: <ERROR TYPE REF: Unresolved name: topLevelDestructuring1> = R|/<destruct>|.<Unresolved name: topLevelDestructuring1>#
+        public get(): <ERROR TYPE REF: Unresolved name: topLevelDestructuring1>
+    public final val topLevelDestructuring2: <ERROR TYPE REF: Unresolved name: topLevelDestructuring2> = R|/<destruct>|.<Unresolved name: topLevelDestructuring2>#
+        public get(): <ERROR TYPE REF: Unresolved name: topLevelDestructuring2>
+    public final fun otherLocalPositions(): R|kotlin/Unit| {
+        try {
+        }
+        catch (e: R|{kotlin/Exception=} java/lang/Exception|) {
+        }
+
+        lval anonymous: R|(kotlin/Int) -> kotlin/Unit| = fun <anonymous>(p: R|kotlin/Int|): R|kotlin/Unit| <inline=NoInline>  {
+        }
+
+    }
+    public final class WithNestedTypeAlias : R|kotlin/Any| {
+        public constructor(): R|WithNestedTypeAlias| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final typealias Nested = R|kotlin/Any|
+
+    }
