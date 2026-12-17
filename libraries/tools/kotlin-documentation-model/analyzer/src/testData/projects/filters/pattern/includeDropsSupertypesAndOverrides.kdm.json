@@ -65,20 +65,7 @@
           "isError": false,
           "mappedTo": null,
           "typeParameters": [],
-          "superTypes": [
-            {
-              "kind": "classLike",
-              "qualifiers": [
-                {
-                  "name": "Base",
-                  "typeArguments": []
-                }
-              ],
-              "classLikeId": "test/Base///PointingToDeclaration/",
-              "isMarkedNullable": false,
-              "annotations": []
-            }
-          ],
+          "superTypes": [],
           "declarations": [
             "test/Child/Child/#/PointingToDeclaration/",
             "test/Child/foo/#/PointingToDeclaration/"
@@ -151,7 +138,9 @@
             }
           ],
           "contextParameters": [],
-          "overridens": [],
+          "overridens": [
+            "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+          ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
           "since": null,
@@ -186,7 +175,9 @@
           "extensionReceiver": null,
           "valueParameters": [],
           "contextParameters": [],
-          "overridens": [],
+          "overridens": [
+            "kotlin/Any/toString/#/PointingToDeclaration/"
+          ],
           "visibility": "PUBLIC",
           "modality": "OPEN",
           "since": null,
@@ -268,26 +259,196 @@
         }
       },
       "embeddedElements": {
-        "test/Base///PointingToDeclaration/": {
-          "kind": "class",
-          "name": "Base",
-          "classKind": "CLASS",
+        "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "compareTo",
           "isCompanion": false,
-          "isData": false,
-          "isValue": false,
-          "isFun": false,
-          "isInner": false,
           "isExternal": false,
-          "isError": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
           "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
           "typeParameters": [],
-          "superTypes": [],
-          "declarations": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "kotlin/Comparable///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "equals",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Boolean",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Any",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
           "visibility": "PUBLIC",
           "modality": "OPEN",
           "since": null,
           "deprecated": null,
+          "throws": [],
           "annotations": []
+        },
+        "kotlin/Comparable/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/"
+        },
+        "kotlin/Any/hashCode/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "hashCode",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Comparable/hashCode/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/hashCode/#/PointingToDeclaration/"
+        },
+        "kotlin/Any/toString/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "toString",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Comparable/toString/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
         },
         "kotlin/Comparable///PointingToDeclaration/": {
           "kind": "class",
@@ -324,7 +485,12 @@
             }
           ],
           "superTypes": [],
-          "declarations": [],
+          "declarations": [
+            "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "kotlin/Comparable/equals/#kotlin.Any?/PointingToDeclaration/",
+            "kotlin/Comparable/hashCode/#/PointingToDeclaration/",
+            "kotlin/Comparable/toString/#/PointingToDeclaration/"
+          ],
           "visibility": "PUBLIC",
           "modality": "FINAL",
           "since": null,
