@@ -33,6 +33,7 @@ package org.jetbrains.kotlin.cli.plugins
 package org.jetbrains.kotlin.compiler.plugin
 package org.jetbrains.kotlin.compilerRunner
 package org.jetbrains.kotlin.compilerRunner.btapi
+package org.jetbrains.kotlin.compilerRunner.btapi.arguments
 package org.jetbrains.kotlin.compilerRunner.btapi.js
 package org.jetbrains.kotlin.compilerRunner.btapi.jvm
 package org.jetbrains.kotlin.compilerRunner.btapi.metadata
