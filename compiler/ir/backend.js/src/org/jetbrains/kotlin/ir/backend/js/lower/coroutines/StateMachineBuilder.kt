@@ -43,7 +43,7 @@ class SuspendState(type: IrType) {
 private var IrComposite.suspendState: SuspendState? by irAttribute(copyByDefault = false)
 
 class LoopBounds(val headState: SuspendState, val exitState: SuspendState, val continueState: SuspendState) {
-    var hasContinue = false
+    var continueToDispatch = false
 }
 
 data class TryState(val tryState: SuspendState, val catchState: SuspendState)
@@ -230,7 +230,7 @@ class StateMachineBuilder(
 
     }
 
-    private fun transformLoop(loop: IrLoop, separateContinueState: Boolean, transformer: (IrLoop, LoopBounds) -> Unit) {
+    private fun transformLoop(loop: IrLoop, isDoWhileLoop: Boolean, transformer: (IrLoop, LoopBounds) -> Unit) {
 
         if (loop !in suspendableNodes) return addStatement(loop)
 
@@ -238,7 +238,7 @@ class StateMachineBuilder(
 
         val loopHeadState = currentState
         val loopExitState = SuspendState(unit)
-        val loopContinueState = if (separateContinueState) SuspendState(unit) else loopHeadState
+        val loopContinueState = if (isDoWhileLoop) SuspendState(unit) else loopHeadState
 
         val loopBounds = LoopBounds(loopHeadState, loopExitState, loopContinueState)
         loopMap[loop] = loopBounds
@@ -254,7 +254,7 @@ class StateMachineBuilder(
         updateState(loopExitState)
     }
 
-    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop, separateContinueState = false) { l, bounds ->
+    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop, isDoWhileLoop = false) { l, bounds ->
         l.condition.acceptVoid(this)
 
         transformLastExpression {
@@ -268,10 +268,10 @@ class StateMachineBuilder(
         doDispatch(bounds.headState)
     }
 
-    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop, separateContinueState = true) { l, bounds ->
+    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop, isDoWhileLoop = true) { l, bounds ->
         l.body?.acceptVoid(this)
 
-        if (bounds.hasContinue) {
+        if (bounds.continueToDispatch) {
             // The body falls through to the condition, which starts the state `continue` jumps to.
             maybeDoDispatch(bounds.continueState)
             updateState(bounds.continueState)
@@ -332,7 +332,7 @@ class StateMachineBuilder(
 
     override fun visitContinue(jump: IrContinue) {
         val loopBounds = loopMap[jump.loop]!!
-        loopBounds.hasContinue = true
+        loopBounds.continueToDispatch = true
         resetExceptionStateIfNeeded(jump.loop)
         doDispatch(loopBounds.continueState)
     }
