@@ -299,7 +299,7 @@ class KotlinPlaywrightTestFrameworkWiringTest {
             )
 
             assertEquals(
-                installTask.nodeExecutable.get(),
+                installTask.nodeJsFacade.legacyNodeJsExecutable.get(),
                 wasmNodeEnv.executable.get(),
                 "Expected wasm node executable for playwright browsers installer"
             )

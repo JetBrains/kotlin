@@ -20,8 +20,6 @@ import org.gradle.deployment.internal.DeploymentRegistry
 import org.gradle.process.ExecOperations
 import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.build.report.metrics.*
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.targets.js.NpmVersions
@@ -33,9 +31,8 @@ import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.npm.RequiresNpmDependenciesTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig.Mode
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.UsesNodeJsToolchainService
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.requestDefaultNodeJs
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.resolveNodeJsExecutable
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.KotlinNodeJsFacade
+import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.createNodeJsFacade
 import org.jetbrains.kotlin.gradle.utils.*
 import org.jetbrains.kotlin.gradle.utils.processes.ExecAsyncHandle
 import java.io.File
@@ -55,7 +52,6 @@ import javax.inject.Inject
  *
  * @see org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
  */
-@OptIn(ExperimentalNodeJsToolchainDsl::class)
 @CacheableTask
 abstract class KotlinWebpack
 @Inject
@@ -65,7 +61,7 @@ internal constructor(
     final override val compilation: KotlinJsIrCompilation,
     private val objects: ObjectFactory,
     private val execOps: ExecOperations,
-) : DefaultTask(), RequiresNpmDependenciesTask, WebpackRulesDsl, UsesBuildMetricsService, UsesNodeJsToolchainService {
+) : DefaultTask(), RequiresNpmDependenciesTask, WebpackRulesDsl, UsesBuildMetricsService {
 
     @get:Internal
     internal abstract val versions: Property<NpmVersions>
@@ -237,7 +233,7 @@ internal constructor(
         mutableListOf()
 
     @get:Nested
-    internal val nodeJsRequest: Provider<NodeJsRequest> = compilation.project.requestDefaultNodeJs()
+    internal val nodeJsFacade: KotlinNodeJsFacade = createNodeJsFacade(this, compilation)
 
 
     private val platformType by project.provider {
@@ -288,7 +284,7 @@ internal constructor(
         return KotlinWebpackRunner(
             name = npmProject.compilationName,
             npmProjectDir = npmProject.dir.get().asFile,
-            nodeExecutable = nodeJsToolchainService.get().resolveNodeJsExecutable(npmProject, nodeJsRequest),
+            nodeExecutable = nodeJsFacade.nodeJsExecutable.get(),
             logger = logger,
             configFile = configFile.get(),
             tool = bin,
