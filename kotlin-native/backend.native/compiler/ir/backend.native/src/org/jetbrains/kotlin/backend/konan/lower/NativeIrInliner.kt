@@ -25,12 +25,12 @@ import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 
 internal class NativePrivateFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
-        NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.PRIVATE_INLINE_FUNCTIONS),
+        NativeInlineFunctionResolver(generationState.symbols, inlineMode = InlineMode.PRIVATE_INLINE_FUNCTIONS),
 )
 
 internal class NativeAllFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
-        NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.ALL_INLINE_FUNCTIONS),
+        NativeInlineFunctionResolver(generationState.symbols, inlineMode = InlineMode.ALL_INLINE_FUNCTIONS),
 )
 
 internal class PreCodegenFunctionInlining(val context: NativeLoweringContext, val functionsToInline: Set<IrFunction>) {

@@ -12,4 +12,4 @@ import org.jetbrains.kotlin.backend.common.InlineMode
 internal class JsInlineFunctionResolver(
     context: LoweringContext,
     inlineMode: InlineMode,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<LoweringContext>(context, inlineMode)
+) : InlineFunctionResolverReplacingCoroutineIntrinsics(context.symbols, inlineMode)
