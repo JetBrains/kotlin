@@ -312,7 +312,7 @@ class SharedNpmManagerProjectTest {
 
         for (platform in KotlinWebPlatformType.entries) {
             val installTask = root.tasks.named<KotlinInstallNpmDependenciesTask>(installNpmDependenciesTaskName(platform)).get()
-            assertEquals(true, installTask.nodeJsToolchainService.isPresent)
+            assertEquals(true, installTask.nodeJsFacade.get().nodeJsToolchainService.isPresent)
         }
 
         assertIs<KotlinNpmInstallTask>(

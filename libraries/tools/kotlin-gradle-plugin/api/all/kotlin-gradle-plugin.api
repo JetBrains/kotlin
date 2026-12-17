@@ -5830,7 +5830,7 @@ public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/KotlinSharedNp
 	public fun apply (Lorg/gradle/api/Project;)V
 }
 
-public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/shared/KotlinInstallNpmDependenciesTask : org/gradle/api/DefaultTask, org/jetbrains/kotlin/gradle/plugin/diagnostics/UsesKotlinToolingDiagnostics, org/jetbrains/kotlin/gradle/targets/web/nodejs/toolchain/UsesNodeJsToolchainService {
+public abstract class org/jetbrains/kotlin/gradle/targets/web/npm/shared/KotlinInstallNpmDependenciesTask : org/gradle/api/DefaultTask {
 	public abstract fun getArgs ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getIgnoreScripts ()Lorg/gradle/api/provider/Property;
 	public final fun getLockFileOutput ()Lorg/gradle/api/file/RegularFileProperty;
