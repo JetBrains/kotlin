@@ -739,23 +739,27 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
         }
     }
 
+    private fun testRunWebpackBundlePerFile(gradleVersion: GradleVersion, target: String, execTaskName: String) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        this.target.set(target)
+                    }
+                }
+            }
+            build(execTaskName) {
+                assertOutputContains("Hello, world!")
+            }
+        }
+    }
+
     @MustRunOnChangesInJs
     @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2015)")
     @GradleTest
     @TestMetadata("js-per-file")
     fun testDevelopmentWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
-        project("js-per-file", gradleVersion) {
-            buildScriptInjection {
-                kotlinMultiplatform.js {
-                    compilerOptions {
-                        target.set("es2015")
-                    }
-                }
-            }
-            buildAndFail("runDevelopmentBundle") {
-                assertOutputContains("TypeError: Cannot read properties of undefined")
-            }
-        }
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runDevelopmentBundle")
     }
 
     @MustRunOnChangesInJs
@@ -763,18 +767,7 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @GradleTest
     @TestMetadata("js-per-file")
     fun testProductionWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
-        project("js-per-file", gradleVersion) {
-            buildScriptInjection {
-                kotlinMultiplatform.js {
-                    compilerOptions {
-                        target.set("es2015")
-                    }
-                }
-            }
-            build("runProductionBundle") {
-                assertOutputContains("Hello, world!")
-            }
-        }
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runProductionBundle")
     }
 
     @MustRunOnChangesInJs
@@ -782,18 +775,7 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @GradleTest
     @TestMetadata("js-per-file")
     fun testDevelopmentWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
-        project("js-per-file", gradleVersion) {
-            buildScriptInjection {
-                kotlinMultiplatform.js {
-                    compilerOptions {
-                        target.set("es2020")
-                    }
-                }
-            }
-            build("runDevelopmentBundle") {
-                assertOutputContains("Hello, world!")
-            }
-        }
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runDevelopmentBundle")
     }
 
     @MustRunOnChangesInJs
@@ -801,17 +783,6 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @GradleTest
     @TestMetadata("js-per-file")
     fun testProductionWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
-        project("js-per-file", gradleVersion) {
-            buildScriptInjection {
-                kotlinMultiplatform.js {
-                    compilerOptions {
-                        target.set("es2020")
-                    }
-                }
-            }
-            build("runProductionBundle") {
-                assertOutputContains("Hello, world!")
-            }
-        }
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runProductionBundle")
     }
 }
