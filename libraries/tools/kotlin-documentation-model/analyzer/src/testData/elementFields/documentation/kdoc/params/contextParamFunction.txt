@@ -1,0 +1,15 @@
+fragment main
+fun foo(arg: Int): Unit [test//foo/kotlin.String##kotlin.Int/PointingToDeclaration/].contextParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "context parameter"
+  }
+]
+fun foo(arg: Int): Unit [test//foo/kotlin.String##kotlin.Int/PointingToDeclaration/].valueParameters[0].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "parameter"
+  }
+]
