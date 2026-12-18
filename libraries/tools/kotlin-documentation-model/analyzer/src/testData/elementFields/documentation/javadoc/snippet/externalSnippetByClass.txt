@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": ""
+    "text": "public class CalculatorSnippet {\npublic int add(int a, int b) {\nreturn a + b;\n}\n}"
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": ""
+    "text": "public class CalculatorSnippet {\npublic int add(int a, int b) {\nreturn a + b;\n}\n}"
   }
 ]

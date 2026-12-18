@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": ""
+    "text": "public class MySnippet {\nprivate void exampleMethod() {\nString message = \"Hello from external snippet\";\nSystem.out.println(message);\n}\n}"
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": ""
+    "text": "public class MySnippet {\nprivate void exampleMethod() {\nString message = \"Hello from external snippet\";\nSystem.out.println(message);\n}\n}"
   }
 ]

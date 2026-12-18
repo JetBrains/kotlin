@@ -1,7 +1,14 @@
-/*
- * Copyright 2014-2025 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
- */
+// MODULE: main
+// SAMPLE_ROOTS: snippets
+// FILE: example/Test.java
+package example;
 
+/**
+ * {@snippet class="ExternalSnippets" region="validation"}
+ */
+public class Test {}
+
+// FILE: snippets/ExternalSnippets.java
 public class ExternalSnippets {
     public static void snippetFunction() {
 

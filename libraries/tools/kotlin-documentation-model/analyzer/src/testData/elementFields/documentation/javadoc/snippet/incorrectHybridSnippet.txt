@@ -1,0 +1,18 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "String first = \"first line is the same\"\nSystem.out.println(\"second line is different\")\nSystem.out.println(\"third line is the same\")"
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "String first = \"first line is the same\"\nSystem.out.println(\"second line is different\")\nSystem.out.println(\"third line is the same\")"
+  }
+]
