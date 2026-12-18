@@ -159,30 +159,53 @@ internal class FileStructure private constructor(
     }
 
     /**
-     * Returns the [closestContainer] followed by all its own containers, up to the [KtFile]. The [FileStructureElement] of them may
-     * own diagnostics reported on the element the [closestContainer] was computed for, or inside it.
+     * Returns the non-local container of the non-local [container], or `null` for the [KtFile], which is the outermost container.
+     *
+     * The super type call redirection is only relevant for the requested element: a container of a container is always found by walking
+     * the parents up, so [getContainerKtElement] is not needed here.
+     */
+    private fun containerOf(container: KtElement): KtElement? {
+        if (container is KtFile) return null
+        return nonLocalContainerOrFile(container.parent)
+    }
+
+    /**
+     * Returns the [closestContainer] of [element] followed by those of its own containers whose [FileStructureElement]s may own
+     * diagnostics reported on [element] or inside it.
      *
      * A diagnostic is not necessarily owned by the structure element of the closest non-local container of the element it is reported on:
      *
-     * - Container checkers report diagnostics on their nested declarations. `MUST_BE_INITIALIZED`, for instance, is reported on a property
-     *   by the containing file or class, as only the container has the control flow graph the check is based on.
+     * - Container checkers report diagnostics on their members. `MUST_BE_INITIALIZED`, for instance, is reported on a property by the
+     *   containing file or class, as only the container has the control flow graph the check is based on.
      * - Control flow checkers only run on non-nested control flow graphs. A constructor, an initializer block and a property initializer are
      *   all a part of the container's graph, so diagnostics reported inside them (`UNREACHABLE_CODE`, for instance) belong to the container
      *   as well, no matter how deeply nested the reported element is.
+     *
+     * So the container of the [closestContainer] is an owner as well. A few container checkers reach one level deeper, which makes the next
+     * container an owner too:
+     *
+     * - `CONFLICTING_OVERLOADS` of a constructor is reported on the constructor by the container of its class.
+     * - The entries of a non-local destructuring declaration are checked as members of the container of the declaration
+     *   (`REDECLARATION` on an entry, `TYPE_VARIANCE_CONFLICT_ERROR` on its type).
+     * - The members of a companion object are checked by the class which owns it (`operator fun of` overloads, `INAPPLICABLE_JVM_FIELD`).
+     *
+     * No checker reaches further, so a query never computes the structure elements of the containers above (e.g., of the file for a member
+     * of a top-level class).
      *
      * Declarations nested in the [closestContainer] may own such diagnostics as well, see [coOwnersOf].
      *
      * @see getStructureElementFor
      */
-    private fun containersOf(closestContainer: KtElement): Sequence<KtElement> = generateSequence(closestContainer) { container ->
-        when {
-            // The file is the outermost container, so there is nothing above it
-            container is KtFile -> null
-
-            // The super type call redirection is only relevant for the requested element: a container of a container is always found by
-            // walking the parents up, so [getContainerKtElement] is not needed here.
-            else -> nonLocalContainerOrFile(container.parent)
+    private fun containersOf(element: PsiElement, closestContainer: KtElement): List<KtElement> {
+        val container = containerOf(closestContainer) ?: return listOf(closestContainer)
+        val isCheckedByOuterContainer = when {
+            container is KtObjectDeclaration && container.isCompanion() -> true
+            closestContainer is KtDestructuringDeclarationEntry -> true
+            else -> element === closestContainer && closestContainer is KtConstructor<*>
         }
+
+        val outerContainer = if (isCheckedByOuterContainer) containerOf(container) else null
+        return listOfNotNull(closestContainer, container, outerContainer)
     }
 
     /**
@@ -216,16 +239,19 @@ internal class FileStructure private constructor(
     /**
      * Returns diagnostics reported on [element] itself, but not on its children.
      *
-     * Clients query the direct diagnostics of every PSI element of a file, so the sequence is built without a coroutine.
+     * Clients query the direct diagnostics of every PSI element of a file, so the owners of the diagnostics are looked up in the caches,
+     * and the sequence is built without a coroutine.
      *
      * @see containersOf
      * @see coOwnersOf
      */
     fun directDiagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> {
         val closestContainer = getContainerKtElement(element, nonLocalContainerOrFile(element))
-        val owners = (coOwnersOf(element, closestContainer).asSequence() + containersOf(closestContainer)).distinct()
+        val containers = containersOf(element, closestContainer)
+        val coOwners = coOwnersOf(element, closestContainer)
+        val owners = if (coOwners.isEmpty()) containers else (coOwners + containers).distinct()
 
-        return owners.flatMap { owner ->
+        return owners.asSequence().flatMap { owner ->
             ProgressManager.checkCanceled()
             getStructureElementForContainer(owner).diagnostics.directDiagnostics(filter, element)
         }
@@ -261,7 +287,7 @@ internal class FileStructure private constructor(
 
     /**
      * Returns all [FileStructureElement]s which may contain diagnostics reported on [element] or on its children: structure elements of all
-     * declarations inside [element], of its [co-owners][coOwnersOf], and of all its [containers][containersOf].
+     * declarations inside [element], of its [co-owners][coOwnersOf], and of its [containers][containersOf].
      *
      * The structure elements are computed lazily and in the post-order: the deepest declaration comes first and the [KtFile] last. A
      * consumer which stops early never computes the outer containers, which are the most expensive ones.
@@ -282,7 +308,7 @@ internal class FileStructure private constructor(
             .mapNotNull(::structureElementForContainerOrNull)
 
         // 'containersOf' starts with the closest container itself, which comes right after everything nested in the requested element.
-        val outerElements = containersOf(closestContainer).mapNotNull(::structureElementForContainerOrNull)
+        val outerElements = containersOf(element, closestContainer).asSequence().mapNotNull(::structureElementForContainerOrNull)
 
         // A single structure element may be reached through several anchors, and an outer container may repeat an inner one, as a super
         // type call anchors the primary constructor while its own container is the class.
