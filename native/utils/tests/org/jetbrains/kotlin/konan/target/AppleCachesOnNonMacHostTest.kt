@@ -109,7 +109,7 @@ class AppleCachesOnNonMacHostTest {
         val llvmLibtoolDarwin = llvmHome.resolve("bin/llvm-libtool-darwin").apply { parentFile.mkdirs(); createNewFile() }
         val command = archiveCommands(linker, LinkerOutputKind.STATIC_LIBRARY, useLlvmLibtoolDarwin = true).single()
             .argsWithExecutable
-        assertEquals(llvmLibtoolDarwin.path, command.first())
+        assertEquals(llvmLibtoolDarwin, File(command.first()))
         assertTrue("/out/libcache.a" in command, command.toString())
 
         val noLinker = assertThrows<MissingXcodeException> {
