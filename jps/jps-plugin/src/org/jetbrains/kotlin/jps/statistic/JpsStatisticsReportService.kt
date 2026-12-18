@@ -59,7 +59,14 @@ sealed class JpsStatisticsReportService {
             val includeGitBranch = System.getProperty("kotlin.build.report.http.git_branch", "false").toBoolean()
             val verboseEnvironment = System.getProperty("kotlin.build.report.http.environment.verbose", "false").toBoolean()
             val useExecutorForHttpReports = System.getProperty("kotlin.internal.build.report.http.use.executor", "false").toBoolean()
-            return HttpReportSettings(httpReportUrl, httpReportUser, httpReportPassword, verboseEnvironment, includeGitBranch, useExecutorForHttpReports)
+            return HttpReportSettings(
+                url = httpReportUrl,
+                user = httpReportUser,
+                password = httpReportPassword,
+                verboseEnvironment = verboseEnvironment,
+                includeGitBranchName = includeGitBranch,
+                useExecutorForHttpReport = useExecutorForHttpReports,
+            )
         }
     }
 
@@ -102,7 +109,7 @@ class JpsStatisticsReportServiceImpl(
     private val finishedModuleStatisticData = ArrayList<JpsCompileStatisticsData>()
     private val log = Logger.getInstance("#org.jetbrains.kotlin.jps.statistic.KotlinBuilderReportService")
     private val loggerAdapter = JpsKotlinLogger(log)
-    private val httpReportParameters = httpReportSettings?.let { HttpReportParameters(it.url, it.user, it.password) }
+    private val httpReportParameters = httpReportSettings?.let { HttpReportParameters(url = it.url, user = it.user, password = it.password) }
     private val httpReportService = HttpReportService()
 
     override fun moduleBuildStarted(chunk: ModuleChunk) {
