@@ -874,6 +874,34 @@ class KlibDAGBuilderTest : AbstractNativeSimpleTest() {
         )
     }
 
+    @ParameterizedTest
+    @EnumSource
+    fun `root uses a clashing declaration of a non-root that goes first in the load order (contracted DAG)`(
+        mode: KlibDAGBuildingMode,
+    ) = context(mode) {
+        val x1Path = compileLibraryWithClashingDeclaration("X1", "fun x1() = 1") // not root
+        val x2Path = compileLibraryWithClashingDeclaration("X2", "fun x2() = 2")
+        val cPath = compileSingleRegularModule("C", "fun c() = X.X(0)", dependencies = listOf(x2Path))
+
+        val libraries = loadLibraries(others = listOf(x1Path, x2Path, cPath))
+        val [stdlib, x1, x2, c] = libraries
+
+        val warnings = mutableListOf<String>()
+        val dag = KlibDAGBuilder(buildParams(libraries, onWarning = warnings::add) { it == x2 || it == c }).build()
+
+        assertAll(
+            { assertEquals(listOf(stdlib, x2, c), dag.librariesReverseTopoSorted) },
+            { assertTrue(x1 !in dag.librariesReverseTopoSorted && x1 !in dag[c].allDependencies) { "C should not depend on X1" } },
+            { assertEquals(setOf(stdlib), dag[x2].directDependencies) },
+            {
+                val warning = warnings.single()
+                assertTrue("Declarations from ${x2.path} are used" in warning) { warning }
+            },
+        )
+
+        assertLosslessDeserialization(dag)
+    }
+
     @Test
     fun `SerializedKlibDAG creation sanity test (positive)`() {
         val foo = Path("__foo__")
