@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.test.cases.components.diagnosticPr
 
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
+import com.intellij.psi.SyntaxTraverser
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaDiagnosticCheckerFilter
 import org.jetbrains.kotlin.analysis.api.components.collectDiagnostics
@@ -14,13 +15,12 @@ import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticCheckerKind
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostics
 import org.jetbrains.kotlin.analysis.api.diagnostics.diagnostics
+import org.jetbrains.kotlin.analysis.api.platform.modification.publishGlobalSourceOutOfBlockModificationEvent
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils.getLineAndColumnRangeInPsiFile
 import org.jetbrains.kotlin.diagnostics.PsiDiagnosticUtils.offsetToLineAndColumn
-import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
-import org.jetbrains.kotlin.psi.KtTreeVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.isAncestor
 import org.jetbrains.kotlin.psi.psiUtil.startOffset
 import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
 import org.jetbrains.kotlin.test.services.moduleStructure
+import org.jetbrains.kotlin.test.testFramework.runWriteAction
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -103,10 +104,15 @@ abstract class AbstractCollectDiagnosticsTest : AbstractAnalysisApiBasedTest() {
             action = {
                 for (preparedFile in preparedFiles) {
                     val ktFile = preparedFile.ktFile
+                    checkColdDirectDiagnostics(ktFile, testServices)
+
+                    // The direct diagnostics of the elements are queried before the diagnostics of the file
+                    dropAnalysisCaches(testServices)
                     analyzeForTest(ktFile) {
+                        val diagnosticsFromElements = collectDiagnosticsFromElements(ktFile)
                         val diagnosticsFromFile = collectFileDiagnostics(ktFile)
+                        checkDiagnosticsFromElements(diagnosticsFromFile, diagnosticsFromElements)
                         checkDiagnosticsConsistentWithObsoleteApi(ktFile, diagnosticsFromFile)
-                        checkDiagnosticsFromElements(ktFile, diagnosticsFromFile)
                         checkSubtreeDiagnostics(ktFile)
                         checkSuppressionMarks(ktFile, diagnosticsFromFile)
                         checkQuerySemantics(ktFile)
@@ -114,6 +120,36 @@ abstract class AbstractCollectDiagnosticsTest : AbstractAnalysisApiBasedTest() {
                 }
             }
         )
+    }
+
+    /**
+     * The direct diagnostics of a PSI element must have all diagnostics of the file reported on it even when no other query has computed
+     * the structure elements of their owners, as a pass over the elements in the PSI order computes the owners of a class header or of a
+     * destructuring initializer before it gets there. So every PSI element with diagnostics is queried in a fresh session.
+     */
+    private fun checkColdDirectDiagnostics(ktFile: KtFile, testServices: TestServices) {
+        dropAnalysisCaches(testServices)
+        val diagnosticsByPsi = analyzeForTest(ktFile) { collectFileDiagnostics(ktFile) }.groupBy { it.psi }
+
+        for (entry in diagnosticsByPsi) {
+            dropAnalysisCaches(testServices)
+            val directDiagnostics = analyzeForTest(ktFile) {
+                entry.key.diagnostics().directOnly(true).withCommonAndExtendedDiagnostics().diagnosticKeys()
+            }
+
+            assertEquals(
+                entry.value.sorted(),
+                directDiagnostics,
+                "the direct diagnostics of ${entry.key::class.simpleName} at ${entry.key.getLineColumnRange()} queried in a fresh" +
+                        " session should be the file diagnostics reported on it.",
+            )
+        }
+    }
+
+    private fun dropAnalysisCaches(testServices: TestServices) {
+        runWriteAction {
+            testServices.ktTestModuleStructure.project.publishGlobalSourceOutOfBlockModificationEvent()
+        }
     }
 
     context(_: KaSession)
@@ -166,22 +202,22 @@ abstract class AbstractCollectDiagnosticsTest : AbstractAnalysisApiBasedTest() {
         appendLine("$indentString  PSI: ${key.psi::class.simpleName} at ${key.psi.getLineColumnRange()}")
     }
 
+    /**
+     * Collects the direct diagnostics of all PSI elements of the [ktFile]. Leaf elements are included, as some diagnostics are reported on
+     * them (e.g., on a modifier keyword).
+     */
     context(_: KaSession)
-    private fun checkDiagnosticsFromElements(ktFile: KtFile, diagnosticsFromFile: List<DiagnosticKey>) {
-        val diagnosticsFromElements = buildList {
-            ktFile.accept(object : KtTreeVisitorVoid() {
-                override fun visitKtElement(element: KtElement) {
-                    element
-                        .diagnostics()
-                        .directOnly(true)
-                        .withCommonAndExtendedDiagnostics()
-                        .mapTo(this@buildList) { it.getDiagnosticKey() }
+    private fun collectDiagnosticsFromElements(ktFile: KtFile): List<DiagnosticKey> = buildList {
+        for (element in SyntaxTraverser.psiTraverser(ktFile)) {
+            element
+                .diagnostics()
+                .directOnly(true)
+                .withCommonAndExtendedDiagnostics()
+                .mapTo(this@buildList) { it.getDiagnosticKey() }
+        }
+    }.sorted()
 
-                    super.visitKtElement(element)
-                }
-            })
-        }.sorted()
-
+    private fun checkDiagnosticsFromElements(diagnosticsFromFile: List<DiagnosticKey>, diagnosticsFromElements: List<DiagnosticKey>) {
         assertEquals(
             diagnosticsFromFile,
             diagnosticsFromElements,
@@ -220,35 +256,32 @@ abstract class AbstractCollectDiagnosticsTest : AbstractAnalysisApiBasedTest() {
     }
 
     /**
-     * Diagnostics of an element's subtree must be exactly those file diagnostics which are reported inside the element.
+     * Diagnostics of an element's subtree must be exactly those file diagnostics which are reported inside the element. For a leaf
+     * element, these are the diagnostics reported on the element itself.
      */
     context(_: KaSession)
     private fun checkSubtreeDiagnostics(ktFile: KtFile) {
         val fileDiagnostics = ktFile.diagnostics().withCommonAndExtendedDiagnostics().toList()
 
-        ktFile.accept(object : KtTreeVisitorVoid() {
-            override fun visitKtElement(element: KtElement) {
-                val expected = fileDiagnostics
-                    .filter { element.isAncestor(it.psi, strict = false) }
-                    .map { it.getDiagnosticKey() }
-                    .sorted()
+        for (element in SyntaxTraverser.psiTraverser(ktFile)) {
+            val expected = fileDiagnostics
+                .filter { element.isAncestor(it.psi, strict = false) }
+                .map { it.getDiagnosticKey() }
+                .sorted()
 
-                val actual = element.diagnostics()
-                    .withCommonAndExtendedDiagnostics()
-                    .map { it.getDiagnosticKey() }
-                    .sorted()
-                    .toList()
+            val actual = element.diagnostics()
+                .withCommonAndExtendedDiagnostics()
+                .map { it.getDiagnosticKey() }
+                .sorted()
+                .toList()
 
-                assertEquals(
-                    expected,
-                    actual,
-                    "diagnostics of the ${element::class.simpleName} subtree at ${element.getLineColumnRange()} should be the same as" +
-                            " the file diagnostics reported inside it."
-                )
-
-                super.visitKtElement(element)
-            }
-        })
+            assertEquals(
+                expected,
+                actual,
+                "diagnostics of the ${element::class.simpleName} subtree at ${element.getLineColumnRange()} should be the same as" +
+                        " the file diagnostics reported inside it."
+            )
+        }
     }
 
     /**
