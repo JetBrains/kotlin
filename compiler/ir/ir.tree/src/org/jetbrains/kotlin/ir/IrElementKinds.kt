@@ -17,45 +17,83 @@ import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyDeclarationBase
  *
  * Lazy declarations have an empty mask: they describe declarations of other modules and never become part of a source file.
  *
- * While [trackingThread] is set, every element constructed on that thread adds its mask to [created],
- * is appended to [pending] if its mask intersects [bufferedKinds], and to [createdDeclarations] if it is a declaration.
+ * While a thread has a [Tracker], every element constructed on that thread adds its mask to [Tracker.created],
+ * is appended to [Tracker.pending] if its mask intersects [Tracker.bufferedKinds], and to [Tracker.createdDeclarations]
+ * if it is a declaration.
  */
 object IrElementKinds {
+    class Tracker {
+        @JvmField
+        var created: Long = 0L
+
+        /** Number of elements constructed while this tracker was active. */
+        @JvmField
+        var createdCount: Long = 0L
+
+        @JvmField
+        var bufferedKinds: Long = 0L
+
+        @JvmField
+        val pending: ArrayList<IrElement> = ArrayList()
+
+        @JvmField
+        val createdDeclarations: ArrayList<IrDeclaration> = ArrayList()
+
+        /** While set, constructed elements are not recorded. For scans, which make lazy declarations load their parts. */
+        @JvmField
+        var suspended: Boolean = false
+
+        // State of the file phase runner, kept here to be per thread.
+        @JvmField
+        var createdFeatures: Long = 0L
+
+        @JvmField
+        var carriedKinds: Long = 0L
+
+        @JvmField
+        var carriedFeatures: Long = 0L
+
+        inline fun <T> suspended(block: () -> T): T {
+            val previous = suspended
+            suspended = true
+            try {
+                return block()
+            } finally {
+                suspended = previous
+            }
+        }
+    }
+
     private val registered = ArrayList<Class<*>>()
 
     @Volatile
     private var masks = newMasks()
 
+    private val trackers = ThreadLocal<Tracker?>()
+
+    /** Number of threads that have a tracker. */
+    private val activeTrackers = java.util.concurrent.atomic.AtomicInteger()
+
     @JvmField
     @Volatile
-    var trackingThread: Thread? = null
-
-    @JvmField
-    var created: Long = 0L
-
-    @JvmField
-    var bufferedKinds: Long = 0L
-
-    @JvmField
-    val pending: ArrayList<IrElement> = ArrayList()
-
-    @JvmField
-    val createdDeclarations: ArrayList<IrDeclaration> = ArrayList()
+    var anyTrackerActive: Boolean = false
 
     private val declaration: Long = register(IrDeclaration::class.java)
 
-    fun startTracking() {
-        created = 0L
-        createdCount = 0L
-        pending.clear()
-        createdDeclarations.clear()
-        trackingThread = Thread.currentThread()
+    fun currentTracker(): Tracker? = if (anyTrackerActive) trackers.get() else null
+
+    fun startTracking(): Tracker {
+        check(trackers.get() == null) { "This thread already tracks created elements" }
+        val tracker = Tracker()
+        trackers.set(tracker)
+        activeTrackers.incrementAndGet()
+        anyTrackerActive = true
+        return tracker
     }
 
     fun stopTracking() {
-        trackingThread = null
-        pending.clear()
-        createdDeclarations.clear()
+        trackers.remove()
+        if (activeTrackers.decrementAndGet() == 0) anyTrackerActive = activeTrackers.get() != 0
     }
 
     /** Experiment-only: whether `patchDeclarationParents` adds its wall time to [parentPatchingNanos]. Not thread-safe. */
@@ -64,10 +102,6 @@ object IrElementKinds {
 
     @JvmField
     var parentPatchingNanos: Long = 0L
-
-    /** Number of elements constructed on [trackingThread] while tracking was on. */
-    @JvmField
-    var createdCount: Long = 0L
 
     @Synchronized
     fun register(kind: Class<out IrElement>): Long {
@@ -92,19 +126,19 @@ object IrElementKinds {
      * To be called after a change of a property of the existing [element] that feature predicates read, such as the callee of a call.
      */
     fun recordChange(element: IrElement) {
-        if (trackingThread != null && Thread.currentThread() === trackingThread) {
-            if (masks.get(element.javaClass) and bufferedKinds != 0L) pending.add(element)
-        }
+        if (!anyTrackerActive) return
+        val tracker = trackers.get() ?: return
+        if (masks.get(element.javaClass) and tracker.bufferedKinds != 0L) tracker.pending.add(element)
     }
 
     internal fun recordCreation(element: IrElementBase) {
-        if (Thread.currentThread() === trackingThread) {
-            val mask = masks.get(element.javaClass)
-            created = created or mask
-            if (mask and bufferedKinds != 0L) pending.add(element)
-            if (mask and declaration != 0L) createdDeclarations.add(element as IrDeclaration)
-            createdCount++
-        }
+        val tracker = trackers.get() ?: return
+        if (tracker.suspended) return
+        val mask = masks.get(element.javaClass)
+        tracker.created = tracker.created or mask
+        if (mask and tracker.bufferedKinds != 0L) tracker.pending.add(element)
+        if (mask and declaration != 0L) tracker.createdDeclarations.add(element as IrDeclaration)
+        tracker.createdCount++
     }
 
     private fun newMasks(): ClassValue<Long> = object : ClassValue<Long>() {

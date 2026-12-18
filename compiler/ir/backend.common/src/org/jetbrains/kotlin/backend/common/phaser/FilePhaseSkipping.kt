@@ -178,12 +178,12 @@ enum class FilePhaseSkipMode {
 }
 
 object FilePhaseSkipping {
-    val undumpableFiles: MutableSet<String> = mutableSetOf()
+    val undumpableFiles: MutableSet<String> = java.util.Collections.synchronizedSet(mutableSetOf())
 
     private val identityHashRegex = Regex("@[0-9a-f]+")
 
     /** Descriptions of skipped phases that changed the file when run by the verification mode. */
-    val violations: MutableList<String> = mutableListOf()
+    val violations: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
 
     /** The system property [name], or else the environment variable with the name in upper case and `_` for `.`. */
     fun setting(name: String): String? = System.getProperty(name) ?: System.getenv(name.uppercase().replace('.', '_'))

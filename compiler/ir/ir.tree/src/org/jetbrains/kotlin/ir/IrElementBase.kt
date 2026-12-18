@@ -30,7 +30,7 @@ abstract class IrElementBase : IrElement {
     private var _attributes: Array<Any?>? = null
 
     init {
-        if (IrElementKinds.trackingThread != null) IrElementKinds.recordCreation(this)
+        if (IrElementKinds.anyTrackerActive) IrElementKinds.recordCreation(this)
     }
 
     override fun <D> transform(transformer: IrTransformer<D>, data: D): IrElement =

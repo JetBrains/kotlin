@@ -151,7 +151,7 @@ class JvmIrCodegenFactory(
         irModuleFragment.files.removeIf { it.isBytecodeGenerationSuppressed }
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
-        val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF
+        val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF && IrElementKinds.currentTracker() == null
         if (trackCreatedElements) IrElementKinds.startTracking()
         IrElementKinds.parentPatchingNanos = 0L
         try {
