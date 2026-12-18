@@ -437,25 +437,11 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
 
                 val allTestsRequested = testFederationAllTestsRequested
 
-                // Gradle version  | for AllTests subset      | for partial subset
-                //-----------------+--------------------------+-------------------
-                // MAX_SUPPORTED   | filter = its own version | no filter
-                // other versions  | filter = its own version | SKIPPED
-                //-----------------+--------------------------+-------------------
-                when (gradleVersion) {
-                    TestVersions.Gradle.MAX_SUPPORTED.version -> {
-                        addConditionalStringSystemProperty(
-                            value = gradleVersion,
-                            property = GRADLE_VERSION_FILTER_PROPERTY,
-                            condition = allTestsRequested
-                        )
-                    }
-                    else -> {
-                        systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
-                        onlyIf("Tasks for Gradle versions lower than MAX_SUPPORTED are skipped for partial subsets") {
-                            allTestsRequested.get()
-                        }
-                    }
+                if (gradleVersion == "MAX_VERSION") {
+                    onlyIf("MAX_VERSION test task is skipped for AllTests subset") { !allTestsRequested.get() }
+                } else {
+                    systemProperty(GRADLE_VERSION_FILTER_PROPERTY, gradleVersion)
+                    onlyIf("Per-version test tasks are skipped for partial subsets") { allTestsRequested.get() }
                 }
 
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
@@ -486,10 +472,14 @@ if (project.kotlinBuildProperties.isTeamcityBuild.get()) {
         val tasksByGradleVersion: List<TaskProvider<Test>> = gradleVersions.map { gradleVersion ->
             registerTestForGradleTestTask(junitTag, gradleVersion, isNightly = false)
         }
+        val taskForMaxVersion: TaskProvider<Test> =
+            registerTestForGradleTestTask(junitTag, "MAX_VERSION", isNightly = false)
+
         tasks.register("${taskPrefix}TestsGroupedByGradleVersion") {
             description = "Tests for ${junitTag.name} grouped by Gradle version"
             group = gradleVersionTaskGroup
             dependsOn(tasksByGradleVersion)
+            dependsOn(taskForMaxVersion)
         }
 
         if (junitTag.nightlyTestSeparateTasks) {
