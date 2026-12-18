@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.scripting.test.host
 
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.ExitCode
@@ -109,41 +108,31 @@ class ScriptHostCompilationTest {
 
     @Test
     fun testHostDefinitionIsRegisteredOnceInIsolatedState() {
-        val disposable = Disposer.newDisposable("host definition registration test")
-        try {
-            lateinit var compilerConfiguration: CompilerConfiguration
-            val state = createIsolatedCompilerState(
-                ScriptDiagnosticsMessageCollector(null), disposable, ScriptCompilationConfiguration {}, defaultJvmScriptingHostConfiguration
-            ) { compilerConfiguration = this }
-
+        lateinit var compilerConfiguration: CompilerConfiguration
+        createIsolatedCompilerState(
+            ScriptDiagnosticsMessageCollector(null), ScriptCompilationConfiguration {}, defaultJvmScriptingHostConfiguration
+        ) { compilerConfiguration = this }.use { state ->
             assertEquals(
                 1,
                 compilerConfiguration.getList(ScriptingConfigurationKeys.SCRIPT_DEFINITIONS)
                     .count { it.compilationConfiguration == state.baseScriptCompilationConfiguration },
             )
-        } finally {
-            ApplicationManager.getApplication().runWriteAction { Disposer.dispose(disposable) }
         }
     }
 
     @Test
     fun testIsolatedStateCompilationCreatesNoProjectEnvironment() {
-        val disposable = Disposer.newDisposable("isolated state compilation without project test")
-        try {
-            var projectCreated = false
-            val state = createIsolatedCompilerState(
-                ScriptDiagnosticsMessageCollector(null), disposable, ScriptCompilationConfiguration {}, defaultJvmScriptingHostConfiguration
-            ) {
-                put(TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK) { projectCreated = true }
-            }
-
+        var projectCreated = false
+        createIsolatedCompilerState(
+            ScriptDiagnosticsMessageCollector(null), ScriptCompilationConfiguration {}, defaultJvmScriptingHostConfiguration
+        ) {
+            put(TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK) { projectCreated = true }
+        }.use { state ->
             ScriptJvmK2CompilerImpl(state, SourceCode::convertScriptToFir)
                 .compile("val x = 1".toScriptSource())
                 .valueOrThrow()
 
             assertFalse(projectCreated)
-        } finally {
-            ApplicationManager.getApplication().runWriteAction { Disposer.dispose(disposable) }
         }
     }
 
