@@ -19,6 +19,7 @@ package org.jetbrains.kotlin.maven.kapt;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.artifact.resolver.ResolutionErrorHandler;
 import org.apache.maven.plugin.MojoExecutionException;
+import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.compiler.DependencyCoordinate;
 import org.apache.maven.plugins.annotations.*;
 import org.jetbrains.annotations.NotNull;
@@ -125,16 +126,53 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
     @Component
     private ResolutionErrorHandler resolutionErrorHandler;
 
-    private AnnotationProcessingManager cachedAnnotationProcessingManager;
+    private AnnotationProcessingManager.ResolvedArtifacts cachedResolvedArtifacts;
 
-    private AnnotationProcessingManager getAnnotationProcessingManager() {
-        if (cachedAnnotationProcessingManager != null) {
-            return cachedAnnotationProcessingManager;
+    private AnnotationProcessingManager.ResolvedArtifacts resolveAnnotationProcessors() throws MojoExecutionException {
+        if (cachedResolvedArtifacts != null) {
+            return cachedResolvedArtifacts;
         }
 
-        cachedAnnotationProcessingManager = new AnnotationProcessingManager(
-                artifactHandlerManager, session, project, system, resolutionErrorHandler);
-        return cachedAnnotationProcessingManager;
+        AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts;
+        try {
+            AnnotationProcessingManager cachedAnnotationProcessingManager = new AnnotationProcessingManager(
+                    artifactHandlerManager, session, project, system, resolutionErrorHandler);
+            resolvedArtifacts = cachedAnnotationProcessingManager.resolveAnnotationProcessors(annotationProcessorPaths);
+        } catch (Exception e) {
+            throw new MojoExecutionException("Error while processing kapt options", e);
+        }
+        cachedResolvedArtifacts = resolvedArtifacts;
+        return resolvedArtifacts;
+    }
+
+    @Override
+    public void execute() throws MojoExecutionException, MojoFailureException {
+        checkAnnotationProcessorClasspath();
+        if (shouldSkipAnnotationProcessing()) {
+            getLog().info("Skipping kapt: no annotation processors to run");
+            dropStaleAnnotationProcessingOutputs();
+            return;
+        }
+
+        super.execute();
+    }
+
+    private void dropStaleAnnotationProcessingOutputs() {
+        String sourceSetName = getSourceSetName();
+        deleteRecursivelySafe(getGeneratedSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getGeneratedKotlinSourcesDirectory(project, sourceSetName));
+        deleteRecursivelySafe(getStubsDirectory(project, sourceSetName));
+    }
+
+    private boolean shouldSkipAnnotationProcessing() {
+        // "stubs"-only mode generates Java stubs without running annotation processing, so it always
+        // has work to do; an unknown aptMode is left to the compiler to report
+        if (!"stubsAndApt".equals(aptMode) && !"apt".equals(aptMode)) return false;
+
+        // Kapt skips all annotation processing when the annotation processor classpath is empty:
+        // neither compile-classpath discovery nor explicit <annotationProcessors> run on top of
+        // an empty <annotationProcessorPaths>, so there is nothing to do. See KT-92572.
+        return annotationProcessorPaths == null || annotationProcessorPaths.isEmpty();
     }
 
     @NotNull
@@ -255,15 +293,7 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
     protected void configureSpecificCompilerArguments(@NotNull K2JVMCompilerArguments arguments, @NotNull List<File> sourceRoots) throws MojoExecutionException {
         super.configureSpecificCompilerArguments(arguments, sourceRoots);
 
-        AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts;
-
-        try {
-            resolvedArtifacts = getAnnotationProcessingManager().resolveAnnotationProcessors(annotationProcessorPaths);
-        } catch (Exception e) {
-            throw new MojoExecutionException("Error while processing kapt options", e);
-        }
-
-        checkAnnotationProcessorClasspath(resolvedArtifacts);
+        AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts = resolveAnnotationProcessors();
 
         String[] kaptOptions = renderKaptOptions(getKaptOptions(arguments, resolvedArtifacts));
         arguments.setPluginOptions(joinArrays(arguments.getPluginOptions(), kaptOptions));
@@ -279,11 +309,12 @@ public class KaptJVMCompilerMojo extends K2JVMCompileMojo {
         );
     }
 
-    private void checkAnnotationProcessorClasspath(@NotNull AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts) {
+    private void checkAnnotationProcessorClasspath() throws MojoExecutionException {
         // Same deprecation warning as in Gradle plugin, see KaptTask.checkAnnotationProcessorClasspath()
         // But for Maven do not show it if the option is explicitly set to *any* value
         if (includeCompileClasspath != null) return;
 
+        AnnotationProcessingManager.ResolvedArtifacts resolvedArtifacts = resolveAnnotationProcessors();
         Set<File> kaptClasspath = resolvedArtifacts.annotationProcessingClasspath.stream()
                 .map(KaptJVMCompilerMojo::normalizeFile)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
