@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInBuildToolsApi
 import org.junit.jupiter.api.DisplayName
-import kotlin.io.path.writeText
 
 @DisplayName("Kotlin daemon JVM args")
 @MustRunOnChangesInBuildToolsApi
@@ -83,12 +82,8 @@ class KotlinDaemonJvmArgsTest : KGPDaemonsBaseTest() {
             enableKotlinDaemonMemoryLimitInMb = null,
             enableGradleDaemonMemoryLimitInMb = null,
         ) {
-            gradleProperties.writeText(
-                """
-                org.gradle.jvmargs =-Xmx758m -Xms128m
-                kotlin.daemon.jvmargs = -Xmx486m -Xms256m
-                """.trimIndent()
-            )
+            setGradleProperty("org.gradle.jvmargs", "-Xmx758m -Xms128m")
+            setGradleProperty("kotlin.daemon.jvmargs", "-Xmx486m -Xms256m")
 
             build("assemble") {
                 assertKotlinDaemonJvmOptions(
@@ -143,12 +138,8 @@ class KotlinDaemonJvmArgsTest : KGPDaemonsBaseTest() {
             enableKotlinDaemonMemoryLimitInMb = null,
             enableGradleDaemonMemoryLimitInMb = null,
         ) {
-            gradleProperties.writeText(
-                """
-                org.gradle.jvmargs = -Xmx758m -Xms128m
-                kotlin.daemon.jvmargs = -Xmx486m -Xms256m
-                """.trimIndent()
-            )
+            setGradleProperty("org.gradle.jvmargs", "-Xmx758m -Xms128m")
+            setGradleProperty("kotlin.daemon.jvmargs", "-Xmx486m -Xms256m")
 
             //language=Groovy
             buildGradle.append(
