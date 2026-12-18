@@ -1,0 +1,28 @@
+FILE: annotatedTypeArgumentOfSavedAnnotation.kt
+    @R|org/jetbrains/kotlin/plugin/sandbox/MetaSupertype|() @R|kotlin/annotation/Target|(allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.VALUE_PARAMETER|, Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.PROPERTY|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.VALUE_PARAMETER|, Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.PROPERTY|)]) public final annotation class Saved<T> : R|kotlin/Annotation| {
+        public constructor<T>(): R|Saved<T>| {
+            super<R|kotlin/Any|>()
+        }
+
+    }
+    @R|kotlin/annotation/Target|(allowedTargets = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|) [evaluated = vararg(Q|kotlin/annotation/AnnotationTarget|.R|kotlin/annotation/AnnotationTarget.TYPE|)]) public final annotation class Tag : R|kotlin/Annotation| {
+        public constructor(n: R|kotlin/Int|): R|Tag| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val n: R|kotlin/Int| = R|<local>/n|
+            public get(): R|kotlin/Int|
+
+    }
+    public final class C : R|kotlin/Any| {
+        public constructor(@ALL:R|Saved<@R|Tag|(n = Int(1) [evaluated = Int(1)])  kotlin/String>|() x: R|kotlin/String|): R|C| {
+            super<R|kotlin/Any|>()
+        }
+
+        @ALL:R|Saved<@R|Tag|(n = Int(1) [evaluated = Int(1)])  kotlin/String>|() public final val x: R|kotlin/String| = R|<local>/x|
+            public get(): R|kotlin/String|
+
+    }
+    public final fun box(): R|kotlin/String| {
+        ^box R|/C.C|(String(OK)).R|/C.x|
+    }
