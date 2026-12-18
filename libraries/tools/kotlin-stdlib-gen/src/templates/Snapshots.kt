@@ -50,6 +50,54 @@ object Snapshots : TemplateGroupBase() {
         return dst
         """
 
+    private fun iterableToListJvmBody() =
+        """
+        if (this is Collection) {
+            val sizeHint = this.size
+            return when (sizeHint) {
+                0 -> emptyList()
+                1 -> if (this is ArrayList) {
+                    listOf(this[0])
+                } else @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN") {
+                    val array = (this as java.util.Collection<T>).toArray()
+                    array.let { array ->
+                        when (array.size) {
+                            0 -> emptyList()
+                            1 -> listOf(array[0])
+                            else -> (array.copyOf()).asList()
+                        }
+                    } as List<T>
+                }
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
+    private fun iterableToListNativeBody() =
+        """
+        if (this is Collection) {
+            return when (size) {
+                0 -> emptyList()
+                1 -> listOf(if (this is List) get(0) else iterator().next())
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
+    private fun iterableToListJsWasmBody() =
+        """
+        if (this is Collection) {
+            return when (size) {
+                0 -> emptyList()
+                1 -> listOf(if (this is List) get(0) else iterator().next())
+                else -> this.toMutableList()
+            }
+        }
+        return this.toMutableList().optimizeReadOnlyList()
+        """
+
     val f_toSet = fn("toSet()") {
         includeDefault()
         include(CharSequences)
@@ -161,19 +209,6 @@ object Snapshots : TemplateGroupBase() {
     } builder {
         doc { "Returns a [List] containing all ${f.element.pluralize()}." }
         returns("List<T>")
-        body { "return this.toMutableList().optimizeReadOnlyList()" }
-        body(Iterables) {
-            """
-            if (this is Collection) {
-                return when (size) {
-                    0 -> emptyList()
-                    1 -> listOf(if (this is List) get(0) else iterator().next())
-                    else -> this.toMutableList()
-                }
-            }
-            return this.toMutableList().optimizeReadOnlyList()
-            """
-        }
         body(CharSequences, ArraysOfPrimitives) {
             """
             return when (${f.code.size}) {
@@ -214,6 +249,23 @@ object Snapshots : TemplateGroupBase() {
                 } while (iterator.hasNext())
                 return result
                 """
+            }
+        }
+
+        specialFor(Iterables) {
+            on(Platform.JVM) {
+                body { iterableToListJvmBody() }
+            }
+            on(Platform.Native) {
+                on(Backend.IR) {
+                    body { iterableToListNativeBody() }
+                }
+                on(Backend.Wasm) {
+                    body { iterableToListJsWasmBody() }
+                }
+            }
+            on(Platform.JS) {
+                body { iterableToListJsWasmBody() }
             }
         }
     }
