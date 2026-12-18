@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.gradle.native
 
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
+import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.apple.SwiftPackageVersionRange
 import org.jetbrains.kotlin.gradle.apple.addSwiftPmGitTag
@@ -24,6 +25,7 @@ import org.jetbrains.kotlin.gradle.apple.writePackageManifest
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.PackageResolvedSynchronization
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMDependency
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.SwiftPMImportExtension
+import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
 import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
@@ -32,6 +34,7 @@ import org.jetbrains.kotlin.gradle.testbase.include
 import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.util.ProcessRunResult
 import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
+import org.jetbrains.kotlin.gradle.util.readJsonReport
 import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInSwiftExport
@@ -39,6 +42,7 @@ import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS
 import java.nio.file.Path
 import kotlin.io.path.Path
+import kotlin.io.path.absolutePathString
 import kotlin.io.path.createDirectories
 import kotlin.io.path.isDirectory
 import kotlin.io.path.listDirectoryEntries
@@ -49,6 +53,7 @@ import kotlin.io.path.writeText
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OsCondition(supportedOn = [OS.MAC], enabledOnCI = [OS.MAC])
@@ -57,6 +62,57 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalSwiftExportDsl::class)
 @MustRunOnChangesInSwiftExport // smoke tests
 class SwiftPackageExportIT : KGPBaseTest() {
+
+    @DisplayName("KT-92036: build report contains Swift package export metrics")
+    @GradleTest
+    fun testSwiftPackageExportBuildMetrics(
+        gradleVersion: GradleVersion,
+    ) {
+        project("empty", gradleVersion, buildOptions = defaultBuildOptions.copy(buildReport = listOf(BuildReportType.JSON))) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosArm64()
+                    iosSimulatorArm64()
+                    sourceSets.commonMain.get().compileSource("fun sharedApi(): Int = 1")
+                }
+                export.swift {
+                    moduleName.set("Shared")
+                    swiftPackageIntegration {
+                        outputDirectory.set(project.layout.projectDirectory.dir("package"))
+                    }
+                }
+            }
+
+            val reportDirectory = projectPath.resolve("report")
+            build(":exportDebugSwiftPackage", "-Pkotlin.build.report.json.directory=${reportDirectory.absolutePathString()}")
+
+            val report = readJsonReport(reportDirectory.getSingleFileInDir())
+            fun metricsOf(taskPath: String): BuildMetrics<BuildTimeMetric, BuildPerformanceMetric> {
+                val record = report.buildOperationRecord.singleOrNull { it.path == taskPath }
+                assertNotNull(record, "No build report record for $taskPath")
+                assertTrue(record.isFromKotlinPlugin, "$taskPath isn't reported as a Kotlin task: ${record.classFqName}")
+                return record.buildMetrics
+            }
+
+            // The same task class as in the Xcode integration, under this pipeline's task names
+            assertContains(metricsOf(":iosArm64SwiftPackageExport").buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_TRANSLATION)
+
+            // Reported with its total time only
+            metricsOf(":generateDebugSwiftPackage")
+
+            val assemble = metricsOf(":assembleDebugSwiftPackageBinary")
+            assertContains(assemble.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY)
+            val xcframeworkSize = assemble.buildPerformanceMetrics.asMap()[SWIFT_EXPORT_XCFRAMEWORK_SIZE]
+            assertNotNull(xcframeworkSize, "${SWIFT_EXPORT_XCFRAMEWORK_SIZE.name} is missing")
+            assertTrue(xcframeworkSize > 0, "${SWIFT_EXPORT_XCFRAMEWORK_SIZE.name} is $xcframeworkSize")
+        }
+    }
 
     @DisplayName("A dependency with a different public API per target is exported for every destination")
     @GradleTest

@@ -440,6 +440,14 @@ object SWIFT_EXPORT_LIBRARY_SIZE : GradleBuildPerformanceMetric(
     private fun readResolve(): Any = SWIFT_EXPORT_LIBRARY_SIZE
 }
 
+object SWIFT_EXPORT_XCFRAMEWORK_SIZE : GradleBuildPerformanceMetric(
+    name = "SWIFT_EXPORT_XCFRAMEWORK_SIZE",
+    readableString = "Size of the Swift package XCFramework",
+    type = ValueType.BYTES
+) {
+    private fun readResolve(): Any = SWIFT_EXPORT_XCFRAMEWORK_SIZE
+}
+
 enum class ValueType {
     BYTES,
     NUMBER,

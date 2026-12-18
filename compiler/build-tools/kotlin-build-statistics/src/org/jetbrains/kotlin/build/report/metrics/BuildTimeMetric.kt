@@ -421,3 +421,8 @@ object SWIFT_EXPORT_MERGE_LIBRARIES :
     GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Merge Swift Export static libraries", name = "SWIFT_EXPORT_MERGE_LIBRARIES") {
     private fun readResolve(): Any = SWIFT_EXPORT_MERGE_LIBRARIES
 }
+
+object SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Assemble Swift package XCFramework", name = "SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY") {
+    private fun readResolve(): Any = SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY
+}
