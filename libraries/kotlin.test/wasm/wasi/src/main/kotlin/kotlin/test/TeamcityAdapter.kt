@@ -36,7 +36,7 @@ internal actual fun getArguments(): List<String> = withScopedMemoryAllocator { a
         val element = Pointer((listElementsPtr + index * POINTER_AND_LENGTH_SIZE).toUInt())
         val stringPtr = element.loadInt()
         val stringSize = (element + Int.SIZE_BYTES).loadInt()
-        loadString(Pointer(stringPtr.toUInt()), stringSize).also{
+        loadString(Pointer(stringPtr.toUInt()), stringSize).also {
             // free the string memory allocated by cabi_realloc by the host
             componentModelRealloc(stringPtr, /* each element (string char) is 1B big */ stringSize, /* newSize = 0 means 'free it' */ 0)
         }
