@@ -198,7 +198,9 @@ internal class DokkaSymbolVisitor(
             .filter { it.psi?.containingFile !in ancestorKtFiles }
             .map { visitTypeAliasSymbol(it, dri) }
 
-        val packageInfo = moduleJavaFiles.singleOrNull { it.name == "package-info.java" }
+        val packageInfo = moduleJavaFiles.singleOrNull {
+            it.name == "package-info.java" && it.packageName == packageSymbol.fqName.asString()
+        }
         val documentation = packageInfo?.let {
             javadocParser?.parseDocumentation(it, sourceSet).toSourceSetDependent()
         }.orEmpty()

@@ -545,28 +545,7 @@ package sample [sample////PointingToDeclaration/].annotations:
 ]
 
 package <root> [package:////PointingToDeclaration/].annotations:
-[
-  {
-    "classLikeId": "java.lang/Deprecated///PointingToDeclaration/",
-    "arguments": {}
-  },
-  {
-    "classLikeId": "sample/PackageLabel///PointingToDeclaration/",
-    "arguments": {
-      "value": {
-        "kind": "const",
-        "expression": {
-          "value": {
-            "kind": "string",
-            "value": "sample package"
-          },
-          "expression": null
-        }
-      }
-    }
-  }
-]
+[]
 
 module annotations [////PointingToDeclaration/].annotations:
 []
-
