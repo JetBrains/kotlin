@@ -43,11 +43,10 @@ struct Cycle {
     published: AtomicPtr<u8>,
 }
 
-#[repr(C)]
-struct MarkResult {
-    marked: u64,
-    suspended: bool,
-    closed: bool,
+pub(super) struct MarkResult {
+    pub(super) marked: u64,
+    pub(super) suspended: bool,
+    pub(super) closed: bool,
 }
 
 impl Cycle {
@@ -315,8 +314,7 @@ extern "C" {
     static mut Kotlin_concurrentMarkMaxIterations: u32;
 }
 
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_rust_gc_mark(handle: *mut u8, roots: KRef) -> MarkResult {
+pub(super) unsafe fn mark(epoch: i64, roots: KRef) -> MarkResult {
     if !concurrent() {
         return MarkResult {
             marked: MarkStack::new(roots).drain(),
@@ -330,7 +328,7 @@ unsafe extern "C-unwind" fn Kotlin_rust_gc_mark(handle: *mut u8, roots: KRef) ->
         0
     };
     CYCLE.mark(roots, attempts, || {
-        super::cycle::suspend(handle, c"GC stop the world: finish marking");
+        super::cycle::suspend_for_marking(epoch, c"GC stop the world: finish marking");
     })
 }
 

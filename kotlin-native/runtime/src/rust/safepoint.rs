@@ -12,8 +12,8 @@ use core::ffi::c_void;
 use core::sync::atomic::{AtomicI32, AtomicUsize, Ordering::*};
 
 // Checked against ThreadState and its lock-free atomic storage in ThreadSuspension.cpp.
-const RUNNABLE: i32 = 0;
-const NATIVE: i32 = 1;
+pub(crate) const RUNNABLE: i32 = 0;
+pub(crate) const NATIVE: i32 = 1;
 const _: () = assert!(size_of::<AtomicI32>() == 4 && align_of::<AtomicI32>() == 4);
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);

@@ -74,9 +74,15 @@ impl Queue {
 }
 
 #[derive(Default)]
-pub(super) struct Queues {
+pub(crate) struct Queues {
     pub(super) regular: Queue,
     pub(super) main: Queue,
+}
+
+impl Queues {
+    pub(crate) fn count(&self) -> u64 {
+        self.regular.count + self.main.count
+    }
 }
 
 #[derive(Default)]
@@ -130,9 +136,7 @@ impl State {
     }
 }
 
-pub(super) struct Finalizers {
-    // Owned by the sole GC thread between object sweep and epoch completion.
-    pending: UnsafeCell<Queues>,
+pub(crate) struct Finalizers {
     mutex: Mutex,
     wake: Condvar,
     state: UnsafeCell<State>,
@@ -141,12 +145,6 @@ pub(super) struct Finalizers {
 }
 
 impl Finalizers {
-    pub(super) unsafe fn submit(&self, queues: Queues) -> u64 {
-        let count = queues.regular.count + queues.main.count;
-        *self.pending.get() = queues;
-        count
-    }
-
     // Call while locked. The worker installs its run loop before publishing
     // readiness. A job submitted earlier is picked up on initialization.
     unsafe fn signal(&self, state: &State) {
@@ -273,7 +271,6 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Create(
 ) -> *mut Finalizers {
     let result = super::zeroed(mem::size_of::<Finalizers>()).cast::<Finalizers>();
     result.write(Finalizers {
-        pending: UnsafeCell::new(Queues::default()),
         mutex: Mutex::new(),
         wake: Condvar::new(),
         state: UnsafeCell::new(State::default()),
@@ -318,7 +315,6 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Stop(owner: &Finalizers) {
 unsafe extern "C" fn Kotlin_RustFinalizers_Clear(owner: &Finalizers) {
     // Test teardown has joined the regular thread and no main task is active.
     let _guard = owner.mutex.lock();
-    *owner.pending.get() = Queues::default();
     *owner.state.get() = State::default();
 }
 
@@ -328,13 +324,15 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Running(owner: &Finalizers) -> bool {
     (*owner.state.get()).running()
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFinalizers_Schedule(
+// Move the sweep result directly into the scheduler without publishing
+// mutable pending state. Only the sole collector can complete inline.
+pub(crate) unsafe fn schedule(
     owner: &Finalizers,
+    queues: Queues,
     epoch: i64,
     main_available: bool,
+    complete: impl FnOnce(i64),
 ) {
-    let queues = mem::take(&mut *owner.pending.get());
     let (immediate, signal_main) = {
         let guard = owner.mutex.lock();
         // Keep accepting work until the worker has drained its last job.
@@ -354,7 +352,7 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Schedule(
         actions
     };
     if immediate {
-        Kotlin_RustFinalizers_EpochDone(epoch);
+        complete(epoch);
     }
     if signal_main {
         Kotlin_RustFinalizers_Signal(owner.platform, true);
@@ -496,7 +494,8 @@ mod tests {
         unsafe {
             let ptr = Kotlin_RustFinalizers_Create(ptr::null_mut(), false);
             let owner = &*ptr;
-            Kotlin_RustFinalizers_Schedule(owner, 0, false);
+            let done = |epoch| Kotlin_RustFinalizers_EpochDone(epoch);
+            schedule(owner, Queues::default(), 0, false, done);
             assert_eq!(EPOCH.load(Acquire), 0);
             assert!(!Kotlin_RustFinalizers_Running(owner));
 
@@ -509,15 +508,15 @@ mod tests {
                     &mut queues.regular
                 };
                 queue.push(cell.as_mut_ptr().cast());
-                assert_eq!(owner.submit(queues), 1);
-                Kotlin_RustFinalizers_Schedule(owner, index as i64 + 1, false);
+                assert_eq!(queues.count(), 1);
+                schedule(owner, queues, index as i64 + 1, false, done);
             }
             Kotlin_RustFinalizers_Stop(owner);
             assert_eq!(EPOCH.load(Acquire), 256);
             assert!(cells.iter().all(|cell| cell[2] != 0));
             Kotlin_RustFinalizers_Start(owner);
             assert!(Kotlin_RustFinalizers_Running(owner));
-            Kotlin_RustFinalizers_Schedule(owner, 257, false);
+            schedule(owner, Queues::default(), 257, false, done);
             Kotlin_RustFinalizers_Stop(owner);
             assert_eq!(EPOCH.load(Acquire), 257);
             Kotlin_RustFinalizers_Destroy(ptr);

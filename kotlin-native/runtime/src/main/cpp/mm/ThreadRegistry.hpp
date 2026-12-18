@@ -18,10 +18,53 @@ namespace mm {
 class ThreadData;
 
 class ThreadRegistry final : private Pinned {
+    using List = SingleLockList<ThreadData, std::recursive_mutex>;
+
 public:
+    // MemoryState and the current-thread fast path in shared bitcode use
+    // Node::Get() directly. The representation is independent of ownership.
+    using Node = List::Node;
+#ifdef KONAN_RUST_RUNTIME
+    class Mutex {
+    public:
+        void lock() noexcept;
+        void unlock() noexcept;
+    };
+
+    class Iterator {
+    public:
+        using difference_type = std::ptrdiff_t;
+        using value_type = ThreadData;
+        using pointer = ThreadData*;
+        using reference = ThreadData&;
+        using iterator_category = std::forward_iterator_tag;
+
+        explicit Iterator(size_t index) noexcept : index_(index) {}
+        ThreadData& operator*() const noexcept;
+        Iterator& operator++() noexcept {
+            ++index_;
+            return *this;
+        }
+        bool operator==(const Iterator& rhs) const noexcept { return index_ == rhs.index_; }
+        bool operator!=(const Iterator& rhs) const noexcept { return index_ != rhs.index_; }
+
+    private:
+        size_t index_;
+    };
+
+    class Iterable : private MoveOnly {
+    public:
+        explicit Iterable(Mutex& mutex) noexcept : lock_(mutex) {}
+        Iterator begin() const noexcept { return Iterator(0); }
+        Iterator end() const noexcept;
+
+    private:
+        std::unique_lock<Mutex> lock_;
+    };
+#else
     using Mutex = std::recursive_mutex;
-    using Node = SingleLockList<ThreadData, Mutex>::Node;
-    using Iterable = SingleLockList<ThreadData, Mutex>::Iterable;
+    using Iterable = List::Iterable;
+#endif
 
     static ThreadRegistry& Instance() noexcept;
 
@@ -55,11 +98,12 @@ public:
 
     template <typename F>
     void waitAllThreads(F&& f) noexcept {
-        // Disable new threads coming and going.
-        auto iter = LockForIter();
-        while (!std::all_of(iter.begin(), iter.end(), std::forward<F>(f))) {
-            std::this_thread::yield();
-        }
+        // The aggressive scheduler is shared between both runtimes. Keep
+        // the concrete iterator and its lock inside the selected runtime.
+        auto predicate = [&f](ThreadData& thread) noexcept { return f(thread); };
+        waitAllThreadsImpl(&predicate, [](void* context, ThreadData& thread) noexcept {
+            return (*static_cast<decltype(predicate)*>(context))(thread);
+        });
     }
 
     void PublishAll() noexcept;
@@ -69,10 +113,22 @@ private:
 
     ThreadRegistry();
     ~ThreadRegistry();
+    void waitAllThreadsImpl(void* context, bool (*predicate)(void*, ThreadData&) noexcept) noexcept;
 
     static THREAD_LOCAL_VARIABLE Node* currentThreadDataNode_;
 
-    SingleLockList<ThreadData, Mutex> list_;
+#ifdef KONAN_RUST_RUNTIME
+    // Preserve the offsets of subsequent GlobalData fields in shared
+    // bitcode. Both layouts contain a distinct Pinned base subobject.
+    struct alignas(List) Storage : private Pinned {
+        Mutex mutex;
+        std::byte padding[sizeof(List) - sizeof(Mutex)];
+    };
+    static_assert(sizeof(Storage) == sizeof(List));
+    Storage storage_;
+#else
+    List list_;
+#endif
 };
 
 } // namespace mm

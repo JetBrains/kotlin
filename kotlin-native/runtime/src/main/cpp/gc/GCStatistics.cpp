@@ -6,6 +6,7 @@
 #include "gc/GCStatistics.hpp"
 
 #include <cinttypes>
+#include <cstdarg>
 #include <limits>
 #include <optional>
 
@@ -18,6 +19,14 @@
 #include "Types.h"
 
 using namespace kotlin;
+
+namespace {
+
+constexpr auto kInvalidEpoch = std::numeric_limits<uint64_t>::max();
+
+} // namespace
+
+#ifndef KONAN_RUST_RUNTIME
 
 extern "C" {
 void Kotlin_Internal_GC_GCInfoBuilder_setEpoch(KRef thiz, KLong value);
@@ -42,8 +51,6 @@ namespace {
 
 constexpr KNativePtr heapPoolKey = const_cast<KNativePtr>(static_cast<const void*>("heap"));
 constexpr KNativePtr extraPoolKey = const_cast<KNativePtr>(static_cast<const void*>("extra"));
-
-constexpr auto kInvalidEpoch = std::numeric_limits<uint64_t>::max();
 
 struct MemoryUsage {
     uint64_t sizeBytes;
@@ -180,14 +187,6 @@ GCHandle GCHandle::create(uint64_t epoch) {
     current.memoryUsageBefore.heap = currentHeapUsage();
     return getByEpoch(epoch);
 }
-GCHandle GCHandle::createFakeForTests() {
-    return getByEpoch(kInvalidEpoch - 1);
-}
-GCHandle GCHandle::getByEpoch(uint64_t epoch) {
-    GCHandle handle{epoch};
-    RuntimeAssert(handle.isValid(), "Must be valid");
-    return GCHandle{epoch};
-}
 
 // static
 std::optional<gc::GCHandle> gc::GCHandle::currentEpoch() noexcept {
@@ -200,16 +199,10 @@ std::optional<gc::GCHandle> gc::GCHandle::currentEpoch() noexcept {
     return std::nullopt;
 }
 
-GCHandle GCHandle::invalid() {
-    return GCHandle{kInvalidEpoch};
-}
 void GCHandle::ClearForTests() {
     std::lock_guard guard(lock);
     current = {};
     last = {};
-}
-bool GCHandle::isValid() const {
-    return epoch_ != kInvalidEpoch;
 }
 void GCHandle::finished() {
     std::lock_guard guard(lock);
@@ -429,6 +422,130 @@ void GCHandle::sweptExtraObjects(gc::SweepStats stats) noexcept {
         extra->sweptCount += stats.sweptCount;
         extra->keptSizeBytes += stats.keptSizeBytes;
     }
+}
+
+#else
+
+// Rust owns the live and completed records and the GCInfoBuilder entry point.
+// These adapters keep GCHandle usable by shared runtime code and native tests.
+// The Rust collector calls the same implementations directly.
+static_assert(static_cast<int>(logging::Tag::kGC) == 2 && static_cast<int>(logging::Tag::kEnumSize) == 12);
+static_assert(static_cast<int>(logging::Level::kWarning) == 2 && static_cast<int>(logging::Level::kInfo) == 3 &&
+              static_cast<int>(logging::Level::kDebug) == 4);
+
+extern "C" void Kotlin_RustStats_log(int32_t level, const char* format, ...) noexcept {
+    std::va_list args;
+    va_start(args, format);
+    logging::VLog(static_cast<logging::Level>(level), {kTagGC}, format, args);
+    va_end(args);
+}
+
+extern "C" void Kotlin_RustStats_check(const char* message, int64_t marked, int64_t kept) noexcept {
+    RuntimeAssert(false, "%s (marked %" PRId64 ", kept %" PRId64 ")", message, marked, kept);
+}
+
+extern "C" void Kotlin_RustStats_create(int64_t epoch, size_t bytes) noexcept;
+extern "C" void Kotlin_RustStats_finish(int64_t epoch, size_t bytes) noexcept;
+extern "C" void Kotlin_RustStats_clear() noexcept;
+extern "C" int64_t Kotlin_RustStats_current() noexcept;
+enum class PauseEvent : int32_t { kRequest, kSuspend, kResume };
+extern "C" void Kotlin_RustStats_pause(int64_t epoch, PauseEvent event) noexcept;
+extern "C" void Kotlin_RustStats_finalizersDone(int64_t epoch) noexcept;
+extern "C" void Kotlin_RustStats_finalizersScheduled(int64_t epoch, uint64_t count) noexcept;
+extern "C" void Kotlin_RustStats_roots(int64_t epoch, uint64_t tls, uint64_t stack, uint64_t global, uint64_t stable) noexcept;
+extern "C" void Kotlin_RustStats_marked(int64_t epoch, uint64_t count) noexcept;
+extern "C" uint64_t Kotlin_RustStats_getMarked(int64_t epoch) noexcept;
+extern "C" size_t Kotlin_RustStats_keptBytes(int64_t epoch) noexcept;
+extern "C" void Kotlin_RustStats_swept(
+        int64_t epoch, bool extra, uint64_t kept, size_t bytes, uint64_t swept, uint64_t marked) noexcept;
+
+namespace kotlin::gc {
+
+GCHandle GCHandle::create(uint64_t epoch) {
+    Kotlin_RustStats_create(epoch, alloc::allocatedBytes());
+    return getByEpoch(epoch);
+}
+
+std::optional<GCHandle> GCHandle::currentEpoch() noexcept {
+    auto epoch = Kotlin_RustStats_current();
+    if (epoch == -1) return std::nullopt;
+    return getByEpoch(epoch);
+}
+
+void GCHandle::ClearForTests() {
+    Kotlin_RustStats_clear();
+}
+
+void GCHandle::finished() {
+    Kotlin_RustStats_finish(epoch_, alloc::allocatedBytes());
+}
+
+void GCHandle::suspensionRequested() {
+    Kotlin_RustStats_pause(epoch_, PauseEvent::kRequest);
+}
+
+void GCHandle::threadsAreSuspended() {
+    Kotlin_RustStats_pause(epoch_, PauseEvent::kSuspend);
+}
+
+void GCHandle::threadsAreResumed() {
+    Kotlin_RustStats_pause(epoch_, PauseEvent::kResume);
+}
+
+void GCHandle::finalizersDone() {
+    Kotlin_RustStats_finalizersDone(epoch_);
+}
+
+void GCHandle::finalizersScheduled(uint64_t count) {
+    Kotlin_RustStats_finalizersScheduled(epoch_, count);
+}
+
+void GCHandle::threadRootSetCollected(uint64_t tls, uint64_t stack) {
+    Kotlin_RustStats_roots(epoch_, tls, stack, 0, 0);
+}
+
+void GCHandle::globalRootSetCollected(uint64_t global, uint64_t stable) {
+    Kotlin_RustStats_roots(epoch_, 0, 0, global, stable);
+}
+
+void GCHandle::marked(MarkStats stats) {
+    Kotlin_RustStats_marked(epoch_, stats.markedCount);
+}
+
+gc::MarkStats GCHandle::getMarked() {
+    return MarkStats{Kotlin_RustStats_getMarked(epoch_)};
+}
+
+size_t GCHandle::getKeptSizeBytes() noexcept {
+    return Kotlin_RustStats_keptBytes(epoch_);
+}
+
+void GCHandle::swept(SweepStats stats, uint64_t markedCount) noexcept {
+    Kotlin_RustStats_swept(epoch_, false, stats.keptCount, stats.keptSizeBytes, stats.sweptCount, markedCount);
+}
+
+void GCHandle::sweptExtraObjects(SweepStats stats) noexcept {
+    Kotlin_RustStats_swept(epoch_, true, stats.keptCount, stats.keptSizeBytes, stats.sweptCount, 0);
+}
+
+#endif
+
+GCHandle GCHandle::createFakeForTests() {
+    return getByEpoch(kInvalidEpoch - 1);
+}
+
+GCHandle GCHandle::getByEpoch(uint64_t epoch) {
+    GCHandle handle{epoch};
+    RuntimeAssert(handle.isValid(), "Must be valid");
+    return GCHandle{epoch};
+}
+
+GCHandle GCHandle::invalid() {
+    return GCHandle{kInvalidEpoch};
+}
+
+bool GCHandle::isValid() const {
+    return epoch_ != kInvalidEpoch;
 }
 
 GCHandle::GCSweepScope GCHandle::sweep() {

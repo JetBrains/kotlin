@@ -7,14 +7,20 @@
 //! commits the snapshot boundary, so requests after it need another epoch
 //! even when the previous sweep or finalizers have not finished.
 
-use super::{concurrent, roots::ThreadRoots, KRef};
+use super::{
+    concurrent,
+    roots::{self, ThreadRoots},
+    stats::{self, Pause, Stage},
+};
+use crate::external;
+use crate::heap::{self, finalizers, sweep};
 use crate::runtime::yield_thread;
 use crate::safepoint::suspension;
 use crate::sync::{Condvar, Mutex, Thread};
 use core::cell::UnsafeCell;
 use core::ffi::CStr;
 use core::mem::MaybeUninit;
-use core::sync::atomic::{AtomicI32, AtomicI64, AtomicUsize, Ordering::*};
+use core::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicPtr, AtomicUsize, Ordering::*};
 
 const SHUTDOWN: i64 = -1;
 
@@ -37,21 +43,33 @@ struct Collector {
     worker: UnsafeCell<MaybeUninit<Thread>>,
 }
 
+// RustGCContext in GCImpl.cpp. All pointers refer to process-lifetime
+// storage. Only the worker reads this descriptor, on its own stack.
+#[repr(C)]
+struct Runtime {
+    heap: *const heap::Heap,
+    finalizers: *const finalizers::Finalizers,
+    main_available: *const AtomicBool,
+    globals: *const AtomicPtr<roots::Block>,
+    head: *mut u8,
+    tail: *mut u8,
+    storage: *const external::Chain,
+    consumer: *const AtomicBool,
+    dispose_on_main: bool,
+}
+
+const _: () = {
+    assert!(size_of::<Runtime>() == 72);
+    assert!(core::mem::offset_of!(Runtime, dispose_on_main) == 64);
+};
+
 extern "C" {
     fn malloc(size: usize) -> *mut u8;
     fn free(ptr: *mut u8);
     fn abort() -> !;
-    fn Kotlin_rust_gc_waitInitialized();
-    fn Kotlin_rust_gc_withLock(collector: *const u8, epoch: i64);
-    fn Kotlin_rust_gc_suspensionRequested(handle: *mut u8);
-    fn Kotlin_rust_gc_threadsSuspended(handle: *mut u8);
-    fn Kotlin_rust_gc_threadsResumed(handle: *mut u8);
+    fn Kotlin_rust_gc_waitInitialized(allocator: *mut u8, context: *mut u8);
     fn Kotlin_rust_gc_onStart(scheduler: *mut u8);
-    fn Kotlin_rust_gc_withMarkScope(handle: *mut u8, head: KRef) -> bool;
-    fn Kotlin_rust_gc_processWeaks(handle: *mut u8);
-    fn Kotlin_rust_gc_detach(allocator: *mut u8);
-    fn Kotlin_rust_gc_sweep(allocator: *mut u8, scheduler: *mut u8, handle: *mut u8);
-    fn Kotlin_rust_gc_finalize(allocator: *mut u8, handle: *mut u8);
+    fn Kotlin_rust_gc_onFinish(scheduler: *mut u8, epoch: i64, kept_bytes: usize);
 }
 
 impl Event {
@@ -149,8 +167,10 @@ fn start(state: &AtomicI64, epoch: i64) {
 }
 
 unsafe extern "C" fn run(context: *mut u8) {
-    Kotlin_rust_gc_waitInitialized();
     let gc = &*context.cast::<Collector>();
+    let mut runtime = MaybeUninit::<Runtime>::uninit();
+    Kotlin_rust_gc_waitInitialized(gc.allocator, runtime.as_mut_ptr().cast());
+    let runtime = runtime.assume_init();
     let mut next = 1;
     loop {
         let request = gc.requests.wait(next, crate::pacer::next_timeout_us);
@@ -158,7 +178,7 @@ unsafe extern "C" fn run(context: *mut u8) {
             return;
         }
         let epoch = (request >> 1) + 1;
-        Kotlin_rust_gc_withLock(context, epoch);
+        collect(gc, &runtime, epoch);
         next = epoch * 2 + 1;
     }
 }
@@ -209,6 +229,7 @@ extern "C" fn Kotlin_rust_gc_waitFinalized(gc: &Collector, epoch: i64) {
 
 #[no_mangle]
 extern "C" fn Kotlin_rust_gc_finalized(gc: &Collector, epoch: i64) {
+    stats::finalizers_done(epoch);
     gc.finalized.advance(epoch);
 }
 
@@ -287,35 +308,37 @@ pub(super) fn stable_roots_scanned() {
     }
 }
 
-unsafe fn request_suspension(handle: *mut u8, reason: &'static CStr) {
-    suspension::request_from_collector(reason);
-    Kotlin_rust_gc_suspensionRequested(handle);
+unsafe fn request_suspension(epoch: i64, pause: Pause, reason: &'static CStr) {
+    suspension::request_from_native(reason);
+    pause.requested(epoch);
 }
 
-pub(super) unsafe fn suspend(handle: *mut u8, reason: &'static CStr) {
-    request_suspension(handle, reason);
+pub(super) unsafe fn suspend_for_marking(epoch: i64, reason: &'static CStr) {
+    request_suspension(epoch, Pause::Second, reason);
     // The collector has no ThreadData and never exempts a mutator.
-    super::roots::wait_for_threads(core::ptr::null_mut());
-    Kotlin_rust_gc_threadsSuspended(handle);
+    roots::wait_for_threads(core::ptr::null_mut());
+    Pause::Second.suspended(epoch);
 }
 
-unsafe fn resume(handle: *mut u8) {
+unsafe fn resume(epoch: i64, pause: Pause) {
     suspension::resume_threads();
-    Kotlin_rust_gc_threadsResumed(handle);
+    pause.resumed(epoch);
 }
 
-// The calling thread holds the runtime's GC lock. The collector
-// and statistics handle are borrowed until the finalizer batch is submitted.
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_rust_gc_collect(gc: &Collector, handle: *mut u8, epoch: i64) {
+unsafe fn collect(gc: &Collector, runtime: &Runtime, epoch: i64) {
+    // A memory dump uses the same guard. Hold it until the detached pages
+    // are swept and the finalizer queues are owned by the scheduler.
+    let _guard = super::lock::acquire();
+    let heap = &*runtime.heap;
+    stats::create(epoch, heap::reserved_bytes(heap));
     let concurrent = concurrent::concurrent();
     let mut snapshot = ThreadRoots::new();
-    // Reset the collector's deadline while mutators are running. Commit the epoch
-    // only after suspension so earlier requests still coalesce.
+    // Reset the collector's deadline while mutators are running. Commit the
+    // epoch only after suspension so earlier requests still coalesce.
     Kotlin_rust_gc_onStart(gc.scheduler);
-    request_suspension(handle, c"GC stop the world: mark");
-    super::roots::wait_and_capture(&mut snapshot, handle, || {
-        Kotlin_rust_gc_threadsSuspended(handle);
+    request_suspension(epoch, Pause::First, c"GC stop the world: mark");
+    roots::wait_and_capture(&mut snapshot, epoch, &*runtime.storage, || {
+        Pause::First.suspended(epoch);
         start(&gc.requests.value, epoch);
     });
 
@@ -324,35 +347,84 @@ unsafe extern "C-unwind" fn Kotlin_rust_gc_collect(gc: &Collector, handle: *mut 
         // until stable_roots_scanned, before scanning ordinary globals.
         EXTERNAL.begin_scan();
         concurrent::begin();
-        resume(handle);
+        resume(epoch, Pause::First);
     }
-    #[cfg(not(test))]
-    snapshot.report(handle);
-    let head = super::roots::scan_globals(handle, snapshot.enqueue());
+
+    let head = snapshot.enqueue();
+    let stage = Stage::start();
+    let (head, global, stable) =
+        roots::scan_globals(head, &*runtime.globals, runtime.head, runtime.tail);
+    stats::roots(
+        epoch,
+        snapshot.counts.tls,
+        snapshot.counts.stack,
+        global,
+        stable,
+    );
+    stage.roots(epoch, global, stable);
 
     // Marking can already have requested the second pause when producers
     // are still busy at the retry limit or weak processing is synchronous.
-    let suspended = Kotlin_rust_gc_withMarkScope(handle, head);
-    Kotlin_rust_gc_processWeaks(handle);
-    if concurrent {
-        if !suspended {
-            suspend(handle, c"GC stop the world: prepare to sweep");
-        }
-        concurrent::end();
+    let stage = Stage::start();
+    let mark = concurrent::mark(epoch, head);
+    if !mark.closed {
+        // It is never safe to sweep with a producer still publishing work.
+        abort();
+    }
+    stats::marked(epoch, mark.marked);
+    stage.mark(epoch, mark.marked);
+    let stage = Stage::start();
+    let weak = external::process_weaks(&*runtime.storage, &*runtime.consumer);
+    stage.weaks(epoch, weak.undisposed, weak.alive, weak.nulled);
+    if !mark.suspended {
+        request_suspension(epoch, Pause::Second, c"GC stop the world: prepare to sweep");
     }
 
-    // No detached page may remain in a mutator's allocation cache.
-    super::roots::reset_mutators();
-    Kotlin_rust_gc_detach(gc.allocator);
+    // Keep the registry pinned through cache reset. Otherwise a detaching
+    // thread can run its entire destructor between the two traversals.
+    roots::reset_mutators(!mark.suspended, || {
+        if !mark.suspended {
+            Pause::Second.suspended(epoch);
+        }
+        if concurrent {
+            concurrent::end();
+        }
+    });
+    heap::prepare(heap);
     if concurrent {
-        resume(handle);
+        resume(epoch, Pause::Second);
     }
-    Kotlin_rust_gc_sweep(gc.allocator, gc.scheduler, handle);
+    let stage = Stage::start();
+    let objects = sweep::sweep_heap(heap, runtime.dispose_on_main);
+    stats::swept(
+        epoch,
+        false,
+        objects.kept,
+        objects.bytes,
+        objects.swept,
+        objects.extra_marks,
+    );
+    stage.sweep(epoch, false, objects.kept, objects.bytes, objects.swept);
+    let stage = Stage::start();
+    let extra = sweep::sweep_extra(heap);
+    stats::swept(epoch, true, extra.kept, extra.bytes, extra.swept, 0);
+    stage.sweep(epoch, true, extra.kept, extra.bytes, extra.swept);
+    // The scheduler needs live bytes, whereas GCInfo reports reserved bytes.
+    Kotlin_rust_gc_onFinish(gc.scheduler, epoch, objects.bytes + extra.bytes);
     if !concurrent {
-        resume(handle);
+        resume(epoch, Pause::First);
     }
+    stats::finish(epoch, heap::reserved_bytes(heap));
     gc.finished.advance(epoch);
-    Kotlin_rust_gc_finalize(gc.allocator, handle);
+    let queues = objects.into_queues();
+    stats::finalizers_scheduled(epoch, queues.count());
+    let main = runtime
+        .main_available
+        .as_ref()
+        .is_some_and(|flag| flag.load(Acquire));
+    finalizers::schedule(&*runtime.finalizers, queues, epoch, main, |done| {
+        Kotlin_rust_gc_finalized(gc, done);
+    });
 }
 
 #[cfg(test)]

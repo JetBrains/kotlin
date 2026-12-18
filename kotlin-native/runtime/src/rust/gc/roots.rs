@@ -13,6 +13,7 @@ use core::mem::{size_of, MaybeUninit};
 use core::sync::atomic::{AtomicPtr, Ordering};
 
 mod globals;
+pub(super) use globals::Block;
 mod threads;
 pub(super) use threads::{reset_mutators, wait_and_capture, wait_for_threads};
 
@@ -22,7 +23,6 @@ pub(super) const FRAME_WORDS: usize = size_of::<Frame>() / size_of::<KRef>();
 pub(super) const CAPACITY: usize = 512;
 
 #[derive(Clone, Copy, Default)]
-#[repr(C)]
 pub(super) struct ThreadRootCounts {
     pub(super) stack: u64,
     pub(super) tls: u64,
@@ -32,12 +32,7 @@ pub(super) struct ThreadRoots {
     deferred: [MaybeUninit<KRef>; CAPACITY],
     len: usize,
     work: MarkStack,
-    counts: ThreadRootCounts,
-}
-
-#[cfg(not(test))]
-extern "C" {
-    fn Kotlin_rust_gc_reportThreadRoots(handle: *mut u8, counts: ThreadRootCounts);
+    pub(super) counts: ThreadRootCounts,
 }
 
 impl ThreadRoots {
@@ -49,12 +44,6 @@ impl ThreadRoots {
             work: MarkStack::new(END),
             counts: ThreadRootCounts::default(),
         }
-    }
-
-    #[cfg(not(test))]
-    #[inline]
-    pub(super) unsafe fn report(&self, handle: *mut u8) {
-        Kotlin_rust_gc_reportThreadRoots(handle, self.counts);
     }
 
     // Count nonempty slots, even if several refer to the same object.
@@ -136,14 +125,22 @@ unsafe fn trace_tagged(work: &mut MarkStack, object: KRef, meta: KRef) {
     work.trace(object, info, None);
 }
 
-extern "C" {
-    fn Kotlin_rust_gc_visitGlobals(handle: *mut u8, work: *mut u8);
-}
-
-pub(super) unsafe fn scan_globals(handle: *mut u8, head: KRef) -> KRef {
+// Only the stable-root scan excludes final native releases. The global
+// slot chain is immutable after publication and needs no iteration lock.
+pub(super) unsafe fn scan_globals(
+    head: KRef,
+    slots: &AtomicPtr<Block>,
+    first: *mut u8,
+    last: *mut u8,
+) -> (KRef, u64, u64) {
     let mut work = MarkStack::new(head);
-    Kotlin_rust_gc_visitGlobals(handle, core::ptr::from_mut(&mut work).cast());
-    work.head
+    let mut stable = 0;
+    external::scan_roots(first, last, |object| {
+        stable += visit_root(&mut work, object)
+    });
+    super::cycle::stable_roots_scanned();
+    let global = globals::scan(&mut work, slots.load(Ordering::Acquire));
+    (work.head, global, stable)
 }
 
 #[inline]
@@ -172,17 +169,5 @@ pub(super) unsafe fn scan_slots(
         let slot = slots.add(i).read();
         roots += visit_root(work, AtomicPtr::from_ptr(slot).load(Ordering::Acquire));
     }
-    roots
-}
-
-#[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_scanStableRoots(
-    work: &mut MarkStack,
-    head: *mut u8,
-    tail: *mut u8,
-) -> u64 {
-    let mut roots = 0;
-    external::scan_roots(head, tail, |object| roots += visit_root(work, object));
-    super::cycle::stable_roots_scanned();
     roots
 }

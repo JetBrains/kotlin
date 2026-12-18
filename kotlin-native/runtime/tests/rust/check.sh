@@ -85,6 +85,7 @@ fi
 
 run_pair ConcurrentGC concurrent
 run_pair GCServices services
+run_pair GCStatistics statistics
 run_pair RuntimeSmoke adaptive
 run_pair Intrinsics intrinsics
 if [[ -n $benchmark ]]; then
@@ -97,6 +98,20 @@ else
     "$compiler" "$tests/GCServices.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/services-debug"
     "$work/services-debug.kexe"
+    echo "statistics rust debug"
+    "$compiler" "$tests/GCStatistics.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -Xruntime-logs=gc=debug -o "$work/statistics-debug"
+    if ! "$work/statistics-debug.kexe" --check-logs 2>"$work/statistics.log" ||
+            ! grep -q 'Pausing the mutators until epoch' "$work/statistics.log" ||
+            ! grep -q 'Mutators pause time #2' "$work/statistics.log" ||
+            ! grep -q 'Finalization is done' "$work/statistics.log"; then
+        tail -100 "$work/statistics.log" >&2
+        exit 1
+    fi
+    echo "statistics rust stop-the-world"
+    "$compiler" "$tests/GCStatistics.kt" -opt -Xbinary=rustRuntime=true -Xbinary=gc=stwms \
+            -Xbinary=gcMarkSingleThreaded=true -Xbinary=concurrentWeakSweep=false -o "$work/statistics-stw"
+    "$work/statistics-stw.kexe" --stw
     for setting in "concurrentMarkMaxIterations=0" "concurrentWeakSweep=false"; do
         echo "concurrent rust $setting"
         "$compiler" "$tests/ConcurrentGC.kt" -opt -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \

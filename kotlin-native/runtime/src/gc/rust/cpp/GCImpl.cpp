@@ -18,7 +18,8 @@ using namespace kotlin;
 
 // The no_std pthread bindings in rust/sync.rs use opaque, aligned storage.
 // Catch incompatible platform headers when building the target runtime.
-static_assert(sizeof(pthread_t) == 8);
+static_assert(sizeof(pthread_t) == 8 && EBUSY == 16);
+static_assert(sizeof(std::atomic<bool>) == 1 && alignof(std::atomic<bool>) == 1 && std::atomic<bool>::is_always_lock_free);
 static_assert(sizeof(pthread_mutex_t) <= 64 && alignof(pthread_mutex_t) <= 8);
 static_assert(sizeof(pthread_cond_t) <= 64 && alignof(pthread_cond_t) <= 8);
 static_assert(sizeof(timespec) == 16 && offsetof(timespec, tv_nsec) == 8);
@@ -35,15 +36,7 @@ extern "C" int64_t Kotlin_rust_gc_schedule(const gc::RustCollector* collector) n
 extern "C" void Kotlin_rust_gc_waitFinished(const gc::RustCollector* collector, int64_t epoch) noexcept;
 extern "C" void Kotlin_rust_gc_waitFinalized(const gc::RustCollector* collector, int64_t epoch) noexcept;
 extern "C" void Kotlin_rust_gc_finalized(const gc::RustCollector* collector, int64_t epoch) noexcept;
-extern "C" void Kotlin_rust_gc_collect(const gc::RustCollector* collector, gc::GCHandle* handle, int64_t epoch) noexcept;
 extern "C" void Kotlin_rust_gc_trace(void* head, ObjHeader* object, const TypeInfo* typeInfo) noexcept;
-
-struct RustMarkResult {
-    uint64_t marked;
-    bool suspended;
-    bool closed;
-};
-extern "C" RustMarkResult Kotlin_rust_gc_mark(gc::GCHandle* handle, ObjHeader* head) noexcept;
 
 #ifdef KONAN_RUST_CMS
 extern "C" const bool Kotlin_Rust_concurrentMark = true;
@@ -59,54 +52,34 @@ static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_HEAP == 0);
 gc::GC::Impl::Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
     collector(Kotlin_rust_gc_create(&allocator, &scheduler)) {}
 
-extern "C" void Kotlin_rust_gc_waitInitialized() noexcept {
+// Mirrored by Runtime in rust/gc/cycle.rs. Borrow these addresses once,
+// after GlobalData initialization. All owners outlive the collector.
+struct RustGCContext {
+    alloc::Allocator::RustHeap heap;
+    const std::atomic<mm::GlobalsRegistry::Block*>* globals;
+    mm::ExternalRCRefImpl* head;
+    mm::ExternalRCRefImpl* tail;
+    const mm::ExternalRCRefRegistry::Chain* storage;
+    std::atomic<bool>* consumer;
+    bool disposeOnMain;
+};
+static_assert(sizeof(RustGCContext) == 72 && offsetof(RustGCContext, disposeOnMain) == 64);
+
+extern "C" void Kotlin_rust_gc_waitInitialized(alloc::Allocator* allocator, RustGCContext* context) noexcept {
     mm::waitGlobalDataInitialized();
+    auto& refs = mm::ExternalRCRefRegistry::instance();
+    *context = {
+            allocator->rustHeap(), mm::GlobalsRegistry::Instance().publishedBlocks(), refs.rootsHead(), refs.rootsTail(),
+            refs.storage(), refs.consumerLock(), compiler::objcDisposeOnMain()};
     RuntimeLogInfo({kTagGC}, "Initializing Rust %s GC.", Kotlin_Rust_concurrentMark ? "concurrent" : "stop-the-world");
-}
-
-extern "C" void Kotlin_rust_gc_withLock(const gc::RustCollector* collector, int64_t epoch) noexcept {
-    auto lock = mm::GlobalData::Instance().gc().gcLock();
-    auto handle = gc::GCHandle::create(epoch);
-    Kotlin_rust_gc_collect(collector, &handle, epoch);
-}
-
-extern "C" void Kotlin_rust_gc_suspensionRequested(gc::GCHandle* handle) noexcept {
-    handle->suspensionRequested();
-}
-
-extern "C" void Kotlin_rust_gc_threadsSuspended(gc::GCHandle* handle) noexcept {
-    handle->threadsAreSuspended();
-}
-
-extern "C" void Kotlin_rust_gc_threadsResumed(gc::GCHandle* handle) noexcept {
-    handle->threadsAreResumed();
 }
 
 extern "C" void Kotlin_rust_gc_onStart(gcScheduler::GCScheduler* scheduler) noexcept {
     scheduler->onGCStart();
 }
 
-extern "C" bool Kotlin_rust_gc_withMarkScope(gc::GCHandle* handle, ObjHeader* head) noexcept {
-    auto scope = handle->mark();
-    auto result = Kotlin_rust_gc_mark(handle, head);
-    RuntimeAssert(result.closed, "Pending mark work after suspended drain");
-    scope.addObjects(result.marked);
-    return result.suspended;
-}
-
-extern "C" void Kotlin_rust_gc_detach(alloc::Allocator* allocator) noexcept {
-    allocator->prepareForGC();
-}
-
-extern "C" void Kotlin_rust_gc_sweep(
-        alloc::Allocator* allocator, gcScheduler::GCScheduler* scheduler, gc::GCHandle* handle) noexcept {
-    allocator->sweep(*handle);
-    scheduler->onGCFinish(handle->getEpoch(), handle->getKeptSizeBytes());
-}
-
-extern "C" void Kotlin_rust_gc_finalize(alloc::Allocator* allocator, gc::GCHandle* handle) noexcept {
-    handle->finished();
-    allocator->scheduleFinalization(*handle);
+extern "C" void Kotlin_rust_gc_onFinish(gcScheduler::GCScheduler* scheduler, int64_t epoch, size_t keptBytes) noexcept {
+    scheduler->onGCFinish(epoch, keptBytes);
 }
 
 gc::GC::GC(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
@@ -134,7 +107,6 @@ void gc::GC::WaitFinalizers(int64_t epoch) noexcept {
 }
 
 void gc::GC::onEpochFinalized(int64_t epoch) noexcept {
-    GCHandle::getByEpoch(epoch).finalizersDone();
     Kotlin_rust_gc_finalized(impl_->collector, epoch);
 }
 

@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 
@@ -22,12 +23,18 @@ public:
 
     class ThreadData : private Pinned {
     public:
+#ifdef KONAN_RUST_RUNTIME
+        struct Mutator;
+        ThreadData(Allocator& allocator, Mutator* embedded) noexcept;
+        // The registry has handed off this cache and owns its storage.
+        void detachMutator() noexcept { mutator_ = nullptr; }
+#else
         class Impl;
+        Impl& impl() noexcept { return *impl_; }
+#endif
 
         explicit ThreadData(Allocator& allocator) noexcept;
         ~ThreadData();
-
-        Impl& impl() noexcept { return *impl_; }
 
         ObjHeader* allocateObject(const TypeInfo* typeInfo) noexcept;
         ArrayHeader* allocateArray(const TypeInfo* typeInfo, uint32_t elements) noexcept;
@@ -40,7 +47,11 @@ public:
         void clearForTests() noexcept;
 
     private:
+#ifdef KONAN_RUST_RUNTIME
+        Mutator* mutator_;
+#else
         std::unique_ptr<Impl> impl_;
+#endif
     };
 
     Allocator() noexcept;
@@ -64,8 +75,19 @@ public:
     void configureMainThreadFinalizerProcessor(std::function<void(alloc::RunLoopFinalizerProcessorConfig&)> f) noexcept;
     bool mainThreadFinalizerProcessorAvailable() noexcept;
 
+#ifdef KONAN_RUST_RUNTIME
+    // Pinned for the lifetime of the collector. No allocator callbacks
+    // are required between the final suspension and the end of sweep.
+    struct RustHeap {
+        void* heap;
+        void* finalizers;
+        const std::atomic<bool>* mainAvailable;
+    };
+    RustHeap rustHeap() noexcept;
+#else
     void sweep(gc::GCHandle gcHandle) noexcept;
     void scheduleFinalization(gc::GCHandle gcHandle) noexcept;
+#endif
 
 private:
     std::unique_ptr<Impl> impl_;

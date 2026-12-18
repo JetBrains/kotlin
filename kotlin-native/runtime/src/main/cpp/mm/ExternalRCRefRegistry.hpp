@@ -47,8 +47,19 @@ namespace kotlin::mm {
 //   into the head
 // * During roots list traversal all refs to the left are either marked or inserted into the mark queue.
 class ExternalRCRefRegistry : private Pinned {
+#ifdef KONAN_RUST_RUNTIME
+    // Rust serializes weak sweep with the diagnostic iterator. Producers
+    // still publish without acquiring the consumer lock.
+    struct Mutex {
+        std::atomic<bool> busy{false};
+        void lock() noexcept;
+        void unlock() noexcept;
+    };
+    static_assert(sizeof(Mutex) == sizeof(SpinLock) && alignof(Mutex) == alignof(SpinLock));
+#else
     // TODO: Consider using a real mutex.
     using Mutex = SpinLock;
+#endif
 
 public:
 #ifdef KONAN_RUST_RUNTIME
@@ -63,12 +74,8 @@ public:
     static_assert(alignof(Chain) == alignof(std::list<ExternalRCRefImpl>));
     static_assert(offsetof(Chain, last) == 8 && offsetof(Chain, pending) == 16);
 
-    struct WeakCounts {
-        uint64_t undisposed;
-        uint64_t alive;
-        uint64_t nulled;
-    };
-    WeakCounts processWeaks() noexcept;
+    const Chain* storage() const noexcept { return &all_; }
+    std::atomic<bool>* consumerLock() noexcept { return &mutex_.busy; }
     ExternalRCRefImpl* rootsHead() noexcept { return &rootsHead_; }
     ExternalRCRefImpl* rootsTail() noexcept { return &rootsTail_; }
     using Storage = Chain;

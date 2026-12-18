@@ -3,6 +3,9 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+#include <sched.h>
+
+#include "CallsChecker.hpp"
 #include "CrashHandler.hpp"
 #include "Exceptions.h"
 #include "Logging.hpp"
@@ -63,6 +66,12 @@ extern "C" void Kotlin_Rust_workerCleanup(KInt id) noexcept {
 
 extern "C" uintptr_t Kotlin_Rust_threadId() noexcept {
     return konan::currentThreadId();
+}
+
+// Like RWSpinLock::yield, a contended scheduling request can give up its
+// time slice while runnable. The ticket holder never waits for collection.
+extern "C" NO_EXTERNAL_CALLS_CHECK NO_INLINE void Kotlin_Rust_yieldWhileScheduling() noexcept {
+    sched_yield();
 }
 
 static_assert(internal::FILE_NOT_INITIALIZED == 0 && internal::FILE_BEING_INITIALIZED == 1 &&

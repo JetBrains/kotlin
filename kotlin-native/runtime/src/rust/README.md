@@ -90,14 +90,20 @@ accesses Kotlin roots. Sleepers register and recheck the request so the
 collector can skip notification if no thread has parked. The spin budget
 trades some CPU time for lower wakeup latency on short pauses.
 
-[Thread registration](gc/roots/threads.rs) gives the collector a dense array
-of 64-byte descriptors. Each stores the addresses of the thread's state,
-current shadow stack, TLS span, allocator cache and root queues. A thread
-registers in native state and participates in the suspension handshake before
-entering Kotlin. Detachment holds the Rust registry lock through destruction
-so root publication and page handoff finish before the next snapshot or cache
-reset. Attaching and detaching take the shared runtime registry lock first.
-The collector only needs the Rust lock. The array grows on registration.
+[Thread registration](gc/roots/threads.rs) allocates the mutator's page cache,
+its table index and the pinned runtime node together. A thread joins in native
+state before it can enter Kotlin. The collector walks a dense table of 56-byte
+descriptors containing pointers to the state word, shadow stack, TLS span,
+cache and root queues. Detachment moves at most one descriptor and repairs
+the moved thread's index without touching its private cache. The registry
+lock covers page handoff and destruction, including the publication of pending
+roots. Detachment works from the supplied handle even after TLS teardown.
+
+The collector holds this same lock from the first suspension handshake
+through root capture. In the usual concurrent path it also keeps the table
+pinned from the second handshake through cache reset. Threads that have
+acquired no pages since the previous reset skip clearing their page arrays.
+The table grows only on registration.
 
 [Root capture](gc/roots.rs) borrows frames and TLS only under the registry
 lock. It copies at most 512 heap references onto the collector's stack and
@@ -113,6 +119,27 @@ with a release compare-and-exchange. The marker and memory dumper acquire a
 head pointer and traverse immutable blocks. Slot contents can still change
 while marking, so the marker loads them atomically. No published block is
 freed before exclusive teardown.
+
+### Heap access and collection statistics
+
+[The collector lock](gc/lock.rs) excludes memory dumps from every phase of
+collection through finalizer submission. A dump that cannot claim the lock
+and suspension immediately enters native state before waiting. Once it
+owns both, it restores runnable state and waits for every other thread.
+A failed write still releases the suspension and lock.
+
+[GC statistics](gc/stats.rs) track the active epoch and the last completed
+epoch in atomic fields. Writers reserve an odd generation for updates to
+multiple fields and publish an even generation afterward. Readers copy and
+validate the generation before calling the Kotlin builder. The collector
+knows which pause is active and publishes each timestamp directly with a
+release store. Readers acquire timestamps in reverse order so that a later
+event implies all its predecessors.
+Stage timers run only when GC debug logging is enabled.
+
+The collector publishes the finished record before waking collection
+waiters. Finalizer completion can add a cleanup timestamp to the record.
+A late completion for an evicted epoch cannot update a newer collection.
 
 ### Scheduling and finalization
 
@@ -180,10 +207,13 @@ unresolved symbols to a final executable.
   memory operations.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
-and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still owns
-thread objects and their attachment, the runtime GC lock, statistics and
-logging. It connects the scheduler to configuration, the clock, app state and
-GC entry points. It also provides Kotlin finalizer hooks, extra-cell destruction,
+and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still maintains
+the current thread's TLS pointer and constructs and destroys the shared
+`ThreadData` members in place. It supplies the heap dump writer, clock,
+logging, compatibility handles for GC statistics and scheduler entry points.
+The collector borrows the heap and root registries once at startup and then
+runs marking, weak processing, sweeping and queue submission directly in Rust.
+C++ also provides Kotlin finalizer hooks, extra-cell destruction,
 Objective-C association release, autorelease pools, run-loop sources and timers.
 Other shared services include worker execution, exception handling, stack
 traces, Swift integration and some library functions.
@@ -207,6 +237,7 @@ building the distribution.
 bash kotlin-native/runtime/tests/rust/check.sh
 bash kotlin-native/runtime/tests/rust/check.sh --benchmark-cms
 bash kotlin-native/runtime/tests/rust/check.sh --benchmark
+bash kotlin-native/runtime/tests/rust/check-dump.sh
 bash kotlin-native/runtime/tests/rust/check-finalizers.sh
 ```
 
@@ -223,6 +254,18 @@ runs it with debug assertions and external-call state checking. With
 `--benchmark` it measures 100 explicit collections after three warmups
 at each of 1, 8 and 32 parked workers. `collect_p50_ns` measures wall time
 inside `GC.collect()`, including the wait for regular finalization.
+
+The [statistics test](../../tests/rust/GCStatistics.kt) runs four readers
+of `GC.lastGCInfo` during 64 collections. It checks epoch ordering, pause
+timestamps, mark and sweep counts, stable roots and cleanup. The default
+script includes checked and stop-the-world Rust builds. The checked run
+forces a mutator assist with debug logging enabled and checks the resulting
+GC log. With `--benchmark`, the test reports the cost of reading a complete
+Kotlin snapshot over 15 batches of 1,000 reads after three warmup batches.
+
+The [heap dump test](../../tests/rust/check-dump.sh) races dumps with
+collection and worker turnover in checked and optimized builds. It uses
+Python 3 to enforce a timeout and count 32 dump headers in a temporary file.
 
 The [Apple finalizer probe](../../tests/rust/check-finalizers.sh) uses
 Xcode command line tools and cinterop on macOS. It checks Objective-C

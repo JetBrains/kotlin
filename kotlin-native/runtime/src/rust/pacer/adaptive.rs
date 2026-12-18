@@ -52,14 +52,30 @@ pub(crate) fn next_timeout_us() -> Option<u64> {
     unsafe { owner.as_ref().map(Adaptive::poll_timer) }
 }
 
+#[cfg(not(test))]
+extern "C" {
+    fn Kotlin_Rust_yieldWhileScheduling();
+}
+
 // The low bits of the heap state already coalesce allocation reports.
 // Serialize only scheduling and epoch completion, never ordinary reports.
 // The callback only requests a ticket and must not wait for collection.
 fn reserve(pending: &AtomicI64) -> i64 {
+    let mut spins = 32;
     let mut epoch = pending.load(Acquire);
     loop {
         if epoch == BUSY {
-            crate::runtime::yield_thread();
+            if spins > 0 {
+                core::hint::spin_loop();
+                spins -= 1;
+            } else {
+                #[cfg(not(test))]
+                unsafe {
+                    Kotlin_Rust_yieldWhileScheduling();
+                }
+                #[cfg(test)]
+                std::thread::yield_now();
+            }
             epoch = pending.load(Acquire);
         } else {
             match pending.compare_exchange_weak(epoch, BUSY, Acquire, Acquire) {

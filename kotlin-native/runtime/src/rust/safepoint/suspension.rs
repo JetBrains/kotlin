@@ -96,10 +96,14 @@ extern "C" fn Kotlin_Rust_trySuspendThreads(reason: *mut u8) -> bool {
     false
 }
 
-// The collector runs on an unregistered thread. Its request competes with
-// memory dumps and other runtime clients through exactly the same state.
-pub(crate) fn request_from_collector(reason: &'static CStr) {
-    while !Kotlin_Rust_trySuspendThreads(reason.as_ptr().cast_mut().cast()) {
+pub(crate) fn try_request(reason: &'static CStr) -> bool {
+    Kotlin_Rust_trySuspendThreads(reason.as_ptr().cast_mut().cast())
+}
+
+// Only an unregistered or native thread may wait here. A runnable thread
+// could itself be preventing the current suspension from completing.
+pub(crate) fn request_from_native(reason: &'static CStr) {
+    while !try_request(reason) {
         SUSPENSION.wait(park_for_suspension);
     }
 }
@@ -152,7 +156,7 @@ mod tests {
         assert!(Kotlin_Rust_trySuspendThreads(dump));
         thread::scope(|scope| {
             let collector = scope.spawn(|| {
-                request_from_collector(collection);
+                request_from_native(collection);
                 assert_eq!(
                     Kotlin_Rust_suspensionReason(),
                     collection.as_ptr().cast_mut().cast()

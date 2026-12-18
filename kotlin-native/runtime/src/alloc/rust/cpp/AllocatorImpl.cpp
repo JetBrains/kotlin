@@ -33,7 +33,6 @@ extern "C" void Kotlin_RustFinalizers_Start(Finalizers*) noexcept;
 extern "C" void Kotlin_RustFinalizers_Stop(Finalizers*) noexcept;
 extern "C" void Kotlin_RustFinalizers_Clear(Finalizers*) noexcept;
 extern "C" bool Kotlin_RustFinalizers_Running(Finalizers*) noexcept;
-extern "C" void Kotlin_RustFinalizers_Schedule(Finalizers*, int64_t epoch, bool mainAvailable) noexcept;
 extern "C" void Kotlin_RustFinalizers_Drain(Queue*, uint64_t limit, bool main) noexcept;
 #if KONAN_HAS_FOUNDATION_FRAMEWORK
 extern "C" void Kotlin_RustFinalizers_Ready(Finalizers*) noexcept;
@@ -87,14 +86,7 @@ struct FinalizerPlatform : private Pinned {
 // Opaque handles to the allocator in rust/heap.rs. The C++ side constructs
 // Kotlin objects and supplies the runtime callbacks.
 struct Heap;
-struct Mutator;
-struct SweepResult {
-    uint64_t kept;
-    size_t bytes;
-    uint64_t swept;
-    uint64_t extraMarks;
-    uint64_t pending;
-};
+using Mutator = alloc::Allocator::ThreadData::Mutator;
 using Visit = void(void*, uint8_t*) noexcept;
 
 extern "C" Heap* Kotlin_RustHeap_Create(void (*notify)(size_t) noexcept) noexcept;
@@ -107,13 +99,10 @@ extern "C" void Kotlin_RustHeap_ResetMutator(Mutator*) noexcept;
 extern "C" uint8_t* Kotlin_RustHeap_Allocate(Mutator*, size_t bytes, bool extra) noexcept;
 extern "C" void Kotlin_RustHeap_Visit(const Heap*, bool extra, void* context, Visit* visit) noexcept;
 extern "C" void Kotlin_RustHeap_Prepare(Heap*) noexcept;
-extern "C" SweepResult Kotlin_RustHeap_Sweep(Heap*, bool objcDisposeOnMain, Finalizers*) noexcept;
-extern "C" SweepResult Kotlin_RustHeap_SweepExtra(Heap*) noexcept;
 
 static_assert(kObjectAlignment == sizeof(void*) && sizeof(void*) == 8);
 static_assert(alignof(ExtraCell) <= kObjectAlignment && sizeof(ExtraCell) <= 2048);
 
-static_assert(sizeof(SweepResult) == 40 && offsetof(SweepResult, pending) == 32);
 static_assert(offsetof(ExtraCell, next_) == 0 && offsetof(ExtraCell, data_) == sizeof(void*));
 static_assert(Extra::WEAK_REF_TAG == 1 && TF_HAS_FINALIZER == (1 << 6));
 static_assert(Extra::FLAGS_IN_FINALIZER_QUEUE == 2 && Extra::FLAGS_SWEEPABLE == 3);
@@ -183,29 +172,25 @@ public:
     // Keep storage alive until the finalizer processor has joined its thread.
     const std::unique_ptr<Heap, decltype(&Kotlin_RustHeap_Destroy)> heap{
             Kotlin_RustHeap_Create(OnMemoryAllocation), Kotlin_RustHeap_Destroy};
-    uint64_t pendingCount = 0;
     FinalizerPlatform finalizers;
 };
 
-class alloc::Allocator::ThreadData::Impl : private Pinned {
-public:
-    explicit Impl(Heap* heap) noexcept : mutator(Kotlin_RustHeap_CreateMutator(heap)) {}
-    ~Impl() { Kotlin_RustHeap_DestroyMutator(mutator); }
+static_assert(sizeof(alloc::Allocator::ThreadData) == sizeof(void*));
 
-    Mutator* const mutator;
-};
+alloc::Allocator::ThreadData::ThreadData(Allocator& allocator) noexcept : ThreadData(allocator, nullptr) {}
 
-extern "C" void* Kotlin_RustHeap_GetMutator(alloc::Allocator::ThreadData* allocator) noexcept {
-    return allocator->impl().mutator;
+alloc::Allocator::ThreadData::ThreadData(Allocator& allocator, Mutator* embedded) noexcept :
+    mutator_(embedded ? embedded : Kotlin_RustHeap_CreateMutator(allocator.impl().heap.get())) {}
+
+alloc::Allocator::ThreadData::~ThreadData() {
+    // Registered threads detach their embedded cache first. Standalone
+    // ThreadData (e.g. runtime tests) owns a separately allocated mutator.
+    if (mutator_) Kotlin_RustHeap_DestroyMutator(mutator_);
 }
-
-alloc::Allocator::ThreadData::ThreadData(Allocator& allocator) noexcept : impl_(std::make_unique<Impl>(allocator.impl().heap.get())) {}
-
-alloc::Allocator::ThreadData::~ThreadData() = default;
 
 PERFORMANCE_INLINE ObjHeader* alloc::Allocator::ThreadData::allocateObject(const TypeInfo* typeInfo) noexcept {
     auto descriptor = Object::descriptorFrom(typeInfo);
-    auto* heapObject = descriptor.construct(Kotlin_RustHeap_Allocate(impl_->mutator, descriptor.size(), false));
+    auto* heapObject = descriptor.construct(Kotlin_RustHeap_Allocate(mutator_, descriptor.size(), false));
     auto* object = heapObject->object();
     if (typeInfo->flags_ & TF_HAS_FINALIZER) {
         auto& extra = allocateExtraObjectData(object, typeInfo);
@@ -218,7 +203,7 @@ PERFORMANCE_INLINE ObjHeader* alloc::Allocator::ThreadData::allocateObject(const
 
 PERFORMANCE_INLINE ArrayHeader* alloc::Allocator::ThreadData::allocateArray(const TypeInfo* typeInfo, uint32_t elements) noexcept {
     auto descriptor = Array::descriptorFrom(typeInfo, elements);
-    auto* heapArray = descriptor.construct(Kotlin_RustHeap_Allocate(impl_->mutator, descriptor.size(), false));
+    auto* heapArray = descriptor.construct(Kotlin_RustHeap_Allocate(mutator_, descriptor.size(), false));
     auto* array = heapArray->array();
     array->typeInfoOrMeta_ = const_cast<TypeInfo*>(typeInfo);
     array->count_ = elements;
@@ -226,7 +211,7 @@ PERFORMANCE_INLINE ArrayHeader* alloc::Allocator::ThreadData::allocateArray(cons
 }
 
 mm::ExtraObjectData& alloc::Allocator::ThreadData::allocateExtraObjectData(ObjHeader* object, const TypeInfo* typeInfo) noexcept {
-    auto* cell = new (Kotlin_RustHeap_Allocate(impl_->mutator, sizeof(ExtraCell), true)) ExtraCell;
+    auto* cell = new (Kotlin_RustHeap_Allocate(mutator_, sizeof(ExtraCell), true)) ExtraCell;
     return *new (cell->data_) Extra(object, typeInfo);
 }
 
@@ -235,7 +220,7 @@ void alloc::Allocator::ThreadData::destroyUnattachedExtraObjectData(mm::ExtraObj
 }
 
 void alloc::Allocator::ThreadData::prepareForGC() noexcept {
-    Kotlin_RustHeap_ResetMutator(impl_->mutator);
+    Kotlin_RustHeap_ResetMutator(mutator_);
 }
 
 void alloc::Allocator::ThreadData::clearForTests() noexcept {
@@ -254,7 +239,6 @@ void alloc::Allocator::prepareForGC() noexcept {
 
 void alloc::Allocator::clearForTests() noexcept {
     stopFinalizerThreadIfRunning();
-    impl_->pendingCount = 0;
     Kotlin_RustFinalizers_Clear(impl_->finalizers.ctx);
     Kotlin_RustHeap_Clear(impl_->heap.get());
 }
@@ -302,26 +286,12 @@ bool alloc::Allocator::mainThreadFinalizerProcessorAvailable() noexcept {
 #endif
 }
 
-void alloc::Allocator::sweep(gc::GCHandle gcHandle) noexcept {
-    RuntimeAssert(impl_->pendingCount == 0, "Previous finalizers were not scheduled");
-    {
-        auto stats = gcHandle.sweep();
-        auto result = Kotlin_RustHeap_Sweep(impl_->heap.get(), compiler::objcDisposeOnMain(), impl_->finalizers.ctx);
-        stats.addKeptObjects(result.kept, result.bytes);
-        stats.addSweptObjects(result.swept);
-        stats.addMarkedObjects(result.extraMarks);
-        impl_->pendingCount = result.pending;
-    }
-    // Ordinary objects may still need their metadata until the first sweep completes.
-    auto stats = gcHandle.sweepExtraObjects();
-    auto result = Kotlin_RustHeap_SweepExtra(impl_->heap.get());
-    stats.addCounts(result.swept, result.kept, result.bytes);
-}
-
-void alloc::Allocator::scheduleFinalization(gc::GCHandle gcHandle) noexcept {
-    gcHandle.finalizersScheduled(impl_->pendingCount);
-    impl_->pendingCount = 0;
-    Kotlin_RustFinalizers_Schedule(impl_->finalizers.ctx, gcHandle.getEpoch(), mainThreadFinalizerProcessorAvailable());
+alloc::Allocator::RustHeap alloc::Allocator::rustHeap() noexcept {
+#if KONAN_HAS_FOUNDATION_FRAMEWORK
+    return {impl_->heap.get(), impl_->finalizers.ctx, &impl_->finalizers.available};
+#else
+    return {impl_->heap.get(), impl_->finalizers.ctx, nullptr};
+#endif
 }
 
 void alloc::initObjectPool() noexcept {}

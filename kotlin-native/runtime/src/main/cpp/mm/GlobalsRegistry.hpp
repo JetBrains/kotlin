@@ -83,6 +83,7 @@ public:
     };
 
     Iterable LockForIter() noexcept { return {head_.load(std::memory_order_acquire)}; }
+    const std::atomic<Block*>* publishedBlocks() const noexcept { return &head_; }
     void ClearForTests() noexcept;
 #else
     class ThreadQueue : public MultiSourceQueue<ObjHeader**, Mutex>::Producer {

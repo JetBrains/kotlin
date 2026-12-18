@@ -15,7 +15,7 @@
 //! - Visit and clear require exclusive access (no mutators or collector).
 //! - Callbacks do not unwind, allocate in this heap or reach a Kotlin safepoint.
 
-mod finalizers;
+pub(crate) mod finalizers;
 pub(crate) mod sweep;
 
 use core::ffi::c_void;
@@ -66,10 +66,25 @@ pub struct Heap {
     notify: extern "C" fn(usize),
 }
 
+// Put the indexed allocation fast path at offset zero. The two words
+// checked during the final pause are adjacent even for idle mutators.
+#[repr(C)]
 pub struct Mutator {
-    heap: *const Heap,
     pages: [*mut Page; CLASSES],
+    heap: *const Heap,
     pending: usize,
+    has_cached_pages: bool,
+}
+
+impl Mutator {
+    pub(crate) fn new(heap: *const Heap) -> Self {
+        Self {
+            heap,
+            pages: [null_mut(); CLASSES],
+            pending: 0,
+            has_cached_pages: false,
+        }
+    }
 }
 
 const _: () = assert!(size_of::<usize>() == 8 && size_of::<Run>() == 16);
@@ -123,27 +138,40 @@ pub unsafe extern "C" fn create_mutator(heap: *const Heap) -> *mut Mutator {
 
 #[export_name = "Kotlin_RustHeap_DestroyMutator"]
 pub unsafe extern "C" fn destroy_mutator(mutator: *mut Mutator) {
+    handoff_mutator(&*mutator);
+    free(mutator.cast());
+}
+
+pub(crate) unsafe fn handoff_mutator(mutator: &Mutator) {
     // ThreadRegistry serializes detachment with reset_mutator, so we never
     // hand off an unswept page. A concurrent detach can replace our handoff,
     // but both pages stay on the heap list.
-    let heap = &*(*mutator).heap;
-    for (slot, &page) in heap.handoff.iter().zip(&(*mutator).pages) {
-        if !page.is_null() && ((*page).cursor != (*page).run.end || !(*page).run.next.is_null()) {
-            slot.store(page, Ordering::Release);
+    let heap = &*mutator.heap;
+    if mutator.has_cached_pages {
+        for (slot, &page) in heap.handoff.iter().zip(&mutator.pages) {
+            if !page.is_null() && ((*page).cursor != (*page).run.end || !(*page).run.next.is_null())
+            {
+                slot.store(page, Ordering::Release);
+            }
         }
     }
     // Never call the scheduler while unregistering in native state.
-    if (*mutator).pending != 0 {
-        heap.deferred
-            .fetch_add((*mutator).pending, Ordering::Relaxed);
+    if mutator.pending != 0 {
+        heap.deferred.fetch_add(mutator.pending, Ordering::Relaxed);
     }
-    free(mutator.cast());
 }
 
 #[export_name = "Kotlin_RustHeap_ResetMutator"]
 pub unsafe extern "C" fn reset_mutator(mutator: &mut Mutator) {
-    mutator.pages = [null_mut(); CLASSES];
-    mutator.pending = 0;
+    // Reporting clears pending without releasing pages. Conversely a
+    // dedicated large allocation leaves pending bytes but no cached page.
+    if mutator.has_cached_pages {
+        mutator.pages = [null_mut(); CLASSES];
+        mutator.has_cached_pages = false;
+    }
+    if mutator.pending != 0 {
+        mutator.pending = 0;
+    }
 }
 
 #[export_name = "Kotlin_RustHeap_ReservedBytes"]
@@ -227,6 +255,7 @@ unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Pag
     if page.is_null() || (*page).run.next.is_null() {
         page = acquire_page(heap, class, stride);
         *cache = page;
+        mutator.has_cached_pages = true;
     }
     if (*page).cursor == (*page).run.end {
         // Fresh pages and the unconsumed portion of a handed-off run are
@@ -524,6 +553,42 @@ mod tests {
         let mut found = Slots::new();
         visit(heap, extra, (&raw mut found).cast(), record);
         found
+    }
+
+    #[test]
+    fn reset_releases_pages_even_at_the_reporting_boundary() {
+        unsafe {
+            let heap = create(ignore);
+            let thread = create_mutator(heap);
+            let cache = &mut *thread;
+            for _ in 0..REPORT_BYTES / 32 {
+                allocate(cache, 32, false);
+            }
+            assert_eq!(cache.pending, 0);
+            assert!(cache.has_cached_pages);
+            assert!(!cache.pages[size_class(32).0].is_null());
+            reset_mutator(cache);
+            assert!(!cache.has_cached_pages);
+            assert!(cache.pages.iter().all(|page| page.is_null()));
+            destroy_mutator(thread);
+            destroy(heap);
+        }
+    }
+
+    #[test]
+    fn reset_clears_pending_bytes_for_large_allocations_without_a_cached_page() {
+        unsafe {
+            let heap = create(ignore);
+            let thread = create_mutator(heap);
+            let cache = &mut *thread;
+            allocate(cache, MAX_SMALL + 8, false);
+            assert_eq!(cache.pending, MAX_SMALL + 8);
+            assert!(!cache.has_cached_pages);
+            reset_mutator(cache);
+            assert_eq!(cache.pending, 0);
+            destroy_mutator(thread);
+            destroy(heap);
+        }
     }
 
     #[test]

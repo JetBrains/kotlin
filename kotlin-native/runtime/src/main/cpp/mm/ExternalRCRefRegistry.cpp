@@ -8,8 +8,6 @@
 #include "mm/GlobalData.hpp"
 #ifdef KONAN_RUST_RUNTIME
 #include <new>
-
-#include "gc/GCStatistics.hpp"
 #endif
 
 using namespace kotlin;
@@ -22,7 +20,8 @@ mm::ExternalRCRefRegistry& mm::ExternalRCRefRegistry::instance() noexcept {
 #ifdef KONAN_RUST_RUNTIME
 extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAllocate(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
 extern "C" void Kotlin_Rust_rcPublish(mm::ExternalRCRefRegistry::Chain* all, mm::ExternalRCRefRegistry::Chain* queue) noexcept;
-extern "C" mm::ExternalRCRefRegistry::WeakCounts Kotlin_Rust_rcSweep(mm::ExternalRCRefRegistry::Chain* all) noexcept;
+extern "C" void Kotlin_Rust_rcLock(std::atomic<bool>* busy) noexcept;
+extern "C" void Kotlin_Rust_rcUnlock(std::atomic<bool>* busy) noexcept;
 extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcBegin(mm::ExternalRCRefRegistry::Chain* all) noexcept;
 extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAdvance(mm::ExternalRCRefImpl* entry) noexcept;
 extern "C" void Kotlin_Rust_rcClear(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
@@ -52,16 +51,12 @@ void mm::ExternalRCRefRegistry::publish(Chain& chain) noexcept {
     Kotlin_Rust_rcPublish(&all_, &chain);
 }
 
-mm::ExternalRCRefRegistry::WeakCounts mm::ExternalRCRefRegistry::processWeaks() noexcept {
-    // Exclude other consumers (lockForIter), never publishers.
-    std::unique_lock lock(mutex_);
-    return Kotlin_Rust_rcSweep(&all_);
+void mm::ExternalRCRefRegistry::Mutex::lock() noexcept {
+    Kotlin_Rust_rcLock(&busy);
 }
 
-extern "C" void Kotlin_rust_gc_processWeaks(gc::GCHandle* handle) noexcept {
-    auto scope = handle->processWeaks();
-    auto counts = mm::ExternalRCRefRegistry::instance().processWeaks();
-    scope.addCounts(counts.undisposed, counts.alive, counts.nulled);
+void mm::ExternalRCRefRegistry::Mutex::unlock() noexcept {
+    Kotlin_Rust_rcUnlock(&busy);
 }
 
 mm::ExternalRCRefRegistry::Iterator mm::ExternalRCRefRegistry::Iterable::begin() noexcept {

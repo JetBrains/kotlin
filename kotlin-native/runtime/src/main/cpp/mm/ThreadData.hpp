@@ -28,12 +28,20 @@ namespace mm {
 // Pin it in memory to prevent accidental copying.
 class ThreadData final : private Pinned {
 public:
+#ifdef KONAN_RUST_RUNTIME
+    explicit ThreadData(uintptr_t threadId, alloc::Allocator::ThreadData::Mutator* embedded = nullptr) noexcept :
+#else
     explicit ThreadData(uintptr_t threadId) noexcept :
+#endif
         threadId_(threadId),
         globalsThreadQueue_(GlobalsRegistry::Instance()),
         externalRCRefRegistry_(ExternalRCRefRegistry::instance()),
         gcScheduler_(GlobalData::Instance().gcScheduler(), *this),
+#ifdef KONAN_RUST_RUNTIME
+        allocator_(GlobalData::Instance().allocator(), embedded),
+#else
         allocator_(GlobalData::Instance().allocator()),
+#endif
         gc_(GlobalData::Instance().gc(), *this),
         suspensionData_(ThreadState::kNative, *this) {}
 

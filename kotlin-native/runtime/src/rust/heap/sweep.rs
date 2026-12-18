@@ -7,9 +7,7 @@
 //! no mutator can access a dead object, but the previous epoch's finalizer
 //! can still own its body. Queue links are private until both sweeps finish.
 
-use super::finalizers::Queue;
-#[cfg(not(test))]
-use super::finalizers::{Finalizers, Queues};
+use super::finalizers::{Queue, Queues};
 use super::{Heap, KeptStats};
 use crate::{ArrayHeader, KRef, TypeInfo};
 use core::mem::size_of;
@@ -99,28 +97,24 @@ pub(super) unsafe fn finalize(cell: KRef) {
     );
 }
 
-#[cfg(not(test))]
 #[derive(Default)]
-#[repr(C)]
-struct SweepResult {
-    kept: u64,
-    bytes: usize,
-    swept: u64,
-    extra_marks: u64,
-    pending: u64,
-}
-
-#[derive(Default)]
-struct SweepStats {
-    kept: u64,
-    bytes: usize,
-    swept: u64,
-    extra_marks: u64,
+pub(crate) struct SweepStats {
+    pub(crate) kept: u64,
+    pub(crate) bytes: usize,
+    pub(crate) swept: u64,
+    pub(crate) extra_marks: u64,
     regular: Queue,
     main: Queue,
 }
 
 impl SweepStats {
+    pub(crate) fn into_queues(self) -> Queues {
+        Queues {
+            regular: self.regular,
+            main: self.main,
+        }
+    }
+
     // Called only for an unmarked heap object with installed metadata.
     unsafe fn retain(
         &mut self,
@@ -196,7 +190,7 @@ unsafe fn allocated_size(object: KRef, size: i32) -> usize {
     WORD + ((payload + WORD - 1) & !(WORD - 1))
 }
 
-unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
+pub(crate) unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
     let mut result = SweepStats::default();
     let mut batch = KeptStats::default();
     super::sweep(
@@ -211,36 +205,15 @@ unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
     result
 }
 
-#[cfg(not(test))]
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustHeap_Sweep(
-    heap: &Heap,
-    on_main: bool,
-    finalizers: &Finalizers,
-) -> SweepResult {
-    let stats = sweep_heap(heap, on_main);
-    let pending = finalizers.submit(Queues {
-        regular: stats.regular,
-        main: stats.main,
-    });
-    SweepResult {
-        kept: stats.kept,
-        bytes: stats.bytes,
-        swept: stats.swept,
-        extra_marks: stats.extra_marks,
-        pending,
-    }
-}
-
-#[cfg(not(test))]
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustHeap_SweepExtra(heap: &Heap) -> SweepResult {
-    let mut result = SweepResult::default();
+// Only after ordinary sweep can an extra cell lose its last owner.
+pub(crate) unsafe fn sweep_extra(heap: &Heap) -> SweepStats {
+    let mut result = SweepStats::default();
     super::sweep(
         heap,
         true,
         |cell, _| {
             if flags(cell.add(WORD)).load(Acquire) & SWEEPABLE != 0 {
+                #[cfg(not(test))]
                 Kotlin_Rust_destroyExtraCell(cell);
                 result.swept += 1;
                 return false;

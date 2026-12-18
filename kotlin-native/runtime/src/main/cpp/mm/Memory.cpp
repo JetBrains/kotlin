@@ -236,8 +236,20 @@ extern "C" void Kotlin_native_internal_GC_schedule(ObjHeader*) {
     mm::GlobalData::Instance().gcScheduler().schedule();
 }
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_rust_gc_dump(
+        mm::ThreadData* thread, const std::atomic<ThreadState>* state, int fd, bool omitPrimitiveArrayPayloads,
+        bool (*dump)(int, bool) noexcept) noexcept;
+#endif
+
 extern "C" RUNTIME_NOTHROW bool Kotlin_native_runtime_Debugging_dumpMemoryWithOptions(
         ObjHeader*, int fd, bool omitPrimitiveArrayPayloads) {
+#ifdef KONAN_RUST_RUNTIME
+    auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
+    AssertThreadState(thread, ThreadState::kRunnable);
+    CallsCheckerIgnoreGuard ignoreGuard;
+    return Kotlin_rust_gc_dump(thread, thread->suspensionData().stateAddress(), fd, omitPrimitiveArrayPayloads, mm::DumpMemory);
+#else
     auto mainGCLock = mm::GlobalData::Instance().gc().gcLock();
 
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();
@@ -250,6 +262,7 @@ extern "C" RUNTIME_NOTHROW bool Kotlin_native_runtime_Debugging_dumpMemoryWithOp
     bool success = mm::DumpMemory(fd, omitPrimitiveArrayPayloads);
     mm::ResumeThreads();
     return success;
+#endif
 }
 
 extern "C" void Kotlin_native_internal_GC_setTuneThreshold(ObjHeader*, KBoolean value) {

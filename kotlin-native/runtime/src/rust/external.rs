@@ -13,7 +13,7 @@ use crate::gc::{link, TAG_MASK};
 use core::cell::UnsafeCell;
 use core::mem::{size_of, MaybeUninit};
 use core::ptr::{self, null_mut};
-use core::sync::atomic::{AtomicI32, AtomicPtr, AtomicUsize, Ordering::*};
+use core::sync::atomic::{AtomicBool, AtomicI32, AtomicPtr, AtomicUsize, Ordering::*};
 
 extern "C" {
     fn malloc(size: usize) -> *mut u8;
@@ -61,12 +61,11 @@ unsafe impl Sync for Chain {}
 
 const _: () = assert!(size_of::<Entry>() == 32 && size_of::<Chain>() == 24);
 
-#[repr(C)]
 #[derive(Default)]
-struct WeakCounts {
-    undisposed: u64,
-    alive: u64,
-    nulled: u64,
+pub(crate) struct WeakCounts {
+    pub(crate) undisposed: u64,
+    pub(crate) alive: u64,
+    pub(crate) nulled: u64,
 }
 
 impl Chain {
@@ -156,8 +155,30 @@ pub(crate) unsafe extern "C" fn Kotlin_Rust_rcPublish(all: &Chain, queue: &mut C
     }
 }
 
+// Only diagnostic iterators compete with weak sweep. No mutator needs
+// this lock to publish references, even when the collector is suspended.
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcSweep(chain: &Chain) -> WeakCounts {
+extern "C" fn Kotlin_Rust_rcLock(busy: &AtomicBool) {
+    while busy.swap(true, Acquire) {
+        while busy.load(Relaxed) {
+            crate::runtime::yield_thread();
+        }
+    }
+}
+
+#[no_mangle]
+extern "C" fn Kotlin_Rust_rcUnlock(busy: &AtomicBool) {
+    busy.store(false, Release);
+}
+
+pub(crate) unsafe fn process_weaks(chain: &Chain, busy: &AtomicBool) -> WeakCounts {
+    Kotlin_Rust_rcLock(busy);
+    let counts = sweep(chain);
+    Kotlin_Rust_rcUnlock(busy);
+    counts
+}
+
+unsafe fn sweep(chain: &Chain) -> WeakCounts {
     let mut counts = WeakCounts::default();
     chain.visit(|node| {
         let object = node.object.load(Acquire);
@@ -379,6 +400,28 @@ mod tests {
     }
 
     #[test]
+    fn an_iterator_excludes_sweep_but_allows_publication() {
+        let mut all = Chain::default();
+        let busy = AtomicBool::new(false);
+        let entered = std::sync::Barrier::new(2);
+        Kotlin_Rust_rcLock(&busy);
+        std::thread::scope(|scope| unsafe {
+            let collector = scope.spawn(|| {
+                entered.wait();
+                process_weaks(&all, &busy)
+            });
+            entered.wait();
+            let mut queue = Chain::default();
+            Node::create(&mut queue, null_mut());
+            Kotlin_Rust_rcPublish(&all, &mut queue);
+            Kotlin_Rust_rcUnlock(&busy);
+            assert_eq!(collector.join().unwrap().undisposed, 1);
+            assert!(!busy.load(Relaxed));
+        });
+        unsafe { Kotlin_Rust_rcClear(&mut all) };
+    }
+
+    #[test]
     fn weak_sweep_handles_black_allocations_permanent_objects_and_repeated_clearing() {
         let mut chain = Chain::default();
         let live = [
@@ -397,10 +440,10 @@ mod tests {
             let nodes = refs.map(|p| Node::create(&mut chain, p));
             let white = Node::create(&mut chain, object(&dead[1]));
             Node::create(&mut chain, null_mut());
-            let first = Kotlin_Rust_rcSweep(&mut chain);
+            let first = sweep(&mut chain);
             assert_eq!((first.alive, first.nulled, first.undisposed), (3, 1, 1));
             assert!((*white).object.load(Relaxed).is_null());
-            let second = Kotlin_Rust_rcSweep(&mut chain);
+            let second = sweep(&mut chain);
             assert_eq!((second.alive, second.nulled, second.undisposed), (3, 0, 2));
             assert_eq!(nodes.map(|p| (*p).object.load(Relaxed)), refs);
             Kotlin_Rust_rcClear(&mut chain);
@@ -418,13 +461,13 @@ mod tests {
             let root = Node::create(&mut chain, ptr::dangling_mut());
             Kotlin_Rust_rcInsert(head.raw(), root);
             Kotlin_Rust_rcDispose(root);
-            let counts = Kotlin_Rust_rcSweep(&mut chain);
+            let counts = sweep(&mut chain);
             assert_eq!((counts.alive, counts.nulled, counts.undisposed), (0, 0, 0));
             assert_eq!(Kotlin_Rust_rcBegin(&chain), root);
             scan_roots(head.raw().cast(), tail.raw().cast(), |_| {
                 panic!("disposed root")
             });
-            Kotlin_Rust_rcSweep(&mut chain);
+            sweep(&mut chain);
             assert!(Kotlin_Rust_rcBegin(&chain).is_null());
         }
     }
@@ -443,7 +486,7 @@ mod tests {
             assert_eq!(Kotlin_Rust_rcBegin(&all), first);
             assert_eq!(Kotlin_Rust_rcAdvance(first), last);
             assert!(Kotlin_Rust_rcAdvance(last).is_null());
-            assert_eq!(Kotlin_Rust_rcSweep(&all).undisposed, 2);
+            assert_eq!(sweep(&all).undisposed, 2);
             Kotlin_Rust_rcDispose(first);
             Kotlin_Rust_rcDispose(last);
             assert!(Kotlin_Rust_rcBegin(&all).is_null());
@@ -471,10 +514,10 @@ mod tests {
                     });
                 }
                 while writers.load(Acquire) != 0 {
-                    Kotlin_Rust_rcSweep(&all);
+                    sweep(&all);
                 }
             });
-            assert_eq!(Kotlin_Rust_rcSweep(&all).undisposed, 4 * (4096 / 16));
+            assert_eq!(sweep(&all).undisposed, 4 * (4096 / 16));
             let mut cursor = Kotlin_Rust_rcBegin(&all);
             while !cursor.is_null() {
                 let next = Kotlin_Rust_rcAdvance(cursor);

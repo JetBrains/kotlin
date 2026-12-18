@@ -22,7 +22,7 @@ const SLOTS: usize = 64;
 
 // The C++ memory dump iterator shares these layouts (GlobalsRegistry.hpp).
 #[repr(C)]
-struct Block {
+pub(in super::super) struct Block {
     next: *mut Block,
     count: usize,
     slots: [MaybeUninit<*mut KRef>; SLOTS],
@@ -87,11 +87,7 @@ unsafe extern "C" fn Kotlin_Rust_freeGlobals(mut block: *mut Block) {
     }
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_scanGlobals(
-    work: &mut MarkStack,
-    mut block: *const Block,
-) -> u64 {
+pub(super) unsafe fn scan(work: &mut MarkStack, mut block: *const Block) -> u64 {
     let mut count = 0;
     while !block.is_null() {
         let slots = (*block).slots.as_ptr().cast();
@@ -149,7 +145,7 @@ mod tests {
             assert_eq!((*block).count, 1);
             assert_eq!((*(*block).next).count, SLOTS);
             let mut work = MarkStack::new(super::super::END);
-            assert_eq!(Kotlin_rust_gc_scanGlobals(&mut work, snapshot), 0);
+            assert_eq!(scan(&mut work, snapshot), 0);
             Kotlin_Rust_freeGlobals(head.load(Acquire));
         }
     }

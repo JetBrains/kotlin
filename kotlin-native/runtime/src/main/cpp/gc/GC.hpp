@@ -6,6 +6,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 
@@ -77,13 +78,22 @@ public:
     void WaitFinished(int64_t epoch) noexcept;
     void WaitFinalizers(int64_t epoch) noexcept;
 
+#ifndef KONAN_RUST_RUNTIME
     auto gcLock() noexcept { return std::unique_lock{gcLock_}; }
+#endif
 
     void onEpochFinalized(int64_t epoch) noexcept;
 
 private:
     std::unique_ptr<Impl> impl_;
+#ifdef KONAN_RUST_RUNTIME
+    // Keep GC and GlobalData layout compatible with shared runtime modules.
+    // The Rust collector owns the actual lock in gc/lock.rs.
+    using LockLayout = ThreadStateAware<std::mutex>;
+    alignas(LockLayout) [[maybe_unused]] std::byte padding_[sizeof(LockLayout)];
+#else
     ThreadStateAware<std::mutex> gcLock_{};
+#endif
 };
 
 void beforeHeapRefUpdate(mm::DirectRefAccessor ref, ObjHeader* value, bool loadAtomic) noexcept;

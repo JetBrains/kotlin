@@ -45,6 +45,7 @@ extern "C" {
 
     fn pthread_mutex_init(mutex: *mut u8, attr: *const u8) -> i32;
     fn pthread_mutex_destroy(mutex: *mut u8) -> i32;
+    fn pthread_mutex_trylock(mutex: *mut u8) -> i32;
     fn pthread_mutex_lock(mutex: *mut u8) -> i32;
     fn pthread_mutex_unlock(mutex: *mut u8) -> i32;
     fn pthread_cond_init(cond: *mut u8, attr: *const u8) -> i32;
@@ -72,6 +73,7 @@ extern "C" {
 
 #[cfg(not(target_vendor = "apple"))]
 const MONOTONIC: i32 = 1;
+const BUSY: i32 = 16;
 const TIMED_OUT: i32 = if cfg!(target_vendor = "apple") {
     60
 } else {
@@ -181,6 +183,19 @@ impl Mutex {
 
     pub(crate) fn lock(&self) -> Guard<'_> {
         unsafe { check(pthread_mutex_lock(self.0.raw())) };
+        self.guard()
+    }
+
+    fn try_lock(&self) -> Option<Guard<'_>> {
+        let status = unsafe { pthread_mutex_trylock(self.0.raw()) };
+        if status == BUSY {
+            return None;
+        }
+        check(status);
+        Some(self.guard())
+    }
+
+    fn guard(&self) -> Guard<'_> {
         Guard {
             mutex: self,
             _local: PhantomData,
@@ -286,6 +301,24 @@ impl StaticMutex {
             self.initialize();
         }
         self.mutex.lock()
+    }
+
+    // The C++ registry iterator owns its guard through std::unique_lock.
+    // Its constructor and destructor can cross the FFI boundary separately.
+    pub(crate) fn lock_raw(&'static self) {
+        core::mem::forget(self.lock());
+    }
+
+    /// Must pair exactly once with lock_raw on the acquiring thread.
+    pub(crate) unsafe fn unlock_raw(&'static self) {
+        drop(self.mutex.guard());
+    }
+
+    pub(crate) fn try_lock(&'static self) -> Option<Guard<'static>> {
+        if self.state.load(Acquire) != 2 {
+            self.initialize();
+        }
+        self.mutex.try_lock()
     }
 
     #[cold]

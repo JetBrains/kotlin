@@ -29,6 +29,30 @@ struct RustGCTest {
 
 } // namespace
 
+TYPED_TEST_P(TracingGCTest, DumpDuringCollection) {
+    RunInNewThread([](mm::ThreadData& thread) {
+        StackObjectHolder root(thread);
+        auto& gc = mm::GlobalData::Instance().gc();
+        auto epoch = gc.Schedule();
+        // The collector holds the lock and cannot finish suspending until
+        // this mutator publishes native state while waiting for the lock.
+        while (!mm::IsThreadSuspensionRequested()) {
+            std::this_thread::yield();
+        }
+        // A bad descriptor exercises cleanup after the dump takes its own
+        // pause. A later GC must still acquire the lock and scan our stack.
+        EXPECT_FALSE(Kotlin_native_runtime_Debugging_dumpMemoryWithOptions(nullptr, -1, true));
+        EXPECT_EQ(thread.state(), ThreadState::kRunnable);
+        EXPECT_FALSE(mm::IsThreadSuspensionRequested());
+        {
+            ThreadStateGuard guard(ThreadState::kNative);
+            gc.WaitFinalizers(epoch);
+        }
+        mm::GlobalData::Instance().gcScheduler().scheduleAndWaitFinalized();
+        EXPECT_THAT(Alive(thread), testing::UnorderedElementsAre(root.header()));
+    });
+}
+
 #ifdef KONAN_RUST_CMS
 TYPED_TEST_P(TracingGCTest, CoalesceRequestsUntilSnapshot) {
     RunInNewThread([](mm::ThreadData& thread) {
@@ -120,11 +144,11 @@ TYPED_TEST_P(TracingGCTest, ReleaseExternalRootsDuringConcurrentScan) {
 }
 
 REGISTER_TYPED_TEST_SUITE_WITH_LISTS(
-        TracingGCTest, TRACING_GC_TEST_LIST, CoalesceRequestsUntilSnapshot, ReplaceSnapshotEdgeAfterInitialPause,
+        TracingGCTest, TRACING_GC_TEST_LIST, DumpDuringCollection, CoalesceRequestsUntilSnapshot, ReplaceSnapshotEdgeAfterInitialPause,
         ReleaseExternalRootsDuringConcurrentScan);
 INSTANTIATE_TYPED_TEST_SUITE_P(RustCMS, TracingGCTest, RustGCTest);
 #else
-REGISTER_TYPED_TEST_SUITE_WITH_LISTS(TracingGCTest, TRACING_GC_TEST_LIST);
+REGISTER_TYPED_TEST_SUITE_WITH_LISTS(TracingGCTest, TRACING_GC_TEST_LIST, DumpDuringCollection);
 INSTANTIATE_TYPED_TEST_SUITE_P(Rust, TracingGCTest, RustGCTest);
 REGISTER_TYPED_TEST_SUITE_WITH_LISTS(STWMarkGCTest, STW_MARK_GC_TEST_LIST);
 INSTANTIATE_TYPED_TEST_SUITE_P(Rust, STWMarkGCTest, RustGCTest);
