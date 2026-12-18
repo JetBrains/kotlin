@@ -217,7 +217,7 @@ class KotlinTargetResourcesPublicationImplTests {
 
     private fun ProjectInternal.testMultipleApiCallsEmitDiagnostic(
         apiCall: (Unit) -> Unit,
-        diagnostic: ToolingDiagnosticFactory,
+        diagnostic: ToolingDiagnosticFactory<*>,
     ) {
         assertNoDiagnostics(diagnostic)
         apiCall(Unit)

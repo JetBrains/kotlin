@@ -6,7 +6,6 @@
 package org.jetbrains.kotlin.gradle.plugin.diagnostics
 
 import org.gradle.api.Project
-import org.gradle.api.logging.Logger
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
@@ -39,66 +38,61 @@ internal abstract class KotlinToolingDiagnosticsCollector @Inject constructor(
     @Volatile
     private var isTransparent: Boolean = false
 
-    private val rawDiagnosticsFromProject: MutableMap<GradleProjectPath, MutableList<ToolingDiagnostic>> = ConcurrentHashMap()
+    private val rawDiagnosticsFromProject: MutableMap<GradleProjectPath, MutableList<ConfigurationTimeDiagnostic>> = ConcurrentHashMap()
     private val reportedIds: MutableSet<ToolingDiagnosticId> = Collections.newSetFromMap(ConcurrentHashMap())
 
-    fun getDiagnosticsForProject(projectPath: GradleProjectPath): Collection<ToolingDiagnostic> {
+    fun getDiagnosticsForProject(projectPath: GradleProjectPath): Collection<ConfigurationTimeDiagnostic> {
         return rawDiagnosticsFromProject[projectPath] ?: emptyList()
     }
 
+    /**
+     * Reports a [ConfigurationTimeDiagnostic]. It is stored and rendered later,
+     * unless the collector is already in transparent mode.
+     */
     fun report(
         context: ToolingDiagnosticsContext,
-        diagnostic: ToolingDiagnostic,
+        diagnostic: ConfigurationTimeDiagnostic,
         reportOnce: Boolean = false,
         key: ToolingDiagnosticId = diagnostic.id,
     ) {
         if (reportedIds.add(key) || !reportOnce) {
-            handleDiagnostic(context, diagnostic)
+            if (diagnostic.isSuppressed(context.renderingOptions)) return
+
+            rawDiagnosticsFromProject.compute(context.projectPath) { _, previousListIfAny ->
+                previousListIfAny?.apply { add(diagnostic) } ?: mutableListOf(diagnostic)
+            }
+
+            if (isTransparent) {
+                problemsReporter.reportProblemDiagnostic(diagnostic, context.renderingOptions)
+                return
+            }
+
+            if (diagnostic.severity == KotlinToolingDiagnosticsSeverity.FATAL) {
+                throw diagnostic.createAnExceptionForFatalDiagnostic(context.renderingOptions)
+            }
         }
     }
 
+    /**
+     * Reports an [ExecutionTimeDiagnostic]. It is rendered immediately.
+     */
     fun report(
         from: UsesKotlinToolingDiagnosticsParameters,
-        diagnostic: ToolingDiagnostic,
+        diagnostic: ExecutionTimeDiagnostic,
         reportOnce: Boolean = false,
         key: ToolingDiagnosticId = diagnostic.id,
     ) {
         if (reportedIds.add(key) || !reportOnce) {
-            // Execution-phase reporters must render immediately: with configuration cache, Gradle can
-            // deserialize a fresh BuildService instance where transparent mode is not yet enabled.
-            handleDiagnostic(from.toolingDiagnosticsContext.get(), diagnostic, forceRender = true)
+            val options = from.toolingDiagnosticsContext.get().renderingOptions
+            if (diagnostic.isSuppressed(options)) return
+            // Render immediately: with configuration cache, Gradle can deserialize
+            // a fresh BuildService instance where transparent mode is not yet enabled.
+            problemsReporter.reportProblemDiagnostic(diagnostic, options)
         }
     }
 
     fun switchToTransparentMode() {
         isTransparent = true
-    }
-
-    private fun handleDiagnostic(
-        context: ToolingDiagnosticsContext,
-        diagnostic: ToolingDiagnostic,
-        // Force immediate rendering for execution-phase reporters; configuration cache may
-        // deserialize a fresh BuildService instance before transparent mode is enabled.
-        forceRender: Boolean = false,
-    ) {
-        val projectPath = context.projectPath
-        val options = context.renderingOptions
-        if (diagnostic.isSuppressed(options)) return
-
-        if (!forceRender) {
-            rawDiagnosticsFromProject.compute(projectPath) { _, previousListIfAny ->
-                previousListIfAny?.apply { add(diagnostic) } ?: mutableListOf(diagnostic)
-            }
-        }
-
-        if (isTransparent || forceRender) {
-            problemsReporter.reportProblemDiagnostic(diagnostic, options)
-            return
-        }
-
-        if (diagnostic.severity == KotlinToolingDiagnosticsSeverity.FATAL) {
-            throw diagnostic.createAnExceptionForFatalDiagnostic(options)
-        }
     }
 }
 
@@ -115,7 +109,7 @@ internal val Project.kotlinToolingDiagnosticsCollector: KotlinToolingDiagnostics
  *
  * This method does not deduplicate diagnostics and reports each invocation independently.
  */
-internal fun Project.reportDiagnostic(diagnostic: ToolingDiagnostic) {
+internal fun Project.reportDiagnostic(diagnostic: ConfigurationTimeDiagnostic) {
     kotlinToolingDiagnosticsCollector.report(toolingDiagnosticsContext, diagnostic)
 }
 
@@ -126,7 +120,7 @@ internal fun Project.reportDiagnostic(diagnostic: ToolingDiagnostic) {
  */
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
     context: ToolingDiagnosticsContext,
-    diagnostic: ToolingDiagnostic,
+    diagnostic: ConfigurationTimeDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
     report(context, diagnostic, reportOnce = true, ":#$key")
@@ -139,7 +133,7 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
  */
 internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
     context: ToolingDiagnosticsContext,
-    diagnostic: ToolingDiagnostic,
+    diagnostic: ConfigurationTimeDiagnostic,
     key: ToolingDiagnosticId = diagnostic.id,
 ) {
     report(context, diagnostic, reportOnce = true, "${context.projectPath}#$key")
@@ -149,7 +143,7 @@ internal fun KotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
  * Convenience wrapper for [KotlinToolingDiagnosticsCollector.reportOncePerGradleProject]
  * that uses this project's diagnostics context.
  */
-internal fun Project.reportDiagnosticOncePerProject(diagnostic: ToolingDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
+internal fun Project.reportDiagnosticOncePerProject(diagnostic: ConfigurationTimeDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleProject(toolingDiagnosticsContext, diagnostic, key)
 }
 
@@ -157,7 +151,7 @@ internal fun Project.reportDiagnosticOncePerProject(diagnostic: ToolingDiagnosti
  * Convenience wrapper for [KotlinToolingDiagnosticsCollector.reportOncePerGradleBuild]
  * that uses this project's diagnostics context.
  */
-internal fun Project.reportDiagnosticOncePerBuild(diagnostic: ToolingDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
+internal fun Project.reportDiagnosticOncePerBuild(diagnostic: ConfigurationTimeDiagnostic, key: ToolingDiagnosticId = diagnostic.id) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(toolingDiagnosticsContext, diagnostic, key)
 }
 
@@ -165,22 +159,9 @@ internal fun Project.reportDiagnosticOncePerBuild(diagnostic: ToolingDiagnostic,
 internal annotation class ImmediateDiagnosticReporting
 
 /**
- * Renders [diagnostic] immediately using the provided logger and rendering options.
+ * Renders [diagnostic] immediately using this project's logger and rendering options.
  */
 @ImmediateDiagnosticReporting
-internal fun reportDiagnosticImmediately(
-    logger: Logger,
-    renderingOptions: ToolingDiagnosticRenderingOptions,
-    diagnostic: ToolingDiagnostic,
-) {
-    diagnostic.renderReportedDiagnostic(logger, renderingOptions)
-}
-
-/**
- * Convenience overload of [reportDiagnosticImmediately] that resolves logger and rendering options
- * from this [Project].
- */
-@ImmediateDiagnosticReporting
-internal fun Project.reportDiagnosticImmediately(diagnostic: ToolingDiagnostic) {
-    reportDiagnosticImmediately(logger, ToolingDiagnosticRenderingOptions.forProject(this), diagnostic)
+internal fun Project.reportDiagnosticImmediately(diagnostic: ConfigurationTimeDiagnostic) {
+    diagnostic.renderReportedDiagnostic(logger, ToolingDiagnosticRenderingOptions.forProject(this))
 }

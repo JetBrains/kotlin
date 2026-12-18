@@ -18,8 +18,8 @@ import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsExecutable
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsRequest
 import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsToolchainService
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollectorProvider
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.setupKotlinToolingDiagnosticsParameters
@@ -74,7 +74,7 @@ internal abstract class NodeJsInstallation : UsesKotlinToolingDiagnosticsParamet
     /**
      * Reports the fatal [diagnostic], which fails the build at execution time.
      */
-    private fun failWith(diagnostic: ToolingDiagnostic): Nothing {
+    private fun failWith(diagnostic: ExecutionTimeDiagnostic): Nothing {
         toolingDiagnosticsCollector.get().report(this, diagnostic)
         error(diagnostic.message)
     }

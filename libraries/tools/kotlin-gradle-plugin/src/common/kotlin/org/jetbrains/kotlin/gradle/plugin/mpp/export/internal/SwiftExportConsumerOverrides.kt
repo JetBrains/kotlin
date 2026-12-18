@@ -7,8 +7,8 @@ package org.jetbrains.kotlin.gradle.plugin.mpp.export.internal
 
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModule
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModuleMode
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.createFullyExportedSwiftExportedModule
@@ -40,7 +40,7 @@ internal fun applySwiftExportConsumerOverrides(
     apiConfiguration: LazyResolvedConfigurationWithArtifacts?,
     rootModuleName: String,
     integrationDsl: String,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): List<SwiftExportedModule> {
     if (overrides.isEmpty() && metadataByComponent.isEmpty()) return modules
 

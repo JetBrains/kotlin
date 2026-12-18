@@ -17,8 +17,8 @@ import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgumen
 import org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerKlibArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments
 import org.jetbrains.kotlin.compilerRunner.btapi.arguments.*
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import java.lang.reflect.Proxy
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -61,8 +61,8 @@ class BtaArgumentsHelpersTest {
     }
 
     private val compilerVersion = KotlinReleaseVersion(2, 5, 0)
-    private val reportedDiagnostics = mutableListOf<ToolingDiagnostic>()
-    private val reportDiagnostic: (ToolingDiagnostic) -> Unit = { reportedDiagnostics += it }
+    private val reportedDiagnostics = mutableListOf<ExecutionTimeDiagnostic>()
+    private val reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit = { reportedDiagnostics += it }
 
     @Test
     fun `arguments are set with canonical keys`() {

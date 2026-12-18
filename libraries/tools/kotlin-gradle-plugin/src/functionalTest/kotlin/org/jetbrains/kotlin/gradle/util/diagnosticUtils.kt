@@ -31,7 +31,7 @@ internal fun ToolingDiagnostic.equals(that: ToolingDiagnostic, ignoreThrowable: 
     this == that
 }
 
-private fun ToolingDiagnostic.isFilteredBy(filterDiagnosticIds: List<ToolingDiagnosticFactory>): Boolean {
+private fun ToolingDiagnostic.isFilteredBy(filterDiagnosticIds: List<ToolingDiagnosticFactory<*>>): Boolean {
     // Some diagnostics use toIdSuffix() to append task-specific IDs (e.g. "<id>_<taskName>").
     return filterDiagnosticIds.any { idFilter -> id == idFilter.id || id.startsWith("${idFilter.id}_") }
 }
@@ -45,7 +45,7 @@ internal fun Project.checkDiagnostics(
     compactRendering: Boolean = true,
     // An (KTI-1928) issue prevents us from using a snapshot version of Kotlin Native during testing. This results in a diagnostic warning.
     // Diagnostic warnings concern outdated Kotlin Native versions should be ignored in test environments.
-    filterDiagnosticIds: List<ToolingDiagnosticFactory> = listOf(
+    filterDiagnosticIds: List<ToolingDiagnosticFactory<*>> = listOf(
         KotlinToolingDiagnostics.OldNativeVersionDiagnostic,
         KotlinToolingDiagnostics.DisabledNativeTargetTaskWarning
     ),
@@ -96,7 +96,7 @@ internal val defaultFilteredDiagnostics = listOf(
     KotlinToolingDiagnostics.NonKmpAgpIsDeprecated, // triggered by AGP 9+ in runtime
 )
 
-internal fun Project.assertNoDiagnostics(filterDiagnosticIds: List<ToolingDiagnosticFactory> = defaultFilteredDiagnostics) {
+internal fun Project.assertNoDiagnostics(filterDiagnosticIds: List<ToolingDiagnosticFactory<*>> = defaultFilteredDiagnostics) {
     val actualDiagnostics =
         kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path).filterNot { diagnostic ->
             diagnostic.isFilteredBy(filterDiagnosticIds)
@@ -110,7 +110,7 @@ internal fun Project.assertNoDiagnostics(filterDiagnosticIds: List<ToolingDiagno
  * Checks that diagnostic with [factory.id] is reported. The exact parameters (if any)
  * are ignored. If you need to compare the parameters, refer to the overload accepting [ToolingDiagnostic]
  */
-internal fun Project.assertContainsDiagnostic(factory: ToolingDiagnosticFactory, idSuffix: String = "") {
+internal fun Project.assertContainsDiagnostic(factory: ToolingDiagnosticFactory<*>, idSuffix: String = "") {
     kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path).assertContainsDiagnostic(factory, idSuffix)
 }
 
@@ -122,7 +122,7 @@ internal fun Project.assertContainsDiagnostic(diagnostic: ToolingDiagnostic, ign
 private fun Any.withIndent() = this.toString().prependIndent("    ")
 
 internal fun Collection<ToolingDiagnostic>.assertContainsDiagnostic(
-    factory: ToolingDiagnosticFactory,
+    factory: ToolingDiagnosticFactory<*>,
     idSuffix: String = "",
 ): ToolingDiagnostic {
     val found = firstOrNull { it.id == if (idSuffix.isNotBlank()) "${factory.id}_$idSuffix" else factory.id }
@@ -165,7 +165,7 @@ internal fun Collection<ToolingDiagnostic>.assertDiagnostics(vararg diagnostics:
     fail(errorMessage)
 }
 
-internal fun Project.assertNoDiagnostics(factory: ToolingDiagnosticFactory) {
+internal fun Project.assertNoDiagnostics(factory: ToolingDiagnosticFactory<*>) {
     kotlinToolingDiagnosticsCollector.getDiagnosticsForProject(path).assertNoDiagnostics(factory.id)
 }
 
@@ -176,7 +176,7 @@ internal fun Collection<ToolingDiagnostic>.assertNoDiagnostics(id: String) {
     }
 }
 
-internal fun Collection<ToolingDiagnostic>.assertNoDiagnostics(factory: ToolingDiagnosticFactory) {
+internal fun Collection<ToolingDiagnostic>.assertNoDiagnostics(factory: ToolingDiagnosticFactory<*>) {
     assertNoDiagnostics(factory.id)
 }
 
@@ -185,13 +185,29 @@ internal fun Collection<ToolingDiagnostic>.assertNoDiagnostics(factory: ToolingD
  * @returns the [ToolingDiagnostic] with the same ID as [factory].
  */
 internal fun Collection<ToolingDiagnostic>.assertContainsSingleDiagnostic(
-    factory: ToolingDiagnosticFactory,
+    factory: ToolingDiagnosticFactory<*>,
 ): ToolingDiagnostic {
     val matches = filter { it.id == factory.id }
     if (matches.size != 1) {
         fail("Expected to have 1 diagnostic with id '${factory.id}', but ${matches.size} were reported:\n${matches.render()}")
     }
     return matches.single()
+}
+
+/**
+ * Creates a reporter for code that reports [ExecutionTimeDiagnostic]s through a lambda, to call it outside a task action.
+ * The reporter adds each diagnostic to [into] and, like the execution-time reporting path, throws on a FATAL one.
+ */
+internal fun Project.recordingExecutionTimeDiagnosticReporter(
+    into: MutableList<ExecutionTimeDiagnostic>,
+): (ExecutionTimeDiagnostic) -> Unit {
+    val renderingOptions = ToolingDiagnosticRenderingOptions.forProject(this)
+    return { diagnostic ->
+        into.add(diagnostic)
+        if (diagnostic.severity == KotlinToolingDiagnosticsSeverity.FATAL) {
+            throw diagnostic.createAnExceptionForFatalDiagnostic(renderingOptions)
+        }
+    }
 }
 
 internal abstract class TestsProblemsReporter : ProblemsReporter {

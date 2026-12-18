@@ -12,9 +12,9 @@ import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.FATAL
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.internal.KotlinProjectSharedDataProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.SWIFT_EXPORT_METADATA_SCHEMA_VERSION
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.internal.SwiftExportDeclaredModuleOptions
@@ -107,7 +107,7 @@ internal fun collectModules(
     dependencyOptionsOverrides: Map<SwiftExportDependencySelector, SwiftExportDeclaredModuleOptions>,
     rootModuleName: String,
     integrationDsl: String,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): List<SwiftExportedModule> {
     val modules = applySwiftExportConsumerOverrides(
         modules = swiftExportedModules(
@@ -209,7 +209,7 @@ internal fun swiftExportedModules(
     exportConfiguration: LazyResolvedConfigurationWithArtifacts,
     apiConfiguration: LazyResolvedConfigurationWithArtifacts?,
     exportedModules: Set<SwiftExportedDependency>,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ) = findAndCreateSwiftExportedModules(
     exportedModules = exportedModules,
     resolvedExportArtifacts = exportConfiguration.filteredArtifacts { allResolvedDependencies },
@@ -234,7 +234,7 @@ internal fun swiftExportedModules(
  * fails to decode - ([KotlinToolingDiagnostics.SwiftExportMalformedMetadata]).
  */
 internal fun LazyResolvedConfigurationWithArtifacts.metadataByComponent(
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): Map<ComponentIdentifier, SwiftExportMetadata> {
     return resolvedArtifacts.mapNotNull { artifact ->
         if (!artifact.file.exists()) return@mapNotNull null
@@ -270,7 +270,7 @@ internal fun LazyResolvedConfigurationWithArtifacts.metadataByComponent(
  * Malformed entries and entries with an incompatible [SwiftExportMetadata.schemaVersion] are skipped.
  */
 internal fun KotlinProjectSharedDataProvider<SwiftExportMetadata>.metadataByComponent(
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): Map<ComponentIdentifier, SwiftExportMetadata> {
     return buildMap {
         for (dependency in allResolvedDependencies) {
@@ -347,7 +347,7 @@ private fun findAndCreateSwiftExportedModules(
     exportedModules: Set<SwiftExportedDependency>,
     resolvedExportArtifacts: Set<ResolvedArtifactWithVersionIdentifier>,
     resolvedDirectApiArtifacts: Set<ResolvedArtifactWithVersionIdentifier>,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ): List<SwiftExportedModule> {
     val result = mutableListOf<SwiftExportedModule>()
     val processedComponents = mutableSetOf<ResolvedArtifactWithVersionIdentifier>()
@@ -440,7 +440,7 @@ private data class SwiftExportedModuleImp(
     override val exportMode: SwiftExportedModuleMode,
 ) : SwiftExportedModule
 
-private fun normalizedAndValidatedModuleName(module: SwiftExportedDependency, reportDiagnostic: (ToolingDiagnostic) -> Unit) =
+private fun normalizedAndValidatedModuleName(module: SwiftExportedDependency, reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit) =
     module.inheritedName.normalizedSwiftExportModuleName.also {
         validateSwiftExportModuleIdentifier(
             it,

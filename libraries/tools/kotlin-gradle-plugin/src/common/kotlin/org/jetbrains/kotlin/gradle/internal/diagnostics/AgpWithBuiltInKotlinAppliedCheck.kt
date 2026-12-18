@@ -9,11 +9,11 @@ import com.android.build.gradle.BaseExtension
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.kotlinAndroidExtensionOrNull
 import org.jetbrains.kotlin.gradle.plugin.AndroidGradlePluginVersion
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ConfigurationTimeDiagnostic
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ConfigurationTimeDiagnosticFactory
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnosticOncePerProject
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
 import org.jetbrains.kotlin.gradle.utils.androidPluginIds
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -85,10 +85,10 @@ internal object AgpWithBuiltInKotlinAppliedCheck {
         }
     }
 
-    internal fun <T : ToolingDiagnosticFactory> Project.reportKotlinAndroidDeprecation(
+    internal fun <T : ConfigurationTimeDiagnosticFactory> Project.reportKotlinAndroidDeprecation(
         diagnosticFactory: T,
         agpVersionProvider: AndroidGradlePluginVersionProvider = AndroidGradlePluginVersionProvider.Default,
-        createDiagnostic: T.(alreadyOnAgp9: Boolean) -> ToolingDiagnostic,
+        createDiagnostic: T.(alreadyOnAgp9: Boolean) -> ConfigurationTimeDiagnostic,
     ) {
         val wasChecked = AtomicBoolean(false)
         androidPluginIds.forEach { agpPluginId ->
