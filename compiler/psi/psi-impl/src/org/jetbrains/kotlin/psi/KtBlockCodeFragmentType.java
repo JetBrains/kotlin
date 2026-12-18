@@ -26,6 +26,7 @@ import com.intellij.psi.impl.source.tree.ICodeFragmentElementType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.idea.KotlinLanguage;
 import org.jetbrains.kotlin.parsing.KotlinParser;
+import org.jetbrains.kotlin.parsing.KotlinParsingDiagnostics;
 
 public class KtBlockCodeFragmentType extends ICodeFragmentElementType {
     private static final String NAME = "kotlin.BLOCK_CODE_FRAGMENT";
@@ -39,7 +40,8 @@ public class KtBlockCodeFragmentType extends ICodeFragmentElementType {
         Project project = psi.getProject();
         Language languageForParser = getLanguageForParser(psi);
         PsiBuilder builder = PsiBuilderFactory.getInstance().createBuilder(project, chameleon, null, languageForParser, chameleon.getChars());
-        return KotlinParser.parseBlockCodeFragment(builder).getFirstChildNode();
+        return KotlinParsingDiagnostics.parseAndReport(builder, languageForParser, KotlinParser::parseBlockCodeFragment)
+                .getFirstChildNode();
     }
 }
 
