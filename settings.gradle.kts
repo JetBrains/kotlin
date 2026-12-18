@@ -55,6 +55,25 @@ plugins {
     id("org.jetbrains.kotlin.ecosystem")
 }
 
+val Settings.cacheRedirectorEnabled: Provider<Boolean>
+    get() = providers
+        .gradleProperty("cacheRedirectorEnabled")
+        .map { it.toBoolean() }
+        .orElse(false)
+
+@OptIn(org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl::class)
+kotlin {
+    toolchainManagement {
+        nodeJs {
+            toolchainService {
+                if (cacheRedirectorEnabled.get()) {
+                    downloadBaseUrl = "https://cache-redirector.jetbrains.com/nodejs.org/dist"
+                }
+            }
+        }
+    }
+}
+
 gradle.lifecycle.afterProject {
     if (plugins.hasPlugin("java-base") && !plugins.hasPlugin("common-configuration")) {
         throw GradleException("common-configuration plugin should be applied to all projects")
