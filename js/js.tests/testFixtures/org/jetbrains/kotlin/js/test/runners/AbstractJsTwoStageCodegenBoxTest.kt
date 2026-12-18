@@ -227,6 +227,40 @@ abstract class AbstractJsCodegenWasmJsInteropTest(
     testGroupOutputDirPrefix = testGroupOutputDirPrefix,
 )
 
+abstract class AbstractLightTreeJsBoxTest(
+    testGroupOutputDirPrefix: String = "lightTreeBox/",
+) : AbstractJsTwoStageCodegenBoxTestBase(
+    pathToTestDir = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/",
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            forTestsMatching("${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/closure/inlineAnonymousFunctions/*") {
+                defaultDirectives {
+                    +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+                }
+            }
+        }
+    }
+}
+
+abstract class AbstractJsBoxWithInlineAnonymousFunctionsTest(
+    testGroupOutputDirPrefix: String = "boxWithInlineAnonymousFunctions/",
+) : AbstractLightTreeJsBoxTest(testGroupOutputDirPrefix) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
 abstract class AbstractJsCodegenSplittingTest(
     pathToTestDir: String = "compiler/testData/codegen/",
     testGroupOutputDirPrefix: String = "codegen/boxInlineSplitted/",
