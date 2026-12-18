@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.ClassLoweringPass
+import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.builtins.StandardNames
@@ -29,7 +29,7 @@ import java.lang.annotation.ElementType
  * [java.lang.annotation.Repeatable] annotations to annotation classes.
  */
 @PhasePrerequisites(RepeatedAnnotationLowering::class)
-internal class AdditionalClassAnnotationLowering(private val context: JvmBackendContext) : ClassLoweringPass {
+internal class AdditionalClassAnnotationLowering(private val context: JvmBackendContext) : NonLocalClassLoweringPass {
     private val symbols = context.symbols.javaAnnotations
     private val noNewJavaAnnotationTargets =
         context.config.noNewJavaAnnotationTargets || !context.isCompilingAgainstJdk8OrLater

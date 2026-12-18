@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.ClassLoweringPass
+import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.LocalDeclarationsLowering
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
@@ -58,7 +58,7 @@ import org.jetbrains.kotlin.types.Variance
  *    ```
  */
 @PhasePrerequisites(JvmOverloadsAnnotationLowering::class)
-internal class MainMethodGenerationLowering(private val context: JvmBackendContext) : ClassLoweringPass {
+internal class MainMethodGenerationLowering(private val context: JvmBackendContext) : NonLocalClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (!irClass.isFileClass) return
 

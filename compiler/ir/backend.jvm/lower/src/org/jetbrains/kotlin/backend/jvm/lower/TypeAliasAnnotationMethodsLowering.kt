@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.ClassLoweringPass
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
+import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.addFunction
@@ -24,6 +26,9 @@ import org.jetbrains.kotlin.name.Name
  * to know where to look for the annotations.
  */
 internal class TypeAliasAnnotationMethodsLowering(val context: CommonBackendContext) : ClassLoweringPass {
+    override val requiresLocalClassLowering: Boolean =
+        context.configuration.languageVersionSettings.supportsFeature(LanguageFeature.LocalTypeAliases)
+
     override fun lower(irClass: IrClass) {
         irClass.visitTypeAliases()
     }

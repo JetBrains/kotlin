@@ -55,7 +55,19 @@ interface FileLoweringPass : ModuleLoweringPass {
 interface ClassLoweringPass : FileLoweringPass {
     fun lower(irClass: IrClass)
 
+    val requiresLocalClassLowering: Boolean
+        get() = true
+
     override fun lower(irFile: IrFile) = runOnFilePostfix(irFile)
+}
+
+/**
+ * Lowers non-local classes in postfix order, including nested classes and enum-entry subclasses.
+ * Does not traverse bodies or expressions.
+ */
+interface NonLocalClassLoweringPass : ClassLoweringPass {
+    override val requiresLocalClassLowering: Boolean
+        get() = false
 }
 
 interface ScriptLoweringPass : FileLoweringPass {
@@ -83,7 +95,8 @@ interface BodyAndScriptBodyLoweringPass : BodyLoweringPass {
 }
 
 fun ClassLoweringPass.runOnFilePostfix(irFile: IrFile) {
-    irFile.acceptVoid(ClassLoweringVisitor(this))
+    val visitor = if (requiresLocalClassLowering) ClassLoweringVisitor(this) else NonLocalClassLoweringVisitor(this)
+    irFile.acceptVoid(visitor)
 }
 
 private class ClassLoweringVisitor(
@@ -91,6 +104,27 @@ private class ClassLoweringVisitor(
 ) : IrVisitorVoid() {
     override fun visitElement(element: IrElement) {
         element.acceptChildrenVoid(this)
+    }
+
+    override fun visitClass(declaration: IrClass) {
+        declaration.acceptChildrenVoid(this)
+        loweringPass.lower(declaration)
+    }
+}
+
+private class NonLocalClassLoweringVisitor(
+    private val loweringPass: ClassLoweringPass
+) : IrVisitorVoid() {
+    override fun visitFile(declaration: IrFile) {
+        declaration.acceptChildrenVoid(this)
+    }
+
+    override fun visitScript(declaration: IrScript) {
+        declaration.acceptChildrenVoid(this)
+    }
+
+    override fun visitEnumEntry(declaration: IrEnumEntry) {
+        declaration.correspondingClass?.acceptVoid(this)
     }
 
     override fun visitClass(declaration: IrClass) {
