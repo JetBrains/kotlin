@@ -4,6 +4,11 @@ pluginManagement {
     includeBuild("repo/kotlin-build-helpers")
     includeBuild("repo/gradle-settings-conventions")
 
+    // The kotlin-bootstrap settings script has to be applied here (and not via the `kotlin-bootstrap` plugin below)
+    // because plugins requested in the plugins block are resolved before any plugin of that block is applied.
+    // Otherwise, plugins like org.jetbrains.kotlin.ecosystem would have no version and fail to resolve.
+    apply(from = "repo/gradle-settings-conventions/kotlin-bootstrap/src/main/kotlin/kotlin-bootstrap.settings.gradle.kts")
+
     repositories {
         maven {
             url = uri("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")
@@ -44,10 +49,10 @@ pluginManagement {
 plugins {
     id("internal-gradle-setup") // it's recommended to apply this plugin at first, as it changes the local.properties file
     id("kotlin-build-helpers")
-    id("kotlin-bootstrap")
     id("develocity")
     id("jvm-toolchain-provisioning")
     id("cache-redirector")
+    id("org.jetbrains.kotlin.ecosystem")
 }
 
 gradle.lifecycle.afterProject {
