@@ -19,14 +19,22 @@ class ThreadData;
 namespace internal {
 
 using SuspensionReason = const char*;
+#ifdef KONAN_RUST_RUNTIME
+extern "C" SuspensionReason Kotlin_Rust_suspensionReason() noexcept;
+#else
 extern std::atomic<SuspensionReason> gSuspensionRequestReason;
+#endif
 
 } // namespace internal
 
 inline bool IsThreadSuspensionRequested() noexcept {
     // Must use seq_cst ordering for synchronization with GC
     // in native->runnable transition.
+#ifdef KONAN_RUST_RUNTIME
+    return internal::Kotlin_Rust_suspensionReason() != nullptr;
+#else
     return internal::gSuspensionRequestReason.load();
+#endif
 }
 
 class ThreadSuspensionData : private Pinned {
@@ -56,6 +64,9 @@ public:
     ThreadState setStateNoSafePoint(ThreadState newState) noexcept { return state_.exchange(newState, std::memory_order_acq_rel); }
 
     bool suspendedOrNative() noexcept { return state() == kotlin::ThreadState::kNative; }
+#ifdef KONAN_RUST_RUNTIME
+    void waitUntilSuspendedOrNative() noexcept;
+#endif
 
     void suspendIfRequested() noexcept;
 

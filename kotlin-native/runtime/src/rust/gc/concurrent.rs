@@ -7,7 +7,7 @@
 //! mutator publishes newly discovered objects directly, so no queue or counter
 //! belongs to a thread that might register or detach during the collection.
 
-use super::{link, KRef, MarkStack, ALLOCATED, END, TAG_MASK};
+use super::{link, KRef, MarkStack, ALLOCATED, END, SCANNED_ARRAY, TAG_MASK};
 use core::ptr;
 use core::sync::atomic::{fence, AtomicPtr, AtomicUsize, Ordering::*};
 
@@ -17,7 +17,7 @@ extern "C" {
 }
 
 #[inline(always)]
-pub(super) fn concurrent() -> bool {
+pub(crate) fn concurrent() -> bool {
     #[cfg(test)]
     {
         true
@@ -110,7 +110,12 @@ impl Cycle {
     // Scan the destination before an overlapping copy changes it. Delay
     // admission until the first white object and publish one intrusive list
     // per batch. A bounded batch lets the marker close between large chunks.
-    unsafe extern "C" fn remember_range(&self, slots: *mut KRef, count: usize) {
+    unsafe extern "C" fn remember_range(&self, array: KRef, slots: *mut KRef, count: usize) {
+        // A queued array still needs its snapshot. A completed scan already
+        // owns those edges, and a black allocation had none at the snapshot.
+        if heap_object(array) && matches!(link(array).load(Acquire), SCANNED_ARRAY | ALLOCATED) {
+            return;
+        }
         let mut start = 0;
         while start < count {
             let end = (start + 128).min(count);
@@ -168,21 +173,15 @@ impl Cycle {
         }
     }
 
-    unsafe fn drain(&self, weak_ref: unsafe extern "C" fn(KRef) -> KRef) -> u64 {
+    unsafe fn drain(&self) -> u64 {
         // One finite batch per iteration, even if mutators keep publishing.
-        MarkStack::new(self.published.swap(END, Acquire)).drain(weak_ref)
+        MarkStack::new(self.published.swap(END, Acquire)).drain()
     }
 
-    unsafe fn mark(
-        &self,
-        roots: KRef,
-        weak_ref: unsafe extern "C" fn(KRef) -> KRef,
-        attempts: u32,
-        suspend: impl FnOnce(),
-    ) -> MarkResult {
-        let mut marked = MarkStack::new(roots).drain(weak_ref);
+    unsafe fn mark(&self, roots: KRef, attempts: u32, suspend: impl FnOnce()) -> MarkResult {
+        let mut marked = MarkStack::new(roots).drain();
         for _ in 0..attempts {
-            marked += self.drain(weak_ref);
+            marked += self.drain();
             if self.try_close() {
                 return MarkResult {
                     marked,
@@ -194,7 +193,7 @@ impl Cycle {
         // A producer can still own an unpublished link. Suspension waits for
         // it to exit the barrier, so one last drain must reach a fixed point.
         suspend();
-        marked += self.drain(weak_ref);
+        marked += self.drain();
         MarkResult {
             marked,
             suspended: true,
@@ -280,9 +279,9 @@ pub(crate) unsafe fn remember(old: KRef) {
 }
 
 #[inline(always)]
-pub(crate) unsafe fn remember_range(slots: *mut KRef, count: usize) {
+pub(crate) unsafe fn remember_range(array: KRef, slots: *mut KRef, count: usize) {
     if marking() {
-        CYCLE.remember_range(slots, count);
+        CYCLE.remember_range(array, slots, count);
         // One fence orders the snapshot before all subsequent relaxed stores.
         fence(Release);
     }
@@ -292,7 +291,7 @@ pub(crate) unsafe fn remember_range(slots: *mut KRef, count: usize) {
 unsafe extern "C" fn Kotlin_rust_gc_beforeStore(slot: *mut KRef) {
     if marking() {
         remember(AtomicPtr::from_ptr(slot).load(Acquire));
-        // The C++ caller may use a relaxed field store or RC decrement.
+        // The C++ caller may use a relaxed field store.
         fence(Release);
     }
 }
@@ -307,24 +306,35 @@ unsafe extern "C" fn Kotlin_rust_gc_onAllocation(object: KRef) {
     CYCLE.on_allocation(object);
 }
 
-#[no_mangle]
-extern "C" fn Kotlin_rust_gc_beginMark() {
+pub(super) fn begin() {
     CYCLE.begin();
 }
 
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_rust_gc_markConcurrent(
-    roots: KRef,
-    weak_ref: unsafe extern "C" fn(KRef) -> KRef,
-    attempts: u32,
-    handle: *mut u8,
-    suspend: unsafe extern "C" fn(*mut u8),
-) -> MarkResult {
-    CYCLE.mark(roots, weak_ref, attempts, || suspend(handle))
+extern "C" {
+    static Kotlin_concurrentWeakSweep: i32;
+    static mut Kotlin_concurrentMarkMaxIterations: u32;
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_endMark() {
+unsafe extern "C-unwind" fn Kotlin_rust_gc_mark(handle: *mut u8, roots: KRef) -> MarkResult {
+    if !concurrent() {
+        return MarkResult {
+            marked: MarkStack::new(roots).drain(),
+            suspended: true,
+            closed: true,
+        };
+    }
+    let attempts = if Kotlin_concurrentWeakSweep != 0 {
+        Kotlin_concurrentMarkMaxIterations
+    } else {
+        0
+    };
+    CYCLE.mark(roots, attempts, || {
+        super::cycle::Kotlin_rust_gc_suspend(handle, c"GC stop the world: finish marking".as_ptr());
+    })
+}
+
+pub(super) fn end() {
     CYCLE.end();
 }
 
@@ -365,10 +375,6 @@ mod tests {
         }
     }
 
-    unsafe extern "C" fn no_weak(_: KRef) -> KRef {
-        ptr::null_mut()
-    }
-
     #[test]
     fn bounded_termination_drains_a_producer_finishing_during_suspension() {
         let cycle = Cycle::new();
@@ -380,7 +386,7 @@ mod tests {
             let mut work = MarkStack::new(END);
             work.visit(root.object(), None);
             let producer = cycle.enter().unwrap();
-            let result = cycle.mark(work.head, no_weak, 2, || {
+            let result = cycle.mark(work.head, 2, || {
                 producer.publish(deleted.object());
                 drop(producer);
             });
@@ -389,7 +395,7 @@ mod tests {
             cycle.end();
 
             cycle.begin();
-            let result = cycle.mark(END, no_weak, 1, || panic!("unexpected suspension"));
+            let result = cycle.mark(END, 1, || panic!("unexpected suspension"));
             assert!(!result.suspended && result.closed);
             assert_eq!(result.marked, 0);
             cycle.end();
@@ -409,13 +415,36 @@ mod tests {
         cycle.begin();
         unsafe {
             cycle.remember(nodes[200].object());
-            cycle.remember_range(slots.as_mut_ptr(), slots.len());
+            let owner = Node::new(ty);
+            cycle.remember_range(owner.object(), slots.as_mut_ptr(), slots.len());
             slots.fill(ptr::null_mut());
             assert!(!cycle.try_close());
-            assert_eq!(cycle.drain(no_weak), nodes.len() as u64);
+            assert_eq!(cycle.drain(), nodes.len() as u64);
             assert!(cycle.try_close());
             cycle.end();
         }
+    }
+
+    #[test]
+    fn bulk_barrier_distinguishes_queued_arrays_from_completed_scans() {
+        let cycle = Cycle::new();
+        let mut info = unsafe { core::mem::zeroed() };
+        let ty = header(&mut info);
+        let owner = Node::new(ty);
+        let old = Node::new(ty);
+        let mut slot = old.object();
+        cycle.begin();
+        unsafe {
+            for state in [SCANNED_ARRAY, ALLOCATED] {
+                owner.mark.store(state, Release);
+                cycle.remember_range(owner.object(), &mut slot, 1);
+                assert!(old.mark.load(Relaxed).is_null());
+            }
+            owner.mark.store(END, Release);
+            cycle.remember_range(owner.object(), &mut slot, 1);
+            assert_eq!(cycle.drain(), 1);
+        }
+        cycle.end();
     }
 
     #[test]
@@ -436,9 +465,9 @@ mod tests {
             root.child.store(ptr::null_mut(), Relaxed);
             cycle.on_allocation(new.object());
             assert_eq!(cycle.weak_read(promoted.object()), promoted.object());
-            assert_eq!(work.drain(no_weak), 1);
+            assert_eq!(work.drain(), 1);
             assert!(!cycle.try_close());
-            assert_eq!(cycle.drain(no_weak), 2);
+            assert_eq!(cycle.drain(), 2);
             assert!(cycle.try_close());
             assert!(!cycle.marking());
             assert!(cycle.weak_read(white.object()).is_null());
@@ -474,10 +503,10 @@ mod tests {
                 }
                 let mut work = MarkStack::new(END);
                 work.visit(nodes[0].object(), None);
-                marked += work.drain(no_weak);
-                marked += cycle.drain(no_weak);
+                marked += work.drain();
+                marked += cycle.drain();
             });
-            marked += cycle.drain(no_weak);
+            marked += cycle.drain();
         }
         assert!(cycle.try_close());
         cycle.end();
@@ -505,7 +534,7 @@ mod tests {
                 start.wait();
                 let mut marked = 0;
                 loop {
-                    marked += cycle.drain(no_weak);
+                    marked += cycle.drain();
                     if cycle.try_close() {
                         break;
                     }

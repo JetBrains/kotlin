@@ -20,6 +20,9 @@ class AtomicStack : MoveOnly {
 public:
     AtomicStack() noexcept = default;
 
+    // Take ownership of a chain linked by a single producer before publication.
+    explicit AtomicStack(T* head) noexcept : head_(head) {}
+
     AtomicStack(AtomicStack&& other) noexcept : head_(other.atomicHead().exchange(nullptr, std::memory_order_acq_rel)) {}
 
     AtomicStack& operator=(AtomicStack&& other) noexcept {

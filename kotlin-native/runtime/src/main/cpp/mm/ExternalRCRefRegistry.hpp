@@ -32,7 +32,8 @@ namespace kotlin::mm {
 // * `rc_` can be increased and decreased by any thread in any state.
 //   * In practice 0 -> 1 only happens in mutator threads in runnable state, but the implementation of `ExternalRCRefRegistry`
 //     does not depend on it.
-// * `ExternalRCRefImpl`s are owned either by a global `std::list` or by thread local `std::list`s. Global list is protected by a mutex.
+// * `ExternalRCRefImpl`s are owned by either a global or a thread-local list. A mutex serializes global consumers.
+//   The Rust runtime publishes batches to an atomic pending list without acquiring the consumer mutex.
 // * Insertion into the global list happens by moving from thread local list during STW and when a thread gets destroyed.
 // * Only the GC thread traverses and removes elements from the global list. Removal happens only if `ExternalRCRefImpl`
 //   has `rc_ == disposedMarker` and it's not in the roots list.
@@ -50,12 +51,48 @@ class ExternalRCRefRegistry : private Pinned {
     using Mutex = SpinLock;
 
 public:
+#ifdef KONAN_RUST_RUNTIME
+    // Rust owns the entries. Keep the enclosing ThreadData and GlobalData
+    // layout identical for bitcode modules shared with the C++ runtime.
+    struct Chain {
+        uintptr_t first = 0;
+        ExternalRCRefImpl* last = nullptr;
+        std::atomic<uintptr_t> pending = 0;
+    };
+    static_assert(sizeof(Chain) == sizeof(std::list<ExternalRCRefImpl>));
+    static_assert(alignof(Chain) == alignof(std::list<ExternalRCRefImpl>));
+    static_assert(offsetof(Chain, last) == 8 && offsetof(Chain, pending) == 16);
+
+    struct WeakCounts {
+        uint64_t undisposed;
+        uint64_t alive;
+        uint64_t nulled;
+    };
+    WeakCounts processWeaks() noexcept;
+    ExternalRCRefImpl* rootsHead() noexcept { return &rootsHead_; }
+    ExternalRCRefImpl* rootsTail() noexcept { return &rootsTail_; }
+    using Storage = Chain;
+    using Cursor = ExternalRCRefImpl*;
+#else
+    using Storage = std::list<ExternalRCRefImpl>;
+    using Cursor = Storage::iterator;
+#endif
+
     class ThreadQueue : private Pinned {
     public:
         explicit ThreadQueue(ExternalRCRefRegistry& registry) : owner_(registry) {}
 
         ~ThreadQueue() { publish(); }
 
+#ifdef KONAN_RUST_RUNTIME
+        void publish() noexcept {
+            if (queue_.first) owner_.publish(queue_);
+        }
+
+        void clearForTests() noexcept;
+
+        [[nodiscard("must be manually disposed")]] ExternalRCRefImpl& createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept;
+#else
         void publish() noexcept {
             std::unique_lock guard(owner_.mutex_);
             RuntimeAssert(owner_.all_.get_allocator() == queue_.get_allocator(), "allocators must match");
@@ -74,10 +111,11 @@ public:
             queue_.emplace_back(owner_, obj, rc);
             return queue_.back();
         }
+#endif
 
     private:
         ExternalRCRefRegistry& owner_;
-        std::list<ExternalRCRefImpl> queue_;
+        Storage queue_;
     };
 
     class RootsIterator {
@@ -124,10 +162,14 @@ public:
     public:
         std_support::atomic_ref<KRef> operator*() noexcept { return iterator_->objAtomic(); }
 
+#ifdef KONAN_RUST_RUNTIME
+        Iterator& operator++() noexcept;
+#else
         Iterator& operator++() noexcept {
             iterator_ = owner_->nextAlive(std::next(iterator_));
             return *this;
         }
+#endif
 
         bool operator==(const Iterator& rhs) const noexcept { return iterator_ == rhs.iterator_; }
 
@@ -137,17 +179,22 @@ public:
         friend class ExternalRCRefRegistry;
         friend class ExternalRCRefRegistryTest;
 
-        Iterator(ExternalRCRefRegistry& owner, std::list<ExternalRCRefImpl>::iterator iterator) noexcept :
+        Iterator(ExternalRCRefRegistry& owner, Cursor iterator) noexcept :
             owner_(&owner), iterator_(iterator) {}
 
         ExternalRCRefRegistry* owner_;
-        std::list<ExternalRCRefImpl>::iterator iterator_;
+        Cursor iterator_;
     };
 
     class Iterable : private MoveOnly {
     public:
+#ifdef KONAN_RUST_RUNTIME
+        Iterator begin() noexcept;
+        Iterator end() noexcept { return Iterator(owner_, nullptr); }
+#else
         Iterator begin() noexcept { return Iterator(owner_, owner_.nextAlive(owner_.all_.begin())); }
         Iterator end() noexcept { return Iterator(owner_, owner_.all_.end()); }
+#endif
 
     private:
         friend class ExternalRCRefRegistry;
@@ -160,10 +207,17 @@ public:
 
     ExternalRCRefRegistry() noexcept { rootsHead_.nextRoot_.store(&rootsTail_, std::memory_order_relaxed); }
 
+#ifdef KONAN_RUST_RUNTIME
+    ~ExternalRCRefRegistry();
+#else
     ~ExternalRCRefRegistry() = default;
+#endif
 
     static ExternalRCRefRegistry& instance() noexcept;
 
+#ifdef KONAN_RUST_RUNTIME
+    void clearForTests() noexcept;
+#else
     void clearForTests() noexcept {
         rootsHead_.nextRoot_ = &rootsTail_;
         for (auto& ref : all_) {
@@ -172,6 +226,7 @@ public:
         }
         all_.clear();
     }
+#endif
 
     // Should be called on the GC thread after all threads have published.
     RootsIterable roots() noexcept { return RootsIterable(*this); }
@@ -189,13 +244,17 @@ private:
     // previous to `ref`. Returns two refs between which `ref` was deleted.
     std::pair<ExternalRCRefImpl*, ExternalRCRefImpl*> eraseFromRoots(ExternalRCRefImpl* prev, ExternalRCRefImpl* ref) noexcept;
     void insertIntoRootsHead(ExternalRCRefImpl& ref) noexcept;
+#ifdef KONAN_RUST_RUNTIME
+    void publish(Chain& chain) noexcept;
+#else
     // Return the next undisposed ref, cleaning up the disposed in the process.
     std::list<ExternalRCRefImpl>::iterator nextAlive(std::list<ExternalRCRefImpl>::iterator it) noexcept;
 
     // TODO: Iteration over `all_` will be slow, because it's `std::list`
     //       collected at different times from different threads, and so the refs
     //       are all over the memory. Consider using custom allocator for that.
-    std::list<ExternalRCRefImpl> all_;
+#endif
+    Storage all_;
     Mutex mutex_;
     ExternalRCRefImpl rootsHead_{};
     static inline ExternalRCRefImpl rootsTail_{};

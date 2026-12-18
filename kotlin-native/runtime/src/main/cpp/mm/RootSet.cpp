@@ -87,12 +87,7 @@ mm::GlobalRootSet::Iterator::Iterator(end_t, GlobalRootSet& owner) noexcept : ow
 mm::GlobalRootSet::Value mm::GlobalRootSet::Iterator::operator*() noexcept {
     switch (phase_) {
         case Phase::kGlobals:
-#ifdef KONAN_RUST_RUNTIME
-            // The Rust marker can scan these slots while mutators update them.
-            return {std_support::atomic_ref<ObjHeader*>(**globalsIterator_).load(std::memory_order_acquire), Source::kGlobal};
-#else
             return {**globalsIterator_, Source::kGlobal};
-#endif
         case Phase::kStableRefs:
             return {*externalRCRefsIterator_, Source::kStableRef};
         case Phase::kDone:

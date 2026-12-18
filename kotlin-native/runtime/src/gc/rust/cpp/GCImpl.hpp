@@ -6,41 +6,37 @@
 #pragma once
 
 #include <atomic>
-#include <shared_mutex>
+#include <condition_variable>
+#include <mutex>
 
+#include "concurrent/UtilityThread.hpp"
 #include "gc/GC.hpp"
-#include "gc/MainGCThread.hpp"
 
 namespace kotlin::gc {
 
 namespace internal {
 
-// MainGCThread owns thread suspension, scheduling, sweeping and finalization.
-struct RustGCTraits {
-#ifdef KONAN_RUST_CMS
-    static constexpr auto kName = "Rust concurrent mark & sweep";
-    static constexpr bool kConcurrentSweep = true;
-#else
-    static constexpr auto kName = "Rust stop-the-world mark & sweep";
-    static constexpr bool kConcurrentSweep = false;
-#endif
-
-    class Mark {
-    public:
-        void setupBeforeSTW(GCHandle handle) noexcept { handle_ = handle; }
-        void markInSTW() noexcept;
-        void requestShutdown() noexcept {}
-#ifdef KONAN_RUST_CMS
-        auto guardExternalRelease() noexcept { return std::shared_lock{externalRootsMutex_}; }
-#endif
-
-    private:
-        GCHandle handle_ = GCHandle::invalid();
-#ifdef KONAN_RUST_CMS
-        RWSpinLock externalRootsMutex_;
-#endif
-    };
+// Only the blocking slow path uses a mutex and condition variable.
+// Rust owns scheduling and all transitions of the counters in gc/cycle.rs.
+struct EpochWaiters : Pinned {
+    std::mutex mutex;
+    std::condition_variable condition;
 };
+
+struct EpochEvent {
+    std::atomic<int64_t> value;
+    EpochWaiters* waiters;
+};
+
+struct Epochs {
+    EpochEvent requests;
+    EpochEvent finished;
+    EpochEvent finalized;
+};
+
+static_assert(std::atomic<int64_t>::is_always_lock_free);
+static_assert(offsetof(EpochEvent, waiters) == 8 && sizeof(EpochEvent) == 16);
+static_assert(alignof(EpochEvent) == 8 && sizeof(Epochs) == 48);
 
 } // namespace internal
 
@@ -57,28 +53,22 @@ static_assert(sizeof(GC::ObjectData) == sizeof(void*));
 static_assert(std::is_trivially_destructible_v<GC::ObjectData>);
 
 class GC::Impl : private Pinned {
-public:
-    Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept : thread_(state_, allocator, scheduler, mark_) {}
+    internal::EpochWaiters requested_;
+    internal::EpochWaiters finished_;
+    internal::EpochWaiters finalized_;
 
-    GCStateHolder state_;
-    internal::RustGCTraits::Mark mark_;
-    internal::MainGCThread<internal::RustGCTraits> thread_;
+public:
+    Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept;
+
+    internal::Epochs epochs_{{0, &requested_}, {0, &finished_}, {0, &finalized_}};
+    alloc::Allocator& allocator_;
+    gcScheduler::GCScheduler& scheduler_;
+
+private:
+    // Join the collector before destroying its wait queues or registry lock.
+    UtilityThread thread_;
 };
 
 class GC::ThreadData::Impl {};
-#ifdef KONAN_RUST_CMS
-class barriers::ExternalRCRefReleaseGuard::Impl : MoveOnly {
-public:
-    explicit Impl(mm::DirectRefAccessor ref) noexcept;
-    Impl(Impl&&) = default;
-    Impl& operator=(Impl&&) = default;
-
-private:
-    std::shared_lock<RWSpinLock> externalRoots_{};
-    ThreadStateGuard state_{};
-};
-#else
-class barriers::ExternalRCRefReleaseGuard::Impl {};
-#endif
 
 } // namespace kotlin::gc

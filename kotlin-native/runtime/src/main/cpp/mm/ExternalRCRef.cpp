@@ -22,6 +22,7 @@ using namespace kotlin;
 
 #ifdef KONAN_RUST_RUNTIME
 extern "C" int32_t Kotlin_Rust_rcRetain(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl* (*head)()) noexcept;
+extern "C" int32_t Kotlin_Rust_rcRelease(mm::ExternalRCRefImpl*, bool (*runnable)()) noexcept;
 extern "C" void Kotlin_Rust_rcDispose(mm::ExternalRCRefImpl*) noexcept;
 #endif
 
@@ -198,6 +199,13 @@ void mm::ExternalRCRefImpl::retainRef() noexcept {
 #endif
 
 void mm::ExternalRCRefImpl::releaseRef() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    auto rcBefore = Kotlin_Rust_rcRelease(this, [] {
+        if (!ThreadRegistry::IsCurrentThreadRegistered()) return false;
+        return ThreadRegistry::Instance().CurrentThreadData()->state() == ThreadState::kRunnable;
+    });
+    RuntimeAssert(rcBefore > 0, "Releasing ExternalRCRefImpl@%p with rc %d", this, rcBefore);
+#else
     if (gc::barriers::ExternalRCRefReleaseGuard::isNoop()) {
         auto rcBefore = rc_.fetch_sub(1, std::memory_order_relaxed);
         RuntimeAssert(
@@ -223,6 +231,7 @@ void mm::ExternalRCRefImpl::releaseRef() noexcept {
                 rcBefore > 0, "Releasing ExternalRCRefImpl@%p(%p %s) with rc %d", this, obj_, obj_->type_info()->fqName().c_str(),
                 rcBefore);
     }
+#endif
 }
 
 // static

@@ -25,13 +25,15 @@ using ExtraCell = alloc::ExtraObjectCell;
 // Kotlin objects, owns the runtime callbacks and maintains finalizer queues.
 struct Heap;
 struct Mutator;
-struct KeptStats {
-    uint64_t count;
+struct SweepResult {
+    uint64_t kept;
     size_t bytes;
-    uint64_t blackAllocations;
+    uint64_t swept;
+    uint64_t extraMarks;
+    ExtraCell* regular;
+    ExtraCell* main;
 };
 using Visit = void(void*, uint8_t*) noexcept;
-using Retain = bool(void*, uint8_t*, bool) noexcept;
 
 extern "C" Heap* Kotlin_RustHeap_Create(void (*notify)(size_t) noexcept) noexcept;
 extern "C" void Kotlin_RustHeap_Destroy(Heap*) noexcept;
@@ -43,67 +45,25 @@ extern "C" void Kotlin_RustHeap_ResetMutator(Mutator*) noexcept;
 extern "C" uint8_t* Kotlin_RustHeap_Allocate(Mutator*, size_t bytes, bool extra) noexcept;
 extern "C" void Kotlin_RustHeap_Visit(const Heap*, bool extra, void* context, Visit* visit) noexcept;
 extern "C" void Kotlin_RustHeap_Prepare(Heap*) noexcept;
-extern "C" void Kotlin_RustHeap_Sweep(Heap*, bool extra, void* context, Retain* retain, KeptStats* batch) noexcept;
+extern "C" SweepResult Kotlin_RustHeap_Sweep(Heap*, bool objcDisposeOnMain) noexcept;
+extern "C" SweepResult Kotlin_RustHeap_SweepExtra(Heap*) noexcept;
 
 static_assert(kObjectAlignment == sizeof(void*) && sizeof(void*) == 8);
 static_assert(alignof(ExtraCell) <= kObjectAlignment && sizeof(ExtraCell) <= 2048);
 
-struct Sweep {
-    gc::GCHandle::GCSweepScope stats;
-    alloc::FinalizerQueue& queue;
-
-    // Extra data owns any Objective-C release and weak reference. Only
-    // Kotlin finalizers (cleaners and weak reference implementations) also
-    // need the object's body, which must survive until the callback finishes.
-    bool retainForFinalization(ObjHeader* object) noexcept {
-        auto* extra = Extra::Get(object);
-        if (!extra) return false;
-
-        if (!extra->getFlag(Extra::FLAGS_IN_FINALIZER_QUEUE)) {
-            extra->setFlag(Extra::FLAGS_IN_FINALIZER_QUEUE);
-            extra->ClearRegularWeakReferenceImpl();
-            bool main = compiler::objcDisposeOnMain() && extra->getFlag(Extra::FLAGS_RELEASE_ON_MAIN_QUEUE);
-            (main ? queue.mainThread : queue.regular).PushNonAtomic(ExtraCell::fromExtraObject(extra));
-            if (HasFinalizersDataInObject(object)) return true;
-            extra->UnlinkFromBaseObject();
-            return false;
-        }
-        // The previous epoch's finalizer may still be using this object.
-        // Its final access publishes FLAGS_FINALIZED through the atomic flags.
-        if (!extra->getFlag(Extra::FLAGS_FINALIZED)) return true;
-        extra->UnlinkFromBaseObject();
-        extra->setFlag(Extra::FLAGS_SWEEPABLE);
-        return false;
-    }
-
-    static bool retain(void* context, uint8_t* slot, bool marked) noexcept {
-        auto& self = *static_cast<Sweep*>(context);
-        auto* obj = reinterpret_cast<Object*>(slot);
-        if (!marked) {
-            if (!self.retainForFinalization(obj->object())) {
-                self.stats.addSweptObject();
-                return false;
-            }
-            self.stats.addMarkedObject();
-        }
-        self.stats.addKeptObject(obj->size());
-        return true;
-    }
-};
-
-bool retainExtra(void* context, uint8_t* slot, bool) noexcept {
-    auto& stats = *static_cast<gc::GCHandle::GCSweepExtraObjectsScope*>(context);
-    auto* extra = reinterpret_cast<ExtraCell*>(slot)->Data();
-    if (extra->getFlag(Extra::FLAGS_SWEEPABLE)) {
-        extra->~Extra();
-        stats.addSweptObject();
-        return false;
-    }
-    stats.addKeptObject(sizeof(Extra));
-    return true;
-}
+static_assert(sizeof(SweepResult) == 48 && offsetof(SweepResult, regular) == 32);
+static_assert(offsetof(ExtraCell, next_) == 0 && offsetof(ExtraCell, data_) == sizeof(void*));
+static_assert(Extra::WEAK_REF_TAG == 1 && TF_HAS_FINALIZER == (1 << 6));
+static_assert(Extra::FLAGS_IN_FINALIZER_QUEUE == 2 && Extra::FLAGS_SWEEPABLE == 3);
+static_assert(Extra::FLAGS_RELEASE_ON_MAIN_QUEUE == 4 && Extra::FLAGS_FINALIZED == 5);
 
 } // namespace
+
+extern "C" const size_t Kotlin_Rust_extraSize = sizeof(Extra);
+
+extern "C" void Kotlin_Rust_destroyExtraCell(ExtraCell* cell) noexcept {
+    cell->Data()->~Extra();
+}
 
 class alloc::Allocator::Impl : private Pinned {
 public:
@@ -223,16 +183,18 @@ bool alloc::Allocator::mainThreadFinalizerProcessorAvailable() noexcept {
 void alloc::Allocator::sweep(gc::GCHandle gcHandle) noexcept {
     RuntimeAssert(impl_->pending.size() == 0, "Previous finalizers were not scheduled");
     {
-        Sweep sweep{gcHandle.sweep(), impl_->pending};
-        KeptStats kept{};
-        Kotlin_RustHeap_Sweep(impl_->heap.get(), false, &sweep, Sweep::retain, &kept);
-        sweep.stats.addKeptObjects(kept.count, kept.bytes);
-        sweep.stats.addMarkedObjects(kept.blackAllocations);
+        auto stats = gcHandle.sweep();
+        auto result = Kotlin_RustHeap_Sweep(impl_->heap.get(), compiler::objcDisposeOnMain());
+        stats.addKeptObjects(result.kept, result.bytes);
+        stats.addSweptObjects(result.swept);
+        stats.addMarkedObjects(result.extraMarks);
+        impl_->pending.regular = FinalizerQueueSingle(result.regular);
+        impl_->pending.mainThread = FinalizerQueueSingle(result.main);
     }
-    // Sweep extra cells last. Ordinary objects can still refer to these
-    // cells while being swept. Only detached, sweepable cells may be reused.
+    // Ordinary objects may still need their metadata until the first sweep completes.
     auto stats = gcHandle.sweepExtraObjects();
-    Kotlin_RustHeap_Sweep(impl_->heap.get(), true, &stats, retainExtra, nullptr);
+    auto result = Kotlin_RustHeap_SweepExtra(impl_->heap.get());
+    stats.addCounts(result.swept, result.kept, result.bytes);
 }
 
 void alloc::Allocator::scheduleFinalization(gc::GCHandle gcHandle) noexcept {

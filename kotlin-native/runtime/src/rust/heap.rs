@@ -15,6 +15,8 @@
 //! - Visit and clear require exclusive access (no mutators or collector).
 //! - Callbacks do not unwind, allocate in this heap or reach a Kotlin safepoint.
 
+pub(crate) mod sweep;
+
 use core::ffi::c_void;
 use core::mem::size_of;
 use core::ptr::{self, null_mut};
@@ -331,22 +333,18 @@ unsafe fn append_run(tail: *mut *mut Run, start: *mut u8, end: *mut u8) -> *mut 
 }
 
 #[derive(Default)]
-#[repr(C)]
-pub struct KeptStats {
+struct KeptStats {
     count: u64,
     bytes: usize,
     black_allocations: u64,
 }
-
-type Retain = extern "C" fn(*mut c_void, *mut u8, bool) -> bool;
 
 // A single forward pass coalesces adjacent dead slots and old free runs.
 // Return the number of bytes retained in this page.
 unsafe fn sweep_page(
     page: *mut Page,
     extra: bool,
-    context: *mut c_void,
-    retain: Retain,
+    retain: &mut impl FnMut(*mut u8, bool) -> bool,
     batch: Option<&mut KeptStats>,
 ) -> usize {
     let start = page.add(1).cast::<u8>();
@@ -379,7 +377,7 @@ unsafe fn sweep_page(
         }
         if marked && exact {
             marked_count += 1;
-        } else if !retain(context, slot, marked) {
+        } else if !retain(slot, marked) {
             return;
         }
         if gap < slot {
@@ -426,12 +424,10 @@ pub unsafe extern "C" fn prepare(heap: &Heap) {
     }
 }
 
-#[export_name = "Kotlin_RustHeap_Sweep"]
-pub unsafe extern "C" fn sweep(
+unsafe fn sweep(
     heap: &Heap,
     extra: bool,
-    context: *mut c_void,
-    retain: Retain,
+    mut retain: impl FnMut(*mut u8, bool) -> bool,
     mut batch: Option<&mut KeptStats>,
 ) {
     let mut current = heap.detached[extra as usize].swap(null_mut(), Ordering::Acquire);
@@ -442,7 +438,7 @@ pub unsafe extern "C" fn sweep(
     while !current.is_null() {
         let page = current;
         current = (*page).next;
-        let bytes = sweep_page(page, extra, context, retain, batch.as_deref_mut());
+        let bytes = sweep_page(page, extra, &mut retain, batch.as_deref_mut());
         if bytes == 0 {
             released += if (*page).class == LARGE {
                 size_of::<Page>() + (*page).stride
@@ -503,14 +499,14 @@ mod tests {
 
     extern "C" fn ignore(_: usize) {}
 
-    extern "C" fn keep_marked(_: *mut c_void, _: *mut u8, marked: bool) -> bool {
+    fn keep_marked(_: *mut u8, marked: bool) -> bool {
         marked
     }
 
     unsafe fn collect(heap: &Heap) -> KeptStats {
         prepare(heap);
         let mut batch = KeptStats::default();
-        sweep(heap, false, null_mut(), keep_marked, Some(&mut batch));
+        sweep(heap, false, keep_marked, Some(&mut batch));
         batch
     }
 
@@ -630,7 +626,7 @@ mod tests {
 
     #[test]
     fn extra_data_is_separate_and_finalizer_links_are_not_marks() {
-        extern "C" fn retain_extra(_: *mut c_void, slot: *mut u8, marked: bool) -> bool {
+        fn retain_extra(slot: *mut u8, marked: bool) -> bool {
             !marked && unsafe { !slot.cast::<*mut u8>().read().is_null() }
         }
         unsafe {
@@ -643,7 +639,7 @@ mod tests {
             extra.cast::<usize>().add(1).write(42);
             reset_mutator(&mut *thread);
             collect(heap);
-            sweep(heap, true, null_mut(), retain_extra, None);
+            sweep(heap, true, retain_extra, None);
             assert!(snapshot(heap, false).is_empty());
             assert_eq!(snapshot(heap, true), Slots::from([(extra, 42)]));
             assert_eq!(reserved_bytes(heap), PAGE_BYTES);
@@ -773,13 +769,12 @@ mod tests {
                 sweep(
                     heap,
                     false,
-                    (&raw const barrier).cast_mut().cast(),
-                    pause,
+                    |slot, marked| pause((&raw const barrier).cast_mut().cast(), slot, marked),
                     None,
                 );
                 worker.join().unwrap()
             });
-            sweep(heap, true, null_mut(), keep_marked, None);
+            sweep(heap, true, keep_marked, None);
             assert_eq!(reused, first.add(32).addr());
             assert_eq!(snapshot(heap, false).len(), 3);
             assert_eq!(snapshot(heap, true).len(), 1);
@@ -813,8 +808,8 @@ mod tests {
                             }
                         });
                     }
-                    sweep(heap, false, null_mut(), keep_marked, None);
-                    sweep(heap, true, null_mut(), keep_marked, None);
+                    sweep(heap, false, keep_marked, None);
+                    sweep(heap, true, keep_marked, None);
                 });
                 let objects = snapshot(heap, false);
                 let mut ids = Vec::new();

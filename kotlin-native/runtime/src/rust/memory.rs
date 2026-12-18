@@ -93,7 +93,7 @@ unsafe extern "C" fn ZeroHeapRef(location: *mut KRef) {
 unsafe extern "C" fn ZeroArrayRefs(array: *mut ArrayHeader) {
     let data = arrays::data::<KRef>(array.cast());
     let count = (*array).count as usize;
-    gc::remember_range(data, count);
+    gc::remember_range(array.cast(), data, count);
     for i in 0..count {
         AtomicPtr::from_ptr(data.add(i)).store(ptr::null_mut(), Relaxed);
     }

@@ -87,6 +87,11 @@ public:
         // Merge `this` queue with owning `MultiSourceQueue`. `this` will have empty queue after the call.
         // This call is performed without heap allocations. TODO: Test that no allocations are happening.
         void Publish() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+            // Globals are usually unchanged. Avoid taking the global lock
+            // for every thread during the root snapshot in that case.
+            if (queue_.empty() && deletionQueue_.empty()) return;
+#endif
             for (auto& node : queue_) {
                 node.owner_ = nullptr;
             }

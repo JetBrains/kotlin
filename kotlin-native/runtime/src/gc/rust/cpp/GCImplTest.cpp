@@ -30,6 +30,36 @@ struct RustGCTest {
 } // namespace
 
 #ifdef KONAN_RUST_CMS
+TYPED_TEST_P(TracingGCTest, CoalesceRequestsUntilSnapshot) {
+    RunInNewThread([](mm::ThreadData& thread) {
+        auto& gc = mm::GlobalData::Instance().gc();
+        auto first = gc.Schedule();
+        // Keep this mutator runnable until the second request has joined
+        // the first. The collector cannot take its snapshot in the meantime.
+        while (!mm::IsThreadSuspensionRequested()) {
+            std::this_thread::yield();
+        }
+        EXPECT_EQ(gc.Schedule(), first);
+        std::thread finished([&] { gc.WaitFinished(first); });
+        std::thread finalized([&] { gc.WaitFinalizers(first); });
+
+        mm::safePoint(thread);
+        // A request after the snapshot must schedule a fresh collection,
+        // even if marking or sweeping the old one is still in progress.
+        auto second = gc.Schedule();
+        EXPECT_EQ(second, first + 1);
+        {
+            ThreadStateGuard guard(ThreadState::kNative);
+            gc.WaitFinalizers(second);
+            finished.join();
+            finalized.join();
+            // Both predicates must also accept an already completed epoch.
+            gc.WaitFinished(first);
+            gc.WaitFinalizers(first);
+        }
+    });
+}
+
 TYPED_TEST_P(TracingGCTest, ReplaceSnapshotEdgeAfterInitialPause) {
     RunInNewThread([](mm::ThreadData& thread) {
         StackObjectHolder root(thread);
@@ -57,11 +87,13 @@ TYPED_TEST_P(TracingGCTest, ReplaceSnapshotEdgeAfterInitialPause) {
 
 TYPED_TEST_P(TracingGCTest, ReleaseExternalRootsDuringConcurrentScan) {
     RunInNewThread([](mm::ThreadData& thread) {
-        // The only roots are external. Neither raw pointer is on a shadow stack.
+        // The only roots are external. No raw pointer is on a shadow stack.
         auto* first = AllocateObject(thread).header();
         auto* second = AllocateObject(thread).header();
+        auto* third = AllocateObject(thread).header();
         auto* registered = mm::createRetainedExternalRCRef(first);
         auto* unattached = mm::createRetainedExternalRCRef(second);
+        auto* native = mm::createRetainedExternalRCRef(third);
         auto& gc = mm::GlobalData::Instance().gc();
         auto epoch = gc.Schedule();
         while (!mm::IsThreadSuspensionRequested()) {
@@ -72,20 +104,24 @@ TYPED_TEST_P(TracingGCTest, ReleaseExternalRootsDuringConcurrentScan) {
         mm::disposeExternalRCRef(registered);
         {
             ThreadStateGuard guard(ThreadState::kNative);
+            mm::releaseExternalRCRef(native);
+            mm::disposeExternalRCRef(native);
+            EXPECT_EQ(thread.state(), ThreadState::kNative);
             std::thread([unattached] {
                 mm::releaseExternalRCRef(unattached);
                 mm::disposeExternalRCRef(unattached);
             }).join();
             gc.WaitFinalizers(epoch);
         }
-        EXPECT_THAT(Alive(thread), testing::UnorderedElementsAre(first, second));
+        EXPECT_THAT(Alive(thread), testing::UnorderedElementsAre(first, second, third));
         mm::GlobalData::Instance().gcScheduler().scheduleAndWaitFinalized();
         EXPECT_THAT(Alive(thread), testing::IsEmpty());
     });
 }
 
 REGISTER_TYPED_TEST_SUITE_WITH_LISTS(
-        TracingGCTest, TRACING_GC_TEST_LIST, ReplaceSnapshotEdgeAfterInitialPause, ReleaseExternalRootsDuringConcurrentScan);
+        TracingGCTest, TRACING_GC_TEST_LIST, CoalesceRequestsUntilSnapshot, ReplaceSnapshotEdgeAfterInitialPause,
+        ReleaseExternalRootsDuringConcurrentScan);
 INSTANTIATE_TYPED_TEST_SUITE_P(RustCMS, TracingGCTest, RustGCTest);
 #else
 REGISTER_TYPED_TEST_SUITE_WITH_LISTS(TracingGCTest, TRACING_GC_TEST_LIST);

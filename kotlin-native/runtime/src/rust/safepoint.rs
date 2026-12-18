@@ -6,6 +6,8 @@
 //! Polling is a single load on the fast path. All activators share a count,
 //! so enabling and disabling a poll requires no locks and no separate action
 //! publication. Thread suspension and the scheduler can overlap activations.
+mod suspension;
+
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicI32, AtomicUsize, Ordering::*};
 

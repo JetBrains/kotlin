@@ -5,34 +5,35 @@
 
 #include "GCImpl.hpp"
 
-#include "CompilerConstants.hpp"
+#include "CallsChecker.hpp"
+#include "alloc/Allocator.hpp"
+#include "gc/GCStatistics.hpp"
+#include "mm/ThreadData.hpp"
+#include "mm/ThreadSuspension.hpp"
+#include "mm/GlobalData.hpp"
 
 using namespace kotlin;
 
-struct RustThreadRootCounts {
-    uint64_t stack;
-    uint64_t tls;
-};
+extern "C" int64_t Kotlin_rust_gc_schedule(const gc::internal::Epochs* epochs) noexcept;
+extern "C" int64_t Kotlin_rust_gc_next(const gc::internal::Epochs* epochs) noexcept;
+extern "C" void Kotlin_rust_gc_waitFinished(const gc::internal::Epochs* epochs, int64_t epoch) noexcept;
+extern "C" void Kotlin_rust_gc_waitFinalized(const gc::internal::Epochs* epochs, int64_t epoch) noexcept;
+extern "C" void Kotlin_rust_gc_finalized(const gc::internal::Epochs* epochs, int64_t epoch) noexcept;
+extern "C" void Kotlin_rust_gc_shutdown(const gc::internal::Epochs* epochs) noexcept;
+extern "C" void Kotlin_rust_gc_collect(
+        gc::GC::Impl* collector, gc::GCHandle* handle, const gc::internal::Epochs* epochs, int64_t epoch) noexcept;
 
-// gc.rs owns the mark stack. Its head is an ObjHeader*, initially null.
-extern "C" RustThreadRootCounts Kotlin_rust_gc_scanThread(
-        ObjHeader** head, const FrameOverlay* frame, ObjHeader* const* tls, size_t tlsSize) noexcept;
-extern "C" void Kotlin_rust_gc_enqueue(ObjHeader** head, ObjHeader* object) noexcept;
 extern "C" void Kotlin_rust_gc_trace(void* head, ObjHeader* object, const TypeInfo* typeInfo) noexcept;
-extern "C" uint64_t Kotlin_rust_gc_drain(ObjHeader* head, ObjHeader* (*weakRef)(mm::ExtraObjectData*)) noexcept;
 
-#ifdef KONAN_RUST_CMS
-extern "C" const bool Kotlin_Rust_concurrentMark = true;
-extern "C" void Kotlin_rust_gc_beginMark() noexcept;
 struct RustMarkResult {
     uint64_t marked;
     bool suspended;
     bool closed;
 };
-extern "C" RustMarkResult Kotlin_rust_gc_markConcurrent(
-        ObjHeader* roots, ObjHeader* (*weakRef)(mm::ExtraObjectData*), uint32_t attempts,
-        gc::GCHandle* handle, void (*suspend)(gc::GCHandle*)) noexcept;
-extern "C" void Kotlin_rust_gc_endMark() noexcept;
+extern "C" RustMarkResult Kotlin_rust_gc_mark(gc::GCHandle* handle, ObjHeader* head) noexcept;
+
+#ifdef KONAN_RUST_CMS
+extern "C" const bool Kotlin_Rust_concurrentMark = true;
 extern "C" void Kotlin_rust_gc_onAllocation(ObjHeader* object) noexcept;
 extern "C" void Kotlin_rust_gc_beforeStore(ObjHeader** slot) noexcept;
 extern "C" ObjHeader* Kotlin_rust_gc_weakRead(ObjHeader* object) noexcept;
@@ -42,75 +43,79 @@ extern "C" const bool Kotlin_Rust_concurrentMark = false;
 
 static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_HEAP == 0);
 
-namespace {
-
-struct GlobalRootTraits {
-    using MarkQueue = ObjHeader*;
-
-    static void tryEnqueue(MarkQueue& head, ObjHeader* object) noexcept { Kotlin_rust_gc_enqueue(&head, object); }
-
-    // Permanent and stack objects are roots without mark words. Visit their fields in place.
-    static void processInMark(MarkQueue& head, ObjHeader* object) noexcept { Kotlin_rust_gc_trace(&head, object, object->type_info()); }
-};
-
-ObjHeader* weakRef(mm::ExtraObjectData* data) noexcept {
-    return data->GetRegularWeakReferenceImpl();
+extern "C" void Kotlin_rust_gc_park(const gc::internal::EpochEvent* event, int64_t minimum) noexcept {
+    auto& waiters = *event->waiters;
+    std::unique_lock lock(waiters.mutex);
+    waiters.condition.wait(lock, [=] {
+        auto value = event->value.load(std::memory_order_acquire);
+        return value < 0 || value >= minimum;
+    });
 }
 
-} // namespace
+extern "C" void Kotlin_rust_gc_wake(const gc::internal::EpochEvent* event) noexcept {
+    // Pair with the predicate check in park. A waiter must see the new
+    // value or have entered the condition variable before notification.
+    auto& waiters = *event->waiters;
+    std::lock_guard lock(waiters.mutex);
+    waiters.condition.notify_all();
+}
 
-void gc::internal::RustGCTraits::Mark::markInSTW() noexcept {
-    ObjHeader* head = nullptr;
-    // Keep thread registration locked while borrowing frame and TLS storage.
-    // Every thread must publish before the global and stable roots are visited.
-    for (auto& thread : mm::GlobalData::Instance().threadRegistry().LockForIter()) {
-        thread.Publish();
-        auto scope = handle_.collectThreadRoots(thread);
-        auto& tls = thread.tls();
-        auto counts = Kotlin_rust_gc_scanThread(&head, thread.shadowStack().getCurrentFrame(), tls.data(), tls.size());
-        scope.addStackRoots(counts.stack);
-        scope.addThreadLocalRoots(counts.tls);
+gc::GC::Impl::Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
+    allocator_(allocator), scheduler_(scheduler), thread_(std::string_view("Main GC thread"), [this] {
+        RuntimeLogInfo({kTagGC}, "Initializing Rust %s GC.", Kotlin_Rust_concurrentMark ? "concurrent" : "stop-the-world");
+        while (auto epoch = Kotlin_rust_gc_next(&epochs_)) {
+            auto lock = mm::GlobalData::Instance().gc().gcLock();
+            auto handle = GCHandle::create(epoch);
+            Kotlin_rust_gc_collect(this, &handle, &epochs_, epoch);
+        }
+    }) {}
+
+extern "C" void Kotlin_rust_gc_suspend(gc::GCHandle* handle, const char* reason) noexcept {
+    mm::RequestThreadsSuspension(reason);
+    handle->suspensionRequested();
+    mm::WaitForThreadsSuspension();
+    handle->threadsAreSuspended();
+}
+
+extern "C" void Kotlin_rust_gc_resume(gc::GCHandle* handle) noexcept {
+    mm::ResumeThreads();
+    handle->threadsAreResumed();
+}
+
+extern "C" void Kotlin_rust_gc_onStart(gc::GC::Impl* collector) noexcept {
+    collector->scheduler_.onGCStart();
+}
+
+extern "C" bool Kotlin_rust_gc_withMarkScope(gc::GCHandle* handle, ObjHeader* head) noexcept {
+    auto scope = handle->mark();
+    auto result = Kotlin_rust_gc_mark(handle, head);
+    RuntimeAssert(result.closed, "Pending mark work after suspended drain");
+    scope.addObjects(result.marked);
+    return result.suspended;
+}
+
+extern "C" void Kotlin_rust_gc_detach(gc::GC::Impl* collector) noexcept {
+    for (auto& thread : mm::ThreadRegistry::Instance().LockForIter()) {
+        thread.allocator().prepareForGC();
     }
-#ifdef KONAN_RUST_CMS
-    {
-        // Only unattached threads need this lock. Registered mutators publish
-        // deletions through the same barrier as ordinary heap stores.
-        std::unique_lock lock(externalRootsMutex_);
-        Kotlin_rust_gc_beginMark();
-        resumeTheWorld(handle_);
-        gc::collectRootSetGlobals<GlobalRootTraits>(handle_, head);
-    }
-    bool suspended;
-    {
-        auto scope = handle_.mark();
-        const auto attempts = compiler::concurrentWeakSweep() ? compiler::concurrentMarkMaxIterations() : 0;
-        auto result = Kotlin_rust_gc_markConcurrent(head, weakRef, attempts, &handle_, [](GCHandle* handle) {
-            stopTheWorld(*handle, "GC stop the world: finish marking");
-        });
-        RuntimeAssert(result.closed, "Pending mark work after suspended drain");
-        scope.addObjects(result.marked);
-        suspended = result.suspended;
-    }
-    gc::processWeaks<DefaultProcessWeaksTraits>(handle_, mm::ExternalRCRefRegistry::instance());
-    if (!suspended) {
-        stopTheWorld(handle_, "GC stop the world: prepare to sweep");
-    }
-    Kotlin_rust_gc_endMark();
-#else
-    gc::collectRootSetGlobals<GlobalRootTraits>(handle_, head);
-    {
-        auto scope = handle_.mark();
-        scope.addObjects(Kotlin_rust_gc_drain(head, weakRef));
-    }
-    gc::processWeaks<DefaultProcessWeaksTraits>(handle_, mm::ExternalRCRefRegistry::instance());
-#endif
+    collector->allocator_.prepareForGC();
+}
+
+extern "C" void Kotlin_rust_gc_sweep(gc::GC::Impl* collector, gc::GCHandle* handle) noexcept {
+    collector->allocator_.sweep(*handle);
+    collector->scheduler_.onGCFinish(handle->getEpoch(), handle->getKeptSizeBytes());
+}
+
+extern "C" void Kotlin_rust_gc_finalize(gc::GC::Impl* collector, gc::GCHandle* handle) noexcept {
+    handle->finished();
+    collector->allocator_.scheduleFinalization(*handle);
 }
 
 gc::GC::GC(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
     impl_(std::make_unique<Impl>(allocator, scheduler)) {}
 
 gc::GC::~GC() {
-    impl_->state_.shutdown();
+    Kotlin_rust_gc_shutdown(&impl_->epochs_);
 }
 
 void gc::GC::ClearForTests() noexcept {
@@ -118,20 +123,21 @@ void gc::GC::ClearForTests() noexcept {
 }
 
 int64_t gc::GC::Schedule() noexcept {
-    return impl_->state_.schedule();
+    CallsCheckerIgnoreGuard callsCheckerIgnoreGuard;
+    return Kotlin_rust_gc_schedule(&impl_->epochs_);
 }
 
 void gc::GC::WaitFinished(int64_t epoch) noexcept {
-    impl_->state_.waitEpochFinished(epoch);
+    Kotlin_rust_gc_waitFinished(&impl_->epochs_, epoch);
 }
 
 void gc::GC::WaitFinalizers(int64_t epoch) noexcept {
-    impl_->state_.waitEpochFinalized(epoch);
+    Kotlin_rust_gc_waitFinalized(&impl_->epochs_, epoch);
 }
 
 void gc::GC::onEpochFinalized(int64_t epoch) noexcept {
     GCHandle::getByEpoch(epoch).finalizersDone();
-    impl_->state_.finalized(epoch);
+    Kotlin_rust_gc_finalized(&impl_->epochs_, epoch);
 }
 
 void gc::GC::processObjectInMark(void* state, ObjHeader* object) noexcept {
@@ -189,30 +195,3 @@ ALWAYS_INLINE OBJ_GETTER(gc::weakRefReadBarrier, std_support::atomic_ref<ObjHead
     RETURN_OBJ(weakReferee.load(std::memory_order_relaxed));
 }
 #endif
-
-#ifdef KONAN_RUST_CMS
-gc::barriers::ExternalRCRefReleaseGuard::Impl::Impl(mm::DirectRefAccessor ref) noexcept {
-    if (mm::ThreadRegistry::IsCurrentThreadRegistered()) {
-        state_ = ThreadStateGuard{ThreadState::kRunnable, true};
-        Kotlin_rust_gc_beforeStore(ref.location());
-    } else {
-        // TLS destructors and other unattached threads cannot participate in
-        // safepoints. Exclude the last decrement during the root scan only.
-        externalRoots_ = mm::GlobalData::Instance().gc().impl().mark_.guardExternalRelease();
-    }
-}
-
-ALWAYS_INLINE bool gc::barriers::ExternalRCRefReleaseGuard::isNoop() {
-    return false;
-}
-PERFORMANCE_INLINE gc::barriers::ExternalRCRefReleaseGuard::ExternalRCRefReleaseGuard(mm::DirectRefAccessor ref) noexcept : impl_(ref) {}
-#else
-ALWAYS_INLINE bool gc::barriers::ExternalRCRefReleaseGuard::isNoop() {
-    return true;
-}
-ALWAYS_INLINE gc::barriers::ExternalRCRefReleaseGuard::ExternalRCRefReleaseGuard(mm::DirectRefAccessor) noexcept {}
-#endif
-ALWAYS_INLINE gc::barriers::ExternalRCRefReleaseGuard::ExternalRCRefReleaseGuard(ExternalRCRefReleaseGuard&&) noexcept = default;
-ALWAYS_INLINE gc::barriers::ExternalRCRefReleaseGuard::~ExternalRCRefReleaseGuard() noexcept = default;
-ALWAYS_INLINE gc::barriers::ExternalRCRefReleaseGuard& gc::barriers::ExternalRCRefReleaseGuard::operator=(
-        ExternalRCRefReleaseGuard&&) noexcept = default;

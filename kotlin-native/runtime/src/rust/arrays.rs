@@ -221,7 +221,7 @@ pub unsafe extern "C-unwind" fn Kotlin_Array_fillImpl(
 ) {
     checkRangeIndexes(from, to, count(array) as i32);
     let elements = data::<KRef>(array);
-    gc::remember_range(elements.add(from as usize), (to - from) as usize);
+    gc::remember_range(array, elements.add(from as usize), (to - from) as usize);
     for i in from as usize..to as usize {
         AtomicPtr::from_ptr(elements.add(i)).store(value, Relaxed);
     }
@@ -239,7 +239,7 @@ pub unsafe extern "C-unwind" fn Kotlin_Array_copyImpl(
     let from_ptr = data::<KRef>(src).add(from as usize);
     let to_ptr = data::<KRef>(dst).add(to as usize);
     // No safepoint occurs between this snapshot and the final store.
-    gc::remember_range(to_ptr, len as usize);
+    gc::remember_range(dst, to_ptr, len as usize);
     let copy_ref = |i| {
         let value = AtomicPtr::from_ptr(from_ptr.add(i)).load(Relaxed);
         AtomicPtr::from_ptr(to_ptr.add(i)).store(value, Relaxed);

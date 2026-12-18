@@ -6,6 +6,11 @@
 #include "mm/ExternalRCRefRegistry.hpp"
 
 #include "mm/GlobalData.hpp"
+#ifdef KONAN_RUST_RUNTIME
+#include <new>
+
+#include "gc/GCStatistics.hpp"
+#endif
 
 using namespace kotlin;
 
@@ -15,9 +20,58 @@ mm::ExternalRCRefRegistry& mm::ExternalRCRefRegistry::instance() noexcept {
 }
 
 #ifdef KONAN_RUST_RUNTIME
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAllocate(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
+extern "C" void Kotlin_Rust_rcPublish(mm::ExternalRCRefRegistry::Chain* all, mm::ExternalRCRefRegistry::Chain* queue) noexcept;
+extern "C" mm::ExternalRCRefRegistry::WeakCounts Kotlin_Rust_rcSweep(mm::ExternalRCRefRegistry::Chain* all) noexcept;
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcBegin(mm::ExternalRCRefRegistry::Chain* all) noexcept;
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAdvance(mm::ExternalRCRefImpl* entry) noexcept;
+extern "C" void Kotlin_Rust_rcClear(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
 extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcNext(
         mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* tail, mm::ExternalRCRefImpl* current) noexcept;
 extern "C" void Kotlin_Rust_rcInsert(mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* ref) noexcept;
+
+mm::ExternalRCRefImpl& mm::ExternalRCRefRegistry::ThreadQueue::createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    return *new (Kotlin_Rust_rcAllocate(&queue_)) ExternalRCRefImpl(owner_, obj, rc);
+}
+
+void mm::ExternalRCRefRegistry::ThreadQueue::clearForTests() noexcept {
+    Kotlin_Rust_rcClear(&queue_);
+}
+
+mm::ExternalRCRefRegistry::~ExternalRCRefRegistry() {
+    Kotlin_Rust_rcClear(&all_);
+}
+
+void mm::ExternalRCRefRegistry::clearForTests() noexcept {
+    rootsHead_.nextRoot_ = &rootsTail_;
+    Kotlin_Rust_rcClear(&all_);
+}
+
+void mm::ExternalRCRefRegistry::publish(Chain& chain) noexcept {
+    Kotlin_Rust_rcPublish(&all_, &chain);
+}
+
+mm::ExternalRCRefRegistry::WeakCounts mm::ExternalRCRefRegistry::processWeaks() noexcept {
+    // Exclude other consumers (lockForIter), never publishers.
+    std::unique_lock lock(mutex_);
+    return Kotlin_Rust_rcSweep(&all_);
+}
+
+extern "C" void Kotlin_rust_gc_processWeaks(gc::GCHandle* handle) noexcept {
+    auto scope = handle->processWeaks();
+    auto counts = mm::ExternalRCRefRegistry::instance().processWeaks();
+    scope.addCounts(counts.undisposed, counts.alive, counts.nulled);
+}
+
+mm::ExternalRCRefRegistry::Iterator mm::ExternalRCRefRegistry::Iterable::begin() noexcept {
+    return Iterator(owner_, Kotlin_Rust_rcBegin(&owner_.all_));
+}
+
+mm::ExternalRCRefRegistry::Iterator& mm::ExternalRCRefRegistry::Iterator::operator++() noexcept {
+    iterator_ = Kotlin_Rust_rcAdvance(iterator_);
+    return *this;
+}
 
 mm::ExternalRCRefImpl* mm::ExternalRCRefRegistry::nextRoot(mm::ExternalRCRefImpl* current) noexcept {
     RuntimeAssert(current && current != &rootsTail_, "Invalid root iterator");
@@ -117,8 +171,6 @@ void mm::ExternalRCRefRegistry::insertIntoRootsHead(mm::ExternalRCRefImpl& ref) 
     } while (!rootsHead_.nextRoot_.compare_exchange_weak(next, &ref, std::memory_order_release, std::memory_order_acquire));
 }
 
-#endif
-
 std::list<mm::ExternalRCRefImpl>::iterator mm::ExternalRCRefRegistry::nextAlive(std::list<mm::ExternalRCRefImpl>::iterator it) noexcept {
     while (it != all_.end() && it->rc_.load(std::memory_order_relaxed) == mm::ExternalRCRefImpl::disposedMarker) {
         // Synchronization with `ExternalRCRefImpl::dispose()`
@@ -141,3 +193,4 @@ std::list<mm::ExternalRCRefImpl>::iterator mm::ExternalRCRefRegistry::nextAlive(
     }
     return it;
 }
+#endif

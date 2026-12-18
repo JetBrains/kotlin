@@ -183,9 +183,10 @@ private fun report(samples: List<GCInfo>, mutators: List<Mutator>) {
     summary("total_paused_ns", samples.indices.map { first[it] + second[it] })
     // Include time to reach safepoints. Threads may stop at different times,
     // so this is an upper bound on the time a worker spends suspended.
-    summary("total_request_to_resume_ns", samples.map {
-        (it.firstPauseEndTimeNs - it.firstPauseRequestTimeNs) +
-                (checkNotNull(it.secondPauseEndTimeNs) - checkNotNull(it.secondPauseRequestTimeNs))
+    val firstRequestToResume = samples.map { it.firstPauseEndTimeNs - it.firstPauseRequestTimeNs }
+    summary("first_request_to_resume_ns", firstRequestToResume)
+    summary("total_request_to_resume_ns", samples.mapIndexed { i, gc ->
+        firstRequestToResume[i] + (checkNotNull(gc.secondPauseEndTimeNs) - checkNotNull(gc.secondPauseRequestTimeNs))
     })
     val batches = samples.map { gc ->
         mutators.sumOf { it.progress(gc.startTimeNs, gc.endTimeNs).toLong() }

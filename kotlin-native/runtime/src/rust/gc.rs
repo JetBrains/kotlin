@@ -9,21 +9,25 @@
 //! Concurrent collectors share that same word with mutator deletion barriers.
 
 mod concurrent;
+mod cycle;
+mod roots;
+pub(crate) use concurrent::concurrent as is_concurrent;
 pub(crate) use concurrent::{marking, remember, remember_range};
+pub(crate) use cycle::release_native;
 
-use crate::{memory::Frame, ArrayHeader, KRef, TypeInfo};
-use core::mem::size_of;
+use crate::{ArrayHeader, KRef, TypeInfo};
 use core::ptr;
 use core::sync::atomic::{AtomicPtr, Ordering};
 
-const TAG_MASK: usize = 3;
+pub(crate) const TAG_MASK: usize = 3;
 const END: KRef = ptr::without_provenance_mut(1);
 // Black allocations are never pushed. Sweep accounts for these separately.
 pub(crate) const ALLOCATED: KRef = ptr::without_provenance_mut(2);
-const FRAME_WORDS: usize = size_of::<Frame>() / size_of::<KRef>();
+// Only after popping a reference array can we reuse its link for completion.
+const SCANNED_ARRAY: KRef = ptr::without_provenance_mut(3);
 
 #[inline(always)]
-unsafe fn link<'a>(object: KRef) -> &'a AtomicPtr<u8> {
+pub(crate) unsafe fn link<'a>(object: KRef) -> &'a AtomicPtr<u8> {
     &*object.cast::<AtomicPtr<u8>>().sub(1)
 }
 
@@ -39,79 +43,79 @@ unsafe fn claim(link: &AtomicPtr<u8>, next: KRef) -> bool {
     }
 }
 
-#[repr(C)]
-struct ThreadRootCounts {
-    stack: u64,
-    tls: u64,
-}
-
 struct MarkStack {
     head: KRef,
 }
 
+#[inline(always)]
+unsafe fn heap_header(object: KRef) -> Option<KRef> {
+    if object.addr() <= 1 {
+        return None;
+    }
+    // Stack and permanent objects are scanned directly by the root visitor.
+    let meta = (*object.cast::<AtomicPtr<u8>>()).load(Ordering::Acquire);
+    (meta.addr() & TAG_MASK == 0).then_some(meta)
+}
+
 impl MarkStack {
     fn new(head: KRef) -> Self {
-        // C++ starts root enumeration with a null head. On the Rust side the
-        // bottom link must be non-null to mark the first object as visited.
+        // The bottom link must be non-null to mark the first object as visited.
         Self {
             head: if head.is_null() { END } else { head },
         }
     }
 
-    // Count nonempty root slots, even if several refer to the same object.
-    // Only heap objects have a mark word. Scan tagged roots in place.
-    #[inline]
-    unsafe fn scan_roots(&mut self, slots: *const KRef, count: usize) -> u64 {
-        let mut roots = 0;
-        for i in 0..count {
-            let object = slots.add(i).read();
-            if object.addr() <= 1 {
-                continue;
-            }
-            roots += 1;
-            let meta = (&*object.cast::<AtomicPtr<u8>>()).load(Ordering::Acquire);
-            if meta.addr() & TAG_MASK == 0 {
-                self.enqueue_heap(object, meta, None);
-            } else {
-                let untagged = meta.map_addr(|addr| addr & !TAG_MASK);
-                let info = untagged.cast::<*const TypeInfo>().read();
-                self.trace(object, info, None);
-            }
-        }
-        roots
-    }
-
     #[inline]
     unsafe fn visit(&mut self, object: KRef, marked: Option<&mut u64>) {
-        if object.addr() <= 1 {
-            return;
-        }
-        // Stack and permanent objects are scanned directly by the root visitor.
-        let header = &*object.cast::<AtomicPtr<u8>>();
-        let meta = header.load(Ordering::Acquire);
-        if meta.addr() & TAG_MASK == 0 {
+        if let Some(meta) = heap_header(object) {
             self.enqueue_heap(object, meta, marked);
         }
     }
 
     #[inline]
-    unsafe fn enqueue_heap(&mut self, object: KRef, meta: KRef, marked: Option<&mut u64>) {
-        let link = link(object);
-        if !link.load(Ordering::Relaxed).is_null() {
-            return;
-        }
-        // Root enumeration has no mark scope yet. Once draining, finish leaf
-        // objects on first contact instead of revisiting them via the stack.
-        // ExtraObjectData can keep a weak wrapper alive even for leaf types.
-        if let Some(marked) = marked {
-            let info = meta.cast::<*const TypeInfo>().read();
-            if meta.cast_const() == info.cast() && (*info).obj_offsets_count == 0 {
-                *marked += claim(link, END) as u64;
+    unsafe fn enqueue_heap(
+        &mut self,
+        mut object: KRef,
+        mut meta: KRef,
+        mut marked: Option<&mut u64>,
+    ) {
+        loop {
+            let word = link(object);
+            if !word.load(Ordering::Relaxed).is_null() {
                 return;
             }
-        }
-        if claim(link, self.head) {
-            self.head = object;
+            // Only drain passes a counter. Leave root capture bounded even
+            // when the first root leads to a long chain.
+            if let Some(total) = marked.as_deref_mut() {
+                let info = meta.cast::<*const TypeInfo>().read();
+                let count = (*info).obj_offsets_count;
+                // Extra metadata can add a weak wrapper edge. Reference arrays
+                // have a positive offsets count but no offsets table.
+                if meta.cast_const() == info.cast()
+                    && (count == 0 || (count == 1 && (*info).instance_size >= 0))
+                {
+                    if !claim(word, END) {
+                        return;
+                    }
+                    *total += 1;
+                    if count == 0 {
+                        return;
+                    }
+                    // A single successor needs no stack entry. Claim its
+                    // predecessor first so cycles stop on the visited check.
+                    let offset = (*info).obj_offsets.read() as usize;
+                    object = (*object.add(offset).cast::<AtomicPtr<u8>>()).load(Ordering::Acquire);
+                    let Some(header) = heap_header(object) else {
+                        return;
+                    };
+                    meta = header;
+                    continue;
+                }
+            }
+            if claim(word, self.head) {
+                self.head = object;
+            }
+            return;
         }
     }
 
@@ -132,6 +136,11 @@ impl MarkStack {
                     marked.as_deref_mut(),
                 );
             }
+            if marked.is_some() && concurrent::concurrent() {
+                // Only drain passes a count. Stack and permanent roots have no
+                // link. Publish the entire scan before writers skip the barrier.
+                link(object).store(SCANNED_ARRAY, Ordering::Release);
+            }
         } else {
             let offsets = (*info).obj_offsets;
             for index in 0..count as usize {
@@ -142,7 +151,7 @@ impl MarkStack {
         }
     }
 
-    unsafe fn drain(&mut self, weak_ref: unsafe extern "C" fn(KRef) -> KRef) -> u64 {
+    unsafe fn drain(&mut self) -> u64 {
         let mut marked = 0;
         while self.head != END {
             let object = self.head;
@@ -158,48 +167,11 @@ impl MarkStack {
             if meta.cast_const() != info.cast() {
                 // A live referent owns its RegularWeakReferenceImpl. Its reverse
                 // edge is weak and the registry clears it after tracing finishes.
-                self.visit(weak_ref(meta), Some(&mut marked));
+                self.visit(crate::heap::sweep::weak_wrapper(meta), Some(&mut marked));
             }
         }
         marked
     }
-}
-
-// The GC thread owns the head and snapshots thread roots under suspension.
-// Drain may run concurrently. RTTI, array lengths and allocations remain
-// valid throughout marking, but all reference fields can be overwritten.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_scanThread(
-    head: &mut KRef,
-    mut frame: *const Frame,
-    tls: *const KRef,
-    tls_size: usize,
-) -> ThreadRootCounts {
-    let mut stack = MarkStack::new(*head);
-    let mut stack_roots = 0;
-    while !frame.is_null() {
-        // FrameOverlay::count includes the overlay itself. Parameter slots
-        // are already rooted by the caller and can contain stale references.
-        let first = FRAME_WORDS + (*frame).parameters as usize;
-        let count = (*frame).count as usize;
-        if first < count {
-            stack_roots += stack.scan_roots(frame.cast::<KRef>().add(first), count - first);
-        }
-        frame = (*frame).previous;
-    }
-    let tls_roots = stack.scan_roots(tls, tls_size);
-    *head = stack.head;
-    ThreadRootCounts {
-        stack: stack_roots,
-        tls: tls_roots,
-    }
-}
-
-#[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_enqueue(head: &mut KRef, object: KRef) {
-    let mut stack = MarkStack::new(*head);
-    stack.visit(object, None);
-    *head = stack.head;
 }
 
 #[no_mangle]
@@ -209,18 +181,18 @@ unsafe extern "C" fn Kotlin_rust_gc_trace(head: &mut KRef, object: KRef, info: *
     *head = stack.head;
 }
 
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_rust_gc_drain(
-    head: KRef,
-    weak_ref: unsafe extern "C" fn(KRef) -> KRef,
-) -> u64 {
-    MarkStack::new(head).drain(weak_ref)
-}
-
 #[cfg(test)]
 mod tests {
+    use super::roots::{Kotlin_rust_gc_scanThread, ThreadRoots, FRAME_WORDS};
     use super::*;
+    use crate::memory::Frame;
     use std::vec;
+
+    unsafe fn enqueue(head: &mut KRef, object: KRef) {
+        let mut stack = MarkStack::new(*head);
+        stack.visit(object, None);
+        *head = stack.head;
+    }
 
     // Model the exact mark-word / ObjHeader boundary used by the allocator.
     #[repr(C)]
@@ -261,11 +233,6 @@ mod tests {
         let address = ptr::from_mut(info);
         info.type_info = address;
         address.cast()
-    }
-
-    // Test metadata consists of a type followed by the weak wrapper.
-    unsafe extern "C" fn weak_ref(meta: KRef) -> KRef {
-        meta.cast::<KRef>().add(1).read()
     }
 
     #[test]
@@ -310,14 +277,17 @@ mod tests {
         let mut empty = TestFrame::new(outer.frame(), 1, [ignored]);
         let mut inner = TestFrame::new(empty.frame(), 0, [stack.object(), repeated, END]);
         let tls = [permanent.object(), ptr::null_mut(), END, repeated, repeated];
-        let mut head = ptr::null_mut();
+        let mut roots = ThreadRoots::new();
         unsafe {
             let counts =
-                Kotlin_rust_gc_scanThread(&mut head, inner.frame(), tls.as_ptr(), tls.len());
+                Kotlin_rust_gc_scanThread(&mut roots, inner.frame(), tls.as_ptr(), tls.len());
             assert_eq!((counts.stack, counts.tls), (3, 3));
-            let counts = Kotlin_rust_gc_scanThread(&mut head, ptr::null(), ptr::null(), 0);
+            let counts = Kotlin_rust_gc_scanThread(&mut roots, ptr::null(), ptr::null(), 0);
             assert_eq!((counts.stack, counts.tls), (0, 0));
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 3);
+            assert!(shared.link.is_null());
+            assert!(!stack_child.link.is_null());
+            assert!(!tls_child.link.is_null());
+            assert_eq!(MarkStack::new(roots.enqueue()).drain(), 3);
         }
         assert!(parameter.link.is_null());
         assert!(stack.link.is_null());
@@ -325,6 +295,96 @@ mod tests {
         assert!(!shared.link.is_null());
         assert!(!stack_child.link.is_null());
         assert!(!tls_child.link.is_null());
+    }
+
+    #[test]
+    fn overflow_and_mutator_publication_share_the_root_snapshot() {
+        let mut info = type_info(32, &[]);
+        let ty = header(&mut info);
+        let mut nodes = vec![Node::new(ty); roots::CAPACITY + 2];
+        let mut slots: std::vec::Vec<_> = nodes.iter_mut().map(Node::object).collect();
+        let first = slots[0];
+        let second = slots[1];
+        // The last slot overflows with an object already captured in the buffer.
+        slots.push(first);
+        let mut snapshot = ThreadRoots::new();
+        unsafe {
+            let counts =
+                Kotlin_rust_gc_scanThread(&mut snapshot, ptr::null(), slots.as_ptr(), slots.len());
+            assert_eq!(counts.tls, slots.len() as u64);
+            assert!(!link(first).load(Ordering::Relaxed).is_null());
+            assert!(link(second).load(Ordering::Relaxed).is_null());
+            // After resumption the original slots may vanish and a deletion
+            // barrier may claim a buffered object before the marker sees it.
+            drop(slots);
+            let mut published = MarkStack::new(END);
+            published.visit(second, None);
+            let marked = MarkStack::new(snapshot.enqueue()).drain();
+            assert_eq!(marked, nodes.len() as u64 - 1);
+            assert_eq!(published.drain(), 1);
+        }
+        assert!(nodes.iter().all(|node| !node.link.is_null()));
+    }
+
+    #[test]
+    fn global_batches_count_live_slots_and_trace_permanent_fields() {
+        let mut info = type_info(32, &[8, 24]);
+        let ty = header(&mut info);
+        let mut repeated = Node::new(ty);
+        let mut child = Node::new(ty);
+        let mut permanent = Node::new(ty.map_addr(|addr| addr | 1));
+        permanent.last = child.object();
+        let mut values = [repeated.object(), ptr::null_mut(), END, permanent.object()];
+        let slots = values.each_mut().map(ptr::from_mut);
+        let mut work = MarkStack::new(END);
+        unsafe {
+            for _ in 0..2 {
+                let count =
+                    roots::Kotlin_rust_gc_scanGlobalSlots(&mut work, slots.as_ptr(), slots.len());
+                assert_eq!(count, 2);
+            }
+            assert_eq!(work.drain(), 2);
+        }
+        assert!(permanent.link.is_null());
+        assert!(!repeated.link.is_null());
+        assert!(!child.link.is_null());
+    }
+
+    #[test]
+    fn single_reference_chains_need_no_pending_work_during_mark() {
+        let mut info = type_info(32, &[24]);
+        let ty = header(&mut info);
+        let mut nodes = vec![Node::new(ty); 100_000];
+        let base = nodes.as_mut_ptr();
+        let mut work = MarkStack::new(END);
+        let mut marked = 0;
+        unsafe {
+            for i in 0..nodes.len() {
+                let next = base.add((i + 1) % nodes.len());
+                (*base.add(i)).last = ptr::addr_of_mut!((*next).header).cast();
+            }
+            let first = ptr::addr_of_mut!((*base).header).cast();
+            work.visit(first, Some(&mut marked));
+            work.visit(first, Some(&mut marked));
+        }
+        assert_eq!(marked, nodes.len() as u64);
+        assert_eq!(work.head, END);
+        assert!(nodes.iter().all(|node| node.link == END));
+    }
+
+    #[test]
+    fn single_reference_path_stops_before_a_tagged_object() {
+        let mut info = type_info(32, &[8]);
+        let ty = header(&mut info);
+        let mut node = Node::new(ty);
+        let mut permanent = Node::new(ty.map_addr(|address| address | 1));
+        node.first = permanent.object();
+        let mut work = MarkStack::new(END);
+        let mut marked = 0;
+        unsafe { work.visit(node.object(), Some(&mut marked)) };
+        assert_eq!(marked, 1);
+        assert_eq!(work.head, END);
+        assert!(permanent.link.is_null());
     }
 
     #[test]
@@ -344,9 +404,9 @@ mod tests {
                 (*node).scalar = scalar;
             }
             let root = ptr::addr_of_mut!((*base).header).cast();
-            Kotlin_rust_gc_enqueue(&mut head, root);
-            Kotlin_rust_gc_enqueue(&mut head, root);
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), nodes.len() as u64);
+            enqueue(&mut head, root);
+            enqueue(&mut head, root);
+            assert_eq!(MarkStack::new(head).drain(), nodes.len() as u64);
         }
         assert!(nodes.iter().all(|node| !node.link.is_null()));
         assert!(dead.link.is_null());
@@ -364,9 +424,9 @@ mod tests {
         let mut head = ptr::null_mut();
         unsafe {
             Kotlin_rust_gc_trace(&mut head, stack.object(), &info);
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 0);
+            assert_eq!(MarkStack::new(head).drain(), 0);
             Kotlin_rust_gc_trace(&mut head, permanent.object(), &info);
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 1);
+            assert_eq!(MarkStack::new(head).drain(), 1);
         }
         assert!(stack.link.is_null());
         assert!(permanent.link.is_null());
@@ -397,8 +457,10 @@ mod tests {
         };
         let mut head = ptr::null_mut();
         unsafe {
-            Kotlin_rust_gc_enqueue(&mut head, ptr::addr_of_mut!(array.header).cast());
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 2);
+            enqueue(&mut head, ptr::addr_of_mut!(array.header).cast());
+            assert_ne!(array.link, SCANNED_ARRAY);
+            assert_eq!(MarkStack::new(head).drain(), 2);
+            assert_eq!(array.link, SCANNED_ARRAY);
         }
         assert!(!live.link.is_null());
         assert!(dead.link.is_null());
@@ -410,8 +472,8 @@ mod tests {
         array.header.count = 3;
         head = ptr::null_mut();
         unsafe {
-            Kotlin_rust_gc_enqueue(&mut head, ptr::addr_of_mut!(array.header).cast());
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 1);
+            enqueue(&mut head, ptr::addr_of_mut!(array.header).cast());
+            assert_eq!(MarkStack::new(head).drain(), 1);
         }
         assert!(dead.link.is_null());
     }
@@ -423,19 +485,24 @@ mod tests {
         let mut info = type_info(32, &[]);
         let ty = header(&mut info);
         let mut wrapper = Node::new(ty);
-        let mut metadata = [ty, wrapper.object()];
+        let mut metadata = [
+            ty,
+            ptr::null_mut(),
+            ptr::null_mut(),
+            wrapper.object().map_addr(|p| p | 1),
+        ];
         let mut owner = Node::new(metadata.as_mut_ptr().cast());
         wrapper.scalar = owner.object();
         root.first = owner.object();
         let mut head = ptr::null_mut();
         unsafe {
-            Kotlin_rust_gc_enqueue(&mut head, wrapper.object());
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 1);
+            enqueue(&mut head, wrapper.object());
+            assert_eq!(MarkStack::new(head).drain(), 1);
             assert!(owner.link.is_null());
             wrapper.link = ptr::null_mut();
             head = ptr::null_mut();
-            Kotlin_rust_gc_enqueue(&mut head, root.object());
-            assert_eq!(Kotlin_rust_gc_drain(head, weak_ref), 3);
+            enqueue(&mut head, root.object());
+            assert_eq!(MarkStack::new(head).drain(), 3);
         }
         assert!(!wrapper.link.is_null());
     }

@@ -46,10 +46,15 @@ allocate and mutate the graph during marking and sweeping.
    enables [snapshot-at-the-beginning barriers](gc/concurrent.rs) before
    resuming the threads. A reference update publishes an unvisited referent
    before overwriting it. Bulk updates batch up to 128 slots per publication.
-   New objects are marked live before publication and counted during sweeping.
-2. The marker scans global and external roots concurrently. Registered threads
-   publish a final external release through the deletion barrier. Unattached
-   native threads synchronize that decrement with the global root scan.
+   The marker publishes completion of a reference array scan in its old
+   work-list link. Writers that observe completion can skip the bulk barrier.
+   A queued array still needs the barrier. New allocations have no edges
+   in the snapshot and stay live until at least the next collection.
+2. The marker scans stable roots first, then ordinary globals. Runnable threads
+   publish a final external release through the deletion barrier. Native threads,
+   including unattached ones, synchronize only the last decrement with the
+   stable root scan. The collector admits these releases again before taking
+   the global registry lock. Other decrements need no thread state lookup.
    The marker then traverses the graph and drains work published by mutators.
    A weak read can promote its referent while marking is open. An atomic phase
    and producer count prevent the marker from declaring completion while a
@@ -63,9 +68,35 @@ allocate and mutate the graph during marking and sweeping.
 4. The collector resumes the mutators and sweeps the detached pages. Live slots
    stay in place. The allocator can hand out free runs as each page finishes
    sweeping, and keeps pages allocated during the sweep for the next epoch.
+   [Object sweeping](heap/sweep.rs) builds separate regular and main-thread
+   finalizer lists. An object needed by a pending finalizer retains its body.
+   The collector sweeps extra metadata last, after all ordinary objects.
 
 Use `-Xbinary=gc=stwms` for the alternative stop-the-world collector. It keeps
 mutators suspended for the entire collection and skips the concurrent barriers.
+
+### Keeping the first pause short
+
+[Cycle scheduling](gc/cycle.rs) coalesces requests in one atomic word. The
+collector resets the adaptive timer before requesting suspension. Only after
+all threads have stopped does it commit the epoch with a compare-and-exchange.
+Requests ordered after this boundary schedule another collection. Waiting for
+collection and waiting for finalizers use separate completion counters.
+
+[Suspension](safepoint/suspension.rs) uses bounded spinning before parking.
+The collector waits once for each thread to become native. On reentry a
+mutator advertises runnable state and checks for a new request before it
+accesses Kotlin roots. Sleepers register and recheck the request so the
+collector can skip notification if no thread has parked. The spin budget
+trades some CPU time for lower wakeup latency on short pauses.
+
+[Root capture](gc/roots.rs) borrows frames and TLS only under the registry
+lock. It copies at most 512 heap references onto the collector's stack and
+claims them after resumption. It scans stack and permanent objects immediately.
+Excess heap references go directly on the intrusive work list while the
+collector still has exclusive access. This bounds scratch space without
+allocating during suspension or dropping roots. Thread root statistics are
+reported in aggregate after resumption.
 
 ## Design
 
@@ -81,15 +112,20 @@ unresolved symbols to a final executable.
   then allocations use dedicated pages. Sweeping coalesces holes, and the next
   mutator zeroes a recycled run before allocation. Terminating threads can hand
   partly used pages to other threads.
-* [gc.rs](gc.rs) scans shadow stacks and thread-local roots, then traces the graph
-  iteratively. A link immediately before each heap object doubles as its mark.
-  The collector skips the work list for leaf objects without extra metadata.
+* [gc.rs](gc.rs) traces the graph iteratively. A link immediately before each
+  heap object doubles as its mark.
+  During marking the collector finishes leaves and follows single-reference
+  chains directly. Objects with extra metadata still go through the work
+  list because a weak wrapper can add an edge.
   [pacer.rs](pacer.rs) coalesces requests when several threads cross a threshold.
   Object addresses remain stable for native pointers, identity checks and interop.
-* [memory.rs](memory.rs), [external.rs](external.rs), [safepoint.rs](safepoint.rs),
-  [runtime.rs](runtime.rs) and [tls.rs](tls.rs) implement reference updates,
-  external root management, thread state transitions, safepoint polling,
-  initialization and TLS indexing.
+* [external.rs](external.rs) owns the external reference registry. Each entry
+  has independent links for storage and stable roots. Threads publish nonempty
+  storage lists in one atomic splice. Weak processing walks a detached batch,
+  clears dead referents and reclaims disposed entries only after unlinking.
+* [memory.rs](memory.rs), [safepoint.rs](safepoint.rs), [runtime.rs](runtime.rs)
+  and [tls.rs](tls.rs) implement reference updates, thread state transitions,
+  safepoint polling, initialization and TLS indexing.
   Bulk reference copies check whether marking is active once per operation.
 * [worker.rs](worker.rs) uses a ring buffer for ready jobs and a stable min-heap
   for delayed jobs. [monitor.rs](monitor.rs) uses an atomic state word so that
@@ -101,9 +137,11 @@ unresolved symbols to a final executable.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
 and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still provides
-thread creation, worker execution, registry storage, global root enumeration,
-suspension, weak processing and finalization, platform services, exception handling,
-stack traces, Objective-C and Swift integration, and some library functions.
+the GC utility thread, runtime lock, blocking waits, registered thread access,
+global slot enumeration, scheduler timer and statistics. It also invokes
+finalizers, destroys reclaimed extra cells and provides platform services,
+worker execution, exception handling, stack traces, Objective-C and Swift
+integration, and some library functions.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -138,10 +176,11 @@ on atomic references, allocate, promote weak references and create stable refere
 With `--benchmark` it records 30 collections after three warmups and reports
 pause durations and worker progress between pauses. Worker throughput counts
 completed batches of 64 iterations across all workers, divided by the combined
-collection time and scaled to iterations per second. `total_paused_ns` sums
-the intervals from suspension of all threads to resumption. The broader
-`total_request_to_resume_ns` also includes time waiting for threads to reach
-safepoints. Collection duration includes concurrent marking and sweeping.
+collection time and scaled to iterations per second. `first_pause_ns` starts
+when all threads are suspended. `first_request_to_resume_ns` also includes
+waiting for threads to reach safepoints. The corresponding totals over both
+pauses are `total_paused_ns` and `total_request_to_resume_ns`. Collection
+duration includes concurrent marking and sweeping.
 
 Use `--benchmark-cms` to run only this benchmark. The script compiles both
 binaries before measuring, alternates their order over ten pairs of processes

@@ -81,6 +81,12 @@ public:
     // info must be equal to objHeader->type_info(), but it needs to be loaded in advance to avoid data races
     explicit ExtraObjectData(ObjHeader* objHeader, const TypeInfo* info) noexcept :
         typeInfo_(nullptr), weakReferenceOrBaseObject_(objHeader) {
+#ifdef KONAN_RUST_RUNTIME
+        // Rust heap/sweep.rs reads the flags and the final pointer directly.
+        static_assert(offsetof(ExtraObjectData, flags_) == sizeof(void*));
+        static_assert(offsetof(ExtraObjectData, weakReferenceOrBaseObject_) + sizeof(void*) == sizeof(ExtraObjectData));
+        static_assert(std::atomic<uint32_t>::is_always_lock_free && sizeof(flags_) == 4 && alignof(decltype(flags_)) == 4);
+#endif
         static_assert(
                 offsetof(ExtraObjectData, typeInfo_) == offsetof(TypeInfo, typeInfo_),
                 "typeInfo_ must be at the same offset as in TypeInfo");

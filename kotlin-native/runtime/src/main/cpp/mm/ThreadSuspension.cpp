@@ -20,13 +20,42 @@ using namespace kotlin;
 
 namespace {
 
+#ifdef KONAN_RUST_RUNTIME
+thread_local bool ownsSuspension = false;
+#else
 [[clang::no_destroy]] thread_local std::optional<mm::SafePointActivator> gSafePointActivator = std::nullopt;
+#endif
 [[clang::no_destroy]] std::mutex gSuspensionRequestMutex;
 [[clang::no_destroy]] std::condition_variable gSuspensionCondVar;
 
 } // namespace
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_Rust_trySuspendThreads(mm::internal::SuspensionReason reason) noexcept;
+extern "C" void Kotlin_Rust_resumeThreads() noexcept;
+extern "C" void Kotlin_Rust_waitUntilResumed() noexcept;
+extern "C" void Kotlin_Rust_waitForMutator(const std::atomic<ThreadState>* state) noexcept;
+extern "C" void Kotlin_Rust_resumeMutator(std::atomic<ThreadState>* state) noexcept;
+
+void mm::ThreadSuspensionData::waitUntilSuspendedOrNative() noexcept {
+    Kotlin_Rust_waitForMutator(&state_);
+}
+
+extern "C" void Kotlin_Rust_parkForSuspension() noexcept {
+    std::unique_lock lock(gSuspensionRequestMutex);
+    gSuspensionCondVar.wait(lock, [] { return !mm::IsThreadSuspensionRequested(); });
+}
+
+extern "C" void Kotlin_Rust_wakeSuspended() noexcept {
+    // Serialize the notification with the predicate check in the waiter.
+    // The Rust side has already cleared the request before calling us.
+    std::unique_lock lock(gSuspensionRequestMutex);
+    lock.unlock();
+    gSuspensionCondVar.notify_all();
+}
+#else
 std::atomic<mm::internal::SuspensionReason> mm::internal::gSuspensionRequestReason = nullptr;
+#endif
 
 PERFORMANCE_INLINE mm::ThreadSuspensionData::MutatorPauseHandle::MutatorPauseHandle(const char* reason, mm::ThreadData& threadData) noexcept
     :
@@ -43,8 +72,13 @@ PERFORMANCE_INLINE mm::ThreadSuspensionData::MutatorPauseHandle::~MutatorPauseHa
 
 PERFORMANCE_INLINE void mm::ThreadSuspensionData::MutatorPauseHandle::resume() noexcept {
     RuntimeAssert(!resumed, "Must not be resumed yet");
+#ifdef KONAN_RUST_RUNTIME
+    AssertThreadState(&threadData_, ThreadState::kNative);
+    Kotlin_Rust_resumeMutator(&threadData_.suspensionData().state_);
+#else
     auto prevState = threadData_.suspensionData().setStateNoSafePoint(ThreadState::kRunnable);
     RuntimeAssert(prevState == ThreadState::kNative, "Expected native state");
+#endif
     auto pauseTimeMicros = konan::getTimeMicros() - pauseStartTimeMicros_;
     RuntimeLogInfo({logging::Tag::kPause}, "Resuming mutation after %" PRIu64 " microseconds of suspension (%s)", pauseTimeMicros, reason_);
     resumed = true;
@@ -81,6 +115,12 @@ kotlin::ThreadState kotlin::mm::ThreadSuspensionData::setState(kotlin::ThreadSta
 }
 
 NO_EXTERNAL_CALLS_CHECK void kotlin::mm::ThreadSuspensionData::suspendIfRequested() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    if (auto* reason = internal::Kotlin_Rust_suspensionReason()) {
+        auto pauseHandle = pauseMutationInScope(reason);
+        threadData_.gc().OnSuspendForGC();
+    }
+#else
     if (IsThreadSuspensionRequested()) {
         auto pauseHandle = pauseMutationInScope(internal::gSuspensionRequestReason.load(std::memory_order_relaxed));
 
@@ -91,6 +131,7 @@ NO_EXTERNAL_CALLS_CHECK void kotlin::mm::ThreadSuspensionData::suspendIfRequeste
         // Must return to running state under the lock.
         pauseHandle.resume();
     }
+#endif
 }
 
 void mm::ThreadSuspensionData::requestThreadsSuspension(const char* reason) noexcept {
@@ -112,14 +153,23 @@ void kotlin::mm::RequestThreadsSuspension(internal::SuspensionReason reason) noe
             "Registered thread must properly handle concurrent suspension requests (suspend if requested)");
 
     while (!TryRequestThreadsSuspension(reason)) {
+#ifdef KONAN_RUST_RUNTIME
+        Kotlin_Rust_waitUntilResumed();
+#else
         std::unique_lock lock(gSuspensionRequestMutex);
         gSuspensionCondVar.wait(lock, []() { return !IsThreadSuspensionRequested(); });
+#endif
     }
 }
 
 bool kotlin::mm::TryRequestThreadsSuspension(internal::SuspensionReason reason) noexcept {
     CallsCheckerIgnoreGuard guard;
 
+#ifdef KONAN_RUST_RUNTIME
+    RuntimeAssert(!ownsSuspension, "Current thread already suspended threads.");
+    if (!Kotlin_Rust_trySuspendThreads(reason)) return false;
+    ownsSuspension = true;
+#else
     RuntimeAssert(gSafePointActivator == std::nullopt, "Current thread already suspended threads.");
     {
         std::unique_lock lock(gSuspensionRequestMutex);
@@ -135,6 +185,7 @@ bool kotlin::mm::TryRequestThreadsSuspension(internal::SuspensionReason reason) 
         internal::gSuspensionRequestReason.store(reason);
         // The mutators will now start to suspend on their next encountered safepoints.
     }
+#endif
 
     return true;
 }
@@ -142,13 +193,24 @@ bool kotlin::mm::TryRequestThreadsSuspension(internal::SuspensionReason reason) 
 void kotlin::mm::WaitForThreadsSuspension() noexcept {
     auto& threadRegistry = kotlin::mm::ThreadRegistry::Instance();
     auto* currentThread = (threadRegistry.IsCurrentThreadRegistered()) ? threadRegistry.CurrentThreadData() : nullptr;
+#ifdef KONAN_RUST_RUNTIME
+    for (auto& thread : threadRegistry.LockForIter()) {
+        if (&thread != currentThread) thread.suspensionData().waitUntilSuspendedOrNative();
+    }
+#else
     // Spin waiting for threads to suspend. Ignore Native threads.
     threadRegistry.waitAllThreads([currentThread](mm::ThreadData& thread) noexcept {
         return &thread == currentThread || thread.suspensionData().suspendedOrNative();
     });
+#endif
 }
 
 void kotlin::mm::ResumeThreads() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    RuntimeAssert(ownsSuspension, "Current thread must have suspended threads");
+    ownsSuspension = false;
+    Kotlin_Rust_resumeThreads();
+#else
     RuntimeAssert(gSafePointActivator != std::nullopt, "Current thread must have suspended threads");
     gSafePointActivator = std::nullopt;
 
@@ -161,4 +223,5 @@ void kotlin::mm::ResumeThreads() noexcept {
         internal::gSuspensionRequestReason.store(nullptr);
     }
     gSuspensionCondVar.notify_all();
+#endif
 }

@@ -172,6 +172,11 @@ const INITIALIZING: usize = 1;
 const INITIALIZED: usize = 2;
 const FAILED: usize = 3;
 
+#[inline(never)]
+pub(crate) fn yield_thread() {
+    unsafe { sched_yield() };
+}
+
 #[cold]
 unsafe fn wait_for_init(state: &AtomicUsize) -> usize {
     // Never block a collector waiting for us while the owner is suspended.
@@ -186,7 +191,7 @@ unsafe fn wait_for_init(state: &AtomicUsize) -> usize {
             spins -= 1;
             core::hint::spin_loop();
         } else {
-            sched_yield();
+            yield_thread();
         }
     };
     Kotlin_mm_switchThreadStateRunnable();

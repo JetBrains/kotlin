@@ -343,7 +343,7 @@ void GCHandle::finalizersDone() {
 void GCHandle::finalizersScheduled(uint64_t finalizersCount) {
     GCLogDebug(epoch_, "Finalization is scheduled for %" PRIu64 " objects.", finalizersCount);
 }
-void GCHandle::threadRootSetCollected(mm::ThreadData& threadData, uint64_t threadLocalReferences, uint64_t stackReferences) {
+void GCHandle::threadRootSetCollected(uint64_t threadLocalReferences, uint64_t stackReferences) {
     std::lock_guard guard(lock);
     if (auto* stat = statByEpoch(epoch_)) {
         if (!stat->rootSet) {
@@ -489,7 +489,7 @@ GCHandle::GCThreadRootSetScope::GCThreadRootSetScope(kotlin::gc::GCHandle handle
 
 GCHandle::GCThreadRootSetScope::~GCThreadRootSetScope() {
     if (!handle_.isValid()) return;
-    handle_.threadRootSetCollected(threadData_, threadLocalRoots_, stackRoots_);
+    handle_.threadRootSetCollected(threadLocalRoots_, stackRoots_);
     GCLogDebug(
             handle_.getEpoch(),
             "Collected root set for thread #%" PRIuPTR ": stack=%" PRIu64 " tls=%" PRIu64 " in %" PRIu64 " microseconds.",

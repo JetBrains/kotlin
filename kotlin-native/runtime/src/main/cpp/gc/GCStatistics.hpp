@@ -68,6 +68,8 @@ public:
     [[nodiscard]] GCSweepExtraObjectsScope sweepExtraObjects();
     [[nodiscard]] GCGlobalRootSetScope collectGlobalRoots();
     [[nodiscard]] GCThreadRootSetScope collectThreadRoots(mm::ThreadData& threadData);
+    // Collectors may aggregate per-thread counts before publishing them.
+    void threadRootSetCollected(uint64_t threadLocalReferences, uint64_t stackReferences);
     [[nodiscard]] GCMarkScope mark();
     [[nodiscard]] GCProcessWeaksScope processWeaks() noexcept;
 
@@ -78,7 +80,6 @@ private:
     uint64_t epoch_;
     explicit GCHandle(uint64_t epoch) : epoch_(epoch) {}
 
-    void threadRootSetCollected(mm::ThreadData& threadData, uint64_t threadLocalReferences, uint64_t stackReferences);
     void globalRootSetCollected(uint64_t globalReferences, uint64_t stableReferences);
     void swept(SweepStats stats, uint64_t markedCount) noexcept;
     void sweptExtraObjects(SweepStats stats) noexcept;
@@ -130,9 +131,10 @@ public:
     }
     ~GCSweepScope();
 
-    void addSweptObject() noexcept {
+    void addSweptObject() noexcept { addSweptObjects(1); }
+    void addSweptObjects(uint64_t count) noexcept {
         requireValid();
-        stats_.sweptCount += 1;
+        stats_.sweptCount += count;
     }
     void addKeptObject(size_t sizeBytes) noexcept { addKeptObjects(1, sizeBytes); }
     void addKeptObjects(uint64_t count, size_t sizeBytes) noexcept {
@@ -168,6 +170,13 @@ public:
     }
     ~GCSweepExtraObjectsScope();
 
+    void addCounts(uint64_t swept, uint64_t kept, size_t bytes) noexcept {
+        requireValid();
+        stats_.sweptCount += swept;
+        stats_.keptCount += kept;
+        stats_.keptSizeBytes += bytes;
+    }
+
     void addSweptObject() noexcept {
         requireValid();
         stats_.sweptCount += 1;
@@ -198,13 +207,15 @@ public:
         swap(first.stableRoots_, second.stableRoots_);
     }
     ~GCGlobalRootSetScope();
-    void addGlobalRoot() {
+    void addGlobalRoot() { addGlobalRoots(1); }
+    void addGlobalRoots(uint64_t count) {
         requireValid();
-        globalRoots_++;
+        globalRoots_ += count;
     }
-    void addStableRoot() {
+    void addStableRoot() { addStableRoots(1); }
+    void addStableRoots(uint64_t count) {
         requireValid();
-        stableRoots_++;
+        stableRoots_ += count;
     }
 };
 
@@ -276,6 +287,13 @@ public:
         swap(first.nulledCount_, second.nulledCount_);
     }
     ~GCProcessWeaksScope();
+
+    void addCounts(uint64_t undisposed, uint64_t alive, uint64_t nulled) noexcept {
+        requireValid();
+        undisposedCount_ += undisposed;
+        aliveCount_ += alive;
+        nulledCount_ += nulled;
+    }
 
     void addUndisposed() noexcept {
         requireValid();
