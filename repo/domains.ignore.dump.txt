@@ -141,7 +141,7 @@ ignored:
  - build-tools/gradle/documentation/Readme.md
  - build-tools/gradle/fus-statistics-gradle-plugin/ReadMe.md
  - build-tools/gradle/tests/gradle-warnings-detector/Readme.md
- - libraries/tools/gradle/kotlin-compiler-args-properties/Readme.md
+ - build-tools/gradle/tests/kotlin-compiler-args-properties/Readme.md
  - libraries/tools/gradle/kotlin-gradle-ecosystem-plugin/Readme.md
  - libraries/tools/ide-plugin-dependencies-validator/README.md
  - libraries/tools/jdk-api-validator/ReadMe.md
