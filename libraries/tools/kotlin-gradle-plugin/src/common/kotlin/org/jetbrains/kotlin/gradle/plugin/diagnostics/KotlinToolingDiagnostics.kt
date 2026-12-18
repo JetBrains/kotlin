@@ -46,6 +46,11 @@ import java.security.MessageDigest
 import kotlin.KotlinVersion as StdlibKotlinVersion
 
 internal object KotlinToolingDiagnostics {
+    /*
+     * Configuration-time diagnostics.
+     * They are reported through KotlinToolingDiagnosticsCollector with a ToolingDiagnosticsContext, for example with Project.reportDiagnostic.
+     */
+
     /**
      * This diagnostic is suppressed in kotlin-test and kotlin-stdlib.
      * We should migrate the stdlib and kotlin-test from deprecated flags and then completely remove the support.
@@ -309,57 +314,6 @@ internal object KotlinToolingDiagnostics {
             }
     }
 
-    internal object IncompatibleBinaryTaskConfiguration : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
-        operator fun invoke(taskPath: String, binaryName: String, debuggable: Boolean, optimized: Boolean) =
-            build(
-                builder = incompatibleBinaryConfigurationDiagnostic(
-                    binaryName = binaryName,
-                    debuggable = debuggable,
-                    optimized = optimized,
-                    contextDescription = "built by task '$taskPath'",
-                    contextSolution = "(in the build script affecting '$taskPath')"
-                )
-            )
-    }
-
-    object NoApplicationTargetFoundDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
-        operator fun invoke(xcodeProject: File) = buildDiagnostic(
-            title = "No application target found in Xcode project",
-            description = "Could not find any application target in '${xcodeProject.path}'. The Kotlin plugin cannot verify framework integration.",
-            solution = "Please create an application target in your Xcode project to consume the Kotlin framework.",
-            documentationUrl = URI("https://kotl.in/xcode-target-setup"),
-        )
-    }
-
-    object MissingXcodeTargetDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
-        operator fun invoke(missingTargets: List<KonanTarget>, xcodeProject: File) = build {
-            title("Kotlin targets not configured in Xcode")
-                .description {
-                    val missingTargetsString = missingTargets.joinToString("\n") { " - '${it.name}'" }
-                    """
-                    |The following Kotlin targets are not linked to any Xcode application target in '${xcodeProject.name}':
-                    |$missingTargetsString
-                    """.trimMargin()
-                }
-                .solutions {
-                    missingTargets.map {
-                        when (it.family) {
-                            Family.WATCHOS -> "'watchOS Application'"
-                            Family.TVOS -> "'tvOS Application'"
-                            Family.OSX -> "'macOS Application'"
-                            Family.IOS -> "'iOS Application'"
-                            else -> null
-                        }
-                    }.distinct().mapNotNull { app ->
-                        "Add the following new application targets to your Xcode project: $app and setup embedAndSign task invocation for it."
-                    }
-                }
-                .documentationLink(URI("https://kotl.in/xcode-target-setup")) { url ->
-                    "Learn how to set up an application target in your Xcode project: $url"
-                }
-        }
-    }
-
     object DeprecatedKotlinNativeTargetsDiagnostic : ConfigurationTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
         operator fun invoke(usedTargetIds: List<String>) = buildDiagnostic(
             title = "Deprecated Kotlin/Native Targets",
@@ -477,43 +431,6 @@ internal object KotlinToolingDiagnostics {
             .documentationLink(URI("https://kotl.in/kar"))
     }
 
-    /**
-     * Reported by compile tasks. See [UnsupportedKotlinArchiveUsageAtConfiguration] for the configuration-time counterpart.
-     */
-    object UnsupportedKotlinArchiveUsage : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
-        operator fun invoke(
-            libraries: Collection<File>,
-            resolvedByMavenCoordinates: String? = null,
-        ) = build(
-            idSuffix = unsupportedKotlinArchiveUsageIdSuffix(libraries, resolvedByMavenCoordinates),
-            builder = unsupportedKotlinArchiveUsageDiagnostic(libraries, resolvedByMavenCoordinates),
-        )
-    }
-
-    internal object IncompleteKotlinArchivePublication : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
-        operator fun invoke(missingTargetNames: Collection<String>, hostName: String) =
-            build {
-                val targetsList = missingTargetNames.sorted().joinToString(separator = "\n* ", prefix = "* ")
-
-                title("Kotlin Archive publication is incomplete")
-                    .description(
-                        """
-                        |The Kotlin Archive keeps several targets in one artifact, so it must be built on a host that supports all of them.
-                        |These targets are not publishable on the current host platform ($hostName), but configured to be stored in Kotlin Archive:
-                        |$targetsList
-                        """.trimMargin()
-                    )
-                    .solutions {
-                        listOf(
-                            "Run the publish task on a host platform that supports all targets of the project.",
-                            "If you need it for testing purposes, and plan to publish only to local repositories, add " +
-                                    "'$KOTLIN_ALLOW_INCOMPLETE_KOTLIN_ARCHIVE_PUBLICATION=true' to your local Gradle properties.",
-                        )
-                    }
-                    .documentationLink(URI("https://kotl.in/kar"))
-            }
-    }
-
     object NewNativeVersionDiagnostic : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
         operator fun invoke(nativeVersion: KotlinToolingVersion?, kotlinVersion: KotlinToolingVersion) = build {
             title("Kotlin/Native and Kotlin Versions Incompatible")
@@ -523,53 +440,6 @@ internal object KotlinToolingDiagnostics {
                 .solution {
                     "Please adjust versions to avoid incompatibilities."
                 }
-        }
-    }
-
-    internal object NativeCacheDisabledDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
-        operator fun invoke(
-            kotlinVersion: StdlibKotlinVersion,
-            buildType: String,
-            binaryName: String,
-            targetName: String,
-            reason: String,
-            issueUrl: URI?,
-        ) = build {
-            title("Kotlin/Native cache is disabled")
-                .description {
-                    """
-                    The Kotlin/Native cache has been disabled for the $buildType binary '$binaryName' on target '$targetName'.
-                    Build times for '$targetName' ($buildType) may be slower as a result.
-                    
-                    Reason: $reason
-                    """.trimIndent()
-                }
-                .solution {
-                    "Investigate if '$reason' is still relevant for $kotlinVersion to re-enable caching for '$targetName'."
-                }
-                .documentationLink(issueUrl ?: URI("https://kotl.in/disable-native-cache"))
-        }
-    }
-
-    internal object NativeCacheRedundantDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
-        operator fun invoke(
-            buildType: String,
-            binaryName: String,
-            targetName: String,
-            hostName: String,
-        ) = build {
-            title("Kotlin/Native cache disable configuration is redundant")
-                .description {
-                    """
-                    The Kotlin/Native cache has been explicitly disabled for the $buildType binary '$binaryName' on target '$targetName'.
-                    However, this target does not support caching on the current host '$hostName' regardless of configuration.
-                    """.trimIndent()
-                }
-                .solution {
-                    "Remove the configuration that disables the cache for '$binaryName'. " +
-                            "Since caching is not supported for this target on this host, this configuration has no effect."
-                }
-                .documentationLink(URI("https://kotl.in/disable-native-cache"))
         }
     }
 
@@ -939,29 +809,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object InconsistentTargetCompatibilityForKotlinAndJavaTasks : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
-        operator fun invoke(
-            javaTaskName: String,
-            targetCompatibility: String,
-            kotlinTaskName: String,
-            jvmTarget: String,
-            severity: KotlinToolingDiagnosticsSeverity,
-        ) = build(severity = severity) {
-            title("Inconsistent JVM Target Compatibility Between Java and Kotlin Tasks")
-                .description {
-                    """
-                    Inconsistent JVM-target compatibility detected for tasks '$javaTaskName' ($targetCompatibility) and '$kotlinTaskName' ($jvmTarget).
-                    """.trimIndent()
-                }
-                .solution {
-                    "Consider using JVM Toolchain: https://kotl.in/gradle/jvm/toolchain"
-                }
-                .documentationLink(URI("https://kotl.in/gradle/jvm/target-validation")) { url ->
-                    "Learn more about JVM-target validation: $url"
-                }
-        }
-    }
-
     abstract class JsLikeEnvironmentNotChosenExplicitly(
         private val environmentName: String,
         private val targetType: String,
@@ -1242,18 +1089,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object XCFrameworkDifferentInnerFrameworksName : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_DISTRIBUTIONS) {
-        operator fun invoke(xcFramework: String, innerFrameworks: String) = build {
-            title("XCFramework Name Mismatch with Inner Frameworks")
-                .description {
-                    "Name of XCFramework '$xcFramework' differs from inner frameworks name '$innerFrameworks'! Framework renaming is not supported yet"
-                }
-                .solution {
-                    "Please make sure that the name of the XCFramework matches the name of the inner frameworks"
-                }
-        }
-    }
-
     object UnknownAppleFrameworkBuildType : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.INVOCATION) {
         operator fun invoke(envConfiguration: String) = build {
             title("Unable to Detect Apple Framework Build Type")
@@ -1266,23 +1101,6 @@ internal object KotlinToolingDiagnostics {
                 .solution {
                     "To suppress this warning add 'KOTLIN_FRAMEWORK_BUILD_TYPE' to 'debug' or 'release' to your gradle.properties"
                 }
-        }
-    }
-
-    object XcodeArchitectureNotConfiguredInGradle : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.INVOCATION) {
-        operator fun invoke(missingTargets: List<String>, frameworkName: String) = build {
-            val renderedTargets = missingTargets.sorted().joinToString(separator = ", ")
-            title("Xcode Requested Architecture Not Configured in Gradle")
-                .description {
-                    """
-                    Xcode requested target architectures that are not configured in your Gradle build: $renderedTargets.
-                    The framework '$frameworkName' cannot be built for these target architectures.
-                    """.trimIndent()
-                }
-                .solutions(
-                    "Add the missing Kotlin/Native target(s) to your kotlin {} block in build.gradle.kts",
-                    "Or exclude unsupported architectures in your Xcode project's Build Settings by setting EXCLUDED_ARCHS"
-                )
         }
     }
 
@@ -1596,36 +1414,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object DependencyDoesNotPhysicallyExist : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
-        operator fun invoke(dependency: File) = build {
-            title("Specified Dependency Does Not Exist")
-                .description {
-                    "Unable to find the dependency at the location '${dependency.absolutePath}'."
-                }
-                .solution {
-                    "Please make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project."
-                }
-        }
-    }
-
-    object XcodeVersionTooHighWarning : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
-        operator fun invoke(xcodeVersionString: String, maxTested: String) = build {
-            title("Xcode Version Too High for Kotlin Gradle Plugin")
-                .description {
-                    """
-                    Kotlin <-> Xcode compatibility issue:
-                    The selected Xcode version ($xcodeVersionString) is higher than the maximum known to the Kotlin Gradle Plugin.
-                    Stability in such configuration hasn't been tested, please report encountered issues to https://kotl.in/issue
-                    
-                    Maximum tested Xcode version: $maxTested
-                    """.trimIndent()
-                }
-                .solution {
-                    "To suppress this message add '${PropertiesProvider.PropertyNames.KOTLIN_APPLE_XCODE_COMPATIBILITY_NOWARN}=true' to your gradle.properties"
-                }
-        }
-    }
-
     object ExperimentalFeatureWarning : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Experimental) {
         operator fun invoke(featureName: String, youtrackUrl: String, extraSolution: String? = null) = build(featureName.toIdSuffix()) {
             title("Experimental Feature Notice")
@@ -1788,65 +1576,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object XcodeUserScriptSandboxingDiagnostic : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
-        operator fun invoke(userScriptSandboxingEnabled: Boolean) = build {
-            title("User Script Sandboxing Enabled in Xcode Project")
-                .description {
-                    """
-                    ${if (userScriptSandboxingEnabled) "You" else "BUILT_PRODUCTS_DIR is not accessible, probably you"} have sandboxing for user scripts enabled.
-                    
-                    In your Xcode project, navigate to "Build Setting",
-                    and under "Build Options" set "User script sandboxing" (ENABLE_USER_SCRIPT_SANDBOXING) to "NO".
-                    Then, run "./gradlew --stop" to stop the Gradle daemon
-                    """.trimIndent()
-                }
-                .solution {
-                    "Please disable user script sandboxing in your Xcode project."
-                }
-                .documentationLink(URI("https://kotl.in/iq4uke")) { url ->
-                    "For more information, see documentation: $url"
-                }
-        }
-    }
-
-    /**
-     * Execution-time counterpart of [SwiftExportInvalidModuleName], reported as FATAL while the Swift Export task runs,
-     * where an ERROR is only logged.
-     */
-    object SwiftExportInvalidModuleNameAtExecution : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
-        override val id: String = SwiftExportInvalidModuleName.id
-
-        /**
-         * @param module the project path or coordinates of the module the name is for
-         * @param dsl where to provide a name instead of the one generated from [module], `null` if the name was provided
-         */
-        operator fun invoke(
-            moduleName: String,
-            module: String,
-            dsl: String? = null,
-        ) = build(builder = swiftExportInvalidModuleNameDiagnostic(moduleName, module, dsl))
-    }
-
-    /**
-     * Execution-time counterpart of [SwiftExportReservedModuleName], reported as FATAL while the Swift Export task runs,
-     * where an ERROR is only logged.
-     */
-    object SwiftExportReservedModuleNameAtExecution : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
-        override val id: String = SwiftExportReservedModuleName.id
-
-        /**
-         * @param reservedModuleName the reserved Swift module name
-         * @param module the project path or coordinates of the module the name is for
-         * @param integrationDsl the DSL block of the integration that exports the module, such as `xcodeIntegration`;
-         * `null` when no single integration is in play
-         */
-        operator fun invoke(
-            reservedModuleName: String,
-            module: String,
-            integrationDsl: String? = null,
-        ) = build(builder = swiftExportReservedModuleNameDiagnostic(reservedModuleName, module, integrationDsl))
-    }
-
     object AndroidPublicationNotConfigured : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
         operator fun invoke(componentName: String, publicationName: String) = build(throwable = Throwable()) {
             title("Android Publication Misconfigured")
@@ -1983,113 +1712,6 @@ internal object KotlinToolingDiagnostics {
             }
     }
 
-    object SwiftExportModuleResolutionError : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_GRAPH_RESOLUTION) {
-        /**
-         * @param modules the modules that were requested but not found, rendered for the user
-         * @param dsl the DSL snippet the request came from, so the message points at the right place
-         * @param severity FATAL for a missing `export()` module. The diagnostic is reported while the Swift Export task
-         * runs, after `checkKotlinGradlePluginConfigurationErrors`, so an ERROR is only logged and the build goes on.
-         */
-        operator fun invoke(
-            modules: List<String>,
-            dsl: String = "swiftExport { export() }",
-            severity: KotlinToolingDiagnosticsSeverity = ERROR,
-        ) = build(severity = severity) {
-            title("Swift Module Resolution Error")
-                .description {
-                    "The following modules specified in $dsl were not found in the resolved components: ${
-                        modules.joinToString(
-                            ", "
-                        )
-                    }"
-                }
-                .solution {
-                    "Please check the module name and ensure it is correct."
-                }
-        }
-    }
-
-    /**
-     * FATAL because it is reported after `checkKotlinGradlePluginConfigurationErrors` has run, where an ERROR would
-     * only be logged.
-     */
-    object SwiftExportDuplicateModuleNames : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
-        /**
-         * @param duplicates final Swift module name to the components that produced it
-         * @param integrationDsl the DSL block of the integration that exports them, such as `xcodeIntegration`
-         */
-        operator fun invoke(duplicates: Map<String, List<String>>, integrationDsl: String) = build {
-            title("Duplicate Swift Module Names")
-                .description {
-                    "The following Swift module names are produced by more than one module (compared ignoring case):\n" +
-                            duplicates.entries.joinToString("\n") { (moduleName, owners) ->
-                                "  '$moduleName': ${owners.joinToString(", ")}"
-                            }
-                }
-                .solution {
-                    "Give each module a distinct name with " +
-                            "export { swift { $integrationDsl { configure(dependency) { moduleName = \"...\" } } } }. " +
-                            "If the collision is with the root module's own name, rename the root module instead with " +
-                            "export { swift { moduleName = \"...\" } }."
-                }
-        }
-    }
-
-    object SwiftExportUnsupportedMetadataSchemaVersion : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
-        /**
-         * @param component the dependency that published the metadata, rendered for the user
-         * @param foundSchemaVersion the schema version found in the published metadata
-         * @param supportedSchemaVersion the schema version supported by this Kotlin Gradle plugin
-         */
-        operator fun invoke(component: String, foundSchemaVersion: Int, supportedSchemaVersion: Int) = build {
-            title("Unsupported Swift Export Metadata Schema Version")
-                .description {
-                    "The Swift Export metadata published by '$component' uses schema version $foundSchemaVersion, " +
-                            "but this version of the Kotlin Gradle plugin only supports schema version $supportedSchemaVersion. " +
-                            "The metadata is ignored and default Swift Export options are used for this module."
-                }
-                .solution {
-                    "Please update the Kotlin Gradle plugin to a version that supports schema version $foundSchemaVersion."
-                }
-        }
-    }
-
-    object SwiftExportMalformedMetadata : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
-        /**
-         * @param component the dependency that published the metadata, rendered for the user
-         * @param reason the underlying decoding failure message, if available
-         */
-        operator fun invoke(component: String, reason: String?) = build {
-            title("Malformed Swift Export Metadata")
-                .description {
-                    "The Swift Export metadata published by '$component' could not be read because it is malformed" +
-                            (reason?.let { ": $it" } ?: ".")
-                }
-                .solution {
-                    "This is likely a bug, please report it to the relevant issue tracker for '$component'."
-                }
-        }
-    }
-
-    object SwiftExportMinimumDeployTargetError : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
-        operator fun invoke(
-            deploymentTargetSettingName: String,
-            actualDeploymentTarget: String,
-            minimumDeploymentTarget: String,
-        ) = build {
-            title("Swift Export Deployment Target Too Low")
-                .description {
-                    """
-                    Swift Export needs $deploymentTargetSettingName to be $minimumDeploymentTarget or newer, but the Xcode target is built with $actualDeploymentTarget.
-                    The generated Swift code uses APIs that only exist since $minimumDeploymentTarget, so it cannot compile against $actualDeploymentTarget.
-                    """.trimIndent()
-                }
-                .solution {
-                    "Raise $deploymentTargetSettingName to $minimumDeploymentTarget or newer in the build settings of your Xcode target."
-                }
-        }
-    }
-
     object SwiftExportWithoutAppleTargets : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke() = build {
             title("Swift Export Configured Without Apple Targets")
@@ -2143,125 +1765,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object SwiftPMLocalPackageDirectoryNotFound : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
-        operator fun invoke(resolvedPath: String, originalPath: String) = build {
-            title("Local SwiftPM Package Directory Not Found")
-                .description {
-                    "Local SwiftPM package directory does not exist: $resolvedPath\n" +
-                            "Path was resolved from: layout.projectDirectory.dir(\"$originalPath\")"
-                }
-                .solutions {
-                    listOf(
-                        "Verify the path '$originalPath' is correct relative to the project directory",
-                        "Create the SwiftPM package directory at: $resolvedPath"
-                    )
-                }
-        }
-    }
-
-    object SwiftPMLocalPackageMissingManifest : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
-        operator fun invoke(resolvedPath: File) = build {
-            title("Local SwiftPM Package Missing Package.swift")
-                .description { "Local SwiftPM package is missing Package.swift manifest: ${resolvedPath.absolutePath}" }
-                .solutions {
-                    listOf(
-                        "Create a Package.swift file in: ${resolvedPath.absolutePath}",
-                        "Initialize a new SwiftPM package using 'swift package init'"
-                    )
-                }
-        }
-    }
-
-    object SwiftPMLocalPackageInvalidName : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
-        operator fun invoke(originalPath: String) = build {
-            title("Cannot Infer SwiftPM Package Name")
-                .description { "Cannot infer package name from path '$originalPath'" }
-                .solution { "Provide an explicit packageName parameter in the localPackage() call" }
-        }
-    }
-
-    object IcFirMisconfigurationLV : ExecutionTimeDiagnosticFactory(
-        predefinedSeverity = FATAL,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
-    ) {
-        operator fun invoke(
-            taskPath: String,
-            languageVersion: KotlinVersion,
-        ) = build {
-            title("FIR based incremental compilation Kotlin version 1.x compatibility")
-                .description {
-                    "FIR based incremental compilation is enabled for '$taskPath'," +
-                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.version}'."
-                }
-                .solution {
-                    "Set 'compilerOptions.languageVersion' to 2.0 or higher."
-                }
-        }
-    }
-
-    object BlankFreeCompilerArgs : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
-        operator fun invoke(taskPath: String) = build {
-            title("Blank Free Compiler Arguments")
-                .description {
-                    "Task '$taskPath' has blank values in 'freeCompilerArgs'. " +
-                            "The Kotlin compiler can interpret them as source paths, " +
-                            "which can fail the compilation or compile unrelated files."
-                }
-                .solution { "Remove blank values from 'freeCompilerArgs'" }
-        }
-    }
-
-    object KaptClassLoadersCacheWithCompileClasspathDiscovery : ExecutionTimeDiagnosticFactory(
-        predefinedSeverity = WARNING,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
-    ) {
-        operator fun invoke(classLoadersCacheSize: Int) = build {
-            title("Kapt annotation processor classloaders cache is disabled")
-                .description(
-                    "The cache cannot be used together with annotation processor discovery from the compilation classpath," +
-                            " which is deprecated. 'kapt.classloaders.cache.size=$classLoadersCacheSize' has no effect" +
-                            " until 'kapt.include.compile.classpath=false' is also set."
-                )
-                .solutions(
-                    "Set 'kapt.include.compile.classpath=false' together with 'kapt.classloaders.cache.size' in 'gradle.properties'.",
-                    "If you disable discovery, declare every annotation processor in a 'kapt' configuration.",
-                )
-        }
-    }
-
-    object KaptMemoryLeakDetectionWithClassLoadersCache : ExecutionTimeDiagnosticFactory(
-        predefinedSeverity = WARNING,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
-    ) {
-        operator fun invoke() = build {
-            title("Kapt memory leak detection may report false positives")
-                .description(
-                    "Cached annotation processor classloaders are kept alive between builds on purpose, so the 'standard'" +
-                            " memory leak detection mode cannot tell them from leaked ones and reports suspicious static fields" +
-                            " of cached processors as the 'paranoid' mode does."
-                )
-                .solutions(
-                    "Set 'kapt.classloaders.cache.size=0' in 'gradle.properties' to disable the classloaders cache.",
-                    "Set 'detectMemoryLeaks = \"none\"' in the 'kapt' extension to disable memory leak detection.",
-                )
-        }
-    }
-
-    object AbiValidationUnsupportedTarget : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Experimental, PredefinedProblemGroup.VERIFICATION_CODE_QUALITY) {
-        operator fun invoke(targetType: KlibTargetType): ExecutionTimeDiagnostic = build {
-            title("ABI Validation: unsupported target")
-                .description {
-                    "Target ${targetType.canonicalName} is not supported by the host compiler and a KLib ABI dump could not be directly generated for it."
-                }
-                .solution {
-                    "Build project on suitable machine"
-                }
-        }
-    }
-
     object AbiValidationNoPublishPlugin : ConfigurationTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Experimental) {
         operator fun invoke(): ConfigurationTimeDiagnostic = build {
             title("ABI Validation: no Maven publishing plugin")
@@ -2301,37 +1804,6 @@ internal object KotlinToolingDiagnostics {
             title("Failed to configure '$JAVA_TEST_FIXTURES_PLUGIN_ID' plugin")
                 .description("Failed to add to '$JAVA_TEST_FIXTURES_PLUGIN_ID' plugin source set $testFixturesSourceSetName Kotlin outputs.")
                 .solution("Please create a new Kotlin issue for this problem: https://kotl.in/issue")
-        }
-    }
-
-    internal object PomMisconfigured : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
-        operator fun invoke(description: String, solution: String, link: String? = null) = build {
-            title("There was a problem with the Maven POM file configuration.")
-                .description(description)
-                .solution(solution)
-                .apply {
-                    link?.let { documentationLink(URI(it)) }
-                }
-        }
-    }
-
-    internal object SigningMisconfigured : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_SIGNING) {
-        operator fun invoke(description: String, solution: String, link: String? = null) = build {
-            title("There was a problem with the artifact signing configuration.")
-                .description(description)
-                .solution(solution)
-                .apply {
-                    link?.let { documentationLink(URI(it)) }
-                }
-        }
-    }
-
-    object SomePublicationsNotSigned : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_SIGNING) {
-        operator fun invoke(publications: List<String>) = build {
-            title("Signing is not enabled for some publications.")
-                .description("Publishing unsigned publications to Maven Central will fail validation.")
-                .solution("Configure signing for the following publications if you plan to publish them to Maven Central: ${publications.joinToString()}")
-                .documentationLink(URI("https://kotl.in/9l92c3"))
         }
     }
 
@@ -2463,72 +1935,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object DeprecatedKotlinVersionKotlinDsl : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
-        internal class VersionMetadata(
-            val version: KotlinVersion,
-            val type: String,
-            val accessor: String,
-            val languageVersionUnsupportedLevel: KotlinToolingDiagnosticsSeverity,
-        )
-
-        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion?): ExecutionTimeDiagnostic {
-            val level = versionMetadata.maxOfOrNull { it.languageVersionUnsupportedLevel }
-            val accessors = versionMetadata.joinToString(" and ") { "`compilerOptions.${it.accessor}`" }
-            return build(severity = level) {
-                title("Unsupported Kotlin plugin version")
-                    .description {
-                        val isPlural = versionMetadata.size > 1
-                        val entries = versionMetadata.joinToString("\n") { meta ->
-                            "|- ${meta.type} version: ${meta.version.version} (set via `compilerOptions.${meta.accessor}`)"
-                        }
-
-                        val overrideHint = nonDeprecatedVersion?.let { version ->
-                            val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
-                                val nestedLevel = 8
-                                "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$version)"
-                            }
-
-                            val configureSnippet =
-                                """
-                                |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
-                                |    compilerOptions {
-                                        $accessorsSnippet
-                                |    }
-                                |}
-                                """.trimMargin()
-
-                            "\n\n" + """
-                                |You can set $accessors to ${version.version} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
-                                |$configureSnippet
-                                |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
-                            """.trimMargin()
-                        }.orEmpty()
-
-                        """
-                            |The Kotlin Gradle plugin detected incompatible Kotlin ${if (isPlural) "versions" else "version"} in the `kotlin-dsl` plugin. This may lead to a compilation failure.
-                            |
-                            |Detected unsupported Kotlin ${if (isPlural) "versions" else "version"} in `kotlin-dsl`:
-                            $entries
-                            |
-                            |The `kotlin-dsl` plugin relies on the Gradle-embedded Kotlin version. Using `kotlin-dsl` plugin together with a different Kotlin version (for example by using Kotlin Gradle plugin (`kotlin(jvm)`)) in the same module is not recommended.
-                            |
-                            |If you are writing a convention plugin (or a precompiled script plugin in general) it’s recommended to only use the `kotlin-dsl` plugin and use the embedded Kotlin version. If you are writing a binary plugin it’s recommended to not use the `kotlin-dsl` plugin and use the Kotlin Gradle plugin (`kotlin(jvm)`).
-                            |To upgrade the embedded Kotlin Language version a Gradle update is required. Please find the required Gradle version in the following table:
-                            |https://docs.gradle.org/current/userguide/compatibility.html#kotlin
-                            """.trimMargin() + overrideHint
-                    }
-                    .solutions {
-                        listOfNotNull(
-                            "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
-                            "Do not use `kotlin-dsl` in this module.",
-                            nonDeprecatedVersion?.let { "Set $accessors to ${it.version} or higher to override `kotlin-dsl` behavior (not recommended)." },
-                        )
-                    }
-                    .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
-            }
-        }
-    }
-
     internal object KotlinCompilerVersionWithKotlinDslPlugin : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(compilerVersion: String, pluginVersion: String) = build {
             title { "Custom Kotlin compiler version with the 'kotlin-dsl' plugin" }
@@ -2542,21 +1948,6 @@ internal object KotlinToolingDiagnostics {
                 .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
                     "Learn more about using a different Kotlin compiler version: $url"
                 }
-        }
-    }
-
-    internal object GeneratingCompilerRefIndexWithoutBuildToolsApi : ExecutionTimeDiagnosticFactory(
-        WARNING,
-        DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
-    ) {
-        operator fun invoke(projectName: String, projectPath: String) = build {
-            title("Skipping the Compiler Reference Index data generation")
-                .description(
-                    "Skipping the Compiler Reference Index data generation in '$projectName' ('$projectPath'). " +
-                            "Compiler Reference Index data can be generated only when compilation is performed via Build Tools API."
-                )
-                .solution("Please disable the Compiler Reference Index data generation by setting `kotlin.compiler.generateCompilerRefIndex=false`.")
         }
     }
 
@@ -2599,117 +1990,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    internal object XCFrameworkWithSwiftPMDependencies : ExecutionTimeDiagnosticFactory(
-        WARNING,
-        DiagnosticGroup.Kgp.Experimental,
-        predefinedProblemGroup = PredefinedProblemGroup.PACKAGING_DISTRIBUTIONS,
-    ) {
-        operator fun invoke() = build() {
-            title { "XCFramework has SwiftPM dependencies" }
-                .description { "A SwiftPM package has been generated alongside the XCFramework to describe its SwiftPM dependencies" }
-                .solution { "Please publish the XCFramework with the generated SwiftPM package" }
-                .documentationLink(URI("https://kotl.in/xcframework-with-swiftpm-dependencies"))
-        }
-    }
-
-    internal object KotlinCompilationInDaemonHasFailed : ExecutionTimeDiagnosticFactory(
-        WARNING,
-        DiagnosticGroup.Compiler.Warning
-    ) {
-        operator fun invoke(
-            trace: Throwable?,
-            withFallback: Boolean,
-            daemonLogPath: Path? = null,
-        ): ExecutionTimeDiagnostic {
-            val (severity, group) = if (withFallback) {
-                WARNING to DiagnosticGroup.Compiler.Warning
-            } else {
-                ERROR to DiagnosticGroup.Compiler.Error
-            }
-
-            return build(severity = severity, group = group, throwable = trace) {
-                val failDetailsFallback = if (daemonLogPath != null) {
-                    "- check the build logs or the following daemon logs ${daemonLogPath.toAbsolutePath()}/kotlin-daemon.*.log."
-                } else {
-                    "check the build logs for the exact reason."
-                }
-                val failDetails = trace?.message?.removeSuffixIfPresent("\n")?.let { ": $it" }
-                    ?: failDetailsFallback
-
-                title { "Compilation in Kotlin daemon has failed" }
-                    .description {
-                        val base = "Failed to compile with Kotlin daemon $failDetails\n"
-                        val fallback = if (withFallback) {
-                            "Using fallback strategy (kotlin.daemon.useFallbackStrategy=true): Compile without Kotlin daemon."
-                        } else {
-                            "Fallback strategy (kotlin.daemon.useFallbackStrategy=false, compiling without Kotlin daemon) is turned off."
-                        }
-                        base + fallback
-                    }
-                    .solution {
-                        "Check the Kotlin daemon or compiler error message for details about the failure and possible ways to fix it. " +
-                                "If the problem persists, run './gradlew --stop' and try again. " +
-                                "If the problem does not seem to be caused by your build configuration, please report it at https://kotl.in/issue and attach the logs." +
-                                if (!withFallback) {
-                                    " You can also remove 'kotlin.daemon.useFallbackStrategy=false' from 'gradle.properties' to enable fallback compilation."
-                                } else ""
-                    }
-            }
-        }
-    }
-
-    internal object KotlinCompilerArgumentsRejected : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
-        operator fun invoke(rejection: String?, compilerVersion: String, pluginVersion: String) = build {
-            title { "Kotlin compiler rejected compiler arguments" }
-                .description {
-                    val versions = "This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin $pluginVersion."
-                    if (rejection != null) {
-                        "$rejection\n$versions"
-                    } else {
-                        "Kotlin compiler failed without reporting a source error, so a compiler argument is likely unsupported. " +
-                                "See the errors above.\n$versions"
-                    }
-                }
-                .solution {
-                    "Remove the unsupported compiler argument, or align 'kotlin.compilerVersion' with the Kotlin Gradle Plugin version."
-                }
-        }
-    }
-
-    internal object KotlinCompilerArgumentsIgnored : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
-        operator fun invoke(ignoredArguments: Set<String>, compilerVersion: String, pluginVersion: String) = build {
-            title { "Kotlin compiler ignored compiler arguments" }
-                .description {
-                    "Kotlin compiler ignored unsupported arguments: ${ignoredArguments.joinToString { "'$it'" }}. " +
-                            "Errors above may come from the features these arguments enable.\n" +
-                            "This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin $pluginVersion."
-                }
-                .solution {
-                    "Remove the unsupported arguments, or align 'kotlin.compilerVersion' with the Kotlin Gradle Plugin version."
-                }
-        }
-    }
-
-    internal object KotlinCompilerArgumentsUnavailable : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
-        /**
-         * @param unavailableArguments Build Tools API ids of the arguments mapped to the compiler versions they are available since
-         */
-        operator fun invoke(
-            unavailableArguments: Map<String, String>,
-            compilerVersion: String
-        ) = build {
-            title { "Kotlin compiler arguments are unavailable" }
-                .description {
-                    val arguments = unavailableArguments.entries.joinToString { (name, sinceVersion) -> "'$name' (since $sinceVersion)" }
-                    "Kotlin compiler $compilerVersion used in this build does not support compiler arguments: $arguments. " +
-                            "These arguments were not passed to the compiler."
-                }
-                .solution {
-                    "Set 'kotlin.compilerVersion' to a version that supports these arguments, or stop configuring them."
-                }
-        }
-    }
-
     internal object KotlinCompilerVersionNotFound : ConfigurationTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
         operator fun invoke(compilerVersion: String, attemptedVersion: String, resolutionFailure: String?) = build {
             val message = if (attemptedVersion == compilerVersion) {
@@ -2736,28 +2016,6 @@ internal object KotlinToolingDiagnostics {
                             "with Kotlin compiler version '$pluginVersion' of the Kotlin Gradle Plugin."
                 }
                 .solution { "Remove 'kotlin.compilerVersion' to compile all targets with the same Kotlin compiler version." }
-                .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
-                    "Learn more about using a different Kotlin compiler version: $url"
-                }
-        }
-    }
-
-    internal object KotlinCompilerPlatformUnsupported : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
-        operator fun invoke(
-            taskPath: String,
-            platform: String,
-            compilerVersion: String,
-            pluginVersion: String,
-            cause: Throwable? = null,
-        ) = build(throwable = cause) {
-            title { "Kotlin compiler version does not support the platform" }
-                .description {
-                    "Task '$taskPath' cannot run because Kotlin compiler version '$compilerVersion' " +
-                            "does not support $platform compilation through the Build Tools API.\n" +
-                            "The compiler version comes from 'kotlin.compilerVersion' or a dependency resolution rule " +
-                            "for 'kotlin-build-tools-impl'. By default, it is Kotlin Gradle Plugin version '$pluginVersion'."
-                }
-                .solution { "Use a Kotlin compiler version that supports $platform compilation." }
                 .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
                     "Learn more about using a different Kotlin compiler version: $url"
                 }
@@ -2813,37 +2071,6 @@ internal object KotlinToolingDiagnostics {
                 .solution {
                     "Specify a path to an existing browser executable for runner '$runnerName'"
                 }
-        }
-    }
-
-    internal object JsBrowserTestDebugRequiresChromiumRunner : ExecutionTimeDiagnosticFactory(
-        predefinedSeverity = FATAL,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.VERIFICATION_TESTING,
-    ) {
-        operator fun invoke(taskPath: String, runnerNames: List<String>) = build {
-            title { "Debugging Kotlin/JS browser tests requires a Chromium browser runner" }
-                .description {
-                    "The '$taskPath' task was launched with debugger. But none of $runnerNames is Chromium."
-                }
-                .solution { "Please configure a chromium() browser runner, or run the tests without a debugger" }
-                .documentationLink(URI("https://kotl.in/new-js-browser-test-dsl"))
-        }
-    }
-
-    internal object JsBrowserTestDebugUsesFirstChromiumRunner : ExecutionTimeDiagnosticFactory(
-        predefinedSeverity = WARNING,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.VERIFICATION_TESTING,
-    ) {
-        operator fun invoke(taskPath: String, chromiumRunnerNames: List<String>) = build {
-            title { "Only the first Chromium browser runner is debugged" }
-                .description {
-                    "The '$taskPath' task was launched with debugger. But multiple Chromium runners $chromiumRunnerNames are configured. " +
-                            "Only the first one '${chromiumRunnerNames.first()}' is launched."
-                }
-                .solution { "To debug another runner, declare it as the first chromium() runner in the DSL block" }
-                .documentationLink(URI("https://kotl.in/new-js-browser-test-dsl"))
         }
     }
 
@@ -2992,33 +2219,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    internal object NodeJsExecutableNotProvisioned : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
-        operator fun invoke() = build {
-            title("Node.js executable is not provisioned")
-                .description {
-                    "The Node.js toolchain service did not provide an executable for the requested Node.js version."
-                }
-                .solution {
-                    "Check the configuration of the Node.js toolchain, or set 'kotlin.js.nodeJsToolchainMode=download' to let the Kotlin Gradle Plugin download Node.js."
-                }
-        }
-    }
-
-    internal object SharedNpmProjectInvalidNpmDependencyReport : ExecutionTimeDiagnosticFactory(
-        FATAL,
-        DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION,
-    ) {
-        operator fun invoke(files: List<File>) = build {
-            title { "Invalid npm dependency reports" }
-                .description {
-                    "These files could not be parsed or have a compilation without a name, so their npm dependencies would be missing from the shared npm project:\n" +
-                            files.joinToString("\n") { "  - $it" }
-                }
-                .solution { "Rebuild the projects that produced them, declared on the 'kotlinNpmSharedDependenciesJs' / 'kotlinNpmSharedDependenciesWasmJs' configurations." }
-        }
-    }
-
     internal object SharedNpmProjectRegisteredTooLate : ConfigurationTimeDiagnosticFactory(
         WARNING,
         DiagnosticGroup.Kgp.Misconfiguration,
@@ -3057,37 +2257,6 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    internal object NodeJsToolchainDisabled : ExecutionTimeDiagnosticFactory(
-        FATAL,
-        DiagnosticGroup.Kgp.Misconfiguration,
-    ) {
-        operator fun invoke() = build {
-            title { "Node.js toolchain is disabled" }
-                .description { "The task requires Node.js, but the Node.js toolchain is disabled." }
-                .solution { "Set the Gradle property 'kotlin.js.nodeJsToolchainMode' to 'download' or 'preinstalled'." }
-        }
-    }
-
-    internal object RichTypeScriptDeclarationsUnsupportedBuildToolsApiVersion : ExecutionTimeDiagnosticFactory(
-        FATAL,
-        DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
-    ) {
-        operator fun invoke(buildToolsApiVersion: String, minimalSupportedVersion: String) = build {
-            title { "Rich TypeScript declarations generation is not supported by the Kotlin Build Tools API version" }
-                .description {
-                    "The Kotlin Build Tools API version $buildToolsApiVersion configured for the project " +
-                            "supports only the legacy TypeScript declarations generation. " +
-                            "The rich TypeScript declarations generation requires Kotlin Build Tools API $minimalSupportedVersion or higher."
-                }
-                .solution {
-                    "Either opt in to the legacy TypeScript declarations generation by setting " +
-                            "'${PropertiesProvider.PropertyNames.KOTLIN_JS_GENERATE_RICH_TYPESCRIPT_DECLARATIONS}=false' in your gradle.properties, " +
-                            "or bump the Kotlin Build Tools API version to $minimalSupportedVersion or higher."
-                }
-        }
-    }
-
     internal object NpmDependencyInGradleScope : ConfigurationTimeDiagnosticFactory(
         WARNING,
         DiagnosticGroup.Kgp.Deprecation,
@@ -3119,6 +2288,847 @@ internal object KotlinToolingDiagnostics {
                     """.trimMargin()
                 }
                 .solutions { replacements }
+        }
+    }
+
+    /*
+     * Execution-time diagnostics.
+     * They are reported from tasks, work actions, transforms, and build services through the APIs in UsesKotlinToolingDiagnostics.kt.
+     */
+
+    internal object IncompatibleBinaryTaskConfiguration : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
+        operator fun invoke(taskPath: String, binaryName: String, debuggable: Boolean, optimized: Boolean) =
+            build(
+                builder = incompatibleBinaryConfigurationDiagnostic(
+                    binaryName = binaryName,
+                    debuggable = debuggable,
+                    optimized = optimized,
+                    contextDescription = "built by task '$taskPath'",
+                    contextSolution = "(in the build script affecting '$taskPath')"
+                )
+            )
+    }
+
+    object NoApplicationTargetFoundDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
+        operator fun invoke(xcodeProject: File) = buildDiagnostic(
+            title = "No application target found in Xcode project",
+            description = "Could not find any application target in '${xcodeProject.path}'. The Kotlin plugin cannot verify framework integration.",
+            solution = "Please create an application target in your Xcode project to consume the Kotlin framework.",
+            documentationUrl = URI("https://kotl.in/xcode-target-setup"),
+        )
+    }
+
+    object MissingXcodeTargetDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
+        operator fun invoke(missingTargets: List<KonanTarget>, xcodeProject: File) = build {
+            title("Kotlin targets not configured in Xcode")
+                .description {
+                    val missingTargetsString = missingTargets.joinToString("\n") { " - '${it.name}'" }
+                    """
+                    |The following Kotlin targets are not linked to any Xcode application target in '${xcodeProject.name}':
+                    |$missingTargetsString
+                    """.trimMargin()
+                }
+                .solutions {
+                    missingTargets.map {
+                        when (it.family) {
+                            Family.WATCHOS -> "'watchOS Application'"
+                            Family.TVOS -> "'tvOS Application'"
+                            Family.OSX -> "'macOS Application'"
+                            Family.IOS -> "'iOS Application'"
+                            else -> null
+                        }
+                    }.distinct().mapNotNull { app ->
+                        "Add the following new application targets to your Xcode project: $app and setup embedAndSign task invocation for it."
+                    }
+                }
+                .documentationLink(URI("https://kotl.in/xcode-target-setup")) { url ->
+                    "Learn how to set up an application target in your Xcode project: $url"
+                }
+        }
+    }
+
+    /**
+     * Reported by compile tasks. See [UnsupportedKotlinArchiveUsageAtConfiguration] for the configuration-time counterpart.
+     */
+    object UnsupportedKotlinArchiveUsage : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
+        operator fun invoke(
+            libraries: Collection<File>,
+            resolvedByMavenCoordinates: String? = null,
+        ) = build(
+            idSuffix = unsupportedKotlinArchiveUsageIdSuffix(libraries, resolvedByMavenCoordinates),
+            builder = unsupportedKotlinArchiveUsageDiagnostic(libraries, resolvedByMavenCoordinates),
+        )
+    }
+
+    internal object IncompleteKotlinArchivePublication : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
+        operator fun invoke(missingTargetNames: Collection<String>, hostName: String) =
+            build {
+                val targetsList = missingTargetNames.sorted().joinToString(separator = "\n* ", prefix = "* ")
+
+                title("Kotlin Archive publication is incomplete")
+                    .description(
+                        """
+                        |The Kotlin Archive keeps several targets in one artifact, so it must be built on a host that supports all of them.
+                        |These targets are not publishable on the current host platform ($hostName), but configured to be stored in Kotlin Archive:
+                        |$targetsList
+                        """.trimMargin()
+                    )
+                    .solutions {
+                        listOf(
+                            "Run the publish task on a host platform that supports all targets of the project.",
+                            "If you need it for testing purposes, and plan to publish only to local repositories, add " +
+                                    "'$KOTLIN_ALLOW_INCOMPLETE_KOTLIN_ARCHIVE_PUBLICATION=true' to your local Gradle properties.",
+                        )
+                    }
+                    .documentationLink(URI("https://kotl.in/kar"))
+            }
+    }
+
+    internal object NativeCacheDisabledDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
+        operator fun invoke(
+            kotlinVersion: StdlibKotlinVersion,
+            buildType: String,
+            binaryName: String,
+            targetName: String,
+            reason: String,
+            issueUrl: URI?,
+        ) = build {
+            title("Kotlin/Native cache is disabled")
+                .description {
+                    """
+                    The Kotlin/Native cache has been disabled for the $buildType binary '$binaryName' on target '$targetName'.
+                    Build times for '$targetName' ($buildType) may be slower as a result.
+                    
+                    Reason: $reason
+                    """.trimIndent()
+                }
+                .solution {
+                    "Investigate if '$reason' is still relevant for $kotlinVersion to re-enable caching for '$targetName'."
+                }
+                .documentationLink(issueUrl ?: URI("https://kotl.in/disable-native-cache"))
+        }
+    }
+
+    internal object NativeCacheRedundantDiagnostic : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_NATIVE_LINKING) {
+        operator fun invoke(
+            buildType: String,
+            binaryName: String,
+            targetName: String,
+            hostName: String,
+        ) = build {
+            title("Kotlin/Native cache disable configuration is redundant")
+                .description {
+                    """
+                    The Kotlin/Native cache has been explicitly disabled for the $buildType binary '$binaryName' on target '$targetName'.
+                    However, this target does not support caching on the current host '$hostName' regardless of configuration.
+                    """.trimIndent()
+                }
+                .solution {
+                    "Remove the configuration that disables the cache for '$binaryName'. " +
+                            "Since caching is not supported for this target on this host, this configuration has no effect."
+                }
+                .documentationLink(URI("https://kotl.in/disable-native-cache"))
+        }
+    }
+
+    object InconsistentTargetCompatibilityForKotlinAndJavaTasks : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+        operator fun invoke(
+            javaTaskName: String,
+            targetCompatibility: String,
+            kotlinTaskName: String,
+            jvmTarget: String,
+            severity: KotlinToolingDiagnosticsSeverity,
+        ) = build(severity = severity) {
+            title("Inconsistent JVM Target Compatibility Between Java and Kotlin Tasks")
+                .description {
+                    """
+                    Inconsistent JVM-target compatibility detected for tasks '$javaTaskName' ($targetCompatibility) and '$kotlinTaskName' ($jvmTarget).
+                    """.trimIndent()
+                }
+                .solution {
+                    "Consider using JVM Toolchain: https://kotl.in/gradle/jvm/toolchain"
+                }
+                .documentationLink(URI("https://kotl.in/gradle/jvm/target-validation")) { url ->
+                    "Learn more about JVM-target validation: $url"
+                }
+        }
+    }
+
+    object XCFrameworkDifferentInnerFrameworksName : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_DISTRIBUTIONS) {
+        operator fun invoke(xcFramework: String, innerFrameworks: String) = build {
+            title("XCFramework Name Mismatch with Inner Frameworks")
+                .description {
+                    "Name of XCFramework '$xcFramework' differs from inner frameworks name '$innerFrameworks'! Framework renaming is not supported yet"
+                }
+                .solution {
+                    "Please make sure that the name of the XCFramework matches the name of the inner frameworks"
+                }
+        }
+    }
+
+    object XcodeArchitectureNotConfiguredInGradle : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.INVOCATION) {
+        operator fun invoke(missingTargets: List<String>, frameworkName: String) = build {
+            val renderedTargets = missingTargets.sorted().joinToString(separator = ", ")
+            title("Xcode Requested Architecture Not Configured in Gradle")
+                .description {
+                    """
+                    Xcode requested target architectures that are not configured in your Gradle build: $renderedTargets.
+                    The framework '$frameworkName' cannot be built for these target architectures.
+                    """.trimIndent()
+                }
+                .solutions(
+                    "Add the missing Kotlin/Native target(s) to your kotlin {} block in build.gradle.kts",
+                    "Or exclude unsupported architectures in your Xcode project's Build Settings by setting EXCLUDED_ARCHS"
+                )
+        }
+    }
+
+    object DependencyDoesNotPhysicallyExist : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
+        operator fun invoke(dependency: File) = build {
+            title("Specified Dependency Does Not Exist")
+                .description {
+                    "Unable to find the dependency at the location '${dependency.absolutePath}'."
+                }
+                .solution {
+                    "Please make sure that the dependency exists at the specified location or ensure that dependency declarations are correct in your project."
+                }
+        }
+    }
+
+    object XcodeVersionTooHighWarning : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
+        operator fun invoke(xcodeVersionString: String, maxTested: String) = build {
+            title("Xcode Version Too High for Kotlin Gradle Plugin")
+                .description {
+                    """
+                    Kotlin <-> Xcode compatibility issue:
+                    The selected Xcode version ($xcodeVersionString) is higher than the maximum known to the Kotlin Gradle Plugin.
+                    Stability in such configuration hasn't been tested, please report encountered issues to https://kotl.in/issue
+                    
+                    Maximum tested Xcode version: $maxTested
+                    """.trimIndent()
+                }
+                .solution {
+                    "To suppress this message add '${PropertiesProvider.PropertyNames.KOTLIN_APPLE_XCODE_COMPATIBILITY_NOWARN}=true' to your gradle.properties"
+                }
+        }
+    }
+
+    object XcodeUserScriptSandboxingDiagnostic : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_XCODE) {
+        operator fun invoke(userScriptSandboxingEnabled: Boolean) = build {
+            title("User Script Sandboxing Enabled in Xcode Project")
+                .description {
+                    """
+                    ${if (userScriptSandboxingEnabled) "You" else "BUILT_PRODUCTS_DIR is not accessible, probably you"} have sandboxing for user scripts enabled.
+                    
+                    In your Xcode project, navigate to "Build Setting",
+                    and under "Build Options" set "User script sandboxing" (ENABLE_USER_SCRIPT_SANDBOXING) to "NO".
+                    Then, run "./gradlew --stop" to stop the Gradle daemon
+                    """.trimIndent()
+                }
+                .solution {
+                    "Please disable user script sandboxing in your Xcode project."
+                }
+                .documentationLink(URI("https://kotl.in/iq4uke")) { url ->
+                    "For more information, see documentation: $url"
+                }
+        }
+    }
+
+    /**
+     * Execution-time counterpart of [SwiftExportInvalidModuleName], reported as FATAL while the Swift Export task runs,
+     * where an ERROR is only logged.
+     */
+    object SwiftExportInvalidModuleNameAtExecution : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        override val id: String = SwiftExportInvalidModuleName.id
+
+        /**
+         * @param module the project path or coordinates of the module the name is for
+         * @param dsl where to provide a name instead of the one generated from [module], `null` if the name was provided
+         */
+        operator fun invoke(
+            moduleName: String,
+            module: String,
+            dsl: String? = null,
+        ) = build(builder = swiftExportInvalidModuleNameDiagnostic(moduleName, module, dsl))
+    }
+
+    /**
+     * Execution-time counterpart of [SwiftExportReservedModuleName], reported as FATAL while the Swift Export task runs,
+     * where an ERROR is only logged.
+     */
+    object SwiftExportReservedModuleNameAtExecution : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        override val id: String = SwiftExportReservedModuleName.id
+
+        /**
+         * @param reservedModuleName the reserved Swift module name
+         * @param module the project path or coordinates of the module the name is for
+         * @param integrationDsl the DSL block of the integration that exports the module, such as `xcodeIntegration`;
+         * `null` when no single integration is in play
+         */
+        operator fun invoke(
+            reservedModuleName: String,
+            module: String,
+            integrationDsl: String? = null,
+        ) = build(builder = swiftExportReservedModuleNameDiagnostic(reservedModuleName, module, integrationDsl))
+    }
+
+    object SwiftExportModuleResolutionError : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_GRAPH_RESOLUTION) {
+        /**
+         * @param modules the modules that were requested but not found, rendered for the user
+         * @param dsl the DSL snippet the request came from, so the message points at the right place
+         * @param severity FATAL for a missing `export()` module. The diagnostic is reported while the Swift Export task
+         * runs, after `checkKotlinGradlePluginConfigurationErrors`, so an ERROR is only logged and the build goes on.
+         */
+        operator fun invoke(
+            modules: List<String>,
+            dsl: String = "swiftExport { export() }",
+            severity: KotlinToolingDiagnosticsSeverity = ERROR,
+        ) = build(severity = severity) {
+            title("Swift Module Resolution Error")
+                .description {
+                    "The following modules specified in $dsl were not found in the resolved components: ${
+                        modules.joinToString(
+                            ", "
+                        )
+                    }"
+                }
+                .solution {
+                    "Please check the module name and ensure it is correct."
+                }
+        }
+    }
+
+    /**
+     * FATAL because it is reported after `checkKotlinGradlePluginConfigurationErrors` has run, where an ERROR would
+     * only be logged.
+     */
+    object SwiftExportDuplicateModuleNames : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        /**
+         * @param duplicates final Swift module name to the components that produced it
+         * @param integrationDsl the DSL block of the integration that exports them, such as `xcodeIntegration`
+         */
+        operator fun invoke(duplicates: Map<String, List<String>>, integrationDsl: String) = build {
+            title("Duplicate Swift Module Names")
+                .description {
+                    "The following Swift module names are produced by more than one module (compared ignoring case):\n" +
+                            duplicates.entries.joinToString("\n") { (moduleName, owners) ->
+                                "  '$moduleName': ${owners.joinToString(", ")}"
+                            }
+                }
+                .solution {
+                    "Give each module a distinct name with " +
+                            "export { swift { $integrationDsl { configure(dependency) { moduleName = \"...\" } } } }. " +
+                            "If the collision is with the root module's own name, rename the root module instead with " +
+                            "export { swift { moduleName = \"...\" } }."
+                }
+        }
+    }
+
+    object SwiftExportUnsupportedMetadataSchemaVersion : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
+        /**
+         * @param component the dependency that published the metadata, rendered for the user
+         * @param foundSchemaVersion the schema version found in the published metadata
+         * @param supportedSchemaVersion the schema version supported by this Kotlin Gradle plugin
+         */
+        operator fun invoke(component: String, foundSchemaVersion: Int, supportedSchemaVersion: Int) = build {
+            title("Unsupported Swift Export Metadata Schema Version")
+                .description {
+                    "The Swift Export metadata published by '$component' uses schema version $foundSchemaVersion, " +
+                            "but this version of the Kotlin Gradle plugin only supports schema version $supportedSchemaVersion. " +
+                            "The metadata is ignored and default Swift Export options are used for this module."
+                }
+                .solution {
+                    "Please update the Kotlin Gradle plugin to a version that supports schema version $foundSchemaVersion."
+                }
+        }
+    }
+
+    object SwiftExportMalformedMetadata : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION) {
+        /**
+         * @param component the dependency that published the metadata, rendered for the user
+         * @param reason the underlying decoding failure message, if available
+         */
+        operator fun invoke(component: String, reason: String?) = build {
+            title("Malformed Swift Export Metadata")
+                .description {
+                    "The Swift Export metadata published by '$component' could not be read because it is malformed" +
+                            (reason?.let { ": $it" } ?: ".")
+                }
+                .solution {
+                    "This is likely a bug, please report it to the relevant issue tracker for '$component'."
+                }
+        }
+    }
+
+    object SwiftExportMinimumDeployTargetError : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+        operator fun invoke(
+            deploymentTargetSettingName: String,
+            actualDeploymentTarget: String,
+            minimumDeploymentTarget: String,
+        ) = build {
+            title("Swift Export Deployment Target Too Low")
+                .description {
+                    """
+                    Swift Export needs $deploymentTargetSettingName to be $minimumDeploymentTarget or newer, but the Xcode target is built with $actualDeploymentTarget.
+                    The generated Swift code uses APIs that only exist since $minimumDeploymentTarget, so it cannot compile against $actualDeploymentTarget.
+                    """.trimIndent()
+                }
+                .solution {
+                    "Raise $deploymentTargetSettingName to $minimumDeploymentTarget or newer in the build settings of your Xcode target."
+                }
+        }
+    }
+
+    object SwiftPMLocalPackageDirectoryNotFound : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
+        operator fun invoke(resolvedPath: String, originalPath: String) = build {
+            title("Local SwiftPM Package Directory Not Found")
+                .description {
+                    "Local SwiftPM package directory does not exist: $resolvedPath\n" +
+                            "Path was resolved from: layout.projectDirectory.dir(\"$originalPath\")"
+                }
+                .solutions {
+                    listOf(
+                        "Verify the path '$originalPath' is correct relative to the project directory",
+                        "Create the SwiftPM package directory at: $resolvedPath"
+                    )
+                }
+        }
+    }
+
+    object SwiftPMLocalPackageMissingManifest : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
+        operator fun invoke(resolvedPath: File) = build {
+            title("Local SwiftPM Package Missing Package.swift")
+                .description { "Local SwiftPM package is missing Package.swift manifest: ${resolvedPath.absolutePath}" }
+                .solutions {
+                    listOf(
+                        "Create a Package.swift file in: ${resolvedPath.absolutePath}",
+                        "Initialize a new SwiftPM package using 'swift package init'"
+                    )
+                }
+        }
+    }
+
+    object SwiftPMLocalPackageInvalidName : ExecutionTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DEPENDENCIES_DECLARATION) {
+        operator fun invoke(originalPath: String) = build {
+            title("Cannot Infer SwiftPM Package Name")
+                .description { "Cannot infer package name from path '$originalPath'" }
+                .solution { "Provide an explicit packageName parameter in the localPackage() call" }
+        }
+    }
+
+    object IcFirMisconfigurationLV : ExecutionTimeDiagnosticFactory(
+        predefinedSeverity = FATAL,
+        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
+    ) {
+        operator fun invoke(
+            taskPath: String,
+            languageVersion: KotlinVersion,
+        ) = build {
+            title("FIR based incremental compilation Kotlin version 1.x compatibility")
+                .description {
+                    "FIR based incremental compilation is enabled for '$taskPath'," +
+                            " but 'compilerOptions.languageVersion' is set to '${languageVersion.version}'."
+                }
+                .solution {
+                    "Set 'compilerOptions.languageVersion' to 2.0 or higher."
+                }
+        }
+    }
+
+    object BlankFreeCompilerArgs : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
+        operator fun invoke(taskPath: String) = build {
+            title("Blank Free Compiler Arguments")
+                .description {
+                    "Task '$taskPath' has blank values in 'freeCompilerArgs'. " +
+                            "The Kotlin compiler can interpret them as source paths, " +
+                            "which can fail the compilation or compile unrelated files."
+                }
+                .solution { "Remove blank values from 'freeCompilerArgs'" }
+        }
+    }
+
+    object KaptClassLoadersCacheWithCompileClasspathDiscovery : ExecutionTimeDiagnosticFactory(
+        predefinedSeverity = WARNING,
+        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
+    ) {
+        operator fun invoke(classLoadersCacheSize: Int) = build {
+            title("Kapt annotation processor classloaders cache is disabled")
+                .description(
+                    "The cache cannot be used together with annotation processor discovery from the compilation classpath," +
+                            " which is deprecated. 'kapt.classloaders.cache.size=$classLoadersCacheSize' has no effect" +
+                            " until 'kapt.include.compile.classpath=false' is also set."
+                )
+                .solutions(
+                    "Set 'kapt.include.compile.classpath=false' together with 'kapt.classloaders.cache.size' in 'gradle.properties'.",
+                    "If you disable discovery, declare every annotation processor in a 'kapt' configuration.",
+                )
+        }
+    }
+
+    object KaptMemoryLeakDetectionWithClassLoadersCache : ExecutionTimeDiagnosticFactory(
+        predefinedSeverity = WARNING,
+        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
+    ) {
+        operator fun invoke() = build {
+            title("Kapt memory leak detection may report false positives")
+                .description(
+                    "Cached annotation processor classloaders are kept alive between builds on purpose, so the 'standard'" +
+                            " memory leak detection mode cannot tell them from leaked ones and reports suspicious static fields" +
+                            " of cached processors as the 'paranoid' mode does."
+                )
+                .solutions(
+                    "Set 'kapt.classloaders.cache.size=0' in 'gradle.properties' to disable the classloaders cache.",
+                    "Set 'detectMemoryLeaks = \"none\"' in the 'kapt' extension to disable memory leak detection.",
+                )
+        }
+    }
+
+    object AbiValidationUnsupportedTarget : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Experimental, PredefinedProblemGroup.VERIFICATION_CODE_QUALITY) {
+        operator fun invoke(targetType: KlibTargetType): ExecutionTimeDiagnostic = build {
+            title("ABI Validation: unsupported target")
+                .description {
+                    "Target ${targetType.canonicalName} is not supported by the host compiler and a KLib ABI dump could not be directly generated for it."
+                }
+                .solution {
+                    "Build project on suitable machine"
+                }
+        }
+    }
+
+    internal object PomMisconfigured : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.DELIVERY_PUBLISHING) {
+        operator fun invoke(description: String, solution: String, link: String? = null) = build {
+            title("There was a problem with the Maven POM file configuration.")
+                .description(description)
+                .solution(solution)
+                .apply {
+                    link?.let { documentationLink(URI(it)) }
+                }
+        }
+    }
+
+    internal object SigningMisconfigured : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_SIGNING) {
+        operator fun invoke(description: String, solution: String, link: String? = null) = build {
+            title("There was a problem with the artifact signing configuration.")
+                .description(description)
+                .solution(solution)
+                .apply {
+                    link?.let { documentationLink(URI(it)) }
+                }
+        }
+    }
+
+    object SomePublicationsNotSigned : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PACKAGING_SIGNING) {
+        operator fun invoke(publications: List<String>) = build {
+            title("Signing is not enabled for some publications.")
+                .description("Publishing unsigned publications to Maven Central will fail validation.")
+                .solution("Configure signing for the following publications if you plan to publish them to Maven Central: ${publications.joinToString()}")
+                .documentationLink(URI("https://kotl.in/9l92c3"))
+        }
+    }
+
+    object DeprecatedKotlinVersionKotlinDsl : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.OTHERS_DEPRECATION) {
+        internal class VersionMetadata(
+            val version: KotlinVersion,
+            val type: String,
+            val accessor: String,
+            val languageVersionUnsupportedLevel: KotlinToolingDiagnosticsSeverity,
+        )
+
+        operator fun invoke(versionMetadata: List<VersionMetadata>, nonDeprecatedVersion: KotlinVersion?): ExecutionTimeDiagnostic {
+            val level = versionMetadata.maxOfOrNull { it.languageVersionUnsupportedLevel }
+            val accessors = versionMetadata.joinToString(" and ") { "`compilerOptions.${it.accessor}`" }
+            return build(severity = level) {
+                title("Unsupported Kotlin plugin version")
+                    .description {
+                        val isPlural = versionMetadata.size > 1
+                        val entries = versionMetadata.joinToString("\n") { meta ->
+                            "|- ${meta.type} version: ${meta.version.version} (set via `compilerOptions.${meta.accessor}`)"
+                        }
+
+                        val overrideHint = nonDeprecatedVersion?.let { version ->
+                            val accessorsSnippet = versionMetadata.joinToString("\n") { meta ->
+                                val nestedLevel = 8
+                                "|${" ".repeat(nestedLevel)}${meta.accessor}.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.$version)"
+                            }
+
+                            val configureSnippet =
+                                """
+                                |tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
+                                |    compilerOptions {
+                                        $accessorsSnippet
+                                |    }
+                                |}
+                                """.trimMargin()
+
+                            "\n\n" + """
+                                |You can set $accessors to ${version.version} or higher, overriding `kotlin-dsl` behavior, with the following snippet:
+                                |$configureSnippet
+                                |Note that this may lead to some hard to predict behavior and in general should be avoided, see documentation for more information.
+                            """.trimMargin()
+                        }.orEmpty()
+
+                        """
+                            |The Kotlin Gradle plugin detected incompatible Kotlin ${if (isPlural) "versions" else "version"} in the `kotlin-dsl` plugin. This may lead to a compilation failure.
+                            |
+                            |Detected unsupported Kotlin ${if (isPlural) "versions" else "version"} in `kotlin-dsl`:
+                            $entries
+                            |
+                            |The `kotlin-dsl` plugin relies on the Gradle-embedded Kotlin version. Using `kotlin-dsl` plugin together with a different Kotlin version (for example by using Kotlin Gradle plugin (`kotlin(jvm)`)) in the same module is not recommended.
+                            |
+                            |If you are writing a convention plugin (or a precompiled script plugin in general) it’s recommended to only use the `kotlin-dsl` plugin and use the embedded Kotlin version. If you are writing a binary plugin it’s recommended to not use the `kotlin-dsl` plugin and use the Kotlin Gradle plugin (`kotlin(jvm)`).
+                            |To upgrade the embedded Kotlin Language version a Gradle update is required. Please find the required Gradle version in the following table:
+                            |https://docs.gradle.org/current/userguide/compatibility.html#kotlin
+                            """.trimMargin() + overrideHint
+                    }
+                    .solutions {
+                        listOfNotNull(
+                            "Do not use `kotlin(jvm)` explicitly in this module and allow `kotlin-dsl` to auto-provide a compatible version on its own. If you prefer staying explicit, consider using the `embeddedKotlinVersion` constant.",
+                            "Do not use `kotlin-dsl` in this module.",
+                            nonDeprecatedVersion?.let { "Set $accessors to ${it.version} or higher to override `kotlin-dsl` behavior (not recommended)." },
+                        )
+                    }
+                    .documentationLink(URI("https://kotl.in/gradle/kotlin-dsl-version-compatibility"))
+            }
+        }
+    }
+
+    internal object GeneratingCompilerRefIndexWithoutBuildToolsApi : ExecutionTimeDiagnosticFactory(
+        WARNING,
+        DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
+    ) {
+        operator fun invoke(projectName: String, projectPath: String) = build {
+            title("Skipping the Compiler Reference Index data generation")
+                .description(
+                    "Skipping the Compiler Reference Index data generation in '$projectName' ('$projectPath'). " +
+                            "Compiler Reference Index data can be generated only when compilation is performed via Build Tools API."
+                )
+                .solution("Please disable the Compiler Reference Index data generation by setting `kotlin.compiler.generateCompilerRefIndex=false`.")
+        }
+    }
+
+    internal object XCFrameworkWithSwiftPMDependencies : ExecutionTimeDiagnosticFactory(
+        WARNING,
+        DiagnosticGroup.Kgp.Experimental,
+        predefinedProblemGroup = PredefinedProblemGroup.PACKAGING_DISTRIBUTIONS,
+    ) {
+        operator fun invoke() = build() {
+            title { "XCFramework has SwiftPM dependencies" }
+                .description { "A SwiftPM package has been generated alongside the XCFramework to describe its SwiftPM dependencies" }
+                .solution { "Please publish the XCFramework with the generated SwiftPM package" }
+                .documentationLink(URI("https://kotl.in/xcframework-with-swiftpm-dependencies"))
+        }
+    }
+
+    internal object KotlinCompilationInDaemonHasFailed : ExecutionTimeDiagnosticFactory(
+        WARNING,
+        DiagnosticGroup.Compiler.Warning
+    ) {
+        operator fun invoke(
+            trace: Throwable?,
+            withFallback: Boolean,
+            daemonLogPath: Path? = null,
+        ): ExecutionTimeDiagnostic {
+            val (severity, group) = if (withFallback) {
+                WARNING to DiagnosticGroup.Compiler.Warning
+            } else {
+                ERROR to DiagnosticGroup.Compiler.Error
+            }
+
+            return build(severity = severity, group = group, throwable = trace) {
+                val failDetailsFallback = if (daemonLogPath != null) {
+                    "- check the build logs or the following daemon logs ${daemonLogPath.toAbsolutePath()}/kotlin-daemon.*.log."
+                } else {
+                    "check the build logs for the exact reason."
+                }
+                val failDetails = trace?.message?.removeSuffixIfPresent("\n")?.let { ": $it" }
+                    ?: failDetailsFallback
+
+                title { "Compilation in Kotlin daemon has failed" }
+                    .description {
+                        val base = "Failed to compile with Kotlin daemon $failDetails\n"
+                        val fallback = if (withFallback) {
+                            "Using fallback strategy (kotlin.daemon.useFallbackStrategy=true): Compile without Kotlin daemon."
+                        } else {
+                            "Fallback strategy (kotlin.daemon.useFallbackStrategy=false, compiling without Kotlin daemon) is turned off."
+                        }
+                        base + fallback
+                    }
+                    .solution {
+                        "Check the Kotlin daemon or compiler error message for details about the failure and possible ways to fix it. " +
+                                "If the problem persists, run './gradlew --stop' and try again. " +
+                                "If the problem does not seem to be caused by your build configuration, please report it at https://kotl.in/issue and attach the logs." +
+                                if (!withFallback) {
+                                    " You can also remove 'kotlin.daemon.useFallbackStrategy=false' from 'gradle.properties' to enable fallback compilation."
+                                } else ""
+                    }
+            }
+        }
+    }
+
+    internal object KotlinCompilerArgumentsRejected : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
+        operator fun invoke(rejection: String?, compilerVersion: String, pluginVersion: String) = build {
+            title { "Kotlin compiler rejected compiler arguments" }
+                .description {
+                    val versions = "This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin $pluginVersion."
+                    if (rejection != null) {
+                        "$rejection\n$versions"
+                    } else {
+                        "Kotlin compiler failed without reporting a source error, so a compiler argument is likely unsupported. " +
+                                "See the errors above.\n$versions"
+                    }
+                }
+                .solution {
+                    "Remove the unsupported compiler argument, or align 'kotlin.compilerVersion' with the Kotlin Gradle Plugin version."
+                }
+        }
+    }
+
+    internal object KotlinCompilerArgumentsIgnored : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
+        operator fun invoke(ignoredArguments: Set<String>, compilerVersion: String, pluginVersion: String) = build {
+            title { "Kotlin compiler ignored compiler arguments" }
+                .description {
+                    "Kotlin compiler ignored unsupported arguments: ${ignoredArguments.joinToString { "'$it'" }}. " +
+                            "Errors above may come from the features these arguments enable.\n" +
+                            "This build uses Kotlin compiler $compilerVersion with Kotlin Gradle Plugin $pluginVersion."
+                }
+                .solution {
+                    "Remove the unsupported arguments, or align 'kotlin.compilerVersion' with the Kotlin Gradle Plugin version."
+                }
+        }
+    }
+
+    internal object KotlinCompilerArgumentsUnavailable : ExecutionTimeDiagnosticFactory(WARNING, DiagnosticGroup.Compiler.Warning) {
+        /**
+         * @param unavailableArguments Build Tools API ids of the arguments mapped to the compiler versions they are available since
+         */
+        operator fun invoke(
+            unavailableArguments: Map<String, String>,
+            compilerVersion: String
+        ) = build {
+            title { "Kotlin compiler arguments are unavailable" }
+                .description {
+                    val arguments = unavailableArguments.entries.joinToString { (name, sinceVersion) -> "'$name' (since $sinceVersion)" }
+                    "Kotlin compiler $compilerVersion used in this build does not support compiler arguments: $arguments. " +
+                            "These arguments were not passed to the compiler."
+                }
+                .solution {
+                    "Set 'kotlin.compilerVersion' to a version that supports these arguments, or stop configuring them."
+                }
+        }
+    }
+
+    internal object KotlinCompilerPlatformUnsupported : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.COMPILATION_KOTLIN) {
+        operator fun invoke(
+            taskPath: String,
+            platform: String,
+            compilerVersion: String,
+            pluginVersion: String,
+            cause: Throwable? = null,
+        ) = build(throwable = cause) {
+            title { "Kotlin compiler version does not support the platform" }
+                .description {
+                    "Task '$taskPath' cannot run because Kotlin compiler version '$compilerVersion' " +
+                            "does not support $platform compilation through the Build Tools API.\n" +
+                            "The compiler version comes from 'kotlin.compilerVersion' or a dependency resolution rule " +
+                            "for 'kotlin-build-tools-impl'. By default, it is Kotlin Gradle Plugin version '$pluginVersion'."
+                }
+                .solution { "Use a Kotlin compiler version that supports $platform compilation." }
+                .documentationLink(URI("https://kotl.in/build-tools-api-compiler-versions")) { url ->
+                    "Learn more about using a different Kotlin compiler version: $url"
+                }
+        }
+    }
+
+    internal object JsBrowserTestDebugRequiresChromiumRunner : ExecutionTimeDiagnosticFactory(
+        predefinedSeverity = FATAL,
+        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.VERIFICATION_TESTING,
+    ) {
+        operator fun invoke(taskPath: String, runnerNames: List<String>) = build {
+            title { "Debugging Kotlin/JS browser tests requires a Chromium browser runner" }
+                .description {
+                    "The '$taskPath' task was launched with debugger. But none of $runnerNames is Chromium."
+                }
+                .solution { "Please configure a chromium() browser runner, or run the tests without a debugger" }
+                .documentationLink(URI("https://kotl.in/new-js-browser-test-dsl"))
+        }
+    }
+
+    internal object JsBrowserTestDebugUsesFirstChromiumRunner : ExecutionTimeDiagnosticFactory(
+        predefinedSeverity = WARNING,
+        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.VERIFICATION_TESTING,
+    ) {
+        operator fun invoke(taskPath: String, chromiumRunnerNames: List<String>) = build {
+            title { "Only the first Chromium browser runner is debugged" }
+                .description {
+                    "The '$taskPath' task was launched with debugger. But multiple Chromium runners $chromiumRunnerNames are configured. " +
+                            "Only the first one '${chromiumRunnerNames.first()}' is launched."
+                }
+                .solution { "To debug another runner, declare it as the first chromium() runner in the DSL block" }
+                .documentationLink(URI("https://kotl.in/new-js-browser-test-dsl"))
+        }
+    }
+
+    internal object NodeJsExecutableNotProvisioned : ExecutionTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration, PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS) {
+        operator fun invoke() = build {
+            title("Node.js executable is not provisioned")
+                .description {
+                    "The Node.js toolchain service did not provide an executable for the requested Node.js version."
+                }
+                .solution {
+                    "Check the configuration of the Node.js toolchain, or set 'kotlin.js.nodeJsToolchainMode=download' to let the Kotlin Gradle Plugin download Node.js."
+                }
+        }
+    }
+
+    internal object SharedNpmProjectInvalidNpmDependencyReport : ExecutionTimeDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.DEPENDENCIES_ARTIFACT_RESOLUTION,
+    ) {
+        operator fun invoke(files: List<File>) = build {
+            title { "Invalid npm dependency reports" }
+                .description {
+                    "These files could not be parsed or have a compilation without a name, so their npm dependencies would be missing from the shared npm project:\n" +
+                            files.joinToString("\n") { "  - $it" }
+                }
+                .solution { "Rebuild the projects that produced them, declared on the 'kotlinNpmSharedDependenciesJs' / 'kotlinNpmSharedDependenciesWasmJs' configurations." }
+        }
+    }
+
+    internal object NodeJsToolchainDisabled : ExecutionTimeDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+    ) {
+        operator fun invoke() = build {
+            title { "Node.js toolchain is disabled" }
+                .description { "The task requires Node.js, but the Node.js toolchain is disabled." }
+                .solution { "Set the Gradle property 'kotlin.js.nodeJsToolchainMode' to 'download' or 'preinstalled'." }
+        }
+    }
+
+    internal object RichTypeScriptDeclarationsUnsupportedBuildToolsApiVersion : ExecutionTimeDiagnosticFactory(
+        FATAL,
+        DiagnosticGroup.Kgp.Misconfiguration,
+        predefinedProblemGroup = PredefinedProblemGroup.COMPILATION_KOTLIN,
+    ) {
+        operator fun invoke(buildToolsApiVersion: String, minimalSupportedVersion: String) = build {
+            title { "Rich TypeScript declarations generation is not supported by the Kotlin Build Tools API version" }
+                .description {
+                    "The Kotlin Build Tools API version $buildToolsApiVersion configured for the project " +
+                            "supports only the legacy TypeScript declarations generation. " +
+                            "The rich TypeScript declarations generation requires Kotlin Build Tools API $minimalSupportedVersion or higher."
+                }
+                .solution {
+                    "Either opt in to the legacy TypeScript declarations generation by setting " +
+                            "'${PropertiesProvider.PropertyNames.KOTLIN_JS_GENERATE_RICH_TYPESCRIPT_DECLARATIONS}=false' in your gradle.properties, " +
+                            "or bump the Kotlin Build Tools API version to $minimalSupportedVersion or higher."
+                }
         }
     }
 }
