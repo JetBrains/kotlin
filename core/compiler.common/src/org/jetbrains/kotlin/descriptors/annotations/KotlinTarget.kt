@@ -55,11 +55,17 @@ enum class KotlinTarget(val description: String, val isDefault: Boolean = true) 
     MEMBER_PROPERTY_WITH_BACKING_FIELD("member property with backing field", false),
     MEMBER_PROPERTY_WITH_DELEGATE("member property with delegate", false),
     MEMBER_PROPERTY_WITHOUT_FIELD_OR_DELEGATE("member property without backing field or delegate", false),
+    COMPANION_MEMBER_PROPERTY_WITH_BACKING_FIELD("companion member property with backing field", false),
+    COMPANION_MEMBER_PROPERTY_WITH_DELEGATE("companion member property with delegate", false),
+    COMPANION_MEMBER_PROPERTY_WITHOUT_FIELD_OR_DELEGATE("companion member property without backing field or delegate", false),
     TOP_LEVEL_PROPERTY("top level property", false), // with and without field/delegate
     COMPANION_EXTENSION_PROPERTY("companion extension property", false), // with and without field/delegate
     TOP_LEVEL_PROPERTY_WITH_BACKING_FIELD("top level property with backing field", false),
     TOP_LEVEL_PROPERTY_WITH_DELEGATE("top level property with delegate", false),
     TOP_LEVEL_PROPERTY_WITHOUT_FIELD_OR_DELEGATE("top level property without backing field or delegate", false),
+    COMPANION_EXTENSION_PROPERTY_WITH_BACKING_FIELD("companion extension property with backing field", false),
+    COMPANION_EXTENSION_PROPERTY_WITH_DELEGATE("companion extension property with delegate", false),
+    COMPANION_EXTENSION_PROPERTY_WITHOUT_FIELD_OR_DELEGATE("companion extension property without backing field or delegate", false),
 
     BACKING_FIELD("backing field"),
 
