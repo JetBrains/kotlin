@@ -17,14 +17,8 @@ import org.jetbrains.kotlin.platform.wasm.*
 
 abstract class WasmIdePlatformKind : IdePlatformKind() {
     override fun platformByCompilerArguments(arguments: CommonCompilerArguments): TargetPlatform? {
-        @Suppress("DEPRECATION")
         return when (arguments) {
-            is K2JSCompilerArguments if arguments.wasm -> {
-                arguments.wasmTarget
-            }
-            is KotlinWasmCompilerArguments -> {
-                arguments.wasmTarget
-            }
+            is KotlinWasmCompilerArguments -> arguments.wasmTarget
             else -> null
         }?.let { WasmTarget.fromName(it) }?.let {
             WasmPlatforms.wasmPlatformByTargetVersion(it)
