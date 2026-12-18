@@ -7,13 +7,11 @@ package org.jetbrains.dokka.analysis.java.util
 import com.intellij.lang.jvm.JvmModifier
 import com.intellij.psi.*
 import com.intellij.psi.util.PsiTreeUtil
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.links.*
 import org.jetbrains.dokka.model.DocumentableSource
 import org.jetbrains.dokka.utilities.firstIsInstanceOrNull
 import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 
-@InternalDokkaApi
 internal fun DRI.Companion.from(psi: PsiElement): DRI = psi.parentsWithSelf.run {
     if (psi is PsiPackage) {
         return@run DRI(
@@ -72,7 +70,6 @@ internal fun DriTarget.Companion.from(psi: PsiElement): DriTarget = psi.parentsW
     }
 }
 
-@InternalDokkaApi
 internal class PsiDocumentableSource(
     val psi: PsiNamedElement
 ) : DocumentableSource {

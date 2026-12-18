@@ -4,12 +4,10 @@
 
 package org.jetbrains.dokka.analysis.java.parsers.doctag
 
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.doc.DocumentationNode
 import java.util.*
 
-@InternalDokkaApi
 internal class DocTagParserContext {
     /**
      * exists for resolving `@link element` links, where the referenced

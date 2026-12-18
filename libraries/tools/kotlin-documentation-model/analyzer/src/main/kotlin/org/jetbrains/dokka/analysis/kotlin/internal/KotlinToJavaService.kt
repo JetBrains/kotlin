@@ -4,10 +4,8 @@
 
 package org.jetbrains.dokka.analysis.kotlin.internal
 
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.links.DRI
 
-@InternalDokkaApi
 internal interface KotlinToJavaService {
     /**
      * E.g.

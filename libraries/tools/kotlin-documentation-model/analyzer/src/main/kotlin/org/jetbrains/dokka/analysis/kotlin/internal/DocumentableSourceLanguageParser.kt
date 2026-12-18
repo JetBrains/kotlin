@@ -5,16 +5,12 @@
 package org.jetbrains.dokka.analysis.kotlin.internal
 
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.model.Documentable
-import org.jetbrains.dokka.model.WithSources
 
-@InternalDokkaApi
 internal enum class DocumentableLanguage {
     JAVA, KOTLIN
 }
 
-@InternalDokkaApi
 internal interface DocumentableSourceLanguageParser {
     fun getLanguage(documentable: Documentable, sourceSet: DokkaConfiguration.DokkaSourceSet): DocumentableLanguage?
 }

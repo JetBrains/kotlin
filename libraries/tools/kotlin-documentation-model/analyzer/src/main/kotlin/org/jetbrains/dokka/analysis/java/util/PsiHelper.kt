@@ -9,13 +9,11 @@ import com.intellij.lang.jvm.annotation.JvmAnnotationAttributeValue
 import com.intellij.lang.jvm.annotation.JvmAnnotationConstantValue
 import com.intellij.lang.jvm.annotation.JvmAnnotationEnumFieldValue
 import com.intellij.psi.*
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.BreakingAbstractionKotlinLightMethodChecker
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.utilities.DokkaLogger
 
-@InternalDokkaApi
 internal class PsiHelper(
     private val logger: DokkaLogger,
     private val lightMethodChecker: BreakingAbstractionKotlinLightMethodChecker

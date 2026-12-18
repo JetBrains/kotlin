@@ -15,12 +15,6 @@ plugins {
 
 kotlin {
     explicitApi()
-    compilerOptions {
-        optIn.addAll(
-            "kotlin.RequiresOptIn",
-            "org.jetbrains.dokka.InternalDokkaApi",
-        )
-    }
 }
 
 val intellijVersion = kotlinBuildProperties.versionsProperty("intellijSdk").get()

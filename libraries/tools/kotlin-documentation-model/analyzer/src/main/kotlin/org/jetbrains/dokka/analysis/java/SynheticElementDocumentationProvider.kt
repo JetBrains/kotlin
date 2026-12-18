@@ -11,14 +11,12 @@ import com.intellij.psi.PsiMethod
 import com.intellij.psi.SyntheticElement
 import com.intellij.psi.javadoc.PsiDocComment
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
 import org.jetbrains.dokka.model.doc.DocumentationNode
 
 private const val ENUM_VALUEOF_TEMPLATE_PATH = "/dokka/docs/javadoc/EnumValueOf.java.template"
 private const val ENUM_VALUES_TEMPLATE_PATH = "/dokka/docs/javadoc/EnumValues.java.template"
 
-@InternalDokkaApi
 internal class SyntheticElementDocumentationProvider(
     private val javadocParser: JavadocParser,
     private val project: Project
