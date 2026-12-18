@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.checkers.generator.diagnostics
 
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNativeAnnotationsOnNonMemberExtensions
 import org.jetbrains.kotlin.fir.checkers.generator.diagnostics.model.DiagnosticList
 import org.jetbrains.kotlin.fir.checkers.generator.diagnostics.model.PositioningStrategyKind
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -29,6 +30,9 @@ object JS_DIAGNOSTICS_LIST : DiagnosticList("FirJsErrors") {
             parameter<FirBasedSymbol<*>>("callee")
         }
         val RUNTIME_ANNOTATION_ON_EXTERNAL_DECLARATION by error<PsiElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT)
+        val NATIVE_ANNOTATION_ON_EXTENSION_FUN by deprecationError<KtElement>(ProhibitNativeAnnotationsOnNonMemberExtensions) {
+            parameter<ConeKotlinType>("type")
+        }
         val NATIVE_INDEXER_KEY_SHOULD_BE_STRING_OR_NUMBER by error<KtElement>(PositioningStrategyKind.DECLARATION_SIGNATURE_OR_DEFAULT) {
             parameter<String>("kind")
         }

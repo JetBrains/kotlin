@@ -1,6 +1,6 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // DIAGNOSTICS: -DEPRECATION
-<!NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN!>@nativeInvoke<!>
+<!NATIVE_ANNOTATION_ON_EXTENSION_FUN_WARNING!>@nativeInvoke<!>
 fun Int.foo(a: String): Int = definedExternally
 
 external class Bar(b: Int, c: Char) {

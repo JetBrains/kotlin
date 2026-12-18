@@ -456,6 +456,13 @@ private fun KaDiagnosticConverterBuilder.addConversions3() {
             token,
         )
     }
+    add(FirJsErrors.NATIVE_ANNOTATION_ON_EXTENSION_FUN.errorFactory) { firDiagnostic ->
+        NativeAnnotationOnExtensionFunErrorImpl(
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
     add(FirErrors.WILL_BECOME_VALUE_CLASS_HAS_INAPPLICABLE_PARAMETER_TYPE) { firDiagnostic ->
         WillBecomeValueClassHasInapplicableParameterTypeImpl(
             firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
@@ -6534,6 +6541,13 @@ private fun KaDiagnosticConverterBuilder.addConversions128() {
 private fun KaDiagnosticConverterBuilder.addConversions129() {
     add(FirErrors.NO_THIS) { firDiagnostic ->
         NoThisImpl(
+            firDiagnostic as KtDiagnosticWithSource,
+            token,
+        )
+    }
+    add(FirJsErrors.NATIVE_ANNOTATION_ON_EXTENSION_FUN.warningFactory) { firDiagnostic ->
+        NativeAnnotationOnExtensionFunWarningImpl(
+            firSymbolBuilder.typeBuilder.buildKtType(firDiagnostic.a),
             firDiagnostic as KtDiagnosticWithSource,
             token,
         )

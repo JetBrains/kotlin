@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration
 
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -17,7 +18,9 @@ import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isExtension
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
@@ -37,14 +40,19 @@ abstract class FirWebCommonAbstractNativeAnnotationChecker(
         val annotation = declaration.getAnnotationByClassId(requiredAnnotation, context.session) ?: return
 
         val isMember = !context.isTopLevel && declaration.visibility != Visibilities.Local
+        if (isMember && declaration.symbol.isNativeObject(context.session)) return
 
-        if (!isMember || !declaration.symbol.isNativeObject(context.session)) {
-            reporter.reportOn(
-                annotation.source ?: declaration.source,
-                FirWebCommonErrors.NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN,
-                annotation.resolvedType
-            )
+        val source = annotation.source ?: declaration.source
+        if (!isMember && declaration.isExtension) {
+            reportExtension(source, annotation.resolvedType)
+        } else {
+            reporter.reportOn(source, FirWebCommonErrors.NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN, annotation.resolvedType)
         }
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    protected open fun reportExtension(source: KtSourceElement?, annotationType: ConeKotlinType) {
+        reporter.reportOn(source, FirWebCommonErrors.NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN, annotationType)
     }
 }
 
