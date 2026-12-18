@@ -35,10 +35,11 @@ internal class LLSourceDiagnosticProvider(
 ) : LLDiagnosticProvider {
     override fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
         // Diagnostics are only reported on Kotlin code
-        if (element.containingFile !is KtFile) return emptySequence()
+        val file = element.containingFile as? KtFile ?: return emptySequence()
 
-        val module = moduleProvider.getModule(element)
+        // The module of an element is the module of its file, and the file is cheaper to look up
+        val module = moduleProvider.getModule(file)
         val moduleComponents = sessionProvider.getResolvableSession(module).moduleComponents
-        return moduleComponents.diagnosticsCollector.diagnostics(element, filter, isRecursive)
+        return moduleComponents.diagnosticsCollector.diagnostics(file, element, filter, isRecursive)
     }
 }

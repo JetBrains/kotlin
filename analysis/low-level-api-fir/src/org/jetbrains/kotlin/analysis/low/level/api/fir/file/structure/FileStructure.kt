@@ -216,18 +216,18 @@ internal class FileStructure private constructor(
     /**
      * Returns diagnostics reported on [element] itself, but not on its children.
      *
+     * Clients query the direct diagnostics of every PSI element of a file, so the sequence is built without a coroutine.
+     *
      * @see containersOf
      * @see coOwnersOf
      */
-    fun directDiagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
+    fun directDiagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> {
         val closestContainer = getContainerKtElement(element, nonLocalContainerOrFile(element))
         val owners = (coOwnersOf(element, closestContainer).asSequence() + containersOf(closestContainer)).distinct()
 
-        for (owner in owners) {
+        return owners.flatMap { owner ->
             ProgressManager.checkCanceled()
-
-            val structureElement = getStructureElementForContainer(owner)
-            yieldAll(structureElement.diagnostics.directDiagnostics(filter, element))
+            getStructureElementForContainer(owner).diagnostics.directDiagnostics(filter, element)
         }
     }
 
