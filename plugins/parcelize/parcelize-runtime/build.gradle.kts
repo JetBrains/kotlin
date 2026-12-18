@@ -1,5 +1,4 @@
 import org.gradle.jvm.tasks.Jar
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.ExternalKotlinTargetApi
@@ -87,26 +86,19 @@ kotlin {
 
     jvm()
     androidJvm()
-    val buildFeatures = serviceOf<BuildFeatures>()
     js {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            browser()
-            nodejs()
-        }
+        browser()
+        nodejs()
     }
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            nodejs()
-        }
+        nodejs()
     }
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            wasmtime()
-        }
+        wasmtime()
     }
 
     if (kotlinBuildProperties.isInIdeaSync.get()) {

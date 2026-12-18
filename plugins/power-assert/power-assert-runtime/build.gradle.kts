@@ -1,4 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
@@ -65,25 +64,18 @@ kotlin {
 
     jvm()
 
-    val buildFeatures = serviceOf<BuildFeatures>()
     js {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            browser()
-            nodejs()
-        }
+        browser()
+        nodejs()
     }
 
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            nodejs()
-        }
+        nodejs()
     }
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmWasi {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            wasmtime()
-        }
+        wasmtime()
     }
     if (kotlinBuildProperties.isInIdeaSync.get()) {
         // This is required because of the common source set dependency on a local stdlib.
