@@ -1,0 +1,6 @@
+FILE: [ResolvedTo(BODY_RESOLVE)] contractCallAfterFirstStatement.kt
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] fun test_1(): R|kotlin/Unit| { LAZY_BLOCK }
+    public final [ResolvedTo(ANNOTATION_ARGUMENTS)] class MyClass : R|kotlin/Any| {
+        public [ResolvedTo(ANNOTATION_ARGUMENTS)] [ContainingClassKey=MyClass] constructor([ResolvedTo(ANNOTATION_ARGUMENTS)] x: R|kotlin/Boolean|): R|MyClass| { LAZY_BLOCK }
+
+    }

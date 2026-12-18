@@ -1,0 +1,6 @@
+FILE: contractCallAfterFirstStatement.kt
+    public? final? fun test_1(): R|kotlin/Unit| { LAZY_BLOCK }
+    public final? class MyClass : R|kotlin/Any| {
+        public? [ContainingClassKey=MyClass] constructor(x: Boolean): R|MyClass| { LAZY_BLOCK }
+
+    }

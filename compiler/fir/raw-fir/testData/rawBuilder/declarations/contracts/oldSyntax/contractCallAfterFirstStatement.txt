@@ -1,0 +1,19 @@
+FILE: contractCallAfterFirstStatement.kt
+    public? final? fun test_1(): R|kotlin/Unit| {
+        test_1#()
+        contract#(<L> = contract@fun <implicit>.<anonymous>(): <implicit> <inline=Unknown>  {
+            callsInPlace#()
+        }
+        )
+    }
+    public final? class MyClass : R|kotlin/Any| {
+        public? [ContainingClassKey=MyClass] constructor(x: Boolean): R|MyClass| {
+            super<R|kotlin/Any|>()
+            test_1#()
+            contract#(<L> = contract@fun <implicit>.<anonymous>(): <implicit> <inline=Unknown>  {
+                returns#(Boolean(true)).implies#(x#)
+            }
+            )
+        }
+
+    }
