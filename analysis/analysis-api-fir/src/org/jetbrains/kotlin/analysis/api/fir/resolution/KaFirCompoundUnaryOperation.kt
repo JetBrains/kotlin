@@ -26,6 +26,7 @@ internal class KaFirCompoundUnaryOperation(
         get() = withValidityAssertion { backingPrecedence }
 
     @Deprecated("Use 'operationCall' instead")
+    @Suppress("DEPRECATION")
     override val operationPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { backingOperationCall.asPartiallyAppliedSymbol }
 

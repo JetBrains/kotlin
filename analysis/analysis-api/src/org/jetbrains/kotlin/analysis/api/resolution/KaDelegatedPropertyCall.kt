@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
 
@@ -30,7 +29,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
  *
  * @see KaMultiCall
  */
-@KaExperimentalApi
+@Suppress("DEPRECATION")
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaDelegatedPropertyCall : KaMultiCall, KaCall {
     /** The `getValue()` operator call on the delegate object. */

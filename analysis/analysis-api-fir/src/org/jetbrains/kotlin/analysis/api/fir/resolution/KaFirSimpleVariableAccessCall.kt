@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 
 internal class KaFirSimpleVariableAccessCall(
-    private val backingPartiallyAppliedSymbol: KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+    private val backingPartiallyAppliedSymbol: KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
     private val backingTypeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,
     private val backingKind: KaVariableAccessCall.Kind,
     private val backingIsContextSensitive: Boolean,
@@ -24,6 +24,7 @@ internal class KaFirSimpleVariableAccessCall(
     override val token: KaLifetimeToken get() = backingPartiallyAppliedSymbol.token
 
     @Deprecated("Use the content of the `partiallyAppliedSymbol` directly instead")
+    @Suppress("DEPRECATION")
     override val partiallyAppliedSymbol: KaPartiallyAppliedVariableSymbol<KaVariableSymbol>
         get() = withValidityAssertion { backingPartiallyAppliedSymbol }
 

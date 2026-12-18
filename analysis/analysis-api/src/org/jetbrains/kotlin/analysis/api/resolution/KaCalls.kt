@@ -7,9 +7,7 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
-import org.jetbrains.kotlin.analysis.api.components.KaResolver
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
 import org.jetbrains.kotlin.analysis.api.signatures.KaCallableSignature
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
@@ -45,7 +43,6 @@ import kotlin.contracts.contract
  * @see KaSimpleCall
  * @see KaMultiCall
  */
-@KaExperimentalApi
 public sealed interface KaSimpleOrMultiCall : KaLifetimeOwner
 
 /**
@@ -64,10 +61,9 @@ public sealed interface KaSimpleOrMultiCall : KaLifetimeOwner
  *
  * `function()` call will be represented as a [KaSimpleCall]
  *
- * @see KaResolver.tryResolveCall
- * @see KaResolver.resolveCall
+ * @see tryResolveCall
+ * @see resolveSuccessfulCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSimpleCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaSimpleOrMultiCall {
     /**
@@ -117,15 +113,13 @@ public interface KaSimpleCall<S : KaCallableSymbol, C : KaCallableSignature<S>> 
  * `int++` call will be represented as a [KaMultiCall] with two [KaSimpleCall]s inside: one for the `int` property
  * and one for the `++` operator function ([Int.inc])
  *
- * @see KaResolver.tryResolveCall
- * @see KaResolver.resolveCall
+ * @see tryResolveCall
+ * @see resolveSuccessfulCall
  */
-@KaExperimentalApi
 public sealed interface KaMultiCall : KaSimpleOrMultiCall {
     /**
      * The non-empty list of [KaSimpleCall]s that were discovered during resolution of [KtResolvableCall]
      */
-    @KaExperimentalApi
     public val calls: List<KaSimpleCall<*, *>>
 }
 
@@ -133,10 +127,9 @@ public sealed interface KaMultiCall : KaSimpleOrMultiCall {
  * [KaMultiCall] represent a bunch of unrelated compound calls,
  * so the client typically is not expected to handle all possible cases.
  *
- * The usual way to work with compound calls is to get them using a special [KaResolver.resolveCall] overload
+ * The usual way to work with compound calls is to get them using a special [resolveSuccessfulCall] overload
  */
 @Suppress("unused")
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 private interface KaMultiUnknownCall : KaMultiCall
 
@@ -146,7 +139,6 @@ private interface KaMultiUnknownCall : KaMultiCall
  * - If [this] is an instance of [KaSimpleCall], the list will contain only [this] call
  * - If [this] is an instance of [KaMultiCall], the list will contain [KaMultiCall.calls]
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.calls: List<KaSimpleCall<*, *>>
     get() = when (this) {
         is KaSimpleCall<*, *> -> listOf(this)
@@ -159,7 +151,6 @@ public val KaSimpleOrMultiCall.calls: List<KaSimpleCall<*, *>>
  * - If [this] is an instance of [KaSimpleCall], the list will contain only the [KaSimpleCall.signature]'s symbol
  * - If [this] is an instance of [KaMultiCall], the list will contain symbols from all [KaMultiCall.calls]
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.symbols: List<KaSymbol>
     get() = when (this) {
         is KaSimpleCall<*, *> -> listOf(symbol)
@@ -183,7 +174,6 @@ public val KaSimpleOrMultiCall.symbols: List<KaSymbol>
  *
  * @see KaSimpleCall
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.simple: KaSimpleCall<*, *>?
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -213,7 +203,6 @@ public val KaSimpleOrMultiCall.simple: KaSimpleCall<*, *>?
  * @see KaFunctionCall
  * @see variable
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.function: KaFunctionCall<*>?
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -243,7 +232,6 @@ public val KaSimpleOrMultiCall.function: KaFunctionCall<*>?
  * @see KaVariableAccessCall
  * @see function
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.variable: KaVariableAccessCall?
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -272,7 +260,6 @@ public val KaSimpleOrMultiCall.variable: KaVariableAccessCall?
  * @see KaConstructorSymbol
  * @see function
  */
-@KaExperimentalApi
 public val KaSimpleOrMultiCall.constructor: KaFunctionCall<KaConstructorSymbol>?
     get() {
         @OptIn(ExperimentalContracts::class)
@@ -290,12 +277,5 @@ public val KaSimpleOrMultiCall.constructor: KaFunctionCall<KaConstructorSymbol>?
  *
  * This is a short-cut for [KaCallableSignature.symbol].
  */
-@OptIn(KaExperimentalApi::class)
-@KaExperimentalApi
-// A workaround to provide the helper utility but don't break the use site
-// since in most cases it conflicts with `KaCallableMemberCall.symbol`.
-// The workaround could be moved to the `KaCallableMemberCall.symbol` side once the API is stabilized.
-@Suppress("INVISIBLE_REFERENCE")
-@kotlin.internal.LowPriorityInOverloadResolution
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaSimpleCall<S, C>.symbol: S
     get() = signature.symbol

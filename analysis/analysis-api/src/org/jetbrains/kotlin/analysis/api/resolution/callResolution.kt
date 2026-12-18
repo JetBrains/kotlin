@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.internals.internals
@@ -37,7 +36,6 @@ import org.jetbrains.kotlin.resolution.*
  *
  * @see resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvableCall.tryResolveCall(): KaCallResolutionAttempt? {
     @OptIn(KaImplementationDetail::class)
@@ -53,7 +51,6 @@ public fun KtResolvableCall.tryResolveCall(): KaCallResolutionAttempt? {
  * @see KtForExpression.resolveSuccessfulCall
  * @see KtResolvableCall.tryResolveCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtForExpression.tryResolveCall(): KaForLoopCallResolutionAttempt? {
     @OptIn(KaImplementationDetail::class)
@@ -69,7 +66,6 @@ public fun KtForExpression.tryResolveCall(): KaForLoopCallResolutionAttempt? {
  * @see KtPropertyDelegate.resolveSuccessfulCall
  * @see KtResolvableCall.tryResolveCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtPropertyDelegate.tryResolveCall(): KaDelegatedPropertyCallResolutionAttempt? {
     @OptIn(KaImplementationDetail::class)
@@ -92,7 +88,6 @@ public fun KtPropertyDelegate.tryResolveCall(): KaDelegatedPropertyCallResolutio
  * @see tryResolveCall
  * @see collectCallCandidates
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvableCall.resolveSuccessfulCall(): KaSimpleOrMultiCall? {
     @OptIn(KaImplementationDetail::class)
@@ -119,7 +114,6 @@ public fun KtResolvableCall.resolveSuccessfulCall(): KaSimpleOrMultiCall? {
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtAnnotationEntry.resolveSuccessfulCall(): KaAnnotationCall? {
     @OptIn(KaImplementationDetail::class)
@@ -146,7 +140,6 @@ public fun KtAnnotationEntry.resolveSuccessfulCall(): KaAnnotationCall? {
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtSuperTypeCallEntry.resolveSuccessfulCall(): KaFunctionCall<KaConstructorSymbol>? {
     @OptIn(KaImplementationDetail::class)
@@ -178,7 +171,6 @@ public fun KtSuperTypeCallEntry.resolveSuccessfulCall(): KaFunctionCall<KaConstr
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorDelegationCall.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
     @OptIn(KaImplementationDetail::class)
@@ -210,7 +202,6 @@ public fun KtConstructorDelegationCall.resolveSuccessfulCall(): KaDelegatedConst
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
     @OptIn(KaImplementationDetail::class)
@@ -239,7 +230,6 @@ public fun KtConstructorDelegationReferenceExpression.resolveSuccessfulCall(): K
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCallElement.resolveSuccessfulCall(): KaFunctionCall<*>? {
     @OptIn(KaImplementationDetail::class)
@@ -266,7 +256,6 @@ public fun KtCallElement.resolveSuccessfulCall(): KaFunctionCall<*>? {
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCallableReferenceExpression.resolveSuccessfulCall(): KaCallableReferenceCall<*, *>? {
     @OptIn(KaImplementationDetail::class)
@@ -309,7 +298,6 @@ public fun KtCallableReferenceExpression.resolveSuccessfulCall(): KaCallableRefe
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtArrayAccessExpression.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
     @OptIn(KaImplementationDetail::class)
@@ -338,7 +326,6 @@ public fun KtArrayAccessExpression.resolveSuccessfulCall(): KaFunctionCall<KaNam
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtCollectionLiteralExpression.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
     @OptIn(KaImplementationDetail::class)
@@ -365,7 +352,6 @@ public fun KtCollectionLiteralExpression.resolveSuccessfulCall(): KaFunctionCall
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulCall(): KaDelegatedConstructorCall? {
     @OptIn(KaImplementationDetail::class)
@@ -399,7 +385,6 @@ public fun KtEnumEntrySuperclassReferenceExpression.resolveSuccessfulCall(): KaD
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtWhenConditionInRange.resolveSuccessfulCall(): KaFunctionCall<KaNamedFunctionSymbol>? {
     @OptIn(KaImplementationDetail::class)
@@ -430,7 +415,6 @@ public fun KtWhenConditionInRange.resolveSuccessfulCall(): KaFunctionCall<KaName
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtDestructuringDeclarationEntry.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
     @OptIn(KaImplementationDetail::class)
@@ -455,7 +439,6 @@ public fun KtDestructuringDeclarationEntry.resolveSuccessfulCall(): KaSimpleCall
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtQualifiedExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
     @OptIn(KaImplementationDetail::class)
@@ -487,7 +470,6 @@ public fun KtQualifiedExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtForExpression.resolveSuccessfulCall(): KaForLoopCall? {
     @OptIn(KaImplementationDetail::class)
@@ -518,7 +500,6 @@ public fun KtForExpression.resolveSuccessfulCall(): KaForLoopCall? {
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtPropertyDelegate.resolveSuccessfulCall(): KaDelegatedPropertyCall? {
     @OptIn(KaImplementationDetail::class)
@@ -545,7 +526,6 @@ public fun KtPropertyDelegate.resolveSuccessfulCall(): KaDelegatedPropertyCall? 
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtConstructorCalleeExpression.resolveSuccessfulCall(): KaFunctionCall<KaConstructorSymbol>? {
     @OptIn(KaImplementationDetail::class)
@@ -572,7 +552,6 @@ public fun KtConstructorCalleeExpression.resolveSuccessfulCall(): KaFunctionCall
  * @see tryResolveCall
  * @see KtResolvableCall.resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtNameReferenceExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>? {
     @OptIn(KaImplementationDetail::class)
@@ -588,7 +567,6 @@ public fun KtNameReferenceExpression.resolveSuccessfulCall(): KaSimpleCall<*, *>
  *
  * @see resolveSuccessfulCall
  */
-@KaExperimentalApi
 context(session: KaSession)
 public fun KtResolvableCall.collectCallCandidates(): List<KaCallCandidate> {
     @OptIn(KaImplementationDetail::class)

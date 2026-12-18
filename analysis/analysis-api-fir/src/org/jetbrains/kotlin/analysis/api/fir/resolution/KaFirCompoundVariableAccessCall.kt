@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.resolution.*
@@ -18,6 +17,7 @@ internal class KaFirCompoundVariableAccessCall(
     override val token: KaLifetimeToken get() = backingVariableCall.token
 
     @Deprecated("Use 'variableCall' instead")
+    @Suppress("DEPRECATION")
     override val variablePartiallyAppliedSymbol: KaPartiallyAppliedVariableSymbol<KaVariableSymbol>
         get() = withValidityAssertion { backingVariableCall.asPartiallyAppliedSymbol }
 
@@ -27,7 +27,6 @@ internal class KaFirCompoundVariableAccessCall(
     override val compoundOperation: KaCompoundOperation
         get() = withValidityAssertion { backingCompoundOperation }
 
-    @KaExperimentalApi
     override val calls: List<KaSimpleCall<*, *>>
         get() = withValidityAssertion {
             listOf(backingVariableCall, backingCompoundOperation.operationCall)

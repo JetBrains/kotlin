@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.resolution.*
@@ -27,6 +26,7 @@ internal class KaFirCompoundArrayAccessCall(
         get() = withValidityAssertion { backingIndexArguments }
 
     @Deprecated("Use 'getterCall' instead")
+    @Suppress("DEPRECATION")
     override val getPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { getterCall.asPartiallyAppliedSymbol }
 
@@ -34,13 +34,13 @@ internal class KaFirCompoundArrayAccessCall(
         get() = withValidityAssertion { backingGetterCall }
 
     @Deprecated("Use 'setterCall' instead")
+    @Suppress("DEPRECATION")
     override val setPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { setterCall.asPartiallyAppliedSymbol }
 
     override val setterCall: KaFunctionCall<KaNamedFunctionSymbol>
         get() = withValidityAssertion { backingSetterCall }
 
-    @KaExperimentalApi
     override val calls: List<KaSimpleCall<*, *>>
         get() = withValidityAssertion {
             listOf(backingGetterCall, backingCompoundAccess.operationCall, backingSetterCall)

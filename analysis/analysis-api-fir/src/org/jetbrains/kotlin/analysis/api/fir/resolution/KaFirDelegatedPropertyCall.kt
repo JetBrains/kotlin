@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.resolution
 
-import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
 import org.jetbrains.kotlin.analysis.api.resolution.KaDelegatedPropertyCall
@@ -29,7 +28,6 @@ internal class KaFirDelegatedPropertyCall(
     override val provideDelegateCall: KaFunctionCall<KaNamedFunctionSymbol>?
         get() = withValidityAssertion { backingProvideDelegateCall }
 
-    @KaExperimentalApi
     override val calls: List<KaSimpleCall<*, *>>
         get() = withValidityAssertion {
             listOfNotNull(backingValueGetterCall, backingValueSetterCall, backingProvideDelegateCall)

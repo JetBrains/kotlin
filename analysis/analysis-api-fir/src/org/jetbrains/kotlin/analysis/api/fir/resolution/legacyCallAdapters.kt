@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.fir.resolution
 
 import org.jetbrains.kotlin.analysis.api.resolution.*
@@ -67,13 +69,13 @@ private fun KaFirCallableReferenceCall<*, *>.asLegacyKaCall(): KaCall {
     val partiallyAppliedSymbol = backingPartiallyAppliedSymbol
     return when (partiallyAppliedSymbol.symbol) {
         is KaFunctionSymbol -> KaFirSimpleFunctionCall(
-            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
+            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
             backingArgumentMapping = emptyMap(),
             backingTypeArgumentsMapping = typeArgumentsMapping,
         )
 
         is KaVariableSymbol -> KaFirSimpleVariableAccessCall(
-            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
             backingTypeArgumentsMapping = typeArgumentsMapping,
             backingKind = KaFirVariableReadAccess,
             backingIsContextSensitive = false,

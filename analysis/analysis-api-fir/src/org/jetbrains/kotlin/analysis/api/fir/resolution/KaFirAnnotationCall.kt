@@ -17,12 +17,13 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtExpression
 
 internal class KaFirAnnotationCall(
-    private val backingPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
+    private val backingPartiallyAppliedSymbol: KaFirPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
     private val backingArgumentMapping: Map<KtExpression, KaVariableSignature<KaParameterSymbol>>,
 ) : KaAnnotationCall {
     override val token: KaLifetimeToken get() = backingPartiallyAppliedSymbol.token
 
     @Deprecated("Use the content of the `partiallyAppliedSymbol` directly instead")
+    @Suppress("DEPRECATION")
     override val partiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaConstructorSymbol>
         get() = withValidityAssertion { backingPartiallyAppliedSymbol }
 

@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.resolution
 
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
@@ -13,21 +15,37 @@ import org.jetbrains.kotlin.analysis.api.signatures.KaFunctionSignature
 import org.jetbrains.kotlin.analysis.api.signatures.KaVariableSignature
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtExpression
 
 /**
  * A call to a function, a simple/compound access to a property, or a simple/compound access through `get` and `set` convention.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleOrMultiCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCall : KaLifetimeOwner
 
 /**
  * A call to a function, or a simple/compound access to a property.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCallableMemberCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaCall {
     /**
      * A symbol wrapper for the callee, containing a substituted declaration signature (parameter types for functions, return type for
      * functions and properties), and the actual dispatch receiver.
      */
+    @Deprecated(
+        message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+                " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+        level = DeprecationLevel.WARNING,
+    )
     public val partiallyAppliedSymbol: KaPartiallyAppliedSymbol<S, C>
 
     /**
@@ -42,6 +60,13 @@ public sealed interface KaCallableMemberCall<S : KaCallableSymbol, C : KaCallabl
 /**
  * The [KaCallableSymbol] of the [KaCallableMemberCall]'s callee.
  */
+@Deprecated(
+    message = "Use the 'symbol' of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://kotlin.github.io/analysis-api/migrating-resolution-api.html.",
+    level = DeprecationLevel.WARNING,
+)
+@Suppress("INVISIBLE_REFERENCE")
+@kotlin.internal.LowPriorityInOverloadResolution
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaCallableMemberCall<S, C>.symbol: S
     get() = partiallyAppliedSymbol.symbol
 
@@ -49,7 +74,7 @@ public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaCallableMemberCa
  * A call to a function within Kotlin code. This includes calls to regular functions, constructors, constructors of superclasses, and
  * annotations.
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
+@OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFunctionSignature<S>>,
     KaCallableMemberCall<S, KaFunctionSignature<S>> {
@@ -217,7 +242,7 @@ public interface KaDelegatedConstructorCall : KaFunctionCall<KaConstructorSymbol
 /**
  * Access to variables (including properties).
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
+@OptIn(KaImplementationDetail::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariableSignature<KaVariableSymbol>>,
     KaCallableMemberCall<KaVariableSymbol, KaVariableSignature<KaVariableSymbol>> {
@@ -306,10 +331,8 @@ public interface KaSimpleVariableAccessCall : KaVariableAccessCall {
  * [dispatch][KaSimpleCall.dispatchReceiver]/[extension][KaSimpleCall.extensionReceiver]/[context][KaSimpleCall.contextArguments]
  * receivers, and the [type-argument mapping][KaSimpleCall.typeArgumentsMapping].
  *
- * @see org.jetbrains.kotlin.analysis.api.components.KaResolver
- * @see org.jetbrains.kotlin.psi.KtCallableReferenceExpression
+ * @see KtCallableReferenceExpression.resolveSuccessfulCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCallableReferenceCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaSimpleCall<S, C>
 
@@ -379,7 +402,6 @@ public interface KaCompoundAccessCall {
  * `m += "a"` is a simple `KaFunctionCall` to `MutableList.plusAssign`, not a `KaCompoundVariableAccessCall`. However, the dispatch receiver
  * of this call, `m`, is a simple read access represented as a `KaVariableAccessCall`.
  */
-@OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
     /**
@@ -441,7 +463,6 @@ public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundA
  * The above call is represented as a simple `KaFunctionCall` to `MutableList.plusAssign`, with the dispatch receiver referencing the
  * expression `m["a"]`, which is again a simple `KaFunctionCall` to `ThrowingMap.get`.
  */
-@OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundArrayAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
     /**
