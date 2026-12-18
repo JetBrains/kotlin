@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.build.binaryen
 
+import addLazyStringSystemProperty
 import kotlinBuildProperties
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
@@ -30,13 +31,6 @@ abstract class BinaryenExtension(
             dependsOn(project.binaryenSetupTaskProvider)
         }
 
-        val binaryenExecutablePath = binaryenExecutablePath
-
-        inputs.property("propertyName", "binaryen.path")
-        inputs.property("destinationPath", binaryenExecutablePath)
-
-        doFirst {
-            systemProperty("binaryen.path", binaryenExecutablePath.get())
-        }
+        addLazyStringSystemProperty(binaryenExecutablePath, "binaryen.path")
     }
 }
