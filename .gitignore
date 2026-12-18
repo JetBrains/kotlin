@@ -22,6 +22,7 @@ workspace.xml
 /js/js.translator/testData/out-pir/
 .gradle/
 build/
+gen/
 !**/src/**/build
 !**/test/**/build
 !**/tests-gen/**/build
