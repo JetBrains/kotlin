@@ -19,6 +19,47 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+namespace {
+
+// Keep C++ object lifetimes and the layout seen by shared bitcode. Rust
+// publishes these addresses only after the last member has been constructed.
+ManuallyScoped<mm::GlobalData> globalDataInstance{};
+
+struct RustGlobals {
+    const void* heap;
+    const std::atomic<mm::GlobalsRegistry::Block*>* published;
+    const mm::ExternalRCRefRegistry::Chain* refs;
+};
+static_assert(sizeof(RustGlobals) == 24 && offsetof(RustGlobals, refs) == 16);
+
+} // namespace
+
+extern "C" void Kotlin_Rust_initGlobals() noexcept;
+extern "C" void Kotlin_Rust_waitGlobals() noexcept;
+extern "C" bool Kotlin_Rust_canAccessGlobals() noexcept;
+
+extern "C" void Kotlin_Rust_constructGlobals(RustGlobals* result) noexcept {
+    globalDataInstance.construct();
+    *result = {
+            globalDataInstance->allocator().rustHeap().heap,
+            globalDataInstance->globalsRegistry().publishedBlocks(),
+            globalDataInstance->externalRCRefRegistry().storage()};
+}
+
+mm::GlobalData& mm::GlobalData::Instance() noexcept {
+    RuntimeAssert(Kotlin_Rust_canAccessGlobals(), "Only the initializing thread can access GlobalData before publication");
+    return *globalDataInstance;
+}
+
+void mm::GlobalData::init() noexcept {
+    Kotlin_Rust_initGlobals();
+}
+
+void mm::waitGlobalDataInitialized() noexcept {
+    Kotlin_Rust_waitGlobals();
+}
+#else
 // TODO(KT-71143): try to simplify when the initialization code lives in a single place.
 //
 // `GlobalData` lifetime:
@@ -128,5 +169,6 @@ void mm::waitGlobalDataInitialized() noexcept {
     std::unique_lock guard{globalDataInitMutex};
     globalDataInitCV.wait(guard, []() noexcept { return globalDataInitState.load(std::memory_order_relaxed) == InitState::kInitialized; });
 }
+#endif
 
 mm::GlobalData::GlobalData() noexcept = default;

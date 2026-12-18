@@ -14,6 +14,7 @@ pub(crate) use concurrent::Kotlin_rust_gc_weakRead as weak_read;
 pub(crate) mod cycle;
 mod lock;
 mod roots;
+pub(crate) use roots::threads;
 pub(crate) mod stats;
 pub(crate) use concurrent::concurrent as is_concurrent;
 pub(crate) use concurrent::Kotlin_rust_gc_onAllocation as on_allocation;

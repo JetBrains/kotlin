@@ -61,9 +61,6 @@ public:
     void LeaveFrame(ObjHeader** start, int parameters, int count) noexcept;
     void SetCurrentFrame(ObjHeader** start) noexcept;
     FrameOverlay* getCurrentFrame() noexcept;
-#ifdef KONAN_RUST_RUNTIME
-    FrameOverlay* const* currentFrameAddress() const noexcept { return &currentFrame_; }
-#endif
     void checkCurrentFrame(FrameOverlay* frame) noexcept;
 
     Iterator begin() noexcept { return Iterator(currentFrame_); }

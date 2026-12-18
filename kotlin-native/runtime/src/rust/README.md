@@ -93,22 +93,25 @@ collector can skip notification if no thread has parked. The spin budget
 trades some CPU time for lower wakeup latency on short pauses. Separate
 cache lines keep the activation count and the suspension flag independent.
 
-[Thread registration](gc/roots/threads.rs) allocates one pinned block. Rust
-initializes both root publication queues, the thread ID and dense table index
-in the first 64 bytes, followed by the mutator's page cache. The remaining
-C++ `ThreadData` object starts immediately after this prefix. Its constructor
-starts the lifetimes of the shadow stack, suspension atomic, TLS view and
-borrowed handles. The registered node needs no list links, per-thread GC or
-scheduler allocation, or separate queue destructors.
+[Thread registration](gc/roots/threads.rs) uses one pinned allocation. The
+opaque `MemoryState` points at the C++ `ThreadData` shell at the start of
+the block. Its size is a link-time constant. The Rust attachment follows
+it and contains the two publication queues, thread ID and dense table index
+in its first 64 bytes, then the mutator cache, TLS storage and shadow stack
+top. Rust supplies storage for the C++ views, which use placement construction
+and share the same root locations. Standalone C++ test threads have separate
+attachments and never occupy the compiler TLS slot.
 
-Each thread joins in native state before it can enter Kotlin. A 32-byte
-descriptor holds pointers to the node, state word, shadow stack top and TLS
-storage. The scanner recovers the pinned prefix from the node address.
-Detachment moves at most one descriptor and repairs the moved thread's index
-without touching its private cache. The registry lock covers page handoff
-and publication of pending roots. Rust frees TLS storage and the thread block
-outside the lock, with C++ ending the borrowed views' lifetimes before the
-block is freed. Detachment needs no lookup through compiler TLS.
+Rust waits for global publication, constructs the shell and registers the
+thread in native state before installing the current-thread binding.
+A 16-byte collector descriptor holds just the node and state addresses.
+The scanner derives the attachment from the node and reloads the live
+frame and TLS span at each pause. Detachment moves at most one descriptor
+and repairs the moved thread's index without touching its private cache.
+The registry lock covers page handoff and publication of pending roots.
+Rust releases remaining TLS storage and destroys the shell outside the
+lock before freeing the block. Detachment at thread exit needs no lookup
+through compiler TLS.
 
 The collector holds this same lock from the first suspension handshake
 through root capture. In the usual concurrent path it also keeps the table
@@ -133,17 +136,37 @@ freed before exclusive teardown.
 
 ### Thread lifetime and platform services
 
-[Runtime startup](runtime.rs) installs one POSIX key with a destructor. The
-first thread initializes shared services. Each thread binds its runtime to
-the state word, thread descriptor and Kotlin TLS storage before registration.
-The destructor temporarily reinstalls a tagged pointer for reentry while
-preventing access to compiler TLS that may already have been destroyed.
-Explicit deinitialization clears the key and cancels that callback.
+[Runtime startup](runtime.rs) installs one POSIX key with a destructor.
+Winning the runtime initialization election permits the first thread to
+start logging and crash handling. The [global initialization gate](runtime/globals.rs)
+then publishes the heap, global blocks and external reference chain once
+C++ finishes constructing the process-wide storage. Collectors and other
+threads can arrive before construction starts. They share a condition
+variable initialized only if needed. After publication one acquire load
+suffices. Only the constructing thread can use the partially initialized
+C++ singleton.
+
+Each Kotlin runtime keeps its node and suspension state in the POSIX key
+so teardown can proceed after compiler TLS disappears. The destructor
+temporarily reinstalls a tagged pointer for reentry. Explicit shutdown
+clears the key and cancels that callback. Shared code and Rust use one
+compiler TLS slot for ordinary access. The inlined address adapter in
+[cpp/Memory.cpp](cpp/Memory.cpp) lets the platform lower this access
+without a POSIX key lookup for every frame or allocation.
+
+[Shadow stack operations](memory.rs) save and restore the frame link in
+the pinned attachment. Entry fills the previous link, parameter count and
+slot count before publishing the frame. Checked builds verify runnable
+state and the expected top on exit. The compiler ABI, unwind guards,
+native stack iterators and collector share the same chain.
 
 [Thread-local storage](tls.rs) assigns offsets during the compiler's first
-initializer pass. Commit creates a single zeroed array of roots. A cached
-record and an open-addressed index resolve module keys. Teardown clears
-the roots before the thread enters native state and detaches.
+initializer pass. One module needs no index allocation. A second distinct
+key promotes both records into an open-addressed index. Commit allocates
+one zeroed span of roots and caches the first module's base and bound.
+A hit checks the key and unsigned index. Only a miss calls the hash probe.
+Clear invalidates the cache and releases both allocations while runnable.
+Direct registry clients that skip clear release them after removal.
 
 [Platform services](platform.rs) provide thread IDs, POSIX key management,
 logging output and clocks. Kotlin time marks, GC statistics and scheduler
@@ -442,10 +465,10 @@ after changing compiler versions or adding destructors.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
 and [gc/rust](../gc/rust) connect Rust to the shared runtime. Shared modules
-still use a C++ current-thread pointer and the pinned views described above.
+still supply the compiler TLS slot and the pinned views described above.
 The collector borrows the heap and root registries once at startup and runs
 marking, weak processing, sweeping and queue submission directly in Rust.
-Other shared services include crash handling, global memory initialization,
+Other shared services include crash handling, global object construction,
 instrumented safepoints, the dump writer, GC statistics compatibility handles,
 worker registration and thread startup, stack traces, Objective-C class
 adapters and Swift integration.
@@ -518,6 +541,12 @@ optimized and checked Rust runs request a collection from a cleaner. With
 `--benchmark` it measures 100 explicit collections after three warmups
 at each of 1, 8 and 32 parked workers. `collect_p50_ns` measures wall time
 inside `GC.collect()`, including the wait for regular finalization.
+
+The [thread state test](../../tests/rust/ThreadStateSmoke.kt) collects
+during TLS initialization, unwinds nested roots and checks separate frame
+and TLS reclamation across worker generations. The [thread benchmarks](../../tests/rust/bench/THREADS.md)
+measure hot TLS, recursive frames, allocation and worker startup alongside
+the parked-worker first pause and application workloads.
 
 The [thread lifecycle test](../../tests/rust/ThreadLifecycle.kt) parks
 successive groups of workers with independent `@ThreadLocal` roots. Weak

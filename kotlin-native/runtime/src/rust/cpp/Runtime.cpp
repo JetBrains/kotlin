@@ -27,9 +27,8 @@ bool kotlin::initializeGlobalRuntimeIfNeeded() noexcept {
     return Kotlin_Rust_initGlobalRuntime();
 }
 
-extern "C" void Kotlin_Rust_initSharedRuntime() noexcept {
+extern "C" void Kotlin_Rust_initCrashHandler() noexcept {
     crashHandlerInit();
-    initGlobalMemory();
 }
 
 extern "C" Worker* Kotlin_Rust_workerInit(MemoryState* memory) noexcept {

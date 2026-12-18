@@ -64,6 +64,7 @@ def main():
     mode.add_argument("--futures", choices=("roundtrip", "ready", "poll", "wait"),
                       help="time Kotlin/Native worker futures on macOS")
     mode.add_argument("--handoff", choices=("inline", "split", "burst"), help="measure worker handoffs on macOS")
+    mode.add_argument("--threads", choices=("roots", "frames", "alloc", "startup"), help="measure thread state on macOS")
     parser.add_argument("--item-bytes", type=int, choices=(128, 512, 8192), help="stress payload size (default 512)")
     parser.add_argument("--retained-mib", type=int, choices=(1, 6, 16), help="stress ring size in MiB (default 16)")
     parser.add_argument("--rounds", type=int, default=6)
@@ -74,15 +75,17 @@ def main():
     if args.csv and args.csv.exists():
         parser.error("--csv must name a new file")
 
-    scenario = args.app or args.futures or args.handoff
-    report_cpu = bool(args.futures or args.handoff)
+    scenario = args.app or args.futures or args.handoff or args.threads
+    report_cpu = bool(args.futures or args.handoff or args.threads)
     phases = ("dispatch", "return") if args.handoff == "split" else ()
     if (args.stress or scenario) and sys.platform != "darwin":
-        parser.error("--stress, --app, --futures and --handoff use macOS peak RSS units")
+        parser.error("--stress, --app, --futures, --handoff and --threads use macOS peak RSS units")
     if (args.item_bytes or args.retained_mib) and not args.stress:
         parser.error("--item-bytes and --retained-mib require --stress")
     if scenario:
-        if args.handoff:
+        if args.threads:
+            prefix, sources = "threads-", [HERE / "ThreadState.kt", "-opt-in=kotlin.native.internal.InternalForKotlinNative"]
+        elif args.handoff:
             prefix, sources = "handoff-", [HERE / "Handoff.kt"]
         elif args.futures:
             prefix, sources = "futures-", [HERE / "Futures.kt"]

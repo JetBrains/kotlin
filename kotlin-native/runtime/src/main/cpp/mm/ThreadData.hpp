@@ -94,10 +94,11 @@ public:
 private:
     const uintptr_t threadId_;
     GlobalsRegistry::ThreadQueue globalsThreadQueue_;
-    ThreadLocalStorageView tls_;
-    ExternalRCRefRegistry::Producer externalRCRefRegistry_;
-    ShadowStack shadowStack_;
 #ifdef KONAN_RUST_RUNTIME
+    // Non-owning views into the pinned Rust attachment.
+    ThreadLocalStorageView& tls_;
+    ExternalRCRefRegistry::Producer externalRCRefRegistry_;
+    ShadowStack& shadowStack_;
     [[no_unique_address]] gcScheduler::GCScheduler::ThreadData gcScheduler_;
     [[no_unique_address]] gc::GC::ThreadData gc_;
     alloc::Allocator::ThreadData allocator_;
@@ -105,6 +106,9 @@ private:
     // the registry after the constructor's matching placement destruction.
     void* standalone_;
 #else
+    ThreadLocalStorageView tls_;
+    ExternalRCRefRegistry::Producer externalRCRefRegistry_;
+    ShadowStack shadowStack_;
     gcScheduler::GCScheduler::ThreadData gcScheduler_;
     alloc::Allocator::ThreadData allocator_;
     gc::GC::ThreadData gc_;

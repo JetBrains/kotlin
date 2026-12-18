@@ -32,10 +32,20 @@ static_assert(offsetof(TypeInfo, associatedObjects) == 96);
 #endif
 static_assert(TF_INTERFACE == 4 && TF_REFLECTION_SHOW_PKG_NAME == 256 && TF_REFLECTION_SHOW_REL_NAME == 512);
 
-// Keep the compiler TLS access inline. All allocation and publication
-// decisions are made in rust/heap/objects.rs and rust/memory.rs.
-extern "C" ALWAYS_INLINE void* Kotlin_Rust_currentMutator() noexcept {
-    auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
-    AssertThreadState(thread, ThreadState::kRunnable);
-    return thread->allocator().mutator();
+// Stable no_std Rust has no compiler TLS primitive. Expose just the
+// address so LLVM can fold the load/store into the caller at link time.
+extern "C" ALWAYS_INLINE mm::ThreadData** Kotlin_Rust_threadSlot() noexcept {
+    return mm::ThreadRegistry::CurrentThreadSlot();
+}
+
+extern "C" void Kotlin_Rust_checkThreadState(mm::ThreadData* thread, ThreadState expected) noexcept {
+    AssertThreadState(thread, expected);
+}
+
+extern "C" void Kotlin_Rust_threadAssertion(const char* message) noexcept {
+    RuntimeAssert(false, "%s", message);
+}
+
+extern "C" void Kotlin_Rust_frameMismatch(FrameOverlay* expected, FrameOverlay* current) noexcept {
+    RuntimeAssert(false, "Frame is expected to be %p, but current frame is %p", expected, current);
 }

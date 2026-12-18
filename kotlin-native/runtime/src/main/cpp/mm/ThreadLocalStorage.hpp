@@ -73,11 +73,11 @@ public:
         size_t len;
         void* slots;
         size_t capacity;
-        size_t records;
-        uintptr_t cachedKey;
-        int cachedOffset;
-        uint32_t cachedSizePlusOne;
+        uint32_t records;
         int size;
+        uintptr_t cachedKey;
+        ObjHeader** cachedBase;
+        uint32_t cachedSize;
         uint32_t phase;
     };
     static_assert(sizeof(Storage) == 64 && alignof(Storage) == 8);

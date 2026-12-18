@@ -8,6 +8,9 @@
 #include "gtest/gtest.h"
 
 #include "Porting.h"
+#ifdef KONAN_RUST_RUNTIME
+#include "TestSupport.hpp"
+#endif
 #include "concurrent/ScopedThread.hpp"
 #include "mm/ThreadData.hpp"
 
@@ -29,6 +32,39 @@ TEST(ThreadRegistryTest, RegisterCurrentThread) {
 }
 
 #ifdef KONAN_RUST_RUNTIME
+TEST(ThreadRegistryTest, CompilerAndNativeViewsShareThePinnedRoots) {
+    RunInNewThread([](MemoryState* memory) {
+        auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
+
+        void* first = nullptr;
+        void* second = nullptr;
+        AddTLSRecord(memory, &first, 2);
+        AddTLSRecord(memory, &second, 3);
+        CommitTLSStorage(memory);
+        auto* base = LookupTLS(&first, 0);
+        EXPECT_EQ(thread->tls().Lookup(&second, 2), base + 4);
+        EXPECT_EQ(LookupTLS(&first, 1), base + 1);
+        EXPECT_EQ(LookupTLS(&second, 0), base + 2);
+
+        FrameOverlay outer{}, inner{};
+        auto* frame = reinterpret_cast<ObjHeader**>(&outer);
+        constexpr int count = sizeof(FrameOverlay) / sizeof(ObjHeader*);
+        EnterFrame(frame, 0, count);
+        EXPECT_EQ(thread->shadowStack().getCurrentFrame(), &outer);
+        thread->shadowStack().EnterFrame(reinterpret_cast<ObjHeader**>(&inner), 0, count);
+        EXPECT_EQ(getCurrentFrame(), &inner);
+        EXPECT_EQ(inner.previous, &outer);
+        SetCurrentFrame(frame);
+        CheckCurrentFrame(frame);
+        EXPECT_EQ(thread->shadowStack().getCurrentFrame(), &outer);
+        LeaveFrame(frame, 0, count);
+        EXPECT_EQ(thread->shadowStack().getCurrentFrame(), nullptr);
+
+        ClearTLS(memory);
+        EXPECT_EQ(thread->tls().begin(), thread->tls().end());
+    });
+}
+
 TEST(ThreadRegistryTest, StandaloneViewsDoNotOwnTheRegisteredThreadsStorage) {
     ScopedThread([] {
         auto& registry = mm::ThreadRegistry::Instance();

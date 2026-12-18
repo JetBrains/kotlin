@@ -164,7 +164,7 @@ excluding worker creation, warmup, result validation and shutdown. An epoch
 count of zero is expected in short runs. CSV timings and RSS follow the same
 conventions as `--app`.
 
-Both `--futures` and `--handoff` also report total process CPU from
+`--futures`, `--handoff` and `--threads` also report total process CPU from
 `wait4` (user plus system time across all threads). This includes startup,
 warmup, validation and shutdown. It can exceed elapsed time when threads run
 in parallel. The console uses milliseconds. New CSVs append `cpu_ns` after
@@ -208,3 +208,42 @@ same inputs, integer XOR and checksum as `--futures roundtrip`.
   worker. Each sample submits all eight jobs before consuming their results.
   The worker scans preloaded 32 × 32 RGB previews for horizontal luminance
   differences. Each score is checked against a direct calculation from setup.
+
+## Thread state on macOS
+
+See the [thread state results](THREADS.md) for measurements against prior
+Rust and C++, first pauses with parked workers and offline replay.
+
+[ThreadState.kt](ThreadState.kt) measures three frequently executed runtime
+paths and one thread lifecycle. Build once per revision. The driver opts
+into the runtime's internal worker termination wait for this benchmark.
+
+```sh
+bench=kotlin-native/runtime/tests/rust/bench/run.py
+out=$(mktemp -d)
+python3 "$bench" "$out/base" --konanc /path/to/old/bin/konanc --threads roots --rounds 2
+prior="$out/base/threads-rust.kexe"
+python3 "$bench" "$out/new" --threads roots --reference "$prior" --rounds 12 --csv "$out/roots.csv"
+for name in frames alloc startup; do
+    python3 "$bench" "$out/new" --threads "$name" --reference "$prior" --reuse --rounds 12 --csv "$out/$name.csv"
+done
+```
+
+The first three modes warm up with 128 batches and measure 1,024 batches
+of 2,048 operations. Each computes the same rolling hash in the same order.
+The CSV follows `--handoff` conventions. Latency percentiles describe whole
+batches. Use `active_ns / (samples * 2048)` for the mean per operation.
+
+- `roots` reads and replaces a single hot `@ThreadLocal` object reference
+  using 256 preallocated cells. This exercises repeated access to one slot.
+- `frames` performs 128 descents to a depth of 16. Each call keeps a cell
+  reference live across recursion and reads it on return. To check a new
+  compiler, inspect `fold#internal` in `otool -tvV` output for the recursive
+  call, reference slot and shadow stack updates. Frame helpers can be inlined.
+- `alloc` creates small objects with one integer field and writes them into
+  a 256-entry ring. It includes reference stores and naturally triggered GC.
+- `startup` warms up with 32 workers and measures 256 workers, one at a time.
+  Each sample starts a worker, runs one job that checks and sets a fresh
+  thread-local slot, consumes its result and waits for termination. This
+  includes scheduling, futures and teardown. Use `active_ns / samples` for
+  the mean per lifecycle.

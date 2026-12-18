@@ -19,6 +19,7 @@ pub(crate) const INFO: i32 = 3;
 pub(crate) const DEBUG: i32 = 4;
 const LOGGING: i32 = 0;
 pub(crate) const GC: i32 = 2;
+pub(crate) const TLS: i32 = 4;
 pub(crate) const PAUSE: i32 = 5;
 pub(crate) const GC_SCHEDULER: i32 = 10;
 const LEVELS: [&[u8]; 5] = [b"NONE", b"ERROR", b"WARNING", b"INFO", b"DEBUG"];
@@ -72,7 +73,7 @@ pub(crate) fn enabled(level: i32, tags: &[i32]) -> bool {
     matches(settings(), level, tags)
 }
 
-// The GC and scheduler use %lld/%llu integer fields only. Build the array
+// Rust services pass %lld, %llu and %p fields as words. Build the array
 // inside the enabled branch so even expensive arguments remain lazy.
 macro_rules! log {
     ($level:expr, [$($tag:expr),+ $(,)?], $format:expr $(, $arg:expr)* $(,)?) => {{
@@ -139,6 +140,26 @@ impl<'a> Line<'a> {
         self.unsigned(value.unsigned_abs(), 1);
     }
 
+    fn pointer(&mut self, mut value: u64) {
+        // Match the native printf spelling of a null pointer on glibc.
+        if cfg!(all(target_os = "linux", target_env = "gnu")) && value == 0 {
+            self.append(b"(nil)");
+            return;
+        }
+        let mut digits = [0; 16];
+        let mut pos = digits.len();
+        for digit in digits.iter_mut().rev() {
+            pos -= 1;
+            *digit = b"0123456789abcdef"[(value & 15) as usize];
+            value >>= 4;
+            if value == 0 {
+                break;
+            }
+        }
+        self.append(b"0x");
+        self.append(digits.get(pos..).unwrap_or_default());
+    }
+
     fn prefix(&mut self, level: i32, tags: &[i32], thread: i32, nanos: i64) {
         self.append(b"[");
         self.append(LEVELS.get(level as usize).copied().unwrap_or(b"?"));
@@ -171,13 +192,15 @@ impl<'a> Line<'a> {
         for &arg in args {
             let mut cursor = format;
             while let [_, rest @ ..] = cursor {
-                if let [b'%', b'l', b'l', kind @ (b'd' | b'u'), tail @ ..] = cursor {
+                if let [b'%', b'l', b'l', kind @ (b'd' | b'u'), tail @ ..]
+                | [b'%', kind @ b'p', tail @ ..] = cursor
+                {
                     let prefix = format.len() - cursor.len();
                     self.append(format.get(..prefix).unwrap_or_default());
-                    if *kind == b'd' {
-                        self.signed(arg as i64);
-                    } else {
-                        self.unsigned(arg, 1);
+                    match *kind {
+                        b'p' => self.pointer(arg),
+                        b'd' => self.signed(arg as i64),
+                        _ => self.unsigned(arg, 1),
                     }
                     format = tail;
                     break;
@@ -393,6 +416,41 @@ mod tests {
             );
         });
         assert_eq!(line, b"[DEBUG][gc,pause][tid#-7][1.000s] Epoch #0: -9223372036854775808 18446744073709551615 9223372036854775807!\n");
+    }
+
+    #[test]
+    fn tls_pointers_and_integer_fields_share_the_argument_order() {
+        let mut buf = [MaybeUninit::uninit(); CAPACITY];
+        let line = render(&mut buf, DEBUG, &[TLS], 1, 0, |out| {
+            out.integers(
+                b"Lookup key = %p, index = %lld, end = %p, size = %llu",
+                &[0xabcd, -3i64 as u64, u64::MAX, 42],
+            );
+        });
+        assert_eq!(line, b"[DEBUG][tls][tid#1][0.000s] Lookup key = 0xabcd, index = -3, end = 0xffffffffffffffff, size = 42\n");
+    }
+
+    #[test]
+    fn null_pointer_matches_libc() {
+        extern "C" {
+            fn snprintf(dst: *mut u8, size: usize, format: *const c_char, ...) -> i32;
+        }
+        let mut expected = [0; 32];
+        let count = unsafe {
+            snprintf(
+                expected.as_mut_ptr(),
+                expected.len(),
+                c"%p\n".as_ptr(),
+                core::ptr::null::<c_void>(),
+            )
+        };
+        assert!(count > 0);
+        let mut buf = [MaybeUninit::uninit(); CAPACITY];
+        let line = render(&mut buf, DEBUG, &[TLS], 1, 0, |out| {
+            out.integers(b"%p", &[0])
+        });
+        let body = line.strip_prefix(b"[DEBUG][tls][tid#1][0.000s] ").unwrap();
+        assert_eq!(body, &expected[..count as usize]);
     }
 
     #[test]

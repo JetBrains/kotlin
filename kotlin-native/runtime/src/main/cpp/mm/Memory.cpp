@@ -94,15 +94,18 @@ void ObjHeader::destroyMetaObject(ObjHeader* object) {
     alloc::destroyExtraObjectData(extraObject);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" MemoryState* InitMemory() {
     mm::waitGlobalDataInitialized();
     return mm::ToMemoryState(mm::ThreadRegistry::Instance().RegisterCurrentThread());
 }
+#endif
 
 void kotlin::initGlobalMemory() noexcept {
     mm::GlobalData::init();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" void DeinitMemory(MemoryState* state) {
     // We need the native state to avoid a deadlock on unregistering the thread.
     // The deadlock is possible if we are in the runnable state and the GC already locked
@@ -115,6 +118,7 @@ extern "C" void DeinitMemory(MemoryState* state) {
     }
     mm::ThreadRegistry::Instance().Unregister(node);
 }
+#endif
 
 extern "C" void ClearMemoryForTests(MemoryState* state) {
     state->GetThreadData()->ClearForTests();
@@ -134,15 +138,12 @@ extern "C" OBJ_GETTER(AllocArrayInstance, const TypeInfo* typeInfo, int32_t elem
     RETURN_RESULT_OF(mm::AllocateArray, threadData, typeInfo, static_cast<uint32_t>(elements));
 }
 
-#endif
-
 extern "C" RUNTIME_NOTHROW void RegisterGlobal(ObjHeader** location) {
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();
     AssertThreadState(threadData, ThreadState::kRunnable);
     mm::GlobalsRegistry::Instance().RegisterStorageForGlobal(threadData, location);
 }
 
-#ifndef KONAN_RUST_RUNTIME
 extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW void ZeroHeapRef(ObjHeader** location) {
     mm::RefAccessor<false>{location} = nullptr;
 }
@@ -202,8 +203,6 @@ extern "C" RUNTIME_NOTHROW void LeaveFrame(ObjHeader** start, int parameters, in
     threadData->shadowStack().LeaveFrame(start, parameters, count);
 }
 
-#endif
-
 extern "C" RUNTIME_NOTHROW void SetCurrentFrame(ObjHeader** start) {
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();
     AssertThreadState(threadData, ThreadState::kRunnable);
@@ -246,7 +245,6 @@ extern "C" RUNTIME_NOTHROW ObjHeader** LookupTLS(void** key, int index) {
     return threadData->tls().Lookup(key, index);
 }
 
-#ifndef KONAN_RUST_RUNTIME
 extern "C" void Kotlin_native_internal_GC_collect(ObjHeader*) {
     mm::GlobalData::Instance().gcScheduler().scheduleAndWaitFinalized();
 }

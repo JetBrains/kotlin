@@ -14,7 +14,7 @@ use core::sync::atomic::{AtomicPtr, Ordering};
 
 mod globals;
 pub(super) use globals::Block;
-mod threads;
+pub(crate) mod threads;
 pub(super) use threads::{reset_mutators, wait_and_capture, wait_for_threads};
 
 pub(super) const FRAME_WORDS: usize = size_of::<Frame>() / size_of::<KRef>();

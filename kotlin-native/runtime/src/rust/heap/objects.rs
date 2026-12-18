@@ -18,7 +18,6 @@ const WEAK: usize = 1;
 
 extern "C" {
     fn abort() -> !;
-    fn Kotlin_Rust_currentMutator() -> *mut u8;
     #[cfg(not(test))]
     fn Kotlin_Rust_invalidMetadata(object: KRef) -> !;
 }
@@ -30,8 +29,7 @@ unsafe fn Kotlin_Rust_invalidMetadata(_: KRef) -> ! {
 
 #[inline(always)]
 pub(crate) unsafe fn current_mutator() -> *mut Mutator {
-    // The target runtime inlines its compiler TLS load at link time.
-    Kotlin_Rust_currentMutator().cast()
+    gc::threads::current_mutator()
 }
 
 #[inline(always)]

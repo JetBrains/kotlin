@@ -5,6 +5,8 @@
 
 //! Global and per-thread lifecycle, including the compiler's three initializer
 //! passes. Calls into the platform runtime are kept outside the atomic fast paths.
+pub(crate) mod globals;
+
 #[cfg(not(test))]
 use crate::exceptions::SetKonanTerminateHandler;
 use crate::safepoint::{self, NATIVE, RUNNABLE};
@@ -26,10 +28,7 @@ struct InitNode {
 struct Runtime {
     memory: Handle,
     worker: Handle,
-    thread: Handle,
     state: *const AtomicI32,
-    tls: *mut tls::Storage,
-    refs: *mut crate::external::Chain,
 }
 
 extern "C" {
@@ -39,14 +38,12 @@ extern "C" {
     fn sched_yield() -> i32;
     #[cfg(test)]
     fn SetKonanTerminateHandler();
-    fn Kotlin_Rust_initSharedRuntime();
+    fn Kotlin_Rust_initCrashHandler();
     #[cfg(target_vendor = "apple")]
     fn Kotlin_ObjCExport_initialize();
     fn Kotlin_Rust_workerInit(memory: Handle) -> Handle;
     fn Kotlin_Rust_workerDeinit(worker: Handle) -> i32;
     fn Kotlin_Rust_workerCleanup(id: i32);
-    fn InitMemory() -> Handle;
-    fn DeinitMemory(memory: Handle);
     fn Kotlin_mm_switchThreadStateNative();
     fn Kotlin_mm_switchThreadStateRunnable();
 }
@@ -62,11 +59,7 @@ extern "C-unwind" {
 #[cfg(not(test))]
 #[inline]
 pub(crate) unsafe fn with_saved_frame<R>(action: impl FnOnce() -> R) -> R {
-    use crate::memory::Frame;
-    extern "C" {
-        fn getCurrentFrame() -> *mut Frame;
-        fn SetCurrentFrame(frame: *mut Frame);
-    }
+    use crate::memory::{getCurrentFrame, Frame, SetCurrentFrame};
 
     struct RestoreFrame(*mut Frame);
     impl Drop for RestoreFrame {
@@ -134,7 +127,8 @@ unsafe extern "C" fn Kotlin_Rust_initGlobalRuntime() -> bool {
         return false;
     }
     crate::logging::init();
-    Kotlin_Rust_initSharedRuntime();
+    Kotlin_Rust_initCrashHandler();
+    globals::init();
     #[cfg(target_vendor = "apple")]
     Kotlin_ObjCExport_initialize();
     true
@@ -165,7 +159,7 @@ fn current() -> *mut Runtime {
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_isThreadExiting() -> bool {
+pub(crate) extern "C" fn Kotlin_Rust_isThreadExiting() -> bool {
     if !CURRENT.installed() {
         return false;
     }
@@ -173,29 +167,11 @@ extern "C" fn Kotlin_Rust_isThreadExiting() -> bool {
     raw.is_null() || raw.addr() & EXITING != 0
 }
 
-// Called once before publishing the registry entry. Standalone registry
-// clients do not own a Runtime. The addresses stay pinned through DeinitMemory.
-#[cfg(not(test))]
-pub(crate) unsafe fn on_attach(
-    thread: *mut u8,
-    state: *const AtomicI32,
-    tls: *mut tls::Storage,
-    refs: *mut crate::external::Chain,
-) {
-    let runtime = current();
-    if !runtime.is_null() && (*runtime).memory.is_null() {
-        (*runtime).thread = thread.cast();
-        (*runtime).state = state;
-        (*runtime).tls = tls;
-        (*runtime).refs = refs;
-    }
-}
-
 #[cfg(not(test))]
 #[inline]
 pub(crate) unsafe fn attached_state(thread: *mut c_void) -> *const AtomicI32 {
     let runtime = current();
-    if runtime.is_null() || (!thread.is_null() && (*runtime).thread != thread) {
+    if runtime.is_null() || (!thread.is_null() && (*runtime).memory != thread) {
         ptr::null()
     } else {
         (*runtime).state
@@ -209,7 +185,7 @@ pub(crate) unsafe fn attached_thread_state() -> Option<(*const AtomicI32, *mut c
     if runtime.is_null() {
         None
     } else {
-        Some(((*runtime).state, (*runtime).thread))
+        Some(((*runtime).state, (*runtime).memory))
     }
 }
 
@@ -217,16 +193,16 @@ pub(crate) unsafe fn attached_thread_state() -> Option<(*const AtomicI32, *mut c
 #[inline]
 pub(crate) unsafe fn attached_refs() -> *mut crate::external::Chain {
     let runtime = current();
-    if runtime.is_null() {
+    if runtime.is_null() || (*runtime).memory.is_null() {
         ptr::null_mut()
     } else {
-        (*runtime).refs
+        crate::gc::threads::local_refs((*runtime).memory.cast())
     }
 }
 
 #[inline]
 unsafe fn switch(runtime: *mut Runtime, state: i32) -> i32 {
-    safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).thread)
+    safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).memory)
 }
 
 // Keep state changes balanced even if a foreign exception leaves a
@@ -329,8 +305,10 @@ unsafe extern "C" fn init_runtime(tag: usize) {
     }
     CURRENT.set(runtime.cast::<u8>().map_addr(|a| a | tag), thread_exit);
     let first = Kotlin_Rust_initGlobalRuntime();
-    let memory = InitMemory();
+    let (thread, state) = crate::gc::threads::attach();
+    let memory = thread.cast();
     (*runtime).memory = memory;
+    (*runtime).state = state;
     if (*runtime).state.is_null() || switch(runtime, RUNNABLE) != NATIVE {
         abort();
     }
@@ -338,7 +316,7 @@ unsafe extern "C" fn init_runtime(tag: usize) {
 
     // Keep in sync with IrToBitcode.kt.
     run_initializers(0, memory);
-    if !tls::commit(&mut *(*runtime).tls) {
+    if !tls::commit(&mut *crate::gc::threads::tls(thread)) {
         abort();
     }
     if first {
@@ -351,13 +329,14 @@ unsafe extern "C" fn init_runtime(tag: usize) {
 }
 
 unsafe fn deinit(runtime: *mut Runtime) {
-    if !tls::clear(&mut *(*runtime).tls) || switch(runtime, NATIVE) != RUNNABLE {
+    let thread = (*runtime).memory.cast();
+    if !tls::clear(&mut *crate::gc::threads::tls(thread)) || switch(runtime, NATIVE) != RUNNABLE {
         abort();
     }
     let id = Kotlin_Rust_workerDeinit((*runtime).worker);
-    DeinitMemory((*runtime).memory);
+    crate::gc::threads::DeinitMemory(thread);
     (*runtime).state = ptr::null();
-    (*runtime).refs = ptr::null_mut();
+    (*runtime).memory = ptr::null_mut();
     Kotlin_Rust_workerCleanup(id);
     // Explicit shutdown also removes the key, cancelling its destructor.
     CURRENT.set(ptr::null_mut(), thread_exit);

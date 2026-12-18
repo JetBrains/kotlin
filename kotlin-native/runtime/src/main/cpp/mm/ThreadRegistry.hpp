@@ -24,6 +24,9 @@ public:
 #ifdef KONAN_RUST_RUNTIME
     using Node = ThreadData;
 
+    // Rust and shared bitcode must use the same compiler TLS slot.
+    static Node** CurrentThreadSlot() noexcept { return &currentThreadDataNode_; }
+
     class Mutex {
     public:
         void lock() noexcept;

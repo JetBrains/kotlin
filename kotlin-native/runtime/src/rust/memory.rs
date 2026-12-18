@@ -17,9 +17,7 @@ pub(crate) struct Frame {
 }
 
 extern "C" {
-    fn getCurrentFrame() -> *mut Frame;
-    fn SetCurrentFrame(frame: *mut Frame);
-    fn CheckCurrentFrame(frame: *mut Frame);
+    fn Kotlin_Rust_frameMismatch(expected: *mut Frame, current: *mut Frame);
 }
 
 extern "C-unwind" {
@@ -168,20 +166,51 @@ unsafe extern "C" fn GetAndSetVolatileHeapRef(
     old
 }
 
+#[inline(always)]
+unsafe fn check_frame(expected: *mut Frame, top: *mut *mut Frame) {
+    if gc::threads::checked() {
+        let current = top.read();
+        if current != expected {
+            Kotlin_Rust_frameMismatch(expected, current);
+        }
+    }
+}
+
+#[no_mangle]
+pub(crate) unsafe extern "C" fn getCurrentFrame() -> *mut Frame {
+    gc::threads::current_frame().read()
+}
+
+#[no_mangle]
+pub(crate) unsafe extern "C" fn SetCurrentFrame(frame: *mut Frame) {
+    gc::threads::current_frame().write(frame);
+}
+
+#[no_mangle]
+unsafe extern "C" fn CheckCurrentFrame(frame: *mut Frame) {
+    if gc::threads::checked() {
+        check_frame(frame, gc::threads::current_frame());
+    }
+}
+
+// The collector reads this chain only after the suspension handshake.
+// Resolve the compiler TLS slot once and publish a complete header.
 #[no_mangle]
 unsafe extern "C" fn EnterFrame(start: *mut Frame, parameters: i32, count: i32) {
+    let top = gc::threads::current_frame();
     start.write(Frame {
-        previous: getCurrentFrame(),
+        previous: top.read(),
         parameters,
         count,
     });
-    SetCurrentFrame(start);
+    top.write(start);
 }
 
 #[no_mangle]
 unsafe extern "C" fn LeaveFrame(start: *mut Frame, _parameters: i32, _count: i32) {
-    CheckCurrentFrame(start);
-    SetCurrentFrame((*start).previous);
+    let top = gc::threads::current_frame();
+    check_frame(start, top);
+    top.write((*start).previous);
 }
 
 /// Run on an attached, runnable thread. The callback may use the slot only
