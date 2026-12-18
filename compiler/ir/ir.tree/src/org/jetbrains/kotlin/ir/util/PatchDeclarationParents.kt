@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.ir.util
 
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -19,7 +20,13 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitor
  * (this is, once an [IrDeclarationParent] is found).
  */
 fun <T : IrElement> T.patchDeclarationParents(initialParent: IrDeclarationParent? = null): T = apply {
-    accept(PatchDeclarationParentsVisitor, initialParent)
+    if (IrElementKinds.timeParentPatching) {
+        val start = System.nanoTime()
+        accept(PatchDeclarationParentsVisitor, initialParent)
+        IrElementKinds.parentPatchingNanos += System.nanoTime() - start
+    } else {
+        accept(PatchDeclarationParentsVisitor, initialParent)
+    }
 }
 
 @Suppress("PARAMETER_NAME_CHANGED_ON_OVERRIDE")

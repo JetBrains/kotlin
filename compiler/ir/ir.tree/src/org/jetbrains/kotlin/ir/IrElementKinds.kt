@@ -58,6 +58,13 @@ object IrElementKinds {
         createdDeclarations.clear()
     }
 
+    /** Experiment-only: whether `patchDeclarationParents` adds its wall time to [parentPatchingNanos]. Not thread-safe. */
+    @JvmField
+    val timeParentPatching: Boolean = System.getProperty("kotlin.ir.lowering.profile") == "true"
+
+    @JvmField
+    var parentPatchingNanos: Long = 0L
+
     /** Number of elements constructed on [trackingThread] while tracking was on. */
     @JvmField
     var createdCount: Long = 0L

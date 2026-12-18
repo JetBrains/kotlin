@@ -153,12 +153,16 @@ class JvmIrCodegenFactory(
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
         val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF
         if (trackCreatedElements) IrElementKinds.startTracking()
+        IrElementKinds.parentPatchingNanos = 0L
         try {
             for (phase in jvmLoweringPhases) {
                 LoweringProfiler.measure("[module] " + phase.name) { engine.runPhase(phase, irModuleFragment) }
             }
         } finally {
             if (trackCreatedElements) IrElementKinds.stopTracking()
+        }
+        if (LoweringProfiler.enabled) {
+            LoweringProfiler.entry("<patchDeclarationParents in lowerings>").nanos += IrElementKinds.parentPatchingNanos
         }
         System.getProperty("kotlin.ir.lowering.dump.after")?.let { path ->
             java.io.File(path).writeText(irModuleFragment.files.joinToString("\n") { FilePhaseSkipping.fingerprint(it, comparableAcrossRuns = true) })
