@@ -304,9 +304,12 @@ absolute vtable pointers and a class without bases.
 
 A typed landing pad returns an active catch to Rust. Its guard ends the
 catch even if translating an initializer failure or reporting a worker
-failure throws. Foreign exceptions bypass this landing pad. A second
-landing pad enforces non-throwing callbacks such as cleaner execution.
-It enters the catch before calling `std::terminate` so the handler can
+failure throws. LLVM can inline this landing pad into a caller with
+cleanup code, including the guard that restores thread state after a
+worker callback. Check the exception selector before beginning a catch.
+A foreign exception must continue unwinding through that cleanup.
+A second landing pad enforces non-throwing callbacks such as cleaner
+execution. It enters the catch before calling `std::terminate` so the handler can
 inspect the exception. Failure while printing a fatal exception aborts
 without recursively invoking the handler.
 
@@ -372,22 +375,47 @@ after changing compiler versions or adding destructors.
   Graceful termination requests wait outside the ready ring until the last
   timer becomes ready. Otherwise multiple requests can prevent the loop from
   reaching the timer check. Immediate termination drains pending requests
-  for cancellation. C++ retains worker startup, job dispatch and the worker
-  registry.
+  for cancellation. C++ retains thread startup and the worker registry.
+  Submissions hold the registry lock until the destination inbox has
+  accepted the job, so unregistration cannot race inbox destruction.
+* [Dispatch](worker/dispatch.rs) shares one loop body across dedicated
+  workers, `processQueue` and `park(process = true)`. Jobs are 24-byte
+  Rust values. The dedicated loop stays native across dequeue, result
+  publication and waiting. It enters runnable state for the Kotlin
+  launchpads and error reporting. A frame guard restores the caller's
+  shadow stack if a generated job unwinds. On Apple each job drains its
+  autorelease pool in native state before reporting an exception.
+  A nested callback can terminate its own worker. The outer job still
+  publishes its result before the loop exits. Teardown releases unrun
+  jobs' external references and cancels their futures without dispatching
+  more Kotlin code.
 * [Worker futures](worker/futures.rs) use the existing Kotlin integer IDs
   in the job queue. Sixteen separately locked tables hold 16-byte entries
-  and share one condition variable per table. A waiting consumer claims its
-  ID before parking and looks it up again after every wakeup. Table growth
-  and deletion can move entries. Only one consumer can take a retained
-  result, even if a second consumer races the first during a wait. Failure
-  and cancellation also remove the entry before throwing. ID allocation
-  skips zero and live IDs on wraparound. The 32-bit API cannot distinguish
-  a stale consumed handle from a later reuse of the same ID.
+  and share one condition variable per table. A waiting consumer claims
+  its ID before parking. Condition waiters look it up again on every
+  wakeup because table growth and deletion can move entries.
+  Only one consumer can take a retained result, even if a second consumer
+  races the first during a wait. Failure and cancellation also remove the
+  entry before throwing. ID allocation skips zero and live IDs on
+  wraparound. The 32-bit API cannot distinguish a stale consumed handle
+  from a later reuse of the same ID.
   Each table caches eight recent states with the complete ID in one atomic
   word. Polls that hit this cache need no lock. A ready result still needs
   a locked ownership check. An uncontended read can stay runnable when
   removal cannot free storage. All blocking paths run in native state and
   drop their locks before reentering Kotlin.
+* On Apple a [direct handoff](worker/handoff.rs) lets an idle worker
+  accept a job without relocking the queue. The worker must be consuming
+  with no timeout and no pending timers. The first timer wakes it to
+  reconsider the deadline. Delivering a job under the queue lock counts
+  as dequeuing it, so a later immediate stop cannot overtake that job.
+  One waiting consumer per future table can also take a result directly.
+  The producer then retires the ID and transfers the outcome to the
+  claimant. Other IDs sharing a busy handoff use the condition variable.
+  Both paths use a lazily created semaphore. Each reservation consumes
+  exactly one signal, even if delivery precedes the wait. The inbox
+  releases its semaphore at destruction. The sixteen future tables keep
+  theirs for the process lifetime. Other platforms use condition variables.
 * [Group waits](worker/notifications.rs) use a wrapping version and waiter
   count in the same atomic word. Completion increments the version after
   publishing the result. It takes the group lock only when a waiter has
@@ -419,7 +447,8 @@ The collector borrows the heap and root registries once at startup and runs
 marking, weak processing, sweeping and queue submission directly in Rust.
 Other shared services include crash handling, global memory initialization,
 instrumented safepoints, the dump writer, GC statistics compatibility handles,
-worker launch callbacks, stack traces, Objective-C class adapters and Swift integration.
+worker registration and thread startup, stack traces, Objective-C class
+adapters and Swift integration.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -458,6 +487,21 @@ cycles, atomics, exception propagation and library operations. The default run
 also forces the retry limit and synchronous weak processing in separate Rust
 binaries and checks the manual and aggressive policies with assertions,
 thread state checks and scheduler startup logs. Set `KONANC` to choose a different compiler.
+
+The [unwind test](../../tests/rust/check-unwind.sh) links the typed
+catch helper to a C++ caller with a destructor. It verifies normal return,
+a Kotlin catch and a foreign exception both before and after LLVM inlining.
+Set `LLVM_BIN` to the host LLVM 21 toolchain's bin directory and run
+`bash kotlin-native/runtime/tests/rust/check-unwind.sh` from the root.
+
+The [dispatch test](../../tests/rust/WorkerDispatch.kt) covers nested
+jobs, manual parking and polling, timer promotion, error reporting,
+shutdown from a callback and GC of a cancelled capture. Twenty producers
+also share one worker across 20,480 requests, 320 timers and 24 forced
+collections. The test runs in both optimized runtimes and checked Rust.
+The [handoff benchmarks](../../tests/rust/bench/README.md#worker-handoffs-on-macos)
+measure same-thread execution, cross-thread latency in each direction
+and a batch of thumbnail contrast calculations.
 
 The [worker future test](../../tests/rust/WorkerFutures.kt) checks group
 wakeups, timeout, cancellation, nullable results and the lifetime of

@@ -48,6 +48,7 @@ def run(binary, seed, cases, arguments):
         if "stress" in data and data["stress"].get("retained", 16) != int(arguments[1]):
             raise RuntimeError("Retained size mismatch. Rebuild " + str(binary))
         data[cases[0]]["rss"] = usage.ru_maxrss / (1024 * 1024)
+        data[cases[0]]["cpu"] = round((usage.ru_utime + usage.ru_stime) * 1e9)
     return data
 
 
@@ -62,6 +63,7 @@ def main():
     mode.add_argument("--app", choices=("tiles", "catalog"), help="run one macOS application workload per launch")
     mode.add_argument("--futures", choices=("roundtrip", "ready", "poll", "wait"),
                       help="time Kotlin/Native worker futures on macOS")
+    mode.add_argument("--handoff", choices=("inline", "split", "burst"), help="measure worker handoffs on macOS")
     parser.add_argument("--item-bytes", type=int, choices=(128, 512, 8192), help="stress payload size (default 512)")
     parser.add_argument("--retained-mib", type=int, choices=(1, 6, 16), help="stress ring size in MiB (default 16)")
     parser.add_argument("--rounds", type=int, default=6)
@@ -72,13 +74,20 @@ def main():
     if args.csv and args.csv.exists():
         parser.error("--csv must name a new file")
 
-    scenario = args.app or args.futures
+    scenario = args.app or args.futures or args.handoff
+    report_cpu = bool(args.futures or args.handoff)
+    phases = ("dispatch", "return") if args.handoff == "split" else ()
     if (args.stress or scenario) and sys.platform != "darwin":
-        parser.error("--stress, --app and --futures use macOS peak RSS units")
+        parser.error("--stress, --app, --futures and --handoff use macOS peak RSS units")
     if (args.item_bytes or args.retained_mib) and not args.stress:
         parser.error("--item-bytes and --retained-mib require --stress")
     if scenario:
-        prefix, sources = ("futures-", [HERE / "Futures.kt"]) if args.futures else ("app-", [HERE / "Applications.kt"])
+        if args.handoff:
+            prefix, sources = "handoff-", [HERE / "Handoff.kt"]
+        elif args.futures:
+            prefix, sources = "futures-", [HERE / "Futures.kt"]
+        else:
+            prefix, sources = "app-", [HERE / "Applications.kt"]
         cases = (scenario,)
         arguments = [scenario]
         columns = ["active_ns", "rss_mib"]
@@ -119,6 +128,9 @@ def main():
     print("{} rounds per runtime, matching checksums. Medians of per-process statistics in us.".format(args.rounds))
     metrics = ["p50", "p95", "p99"] + (["p999"] if args.stress else []) + ["max"]
     if args.csv:
+        phase_keys = [phase + "_" + metric for phase in phases for metric in metrics + ["active"]]
+        if report_cpu:
+            columns += ["cpu_ns"] + [key + "_ns" for key in phase_keys]
         # Keep I/O out of the measured launches. Preserve order to support
         # paired comparisons and inspection of individual memory outliers.
         with args.csv.open("x", newline="") as output:
@@ -131,6 +143,8 @@ def main():
                         extra = []
                         if scenario:
                             extra = [row["active"], row["rss"]]
+                            if report_cpu:
+                                extra += [row["cpu"]] + [row[key] for key in phase_keys]
                         elif args.stress:
                             extra = arguments + [row["mibps"], row["rss"]]
                         writer.writerow([2026 + i, position, name, case, row["samples"], row["checksum"], row["epochs"]] +
@@ -140,6 +154,8 @@ def main():
     extra_header = ""
     if scenario:
         extra_header = " active ms   RSS MiB"
+        if report_cpu:
+            extra_header += "    CPU ms"
     elif args.stress:
         extra_header = "     MiB/s   RSS MiB"
     print("case          runtime   samples" + "".join("{:>10}".format(key) for key in metrics) +
@@ -156,8 +172,15 @@ def main():
                 else:
                     extra = "{:10.1f}".format(median(row["mibps"] for row in samples))
                 extra += "{:10.1f}".format(median(row["rss"] for row in samples))
+                if report_cpu:
+                    extra += "{:10.2f}".format(median(row["cpu"] for row in samples) / 1e6)
             print("{:13} {:8} {:8}".format(case, name, samples[0]["samples"]) +
                   "".join("{:10.2f}".format(us) for us in durations) + "{:>9}".format(epochs) + extra)
+            for phase in phases:
+                values = [median(row[phase + "_" + key] for row in samples) / 1000 for key in metrics]
+                active = median(row[phase + "_active"] for row in samples) / 1e6
+                print("{:13} {:8} {:8}".format("  " + phase, name, samples[0]["samples"]) +
+                      "".join("{:10.2f}".format(us) for us in values) + "{:19.2f}".format(active))
 
 
 if __name__ == "__main__":

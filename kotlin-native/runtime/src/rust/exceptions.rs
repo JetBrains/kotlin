@@ -57,7 +57,7 @@ extern "C" {
 extern "C-unwind" {
     fn __cxa_throw(payload: KRef, rtti: *const u8, destroy: unsafe extern "C" fn(KRef)) -> !;
     fn Kotlin_Rust_catchKotlin(callback: Callback, argument: KRef) -> KRef;
-    fn ReportUnhandledException(exception: KRef);
+    pub(crate) fn ReportUnhandledException(exception: KRef);
     fn Kotlin_runUnhandledExceptionHook(exception: KRef);
     fn Kotlin_Rust_rethrowCurrent(unused: KRef);
 }
@@ -184,7 +184,7 @@ unsafe extern "C-unwind" fn process(exception: KRef) {
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_processUnhandledException(exception: KRef) {
+pub(crate) unsafe extern "C" fn Kotlin_processUnhandledException(exception: KRef) {
     // A foreign exception from the hook must enter native termination.
     invoke_noexcept(process, exception);
 }

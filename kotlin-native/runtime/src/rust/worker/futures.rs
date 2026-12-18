@@ -49,6 +49,8 @@ struct Slot {
     id: u32,
     state: u8,
     claimed: bool,
+    #[cfg(target_vendor = "apple")]
+    direct: bool,
 }
 
 const EMPTY: Slot = Slot {
@@ -56,6 +58,8 @@ const EMPTY: Slot = Slot {
     id: 0,
     state: INVALID,
     claimed: false,
+    #[cfg(target_vendor = "apple")]
+    direct: false,
 };
 
 const _: () = assert!(size_of::<Slot>() == 16);
@@ -178,6 +182,8 @@ struct Stripe {
     lock: StaticMutex,
     ready: Condvar,
     table: UnsafeCell<Table>,
+    #[cfg(target_vendor = "apple")]
+    direct: super::handoff::Handoff<Slot>,
 }
 
 // Only the lock holder accesses the table. Static storage pins both POSIX
@@ -191,6 +197,8 @@ impl Stripe {
             lock: StaticMutex::new(),
             ready: unsafe { Condvar::new() },
             table: UnsafeCell::new(Table::new()),
+            #[cfg(target_vendor = "apple")]
+            direct: super::handoff::Handoff::new(),
         }
     }
 
@@ -228,6 +236,20 @@ impl Stripe {
         let Some(slot) = table.find(id) else { abort() };
         if (*slot).state != SCHEDULED {
             abort();
+        }
+        #[cfg(target_vendor = "apple")]
+        if (*slot).direct {
+            self.retire(slot);
+            self.direct.send(
+                _guard,
+                Slot {
+                    id,
+                    state,
+                    result,
+                    ..EMPTY
+                },
+            );
+            return;
         }
         (*slot).result = result;
         (*slot).state = state;
@@ -283,8 +305,16 @@ impl Stripe {
         }
 
         // Claim before releasing the lock. Other consumers must fail, but
-        // state queries can still observe the pending or completed job.
+        // state queries can still observe the pending job. Direct delivery
+        // retires the ID on completion. Additional consumers of other IDs
+        // sharing this stripe wait on the condition variable.
         (*slot).claimed = true;
+        #[cfg(target_vendor = "apple")]
+        if self.direct.reserve() {
+            (*slot).direct = true;
+            drop(guard);
+            return self.direct.receive();
+        }
         if !(*table).initialized {
             self.ready.init();
             (*table).initialized = true;
@@ -303,10 +333,9 @@ impl Stripe {
     }
 }
 
-// Worker.cpp calls these in native state. Cancellation can run during
+// The worker calls these in native state. Cancellation can run during
 // thread teardown after the worker's TLS is gone.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFuture_Create() -> u32 {
+pub(super) unsafe fn create() -> u32 {
     loop {
         let id = NEXT_ID.fetch_add(1, Relaxed);
         if id != 0 && stripe(id).insert(id) {
@@ -315,14 +344,12 @@ unsafe extern "C" fn Kotlin_RustFuture_Create() -> u32 {
     }
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFuture_Complete(id: u32, result: KRef, ok: bool) {
+pub(super) unsafe fn complete(id: u32, result: KRef, ok: bool) {
     stripe(id).finish(id, if ok { COMPUTED } else { THROWN }, result);
     notifications::notify();
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFuture_Cancel(id: u32) {
+pub(super) unsafe fn cancel(id: u32) {
     stripe(id).finish(id, CANCELLED, null_mut());
     notifications::notify();
 }
@@ -484,18 +511,68 @@ mod tests {
     fn all_terminal_states_invalidate_the_scan_token_and_consume_once() {
         unsafe {
             for state in [COMPUTED, THROWN, CANCELLED] {
-                let id = Kotlin_RustFuture_Create();
+                let id = create();
                 assert_ne!(id, 0);
                 let token = Kotlin_Worker_versionToken();
                 if state == CANCELLED {
-                    Kotlin_RustFuture_Cancel(id);
+                    cancel(id);
                 } else {
-                    Kotlin_RustFuture_Complete(id, null_mut(), state == COMPUTED);
+                    complete(id, null_mut(), state == COMPUTED);
                 }
                 assert!(!notifications::wait(token, 0));
                 assert_eq!(stripe(id).take(id).state, state);
                 assert_eq!(stripe(id).take(id).state, INVALID);
             }
+        }
+    }
+
+    #[cfg(target_vendor = "apple")]
+    #[test]
+    fn direct_and_fallback_cancellations_do_not_cross() {
+        static S: Stripe = Stripe::new();
+        unsafe {
+            for id in 1..=4 {
+                assert!(S.insert(id));
+            }
+            thread::scope(|scope| {
+                let mut threads = std::vec::Vec::new();
+                for id in 1..=4 {
+                    threads.push(scope.spawn(move || {
+                        let slot = S.take(id);
+                        (slot.id, slot.state, slot.result.addr())
+                    }));
+                    let start = Instant::now();
+                    loop {
+                        {
+                            let _guard = S.lock.lock();
+                            let slot = (*S.table.get()).find(id).unwrap();
+                            if (*slot).claimed {
+                                assert_eq!((*slot).direct, id == 1);
+                                break;
+                            }
+                        }
+                        assert!(start.elapsed().as_secs() < 5);
+                        thread::yield_now();
+                    }
+                }
+                for id in [4, 2, 1, 3] {
+                    assert_eq!(S.take(id).state, INVALID);
+                    match id {
+                        1 => S.finish(id, CANCELLED, null_mut()),
+                        2 => S.finish(id, THROWN, null_mut()),
+                        _ => S.finish(id, COMPUTED, core::ptr::without_provenance_mut(id as usize)),
+                    }
+                }
+                for (id, h) in (1..=4).zip(threads) {
+                    let expected = match id {
+                        1 => (id, CANCELLED, 0),
+                        2 => (id, THROWN, 0),
+                        _ => (id, COMPUTED, id as usize),
+                    };
+                    assert_eq!(h.join().unwrap(), expected);
+                    assert_eq!(S.take(id).state, INVALID);
+                }
+            });
         }
     }
 }

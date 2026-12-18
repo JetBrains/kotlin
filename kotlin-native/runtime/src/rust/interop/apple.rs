@@ -72,7 +72,7 @@ impl Drop for Native {
 }
 
 #[cfg(not(test))]
-pub(crate) use abi::{release_associated, with_pool};
+pub(crate) use abi::{release_associated, with_pool, WorkerPool};
 
 #[cfg(not(test))]
 mod abi {
@@ -147,6 +147,23 @@ mod abi {
     unsafe extern "C-unwind" fn Kotlin_objc_autoreleasePoolPop(token: ObjC) {
         let _guard = native(false);
         objc_autoreleasePoolPop(token);
+    }
+
+    // Each Worker job can unwind through the pool. Push and pop in native
+    // state, and drain before reporting a Kotlin exception. Keep the same
+    // no-throw boundary on pool operations as objc_support::AutoreleasePool.
+    pub(crate) struct WorkerPool(ObjC);
+
+    impl WorkerPool {
+        pub(crate) unsafe fn push() -> Self {
+            Self(noexcept(|| objc_autoreleasePoolPush()))
+        }
+    }
+
+    impl Drop for WorkerPool {
+        fn drop(&mut self) {
+            unsafe { noexcept(|| objc_autoreleasePoolPop(self.0)) }
+        }
     }
 
     // The finalizer worker and run loop already enter and leave in native

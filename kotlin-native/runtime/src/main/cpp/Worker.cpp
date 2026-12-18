@@ -16,10 +16,7 @@
 
 #include <cstdint>
 #include <cstdlib>
-#if KONAN_RUST_RUNTIME
-#include <cstddef>
-#include <type_traits>
-#else
+#if !KONAN_RUST_RUNTIME
 #include <deque>
 #include <set>
 #endif
@@ -39,7 +36,9 @@
 #include "Runtime.h"
 #include "Types.h"
 #include "Worker.h"
+#if !KONAN_RUST_RUNTIME
 #include "objc_support/AutoreleasePool.hpp"
+#endif
 
 using namespace kotlin;
 
@@ -50,8 +49,10 @@ extern "C" {
 RUNTIME_NORETURN void ThrowWorkerAlreadyTerminated();
 RUNTIME_NORETURN void ThrowWrongWorkerOrAlreadyTerminated();
 RUNTIME_NORETURN void ThrowFutureInvalidState();
+#if !KONAN_RUST_RUNTIME
 mm::RawExternalRCRef* WorkerExecuteLaunchpad(ExecuteJob job, mm::RawExternalRCRef* jobArgument);
 void WorkerExecuteAfterLaunchpad(mm::RawExternalRCRef* job);
+#endif
 
 }  // extern "C"
 
@@ -66,13 +67,29 @@ enum class WorkerExceptionHandling {
 
 namespace {
 
+enum class WorkerKind {
+  kNative,  // Workers created using Worker.start public API.
+  kOther,   // Any other kind of workers.
+};
+
 #if KONAN_RUST_RUNTIME
-// Queue entries carry IDs, so a table resize or a competing consume can
-// never leave a worker holding a pointer to a reclaimed future.
+// Rust owns the queue and the jobs it contains. The registry protects
+// this pinned inbox from destruction until each submission has returned.
+struct alignas(8) WorkerJobs {
+#if defined(__APPLE__)
+    unsigned char storage[264];
+#else
+    unsigned char storage[224];
+#endif
+};
 using JobFuture = KInt;
-extern "C" KInt Kotlin_RustFuture_Create() noexcept;
-extern "C" void Kotlin_RustFuture_Complete(KInt id, mm::RawExternalRCRef* result, bool ok) noexcept;
-extern "C" void Kotlin_RustFuture_Cancel(KInt id) noexcept;
+extern "C" void Kotlin_RustWorker_Init(WorkerJobs*, KInt id, bool report) noexcept;
+extern "C" KInt Kotlin_RustWorker_Submit(WorkerJobs*, ExecuteJob, mm::RawExternalRCRef*, bool front) noexcept;
+extern "C" void Kotlin_RustWorker_ExecuteAfter(WorkerJobs*, mm::RawExternalRCRef*, KLong delay) noexcept;
+extern "C" bool Kotlin_RustWorker_Poll(WorkerJobs*);
+extern "C" bool Kotlin_RustWorker_Park(WorkerJobs*, KLong timeout, bool process);
+extern "C" void Kotlin_RustWorker_RunLoop(WorkerJobs*);
+extern "C" void Kotlin_RustWorker_Destroy(WorkerJobs*) noexcept;
 #else
 class Future;
 using JobFuture = Future*;
@@ -84,7 +101,6 @@ enum {
   CANCELLED = 3,
   THROWN = 4
 };
-#endif
 
 enum JobKind {
   JOB_NONE = 0,
@@ -93,11 +109,6 @@ enum JobKind {
   // processed for APIs returning request process status.
   JOB_REGULAR = 2,
   JOB_EXECUTE_AFTER = 3,
-};
-
-enum class WorkerKind {
-  kNative,  // Workers created using Worker.start public API.
-  kOther,   // Any other kind of workers.
 };
 
 struct Job {
@@ -120,42 +131,6 @@ struct Job {
     } executeAfter;
   };
 };
-
-#if KONAN_RUST_RUNTIME
-
-// Match worker.rs. The Rust side copies Job as opaque storage and only
-// reads whenExecute on jobs with a positive delay.
-static_assert(std::is_trivially_copyable_v<Job> && sizeof(Job) == 32 && alignof(Job) == 8);
-static_assert(offsetof(Job, executeAfter.whenExecute) == 16);
-
-// Inline storage for the pinned Rust mutex, condition variable and queue.
-// Worker initializes it in native state and drains it after unregistration.
-struct alignas(8) WorkerJobs {
-    unsigned char storage[216];
-};
-static_assert(sizeof(WorkerJobs) == 216 && alignof(WorkerJobs) == 8);
-extern "C" void Kotlin_RustWorker_Init(WorkerJobs*) noexcept;
-extern "C" void Kotlin_RustWorker_Push(WorkerJobs*, const Job*, bool front) noexcept;
-extern "C" void Kotlin_RustWorker_Schedule(WorkerJobs*, const Job*) noexcept;
-extern "C" bool Kotlin_RustWorker_Next(WorkerJobs*, KLong timeout, bool readyOnly, Job* result) noexcept;
-extern "C" bool Kotlin_RustWorker_DeferTermination(WorkerJobs*, const Job*) noexcept;
-extern "C" bool Kotlin_RustWorker_Drain(WorkerJobs*, Job*) noexcept;
-extern "C" void Kotlin_RustWorker_Destroy(WorkerJobs*) noexcept;
-extern "C" bool Kotlin_RustWorker_Run(void (*launch)(void*), void* context, void (*report)(KRef));
-
-// Keep the autorelease pool inside the catch boundary so it drains on
-// both success and unwind before the worker reports a Kotlin exception.
-template <typename Launch>
-bool runWorkerJob(Launch launch, void (*report)(KRef)) {
-    return Kotlin_RustWorker_Run(
-            [](void* context) {
-                objc_support::AutoreleasePool autoreleasePool;
-                (*static_cast<Launch*>(context))();
-            },
-            &launch, report);
-}
-
-#else
 
 struct JobCompare {
     bool operator()(const Job& lhs, const Job& rhs) const {
@@ -209,12 +184,12 @@ class Worker {
   Worker(KInt id, WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name, WorkerKind kind)
       : id_(id),
         kind_(kind),
-        name_(std::move(name)),
-        exceptionHandling_(exceptionHandling) {
+        name_(std::move(name)) {
     kotlin::ThreadStateGuard guard(ThreadState::kNative);
 #if KONAN_RUST_RUNTIME
-    Kotlin_RustWorker_Init(&jobs_);
+    Kotlin_RustWorker_Init(&jobs_, id, exceptionHandling == WorkerExceptionHandling::kDefault);
 #else
+    exceptionHandling_ = exceptionHandling;
     pthread_mutex_init(&lock_, nullptr);
     pthread_cond_init(&cond_, nullptr);
 #endif
@@ -224,12 +199,11 @@ class Worker {
 
   void startEventLoop();
 
+#if KONAN_RUST_RUNTIME
+  WorkerJobs* jobs() { return &jobs_; }
+#else
   void putJob(Job job, bool toFront);
   void putDelayedJob(Job job);
-
-#if KONAN_RUST_RUNTIME
-  RUNTIME_NODEBUG JobKind dispatch(Job job);
-#else
   bool waitDelayed(bool blocking);
 
   Job getJob(bool blocking);
@@ -237,15 +211,14 @@ class Worker {
   KLong checkDelayedLocked();
 
   bool waitForQueueLocked(KLong timeoutMicroseconds, KLong* remaining);
-#endif
-
   RUNTIME_NODEBUG JobKind processQueueElement(bool blocking);
 
   bool park(KLong timeoutMicroseconds, bool process);
 
-  KInt id() const { return id_; }
-
   WorkerExceptionHandling exceptionHandling() const { return exceptionHandling_; }
+#endif
+
+  KInt id() const { return id_; }
 
   mm::RawExternalRCRef* name() const { return name_.get(); }
 
@@ -281,9 +254,9 @@ class Worker {
   // Lock and condition for waiting on the queue.
   pthread_mutex_t lock_;
   pthread_cond_t cond_;
-#endif
   WorkerExceptionHandling exceptionHandling_;
   bool terminated_ = false;
+#endif
   pthread_t thread_ = 0;
   // MemoryState for worker's thread.
   // We set it in WorkerInit and use to correctly switch thread states in woker's destructor.
@@ -440,7 +413,12 @@ class State {
   }
 
   void removeWorkerUnlocked(KInt id) {
+#if KONAN_RUST_RUNTIME
+    kotlin::AssertThreadState(ThreadState::kNative);
+    Locker locker(&lock_, false);
+#else
     Locker locker(&lock_);
+#endif
     auto it = workers_.find(id);
     if (it == workers_.end()) return;
     Worker* worker = it->second;
@@ -481,11 +459,10 @@ class State {
     auto* worker = it->second;
 
 #if KONAN_RUST_RUNTIME
-    auto future = Kotlin_RustFuture_Create();
+    return Kotlin_RustWorker_Submit(worker->jobs(), jobFunction, jobArgument.detach(), toFront);
 #else
     auto* future = new Future(nextFutureId());
     futures_[future->id()] = future;
-#endif
 
     Job job;
     if (jobFunction == nullptr) {
@@ -502,6 +479,7 @@ class State {
     worker->putJob(job, toFront);
 
     return future;
+#endif
   }
 
   bool executeJobAfterInWorkerUnlocked(KInt id, mm::OwningExternalRCRef operation, KLong afterMicroseconds) {
@@ -520,6 +498,9 @@ class State {
       return false;
     }
     worker = it->second;
+#if KONAN_RUST_RUNTIME
+    Kotlin_RustWorker_ExecuteAfter(worker->jobs(), operation.detach(), afterMicroseconds);
+#else
     Job job;
     job.kind = JOB_EXECUTE_AFTER;
     job.executeAfter.operation = operation.detach();
@@ -529,6 +510,7 @@ class State {
       job.executeAfter.whenExecute = konan::getTimeMicros() + afterMicroseconds;
       worker->putDelayedJob(job);
     }
+#endif
     return true;
   }
 
@@ -536,14 +518,22 @@ class State {
   bool processQueueUnlocked(KInt id) {
     // Can only process queue of the current worker.
     if (::g_worker == nullptr || id != ::g_worker->id()) ThrowWrongWorkerOrAlreadyTerminated();
+#if KONAN_RUST_RUNTIME
+    return Kotlin_RustWorker_Poll(::g_worker->jobs());
+#else
     JobKind kind = ::g_worker->processQueueElement(false);
     return kind != JOB_NONE && kind != JOB_TERMINATE;
+#endif
   }
 
   bool parkUnlocked(KInt id, KLong timeoutMicroseconds, KBoolean process) {
       // Can only park current worker.
       if (::g_worker == nullptr || id != ::g_worker->id()) ThrowWrongWorkerOrAlreadyTerminated();
+#if KONAN_RUST_RUNTIME
+      return Kotlin_RustWorker_Park(::g_worker->jobs(), timeoutMicroseconds, process);
+#else
       return ::g_worker->park(timeoutMicroseconds, process);
+#endif
   }
 
 #if !KONAN_RUST_RUNTIME
@@ -764,27 +754,14 @@ KInt requireFutureId(JobFuture future) {
 #endif
 }
 
-void completeFuture(JobFuture future, mm::OwningExternalRCRef result, bool ok) {
 #if KONAN_RUST_RUNTIME
-  kotlin::ThreadStateGuard guard(ThreadState::kNative);
-  Kotlin_RustFuture_Complete(future, ok ? result.detach() : nullptr, ok);
-#else
-  future->storeResultUnlocked(std::move(result), ok);
-#endif
+extern "C" void Kotlin_RustWorker_Unregister(KInt id) noexcept {
+  theState()->removeWorkerUnlocked(id);
 }
-
-void cancelFuture(JobFuture future, MemoryState* memoryState) {
-#if KONAN_RUST_RUNTIME
-  // The worker is already native and its TLS may have been destroyed.
-  kotlin::AssertThreadState(memoryState, ThreadState::kNative);
-  Kotlin_RustFuture_Cancel(future);
 #else
-  future->cancelUnlocked(memoryState);
-#endif
-}
-
 // Defined in RuntimeUtils.kt.
 extern "C" void ReportUnhandledException(KRef e);
+#endif
 
 KInt startWorker(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name) {
   Worker* worker = theState()->addWorkerUnlocked(exceptionHandling, std::move(name), WorkerKind::kNative);
@@ -887,19 +864,19 @@ void WaitNativeWorkerTermination(KInt id) {
 Worker::~Worker() {
   RuntimeAssert(pthread_equal(thread(), pthread_self()),
                 "Worker destruction must be executed by the worker thread.");
-  // Cleanup jobs in the queue.
 #if KONAN_RUST_RUNTIME
-  Job job;
-  while (Kotlin_RustWorker_Drain(&jobs_, &job)) {
+  // The worker is unregistered, native and may already have lost TLS.
+  kotlin::AssertThreadState(memoryState_, ThreadState::kNative);
+  Kotlin_RustWorker_Destroy(&jobs_);
+  name_.reset();
 #else
   while (jobs_.hasReady() || jobs_.hasDelayed()) {
       auto job = jobs_.pop();
-#endif
       switch (job.kind) {
           case JOB_REGULAR:
               mm::releaseExternalRCRef(job.regularJob.argument);
               mm::disposeExternalRCRef(job.regularJob.argument);
-              cancelFuture(job.regularJob.future, memoryState_);
+              job.regularJob.future->cancelUnlocked(memoryState_);
               break;
           case JOB_EXECUTE_AFTER: {
               // TODO: what do we do here? Shall we execute them?
@@ -909,7 +886,7 @@ Worker::~Worker() {
           }
           case JOB_TERMINATE: {
               // TODO: any more processing here?
-              cancelFuture(job.terminationRequest.future, memoryState_);
+              job.terminationRequest.future->cancelUnlocked(memoryState_);
               break;
           }
           case JOB_NONE: {
@@ -920,11 +897,7 @@ Worker::~Worker() {
   }
 
   name_.reset();
-
   kotlin::AssertThreadState(memoryState_, ThreadState::kNative);
-#if KONAN_RUST_RUNTIME
-  Kotlin_RustWorker_Destroy(&jobs_);
-#else
   pthread_mutex_destroy(&lock_);
   pthread_cond_destroy(&cond_);
 #endif
@@ -940,6 +913,11 @@ void* workerRoutine(void* argument) {
   ::g_worker = worker;
   Kotlin_initRuntimeIfNeeded();
 
+#if KONAN_RUST_RUNTIME
+  // Initialization leaves this thread native. The loop enters runnable
+  // state only while executing Kotlin and reporting Kotlin exceptions.
+  Kotlin_RustWorker_RunLoop(worker->jobs());
+#else
   // Only run this routine in the runnable state. The moment between this routine exiting and thread
   // destructors running will be spent in the native state. `Kotlin_deinitRuntimeCallback` ensures
   // that runtime deinitialization switches back to the runnable state.
@@ -948,6 +926,7 @@ void* workerRoutine(void* argument) {
   do {
     if (worker->processQueueElement(true) == JOB_TERMINATE) break;
   } while (true);
+#endif
 
   return nullptr;
 }
@@ -959,27 +938,7 @@ void Worker::startEventLoop() {
   pthread_create(&thread_, nullptr, workerRoutine, this);
 }
 
-#if KONAN_RUST_RUNTIME
-// Both submission paths already hold the registry lock in native state.
-void Worker::putJob(Job job, bool toFront) {
-  Kotlin_RustWorker_Push(&jobs_, &job, toFront);
-}
-
-void Worker::putDelayedJob(Job job) {
-  Kotlin_RustWorker_Schedule(&jobs_, &job);
-}
-
-bool Worker::park(KLong timeoutMicroseconds, bool process) {
-  if (terminated_) return false;
-  Job job;
-  {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    if (!Kotlin_RustWorker_Next(&jobs_, timeoutMicroseconds, false, process ? &job : nullptr)) return false;
-  }
-  return !process || dispatch(job) >= JOB_REGULAR;
-}
-
-#else
+#if !KONAN_RUST_RUNTIME
 void Worker::putJob(Job job, bool toFront) {
   kotlin::ThreadStateGuard guard(ThreadState::kNative);
   Locker locker(&lock_);
@@ -1067,51 +1026,27 @@ bool Worker::park(KLong timeoutMicroseconds, bool process) {
   return processQueueElement(false) >= JOB_REGULAR;
 }
 
-#endif
-
 JobKind Worker::processQueueElement(bool blocking) {
   if (terminated_) return JOB_TERMINATE;
-#if KONAN_RUST_RUNTIME
-  Job job;
-  {
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    if (!Kotlin_RustWorker_Next(&jobs_, blocking ? -1 : 0, !blocking, &job)) return JOB_NONE;
-  }
-  return dispatch(job);
-}
-
-JobKind Worker::dispatch(Job job) {
-#else
   Job job = getJob(blocking);
-#endif
   switch (job.kind) {
     case JOB_NONE: {
       break;
     }
     case JOB_TERMINATE: {
       if (job.terminationRequest.waitDelayed) {
-#if KONAN_RUST_RUNTIME
-        kotlin::ThreadStateGuard guard(ThreadState::kNative);
-        if (Kotlin_RustWorker_DeferTermination(&jobs_, &job)) return JOB_NONE;
-#else
         if (waitDelayed(blocking)) {
           putJob(job, false);
           return JOB_NONE;
         }
-#endif
       }
       terminated_ = true;
       // Termination request, remove the worker and notify the future.
       theState()->removeWorkerUnlocked(id());
-      completeFuture(job.terminationRequest.future, nullptr, true);
+      job.terminationRequest.future->storeResultUnlocked(nullptr, true);
       break;
     }
     case JOB_EXECUTE_AFTER: {
-#if KONAN_RUST_RUNTIME
-      runWorkerJob(
-              [&] { WorkerExecuteAfterLaunchpad(job.executeAfter.operation); },
-              exceptionHandling() == WorkerExceptionHandling::kDefault ? kotlin::ProcessUnhandledException : nullptr);
-#else
       try {
           objc_support::AutoreleasePool autoreleasePool;
           WorkerExecuteAfterLaunchpad(job.executeAfter.operation);
@@ -1123,17 +1058,11 @@ JobKind Worker::dispatch(Job job) {
               break;
         }
       }
-#endif
 
       break;
     }
     case JOB_REGULAR: {
       mm::OwningExternalRCRef result;
-#if KONAN_RUST_RUNTIME
-      bool ok = runWorkerJob(
-              [&] { result.reset(WorkerExecuteLaunchpad(job.regularJob.function, job.regularJob.argument)); },
-              exceptionHandling() == WorkerExceptionHandling::kDefault ? ReportUnhandledException : nullptr);
-#else
       bool ok = true;
       try {
           objc_support::AutoreleasePool autoreleasePool;
@@ -1148,9 +1077,8 @@ JobKind Worker::dispatch(Job job) {
                 break;
         }
       }
-#endif
       // Notify the future.
-      completeFuture(job.regularJob.future, std::move(result), ok);
+      job.regularJob.future->storeResultUnlocked(std::move(result), ok);
       break;
     }
     default: {
@@ -1159,6 +1087,7 @@ JobKind Worker::dispatch(Job job) {
   }
   return job.kind;
 }
+#endif
 
 extern "C" {
 
@@ -1224,9 +1153,11 @@ OBJ_GETTER0(Kotlin_Worker_getActiveWorkersInternal) {
     RETURN_RESULT_OF0(activeWorkers);
 }
 
+#if !KONAN_RUST_RUNTIME
 OBJ_GETTER(Kotlin_Worker_invokeCFunction, ExecuteJob job, KRef jobArgument) {
     CurrentFrameGuard guard;
     RETURN_RESULT_OF(job, jobArgument);
 }
+#endif
 
 }  // extern "C"

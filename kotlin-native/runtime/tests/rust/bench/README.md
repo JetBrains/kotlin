@@ -163,3 +163,48 @@ Compare builds within a scenario. The `active ms` column sums timed intervals,
 excluding worker creation, warmup, result validation and shutdown. An epoch
 count of zero is expected in short runs. CSV timings and RSS follow the same
 conventions as `--app`.
+
+Both `--futures` and `--handoff` also report total process CPU from
+`wait4` (user plus system time across all threads). This includes startup,
+warmup, validation and shutdown. It can exceed elapsed time when threads run
+in parallel. The console uses milliseconds. New CSVs append `cpu_ns` after
+`rss_mib`. Older future results omit this field and remain comparable on
+the other metrics.
+
+## Worker handoffs on macOS
+
+See the [dispatch and handoff results](HANDOFFS.md) for the three-runtime
+comparison, raw recordings and replay instructions.
+
+[Handoff.kt](Handoff.kt) separates local queue operations from cross-thread
+delivery. Build the three cases together and run each in a fresh process.
+
+```sh
+bench=kotlin-native/runtime/tests/rust/bench/run.py
+out=$(mktemp -d)
+python3 "$bench" "$out/base" --konanc /path/to/old/bin/konanc --handoff split --rounds 2
+prior="$out/base/handoff-rust.kexe"
+python3 "$bench" "$out/new" --handoff split --reference "$prior" --rounds 12 --csv "$out/split.csv"
+for name in inline burst; do
+    python3 "$bench" "$out/new" --handoff "$name" --reference "$prior" --reuse --rounds 12 --csv "$out/$name.csv"
+done
+```
+
+Each case warms up with 512 jobs and measures 4,096. It checks every result
+in submission order outside the timed interval. The first two cases use the
+same inputs, integer XOR and checksum as `--futures roundtrip`.
+
+- `inline` submits to `Worker.current`, calls `processQueue()` and consumes
+  the result on the same thread. A job may take only a few clock ticks.
+  Use `active_ns / samples` for the mean per job alongside the percentiles.
+- `split` sends one request at a time to a background worker. Both threads
+  take monotonic timestamps. The main row covers submission through result
+  consumption. `dispatch` ends at entry to the worker job. `return` starts
+  just before the job returns. Both include runtime and OS scheduling costs.
+  The CSV appends `dispatch_` and `return_` timings for each phase. Compute
+  percentiles independently. They need not add up to the total percentile.
+  Compare with the uninstrumented `--futures roundtrip` to check probe cost.
+- `burst` measures 512 batches of eight thumbnail contrast scores on one
+  worker. Each sample submits all eight jobs before consuming their results.
+  The worker scans preloaded 32 × 32 RGB previews for horizontal luminance
+  differences. Each score is checked against a direct calculation from setup.

@@ -6,12 +6,17 @@
 //! One synchronized inbox per worker. Moving a job transfers its external
 //! references. The worker owns each job until execution or cancellation.
 
+#[cfg(not(test))]
+mod dispatch;
 mod futures;
+#[cfg(target_vendor = "apple")]
+mod handoff;
 mod notifications;
 
 use crate::sync::{Condvar, Guard, Mutex};
-use core::cell::UnsafeCell;
-use core::mem::{align_of, size_of, MaybeUninit};
+use crate::KRef;
+use core::cell::{Cell, UnsafeCell};
+use core::mem::{align_of, size_of};
 use core::ptr;
 
 extern "C" {
@@ -21,46 +26,38 @@ extern "C" {
     fn abort() -> !;
 }
 
-// The C++ launch thunk scopes the autorelease pool and the external result
-// handle. Only Kotlin failures make a future THROWN. A foreign exception
-// must escape to the caller, including one raised while reporting a failure.
-#[cfg(not(test))]
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_RustWorker_Run(
-    launch: crate::exceptions::Callback,
-    context: crate::KRef,
-    report: Option<crate::exceptions::Callback>,
-) -> bool {
-    let Some(failure) = crate::exceptions::catch_kotlin(launch, context) else {
-        return true;
-    };
-    // Keep the catch alive through reporting. Its stable handle roots the
-    // throwable across safepoints and is released on either return or unwind.
-    if let Some(report) = report {
-        report(failure.object());
-    }
-    false
+type Execute = unsafe extern "C-unwind" fn(KRef, *mut KRef) -> KRef;
+
+// No job addresses or layouts cross the ABI. Moving a job between buffers
+// transfers ownership of its argument or operation. Only dispatch and
+// teardown consume the retained handle.
+enum Job {
+    Regular {
+        function: Execute,
+        argument: KRef,
+        future: u32,
+    },
+    After {
+        operation: KRef,
+        deadline: u64,
+    },
+    Terminate {
+        future: u32,
+        graceful: bool,
+    },
 }
 
-// Job is a trivially copyable C++ tagged union. Padding and inactive fields
-// can be uninitialized, including the deadline for executeAfter(0).
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct Job {
-    words: [MaybeUninit<u64>; 4],
-}
-
-#[derive(Clone, Copy)]
 struct Timer {
     job: Job,
     sequence: u64,
 }
 
 impl Timer {
-    // Only positive-delay executeAfter jobs enter the heap. Worker.cpp
-    // initializes whenExecute at offset 16 before calling Schedule.
     fn deadline(&self) -> u64 {
-        unsafe { self.job.words[2].assume_init() }
+        match self.job {
+            Job::After { deadline, .. } => deadline,
+            _ => unsafe { abort() },
+        }
     }
 
     fn precedes(&self, other: &Self) -> bool {
@@ -85,7 +82,7 @@ struct Queue {
     stop_len: usize,
 }
 
-const _: () = assert!(size_of::<Job>() == 32 && align_of::<Job>() == 8);
+const _: () = assert!(size_of::<Job>() == 24 && align_of::<Job>() == 8);
 const _: () = assert!(size_of::<Queue>() == 88 && align_of::<Queue>() == 8);
 
 #[cold]
@@ -227,8 +224,8 @@ unsafe fn check_delayed(queue: &mut Queue, now: u64) -> i64 {
     0
 }
 
-unsafe fn pop(queue: &mut Queue, result: *mut Job) {
-    let job = if queue.len > 0 {
+unsafe fn drain(queue: &mut Queue) -> Option<Job> {
+    Some(if queue.len > 0 {
         queue.pop_ready()
     } else if queue.timer_len > 0 {
         // Only worker teardown drains timers without waiting for deadlines.
@@ -238,9 +235,8 @@ unsafe fn pop(queue: &mut Queue, result: *mut Job) {
         queue.stop_len -= 1;
         queue.stops.add(queue.stop_len).read()
     } else {
-        abort();
-    };
-    result.write(job);
+        return None;
+    })
 }
 
 unsafe fn release(queue: &mut Queue) {
@@ -257,41 +253,120 @@ struct Inbox {
     mutex: Mutex,
     changed: Condvar,
     queue: UnsafeCell<Queue>,
+    id: i32,
+    report: bool,
+    // Only the owning thread dispatches work, including nested calls.
+    terminated: Cell<bool>,
+    // Protected by mutex. There is only one possible waiter per inbox.
+    waiting: Cell<bool>,
+    #[cfg(target_vendor = "apple")]
+    handoff: handoff::Handoff<Option<Job>>,
 }
 
 // Producers share only the mutex-protected queue. One owning worker waits,
 // promotes timers and dequeues jobs. Teardown starts after all producers exit.
 unsafe impl Sync for Inbox {}
 
-const _: () = assert!(size_of::<Inbox>() == 216 && align_of::<Inbox>() == 8);
+// Match the pinned storage in Worker.cpp on all supported 64-bit targets.
+const INBOX_SIZE: usize = if cfg!(target_vendor = "apple") {
+    264
+} else {
+    224
+};
+const _: () = assert!(size_of::<Inbox>() == INBOX_SIZE && align_of::<Inbox>() == 8);
 
 #[export_name = "Kotlin_RustWorker_Init"]
-unsafe extern "C" fn init(storage: *mut Inbox) {
+unsafe extern "C" fn init(storage: *mut Inbox, id: i32, report: bool) {
     storage.write(Inbox {
         mutex: Mutex::new(),
         changed: Condvar::new(),
         queue: UnsafeCell::new(Queue::default()),
+        id,
+        report,
+        terminated: Cell::new(false),
+        waiting: Cell::new(false),
+        #[cfg(target_vendor = "apple")]
+        handoff: handoff::Handoff::new(),
     });
     let inbox = &*storage;
     inbox.mutex.init();
     inbox.changed.init();
 }
 
-#[export_name = "Kotlin_RustWorker_Push"]
-unsafe extern "C" fn push(inbox: &Inbox, job: *const Job, front: bool) {
-    let _guard = inbox.mutex.lock();
-    (*inbox.queue.get()).push(job.read(), front);
-    inbox.changed.notify_one();
+// The C++ registry pins the inbox across submission and enters native
+// state before acquiring its lock. A null function requests termination.
+#[export_name = "Kotlin_RustWorker_Submit"]
+unsafe extern "C" fn submit(
+    inbox: &Inbox,
+    function: Option<Execute>,
+    argument: KRef,
+    front: bool,
+) -> u32 {
+    let future = futures::create();
+    let job = match function {
+        Some(function) => Job::Regular {
+            function,
+            argument,
+            future,
+        },
+        None => Job::Terminate {
+            future,
+            graceful: !front,
+        },
+    };
+    push(inbox, job, front);
+    future
 }
 
-#[export_name = "Kotlin_RustWorker_Schedule"]
-unsafe extern "C" fn schedule(inbox: &Inbox, job: *const Job) {
+#[export_name = "Kotlin_RustWorker_ExecuteAfter"]
+unsafe extern "C" fn execute_after(inbox: &Inbox, operation: KRef, delay: i64) {
+    if delay == 0 {
+        push(
+            inbox,
+            Job::After {
+                operation,
+                deadline: 0,
+            },
+            false,
+        );
+    } else {
+        schedule(
+            inbox,
+            Job::After {
+                operation,
+                deadline: now_us() + delay as u64,
+            },
+        );
+    }
+}
+
+unsafe fn push(inbox: &Inbox, job: Job, front: bool) {
+    let _guard = inbox.mutex.lock();
+    #[cfg(target_vendor = "apple")]
+    if inbox.handoff.waiting() {
+        // Delivery under the lock is the dequeue point. A subsequent
+        // immediate stop can only overtake jobs still in the ring.
+        return inbox.handoff.send(_guard, Some(job));
+    }
+    let queue = &mut *inbox.queue.get();
+    queue.push(job, front);
+    if queue.len == 1 && inbox.waiting.get() {
+        inbox.changed.notify_one();
+    }
+}
+
+unsafe fn schedule(inbox: &Inbox, job: Job) {
     let _guard = inbox.mutex.lock();
     let queue = &mut *inbox.queue.get();
     let old = (queue.timer_len != 0).then(|| (*queue.timers).deadline());
-    queue.schedule(job.read());
+    queue.schedule(job);
+    #[cfg(target_vendor = "apple")]
+    if inbox.handoff.waiting() {
+        // The idle owner needs to arm a timed wait for the first timer.
+        return inbox.handoff.send(_guard, None);
+    }
     // A later deadline cannot change the owner's current wait.
-    if old.is_none_or(|deadline| (*queue.timers).deadline() < deadline) {
+    if inbox.waiting.get() && old.is_none_or(|deadline| (*queue.timers).deadline() < deadline) {
         inbox.changed.notify_one();
     }
 }
@@ -324,15 +399,19 @@ impl Inbox {
                 return false;
             }
             if deadline.is_none() && timer < 0 {
+                self.waiting.set(true);
                 self.changed.wait(guard);
+                self.waiting.set(false);
             } else {
                 let left = deadline.map_or(u64::MAX, |end| end.saturating_sub(now_us()));
                 if left == 0 {
                     return false;
                 }
                 // Casting the no-timer sentinel (-1) gives an unbounded delay.
+                self.waiting.set(true);
                 self.changed
                     .wait_timeout_us(guard, left.min(timer as u64).min(MAX_WAIT_US));
+                self.waiting.set(false);
             }
             if (*queue).len != 0 {
                 return true;
@@ -346,24 +425,39 @@ impl Inbox {
 
 // processQueue polls only the ready queue. park also considers due timers,
 // and leaves the job queued when its caller only wants to observe readiness.
-#[export_name = "Kotlin_RustWorker_Next"]
-unsafe extern "C" fn next(inbox: &Inbox, timeout: i64, ready_only: bool, result: *mut Job) -> bool {
+unsafe fn next(inbox: &Inbox, timeout: i64, ready_only: bool) -> Option<Job> {
+    loop {
+        let guard = inbox.mutex.lock();
+        let queue = inbox.queue.get();
+        if (*queue).len != 0 {
+            return Some((*queue).pop_ready());
+        }
+        if ready_only {
+            return None;
+        }
+        // Only an unbounded consumer without a timer can commit to taking
+        // the next job directly. A peek or a timeout must leave it queued.
+        #[cfg(target_vendor = "apple")]
+        if timeout < 0 && (*queue).timer_len == 0 && inbox.handoff.reserve() {
+            drop(guard);
+            if let Some(job) = inbox.handoff.receive() {
+                return Some(job);
+            }
+            continue;
+        }
+        return inbox.wait(&guard, timeout).then(|| (*queue).pop_ready());
+    }
+}
+
+unsafe fn peek(inbox: &Inbox, timeout: i64) -> bool {
     let guard = inbox.mutex.lock();
-    let queue = inbox.queue.get();
-    if (*queue).len == 0 && (ready_only || !inbox.wait(&guard, timeout)) {
-        return false;
-    }
-    if !result.is_null() {
-        result.write((*queue).pop_ready());
-    }
-    true
+    inbox.wait(&guard, timeout)
 }
 
 // Keep graceful stops out of the ready ring until the last timer fires.
 // Requeuing them as ready work can prevent the owner from ever reaching
 // the timer check, even with one stop on a manually parked worker.
-#[export_name = "Kotlin_RustWorker_DeferTermination"]
-unsafe extern "C" fn defer_termination(inbox: &Inbox, job: *const Job) -> bool {
+unsafe fn defer_termination(inbox: &Inbox, job: Job) -> bool {
     let _guard = inbox.mutex.lock();
     let queue = &mut *inbox.queue.get();
     if queue.timer_len == 0 {
@@ -372,23 +466,22 @@ unsafe extern "C" fn defer_termination(inbox: &Inbox, job: *const Job) -> bool {
     if queue.stop_len == queue.stop_capacity {
         grow(&mut queue.stops, &mut queue.stop_capacity);
     }
-    queue.stops.add(queue.stop_len).write(job.read());
+    queue.stops.add(queue.stop_len).write(job);
     queue.stop_len += 1;
-    true
-}
-
-#[export_name = "Kotlin_RustWorker_Drain"]
-unsafe extern "C" fn drain(inbox: &mut Inbox, job: *mut Job) -> bool {
-    let queue = inbox.queue.get_mut();
-    if queue.len == 0 && queue.timer_len == 0 && queue.stop_len == 0 {
-        return false;
-    }
-    pop(queue, job);
     true
 }
 
 #[export_name = "Kotlin_RustWorker_Destroy"]
 unsafe extern "C" fn destroy(inbox: &mut Inbox) {
+    // All producers have left and the owner's TLS can already be gone.
+    #[cfg(not(test))]
+    while let Some(job) = drain(inbox.queue.get_mut()) {
+        dispatch::cancel(job);
+    }
+    #[cfg(test)]
+    assert!(drain(inbox.queue.get_mut()).is_none());
+    #[cfg(target_vendor = "apple")]
+    inbox.handoff.destroy();
     release(inbox.queue.get_mut());
     inbox.changed.destroy();
     inbox.mutex.destroy();
@@ -401,45 +494,135 @@ mod tests {
     use self::std::{collections::VecDeque, vec::Vec};
     use super::*;
 
+    use core::mem::MaybeUninit;
+
     fn job(id: u64) -> Job {
-        // Leave the other words uninitialized, as in immediate executeAfter.
-        let mut job = Job {
-            words: [MaybeUninit::uninit(); 4],
-        };
-        job.words[1].write(id);
-        job
+        timer(id, 0)
     }
 
     fn timer(id: u64, deadline: u64) -> Job {
-        let mut job = job(id);
-        job.words[2].write(deadline);
-        job
+        Job::After {
+            operation: ptr::without_provenance_mut(id as usize),
+            deadline,
+        }
+    }
+
+    fn job_id(job: Job) -> u64 {
+        let Job::After { operation, .. } = job else {
+            panic!("expected timer")
+        };
+        operation.addr() as u64
     }
 
     unsafe fn take(queue: &mut Queue) -> u64 {
-        let mut result = MaybeUninit::uninit();
-        pop(queue, result.as_mut_ptr());
-        result.assume_init().words[1].assume_init()
+        job_id(drain(queue).unwrap())
     }
 
     fn with_inbox(run: impl FnOnce(&Inbox)) {
         let mut storage = MaybeUninit::uninit();
         unsafe {
-            init(storage.as_mut_ptr());
+            init(storage.as_mut_ptr(), 1, false);
             let inbox = storage.assume_init_mut();
             run(inbox);
-            let mut leftover = MaybeUninit::uninit();
-            assert!(!drain(inbox, leftover.as_mut_ptr()));
             destroy(inbox);
         }
     }
 
     fn receive(inbox: &Inbox, timeout: i64, ready_only: bool) -> Option<u64> {
-        let mut result = MaybeUninit::uninit();
-        unsafe {
-            next(inbox, timeout, ready_only, result.as_mut_ptr())
-                .then(|| result.assume_init().words[1].assume_init())
+        unsafe { next(inbox, timeout, ready_only).map(job_id) }
+    }
+
+    #[cfg(target_vendor = "apple")]
+    #[test]
+    fn idle_worker_takes_one_job_directly_and_rechecks_new_timers() {
+        with_inbox(|inbox| {
+            let wait_for_owner = || {
+                let start = std::time::Instant::now();
+                loop {
+                    {
+                        let _guard = inbox.mutex.lock();
+                        if inbox.handoff.waiting() {
+                            break;
+                        }
+                    }
+                    if start.elapsed().as_secs() >= 5 {
+                        // Allow the scoped thread to join on failure, even
+                        // if the direct path fell back to the condition.
+                        unsafe { push(inbox, job(0), false) };
+                        panic!("worker did not reserve a handoff");
+                    }
+                    std::thread::yield_now();
+                }
+            };
+            std::thread::scope(|scope| unsafe {
+                let owner = scope.spawn(|| receive(inbox, -1, false));
+                wait_for_owner();
+                push(inbox, job(1), false);
+                // Once delivered, an immediate stop cannot overtake job 1.
+                push(inbox, job(2), true);
+                assert_eq!(owner.join().unwrap(), Some(1));
+                assert_eq!(receive(inbox, 0, true), Some(2));
+
+                let owner = scope.spawn(|| receive(inbox, -1, false));
+                wait_for_owner();
+                let deadline = now_us() + 1000;
+                schedule(inbox, timer(3, deadline));
+                assert_eq!(owner.join().unwrap(), Some(3));
+                assert!(now_us() >= deadline);
+                assert_eq!(receive(inbox, 0, false), None);
+            });
+        });
+    }
+
+    #[test]
+    fn immediate_stop_precedes_queued_calls_and_keeps_their_handles_intact() {
+        unsafe extern "C-unwind" fn echo(input: KRef, _: *mut KRef) -> KRef {
+            input
         }
+        with_inbox(|inbox| unsafe {
+            // Fill the initial ring. Inserting a stop at the front grows it.
+            for future in 1..=8 {
+                push(
+                    inbox,
+                    Job::Regular {
+                        function: echo,
+                        argument: ptr::without_provenance_mut(future as usize),
+                        future,
+                    },
+                    false,
+                );
+            }
+            push(
+                inbox,
+                Job::Terminate {
+                    future: 9,
+                    graceful: false,
+                },
+                true,
+            );
+            assert!(matches!(
+                next(inbox, 0, true),
+                Some(Job::Terminate {
+                    future: 9,
+                    graceful: false
+                })
+            ));
+            for expected in 1..=8 {
+                let Some(Job::Regular {
+                    function,
+                    argument,
+                    future,
+                }) = next(inbox, 0, true)
+                else {
+                    panic!("lost regular job");
+                };
+                assert_eq!(future, expected);
+                assert_eq!(
+                    function(argument, ptr::null_mut()).addr(),
+                    expected as usize
+                );
+            }
+        });
     }
 
     #[test]
@@ -449,7 +632,7 @@ mod tests {
                 for sender in 0..4 {
                     scope.spawn(move || {
                         for i in 0..1024 {
-                            unsafe { push(inbox, &job(4 * i + sender), false) };
+                            unsafe { push(inbox, job(4 * i + sender), false) };
                         }
                     });
                 }
@@ -468,24 +651,21 @@ mod tests {
     #[test]
     fn earlier_deadline_wakes_a_parked_worker_and_peek_keeps_the_job() {
         with_inbox(|inbox| {
-            unsafe { schedule(inbox, &timer(1, u64::MAX)) };
+            unsafe { schedule(inbox, timer(1, u64::MAX)) };
             std::thread::scope(|scope| {
-                let owner =
-                    scope.spawn(|| unsafe { next(inbox, 2_000_000, false, ptr::null_mut()) });
+                let owner = scope.spawn(|| unsafe { peek(inbox, 2_000_000) });
                 std::thread::sleep(std::time::Duration::from_millis(5));
                 let deadline = now_us() + 1000;
-                unsafe { schedule(inbox, &timer(2, deadline)) };
+                unsafe { schedule(inbox, timer(2, deadline)) };
                 assert!(owner.join().unwrap());
                 assert!(now_us() >= deadline);
             });
             assert_eq!(receive(inbox, 0, true), Some(2));
             assert_eq!(receive(inbox, 1000, false), None);
             // The distant timer remains pending for cancellation on teardown.
-            let mut item = MaybeUninit::uninit();
             unsafe {
                 let _guard = inbox.mutex.lock();
-                pop(&mut *inbox.queue.get(), item.as_mut_ptr());
-                assert_eq!(item.assume_init().words[1].assume_init(), 1);
+                assert_eq!(take(&mut *inbox.queue.get()), 1);
             }
         });
     }
@@ -493,11 +673,11 @@ mod tests {
     #[test]
     fn nonblocking_poll_skips_timers_until_park_promotes_one() {
         with_inbox(|inbox| unsafe {
-            schedule(inbox, &timer(1, 0));
-            schedule(inbox, &timer(2, 0));
+            schedule(inbox, timer(1, 0));
+            schedule(inbox, timer(2, 0));
             assert_eq!(receive(inbox, 0, true), None);
-            assert!(next(inbox, 0, false, ptr::null_mut()));
-            push(inbox, &job(3), true);
+            assert!(peek(inbox, 0));
+            push(inbox, job(3), true);
             assert_eq!(receive(inbox, 0, true), Some(3));
             assert_eq!(receive(inbox, 0, true), Some(1));
             assert_eq!(receive(inbox, 0, true), None);
@@ -509,23 +689,22 @@ mod tests {
     #[test]
     fn terminating_event_loop_runs_scheduled_jobs_before_exit() {
         with_inbox(|inbox| unsafe {
-            let stop = job(2);
-            schedule(inbox, &timer(1, now_us() + 1000));
-            assert!(defer_termination(inbox, &stop));
+            schedule(inbox, timer(1, now_us() + 1000));
+            assert!(defer_termination(inbox, job(2)));
             assert_eq!(receive(inbox, 0, true), None);
             assert_eq!(receive(inbox, -1, false), Some(1));
             assert_eq!(receive(inbox, -1, false), Some(2));
-            assert!(!defer_termination(inbox, &stop));
+            assert!(!defer_termination(inbox, job(2)));
         });
     }
 
     #[test]
     fn manual_parking_and_multiple_stops_do_not_starve_timers() {
         with_inbox(|inbox| unsafe {
-            schedule(inbox, &timer(1, 0));
-            schedule(inbox, &timer(2, 0));
+            schedule(inbox, timer(1, 0));
+            schedule(inbox, timer(2, 0));
             for id in 3..20 {
-                assert!(defer_termination(inbox, &job(id)));
+                assert!(defer_termination(inbox, job(id)));
             }
             assert_eq!(receive(inbox, 0, true), None);
             assert_eq!(receive(inbox, 0, false), Some(1));
@@ -540,9 +719,9 @@ mod tests {
     #[test]
     fn immediate_shutdown_leaves_timers_and_deferred_stops_for_cancellation() {
         with_inbox(|inbox| unsafe {
-            schedule(inbox, &timer(1, u64::MAX));
-            assert!(defer_termination(inbox, &job(2)));
-            push(inbox, &job(3), true);
+            schedule(inbox, timer(1, u64::MAX));
+            assert!(defer_termination(inbox, job(2)));
+            push(inbox, job(3), true);
             assert_eq!(receive(inbox, 0, false), Some(3));
             let _guard = inbox.mutex.lock();
             let queue = &mut *inbox.queue.get();

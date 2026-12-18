@@ -13,6 +13,7 @@
 @_ZTI18ExceptionObjHolder = constant { ptr, ptr } { ptr getelementptr inbounds (ptr, ptr @_ZTVN10__cxxabiv117__class_type_infoE, i64 2), ptr @_ZTS18ExceptionObjHolder }, align 8
 
 declare i32 @__gxx_personality_v0(...)
+declare i32 @llvm.eh.typeid.for.p0(ptr) nounwind memory(none)
 declare ptr @__cxa_begin_catch(ptr) nounwind
 
 ; A non-null result hands an active catch to exceptions.rs::Caught.
@@ -24,7 +25,17 @@ entry:
 ok:
   ret ptr null
 caught:
+  ; Inlining into a worker with a state guard can add a cleanup to
+  ; this landing pad. A foreign exception must run the caller's cleanup
+  ; without being interpreted as an ExceptionObjHolder.
   %lp = landingpad { ptr, i32 } catch ptr @_ZTI18ExceptionObjHolder
+  %selector = extractvalue { ptr, i32 } %lp, 1
+  %type = call i32 @llvm.eh.typeid.for.p0(ptr @_ZTI18ExceptionObjHolder)
+  %matches = icmp eq i32 %selector, %type
+  br i1 %matches, label %handle, label %foreign
+foreign:
+  resume { ptr, i32 } %lp
+handle:
   %record = extractvalue { ptr, i32 } %lp, 0
   %holder = call ptr @__cxa_begin_catch(ptr %record)
   ret ptr %holder

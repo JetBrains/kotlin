@@ -57,10 +57,11 @@ extern "C-unwind" {
     fn StaticInitializationFailure(reason: KRef, info: *const TypeInfo) -> !;
 }
 
-// Restore the shadow stack on both the normal and foreign unwind paths.
-// No safepoint is permitted between an escaping initializer and this reset.
+// Generated Kotlin calls can leave frames behind on a foreign unwind.
+// Restore the shadow stack before changing state or reaching a safepoint.
 #[cfg(not(test))]
-unsafe extern "C-unwind" fn run_initializer(argument: KRef) {
+#[inline]
+pub(crate) unsafe fn with_saved_frame<R>(action: impl FnOnce() -> R) -> R {
     use crate::memory::Frame;
     extern "C" {
         fn getCurrentFrame() -> *mut Frame;
@@ -75,8 +76,13 @@ unsafe extern "C-unwind" fn run_initializer(argument: KRef) {
     }
 
     let _frame = RestoreFrame(getCurrentFrame());
+    action()
+}
+
+#[cfg(not(test))]
+unsafe extern "C-unwind" fn run_initializer(argument: KRef) {
     let init = *argument.cast::<Initializer>();
-    init();
+    with_saved_frame(|| init());
 }
 
 #[cfg(not(test))]
@@ -223,17 +229,36 @@ unsafe fn switch(runtime: *mut Runtime, state: i32) -> i32 {
     safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).thread)
 }
 
-// The caller is a runnable Kotlin thread. The native operation may block
-// but cannot call Kotlin or unwind. Drop all its locks before the return
-// transition, which can suspend the caller for GC.
+// Keep state changes balanced even if a foreign exception leaves a
+// worker callback. The return to runnable can block for GC, so release
+// all locks inside the callback before returning.
+#[cfg(not(test))]
+#[inline]
+unsafe fn with_state<R>(state: i32, action: impl FnOnce() -> R) -> R {
+    struct Restore(*mut Runtime, i32);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            unsafe {
+                switch(self.0, self.1);
+            }
+        }
+    }
+
+    let runtime = current();
+    let _guard = Restore(runtime, switch(runtime, state));
+    action()
+}
+
 #[cfg(not(test))]
 #[inline]
 pub(crate) unsafe fn with_native<R>(action: impl FnOnce() -> R) -> R {
-    let runtime = current();
-    switch(runtime, NATIVE);
-    let result = action();
-    switch(runtime, RUNNABLE);
-    result
+    with_state(NATIVE, action)
+}
+
+#[cfg(not(test))]
+#[inline]
+pub(crate) unsafe fn with_runnable<R>(action: impl FnOnce() -> R) -> R {
+    with_state(RUNNABLE, action)
 }
 
 // A nested run loop can deliver a callback while Kotlin is runnable. Enter
