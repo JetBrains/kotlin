@@ -1,4 +1,5 @@
-// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Native:*
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: Native:2.4
+// KT-89416: Fixed in 2.5.0-Beta2
 // KIND: STANDALONE
 // GC from @EagerInitialization may interfere with other tests
 @file:OptIn(kotlin.native.runtime.NativeRuntimeApi::class, kotlin.experimental.ExperimentalNativeApi::class, kotlin.ExperimentalStdlibApi::class)
