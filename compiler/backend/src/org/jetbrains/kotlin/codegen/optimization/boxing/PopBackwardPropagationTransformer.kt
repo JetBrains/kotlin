@@ -42,10 +42,24 @@ private typealias Transformation = (AbstractInsnNode) -> Unit
 
 class PopBackwardPropagationTransformer : MethodTransformer() {
     override fun transform(internalClassName: String, methodNode: MethodNode) {
+        if (methodNode.instructions.none { it.isPopThatMayBeOptimized() }) return
         if (!OptimizationMethodVisitor.canBeOptimizedUsingSourceInterpreter(methodNode)) return
-        if (methodNode.instructions.any { it.isPop() || it.isPurePush() }) {
-            Transformer(methodNode).transform()
-        }
+        Transformer(methodNode).transform()
+    }
+
+    /**
+     * Every transformation performed by [Transformer] is triggered by a `POP` instruction, so there is nothing to do without `POP`s.
+     *
+     * Moreover, a `POP` immediately preceded by a call of a non-void method (which is not a primitive boxing) is never optimized:
+     * such `POP` is not a jump target, so the only source of the popped value is that call,
+     * and a call cannot be fused with `POP` (see [Transformer.longerWhenFusedWithPop]).
+     * It is the most common kind of `POP` (a call used as a statement), so it's worth checking for it here
+     * to avoid a data flow analysis with [SourceInterpreter].
+     */
+    private fun AbstractInsnNode.isPopThatMayBeOptimized(): Boolean {
+        if (opcode != Opcodes.POP) return false
+        val source = previous
+        return !(source is MethodInsnNode && !source.desc.endsWith(")V") && !source.isPrimitiveBoxing())
     }
 
     private class Transformer(val methodNode: MethodNode) {
