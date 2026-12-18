@@ -653,12 +653,9 @@ static void buildITable(TypeInfo* result, const std::map<ClassId, std::vector<VT
   if (!useFastITable)
     itableSize = interfaceVTables.size();
 
-  // Store both TypeInfo::interfaceTable_ and TypeInfo::interfaceTableRecords_ as we don't know here which one was used for this compilation
   auto itable = reinterpret_cast<InterfaceTable*>(std::calloc(1, sizeof(InterfaceTable) + itableSize * sizeof(InterfaceTableRecord)));
   itable->size_ = useFastITable ? itableSize - 1 : -itableSize;
   auto records = itable->records_;
-  result->interfaceTableSize_ = itable->size_;
-  result->interfaceTableRecords_ = records;
   result->interfaceTable_ = itable;
 
   if (useFastITable) {
@@ -751,8 +748,6 @@ static const TypeInfo* createTypeInfo(
     if (itableEqualsSuper) {
       if (auto superTable = superType->interfaceTable_) {
         result->interfaceTable_ = superTable;
-        result->interfaceTableSize_ = superTable->size_;
-        result->interfaceTableRecords_ = superTable->records_;
       } else {
         buildITable(result, interfaceVTables);
       }
@@ -878,14 +873,9 @@ static const TypeInfo* createTypeInfo(Class clazz, const TypeInfo* superType, co
         superVtable + superVtableSize
   );
 
-  if (superITable == nullptr) {
-    if (superType->interfaceTable_ != nullptr) {
-      superITable = superType->interfaceTable_->records_;
-      superITableSize = superType->interfaceTable_->size_;
-    } else {
-      superITable = superType->interfaceTableRecords_;
-      superITableSize = superType->interfaceTableSize_;
-    }
+  if (superITable == nullptr && superType->interfaceTable_ != nullptr) {
+    superITable = superType->interfaceTable_->records_;
+    superITableSize = superType->interfaceTable_->size_;
   }
   std::map<ClassId, std::vector<VTableElement>> interfaceVTables;
   if (superITable != nullptr) {

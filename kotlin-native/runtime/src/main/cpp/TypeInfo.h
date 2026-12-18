@@ -114,11 +114,6 @@ struct TypeInfo {
     int32_t objOffsetsCount_;
     const TypeInfo* const* implementedInterfaces_;
     int32_t implementedInterfacesCount_;
-    // The interface lookup table of a class, used when this compilation lays the interface hierarchy out itself
-    int32_t interfaceTableSize_;
-    InterfaceTableRecord const* interfaceTableRecords_;
-    // The interface lookup table for TypeInfos whose table is laid out by the compilation producing the final binary
-    // (KT-87320 release caches). Null when the plain fields above are populated instead.
     InterfaceTable const* interfaceTable_;
 
     // String for the fully qualified dot-separated name of the package containing class.

@@ -53,8 +53,6 @@ internal class RTTIGenerator(
             objOffsetsCount: Int,
             interfaces: ConstValue,
             interfacesCount: Int,
-            interfaceTableSize: Int,
-            interfaceTableRecords: ConstValue?,
             interfaceTable: ConstValue,
             packageName: String?,
             relativeName: String?,
@@ -85,9 +83,6 @@ internal class RTTIGenerator(
 
                     interfaces,
                     llvm.constInt32(interfacesCount),
-
-                    llvm.constInt32(interfaceTableSize),
-                    interfaceTableRecords,
 
                     interfaceTable,
 
@@ -205,19 +200,17 @@ internal class RTTIGenerator(
             Pair(emptyList(), -1)
         }
 
-        val interfaceTableRecordsPtr: ConstPointer
-        val interfaceTablePtr: ConstPointer
-        if (context.hierarchyWillBeLaidOutByFinalLink && needInterfaceTable) {
-            interfaceTableRecordsPtr = llvm.nullPointer
+        val interfaceTablePtr: ConstPointer = if (needInterfaceTable) {
             val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
-            interfaceTablePtr = staticData.placeGlobal("kifacetable:$className",
-                    Struct(tableType, llvm.constInt32(interfaceTableSize), ConstArray(runtime.interfaceTableRecordType, interfaceTable)))
-                .also { it.setConstant(true) }
-                .pointer.getElementPtr(llvm, tableType, 0)
+            val interfaceTable = staticData.placeGlobal("kifacetable:$className", Struct(
+                    tableType,
+                    llvm.constInt32(interfaceTableSize),
+                    ConstArray(runtime.interfaceTableRecordType, interfaceTable)
+            ))
+            interfaceTable.setConstant(true)
+            interfaceTable.pointer.getElementPtr(llvm, tableType, 0)
         } else {
-            interfaceTableRecordsPtr = staticData.placeGlobalConstArray("kifacetable:$className",
-                    runtime.interfaceTableRecordType, interfaceTable)
-            interfaceTablePtr = llvm.nullPointer
+            llvm.nullPointer
         }
 
         val reflectionInfo = getReflectionInfo(irClass)
@@ -229,7 +222,7 @@ internal class RTTIGenerator(
                 superType,
                 objOffsetsPtr, objOffsetsCount,
                 interfacesPtr, interfaces.size,
-                interfaceTableSize, interfaceTableRecordsPtr, interfaceTablePtr,
+                interfaceTablePtr,
                 reflectionInfo.packageName,
                 reflectionInfo.relativeName,
                 flagsFromClass(irClass) or reflectionInfo.reflectionFlags,
@@ -525,19 +518,15 @@ internal class RTTIGenerator(
                 )
             }
         }
-        val interfaceTableRecordsPtr: ConstPointer
-        val interfaceTablePtr: ConstPointer
-        if (context.hierarchyWillBeLaidOutByFinalLink) {
-            interfaceTableRecordsPtr = llvm.nullPointer
-            val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
-            interfaceTablePtr = staticData.placeGlobal("",
-                    Struct(tableType, llvm.constInt32(interfaceTableSize), ConstArray(runtime.interfaceTableRecordType, interfaceTable)))
+        val tableType = llvm.structType(llvm.int32Type, LLVMArrayType(runtime.interfaceTableRecordType, interfaceTable.size)!!)
+        val interfaceTablePtr = staticData.placeGlobal("",
+                Struct(
+                        tableType,
+                        llvm.constInt32(interfaceTableSize),
+                        ConstArray(runtime.interfaceTableRecordType, interfaceTable)
+                ))
                 .also { it.setConstant(true) }
                 .pointer.getElementPtr(llvm, tableType, 0)
-        } else {
-            interfaceTableRecordsPtr = staticData.placeGlobalConstArray("", runtime.interfaceTableRecordType, interfaceTable)
-            interfaceTablePtr = llvm.nullPointer
-        }
 
         val typeInfoWithVtable = llvm.struct(TypeInfo(
                 selfPtr = result,
@@ -546,7 +535,6 @@ internal class RTTIGenerator(
                 superType = superClass.typeInfoPtr,
                 objOffsets = objOffsetsPtr, objOffsetsCount = objOffsetsCount,
                 interfaces = interfacesPtr, interfacesCount = interfaces.size,
-                interfaceTableSize = interfaceTableSize, interfaceTableRecords = interfaceTableRecordsPtr,
                 interfaceTable = interfaceTablePtr,
                 packageName = ReflectionInfo.EMPTY.packageName,
                 relativeName = ReflectionInfo.EMPTY.relativeName,
