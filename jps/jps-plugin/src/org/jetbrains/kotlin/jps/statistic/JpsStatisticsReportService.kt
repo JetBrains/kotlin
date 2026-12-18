@@ -103,7 +103,7 @@ class JpsStatisticsReportServiceImpl(
     private val log = Logger.getInstance("#org.jetbrains.kotlin.jps.statistic.KotlinBuilderReportService")
     private val loggerAdapter = JpsKotlinLogger(log)
     private val httpReportParameters = httpReportSettings?.let { HttpReportParameters(it.url, it.user, it.password) }
-    private val httpReportService = HttpReportService()
+    private val httpReportService = HttpReportService(::encodeJpsReportToJson)
 
     override fun moduleBuildStarted(chunk: ModuleChunk) {
         val moduleName = chunk.name

@@ -5,16 +5,15 @@
 
 package org.jetbrains.kotlin.build.report.statistics
 
-import org.jetbrains.kotlin.build.report.statistics.json.gsonReportEncoder
 import java.io.File
 
 /**
- * @param toJson encodes the data passed to [process]. The default needs Gson at runtime.
+ * @param toJson encodes the data passed to [process].
  */
-class JsonReportService @JvmOverloads constructor(
+class JsonReportService(
     buildReportDir: File,
     projectName: String,
-    private val toJson: (Any) -> String = gsonReportEncoder,
+    private val toJson: (Any) -> String,
 ) : FileReportService<Any>(buildReportDir, projectName, "json") {
 
     /**
