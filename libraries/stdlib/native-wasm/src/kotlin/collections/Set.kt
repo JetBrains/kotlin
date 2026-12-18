@@ -87,6 +87,19 @@ public actual interface MutableSet<E> : Set<E>, MutableCollection<E> {
     actual override fun remove(element: E): Boolean
 
     // Bulk Modification Operations
+    /**
+     * Adds each element from the specified collection to this set if the set doesn't already contain it.
+     *
+     * The function returns `true` if at least one element was added, otherwise it returns `false`.
+     *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the set is added to itself, i.e. `set.addAll(set)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
+     * @return `true` if any of the specified elements was added to the set, `false` if the set was not modified.
+     *
+     * @sample samples.collections.Collections.Sets.addAll
+     */
     @IgnorableReturnValue
     actual override fun addAll(elements: Collection<E>): Boolean
 

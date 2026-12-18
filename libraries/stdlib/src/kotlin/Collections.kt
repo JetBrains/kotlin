@@ -147,6 +147,10 @@ public expect interface MutableCollection<E> : Collection<E>, MutableIterable<E>
     /**
      * Adds all of the elements of the specified collection to this collection.
      *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the collection is added to itself, i.e. `collection.addAll(collection)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
      * @return `true` if any of the specified elements was added to the collection, `false` if the collection was not modified.
      *
      * @sample samples.collections.Collections.Lists.addAll
@@ -331,6 +335,10 @@ public expect interface MutableList<E> : List<E>, MutableCollection<E> {
      *
      * The elements are appended in the order they appear in the [elements] collection.
      *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the list is added to itself, i.e. `list.addAll(list)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
      * @return `true` if the list was changed as the result of the operation.
      *
      * @sample samples.collections.Collections.Lists.addAll
@@ -346,6 +354,10 @@ public expect interface MutableList<E> : List<E>, MutableCollection<E> {
      * All elements that initially were stored at indices `index .. index + size - 1` are shifted `elements.size` positions to the end.
      *
      * If [index] is equal to [size], [elements] will be appended to the list.
+     *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the list is added to itself, i.e. `list.addAll(index, list)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
      *
      * @return `true` if the list was changed as the result of the operation.
      *
@@ -506,6 +518,19 @@ public expect interface MutableSet<E> : Set<E>, MutableCollection<E> {
     override fun remove(element: E): Boolean
 
     // Bulk Modification Operations
+    /**
+     * Adds each element from the specified collection to this set if the set doesn't already contain it.
+     *
+     * The function returns `true` if at least one element was added, otherwise it returns `false`.
+     *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the set is added to itself, i.e. `set.addAll(set)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
+     * @return `true` if any of the specified elements was added to the set, `false` if the set was not modified.
+     *
+     * @sample samples.collections.Collections.Sets.addAll
+     */
     @IgnorableReturnValue
     override fun addAll(elements: Collection<E>): Boolean
     @IgnorableReturnValue

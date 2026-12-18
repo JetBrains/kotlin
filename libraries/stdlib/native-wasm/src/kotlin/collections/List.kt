@@ -151,6 +151,10 @@ public actual interface MutableList<E> : List<E>, MutableCollection<E> {
      *
      * The elements are appended in the order they appear in the [elements] collection.
      *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the list is added to itself, i.e. `list.addAll(list)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
      * @return `true` if the list was changed as the result of the operation.
      *
      * @sample samples.collections.Collections.Lists.addAll
@@ -166,6 +170,10 @@ public actual interface MutableList<E> : List<E>, MutableCollection<E> {
      * All elements that initially were stored at indices `index .. index + size - 1` are shifted `elements.size` positions to the end.
      *
      * If [index] is equal to [size], [elements] will be appended to the list.
+     *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the list is added to itself, i.e. `list.addAll(index, list)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
      *
      * @return `true` if the list was changed as the result of the operation.
      *
