@@ -1,4 +1,5 @@
 // DUMP_DEFAULT_PARAMETER_VALUES
+// SKIP_CLASSFILE_APT: testParameterNames: DUMP_DEFAULT_PARAMETER_VALUES is not supported yet
 
 package test
 

@@ -1,3 +1,6 @@
+# skip-classfile-apt
+Incremental annotation processing is not supported yet.
+
 # mkdir
 output/ap
 output/stubs

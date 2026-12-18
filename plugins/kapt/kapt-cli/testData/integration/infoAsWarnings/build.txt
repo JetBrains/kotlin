@@ -18,7 +18,6 @@ source.kt
 
 # output
 info: note: info-as-warnings test message
-warning: warning: Supported source version 'RELEASE_8' from annotation processor 'org.jetbrains.kotlin.kapt.base.ProcessorWrapper' less than -source '17'
 
 # kapt
 source.kt
@@ -31,7 +30,6 @@ source.kt
 -Kapt-info-as-warnings=true
 
 # output
-warning: warning: Supported source version 'RELEASE_8' from annotation processor 'org.jetbrains.kotlin.kapt.base.ProcessorWrapper' less than -source '17'
 warning: note: info-as-warnings test message
 
 # after

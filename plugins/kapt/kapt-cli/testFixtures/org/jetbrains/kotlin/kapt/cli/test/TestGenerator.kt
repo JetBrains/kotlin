@@ -16,6 +16,9 @@ fun main(args: Array<String>) {
             testClass<AbstractKaptToolIntegrationTest> {
                 model("integration", recursive = false, extension = null)
             }
+            testClass<AbstractKaptToolClassfileAptIntegrationTest> {
+                model("integration", recursive = false, extension = null)
+            }
         }
     }
 }

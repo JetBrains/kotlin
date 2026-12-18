@@ -1,3 +1,6 @@
+// SKIP_CLASSFILE_APT: testComments: class files have no KDoc
+// SKIP_CLASSFILE_APT: testSimpleStubsAndIncrementalData: this mode writes no stubs
+
 package test
 
 /**
@@ -24,7 +27,9 @@ internal annotation class MyAnnotation
 
 // Small comment
 internal enum class EnumClass {
-    BLACK, WHITE
+    BLACK, WHITE {
+        override fun toString() = "white"
+    }
 }
 
 

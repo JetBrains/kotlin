@@ -10,25 +10,33 @@ import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertEquals
+import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertFalse
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertNotNull
 import org.jetbrains.kotlin.test.services.JUnit5Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInfo
+import org.junit.jupiter.api.assertThrows
 import java.io.File
+import javax.annotation.processing.FilerException
 import javax.annotation.processing.ProcessingEnvironment
 import javax.annotation.processing.RoundEnvironment
 import javax.lang.model.element.ElementKind
 import javax.lang.model.element.ExecutableElement
 import javax.lang.model.element.TypeElement
 import javax.lang.model.element.VariableElement
+import javax.lang.model.type.ExecutableType
 import javax.lang.model.type.TypeKind
 import javax.lang.model.util.ElementFilter
 import javax.tools.Diagnostic
+import javax.tools.StandardLocation
 
-class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
+open class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
     private companion object {
         val TEST_DATA_DIR: File = ForTestCompileRuntime.transformTestDataPath("plugins/kapt/kapt-compiler/testData/kotlinRunner")
     }
+
+    protected open val classfileApt: Boolean get() = false
 
     private fun test(
         name: String,
@@ -38,7 +46,7 @@ class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
         process: (Set<TypeElement>, RoundEnvironment, ProcessingEnvironment, FirKaptExtensionForTests) -> Unit,
     ) {
         val file = File(TEST_DATA_DIR, "$name.kt")
-        AbstractFirKotlinKaptIntegrationTestRunner(options, supportedAnnotations.toList(), process).apply {
+        AbstractFirKotlinKaptIntegrationTestRunner(options, supportedAnnotations.toList(), classfileApt, process).apply {
             initTestInfo(testInfo)
             try {
                 runTest(file.path)
@@ -209,6 +217,74 @@ class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
     }
 
     @Test
+    fun testPackageElementWithModulePrefix() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        assertNotNull(env.elementUtils.getPackageElement("test"))
+        assertNull(env.elementUtils.getPackageElement("m/test"))
+    }
+
+    @Test
+    fun testSupportedAnnotationWithModulePrefix() =
+        test("Simple", "m/test.MyAnnotation", "java.lang.annotation.Retention") { set, _, _, _ ->
+            assertEquals(listOf("java.lang.annotation.Retention"), set.map { it.qualifiedName.toString() })
+        }
+
+    @Test
+    fun testTypeElementWithEmptyNamePart() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        assertNotNull(env.elementUtils.getTypeElement("test.Simple"))
+        assertNull(env.elementUtils.getTypeElement("test.Simple."))
+    }
+
+    @Test
+    fun testEnumConstantWithClassBody() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        val enumClass = env.elementUtils.getTypeElement("test.EnumClass")
+        assertEquals(emptyList<TypeElement>(), ElementFilter.typesIn(enumClass.enclosedElements))
+    }
+
+    @Test
+    fun testSubsignatureWithDifferentBounds() = test("Overloads", "test.MyAnnotation") { _, _, env, _ ->
+        val base = ElementFilter.methodsIn(env.elementUtils.getTypeElement("test.Base").enclosedElements).single()
+        val derived = env.elementUtils.getTypeElement("test.Derived")
+        val derivedF = ElementFilter.methodsIn(derived.enclosedElements).single()
+        assertFalse(env.typeUtils.isSubsignature(derivedF.asType() as ExecutableType, base.asType() as ExecutableType))
+        assertFalse(env.elementUtils.overrides(derivedF, base, derived))
+    }
+
+    @Test
+    fun testAllMembersKeepsSubinterfaceOverride() = test("Overloads", "test.MyAnnotation") { _, _, env, _ ->
+        val members = env.elementUtils.getAllMembers(env.elementUtils.getTypeElement("test.C"))
+        val m = ElementFilter.methodsIn(members).single { it.simpleName.contentEquals("m") }
+        assertEquals("test.I2", (m.enclosingElement as TypeElement).qualifiedName.toString())
+    }
+
+    @Test
+    fun testFunctionalInterfaceWithInheritedDuplicates() = test("Overloads", "test.MyAnnotation") { _, _, env, _ ->
+        assertTrue(env.elementUtils.isFunctionalInterface(env.elementUtils.getTypeElement("test.F")))
+    }
+
+    @Test
+    fun testAllMembersKeepsRedeclaredObjectMethod() = test("Overloads", "test.MyAnnotation") { _, _, env, _ ->
+        val members = env.elementUtils.getAllMembers(env.elementUtils.getTypeElement("test.Comparing"))
+        assertEquals(1, ElementFilter.methodsIn(members).count { it.simpleName.contentEquals("equals") })
+    }
+
+    @Test
+    fun testDeclaredTypeWithoutContainingType() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        val simple = env.elementUtils.getTypeElement("test.Simple")
+        assertTrue(env.typeUtils.isSameType(simple.asType(), env.typeUtils.getDeclaredType(null, simple)))
+    }
+
+    @Test
+    fun testFilerWithModulePrefix() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        assertThrows<FilerException> { env.filer.createSourceFile("m/test.Generated") }
+        assertThrows<FilerException> { env.filer.createResource(StandardLocation.CLASS_OUTPUT, "m/test", "generated.txt") }
+    }
+
+    @Test
+    fun testFilerWithDotDotInRelativeName() = test("Simple", "test.MyAnnotation") { _, _, env, _ ->
+        assertThrows<IllegalArgumentException> { env.filer.createResource(StandardLocation.CLASS_OUTPUT, "test", "../generated.txt") }
+    }
+
+    @Test
     fun testOverloads() = test("Overloads", "test.MyAnnotation") { set, roundEnv, _, _ ->
         assertEquals(1, set.size)
         val annotatedElements = roundEnv.getElementsAnnotatedWith(set.single())
@@ -323,4 +399,8 @@ class FirKotlinKaptIntegrationTest(private val testInfo: TestInfo) {
             typeUtils.erasure(memberType)
         }
     }
+}
+
+class FirKotlinKaptClassfileAptIntegrationTest(testInfo: TestInfo) : FirKotlinKaptIntegrationTest(testInfo) {
+    override val classfileApt: Boolean get() = true
 }
