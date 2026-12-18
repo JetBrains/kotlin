@@ -4,7 +4,9 @@
 
 package transformers
 
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.model.SourceSetDependent
+import utils.text
 import org.jetbrains.dokka.model.doc.DocumentationNode
 import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.withDescendants
@@ -23,5 +25,9 @@ abstract class AbstractContextModuleAndPackageDocumentationReaderTest {
                 .flatMap { it.children }
                 .mapNotNull { it as? Text }
                 .map { it.body }
+
+        @get:JvmName("kdTexts")
+        internal val SourceSetDependent<KdParsedDocumentation>.texts: List<String>
+            get() = values.map { doc -> doc.content.joinToString("") { it.text() }.trim() }
     }
 }
