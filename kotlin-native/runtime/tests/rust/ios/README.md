@@ -3,6 +3,8 @@
 See the [iPhone 15 Pro measurements](RESULTS.md) for a comparison of both runtimes.
 The [follow-up profiling study](PROFILING.md) isolates collector waits and
 short-pattern search using additional experiments on the same phone.
+The [type-ahead study](../bench/RESULTS.md) compares the revised scheduler
+and string search against both baselines and includes host stress tests.
 
 Compare optimized builds using the same Kotlin application KLIB and default concurrent GC.
 Only the runtime selector changes at the final Kotlin/Native link. The Objective-C driver is

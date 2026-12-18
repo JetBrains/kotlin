@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+#  Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+#  Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+
+"""Compile and compare the host feedback loops. Console timings are in microseconds."""
+
+import argparse
+import csv
+# The runtime driver requires Python 3, even in projects configured for Python 2.
+# noinspection PyCompatibility
+from concurrent.futures import ThreadPoolExecutor
+from itertools import permutations
+import os
+# noinspection PyCompatibility
+from pathlib import Path
+# noinspection PyCompatibility
+from statistics import median
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+CASES = ("feed_pair", "feed_other", "latin_pair", "wide_pair", "wide_varied", "dense", "burst")
+
+
+def run(binary, seed, item_bytes, retained_mib):
+    if item_bytes:
+        # Darwin reports ru_maxrss in bytes. Wait for this specific child
+        # so the compiler and earlier launches do not contribute to peak RSS.
+        with tempfile.TemporaryFile(mode="w+") as output:
+            argv = [str(binary), str(seed), str(item_bytes), str(retained_mib)]
+            redirect = [(os.POSIX_SPAWN_DUP2, output.fileno(), 1)]
+            pid = os.posix_spawn(argv[0], argv, os.environ, file_actions=redirect)
+            _, status, usage = os.wait4(pid, 0)
+            if status:
+                raise subprocess.CalledProcessError(os.waitstatus_to_exitcode(status), argv)
+            output.seek(0)
+            lines = output.readlines()
+    else:
+        lines = subprocess.check_output([binary, str(seed)], text=True).splitlines()
+    data = {}
+    for line in lines:
+        fields = line.split()
+        data[fields[0]] = {key: int(value) for key, value in (pair.split("=") for pair in fields[1:])}
+    if tuple(data) != (("stress",) if item_bytes else CASES):
+        raise RuntimeError("Unexpected benchmark output from " + str(binary))
+    if item_bytes:
+        if data["stress"].get("retained", 16) != retained_mib:
+            raise RuntimeError("Retained size mismatch. Rebuild " + str(binary))
+        data["stress"]["rss"] = usage.ru_maxrss / (1024 * 1024)
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path, help="directory for the two optimized executables")
+    parser.add_argument("--konanc", default=os.environ.get("KONANC", HERE.parents[3] / "dist/bin/konanc"))
+    parser.add_argument("--reuse", action="store_true", help="skip compilation and use existing executables")
+    parser.add_argument("--reference", type=Path, help="also run a previous Rust executable built from the same sources")
+    parser.add_argument("--stress", action="store_true", help="run sustained allocation in separate macOS executables")
+    parser.add_argument("--item-bytes", type=int, choices=(128, 512, 8192), help="stress payload size (default 512)")
+    parser.add_argument("--retained-mib", type=int, choices=(1, 6, 16), help="stress ring size in MiB (default 16)")
+    parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument("--csv", type=Path, help="save per-process results with timings in nanoseconds")
+    args = parser.parse_args()
+    if args.rounds < 1:
+        parser.error("--rounds must be positive")
+    if args.csv and args.csv.exists():
+        parser.error("--csv must name a new file")
+
+    if args.stress and sys.platform != "darwin":
+        parser.error("--stress uses macOS peak RSS units")
+    if (args.item_bytes or args.retained_mib) and not args.stress:
+        parser.error("--item-bytes and --retained-mib require --stress")
+    item_bytes = (args.item_bytes or 512) if args.stress else None
+    retained_mib = args.retained_mib or 16
+    prefix = "stress-" if args.stress else ""
+    sources = [HERE / "Stress.kt"] if args.stress else [HERE / "Feedback.kt", HERE.parent / "ios/Feed.kt"]
+    binaries = {name: args.out.resolve() / (prefix + name + ".kexe") for name in ("cpp", "rust")}
+    if args.reference and args.reference.resolve() in binaries.values():
+        parser.error("Use a reference executable outside the output pair")
+    if not args.reuse:
+        args.out.mkdir(parents=True, exist_ok=True)
+
+        def build(name):
+            subprocess.run([
+                args.konanc, "-opt", "-Xbinary=gc=cms", "-Xbinary=rustRuntime=" + ("true" if name == "rust" else "false"),
+            ] + sources + ["-o", binaries[name].with_suffix("")], check=True)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(build, binaries))
+    if args.reference:
+        binaries["prior"] = args.reference.resolve()
+
+    orders = list(permutations(binaries))
+    runs = {name: [] for name in binaries}
+    cases = ("stress",) if args.stress else CASES
+    for i in range(args.rounds):
+        seed = 2026 + i
+        for name in orders[i % len(orders)]:
+            runs[name].append(run(binaries[name], seed, item_bytes, retained_mib))
+        for case in cases:
+            checks = {(series[-1][case]["samples"], series[-1][case]["checksum"]) for series in runs.values()}
+            if len(checks) != 1:
+                raise RuntimeError("{} mismatch for seed {}: {}".format(case, seed, checks))
+
+    print("{} rounds per runtime, matching checksums. Medians of per-process statistics in us.".format(args.rounds))
+    metrics = ["p50", "p95", "p99"] + (["p999"] if args.stress else []) + ["max"]
+    if args.csv:
+        # Keep I/O out of the measured launches. Preserve order to support
+        # paired comparisons and inspection of individual memory outliers.
+        with args.csv.open("x", newline="") as output:
+            writer = csv.writer(output)
+            writer.writerow(["seed", "position", "runtime", "case", "samples", "checksum", "epochs"] +
+                            [key + "_ns" for key in metrics] +
+                            (["item_bytes", "retained_mib", "mib_per_s", "rss_mib"] if args.stress else []))
+            for i in range(args.rounds):
+                for position, name in enumerate(orders[i % len(orders)], 1):
+                    for case, row in runs[name][i].items():
+                        writer.writerow([2026 + i, position, name, case, row["samples"], row["checksum"], row["epochs"]] +
+                                        [row[key] for key in metrics] +
+                                        ([item_bytes, retained_mib, row["mibps"], row["rss"]] if args.stress else []))
+    if args.stress:
+        print("Payload {} bytes, 256 KiB batches, 512 MiB measured, {} MiB retained.".format(item_bytes, retained_mib))
+    print("case          runtime   samples" + "".join("{:>10}".format(key) for key in metrics) +
+          "   epochs" + ("     MiB/s   RSS MiB" if args.stress else ""))
+    for case in cases:
+        for name, series in runs.items():
+            samples = [data[case] for data in series]
+            durations = [median(row[key] for row in samples) / 1000 for key in metrics]
+            epochs = median(row["epochs"] for row in samples) if case in ("burst", "stress") else "-"
+            extra = ""
+            if args.stress:
+                extra = "{:10.1f}{:10.1f}".format(median(row["mibps"] for row in samples),
+                                                   median(row["rss"] for row in samples))
+            print("{:13} {:8} {:8}".format(case, name, samples[0]["samples"]) +
+                  "".join("{:10.2f}".format(us) for us in durations) + "{:>9}".format(epochs) + extra)
+
+
+if __name__ == "__main__":
+    main()
