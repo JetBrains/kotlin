@@ -101,6 +101,14 @@ class LocalClaudeAgent private constructor(
                     add("--settings")
                     add(json.encodeToString(getAuthSettings()))
                 }
+                is AuthMethod.JetBrainsAirRun -> {
+                    // `air agents run` provides the authentication to Claude Code through environment variables.
+                    add(configuration.authMethod.binary)
+                    add("agents")
+                    add("run")
+                    add("claude")
+                    add("--")
+                }
                 is AuthMethod.JetBrainsCentralRun -> {
                     // `central run` provides the authentication to Claude Code through environment variables.
                     add(configuration.authMethod.binary)
@@ -231,7 +239,7 @@ class LocalClaudeAgent private constructor(
                 runDir.deleteRecursively()
             }
             val claudeStdout = when (configuration.authMethod) {
-                AuthMethod.LocalConfiguration -> executionResult.stdout
+                AuthMethod.LocalConfiguration, is AuthMethod.JetBrainsAirRun -> executionResult.stdout
                 is AuthMethod.JetBrainsCentralRun -> {
                     // `central run` prints a message to stdout before running Claude Code.
                     // Reported as https://youtrack.jetbrains.com/issue/JCP-8529.
