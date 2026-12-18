@@ -149,7 +149,7 @@ abstract class AbstractJsSecondStageGroupingFacade(
             // The launcher merely forwards to `box()` of every test, whatever opt-in the test has required for it.
             appendLine("@file:Suppress(\"OPT_IN_USAGE\", \"OPT_IN_USAGE_ERROR\")")
             appendLine()
-            appendLine("private fun $CHECK_BOX_RESULT_FUNCTION_NAME(result: String) {")
+            appendLine("private fun $CHECK_BOX_RESULT_FUNCTION_NAME(result: Any?) {")
             appendLine("    if (result != \"OK\") throw AssertionError(\"Test failed with: \$result. Expected <OK>, actual <\$result>.\")")
             appendLine("}")
             appendLine()
