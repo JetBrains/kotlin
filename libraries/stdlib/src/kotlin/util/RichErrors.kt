@@ -55,10 +55,10 @@ public inline fun <T : NonError?> T.ifError(transform: (RichError) -> Any?): T =
  *
  * In future releases, interactions between rich errors and exceptions may become enhanced.
  * Specifically, it may become possible to associate a specific exception type to a rich error:
- * for example, the throwable representation of `error class Null` could be the `NullPointerException`.
+ * for example, the throwable representation of `error class FileNotFound` could be the `FileNotFoundException`.
  * Then, [RichErrorException] would be the exception type associated with rich errors by default.
- * Please visit our issue tracker at https://kotl.in/issue to share your use case
- * for converting rich errors into exceptions.
+ * Please share your use case for converting rich errors into exceptions here:
+ * <https://youtrack.jetbrains.com/issue/KT-92958>.
  */
 @SinceKotlin("2.5")
 @ExperimentalRichErrorApi
