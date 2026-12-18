@@ -16,8 +16,8 @@ The JavaScript files generated from the test files are located in the following 
 
 The box tests of `js/js.translator/testData/box`, `compiler/testData/codegen/box`, `compiler/testData/codegen/boxInline`,
 `compiler/testData/codegen/boxWasmJsInterop` and `compiler/testData/klib/syntheticAccessors` with ES5 as the target are run
-in batches: every test is compiled into a KLIB of its own, and the KLIBs of a batch of tests are linked into one executable,
-which calls `box()` of each of them
+in batches, and so are those of `compiler/testData/codegen/box` with ES6 as the target: every test is compiled into a KLIB
+of its own, and the KLIBs of a batch of tests are linked into one executable, which calls `box()` of each of them
 (see "Grouped tests" in [compiler/test-infrastructure/ReadMe.md](../../compiler/test-infrastructure/ReadMe.md#grouped-tests)).
 So such a test has no JS file of its own:
 - The JS of a batch is located in the directory of the first test of the batch, as `<first test>-launcher_v5.js`.

@@ -36,8 +36,10 @@ import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCo
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
+import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.ES6_MODE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
+import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.USE_CONST_AND_LET_FOR_VARIABLES
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.grouping.AbstractTwoStageKotlinCompilerJsTest
@@ -164,9 +166,11 @@ private class NonIncrementalFirstStageStateReleaser(testServices: TestServices) 
 abstract class AbstractJsCodegenBoxTest(
     testGroupOutputDirPrefix: String = "codegen/box/",
     pathToTestDir: String = "compiler/testData/codegen/box",
+    targetBackend: TargetBackend = TargetBackend.JS_IR,
 ) : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = pathToTestDir,
     testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    targetBackend = targetBackend,
 ) {
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         super.configure(this)
@@ -189,6 +193,56 @@ abstract class AbstractJsCodegenBoxWithInlineAnonymousFunctionsTest(
                 +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
             }
         }
+    }
+}
+
+abstract class AbstractJsES6CodegenBoxTest(
+    testGroupOutputDirPrefix: String = "codegen/es6Box/",
+) : AbstractJsCodegenBoxTest(
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    pathToTestDir = "compiler/testData/codegen/box/",
+    targetBackend = TargetBackend.JS_IR_ES6,
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useEs6()
+    }
+}
+
+abstract class AbstractJsES6CodegenBoxWithInlineAnonymousFunctionsTest : AbstractJsES6CodegenBoxTest(
+    testGroupOutputDirPrefix = "codegen/es6BoxWithInlineAnonymousFunctions/",
+) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
+abstract class AbstractJsES6WithConstLetCodegenBoxTest : AbstractJsES6CodegenBoxTest(
+    testGroupOutputDirPrefix = "codegen/es6WithConstLet/",
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useConstLet()
+    }
+}
+
+private fun TwoStageTestConfigurationBuilder.useEs6() = commonConfiguration {
+    defaultDirectives {
+        +ES6_MODE
+    }
+}
+
+private fun TwoStageTestConfigurationBuilder.useConstLet() = commonConfiguration {
+    defaultDirectives {
+        +USE_CONST_AND_LET_FOR_VARIABLES
     }
 }
 
