@@ -6,8 +6,8 @@
 package org.jetbrains.kotlin.backend.konan.driver.utilities
 
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
-import org.jetbrains.kotlin.backend.konan.CacheSupport
-import org.jetbrains.kotlin.backend.konan.CachedLibraries
+import org.jetbrains.kotlin.backend.konan.cache.CacheSupport
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.NativeSecondStageCompilationConfig
 import org.jetbrains.kotlin.backend.konan.serialization.PartialCacheInfo
 import org.jetbrains.kotlin.konan.TempFiles
@@ -18,11 +18,13 @@ import kotlin.io.path.pathString
 
 internal fun createTempFiles(config: NativeSecondStageCompilationConfig, cacheInfo: PartialCacheInfo?): TempFiles {
     val pathToTempDir = config.configuration.temporaryFilesDir?.let {
-        val singleFileStrategy = cacheInfo?.strategy as? CacheDeserializationStrategy.SingleFile
-        if (singleFileStrategy == null)
-            it
-        else Path(it, CachedLibraries.getPerFileCachedLibraryName(cacheInfo.klib),
-                CacheSupport.cacheFileId(singleFileStrategy.fqName, singleFileStrategy.filePath)).pathString
+        when (val strategy = cacheInfo?.strategy) {
+            is CacheDeserializationStrategy.SingleFile ->
+                Path(it, CachedLibraries.getPerFileCachedLibraryName(cacheInfo.klib),
+                        CacheSupport.cacheFileId(strategy.fqName, strategy.filePath)).pathString
+            null -> it
+            else -> Path(it, CachedLibraries.getCachedLibraryName(cacheInfo.klib)).pathString
+        }
     }
     return TempFiles(pathToTempDir)
 }

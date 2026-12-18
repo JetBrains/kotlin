@@ -9,6 +9,8 @@ import com.google.common.base.StandardSystemProperty
 import org.jetbrains.kotlin.analyzer.CompilationErrorException
 import llvm.LLVMRelocMode
 import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageDiagnostics
+import org.jetbrains.kotlin.backend.konan.cache.CacheSupport
+import org.jetbrains.kotlin.backend.konan.cache.CachedLibraries
 import org.jetbrains.kotlin.backend.konan.ir.BridgesPolicy
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
