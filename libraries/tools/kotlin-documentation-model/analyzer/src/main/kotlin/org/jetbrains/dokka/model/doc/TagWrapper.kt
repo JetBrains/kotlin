@@ -24,13 +24,7 @@ internal data class Author(override val root: DocTag) : TagWrapper()
 internal data class Version(override val root: DocTag) : TagWrapper()
 internal data class Since(override val root: DocTag) : TagWrapper()
 internal data class See(override val root: DocTag, override val name: String, val address: DRI?) : NamedTagWrapper()
-internal data class Param(override val root: DocTag, override val name: String, val address: DRI? = null) : NamedTagWrapper() {
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(root: DocTag, name: String) : this(root, name, null)
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(root: DocTag, name: String = this.name): Param = Param(root, name, address = null)
-}
+internal data class Param(override val root: DocTag, override val name: String, val address: DRI? = null) : NamedTagWrapper()
 internal data class Return(override val root: DocTag) : TagWrapper()
 internal data class Receiver(override val root: DocTag) : TagWrapper()
 internal data class Constructor(override val root: DocTag) : TagWrapper()
