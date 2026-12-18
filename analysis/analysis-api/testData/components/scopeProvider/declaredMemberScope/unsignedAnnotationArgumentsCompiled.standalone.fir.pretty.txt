@@ -6,6 +6,9 @@ fun nested(): @test.NestedAnno(single = test/TypeAnno(b = 1u, , s = 2u, , i = 3u
 
 fun typeArgument(): kotlin.collections.List<@test.TypeAnno(b = 255u, s = 65535u, i = 4294967295u, l = 18446744073709551615uL) kotlin.String>
 
+@test.DeclAnno(b = 255u, s = 65535u, i = 4294967295u, l = 18446744073709551615uL)
+fun declAnnotated()
+
 val property: @test.TypeAnno(b = 1u, s = 2u, i = 3u, l = 4uL) kotlin.String
 
 val propertyWithDefaults: @test.AnnoWithDefaults kotlin.Int

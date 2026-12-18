@@ -1,3 +1,45 @@
+Declarations.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class Declarations @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L) public constructor(@Unsigned(ub = -1, us = -1, ui = -1, ul = -1L) constructorProperty: kotlin.Int) {
+      @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      public final val constructorProperty: kotlin.Int /* compiled code */
+
+      @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      public final val property: kotlin.Int /* compiled code */
+
+      @field:Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      public final val field: kotlin.Int /* compiled code */
+
+      @delegate:Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      public final val delegated: kotlin.Int by COMPILED_CODE
+          public final get() { /* compiled code */ }
+
+      public final var accessors: kotlin.Int /* compiled code */
+          @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+          public final get
+          @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+          public final set
+
+      @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      public final fun function(@Unsigned(ub = -1, us = -1, ui = -1, ul = -1L) parameter: kotlin.Int): kotlin.Unit { /* compiled code */ }
+
+      public final fun @receiver:Unsigned(ub = -1, us = -1, ui = -1, ul = -1L) kotlin.Int.extension(): kotlin.Unit { /* compiled code */ }
+
+      context(@Unsigned(ub = -1, us = -1, ui = -1, ul = -1L) contextParameter: kotlin.String)
+      public final fun withContextParameter(): kotlin.Unit { /* compiled code */ }
+  }
+
+EnumEntries.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final enum class EnumEntries private constructor() : kotlin.Enum<EnumEntries> {
+      @Unsigned(ub = -1, us = -1, ui = -1, ul = -1L)
+      ENTRY;
+  }
+
 Unsigned.class:
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available

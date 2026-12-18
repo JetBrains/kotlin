@@ -1,0 +1,19 @@
+Anno.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final annotation class Anno public constructor() : kotlin.Annotation {
+  }
+
+ExposedResult.class:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final class ExposedResult public constructor() {
+      @kotlin.jvm.JvmExposeBoxed(jvmName = "")
+      public final fun consume(result: kotlin.Result<kotlin.String>?): kotlin.String { /* compiled code */ }
+
+      @Anno
+      @kotlin.jvm.JvmExposeBoxed(jvmName = "")
+      public final fun consumeAnnotated(result: kotlin.Result<kotlin.String>?): kotlin.String { /* compiled code */ }
+  }

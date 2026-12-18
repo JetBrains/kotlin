@@ -1614,6 +1614,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
     }
 
     @Test
+    @TestMetadata("jvmExposeBoxedFromLibrary.kt")
+    public void testJvmExposeBoxedFromLibrary() {
+      run("jvmExposeBoxedFromLibrary.kt");
+    }
+
+    @Test
     @TestMetadata("lambda.kt")
     public void testLambda() {
       run("lambda.kt");
@@ -2372,6 +2378,12 @@ public class PsiParsingTestGenerated extends AbstractPsiParsingTest {
       @TestMetadata("unsignedLiterals.kt")
       public void testUnsignedLiterals() {
         run("unsignedLiterals.kt");
+      }
+
+      @Test
+      @TestMetadata("unsignedLiteralsWithoutAnnotationsInMetadata.kt")
+      public void testUnsignedLiteralsWithoutAnnotationsInMetadata() {
+        run("unsignedLiteralsWithoutAnnotationsInMetadata.kt");
       }
     }
   }

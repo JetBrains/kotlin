@@ -35,6 +35,12 @@ public class SymbolLightClassesByPsiForSourceTestGenerated extends AbstractSymbo
   }
 
   @Test
+  @TestMetadata("annotatedInlineClass.kt")
+  public void testAnnotatedInlineClass() {
+    run("annotatedInlineClass.kt");
+  }
+
+  @Test
   @TestMetadata("annotationInAnnotationParameters.kt")
   public void testAnnotationInAnnotationParameters() {
     run("annotationInAnnotationParameters.kt");
