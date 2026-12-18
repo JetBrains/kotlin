@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir.api
 
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.low.level.api.fir.LLResolutionFacadeService
@@ -84,13 +85,13 @@ fun PsiClass.resolveToFirSymbol(resolutionFacade: LLResolutionFacade): FirRegula
     resolutionFacade.resolveToFirSymbol(this)
 
 /**
- * Returns a sequence of diagnostics which the compiler reports on the given [KtElement], and, if [isRecursive] is `true`, on all its
- * children as well (which is the default).
+ * Returns a sequence of diagnostics which the compiler reports on the given [PsiElement], and, if [isRecursive] is `true`, on all its
+ * children as well (which is the default). The sequence is empty if the element is not inside a [KtFile].
  *
  * This operation could be performance affective because it create FIleStructureElement and resolve non-local declaration into BODY phase
  */
 @KaImplementationDetail
-fun KtElement.diagnostics(
+fun PsiElement.diagnostics(
     resolutionFacade: LLResolutionFacade,
     filter: DiagnosticCheckerFilter,
     isRecursive: Boolean = true,
