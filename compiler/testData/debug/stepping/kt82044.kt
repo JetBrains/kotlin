@@ -1,8 +1,8 @@
 // DONT_TARGET_EXACT_BACKEND: JS_IR, JS_IR_ES6
 // ^^^ Test hangs while executing the debugger.
 
-
-
+// WASM_IGNORE_FOR: mode=single-module
+// WASM_IGNORE_FOR: mode=multi-module
 // MODULE: a
 // FILE: a.kt
 

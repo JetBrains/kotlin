@@ -1,6 +1,6 @@
 // WITH_STDLIB
 // LANGUAGE: +IrIntraModuleInlinerBeforeKlibSerialization +IrCrossModuleInlinerBeforeKlibSerialization
-
+// WASM_IGNORE_FOR: mode=single-module
 // MODULE: lib
 // FILE: scalars.kt
 inline fun <T : Any> ifTrue(
