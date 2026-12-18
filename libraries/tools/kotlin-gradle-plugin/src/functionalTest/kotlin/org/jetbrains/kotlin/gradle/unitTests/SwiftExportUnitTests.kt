@@ -18,11 +18,9 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.FATAL
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.AppleTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.appleTarget
@@ -877,7 +875,7 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.resolveSwiftExportedModules { project.reportDiagnostic(it) }
+        val actualModules = swiftExportTask.resolveSwiftExportedModules(project.recordingExecutionTimeDiagnosticReporter(mutableListOf()))
 
         assertEquals(
             setOf(SwiftExportModuleForAssertion("LibCore", "lib.core", true)),
@@ -986,11 +984,10 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         project.assertResolvingSwiftModulesFailsWith(
-            KotlinToolingDiagnostics.SwiftExportInvalidModuleName(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleNameAtExecution(
                 "1subproject",
                 ":1subproject",
                 "swiftExport { export(...) { moduleName = ... } }",
-                FATAL,
             )
         )
     }
@@ -1020,10 +1017,12 @@ class SwiftExportUnitTests {
         projectDependency.evaluate()
 
         val swiftExportTask = project.tasks.withType(SwiftExportTask::class.java).single()
-        val actualModules = swiftExportTask.resolveSwiftExportedModules { project.reportDiagnostic(it) }
+        val executionTimeDiagnostics = mutableListOf<ExecutionTimeDiagnostic>()
+        val actualModules = swiftExportTask.resolveSwiftExportedModules(project.recordingExecutionTimeDiagnosticReporter(executionTimeDiagnostics))
 
         assertEquals(listOf("Subproject"), actualModules.map { it.moduleName })
         project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportInvalidModuleName)
+        executionTimeDiagnostics.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportInvalidModuleNameAtExecution)
     }
 
     @Test
@@ -1607,21 +1606,24 @@ private fun ProjectInternal.subProject(
 
 /**
  * Module resolution diagnostics are reported while the Swift Export task runs, so they must be FATAL to fail the build.
- * They are routed into the project collector here to stay observable after the throw.
+ * They are recorded here to stay observable after the throw.
  */
-private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ToolingDiagnosticFactory) =
-    assertResolvingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ToolingDiagnosticFactory<*>) =
+    assertResolvingSwiftModulesFails { it.assertContainsDiagnostic(diagnostic) }
 
-private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ToolingDiagnostic) =
-    assertResolvingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+private fun ProjectInternal.assertResolvingSwiftModulesFailsWith(diagnostic: ExecutionTimeDiagnostic) =
+    assertResolvingSwiftModulesFails { it.assertContainsDiagnostic(diagnostic) }
 
-private fun ProjectInternal.assertResolvingSwiftModulesFails(assertDiagnostic: ProjectInternal.() -> Unit) {
+private fun ProjectInternal.assertResolvingSwiftModulesFails(assertDiagnostic: (List<ExecutionTimeDiagnostic>) -> Unit) {
     val swiftExportTask = tasks.withType(SwiftExportTask::class.java).single()
-    val thrown = assertFails { swiftExportTask.resolveSwiftExportedModules { reportDiagnostic(it) } }
+    val executionTimeDiagnostics = mutableListOf<ExecutionTimeDiagnostic>()
+    val thrown = assertFails {
+        swiftExportTask.resolveSwiftExportedModules(recordingExecutionTimeDiagnosticReporter(executionTimeDiagnostics))
+    }
     if (thrown.allCauses.none { it is InvalidUserCodeException }) {
         fail("Expected an InvalidUserCodeException in the cause chain, but got:\n${thrown.stackTraceToString()}")
     }
-    assertDiagnostic()
+    assertDiagnostic(executionTimeDiagnostics)
 }
 
 private fun List<SwiftExportedModule>.toModulesForAssertion() = mapToSetOrEmpty { module ->

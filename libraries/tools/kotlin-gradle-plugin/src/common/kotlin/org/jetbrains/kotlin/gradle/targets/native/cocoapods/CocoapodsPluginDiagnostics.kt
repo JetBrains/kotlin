@@ -6,14 +6,14 @@
 package org.jetbrains.kotlin.gradle.targets.native.cocoapods
 
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ConfigurationTimeDiagnosticFactory
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.DiagnosticGroup
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.*
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
 import java.net.URI
 
 internal object CocoapodsPluginDiagnostics {
 
-    object DeprecatedPropertiesUsed : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
+    object DeprecatedPropertiesUsed : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke(usedDeprecatedProperties: List<String>) = build {
             title("Deprecated Properties Used")
                 .description {
@@ -29,7 +29,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object LinkOnlyUsedWithStaticFramework : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+    object LinkOnlyUsedWithStaticFramework : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(podName: String) = build {
             title("Link-Only Option Ignored")
                 .description {
@@ -44,7 +44,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object UnsupportedOs : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
+    object UnsupportedOs : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke() = build {
             title("Unsupported Operating System")
                 .description {
@@ -56,7 +56,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object InteropBindingSelfDependency : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
+    object InteropBindingSelfDependency : ConfigurationTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(podName: String) = build {
             title("Self-Referential Interop-Binding Dependency")
                 .description {
@@ -68,7 +68,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object InteropBindingUnknownDependency : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
+    object InteropBindingUnknownDependency : ConfigurationTimeDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke(podName: String, dependencyName: String) = build {
             title("Unknown Interop-Binding Dependency")
                 .description {
@@ -80,7 +80,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object SwiftPMMigrationSuggested : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
+    object SwiftPMMigrationSuggested : ConfigurationTimeDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke() = build {
             title("CocoaPods Plugin: Consider Migrating to Swift Package Manager")
                 .description {
@@ -102,7 +102,7 @@ internal object CocoapodsPluginDiagnostics {
         }
     }
 
-    object EmbedAndSignUsedWithPodDependencies : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
+    object EmbedAndSignUsedWithPodDependencies : ConfigurationTimeDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Misconfiguration) {
         operator fun invoke() = build {
             title("Incompatible 'embedAndSign' Task with CocoaPods Dependencies")
                 .description {

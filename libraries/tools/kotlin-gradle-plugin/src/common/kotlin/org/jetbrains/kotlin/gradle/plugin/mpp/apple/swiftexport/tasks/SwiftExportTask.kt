@@ -19,7 +19,7 @@ import org.gradle.api.provider.SetProperty
 import org.gradle.api.tasks.*
 import org.gradle.work.NormalizeLineEndings
 import org.gradle.workers.WorkerExecutor
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.internal.KotlinProjectSharedDataProvider
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportAction
@@ -320,7 +320,7 @@ internal abstract class SwiftExportTask @Inject constructor(
      * observe resolution diagnostics through the regular collector.
      */
     internal fun resolveSwiftExportedModules(
-        reportDiagnostic: (ToolingDiagnostic) -> Unit = { this.reportDiagnostic(it) },
+        reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit = { this.reportDiagnostic(it) },
     ): List<SwiftExportedModule> = collectModules(
         exportConfiguration = exportConfiguration.get(),
         apiConfiguration = apiConfiguration.orNull,

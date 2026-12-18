@@ -8,8 +8,8 @@ package org.jetbrains.kotlin.compilerRunner.btapi.arguments
 import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 
 /**
  * Applies the arguments of this KGP builder to the BTA operation arguments [builder],
@@ -24,7 +24,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 internal fun KgpCommonToolArgumentsBuilder.applyTo(
     builder: CommonToolArguments.Builder,
     compilerVersion: KotlinReleaseVersion,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ) {
     val unavailableArguments = LinkedHashMap<BtaArgumentId, String>()
     for ((id, value) in typedValues) {
