@@ -10,20 +10,16 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileSystemItem
 import com.intellij.psi.PsiJavaFile
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.asDebugString
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaBuiltinsModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaLibraryModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaNotUnderContentRootModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.allDirectDependencies
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
-import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
-import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.factory.LLFirBuiltinsSessionFactory
 import org.jetbrains.kotlin.analysis.project.structure.builder.KaModuleContainer
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KaNotUnderContentRootModuleImpl
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory.findJvmRootsForJavaFiles
 import org.jetbrains.kotlin.platform.TargetPlatform
-import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 
 internal class KotlinStandaloneProjectStructureProvider(
@@ -40,11 +36,6 @@ internal class KotlinStandaloneProjectStructureProvider(
         )
     }
 
-    private val builtinsModule: KaBuiltinsModule by lazy {
-        @OptIn(LLFirInternals::class)
-        LLFirBuiltinsSessionFactory.getInstance(project).getBuiltinsSession(platform).ktModule as KaBuiltinsModule
-    }
-
     override fun getNotUnderContentRootModule(project: Project): KaNotUnderContentRootModule {
         return ktNotUnderContentRootModuleWithoutPsiFile
     }
@@ -53,22 +44,14 @@ internal class KotlinStandaloneProjectStructureProvider(
         val containingFile = element.containingFile
             ?: return ktNotUnderContentRootModuleWithoutPsiFile
 
-        val virtualFile = containingFile.virtualFile
-        if (
-            virtualFile != null &&
-            virtualFile.extension == BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION &&
-            virtualFile in builtinsModule.contentScope
-        ) {
-            return builtinsModule
-        }
+        findBuiltinsModule(containingFile, useSiteModule, platform)?.let { return it }
 
         computeSpecialModule(containingFile)?.let { return it }
 
-        if (virtualFile == null) {
-            throw KotlinExceptionWithAttachments("Cannot find a KaModule for a non-physical file")
+        val virtualFile = containingFile.virtualFile
+            ?: throw KotlinExceptionWithAttachments("Cannot find a KaModule for a non-physical file")
                 .withPsiAttachment("containingFile", containingFile)
                 .withAttachment("useSiteModule", useSiteModule?.asDebugString())
-        }
 
         return allModules
             .firstOrNull { module -> virtualFile in module.contentScope }
