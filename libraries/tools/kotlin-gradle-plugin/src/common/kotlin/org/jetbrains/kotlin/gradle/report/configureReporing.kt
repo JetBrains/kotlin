@@ -66,7 +66,14 @@ internal fun reportingSettings(project: Project): ReportingSettings {
         val user = properties.buildReportHttpUser
         val includeGitBranchName = properties.buildReportHttpIncludeGitBranchName
         val useExecutor = properties.buildReportHttpUseExecutor
-        HttpReportSettings(url, password, user, properties.buildReportHttpVerboseEnvironment, includeGitBranchName, useExecutor)
+        HttpReportSettings(
+            url = url,
+            user = user,
+            password = password,
+            verboseEnvironment = properties.buildReportHttpVerboseEnvironment,
+            includeGitBranchName = includeGitBranchName,
+            useExecutorForHttpReport = useExecutor,
+        )
     } else {
         null
     }
