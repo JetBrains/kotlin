@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.getClass
 import org.jetbrains.kotlin.ir.types.getPrimitiveType
 import org.jetbrains.kotlin.ir.types.isNumber
 import org.jetbrains.kotlin.ir.types.isStringClassType
@@ -109,7 +110,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
-    WHEN_BLOCK(MappedEnumWhenLowering::class.java),
+
+    /** Duplicates which `when` expressions [MappedEnumWhenLowering] changes: the ones whose subject has an enum type. */
+    ENUM_WHEN(MappedEnumWhenLowering::class.java),
     INTRODUCED_AT_PARAMETER(JvmVersionOverloadsLowering::class.java),
     LOCAL_DELEGATED_PROPERTY(PropertyReferenceLowering::class.java),
     STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java, JvmStringConcatenationLowering::class.java),
@@ -289,9 +292,11 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
 
     override fun visitBlock(expression: IrBlock) {
         if (expression.origin == IrStatementOrigin.OBJECT_LITERAL) triggers += LoweringTrigger.OBJECT_LITERAL
-        if (expression.origin == IrStatementOrigin.WHEN) triggers += LoweringTrigger.WHEN_BLOCK
-        if (expression.origin == IrStatementOrigin.FOR_LOOP) triggers += LoweringTrigger.FOR_LOOP
         if (expression is IrReturnableBlock) triggers += LoweringTrigger.RETURNABLE_BLOCK
+        when (expression.origin) {
+            IrStatementOrigin.FOR_LOOP -> triggers += LoweringTrigger.FOR_LOOP
+            IrStatementOrigin.WHEN -> if (expression.isWhenWithEnumSubject()) triggers += LoweringTrigger.ENUM_WHEN
+        }
         super.visitBlock(expression)
     }
 
@@ -467,6 +472,12 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
                 }
             }
         }
+
+    private fun IrBlock.isWhenWithEnumSubject(): Boolean {
+        if (statements.size != 2 || statements[1] !is IrWhen) return false
+        val subject = statements[0] as? IrVariable ?: return false
+        return subject.type.getClass()?.kind == ClassKind.ENUM_CLASS
+    }
 
     private fun IrSimpleFunction.mayInheritInterfaceImplementation(): Boolean =
         name == CLONE_NAME || !isMethodOfAny() && overriddenSymbols.any {
