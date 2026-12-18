@@ -433,7 +433,7 @@ include(
     ":gradle:documentation",
     ":gradle:gradle-warnings-detector",
     ":gradle:kotlin-compiler-args-properties",
-    ":libraries:tools:gradle:fus-statistics-gradle-plugin",
+    ":gradle:fus-statistics-gradle-plugin",
     ":kotlin-tooling-metadata",
     ":kotlin-tooling-core",
     ":kotlin-ic-event-report",
@@ -972,6 +972,7 @@ project(":gradle:android-test-fixes").projectDir = File("$rootDir/build-tools/gr
 project(":gradle:documentation").projectDir = File("$rootDir/build-tools/gradle/documentation")
 project(":gradle:gradle-warnings-detector").projectDir = File("$rootDir/build-tools/gradle/tests/gradle-warnings-detector")
 project(":gradle:kotlin-compiler-args-properties").projectDir = File("$rootDir/build-tools/gradle/tests/kotlin-compiler-args-properties")
+project(":gradle:fus-statistics-gradle-plugin").projectDir = File("$rootDir/build-tools/gradle/fus-statistics-gradle-plugin")
 project(":kotlin-tooling-metadata").projectDir = File("$rootDir/libraries/tools/kotlin-tooling-metadata")
 project(":kotlin-tooling-core").projectDir = File("$rootDir/libraries/tools/kotlin-tooling-core")
 project(":kotlin-ic-event-report").projectDir = File("$rootDir/libraries/tools/kotlin-ic-event-report")
