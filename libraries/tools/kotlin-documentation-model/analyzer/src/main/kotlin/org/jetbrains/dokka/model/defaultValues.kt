@@ -11,10 +11,6 @@ internal class DefaultValue(
     val expression: SourceSetDependent<Expression>
 ): ExtraProperty<Documentable> {
 
-    @Deprecated("Use `expression` property that depends on source set", ReplaceWith("this.expression.values.first()"))
-    val value: Expression
-        get() = expression.values.first()
-
     companion object : ExtraProperty.Key<Documentable, DefaultValue> {
         override fun mergeStrategyFor(left: DefaultValue, right: DefaultValue): MergeStrategy<Documentable> =
             MergeStrategy.Replace(DefaultValue(left.expression + right.expression))

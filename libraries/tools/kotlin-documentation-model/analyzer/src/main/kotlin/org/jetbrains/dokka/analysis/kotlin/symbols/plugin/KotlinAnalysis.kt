@@ -30,7 +30,6 @@ import org.jetbrains.kotlin.platform.wasm.WasmPlatforms
 import java.io.File
 
 internal fun Platform.toTargetPlatform() = when (this) {
-    @Suppress("DEPRECATION") Platform.wasm -> WasmPlatforms.unspecifiedWasmPlatform
     Platform.wasmJs -> WasmPlatforms.wasmJs
     Platform.wasmWasi -> WasmPlatforms.wasmWasi
     Platform.js -> JsPlatforms.defaultJsPlatform
