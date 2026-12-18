@@ -33,7 +33,7 @@ fun test() {
     val wrongBuilder: Parent.ParentBuilder<<!UPPER_BOUND_VIOLATED!>String<!>, *>? = null
 
     // The implementation of the builder is private, as in Lombok.
-    Parent.<!CANNOT_INFER_PARAMETER_TYPE, CANNOT_INFER_PARAMETER_TYPE, INVISIBLE_REFERENCE!>ParentBuilderImpl<!>()
+    Parent.<!INVISIBLE_REFERENCE!>ParentBuilderImpl<!>()
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, functionDeclaration, integerLiteral, localProperty, nullableType,

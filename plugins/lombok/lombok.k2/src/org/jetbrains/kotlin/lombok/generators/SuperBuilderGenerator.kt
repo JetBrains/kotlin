@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirResolvePhase
 import org.jetbrains.kotlin.fir.declarations.builder.FirRegularClassBuilder
 import org.jetbrains.kotlin.fir.declarations.builder.buildTypeParameter
+import org.jetbrains.kotlin.fir.declarations.toPluginKey
 import org.jetbrains.kotlin.fir.declarations.utils.isClass
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.diagnostics.ConeSimpleDiagnostic
@@ -42,7 +43,6 @@ import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRef
 import org.jetbrains.kotlin.fir.types.builder.buildResolvedTypeRef
 import org.jetbrains.kotlin.lombok.LombokNames
-import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.Builder
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
@@ -105,7 +105,11 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
     }
 
     override fun getBuilderType(builderSymbol: FirClassSymbol<*>): ConeKotlinType? {
-        return builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - BUILDER_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
+        return if (builderSymbol.origin.toPluginKey<BuilderGeneratorKey>()?.type is BuilderDeclarationType.Class.BuilderImpl) {
+            builderSymbol.resolvedSuperTypeRefs[0].coneType.typeArguments.lastOrNull() as? ConeKotlinType
+        } else {
+            builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - BUILDER_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
+        }
     }
 
     override fun shouldSkipClass(classSymbol: FirClassSymbol<*>): Boolean {
@@ -138,9 +142,11 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         // Don't care about manually written builder classes without specified type parameters
         // Because they are anyway incorrect, Lombok reports Java errors on them and doesn't generate corresponding code
         val builderType = getBuilderType(builderSymbol) ?: return
-        val classType =
+        val classType = (if (builderSymbol.origin.toPluginKey<BuilderGeneratorKey>()?.type is BuilderDeclarationType.Class.BuilderImpl) {
+            builderSymbol.resolvedSuperTypeRefs[0].coneType.typeArguments.let { it.getOrNull(it.size - 2) } as? ConeKotlinType
+        } else {
             builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - CLASS_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
-                ?: return
+        }) ?: return
 
         addFunctionIfNotClashingWithSources(SELF, existingFunctionNames, allowGeneratedClash = false) {
             builderSymbol.createJavaOrKotlinMemberFunction(
@@ -180,15 +186,26 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         context: NestedClassGenerationContext,
         isImplementation: Boolean,
     ) {
-        val classTypeParameterSymbol = FirTypeParameterSymbol()
-        val builderTypeParameterSymbol = FirTypeParameterSymbol()
         val builderTypeArguments = typeParameters.map { it.toConeType() as ConeTypeProjection }.toTypedArray()
-        val key = if (isImplementation) {
-            BuilderGeneratorKey(BuilderDeclarationType.Class.BuilderImpl)
-        } else {
-            BuilderGeneratorKey(BuilderDeclarationType.Class.Builder)
+        if (isImplementation) {
+            // `ThisClassBuilderImpl` always extends `ThisClassBuilder` of the same entity
+            val builderName = identifier(builderSymbol.name.asString().removeSuffix("Impl"))
+            val builderClassSymbol = classSymbol.existingBuilder(builderName)
+                ?: builderClassesCache.getValue(BuilderKey(classSymbol, builderName), context)
+            superTypeRefs += builderClassSymbol?.constructType(
+                typeArguments = arrayOf(
+                    *builderTypeArguments,
+                    classSymbol.constructType(builderTypeArguments),
+                    builderSymbol.constructType(builderTypeArguments),
+                )
+            )?.toFirResolvedTypeRef() ?: session.builtinTypes.anyType
+            return
         }
 
+        // C & B type parameters are for API builder class only
+        val classTypeParameterSymbol = FirTypeParameterSymbol()
+        val builderTypeParameterSymbol = FirTypeParameterSymbol()
+        val key = BuilderGeneratorKey(BuilderDeclarationType.Class.Builder)
         typeParameters += buildTypeParameter {
             moduleData = session.moduleData
             origin = FirDeclarationOrigin.Java.Plugin(key)
@@ -220,21 +237,6 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                     )
                 )
             }
-        }
-
-        if (isImplementation) {
-            // `ThisClassBuilderImpl` always extends `ThisClassBuilder` of the same entity
-            val builderName = identifier(builderSymbol.name.asString().removeSuffix("Impl"))
-            val builderClassSymbol = classSymbol.existingBuilder(builderName)
-                ?: builderClassesCache.getValue(BuilderKey(classSymbol, builderName), context)
-            superTypeRefs += builderClassSymbol?.constructType(
-                typeArguments = arrayOf(
-                    *builderTypeArguments,
-                    classTypeParameterSymbol.defaultType,
-                    builderTypeParameterSymbol.defaultType,
-                )
-            )?.toFirResolvedTypeRef() ?: session.builtinTypes.anyType
-            return
         }
 
         val superTypeRef = classSymbol.resolvedSuperTypeRefs.firstNotNullOfOrNull { superTypeRef ->

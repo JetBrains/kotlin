@@ -1053,8 +1053,7 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
         }
 
     private fun IrBlockBodyBuilder.buildSelf(declaration: IrSimpleFunction) {
-        val builderClass = declaration.parent as IrClass
         val thisParameter = declaration.dispatchReceiverParameter!!
-        +irReturn(irGet(thisParameter).implicitCastTo(builderClass.typeParameters[1].defaultType))
+        +irReturn(irGet(thisParameter))
     }
 }
