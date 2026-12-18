@@ -54,19 +54,21 @@ object Snapshots : TemplateGroupBase() {
         """
         if (this is Collection) {
             val sizeHint = this.size
-            if (sizeHint == 0) return emptyList()
-            @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
-            return if (sizeHint <= 1) {
-                val array = (this as java.util.Collection<T>).toArray()
-                array.let { array ->
-                    when (array.size) {
-                        0 -> emptyList()
-                        1 -> listOf(array[0])
-                        else -> (array.copyOf()).asList()
-                    }
-                } as List<T>
-            } else {
-                this.toMutableList()
+            return when (sizeHint) {
+                0 -> emptyList()
+                1 -> if (this is ArrayList) {
+                    listOf(this[0])
+                } else @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN") {
+                    val array = (this as java.util.Collection<T>).toArray()
+                    array.let { array ->
+                        when (array.size) {
+                            0 -> emptyList()
+                            1 -> listOf(array[0])
+                            else -> (array.copyOf()).asList()
+                        }
+                    } as List<T>
+                }
+                else -> this.toMutableList()
             }
         }
         return this.toMutableList().optimizeReadOnlyList()
