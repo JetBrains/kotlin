@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.*
+import org.jetbrains.kotlin.fir.builder.buildFunctionTypeParameterCopy
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.builder.buildArgumentList
@@ -33,9 +34,13 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.*
+import org.jetbrains.kotlin.fir.types.builder.buildErrorTypeRefCopy
+import org.jetbrains.kotlin.fir.types.builder.buildFunctionTypeRefCopy
+import org.jetbrains.kotlin.fir.types.builder.buildIntersectionTypeRefCopy
 import org.jetbrains.kotlin.fir.types.builder.buildPlaceholderProjection
 import org.jetbrains.kotlin.fir.types.builder.buildStarProjection
 import org.jetbrains.kotlin.fir.types.builder.buildTypeProjectionWithVariance
+import org.jetbrains.kotlin.fir.types.builder.buildUnionTypeRefCopy
 import org.jetbrains.kotlin.fir.types.builder.buildUserTypeRef
 import org.jetbrains.kotlin.fir.types.impl.FirQualifierPartImpl
 import org.jetbrains.kotlin.fir.types.impl.FirTypeArgumentListImpl
@@ -704,12 +709,45 @@ abstract class AbstractFirSpecificAnnotationResolveTransformer(
         }
     }
 
-    // TODO: KT-91908 also copy function, union and intersection type refs
+    /**
+     * Copies [original] for a speculative resolution that mustn't write into it: user, function, union and intersection type refs,
+     * and error type refs with their partially resolved type refs, are copied at any depth of its type arguments. Other type refs
+     * and the annotation calls on type refs are shared with [original], so resolving them still changes it.
+     */
     private fun createDeepCopyOfTypeRef(original: FirUserTypeRef): FirUserTypeRef = buildUserTypeRef {
         source = original.source
         isMarkedNullable = original.isMarkedNullable
+        // TODO: KT-93000 copy annotations on type arguments
         annotations.addAll(original.annotations)
         original.qualifier.mapTo(qualifier) { it.createDeepCopy() }
+    }
+
+    private fun FirTypeRef.createDeepCopy(): FirTypeRef = when (val original = this) {
+        is FirUserTypeRef -> createDeepCopyOfTypeRef(original)
+        is FirFunctionTypeRef -> buildFunctionTypeRefCopy(original) {
+            receiverTypeRef = original.receiverTypeRef?.createDeepCopy()
+            parameters.clear()
+            original.parameters.mapTo(parameters) { it.createDeepCopy() }
+            returnTypeRef = original.returnTypeRef.createDeepCopy()
+            contextParameters.clear()
+            original.contextParameters.mapTo(contextParameters) { it.createDeepCopy() }
+        }
+        is FirUnionTypeRef -> buildUnionTypeRefCopy(original) {
+            types.clear()
+            original.types.mapTo(types) { it.createDeepCopy() }
+        }
+        is FirIntersectionTypeRef -> buildIntersectionTypeRefCopy(original) {
+            leftType = original.leftType.createDeepCopy()
+            rightType = original.rightType.createDeepCopy()
+        }
+        is FirErrorTypeRef -> buildErrorTypeRefCopy(original) {
+            partiallyResolvedTypeRef = original.partiallyResolvedTypeRef?.createDeepCopy()
+        }
+        else -> original
+    }
+
+    private fun FirFunctionTypeParameter.createDeepCopy(): FirFunctionTypeParameter = buildFunctionTypeParameterCopy(this) {
+        returnTypeRef = this@createDeepCopy.returnTypeRef.createDeepCopy()
     }
 
     private fun FirQualifierPart.createDeepCopy(): FirQualifierPart {
@@ -728,10 +766,7 @@ abstract class AbstractFirSpecificAnnotationResolveTransformer(
         return when (val original = this) {
             is FirTypeProjectionWithVariance -> buildTypeProjectionWithVariance {
                 source = original.source
-                typeRef = when (val originalTypeRef = original.typeRef) {
-                    is FirUserTypeRef -> createDeepCopyOfTypeRef(originalTypeRef)
-                    else -> originalTypeRef
-                }
+                typeRef = original.typeRef.createDeepCopy()
                 variance = original.variance
             }
             is FirStarProjection -> buildStarProjection { source = original.source }

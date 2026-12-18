@@ -1,25 +1,25 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // ISSUE: KT-91908
 
 annotation class Deprecated<T>
 
 open class Base(
-    @Deprecated<() -> <!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>> val a: String,
-    @Deprecated<(<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>) -> Unit> val b: String,
-    @Deprecated<<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>.() -> Unit> val c: String,
-    @Deprecated<context(<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>) () -> Unit> val d: String,
-    @Deprecated<List<() -> <!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>>> val e: String,
+    @Deprecated<() -> Nested> val a: String,
+    @Deprecated<(Nested) -> Unit> val b: String,
+    @Deprecated<Nested.() -> Unit> val c: String,
+    @Deprecated<context(Nested) () -> Unit> val d: String,
+    @Deprecated<List<() -> Nested>> val e: String,
 ) {
     class Nested
 }
 
 class Derived(
-    @Deprecated<() -> <!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>> val f: String,
-    @Deprecated<List<() -> <!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>>> val g: String,
+    @Deprecated<() -> Nested> val f: String,
+    @Deprecated<List<() -> Nested>> val g: String,
 ) : Base("", "", "", "", "")
 
 class Generic<T>(
-    @Deprecated<<!INCORRECT_LEFT_COMPONENT_OF_INTERSECTION, INCORRECT_LEFT_COMPONENT_OF_INTERSECTION, INCORRECT_LEFT_COMPONENT_OF_INTERSECTION, INCORRECT_LEFT_COMPONENT_OF_INTERSECTION, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>T<!> & Any> val h: String,
+    @Deprecated<T & Any> val h: String,
 )
 
 /* GENERATED_FIR_TAGS: annotationDeclaration, classDeclaration, functionalType, nestedClass, nullableType,
