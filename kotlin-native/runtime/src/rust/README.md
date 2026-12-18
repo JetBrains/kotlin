@@ -28,7 +28,9 @@ The build property accepts a comma-separated list such as `macos_arm64,ios_arm64
 Install the Rust target libraries for each selected target and build the corresponding
 Kotlin/Native target runtime. The build script maps macOS arm64 and x64, iOS arm64
 and arm64 simulator, and Linux and Android arm64 and x64. These mappings are
-experimental. End-to-end testing so far covers macOS arm64 only.
+experimental. End-to-end tests cover macOS arm64 and a physical arm64 iPhone.
+See the [Compose benchmark](../../tests/rust/ios/README.md) to reproduce the
+[iPhone measurements](../../tests/rust/ios/RESULTS.md) for both runtimes.
 
 The compiler separates automatic caches by runtime. When supplying caches explicitly,
 build a separate set for each runtime. Rebuild the relevant caches after modifying
