@@ -8,10 +8,12 @@ package org.jetbrains.kotlin.gradle.native
 import org.gradle.api.logging.configuration.WarningMode
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
+import org.jetbrains.kotlin.build.report.metrics.*
 import org.jetbrains.kotlin.gradle.apple.SYNTHETIC_IMPORT_TARGET_MAGIC_NAME
 import org.jetbrains.kotlin.gradle.apple.createLocalSwiftPackage
 import org.jetbrains.kotlin.gradle.apple.describeSwiftPackage
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.report.BuildReportType
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.include
@@ -168,6 +170,63 @@ class SwiftExportIT : KGPBaseTest() {
                 )
             }
         }
+    }
+
+    @DisplayName("KT-92036: build report contains Swift Export metrics")
+    @GradleTest
+    fun testSwiftExportBuildMetrics(
+        gradleVersion: GradleVersion,
+        @TempDir testBuildDir: Path,
+    ) {
+        project("empty", gradleVersion, buildOptions = defaultBuildOptions.copy(buildReport = listOf(BuildReportType.JSON))) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "shared"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    iosArm64()
+                    sourceSets.commonMain.get().compileStubSourceWithSourceSetName()
+                }
+            }
+
+            val reportDirectory = projectPath.resolve("report")
+            build(
+                ":embedSwiftExportForXcode",
+                "-Pkotlin.build.report.json.directory=${reportDirectory.absolutePathString()}",
+                environmentVariables = swiftExportEmbedAndSignEnvVariables(testBuildDir)
+            )
+
+            val report = readJsonReport(reportDirectory.getSingleFileInDir())
+            fun metricsOf(taskPath: String): BuildMetrics<BuildTimeMetric, BuildPerformanceMetric> {
+                val record = report.buildOperationRecord.singleOrNull { it.path == taskPath }
+                assertNotNull(record, "No build report record for $taskPath")
+                assertTrue(record.isFromKotlinPlugin, "$taskPath isn't reported as a Kotlin task: ${record.classFqName}")
+                return record.buildMetrics
+            }
+
+            val swiftExport = metricsOf(":iosArm64SwiftExport")
+            assertContains(swiftExport.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_TRANSLATION)
+            val swiftExportMetrics = swiftExport.buildPerformanceMetrics.asMap()
+            assertPositive(swiftExportMetrics[SWIFT_EXPORT_INPUT_MODULES_COUNT], SWIFT_EXPORT_INPUT_MODULES_COUNT)
+            assertPositive(swiftExportMetrics[SWIFT_EXPORT_OUTPUT_MODULES_COUNT], SWIFT_EXPORT_OUTPUT_MODULES_COUNT)
+            assertPositive(swiftExportMetrics[SWIFT_EXPORT_GENERATED_SOURCES_SIZE], SWIFT_EXPORT_GENERATED_SOURCES_SIZE)
+
+            val packageBuildTimes = metricsOf(":iosArm64DebugBuildSPMPackage").buildTimes.buildTimesMapMs().keys
+            assertContains(packageBuildTimes, SWIFT_EXPORT_PACKAGE_BUILD)
+            assertContains(packageBuildTimes, SWIFT_EXPORT_MERGE_LIBRARIES)
+
+            val mergeLibraries = metricsOf(":mergeIosDebugSwiftExportLibraries")
+            assertContains(mergeLibraries.buildTimes.buildTimesMapMs().keys, SWIFT_EXPORT_MERGE_LIBRARIES)
+            assertPositive(mergeLibraries.buildPerformanceMetrics.asMap()[SWIFT_EXPORT_LIBRARY_SIZE], SWIFT_EXPORT_LIBRARY_SIZE)
+        }
+    }
+
+    private fun assertPositive(value: Long?, metric: BuildPerformanceMetric) {
+        assertNotNull(value, "${metric.name} is missing")
+        assertTrue(value > 0, "${metric.name} is $value")
     }
 
     @MustRunOnChangesInSwiftExport
