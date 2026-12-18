@@ -5,13 +5,15 @@
 
 package org.jetbrains.kotlin.ir.inline
 
+import org.jetbrains.kotlin.backend.common.InlineFunctionResolver
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.backend.common.LoweringContext
 import org.jetbrains.kotlin.backend.common.PreSerializationLoweringContext
+import org.jetbrains.kotlin.backend.common.ir.PreSerializationSymbols
 import org.jetbrains.kotlin.backend.common.serialization.NonLinkingIrInlineFunctionDeserializer
 import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSignatureComputer
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.expressions.IrMemberAccessExpression
 import org.jetbrains.kotlin.ir.overrides.isEffectivelyPrivate
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.util.*
@@ -30,22 +32,8 @@ fun IrFunctionSymbol.isConsideredAsPrivateForInlining(): Boolean = this.isBound 
  */
 fun IrFunctionSymbol.isConsideredAsPrivateAndNotLocalForInlining(): Boolean = this.isBound && owner.isEffectivelyPrivate() && !owner.isLocal
 
-enum class InlineMode {
-    PRIVATE_INLINE_FUNCTIONS,
-    INTRA_MODULE_INLINE_FUNCTIONS,
-    ALL_INLINE_FUNCTIONS,
-}
-
-abstract class InlineFunctionResolver() {
-    protected abstract fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction?
-
-    fun getFunctionDeclarationToInline(expression: IrMemberAccessExpression<IrFunctionSymbol>): IrFunction? {
-        return getFunctionDeclaration(expression.symbol)
-    }
-}
-
-abstract class InlineFunctionResolverReplacingCoroutineIntrinsics<Ctx : LoweringContext>(
-    protected val context: Ctx,
+open class InlineFunctionResolverReplacingCoroutineIntrinsics(
+    protected val symbols: PreSerializationSymbols,
     protected val inlineMode: InlineMode,
 ) : InlineFunctionResolver() {
     override fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction? {
@@ -53,8 +41,8 @@ abstract class InlineFunctionResolverReplacingCoroutineIntrinsics<Ctx : Lowering
         val realOwner = symbol.owner.resolveFakeOverrideOrSelf()
         if (!realOwner.isInline) return null
         val result = when {
-            realOwner.isBuiltInSuspendCoroutineUninterceptedOrReturn() -> context.symbols.suspendCoroutineUninterceptedOrReturn.owner
-            realOwner.symbol == context.symbols.coroutineContextGetter -> context.symbols.coroutineGetContext.owner
+            realOwner.isBuiltInSuspendCoroutineUninterceptedOrReturn() -> symbols.suspendCoroutineUninterceptedOrReturn.owner
+            realOwner.symbol == symbols.coroutineContextGetter -> symbols.coroutineGetContext.owner
             else -> realOwner
         }
         if (inlineMode == InlineMode.PRIVATE_INLINE_FUNCTIONS && !result.isEffectivelyPrivate()) return null
@@ -67,7 +55,7 @@ abstract class InlineFunctionResolverReplacingCoroutineIntrinsics<Ctx : Lowering
  */
 internal class PreSerializationPrivateInlineFunctionResolver(
     context: LoweringContext,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<LoweringContext>(context, InlineMode.PRIVATE_INLINE_FUNCTIONS) {
+) : InlineFunctionResolverReplacingCoroutineIntrinsics(context.symbols, InlineMode.PRIVATE_INLINE_FUNCTIONS) {
     override fun getFunctionDeclaration(symbol: IrFunctionSymbol): IrFunction? {
         return super.getFunctionDeclaration(symbol)?.also { function ->
             check(function.body != null) { "Unexpected inline function without body: ${function.render()}" }
@@ -78,8 +66,8 @@ internal class PreSerializationPrivateInlineFunctionResolver(
 internal class PreSerializationNonPrivateInlineFunctionResolver(
     context: PreSerializationLoweringContext,
     inlineCrossModuleFunctions: Boolean,
-) : InlineFunctionResolverReplacingCoroutineIntrinsics<LoweringContext>(
-    context,
+) : InlineFunctionResolverReplacingCoroutineIntrinsics(
+    context.symbols,
     if (inlineCrossModuleFunctions) InlineMode.ALL_INLINE_FUNCTIONS else InlineMode.INTRA_MODULE_INLINE_FUNCTIONS
 ) {
 

@@ -1,5 +1,6 @@
 package org.jetbrains.kotlin.backend.konan
 
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
@@ -10,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
 import org.jetbrains.kotlin.backend.konan.library.KlibDAG
+import org.jetbrains.kotlin.backend.konan.lower.NativeInlineFunctionResolver
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.backend.konan.util.sortDeclarationsInFunctionInterfaceFile
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.konan.library.isImplicitlyLoadedFromKotlinNativeDistribution
 import org.jetbrains.kotlin.library.KotlinLibrary
+import org.jetbrains.kotlin.library.components.ir
 import org.jetbrains.kotlin.library.isHeader
 import org.jetbrains.kotlin.library.isNativeStdlib
 import org.jetbrains.kotlin.library.metadata.*
@@ -99,6 +102,11 @@ internal fun LinkKlibsContext.linkKlibs(
         // Only the per-file caches need them: a monolithic cache is always rebuilt as a whole, with no dirty-file analysis involved.
         collectIrDependencies(irLinker, config.librariesToCache.keys)
     }
+    irLinker.loadInlineFunctionsFromCachedKlibs(
+            irBuiltIns, NativeInlineFunctionResolver(symbols, InlineMode.ALL_INLINE_FUNCTIONS),
+            // Filter only modules with an actual IR, as only those may contain (inline) function calls.
+            modulesWithInlineCalls = irLinker.allModuleFragments.filter { it.kotlinLibrary?.ir != null },
+    )
     irLinker.finalizeIrLinkage(irBuiltIns)
 
     // Drop those platform library modules which remain unused (untouched) during the deserialization.
@@ -210,7 +218,7 @@ private fun LinkKlibsContext.scheduleDependenciesForDeserialization(
         val isFullyCachedLibrary = config.cachedLibraries.isLibraryCached(library) && library !in config.librariesToCache
 
         val deserializationStrategy = when {
-            isFullyCachedLibrary && library.isHeader -> DeserializationStrategy.WITH_INLINE_BODIES
+            isFullyCachedLibrary && library.isHeader -> DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
             isFullyCachedLibrary && library in librariesWithCExportsFromIr -> DeserializationStrategy.ALL_DECLARATION_HEADERS
             isFullyCachedLibrary -> DeserializationStrategy.ONLY_REFERENCED_DECLARATION_HEADERS
             library in exportedDependencies -> DeserializationStrategy.ALL

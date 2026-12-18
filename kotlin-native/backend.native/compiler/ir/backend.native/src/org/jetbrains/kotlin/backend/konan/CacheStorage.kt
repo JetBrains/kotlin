@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.backend.konan.serialization.CacheMetadataSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassInfoSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ClassHierarchySerializer
 import org.jetbrains.kotlin.backend.konan.serialization.EagerInitializedPropertySerializer
-import org.jetbrains.kotlin.backend.konan.serialization.InlineFunctionBodyReferenceSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.IrDependenciesSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.ObjCAdapterSerializer
 import org.jetbrains.kotlin.backend.konan.serialization.PartialLinkageIssuesSerializer
@@ -86,7 +85,6 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         if (!generationState.config.produce.isHeaderCache) {
             saveMetadata()
         }
-        saveInlineFunctionBodies()
         saveCacheBitcodeDependencies()
         saveIrDependencies()
         saveClassInfos()
@@ -121,11 +119,6 @@ internal class CacheStorage(private val generationState: NativeGenerationState) 
         outputFiles.irDependenciesFile!!.writeBytes(
                 IrDependenciesSerializer.serialize(irDependencies.of(cacheInfo.klib, filePath))
         )
-    }
-
-    private fun saveInlineFunctionBodies() {
-        outputFiles.inlineFunctionBodiesFile!!.writeBytes(
-                InlineFunctionBodyReferenceSerializer.serialize(generationState.inlineFunctionBodies))
     }
 
     private fun saveClassInfos() {

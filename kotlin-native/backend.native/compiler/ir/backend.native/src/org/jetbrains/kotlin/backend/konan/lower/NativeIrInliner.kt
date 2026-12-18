@@ -8,8 +8,6 @@ package org.jetbrains.kotlin.backend.konan.lower
 import org.jetbrains.kotlin.backend.common.ir.inline
 import org.jetbrains.kotlin.backend.common.lower.at
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
-import org.jetbrains.kotlin.backend.konan.NativeBackendContext
-import org.jetbrains.kotlin.backend.konan.NativeGenerationState
 import org.jetbrains.kotlin.backend.konan.NativeLoweringContext
 import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irTemporary
@@ -19,20 +17,20 @@ import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.inline.FunctionInlining
-import org.jetbrains.kotlin.ir.inline.InlineMode
+import org.jetbrains.kotlin.backend.common.InlineMode
 import org.jetbrains.kotlin.ir.util.isVirtualCall
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 
-internal class NativePrivateFunctionInlining(generationState: NativeGenerationState) : FunctionInlining(
+internal class NativePrivateFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
-        NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.PRIVATE_INLINE_FUNCTIONS),
+        NativeInlineFunctionResolver(generationState.symbols, inlineMode = InlineMode.PRIVATE_INLINE_FUNCTIONS),
 )
 
-internal class NativeAllFunctionInlining(generationState: NativeGenerationState) : FunctionInlining(
+internal class NativeAllFunctionInlining(generationState: NativeLoweringContext) : FunctionInlining(
         context = generationState,
-        NativeInlineFunctionResolver(generationState, inlineMode = InlineMode.ALL_INLINE_FUNCTIONS),
+        NativeInlineFunctionResolver(generationState.symbols, inlineMode = InlineMode.ALL_INLINE_FUNCTIONS),
 )
 
 internal class PreCodegenFunctionInlining(val context: NativeLoweringContext, val functionsToInline: Set<IrFunction>) {
