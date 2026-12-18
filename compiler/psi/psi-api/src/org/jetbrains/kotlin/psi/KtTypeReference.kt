@@ -35,6 +35,7 @@ class KtTypeReference : KtModifierListOwnerStub<StubElement<KtTypeReference>>,
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtTypeReference>) : super(stub, KtNodeTypes.TYPE_REFERENCE)
 

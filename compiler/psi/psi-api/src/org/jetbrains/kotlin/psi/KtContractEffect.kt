@@ -28,6 +28,7 @@ class KtContractEffect : KtElementImplStub<StubElement<KtContractEffect>> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtContractEffect>) : super(stub, KtNodeTypes.CONTRACT_EFFECT)
 

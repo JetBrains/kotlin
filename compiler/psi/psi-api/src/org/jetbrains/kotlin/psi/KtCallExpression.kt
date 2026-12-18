@@ -28,6 +28,7 @@ open class KtCallExpression : KtExpressionImplStub<StubElement<KtCallExpression>
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtCallExpression>) : super(stub, KtNodeTypes.CALL_EXPRESSION)
 

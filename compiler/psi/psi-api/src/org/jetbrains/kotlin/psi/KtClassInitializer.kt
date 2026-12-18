@@ -33,6 +33,7 @@ class KtClassInitializer : KtDeclarationStub<StubElement<KtClassInitializer>>, K
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtClassInitializer>) : super(stub, KtNodeTypes.CLASS_INITIALIZER)
 

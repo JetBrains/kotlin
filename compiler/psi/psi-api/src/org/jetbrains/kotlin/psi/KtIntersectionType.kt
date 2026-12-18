@@ -26,6 +26,7 @@ class KtIntersectionType : KtElementImplStub<StubElement<KtIntersectionType>>, K
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtIntersectionType>) : super(stub, KtNodeTypes.INTERSECTION_TYPE)
 

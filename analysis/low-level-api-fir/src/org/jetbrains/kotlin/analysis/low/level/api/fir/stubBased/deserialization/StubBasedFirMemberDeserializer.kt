@@ -876,6 +876,7 @@ internal class StubBasedFirMemberDeserializer(
         }
     }
 
+    @OptIn(KtIdeApi::class)
     private fun FirCallableDeclarationStatusImpl.setSpecialFlags(modifierList: KtModifierList?) {
         if (modifierList == null) return
         val modifierListStub: KotlinModifierListStubImpl = modifierList.compiledStub

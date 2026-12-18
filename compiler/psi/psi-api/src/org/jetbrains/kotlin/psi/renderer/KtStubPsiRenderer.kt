@@ -390,6 +390,7 @@ class KtStubPsiRenderer(
         }
     }
 
+    @OptIn(KtIdeApi::class)
     private fun KtModifierList.hasAnyModifierKeyword(): Boolean {
         val stub = stub as KotlinModifierListStub?
         return if (stub != null) stub.hasAnyModifier() else getModifier(KtTokens.MODIFIER_KEYWORDS) != null

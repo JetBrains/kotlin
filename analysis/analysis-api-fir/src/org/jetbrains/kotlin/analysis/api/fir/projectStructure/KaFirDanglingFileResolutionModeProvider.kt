@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.copyOrigin
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLFirDeclarationModificationService
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.psi.KtIdeApi
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.psiUtil.nextLeaf
 import org.jetbrains.kotlin.psi.psiUtil.prevLeaf
@@ -58,7 +59,7 @@ internal class KaFirDanglingFileResolutionModeProvider : KaDanglingFileResolutio
         }
     }
 
-    @OptIn(KtImplementationDetail::class)
+    @OptIn(KtImplementationDetail::class, KtIdeApi::class)
     private fun computeModeNonCached(file: KtFile): KaDanglingFileResolutionMode {
         val originalFile = file.copyOrigin as? KtFile ?: return KaDanglingFileResolutionMode.PREFER_SELF
         val originalFileStub = originalFile.calcStubTree().root as? KotlinFileStub ?: return KaDanglingFileResolutionMode.PREFER_SELF
@@ -112,7 +113,7 @@ internal class KaFirDanglingFileResolutionModeProvider : KaDanglingFileResolutio
      *
      * @see shouldAddChild
      */
-    @OptIn(KtImplementationDetail::class)
+    @OptIn(KtImplementationDetail::class, KtIdeApi::class)
     private fun getFlatTopLevelStubList(stub: KotlinFileStub): List<KotlinStubElement<*>> {
         val stubList: MutableList<StubElement<*>?> = mutableListOf(stub)
         val result: MutableList<KotlinStubElement<*>> = mutableListOf()
@@ -129,7 +130,7 @@ internal class KaFirDanglingFileResolutionModeProvider : KaDanglingFileResolutio
      *
      * @see getFlatTopLevelStubList
      */
-    @OptIn(KtImplementationDetail::class)
+    @OptIn(KtImplementationDetail::class, KtIdeApi::class)
     private fun StubElement<*>.shouldAddChild(child: StubElement<*>): Boolean = when (this) {
         // Ignore everything in accessors, this will be handled by the PSI check
         is KotlinPropertyAccessorStub -> false
@@ -144,7 +145,7 @@ internal class KaFirDanglingFileResolutionModeProvider : KaDanglingFileResolutio
         else -> true
     }
 
-    @OptIn(KtImplementationDetail::class)
+    @OptIn(KtImplementationDetail::class, KtIdeApi::class)
     private fun KotlinStubElement<*>.shouldRunPsiCheck(): Boolean = when (this) {
         // Properties with no specified return type, different initializers / delegates might affect the return type
         is KotlinPropertyStub if !hasReturnTypeRef -> hasDelegate || hasInitializer

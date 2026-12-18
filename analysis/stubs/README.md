@@ -33,8 +33,12 @@ stub infrastructure. It covers source stubs, binary (compiled) stubs, and the de
 
 ## Core Kotlin PSI stub interfaces
 
-Defined in `compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/stubs/StubInterfaces.kt`. All of them are implementation details,
-but exposed due to the current technical limitations.
+Defined in `compiler/psi/psi-api/src/org/jetbrains/kotlin/psi/stubs/StubInterfaces.kt`. All of them are implementation details:
+the interfaces the IntelliJ stub indexing reads are `@KtIdeApi`, the rest are `@KtImplementationDetail`.
+
+The PSI classes don't expose them: they pass the platform `StubElement<P>` or `NamedStub<P>` to their base classes, so
+`getStub()`/`getGreenStub()` return platform types. A PSI class that reads Kotlin-specific stub data overrides the protected
+`getKotlinStub()`/`getKotlinGreenStub()` of `KtElementImplStub` with its Kotlin stub as the return type.
 
 - `KotlinStubElement<T>` — base contract for all Kotlin stubs (`copyInto`, `isEquivalentTo`).
 

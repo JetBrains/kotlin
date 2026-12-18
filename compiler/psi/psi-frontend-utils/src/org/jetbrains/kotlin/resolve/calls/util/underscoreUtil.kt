@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.resolve.calls.util
 
 import com.intellij.psi.StubBasedPsiElement
+import org.jetbrains.kotlin.psi.KtIdeApi
 import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.stubs.KotlinDestructuringDeclarationEntryStub
@@ -15,7 +16,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinDestructuringDeclarationEntryStub
  *
  * This property is true only for second value parameter in the example above
  */
-@OptIn(KtImplementationDetail::class)
+@OptIn(KtImplementationDetail::class, KtIdeApi::class)
 val KtNamedDeclaration.isSingleUnderscore: Boolean
     get() {
         // The name goes first: it is read from the stub, while the name identifier forces AST loading for stubs.

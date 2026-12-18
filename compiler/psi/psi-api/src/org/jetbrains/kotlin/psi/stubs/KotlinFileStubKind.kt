@@ -19,14 +19,17 @@ import org.jetbrains.kotlin.psi.KtImplementationDetail
  * * [multifile class][WithPackage.Facade.MultifileClass]
  * * [invalid][Invalid]
  */
+@KtIdeApi
 sealed interface KotlinFileStubKind {
     /**
      * A file that can hold a package.
      */
+    @KtIdeApi
     sealed interface WithPackage : KotlinFileStubKind {
         /**
          * Represents a file that is a regular file.
          */
+        @KtIdeApi
         @SubclassOptInRequired(KtImplementationDetail::class)
         interface File : WithPackage
 
@@ -41,6 +44,7 @@ sealed interface KotlinFileStubKind {
         /**
          * Represents a file that is a script.
          */
+        @KtIdeApi
         @SubclassOptInRequired(KtImplementationDetail::class)
         interface Script : WithPackage
 
@@ -51,6 +55,7 @@ sealed interface KotlinFileStubKind {
          *
          * See [Package-level functions](https://kotlinlang.org/docs/java-to-kotlin-interop.html#package-level-functions).
          */
+        @KtIdeApi
         sealed interface Facade : WithPackage {
             /**
              * The file facade class as [FqName].
@@ -91,6 +96,7 @@ sealed interface KotlinFileStubKind {
             /**
              * Represents a simple class facade.
              */
+            @KtIdeApi
             @SubclassOptInRequired(KtImplementationDetail::class)
             interface Simple : Facade {
                 /**
@@ -108,6 +114,7 @@ sealed interface KotlinFileStubKind {
              *
              * @see JvmMultifileClass
              */
+            @KtIdeApi
             @SubclassOptInRequired(KtImplementationDetail::class)
             interface MultifileClass : Facade {
                 /**
@@ -142,6 +149,7 @@ sealed interface KotlinFileStubKind {
      *
      * For instance, if the file metadata is corrupted/incompatible.
      */
+    @KtIdeApi
     @SubclassOptInRequired(KtImplementationDetail::class)
     interface Invalid : KotlinFileStubKind {
         /**

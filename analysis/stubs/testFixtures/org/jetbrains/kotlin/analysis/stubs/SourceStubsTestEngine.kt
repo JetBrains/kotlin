@@ -38,6 +38,7 @@ object SourceStubsTestEngine : StubsTestEngine() {
         )
     }
 
+    @OptIn(KtIdeApi::class)
     private fun checkPsiConsistencies(violations: MutableList<String>, stubElement: StubElement<*>) {
         val psi = stubElement.psi as? StubBasedPsiElement<*>
         if (psi is KtClassLikeDeclaration) {
