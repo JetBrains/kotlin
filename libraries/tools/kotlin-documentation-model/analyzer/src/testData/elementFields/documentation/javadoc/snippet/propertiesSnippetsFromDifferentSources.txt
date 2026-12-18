@@ -1,0 +1,62 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline properties snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# inline properties\napp.name=MyApp\napp.version=1.0.0"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# snippet-files properties\ndb.host=localhost\ndb.port=5432"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "local.timezone=PST\nlocal.zip=94123\nlocal.area-code=415"
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "html",
+    "content": "Inline properties snippet:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# inline properties\napp.name=MyApp\napp.version=1.0.0"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from snippet-files:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "# snippet-files properties\ndb.host=localhost\ndb.port=5432"
+  },
+  {
+    "kind": "html",
+    "content": "\n\n External snippet from sample roots:\n"
+  },
+  {
+    "kind": "sample",
+    "language": "properties",
+    "text": "local.timezone=PST\nlocal.zip=94123\nlocal.area-code=415"
+  }
+]

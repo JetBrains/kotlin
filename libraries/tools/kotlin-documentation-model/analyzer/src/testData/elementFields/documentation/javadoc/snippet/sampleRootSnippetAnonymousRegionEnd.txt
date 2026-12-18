@@ -1,0 +1,18 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "if (value != null && value.length() > 0) {\nreturn true;\n}"
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "if (value != null && value.length() > 0) {\nreturn true;\n}"
+  }
+]

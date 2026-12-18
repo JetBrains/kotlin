@@ -1,0 +1,18 @@
+fragment main
+constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "Config config = new Config();\nconfig.setEnabled(true);"
+  }
+]
+
+class Test [example/Test///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "sample",
+    "language": "",
+    "text": "Config config = new Config();\nconfig.setEnabled(true);"
+  }
+]
