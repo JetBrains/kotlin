@@ -11,16 +11,14 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
-import org.jetbrains.kotlin.fir.analysis.web.common.checkers.FirAbstractWebCheckerUtils
+import org.jetbrains.kotlin.fir.declarations.utils.isEffectivelyExternalInterface
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.resolvedType
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.toRegularClassSymbol
 
-abstract class FirAbstractNativeRttiChecker(
-    private val webCheckerUtils: FirAbstractWebCheckerUtils
-) : FirBasicExpressionChecker(MppCheckerKind.Common) {
+object FirWebNativeRttiChecker : FirBasicExpressionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirStatement) {
         when (expression) {
@@ -38,7 +36,7 @@ abstract class FirAbstractNativeRttiChecker(
             return
         }
 
-        if (webCheckerUtils.isNativeOrExternalInterface(declarationToCheck, context.session)) {
+        if (declarationToCheck.isEffectivelyExternalInterface(context.session)) {
             reporter.reportOn(expression.source, FirWebCommonErrors.EXTERNAL_INTERFACE_AS_CLASS_LITERAL)
         }
     }
@@ -48,7 +46,7 @@ abstract class FirAbstractNativeRttiChecker(
         val targetTypeRef = expression.conversionTypeRef
         val declarationToCheck = targetTypeRef.toRegularClassSymbol(context.session) ?: return
 
-        if (!webCheckerUtils.isNativeOrExternalInterface(declarationToCheck, context.session)) {
+        if (!declarationToCheck.isEffectivelyExternalInterface(context.session)) {
             return
         }
 

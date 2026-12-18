@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory0
 import org.jetbrains.kotlin.diagnostics.reportOn
-import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.isValueClass
 import org.jetbrains.kotlin.fir.analysis.diagnostics.js.FirJsErrors
@@ -21,23 +20,15 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
-import org.jetbrains.kotlin.fir.declarations.utils.isNativeObject
 import org.jetbrains.kotlin.fir.isDisabled
-import org.jetbrains.kotlin.fir.isEnabled
-import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isExtensionFunctionType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.JsStandardClassIds
-import org.jetbrains.kotlin.name.JsStandardClassIds.Annotations.JsNative
 
 object FirJsExternalChecker : FirWebCommonExternalChecker(allowCompanionInInterface = true) {
-    override fun isNativeOrEffectivelyExternal(symbol: FirBasedSymbol<*>, session: FirSession): Boolean {
-        return symbol.isNativeObject(session)
-    }
-
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun reportExternalEnum(declaration: FirDeclaration, ) {
         reporter.reportOn(declaration.source, FirJsErrors.ENUM_CLASS_IN_EXTERNAL_DECLARATION_WARNING)
@@ -101,10 +92,6 @@ object FirJsExternalChecker : FirWebCommonExternalChecker(allowCompanionInInterf
 
     override fun isDefinedExternallyCallableId(callableId: CallableId?): Boolean {
         return callableId == JsStandardClassIds.Callables.JsDefinedExternally
-    }
-
-    override fun hasExternalLikeAnnotations(declaration: FirDeclaration, session: FirSession): Boolean {
-        return declaration.hasAnnotation(JsNative, session)
     }
 
     private val KtSourceElement.allowsReporting

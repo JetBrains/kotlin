@@ -1214,7 +1214,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJsErrors.NATIVE_GETTER_RETURN_TYPE_SHOULD_BE_NULLABLE to KtDeclaration::class.java,
     FirJsErrors.NATIVE_SETTER_WRONG_RETURN_TYPE to KtDeclaration::class.java,
     FirJsErrors.JS_NAME_IS_NOT_ON_ALL_ACCESSORS to KtElement::class.java,
-    FirJsErrors.JS_NAME_PROHIBITED_FOR_NAMED_NATIVE to KtElement::class.java,
     FirJsErrors.JS_NAME_ON_PRIMARY_CONSTRUCTOR_PROHIBITED to KtElement::class.java,
     FirJsErrors.JS_NAME_ON_ACCESSOR_AND_PROPERTY to KtElement::class.java,
     FirJsErrors.JS_NAME_PROHIBITED_FOR_EXTENSION_PROPERTY to KtElement::class.java,
