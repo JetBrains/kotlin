@@ -7,6 +7,7 @@ package testApi.testRunner
 import org.jetbrains.dokka.*
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.model.doc.CustomDocTag
 import org.jetbrains.dokka.model.doc.Description
 import org.jetbrains.dokka.model.doc.DocumentationNode
@@ -170,7 +171,7 @@ internal fun sourceSet(name: String): DokkaConfiguration.DokkaSourceSet {
 internal fun dModule(
     name: String,
     packages: List<DPackage> = emptyList(),
-    documentation: SourceSetDependent<DocumentationNode> = emptyMap(),
+    documentation: SourceSetDependent<KdParsedDocumentation> = emptyMap(),
     expectPresentInSet: DokkaConfiguration.DokkaSourceSet? = null,
     sourceSets: Set<DokkaConfiguration.DokkaSourceSet> = emptySet(),
     extra: PropertyContainer<DModule> = PropertyContainer.empty()
@@ -189,7 +190,7 @@ internal fun dPackage(
     properties: List<DProperty> = emptyList(),
     classlikes: List<DClasslike> = emptyList(),
     typealiases: List<DTypeAlias> = emptyList(),
-    documentation: SourceSetDependent<DocumentationNode> = emptyMap(),
+    documentation: SourceSetDependent<KdParsedDocumentation> = emptyMap(),
     expectPresentInSet: DokkaConfiguration.DokkaSourceSet? = null,
     sourceSets: Set<DokkaConfiguration.DokkaSourceSet> = emptySet(),
     extra: PropertyContainer<DPackage> = PropertyContainer.empty()
