@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "test/Base/inherited/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "inherited",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Base/inheritedAndOverriden/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "inheritedAndOverriden",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "test/Base///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Base",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "test/Base/inherited/#/PointingToDeclaration/",
+            "test/Base/inheritedAndOverriden/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test/Child/inherited/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "test/Base/inherited/#/PointingToDeclaration/"
+        },
+        "test/Child///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Child",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Base",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "test/Base///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "test/Child/inherited/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "test////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "test",
+          "declarations": [
+            "test/Base///PointingToDeclaration/",
+            "test/Child///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "inheritedMemberIncludedByAnnotation",
+          "packages": [
+            "test////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

@@ -1,0 +1,5 @@
+main:
+  class VisibleChild (declared)
+    constructor() (declared)
+    fun hiddenBaseMember(): Unit (external)
+    fun own(): Unit (declared)

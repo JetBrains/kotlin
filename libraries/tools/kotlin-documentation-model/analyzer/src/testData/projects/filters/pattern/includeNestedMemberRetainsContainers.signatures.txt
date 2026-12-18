@@ -1,0 +1,5 @@
+main:
+  class Outer (declared)
+    class Inner (declared)
+      class Included (declared)
+        constructor() (declared)

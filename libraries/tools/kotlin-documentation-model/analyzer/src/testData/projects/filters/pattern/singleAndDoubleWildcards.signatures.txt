@@ -1,0 +1,7 @@
+main:
+  class ANested (declared)
+    constructor() (declared)
+  class Class (declared)
+    constructor() (declared)
+  class Class22 (declared)
+    constructor() (declared)
