@@ -104,6 +104,9 @@ object JsStandardClassIds {
         val nativeAnnotations = setOf(JsNativeInvoke, JsNativeGetter, JsNativeSetter)
 
         @JvmField
+        val predefinedAnnotations = nativeAnnotations + JsLibrary
+
+        @JvmField
         val JsNoLifting = "JsNoLifting".jsId()
 
         @JvmField
