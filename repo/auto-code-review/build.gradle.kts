@@ -84,6 +84,7 @@ tasks.register<CodeReviewTask>("reviewCode") {
     }
 
     val propagatedProperties = listOf(
+        "kotlin.autoCodeReview.useJetBrainsAirCLI",
         "kotlin.autoCodeReview.useJetBrainsCentralCLI",
         "kotlin.autoCodeReview.model",
         "kotlin.autoCodeReview.effort",

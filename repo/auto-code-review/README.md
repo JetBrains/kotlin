@@ -11,23 +11,23 @@ The tool runs Claude Code in [bare mode](#operation), which supports only API au
 Logging in with a Claude subscription is not supported.
 The authentication can be provided in one of the following ways.
 
-### JetBrains Central CLI
+### JetBrains Air CLI
 
-[JetBrains Central CLI](https://www.jetbrains.com/help/central-cli/quickstart.html) provides access to Claude
-with a JetBrains AI subscription. Install it and log in with `central login`.
-Then choose one of the two ways to [use it with Claude Code](https://www.jetbrains.com/help/central-cli/cli-agents.html):
+[JetBrains Air CLI](https://www.jetbrains.com/help/air/cli-setup.html) provides access to Claude
+with a JetBrains AI subscription. Install it and log in with `air login`.
+Then choose one of the two ways to [use it with Claude Code](https://www.jetbrains.com/help/air/cli-agents.html):
 
-* Connect Claude Code to JetBrains Central permanently with `central add claude`.
+* Connect Claude Code to JetBrains Air permanently with `air agents add claude`.
   This sets `apiKeyHelper` and `ANTHROPIC_BASE_URL` in `~/.claude/settings.json`, which the tool picks up,
   so no additional configuration is needed.
-* Make the tool run Claude Code through JetBrains Central, like `central run claude -- ...`.
+* Make the tool run Claude Code through JetBrains Air, like `air agents run claude -- ...`.
   This doesn't change the Claude Code configuration, so it is preferable when you want to keep using Claude Code
   in a different way otherwise, e.g. with a Claude subscription.
-  To enable it, set the `kotlin.autoCodeReview.useJetBrainsCentralCLI` Gradle property to the `central` binary
+  To enable it, set the `kotlin.autoCodeReview.useJetBrainsAirCLI` Gradle property to the `air` binary
   in `local.properties` in the repository root or in `~/.gradle/gradle.properties`:
 
   ```properties
-  kotlin.autoCodeReview.useJetBrainsCentralCLI=central
+  kotlin.autoCodeReview.useJetBrainsAirCLI=air
   ```
 
   Use the full path to the binary if it isn't in `PATH`.
