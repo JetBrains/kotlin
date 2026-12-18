@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.lower.RangeContainsLowering
 import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.ir.isEnumClassWhichRequiresExternalEntries
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
 import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.builtins.StandardNames
@@ -174,6 +175,11 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         JvmInnerClassConstructorCallsLowering::class.java,
     ),
     ENUM_CLASS(EnumClassLowering::class.java),
+
+    /**
+     * Duplicates the condition of [EnumExternalEntriesLowering] on the calls of `entries`, and over-approximates the calls that references
+     * to `entries` turn into by all such references.
+     */
     ENUM_ENTRIES_CALL(EnumExternalEntriesLowering::class.java),
     JVM_STATIC(JvmStaticInCompanionLowering::class.java),
     IMPLICIT_NOTNULL(JvmArgumentNullabilityAssertionsLowering::class.java),
@@ -408,7 +414,11 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
                     triggers += LoweringTrigger.NUMBER_TO_CHAR_CALL
                 }
             }
-            SpecialNames.ENUM_GET_ENTRIES -> triggers += LoweringTrigger.ENUM_ENTRIES_CALL
+            SpecialNames.ENUM_GET_ENTRIES -> {
+                if ((callee.parent as? IrClass)?.isEnumClassWhichRequiresExternalEntries() == true) {
+                    triggers += LoweringTrigger.ENUM_ENTRIES_CALL
+                }
+            }
         }
         when (callee.name.asString()) {
             "<get-isInitialized>" -> triggers += LoweringTrigger.LATEINIT
