@@ -79,6 +79,7 @@ class GradleOptionsToBtaArgumentsTest {
         val options = objects.newInstance(KotlinCommonCompilerToolOptionsDefault::class.java)
         options.allWarningsAsErrors.set(true)
         options.verbose.set(true)
+        options.freeCompilerArgs.addAll("-Xfoo", "-Xbar=1")
 
         val builder = KgpJvmCompilerArgumentsBuilder().also { KotlinCommonCompilerToolOptionsHelper.fillBtaCompilerArguments(options, it) }
 
@@ -91,6 +92,20 @@ class GradleOptionsToBtaArgumentsTest {
             ),
             builder.typedValues,
         )
+        assertEquals(listOf(listOf("-Xfoo", "-Xbar=1")), builder.commandLineArguments)
+    }
+
+    @Test
+    fun `free compiler args are recorded as command-line arguments by the tool helper only`() {
+        val options = objects.newInstance(KotlinJvmCompilerOptionsDefault::class.java)
+
+        val withoutFreeArgs = KgpJvmCompilerArgumentsBuilder().also { KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(options, it) }
+        assertEquals(emptyList(), withoutFreeArgs.commandLineArguments)
+
+        options.freeCompilerArgs.addAll("-Xfoo", "-opt-in=a.B")
+        val withFreeArgs = KgpJvmCompilerArgumentsBuilder().also { KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(options, it) }
+        assertEquals(listOf(listOf("-Xfoo", "-opt-in=a.B")), withFreeArgs.commandLineArguments)
+        assertEquals(withoutFreeArgs.typedValues, withFreeArgs.typedValues)
     }
 
     @Test

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.compilerRunner.btapi.arguments
 
 import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
+import org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
@@ -19,8 +20,12 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
  * silently if their value is empty, otherwise reported via [reportDiagnostic]
  * as a single [KotlinToolingDiagnostics.KotlinCompilerArgumentsUnavailable] diagnostic.
  *
- * @throws CompilerArgumentsParseException if the compiler rejects a typed argument value
+ * Command-line arguments recorded by [KgpCommonToolArgumentsBuilder.applyCommandLineArguments] are applied last,
+ * in the order of the recorded calls, so they override typed arguments.
+ *
+ * @throws CompilerArgumentsParseException if the compiler rejects a typed argument value or the command-line arguments
  */
+@OptIn(DelicateBuildToolsApi::class)
 internal fun KgpCommonToolArgumentsBuilder.applyTo(
     builder: CommonToolArguments.Builder,
     compilerVersion: KotlinReleaseVersion,
@@ -44,6 +49,10 @@ internal fun KgpCommonToolArgumentsBuilder.applyTo(
                 "Failed to set compiler argument '$id': ${e.message}"
             )
         }
+    }
+
+    for (arguments in commandLineArguments) {
+        builder.applyCommandLineArguments(arguments)
     }
 
     if (unavailableArguments.isNotEmpty()) {

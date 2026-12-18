@@ -734,6 +734,7 @@ private fun Printer.generateCompilerOptionsHelper(
 }
 
 private const val FREE_COMPILER_ARGS_OPTION_NAME = "freeCompilerArgs"
+private const val BTA_DELICATE_API_ANNOTATION = "org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi"
 
 private fun Printer.generateBtaFillFunction(
     parentHelperName: FqName?,
@@ -745,17 +746,25 @@ private fun Printer.generateBtaFillFunction(
     val assignments = options.properties.mapNotNull { property ->
         with(options.level) {
             if (property.gradleDeprecatedOptionOrNull()?.level == DeprecationLevel.HIDDEN) return@mapNotNull null
-            // 'freeCompilerArgs' has no BTA key: the KGP builders cannot parse command line arguments,
-            // so they are passed to the compiler separately.
+            // 'freeCompilerArgs' has no BTA key, see 'freeCompilerArgsStatement' below
             if (property.name == FREE_COMPILER_ARGS_OPTION_NAME) return@mapNotNull null
             val assignment = property.btaAssignment(builderLevel)
             assignment to "builder[${assignment.key.qualifiedName}] = ${property.btaValueExpression(assignment.conversion)}"
         }
     }
+    // Free compiler arguments have no BTA key: they are recorded by the KGP builder as command-line arguments
+    // and applied after all typed arguments, so they override them as before.
+    val freeCompilerArgsStatement = options.properties
+        .firstOrNull { it.name == FREE_COMPILER_ARGS_OPTION_NAME }
+        ?.let { with(options.level) { "builder.applyCommandLineArguments(from.${it.gradleName}.get())" } }
     val additionalAssignments = additionalJvmBtaAssignments(helperName, builderLevel)
 
-    if ((assignments.map { it.first } + additionalAssignments).any { it.key.isExperimental }) {
-        println("@OptIn($BTA_EXPERIMENTAL_ARGUMENT_ANNOTATION::class)")
+    val optIns = listOfNotNull(
+        BTA_EXPERIMENTAL_ARGUMENT_ANNOTATION.takeIf { (assignments.map { it.first } + additionalAssignments).any { it.key.isExperimental } },
+        BTA_DELICATE_API_ANNOTATION.takeIf { freeCompilerArgsStatement != null },
+    )
+    if (optIns.isNotEmpty()) {
+        println("@OptIn(${optIns.joinToString { "$it::class" }})")
     }
     println("internal fun fillBtaCompilerArguments(")
     withIndent {
@@ -766,6 +775,7 @@ private fun Printer.generateBtaFillFunction(
     withIndent {
         if (parentHelperName != null) println("$parentHelperName.fillBtaCompilerArguments(from, builder)")
         assignments.forEach { println(it.second) }
+        freeCompilerArgsStatement?.let { println(it) }
         if (additionalAssignments.isNotEmpty()) {
             println()
             println("// Arguments with always default values when used from build tools")
