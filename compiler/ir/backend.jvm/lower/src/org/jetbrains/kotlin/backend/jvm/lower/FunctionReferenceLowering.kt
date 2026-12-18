@@ -50,6 +50,8 @@ private sealed class BoundValue {
 /**
  * Constructs instances of anonymous KFunction subclasses for function references.
  */
+@MayProduceLoweringTrigger(LoweringTrigger.LARGE_ARITY)
+@MayProduceLoweringTrigger(LoweringTrigger.RICH_CALLABLE_REFERENCE)
 internal class FunctionReferenceLowering(private val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
     private val crossinlineLambdas = HashSet<IrSimpleFunction>()
 

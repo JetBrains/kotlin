@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.util.isAnnotation
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 
+@MayProduceLoweringTrigger(LoweringTrigger.OMITTED_ARGUMENT)
 open class JvmVersionOverloadsLowering(irFactory: IrFactory, irBuiltIns: IrBuiltIns) : VersionOverloadsLowering(irFactory, irBuiltIns) {
     constructor(context: LoweringContext) : this(context.irFactory, context.irBuiltIns)
 

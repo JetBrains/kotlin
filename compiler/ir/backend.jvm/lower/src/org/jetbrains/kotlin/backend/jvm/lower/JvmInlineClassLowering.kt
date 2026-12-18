@@ -65,6 +65,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
     // Exposed no-arg generation interferes with version overloading
     JvmVersionOverloadsLowering::class,
 )
+@MayProduceLoweringTrigger(LoweringTrigger.OMITTED_ARGUMENT, from = [LoweringTrigger.DEFAULT_PARAMETER])
 internal class JvmInlineClassLowering(private val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
     private val replacements: MemoizedInlineClassReplacements
         get() = context.inlineClassReplacements

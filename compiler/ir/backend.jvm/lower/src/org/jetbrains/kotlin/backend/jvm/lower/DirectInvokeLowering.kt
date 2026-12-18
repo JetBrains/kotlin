@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.ir.visitors.IrTransformer
 /**
  * Inlines directly invoked lambdas and replaces invoked function references with calls.
  */
+@MayProduceLoweringTrigger(LoweringTrigger.RETURNABLE_BLOCK)
 internal class DirectInvokeLowering(private val context: JvmBackendContext) : FileLoweringPass, IrElementTransformerVoidWithContext() {
     override fun lower(irFile: IrFile) = irFile.transformChildrenVoid()
 

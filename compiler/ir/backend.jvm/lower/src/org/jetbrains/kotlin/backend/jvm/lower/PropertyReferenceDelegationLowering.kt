@@ -53,6 +53,7 @@ import org.jetbrains.kotlin.name.Name
  *         set(value) { field.y = value }
  *     fun getX$delegate() = x$field::y
  */
+@MayProduceLoweringTrigger(LoweringTrigger.RETURNABLE_BLOCK)
 internal class PropertyReferenceDelegationLowering(val context: JvmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
         irFile.transform(PropertyReferenceDelegationTransformer(context), null)

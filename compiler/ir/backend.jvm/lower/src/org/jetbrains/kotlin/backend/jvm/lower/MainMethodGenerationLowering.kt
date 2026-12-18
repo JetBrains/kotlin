@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.types.Variance
  *    ```
  */
 @PhasePrerequisites(JvmOverloadsAnnotationLowering::class)
+@MayProduceLoweringTrigger(LoweringTrigger.NESTED_CLASS)
 internal class MainMethodGenerationLowering(private val context: JvmBackendContext) : ClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (!irClass.isFileClass) return

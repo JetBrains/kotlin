@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.ir.visitors.IrTransformer
     // class that contains it.
     FunctionReferenceLowering::class,
 )
+@MayProduceLoweringTrigger(LoweringTrigger.RETURNABLE_BLOCK, from = [LoweringTrigger.ASSERT_CALL])
 internal class AssertionLowering(private val context: JvmBackendContext) :
     FileLoweringPass,
     IrTransformer<AssertionLowering.ClassInfo?>() {

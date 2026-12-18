@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ir.expressions.IrRichFunctionReference
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
 import org.jetbrains.kotlin.ir.types.IrType
 
+@MayProduceLoweringTrigger(LoweringTrigger.LOOP)
 internal class JvmTailrecLowering(context: JvmBackendContext) : TailrecLowering(context) {
     override fun followRichFunctionReference(reference: IrRichFunctionReference): Boolean =
         reference.origin == IrStatementOrigin.INLINE_LAMBDA

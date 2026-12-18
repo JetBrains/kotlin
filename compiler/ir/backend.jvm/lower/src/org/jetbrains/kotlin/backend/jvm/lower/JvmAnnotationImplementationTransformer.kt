@@ -28,6 +28,12 @@ import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.util.OperatorNameConventions
 
+@MayProduceLoweringTrigger(LoweringTrigger.DEFAULT_PARAMETER)
+@MayProduceLoweringTrigger(LoweringTrigger.NESTED_CLASS)
+@MayProduceLoweringTrigger(LoweringTrigger.STRING_CONCATENATION)
+@MayProduceLoweringTrigger(LoweringTrigger.LOOP)
+@MayProduceLoweringTrigger(LoweringTrigger.VARARG)
+@MayProduceLoweringTrigger(LoweringTrigger.JVM_BUILTIN_CALL)
 internal class JvmAnnotationImplementationLowering(context: JvmBackendContext) : AnnotationImplementationLowering(
     { JvmAnnotationImplementationTransformer(context, it) }
 )

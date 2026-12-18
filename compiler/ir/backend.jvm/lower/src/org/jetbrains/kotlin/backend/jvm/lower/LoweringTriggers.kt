@@ -43,35 +43,11 @@ import java.util.EnumSet
 
 internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLoweringPass>) {
     CONST_EVALUATION(ConstEvaluationLowering::class.java),
-    ANNOTATION_INSTANTIATION(
-        JvmAnnotationImplementationLowering::class.java,
-        // The implementation constructor can copy default values from another file.
-        JvmInventNamesForLocalClasses::class.java,
-        FunctionReferenceLowering::class.java,
-        JvmBuiltInsLowering::class.java,
-        IndyLambdaMetafactoryLowering::class.java,
-        JvmArgumentNullabilityAssertionsLowering::class.java,
-        MappedEnumWhenLowering::class.java,
-        PropertyReferenceLowering::class.java,
-        PrepareCallableReferencesForInlining::class.java,
-        FlattenStringConcatenationLowering::class.java,
-        FunctionNVarargBridgeLowering::class.java,
-        JvmDefaultParameterInjector::class.java,
-        VarargLowering::class.java,
-        JvmStringConcatenationLowering::class.java,
-        StaticCallableReferenceLowering::class.java,
-        RecordEnclosingMethodsLowering::class.java,
-        MoveOrCopyCompanionObjectFieldsLowering::class.java,
-        UniqueLoopLabelsLowering::class.java,
-        JvmDefaultParameterCleaner::class.java,
-        FakeLocalVariablesForBytecodeInlinerLowering::class.java,
-        ObjectClassLowering::class.java,
-        AssertionLowering::class.java,
-    ),
-    POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java, VarargLowering::class.java),
+    ANNOTATION_INSTANTIATION(JvmAnnotationImplementationLowering::class.java),
+    POLYMORPHIC_SIGNATURE_CALL(PolymorphicSignatureLowering::class.java),
     LATEINIT(JvmLateinitLowering::class.java),
     NESTED_CLASS(JvmInventNamesForLocalClasses::class.java),
-    DIRECT_INVOKE(DirectInvokeLowering::class.java, JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
+    DIRECT_INVOKE(DirectInvokeLowering::class.java),
     RICH_CALLABLE_REFERENCE(
         JvmInventNamesForLocalClasses::class.java,
         FunctionReferenceLowering::class.java,
@@ -98,15 +74,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     OPTIMIZABLE_DELEGATED_PROPERTY(
         PropertyReferenceDelegationLowering::class.java,
         SingletonOrConstantDelegationLowering::class.java,
-        JvmReturnableBlockLowering::class.java,
         MakePropertyDelegateMethodsStaticLowering::class.java,
-        UniqueLoopLabelsLowering::class.java,
     ),
-    ARRAY_CONSTRUCTOR_CALL(
-        ArrayConstructorLowering::class.java,
-        JvmReturnableBlockLowering::class.java,
-        UniqueLoopLabelsLowering::class.java,
-    ),
+    ARRAY_CONSTRUCTOR_CALL(ArrayConstructorLowering::class.java),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
     WHEN_BLOCK(MappedEnumWhenLowering::class.java),
@@ -128,12 +98,7 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     MAIN_FUNCTION(MainMethodGenerationLowering::class.java),
     INLINE_FUNCTION(FakeLocalVariablesForBytecodeInlinerLowering::class.java),
     IN_CALL(RangeContainsLowering::class.java),
-    FOR_LOOP(
-        ForLoopsLowering::class.java,
-        FlattenStringConcatenationLowering::class.java,
-        JvmStringConcatenationLowering::class.java,
-        UniqueLoopLabelsLowering::class.java,
-    ),
+    FOR_LOOP(ForLoopsLowering::class.java),
     COLLECTION_SUBCLASS(CollectionStubMethodLowering::class.java, ToArrayLowering::class.java),
     SAM_CONVERSION(
         FunctionReferenceLowering::class.java,
@@ -144,9 +109,9 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         RecordEnclosingMethodsLowering::class.java,
         FakeLocalVariablesForBytecodeInlinerLowering::class.java,
     ),
-    TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java, UniqueLoopLabelsLowering::class.java),
-    ASSERT_CALL(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java, AssertionLowering::class.java),
-    RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
+    TAILREC(JvmTailrecCheckerLowering::class.java, JvmTailrecLowering::class.java),
+    ASSERT_CALL(AssertionLowering::class.java),
+    RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
     LOCAL_DECLARATIONS(JvmLocalDeclarationsLowering::class.java),
     ALL_DEFAULT_PRIMARY_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
     INTERFACE_OR_ANNOTATION_CLASS(
@@ -170,6 +135,27 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     KFUNCTION_INVOKE(ReplaceKFunctionInvokeWithFunctionInvoke::class.java),
     NUMBER_TO_CHAR_CALL(ReplaceNumberToCharCallSitesLowering::class.java),
 }
+
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+@Repeatable
+internal annotation class MayProduceLoweringTrigger(val to: LoweringTrigger, val from: Array<LoweringTrigger> = [])
+
+internal class ProductionRule(val to: LoweringTrigger, val from: Set<LoweringTrigger> = emptySet()) {
+    override fun toString(): String = if (from.isEmpty()) "-> $to" else "$from -> $to"
+}
+
+private val externalProductionRules: Map<Class<out FileLoweringPass>, List<ProductionRule>> = mapOf(
+    ArrayConstructorLowering::class.java to listOf(ProductionRule(LoweringTrigger.RETURNABLE_BLOCK), ProductionRule(LoweringTrigger.LOOP)),
+    ForLoopsLowering::class.java to listOf(ProductionRule(LoweringTrigger.STRING_CONCATENATION), ProductionRule(LoweringTrigger.LOOP)),
+)
+
+internal fun productionRulesOf(loweringClass: Class<*>): List<ProductionRule> =
+    loweringClass.getAnnotationsByType(MayProduceLoweringTrigger::class.java).map { ProductionRule(it.to, it.from.toSet()) } +
+            externalProductionRules[loweringClass].orEmpty()
+
+internal fun gatingTriggersOf(loweringClass: Class<*>): Set<LoweringTrigger> =
+    LoweringTrigger.entries.filterTo(EnumSet.noneOf(LoweringTrigger::class.java)) { loweringClass in it.loweringClasses }
 
 internal var IrFile.loweringTriggers: EnumSet<LoweringTrigger>? by irAttribute(copyByDefault = false)
     private set
@@ -486,20 +472,25 @@ internal fun List<NamedCompilerPhase<JvmBackendContext, IrFile, IrFile>>.gatedBy
     map { phase ->
         @Suppress("UNCHECKED_CAST")
         val loweringPhase = phase as? LoweringPhase<JvmBackendContext, IrFile, FileLoweringPass> ?: return@map phase
-        val triggers = LoweringTrigger.entries.filterTo(EnumSet.noneOf(LoweringTrigger::class.java)) {
-            loweringPhase.loweringClass in it.loweringClasses
-        }
-        if (triggers.isEmpty()) phase else TriggerGatedFileLoweringPhase(loweringPhase, triggers)
+        val gatingTriggers = gatingTriggersOf(loweringPhase.loweringClass)
+        val productionRules = productionRulesOf(loweringPhase.loweringClass)
+        if (gatingTriggers.isEmpty() && productionRules.isEmpty()) phase
+        else TriggerAwareFileLoweringPhase(loweringPhase, gatingTriggers, productionRules)
     }
 
-private class TriggerGatedFileLoweringPhase(
+private class TriggerAwareFileLoweringPhase(
     phase: LoweringPhase<JvmBackendContext, IrFile, FileLoweringPass>,
-    private val triggers: Set<LoweringTrigger>,
+    private val gatingTriggers: Set<LoweringTrigger>,
+    private val productionRules: List<ProductionRule>,
 ) : LoweringPhase<JvmBackendContext, IrFile, FileLoweringPass>(phase.loweringClass, phase.createLoweringPass) {
     override fun phaseBody(context: JvmBackendContext, input: IrFile): IrFile {
         val fileTriggers = input.loweringTriggers
-        if (fileTriggers == null || triggers.any { it in fileTriggers }) {
-            createLoweringPass(context).lower(input)
+        if (fileTriggers != null && gatingTriggers.isNotEmpty() && gatingTriggers.none { it in fileTriggers }) return input
+        createLoweringPass(context).lower(input)
+        if (fileTriggers != null) {
+            for (rule in productionRules) {
+                if (rule.from.isEmpty() || rule.from.any { it in fileTriggers }) fileTriggers += rule.to
+            }
         }
         return input
     }

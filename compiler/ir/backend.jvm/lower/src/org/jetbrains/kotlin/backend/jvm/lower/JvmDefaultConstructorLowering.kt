@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.ir.util.passTypeArgumentsFrom
  * > or JPA that create class instances through parameterless constructors.
  */
 @PhasePrerequisites(JvmOverloadsAnnotationLowering::class)
+@MayProduceLoweringTrigger(LoweringTrigger.OMITTED_ARGUMENT)
 internal class JvmDefaultConstructorLowering(val context: JvmBackendContext) : ClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (irClass.kind != ClassKind.CLASS || irClass.visibility == DescriptorVisibilities.LOCAL ||

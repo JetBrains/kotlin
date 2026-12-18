@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
  * See [KT-28637](youtrack.jetbrains.com/issue/KT-28637).
  */
 @PhasePrerequisites(JvmVersionOverloadsLowering::class)
+@MayProduceLoweringTrigger(LoweringTrigger.OMITTED_ARGUMENT)
 internal class JvmOverloadsAnnotationLowering(val context: JvmBackendContext) : ClassLoweringPass {
 
     override fun lower(irClass: IrClass) {
