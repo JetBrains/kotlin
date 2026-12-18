@@ -1,6 +1,6 @@
 // WITH_STDLIB
 // LANGUAGE: -IrIntraModuleInlinerBeforeKlibSerialization -IrCrossModuleInlinerBeforeKlibSerialization
-
+// DONT_TARGET_EXACT_BACKEND: WASM_JS
 // MODULE: lib
 // FILE: scalars.kt
 inline fun <T : Any> ifTrue(
@@ -50,6 +50,9 @@ inline fun bar(flag: Boolean, block: () -> String): String {
 fun box(): String {
     return InlineFunCallSite().render()
 }
+
+// ^^^ Wasm is excluded at the top of the file because of KT-92962: the Wasm stepping test harness may resolve
+// a pause with the source map of another module, so the result depends on the code layout and is flaky.
 
 // EXPECTATIONS NATIVE
 // test.kt:51 box
