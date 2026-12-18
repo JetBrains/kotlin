@@ -9,15 +9,19 @@ import org.gradle.api.Project
 import org.gradle.api.internal.project.ProjectInternal
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KaptStubGenerationScheme
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.kotlinJvmExtension
 import org.jetbrains.kotlin.gradle.internal.Kapt3GradleSubplugin
 import org.jetbrains.kotlin.gradle.internal.KaptDetectMemoryLeaksMode
 import org.jetbrains.kotlin.gradle.internal.KaptGenerateStubsTask
 import org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask
 import org.jetbrains.kotlin.gradle.plugin.KaptExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinApiPlugin
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerArgumentsProducer.CreateCompilerArgumentsContext.Companion.lenient
 import org.jetbrains.kotlin.gradle.plugin.KotlinJvmFactory
 import org.jetbrains.kotlin.gradle.tasks.Kapt
 import org.jetbrains.kotlin.gradle.tasks.KaptGenerateStubs
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
@@ -298,6 +302,37 @@ class KaptApiTest {
         assertEquals(JvmTarget.JVM_21, kaptGenerateStubsTask.get().compilerOptions.jvmTarget.get())
         assertEquals(listOf("-Xdump-declarations-to=foo"), kaptGenerateStubsTask.get().compilerOptions.freeCompilerArgs.get())
         assertEquals("foo", kaptGenerateStubsTask.get().compilerOptions.moduleName.get())
+    }
+
+    @Test
+    fun testGenerateStubsApiVersionIsCappedByItsOwnLanguageVersion() {
+        val project = buildProjectWithJvm {
+            plugins.apply(Kapt3GradleSubplugin::class.java)
+        }
+        project.tasks.withType(KaptGenerateStubsTask::class.java).configureEach { task ->
+            task.compilerOptions.languageVersion.set(KotlinVersion.KOTLIN_2_3)
+        }
+        project.evaluate()
+
+        val stubsTask = project.tasks.named("kaptGenerateStubsKotlin", KaptGenerateStubsTask::class.java).get()
+        assertEquals(KotlinVersion.KOTLIN_2_3, stubsTask.compilerOptions.apiVersion.get())
+
+        val compileTask = project.tasks.named("compileKotlin", KotlinCompile::class.java).get()
+        assertEquals(KotlinVersion.DEFAULT, compileTask.compilerOptions.apiVersion.get())
+    }
+
+    @Test
+    fun testGenerateStubsApiVersionFollowsFreeCompilerArgsLanguageVersion() {
+        val project = buildProjectWithJvm {
+            plugins.apply(Kapt3GradleSubplugin::class.java)
+        }
+        project.kotlinJvmExtension.compilerOptions.freeCompilerArgs.add("-language-version=2.6")
+        project.evaluate()
+
+        val stubsTask = project.tasks.named("kaptGenerateStubsKotlin", KaptGenerateStubsTask::class.java).get()
+        val arguments = stubsTask.createCompilerArguments(lenient)
+        assertEquals("2.6", arguments.languageVersion)
+        assertEquals("2.6", arguments.apiVersion)
     }
 
     @Test

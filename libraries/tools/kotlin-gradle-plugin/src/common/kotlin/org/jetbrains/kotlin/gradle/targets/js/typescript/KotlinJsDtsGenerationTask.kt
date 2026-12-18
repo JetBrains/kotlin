@@ -42,6 +42,7 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrOutputGranularity
 import org.jetbrains.kotlin.gradle.tasks.CompilationErrorException
+import org.jetbrains.kotlin.gradle.utils.overrideLanguageAndApiVersionIfSetInFreeArgs
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import org.jetbrains.kotlin.tooling.core.toKotlinVersion
 import java.io.File
@@ -154,6 +155,7 @@ internal abstract class KotlinJsDtsGenerationTask @Inject constructor(
         val linkArguments = K2JSCompilerArguments()
         KotlinJsCompilerOptionsHelper.fillCompilerArguments(linkCompilerOptions, linkArguments)
         linkArguments.freeArgs = linkFreeCompilerArgs.get()
+        linkArguments.overrideLanguageAndApiVersionIfSetInFreeArgs()
 
         return kotlinToolchains.js.jsLinkingOperationBuilder(
             klib = entryModule.get().asFile.toPath(),

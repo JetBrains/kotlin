@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.tasks.BaseKapt
 import org.jetbrains.kotlin.gradle.tasks.CompilerPluginOptions
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jetbrains.kotlin.gradle.tasks.withType
+import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.whenKaptEnabled
 
 internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStubsTask> {
@@ -148,6 +149,17 @@ internal class KaptGenerateStubsConfig : BaseKotlinCompileConfig<KaptGenerateStu
             KotlinJvmCompilerOptionsHelper.syncOptionsAsConvention(
                 from = taskCompilerOptions,
                 into = kaptGenerateStubsTask.compilerOptions
+            )
+
+            val stubsCompilerOptions = kaptGenerateStubsTask.compilerOptions
+            val stubsLanguageVersion = stubsCompilerOptions.languageVersionFromFreeArgs(kaptGenerateStubsTask.project.providers)
+                .orElse(stubsCompilerOptions.languageVersion)
+            val apiVersionCappedByStubsLanguageVersion =
+                taskCompilerOptions.apiVersion.zip(stubsLanguageVersion) { apiVersion, languageVersion ->
+                    minOf(apiVersion, languageVersion)
+                }
+            stubsCompilerOptions.apiVersion.convention(
+                apiVersionCappedByStubsLanguageVersion.orElse(taskCompilerOptions.apiVersion)
             )
 
             // This task should not sync any freeCompilerArgs from relevant KotlinCompile task

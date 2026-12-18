@@ -20,6 +20,7 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.config.LanguageVersion
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.USING_JVM_INCREMENTAL_COMPILATION_MESSAGE
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.util.checkBytecodeContains
@@ -299,12 +300,12 @@ class KotlinGradleIT : KGPBaseTest() {
             assert(buildGradleContentCopy.indexOf("languageVersion") < 0) { "build.gradle should not contain 'languageVersion'" }
             assert(buildGradleContentCopy.indexOf("apiVersion") < 0) { "build.gradle should not contain 'apiVersion'" }
 
-            // check the arguments are not passed by default (they are inferred by the compiler)
+            val defaultVersion = KotlinVersion.DEFAULT.version
             build("clean", "compileKotlin") {
                 @Suppress("DEPRECATION")
-                assertOutputDoesNotContain(CommonCompilerArguments::languageVersion.cliArgument)
+                assertOutputContains("${CommonCompilerArguments::languageVersion.cliArgument} $defaultVersion")
                 @Suppress("DEPRECATION")
-                assertOutputDoesNotContain(CommonCompilerArguments::apiVersion.cliArgument)
+                assertOutputContains("${CommonCompilerArguments::apiVersion.cliArgument} $defaultVersion")
                 assertNoBuildWarnings()
             }
 

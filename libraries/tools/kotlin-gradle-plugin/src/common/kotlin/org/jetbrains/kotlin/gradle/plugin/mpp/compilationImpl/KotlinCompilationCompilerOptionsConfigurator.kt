@@ -11,10 +11,12 @@ import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.dsl.KotlinNativeCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.internal.targetCompilerOptions
+import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
 import org.jetbrains.kotlin.gradle.plugin.mpp.*
 import org.jetbrains.kotlin.gradle.plugin.mpp.compilationImpl.factory.KotlinCompilationImplFactory
 import org.jetbrains.kotlin.gradle.plugin.mpp.moduleNameForCompilation
 import org.jetbrains.kotlin.gradle.utils.jvmModuleName
+import org.jetbrains.kotlin.gradle.utils.languageVersionFromFreeArgs
 import org.jetbrains.kotlin.gradle.utils.mapOrNull
 import org.jetbrains.kotlin.gradle.utils.moduleName
 
@@ -76,23 +78,17 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
             targetCompilerOptions.languageVersion.orElse(compilerLanguageLevel)
         )
         compilerOptions.apiVersion.convention(
-            targetCompilerOptions.apiVersion.orElse(
-                compilerLanguageLevel.zip(compilerOptions.languageVersion, ::defaultApiLevel)
-            )
+            targetCompilerOptions.apiVersion
+                .orElse(compilerOptions.languageVersionFromFreeArgs(project.providers))
+                .orElse(compilerOptions.languageVersion)
         )
     }
 
-    /** API does not exceed LV, same default in toLanguageVersionSettings next to [org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator]. */
-    private fun defaultApiLevel(compilerLevel: KotlinVersion, languageLevel: KotlinVersion): KotlinVersion =
-        minOf(compilerLevel, languageLevel)
-
-    /** Empty on KGP's or unknown level, then compiler uses its LATEST_STABLE, see [org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator]. */
-    private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> =
-        kotlinExtension.compilerVersion.mapOrNull(providers) { compilerVersion ->
-            KotlinVersion.entries
-                .firstOrNull { compilerVersion.startsWith("${it.version}.") }
-                ?.takeIf { it != KotlinVersion.DEFAULT }
-        }
+    /** Empty on unknown level, then compiler uses its LATEST_STABLE, see [org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArgumentsConfigurator]. */
+    private fun Project.compilerVersionLanguageLevel(): Provider<KotlinVersion> {
+        val pluginVersion = getKotlinPluginVersion()
+        return kotlinExtension.compilerVersion.mapOrNull(providers) { selectedCompilerVersion(it, pluginVersion) }
+    }
 
     private fun DecoratedKotlinCompilation<*>.useTargetJsCompilerOptionsAsConvention(
         jsCompilerOptions: KotlinJsCompilerOptions
@@ -158,3 +154,7 @@ internal object KotlinCompilationCompilerOptionsFromTargetConfigurator : KotlinC
         return targetCompilerOptions
     }
 }
+
+internal fun selectedCompilerVersion(compilerVersion: String, pluginVersion: String): KotlinVersion? =
+    if (compilerVersion == pluginVersion) KotlinVersion.DEFAULT
+    else KotlinVersion.entries.firstOrNull { compilerVersion.startsWith("${it.version}.") }
