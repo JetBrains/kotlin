@@ -28,6 +28,7 @@ dependencies {
     compileOnly(jpsBuildJavacRt())
     compileOnly(jpsModelSerialization())
     compileOnly(intellijJDom())
+    compileOnly(libs.kotlinx.serialization.json) // the IDE adds it to the classpath of the JPS process
     testRuntimeOnly(jpsModel())
 
     // testFramework includes too many unnecessary dependencies. Here we manually list all we need to successfully run JPS tests

@@ -1,0 +1,462 @@
+{
+  "metrics": [
+    {
+      "name": "child",
+      "readableString": "child",
+      "type": "NANOSECONDS",
+      "parent": {
+        "name": "parent",
+        "readableString": "parent",
+        "type": "NANOSECONDS"
+      }
+    }
+  ],
+  "startParameters": {
+    "tasks": [
+      "assemble"
+    ],
+    "excludedTasks": [
+      "test"
+    ],
+    "currentDir": "/dir",
+    "projectProperties": [
+      "a=b"
+    ],
+    "systemProperties": [
+      "c=d"
+    ]
+  },
+  "failureMessages": [
+    "<a href=\"x\">'failed' & more</a>",
+    null,
+    "line\nbreak \u2028 \u041f\u0440\u0438\u0432\u0435\u0442"
+  ],
+  "buildOperationRecord": [
+    {
+      "path": ":compileKotlin",
+      "classFqName": "org.jetbrains.kotlin.gradle.tasks.KotlinCompile",
+      "startTimeMs": 1,
+      "totalTimeMs": 2,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": [
+            [
+              {
+                "name": "child",
+                "readableString": "child",
+                "type": "NANOSECONDS",
+                "parent": {
+                  "name": "parent",
+                  "readableString": "parent",
+                  "type": "NANOSECONDS"
+                }
+              },
+              1234567
+            ]
+          ]
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": [
+            [
+              {
+                "name": "KLIB directory cumulative size/ir",
+                "readableString": "KLIB directory cumulative size/ir",
+                "type": "BYTES",
+                "parent": {
+                  "name": "KLIB directory cumulative size",
+                  "readableString": "KLIB directory cumulative size",
+                  "type": "BYTES"
+                }
+              },
+              7
+            ]
+          ]
+        },
+        "buildAttributes": {
+          "myAttributes": {
+            "NO_BUILD_HISTORY": 2
+          }
+        },
+        "gcMetrics": {
+          "myGcMetrics": {
+            "G1": {
+              "time": 3,
+              "count": 4
+            }
+          }
+        }
+      },
+      "didWork": true,
+      "icLogLines": [
+        "log 1",
+        "log 2"
+      ],
+      "kotlinLanguageVersion": "KOTLIN_2_5",
+      "changedFiles": {
+        "modifiedFiles": [
+          "a.kt",
+          "b.kt"
+        ],
+        "removedFiles": [
+          "c.kt"
+        ]
+      },
+      "compilerArguments": [
+        "-Xfoo",
+        "bar"
+      ],
+      "statTags": [
+        "INCREMENTAL"
+      ],
+      "isFromKotlinPlugin": true
+    },
+    {
+      "path": ":compileKotlin",
+      "classFqName": "org.jetbrains.kotlin.gradle.tasks.KotlinCompile",
+      "startTimeMs": 1,
+      "totalTimeMs": 2,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": [
+            [
+              {
+                "name": "child",
+                "readableString": "child",
+                "type": "NANOSECONDS",
+                "parent": {
+                  "name": "parent",
+                  "readableString": "parent",
+                  "type": "NANOSECONDS"
+                }
+              },
+              1234567
+            ]
+          ]
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": [
+            [
+              {
+                "name": "KLIB directory cumulative size/ir",
+                "readableString": "KLIB directory cumulative size/ir",
+                "type": "BYTES",
+                "parent": {
+                  "name": "KLIB directory cumulative size",
+                  "readableString": "KLIB directory cumulative size",
+                  "type": "BYTES"
+                }
+              },
+              7
+            ]
+          ]
+        },
+        "buildAttributes": {
+          "myAttributes": {
+            "NO_BUILD_HISTORY": 2
+          }
+        },
+        "gcMetrics": {
+          "myGcMetrics": {
+            "G1": {
+              "time": 3,
+              "count": 4
+            }
+          }
+        }
+      },
+      "didWork": true,
+      "icLogLines": [
+        "log 1",
+        "log 2"
+      ],
+      "kotlinLanguageVersion": "KOTLIN_2_5",
+      "changedFiles": {
+        "modifiedFiles": [],
+        "removedFiles": []
+      },
+      "compilerArguments": [
+        "-Xfoo",
+        "bar"
+      ],
+      "statTags": [
+        "INCREMENTAL"
+      ],
+      "isFromKotlinPlugin": true
+    },
+    {
+      "path": ":compileKotlin",
+      "classFqName": "org.jetbrains.kotlin.gradle.tasks.KotlinCompile",
+      "startTimeMs": 1,
+      "totalTimeMs": 2,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": [
+            [
+              {
+                "name": "child",
+                "readableString": "child",
+                "type": "NANOSECONDS",
+                "parent": {
+                  "name": "parent",
+                  "readableString": "parent",
+                  "type": "NANOSECONDS"
+                }
+              },
+              1234567
+            ]
+          ]
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": [
+            [
+              {
+                "name": "KLIB directory cumulative size/ir",
+                "readableString": "KLIB directory cumulative size/ir",
+                "type": "BYTES",
+                "parent": {
+                  "name": "KLIB directory cumulative size",
+                  "readableString": "KLIB directory cumulative size",
+                  "type": "BYTES"
+                }
+              },
+              7
+            ]
+          ]
+        },
+        "buildAttributes": {
+          "myAttributes": {
+            "NO_BUILD_HISTORY": 2
+          }
+        },
+        "gcMetrics": {
+          "myGcMetrics": {
+            "G1": {
+              "time": 3,
+              "count": 4
+            }
+          }
+        }
+      },
+      "didWork": true,
+      "icLogLines": [
+        "log 1",
+        "log 2"
+      ],
+      "kotlinLanguageVersion": "KOTLIN_2_5",
+      "changedFiles": {},
+      "compilerArguments": [
+        "-Xfoo",
+        "bar"
+      ],
+      "statTags": [
+        "INCREMENTAL"
+      ],
+      "isFromKotlinPlugin": true
+    },
+    {
+      "path": ":compileKotlin",
+      "classFqName": "org.jetbrains.kotlin.gradle.tasks.KotlinCompile",
+      "startTimeMs": 1,
+      "totalTimeMs": 2,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": [
+            [
+              {
+                "name": "child",
+                "readableString": "child",
+                "type": "NANOSECONDS",
+                "parent": {
+                  "name": "parent",
+                  "readableString": "parent",
+                  "type": "NANOSECONDS"
+                }
+              },
+              1234567
+            ]
+          ]
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": [
+            [
+              {
+                "name": "KLIB directory cumulative size/ir",
+                "readableString": "KLIB directory cumulative size/ir",
+                "type": "BYTES",
+                "parent": {
+                  "name": "KLIB directory cumulative size",
+                  "readableString": "KLIB directory cumulative size",
+                  "type": "BYTES"
+                }
+              },
+              7
+            ]
+          ]
+        },
+        "buildAttributes": {
+          "myAttributes": {
+            "NO_BUILD_HISTORY": 2
+          }
+        },
+        "gcMetrics": {
+          "myGcMetrics": {
+            "G1": {
+              "time": 3,
+              "count": 4
+            }
+          }
+        }
+      },
+      "didWork": true,
+      "icLogLines": [
+        "log 1",
+        "log 2"
+      ],
+      "kotlinLanguageVersion": "KOTLIN_2_5",
+      "changedFiles": {},
+      "compilerArguments": [
+        "-Xfoo",
+        "bar"
+      ],
+      "statTags": [
+        "INCREMENTAL"
+      ],
+      "isFromKotlinPlugin": true
+    },
+    {
+      "path": ":empty",
+      "classFqName": "com.example.Task",
+      "startTimeMs": 0,
+      "totalTimeMs": 0,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": {}
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": {}
+        },
+        "buildAttributes": {
+          "myAttributes": {}
+        },
+        "gcMetrics": {
+          "myGcMetrics": {}
+        }
+      },
+      "didWork": false,
+      "skipMessage": "skipped",
+      "icLogLines": [],
+      "compilerArguments": [],
+      "statTags": [],
+      "isFromKotlinPlugin": false
+    },
+    {
+      "path": ":configuration",
+      "classFqName": "",
+      "isFromKotlinPlugin": true,
+      "startTimeMs": 1,
+      "totalTimeMs": 2,
+      "buildMetrics": {
+        "buildTimes": {
+          "buildTimesNs": [
+            [
+              {
+                "name": "child",
+                "readableString": "child",
+                "type": "NANOSECONDS",
+                "parent": {
+                  "name": "parent",
+                  "readableString": "parent",
+                  "type": "NANOSECONDS"
+                }
+              },
+              1234567
+            ]
+          ]
+        },
+        "buildPerformanceMetrics": {
+          "myBuildMetrics": [
+            [
+              {
+                "name": "KLIB directory cumulative size/ir",
+                "readableString": "KLIB directory cumulative size/ir",
+                "type": "BYTES",
+                "parent": {
+                  "name": "KLIB directory cumulative size",
+                  "readableString": "KLIB directory cumulative size",
+                  "type": "BYTES"
+                }
+              },
+              7
+            ]
+          ]
+        },
+        "buildAttributes": {
+          "myAttributes": {
+            "NO_BUILD_HISTORY": 2
+          }
+        },
+        "gcMetrics": {
+          "myGcMetrics": {
+            "G1": {
+              "time": 3,
+              "count": 4
+            }
+          }
+        }
+      },
+      "didWork": true,
+      "icLogLines": [
+        "log"
+      ]
+    }
+  ],
+  "aggregatedMetrics": {
+    "buildTimes": {
+      "buildTimesNs": [
+        [
+          {
+            "name": "child",
+            "readableString": "child",
+            "type": "NANOSECONDS",
+            "parent": {
+              "name": "parent",
+              "readableString": "parent",
+              "type": "NANOSECONDS"
+            }
+          },
+          6172835
+        ]
+      ]
+    },
+    "buildPerformanceMetrics": {
+      "myBuildMetrics": [
+        [
+          {
+            "name": "KLIB directory cumulative size/ir",
+            "readableString": "KLIB directory cumulative size/ir",
+            "type": "BYTES",
+            "parent": {
+              "name": "KLIB directory cumulative size",
+              "readableString": "KLIB directory cumulative size",
+              "type": "BYTES"
+            }
+          },
+          35
+        ]
+      ]
+    },
+    "buildAttributes": {
+      "myAttributes": {
+        "NO_BUILD_HISTORY": 10
+      }
+    },
+    "gcMetrics": {
+      "myGcMetrics": {
+        "G1": {
+          "time": 15,
+          "count": 20
+        }
+      }
+    }
+  }
+}

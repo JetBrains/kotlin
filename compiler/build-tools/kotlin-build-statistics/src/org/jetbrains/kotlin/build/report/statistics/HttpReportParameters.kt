@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.build.report.statistics
 
-import org.jetbrains.kotlin.build.report.statistics.json.gsonReportEncoder
 import org.jetbrains.kotlin.buildtools.api.KotlinLogger
 import java.io.IOException
 import java.io.Serializable
@@ -29,10 +28,10 @@ data class HttpReportParameters(
 /**
  * Non-serializable part of HttpReportService.
  *
- * @param toJson encodes the data passed to [sendData]. The default needs Gson at runtime.
+ * @param toJson encodes the data passed to [sendData].
  */
 class HttpReportService(
-    private val toJson: (Any) -> String = gsonReportEncoder,
+    private val toJson: (Any) -> String,
 ) : AutoCloseable {
     private val executorService: ExecutorService = Executors.newSingleThreadExecutor()
     private val retryQueue: ConcurrentLinkedQueue<Any> = ConcurrentLinkedQueue<Any>()
