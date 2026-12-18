@@ -98,6 +98,7 @@ class PackageJson(
     }
 
     fun saveTo(packageJsonFile: File) {
+        @Suppress("DEPRECATION")
         val gson = GsonBuilder()
             .setPrettyPrinting()
             .disableHtmlEscaping()
