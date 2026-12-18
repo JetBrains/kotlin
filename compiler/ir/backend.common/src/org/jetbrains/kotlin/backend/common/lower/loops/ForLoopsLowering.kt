@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.BodyLoweringPass
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
@@ -338,6 +339,7 @@ private class RangeLoopTransformer(
         val nextCall = loopVariable.initializer
         if (nextCall is IrCall) {
             nextCall.symbol = next.symbol
+            IrElementKinds.recordChange(nextCall)
             nextCall.dispatchReceiver?.type = receiverType
         }
     }

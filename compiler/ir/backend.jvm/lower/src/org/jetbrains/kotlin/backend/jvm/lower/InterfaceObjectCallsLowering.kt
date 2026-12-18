@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -38,5 +39,6 @@ internal class InterfaceObjectCallsLowering(val context: JvmBackendContext) : Ir
         if (expression.superQualifierSymbol != null) {
             expression.superQualifierSymbol = context.irBuiltIns.anyClass
         }
+        IrElementKinds.recordChange(expression)
     }
 }

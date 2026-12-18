@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.functionByName
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.expressions.IrCall
@@ -56,5 +57,6 @@ internal class ReplaceNumberToCharCallSitesLowering(val context: JvmBackendConte
         }
 
         expression.symbol = context.irBuiltIns.intClass.functionByName(OperatorNameConventions.TO_CHAR.asString())
+        IrElementKinds.recordChange(expression)
     }
 }

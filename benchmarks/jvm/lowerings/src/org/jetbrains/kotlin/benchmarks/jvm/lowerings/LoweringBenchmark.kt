@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.benchmarks.jvm.lowerings
 
+import org.jetbrains.kotlin.backend.common.phaser.FilePhaseSkipping
 import org.jetbrains.kotlin.backend.common.phaser.LoweringProfiler
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
@@ -14,6 +15,8 @@ import java.io.File
  * Compiles the module described by a compiler argument file repeatedly in this JVM and writes the per-phase
  * numbers of every iteration collected by [LoweringProfiler] as TSV: `iteration, mode, name, nanos, bytes, count`.
  *
+ * `-Dlowering.bench.out=<dir>` keeps the class files of the last compilation in `<dir>`.
+ *
  * Arguments: `<argfile> <iterations> <output.tsv> [<mode>...]`. Each mode is a comma-separated list of
  * `key=value` system properties applied before an iteration (use `-` for none); modes alternate between iterations.
  */
@@ -22,7 +25,8 @@ fun main(args: Array<String>) {
     val iterations = args[1].toInt()
     val output = File(args[2])
     val modes = args.drop(3).ifEmpty { listOf("-") }
-    val outDir = File(System.getProperty("java.io.tmpdir"), "lowering-bench-out-${System.nanoTime()}")
+    val keptOutput = System.getProperty("lowering.bench.out")
+    val outDir = keptOutput?.let(::File) ?: File(System.getProperty("java.io.tmpdir"), "lowering-bench-out-${System.nanoTime()}")
 
     output.printWriter().use { out ->
         for (iteration in 0 until iterations) {
@@ -53,5 +57,6 @@ fun main(args: Array<String>) {
             }
         }
     }
-    outDir.deleteRecursively()
+    if (keptOutput == null) outDir.deleteRecursively()
+    check(FilePhaseSkipping.violations.isEmpty()) { "${FilePhaseSkipping.violations.size} skip violations" }
 }

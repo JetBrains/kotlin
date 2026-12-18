@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.ir
 
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyDeclarationBase
+
 /**
  * Experiment-only registry of IR element classes ("kinds") that lowering skip conditions ask about.
  *
@@ -12,8 +15,10 @@ package org.jetbrains.kotlin.ir
  * it is an instance of, so a registered abstract class such as [org.jetbrains.kotlin.ir.declarations.IrFunction]
  * covers all its implementations, including lazy and hand-written ones.
  *
+ * Lazy declarations have an empty mask: they describe declarations of other modules and never become part of a source file.
+ *
  * While [trackingThread] is set, every element constructed on that thread adds its mask to [created],
- * and is appended to [pending] if its mask intersects [bufferedKinds].
+ * is appended to [pending] if its mask intersects [bufferedKinds], and to [createdDeclarations] if it is a declaration.
  */
 object IrElementKinds {
     private val registered = ArrayList<Class<*>>()
@@ -33,6 +38,25 @@ object IrElementKinds {
 
     @JvmField
     val pending: ArrayList<IrElement> = ArrayList()
+
+    @JvmField
+    val createdDeclarations: ArrayList<IrDeclaration> = ArrayList()
+
+    private val declaration: Long = register(IrDeclaration::class.java)
+
+    fun startTracking() {
+        created = 0L
+        createdCount = 0L
+        pending.clear()
+        createdDeclarations.clear()
+        trackingThread = Thread.currentThread()
+    }
+
+    fun stopTracking() {
+        trackingThread = null
+        pending.clear()
+        createdDeclarations.clear()
+    }
 
     /** Number of elements constructed on [trackingThread] while tracking was on. */
     @JvmField
@@ -57,11 +81,21 @@ object IrElementKinds {
     fun describe(mask: Long): String =
         registered.withIndex().filter { mask and (1L shl it.index) != 0L }.joinToString { it.value.simpleName }
 
+    /**
+     * To be called after a change of a property of the existing [element] that feature predicates read, such as the callee of a call.
+     */
+    fun recordChange(element: IrElement) {
+        if (trackingThread != null && Thread.currentThread() === trackingThread) {
+            if (masks.get(element.javaClass) and bufferedKinds != 0L) pending.add(element)
+        }
+    }
+
     internal fun recordCreation(element: IrElementBase) {
         if (Thread.currentThread() === trackingThread) {
             val mask = masks.get(element.javaClass)
             created = created or mask
             if (mask and bufferedKinds != 0L) pending.add(element)
+            if (mask and declaration != 0L) createdDeclarations.add(element as IrDeclaration)
             createdCount++
         }
     }
@@ -72,6 +106,7 @@ object IrElementKinds {
 
     @Synchronized
     private fun computeMask(type: Class<*>): Long {
+        if (IrLazyDeclarationBase::class.java.isAssignableFrom(type)) return 0L
         var mask = 0L
         for (index in registered.indices) {
             if (registered[index].isAssignableFrom(type)) mask = mask or (1L shl index)

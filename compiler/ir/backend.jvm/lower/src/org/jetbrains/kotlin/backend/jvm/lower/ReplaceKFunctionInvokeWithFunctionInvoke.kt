@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrFile
@@ -50,6 +51,7 @@ internal class ReplaceKFunctionInvokeWithFunctionInvoke(@Suppress("UNUSED_PARAME
 
         // The single overridden function of KFunction{n}.invoke must be Function{n}.invoke.
         expression.symbol = callee.overriddenSymbols.single()
+        IrElementKinds.recordChange(expression)
         expression.dispatchReceiver = expression.dispatchReceiver?.let {
             val newType = expression.symbol.owner.parentAsClass.defaultType
             IrTypeOperatorCallImpl(expression.startOffset, expression.endOffset, newType, IrTypeOperator.IMPLICIT_CAST, newType, it)

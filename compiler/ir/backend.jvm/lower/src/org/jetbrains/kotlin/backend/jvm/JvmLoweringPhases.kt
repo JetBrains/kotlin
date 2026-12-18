@@ -148,7 +148,7 @@ private val jvmModulePhases2 = createModulePhases(
     ::JvmIrValidationAfterLoweringPhase,
 )
 
-val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases, jvmFilePhaseTriggers, jvmFeatureInvalidatingPhases) + jvmModulePhases2
+val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases, jvmFilePhaseTriggers) + jvmModulePhases2
 
 @TestOnly
 internal fun getJvmLoweringPhaseListsForTests(): List<List<AnyNamedPhase>> =

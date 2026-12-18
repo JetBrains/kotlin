@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.isBytecodeGenerationSuppressed
 import org.jetbrains.kotlin.backend.common.ir.isJvmBuiltin
+import org.jetbrains.kotlin.backend.common.phaser.FilePhaseSkipMode
+import org.jetbrains.kotlin.backend.common.phaser.FilePhaseSkipping
 import org.jetbrains.kotlin.backend.common.phaser.LoweringProfiler
 import org.jetbrains.kotlin.backend.common.phaser.PhaseEngine
 import org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.config.phaser.PhaserState
 import org.jetbrains.kotlin.descriptors.DeclarationDescriptor
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.impl.IrModuleFragmentImpl
@@ -148,8 +151,17 @@ class JvmIrCodegenFactory(
         irModuleFragment.files.removeIf { it.isBytecodeGenerationSuppressed }
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
-        for (phase in jvmLoweringPhases) {
-            LoweringProfiler.measure("[module] " + phase.name) { engine.runPhase(phase, irModuleFragment) }
+        val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF
+        if (trackCreatedElements) IrElementKinds.startTracking()
+        try {
+            for (phase in jvmLoweringPhases) {
+                LoweringProfiler.measure("[module] " + phase.name) { engine.runPhase(phase, irModuleFragment) }
+            }
+        } finally {
+            if (trackCreatedElements) IrElementKinds.stopTracking()
+        }
+        System.getProperty("kotlin.ir.lowering.dump.after")?.let { path ->
+            java.io.File(path).writeText(irModuleFragment.files.joinToString("\n") { FilePhaseSkipping.fingerprint(it, comparableAcrossRuns = true) })
         }
 
         return CodegenInput(state, context, irModuleFragment, allBuiltins, generationExtensions)

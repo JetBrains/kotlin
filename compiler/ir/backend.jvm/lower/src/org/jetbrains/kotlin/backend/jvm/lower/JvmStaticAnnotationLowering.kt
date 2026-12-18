@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isEffectivelyInlineOnly
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.ir.replaceThisByStaticReference
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -60,6 +61,7 @@ private fun IrMemberAccessExpression<*>.makeStatic(irBuiltIns: IrBuiltIns, repla
     val receiver = arguments.removeAt(0)
     if (replaceCallee != null) {
         (this as IrCall).symbol = replaceCallee.symbol
+        IrElementKinds.recordChange(this)
     }
     if (receiver == null) return this
     return this.addEvaluationOfArgIfSideEffects(receiver, irBuiltIns)
