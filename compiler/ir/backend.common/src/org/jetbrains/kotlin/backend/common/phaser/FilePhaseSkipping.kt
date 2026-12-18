@@ -12,6 +12,8 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrElementBase
 import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
+import org.jetbrains.kotlin.ir.declarations.IrExternalPackageFragment
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrMutableAnnotationContainer
@@ -323,7 +325,7 @@ object FilePhaseSkipping {
     fun oracle(): Boolean = setting("kotlin.ir.lowering.profile.oracle") == "true"
 
     /**
-     * Runs [block] and returns the declarations it constructed, except lazy declarations and the declarations inside them.
+     * Runs [block] and returns the declarations it constructed, except the declarations of dependencies and the declarations inside them.
      * Expressions are left out as well: reading a declaration of a dependency makes it load its parts and annotations,
      * and an expression that a lowering creates outside of a new declaration shows up in the fingerprint of the file.
      */
@@ -335,20 +337,23 @@ object FilePhaseSkipping {
         } finally {
             tracker.createdLog = null
         }
-        return log.filter { it is IrDeclaration && !isPartOfLazyDeclaration(it) }
+        return log.filter { it is IrDeclaration && !isPartOfExternalDeclaration(it) }
     }
 
-    fun isPartOfLazyDeclaration(element: IrElement): Boolean {
+    /** Whether [element] is a lazy declaration or a stub of a declaration of a dependency, or a declaration inside one. */
+    fun isPartOfExternalDeclaration(element: IrElement): Boolean {
         var current: Any? = element
         while (current is IrDeclaration) {
-            if (current is IrLazyDeclarationBase) return true
+            if (current is IrLazyDeclarationBase || current.origin == IrDeclarationOrigin.IR_EXTERNAL_DECLARATION_STUB ||
+                current.origin == IrDeclarationOrigin.IR_EXTERNAL_JAVA_DECLARATION_STUB
+            ) return true
             current = try {
                 current.parent
             } catch (_: IllegalStateException) {
                 return false
             }
         }
-        return false
+        return current is IrExternalPackageFragment
     }
 
     /** Renders the first element of [irFile] that has one of [features], for violation messages. */
