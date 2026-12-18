@@ -2,8 +2,10 @@ import TestLifecycleTask.QualityGate
 import org.gradle.crypto.checksum.Checksum
 import org.gradle.plugins.ide.idea.model.IdeaModel
 import org.jetbrains.kotlin.gradle.targets.js.npm.LockFileMismatchReport
+import org.jetbrains.kotlin.gradle.targets.js.npm.LockStoreTask
 import org.jetbrains.kotlin.gradle.targets.js.npm.NpmExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.npm.WasmNpmExtension
+import org.jetbrains.kotlin.gradle.targets.web.npm.shared.KotlinSetupSharedNpmProjectTask
 import org.jetbrains.kotlin.testFederation.PlanTestFederationTask
 import org.jetbrains.kotlin.testFederation.TestFederationInferAffectedDomainsTask
 
@@ -976,6 +978,21 @@ plugins.withType(org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin:
 
 plugins.withType(org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootPlugin::class.java) {
     the<WasmNpmExtension>().packageLockMismatchReport.set(LockFileMismatchReport.WARNING)
+}
+
+// Keep shared npm workspace versions aligned with committed lockfiles when CI overrides the project version.
+tasks.withType<KotlinSetupSharedNpmProjectTask>().configureEach {
+    rootPackageVersion.set(kotlinBuildProperties.defaultSnapshotVersion)
+}
+
+// Local JS lockfiles include browser tooling not configured on TeamCity.
+tasks.withType<LockStoreTask>().configureEach {
+    if (name == "kotlinStoreJsPackageLock" && !tasks.withType<KotlinSetupSharedNpmProjectTask>().isEmpty()) {
+        // The legacy task has the same name but finalizes this property.
+        lockFileMismatchReport.set(
+            if (kotlinBuildProperties.isTeamcityBuild.get()) LockFileMismatchReport.FAIL else LockFileMismatchReport.WARNING
+        )
+    }
 }
 
 tasks.register<TestFederationInferAffectedDomainsTask>("inferAffectedDomains")
