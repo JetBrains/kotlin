@@ -69,6 +69,12 @@ public class FirStandaloneNormalAnalysisSourceModuleDanglingFileCollectDiagnosti
   }
 
   @Test
+  @TestMetadata("classHeaderOwnedByConstructors.kt")
+  public void testClassHeaderOwnedByConstructors() {
+    run("classHeaderOwnedByConstructors.kt");
+  }
+
+  @Test
   @TestMetadata("cloneableJsJvm.kt")
   public void testCloneableJsJvm() {
     run("cloneableJsJvm.kt");
@@ -186,6 +192,18 @@ public class FirStandaloneNormalAnalysisSourceModuleDanglingFileCollectDiagnosti
   @TestMetadata("destructuringEntriesFromSeveralDependencies.kt")
   public void testDestructuringEntriesFromSeveralDependencies() {
     run("destructuringEntriesFromSeveralDependencies.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringEntryCheckedByClass.kt")
+  public void testDestructuringEntryCheckedByClass() {
+    run("destructuringEntryCheckedByClass.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringInitializerOwnedByEntries.kt")
+  public void testDestructuringInitializerOwnedByEntries() {
+    run("destructuringInitializerOwnedByEntries.kt");
   }
 
   @Test
