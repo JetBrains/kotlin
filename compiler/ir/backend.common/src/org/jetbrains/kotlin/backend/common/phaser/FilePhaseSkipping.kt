@@ -237,7 +237,8 @@ object FilePhaseSkipping {
 
     fun useFeatures(): Boolean = setting("kotlin.ir.lowering.skip.features") != "false"
 
-    fun triggerGeneration(): Int = setting("kotlin.ir.lowering.skip.triggers")?.toInt() ?: Int.MAX_VALUE
+    /** Conditions of a higher generation exist only to measure them: they cost more than they save. */
+    fun triggerGeneration(): Int = setting("kotlin.ir.lowering.skip.triggers")?.toInt() ?: 2
 
     /** Scans every file of [module] and stores its summary in [tracker]. */
     fun scanModule(tracker: IrElementKinds.Tracker, module: IrModuleFragment) {
@@ -280,13 +281,31 @@ object FilePhaseSkipping {
         if (module.files.any { it !in tracker.fileSummaries }) return false
         val useFeatures = useFeatures()
         val verify = verify()
+        // What the earlier module lowerings created may be anywhere. What this lowering creates for a file becomes part of
+        // that file, except the declarations that are carried.
+        flushPending(tracker)
+        var otherKinds = tracker.created
+        var otherFeatures = tracker.createdFeatures
         for (file in module.files) {
-            if (useFeatures && trigger.hasFeatures) flushPending(tracker)
+            tracker.created = 0L
+            tracker.createdFeatures = 0L
+            tracker.createdDeclarations.clear()
             val summary = tracker.fileSummaries.getValue(file)
-            val kinds = summary[0] or tracker.carriedKinds or tracker.created
-            val features = summary[1] or tracker.carriedFeatures or tracker.createdFeatures
+            val kinds = summary[0] or tracker.carriedKinds or otherKinds
+            val features = summary[1] or tracker.carriedFeatures or otherFeatures
             if (trigger.isTriggered(kinds, features, useFeatures)) {
                 lowerFile(pass, file)
+                flushPending(tracker)
+                summary[0] = summary[0] or tracker.created
+                summary[1] = summary[1] or tracker.createdFeatures
+                when (mode) {
+                    FilePhaseSkipMode.CARRY -> tracker.suspended { carryDeclarationsOfOtherFiles(tracker, file, useFeatures) }
+                    FilePhaseSkipMode.MONOTONE -> {
+                        otherKinds = otherKinds or tracker.created
+                        otherFeatures = otherFeatures or tracker.createdFeatures
+                    }
+                    else -> {}
+                }
                 continue
             }
             LoweringProfiler.count("skipped|$name", 1)
@@ -295,15 +314,40 @@ object FilePhaseSkipping {
                 val created = elementsCreatedBy(tracker) { lowerFile(pass, file) }
                 if (created.isNotEmpty() || before != tracker.suspended { fingerprint(file) }) {
                     val message = "SKIP VIOLATION: module phase $name was skipped for ${file.fileEntry.name} but changes it " +
-                            "or creates elements (created: ${created.take(3).joinToString { it.render() }}); kinds: ${IrElementKinds.describe(kinds)}; " +
-                            "features: ${IrElementFeatures.describe(features)}"
+                            "or creates elements (created: ${created.take(3).joinToString { it.render() }}); kinds: " +
+                            "${IrElementKinds.describe(kinds)}; features: ${IrElementFeatures.describe(features)}"
                     violations += message
                     System.err.println(message)
                     if (throwOnViolation()) error(message)
                 }
+                flushPending(tracker)
             }
         }
+        tracker.created = otherKinds
+        tracker.createdFeatures = otherFeatures
+        tracker.createdDeclarations.clear()
         return true
+    }
+
+    /**
+     * Adds to the carried kinds and features those of the declarations created while [irFile] was lowered
+     * whose parent chain does not end in [irFile].
+     */
+    fun carryDeclarationsOfOtherFiles(tracker: IrElementKinds.Tracker, irFile: IrFile, useFeatures: Boolean) {
+        val scanner = IrFileSummaryScanner(useFeatures)
+        for (declaration in tracker.createdDeclarations) {
+            var parent: Any? = declaration
+            while (parent is IrDeclaration) {
+                parent = try {
+                    parent.parent
+                } catch (_: IllegalStateException) {
+                    null
+                }
+            }
+            if (parent !== irFile && parent !is IrExternalPackageFragment) declaration.acceptVoid(scanner)
+        }
+        tracker.carriedKinds = tracker.carriedKinds or scanner.kinds
+        tracker.carriedFeatures = tracker.carriedFeatures or scanner.features
     }
 
     private fun lowerFile(pass: FileLoweringPass, file: IrFile) {

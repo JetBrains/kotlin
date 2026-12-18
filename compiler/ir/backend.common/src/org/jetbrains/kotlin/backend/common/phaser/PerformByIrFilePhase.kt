@@ -45,8 +45,8 @@ class PerformByIrFilePhase<Context : LoweringContext>(
             IrElementFeatures.activateGeneration(FilePhaseSkipping.triggerGeneration())
             tracker.bufferedKinds = if (FilePhaseSkipping.useFeatures()) IrElementFeatures.baseUnion else 0L
             flushPending(tracker)
-            tracker.carriedKinds = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.created
-            tracker.carriedFeatures = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.createdFeatures
+            tracker.carriedKinds = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.carriedKinds or tracker.created
+            tracker.carriedFeatures = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.carriedFeatures or tracker.createdFeatures
         }
         try {
             lowerFiles(skipMode, tracker, instrumented, phaseConfig, phaserState, context, input)
@@ -59,27 +59,6 @@ class PerformByIrFilePhase<Context : LoweringContext>(
     }
 
     private fun flushPending(tracker: IrElementKinds.Tracker) = FilePhaseSkipping.flushPending(tracker)
-
-    /**
-     * Adds to the carried kinds and features those of the declarations created while [irFile] was lowered
-     * whose parent chain does not end in [irFile].
-     */
-    private fun carryDeclarationsOfOtherFiles(tracker: IrElementKinds.Tracker, irFile: IrFile, useFeatures: Boolean) {
-        val scanner = IrFileSummaryScanner(useFeatures)
-        for (declaration in tracker.createdDeclarations) {
-            var parent: Any? = declaration
-            while (parent is IrDeclaration) {
-                parent = try {
-                    parent.parent
-                } catch (_: IllegalStateException) {
-                    null
-                }
-            }
-            if (parent !== irFile && parent !is IrExternalPackageFragment) declaration.acceptVoid(scanner)
-        }
-        tracker.carriedKinds = tracker.carriedKinds or scanner.kinds
-        tracker.carriedFeatures = tracker.carriedFeatures or scanner.features
-    }
 
     private fun lowerFiles(
         skipMode: FilePhaseSkipMode, tracker: IrElementKinds.Tracker?, instrumented: Boolean,
@@ -242,7 +221,7 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                         tracker.carriedFeatures = tracker.carriedFeatures or tracker.createdFeatures
                     }
                     FilePhaseSkipMode.CARRY -> LoweringProfiler.measure("<carry scan>") {
-                        tracker.suspended { carryDeclarationsOfOtherFiles(tracker, irFile, useFeatures) }
+                        tracker.suspended { FilePhaseSkipping.carryDeclarationsOfOtherFiles(tracker, irFile, useFeatures) }
                     }
                     else -> {}
                 }
