@@ -191,6 +191,11 @@ class BackendWasmSymbols(
 
     val boxIntrinsic: IrSimpleFunctionSymbol by CallableIds.boxIntrinsic.functionSymbol()
     val unboxIntrinsic: IrSimpleFunctionSymbol by CallableIds.unboxIntrinsic.functionSymbol()
+    val initializeBoxedBytesCache: IrSimpleFunctionSymbol by CallableIds.initializeBoxedBytesCache.functionSymbol()
+    val initializeBoxedShortsCache: IrSimpleFunctionSymbol by CallableIds.initializeBoxedShortsCache.functionSymbol()
+    val initializeBoxedIntsCache: IrSimpleFunctionSymbol by CallableIds.initializeBoxedIntsCache.functionSymbol()
+    val initializeBoxedLongsCache: IrSimpleFunctionSymbol by CallableIds.initializeBoxedLongsCache.functionSymbol()
+    val initializeBoxedCharsCache: IrSimpleFunctionSymbol by CallableIds.initializeBoxedCharsCache.functionSymbol()
 
     val createString by CallableIds.createString.functionSymbol()
 
@@ -215,7 +220,6 @@ class BackendWasmSymbols(
     val wasmIsInterface by CallableIds.wasmIsInterface.functionSymbol()
 
     val nullableEquals by CallableIds.nullableEquals.functionSymbol()
-    val anyNtoString by CallableIds.anyNtoString.functionSymbol()
 
     val nullableFloatIeee754Equals by CallableIds.nullableFloatIeee754Equals.functionSymbol()
     val nullableDoubleIeee754Equals by CallableIds.nullableDoubleIeee754Equals.functionSymbol()
@@ -557,6 +561,11 @@ private object CallableIds {
 
     val boxIntrinsic = "boxIntrinsic".wasmCallableId
     val unboxIntrinsic = "unboxIntrinsic".wasmCallableId
+    val initializeBoxedBytesCache = "initializeBoxedBytesCache".wasmCallableId
+    val initializeBoxedShortsCache = "initializeBoxedShortsCache".wasmCallableId
+    val initializeBoxedIntsCache = "initializeBoxedIntsCache".wasmCallableId
+    val initializeBoxedLongsCache = "initializeBoxedLongsCache".wasmCallableId
+    val initializeBoxedCharsCache = "initializeBoxedCharsCache".wasmCallableId
 
     val getWasmAbiVersion = "getWasmAbiVersion".wasmCallableId
     val wasmTypeId = "wasmTypeId".wasmCallableId
@@ -573,7 +582,6 @@ private object CallableIds {
     val wasmArrayAnyIndexOfValue = "wasmArrayAnyIndexOfValue".wasmCallableId
     val wasmIsInterface = "wasmIsInterface".wasmCallableId
     val nullableEquals = "nullableEquals".wasmCallableId
-    val anyNtoString = "anyNtoString".wasmCallableId
     val nullableFloatIeee754Equals = "nullableFloatIeee754Equals".wasmCallableId
     val nullableDoubleIeee754Equals = "nullableDoubleIeee754Equals".wasmCallableId
     val returnArgumentIfItIsKotlinAny = "returnArgumentIfItIsKotlinAny".wasmCallableId

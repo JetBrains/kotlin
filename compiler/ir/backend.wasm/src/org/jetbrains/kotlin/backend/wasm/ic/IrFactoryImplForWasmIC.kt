@@ -12,6 +12,11 @@ import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICMultimodule
 import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICSingleModule
 import org.jetbrains.kotlin.backend.wasm.WasmCompilerWithICWholeWorld
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.createStringBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeBoxedBytesCacheBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeBoxedCharsCacheBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeBoxedIntsCacheBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeBoxedLongsCacheBuiltIn
+import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.initializeBoxedShortsCacheBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.jsToKotlinAnyAdapterBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.jsToKotlinStringAdapterBuiltIn
 import org.jetbrains.kotlin.backend.wasm.ir2wasm.Synthetics.Functions.registerModuleDescriptorBuiltIn
@@ -237,6 +242,11 @@ fun overrideBuiltInsSignatures(backendContext: WasmBackendContext) {
         runRootSuites?.owner?.signatureForWasmIC = runRootSuitesBuiltIn.value
         createString.owner.signatureForWasmIC = createStringBuiltIn.value
         registerModuleDescriptor.owner.signatureForWasmIC = registerModuleDescriptorBuiltIn.value
+        initializeBoxedBytesCache.owner.signatureForWasmIC = initializeBoxedBytesCacheBuiltIn.value
+        initializeBoxedShortsCache.owner.signatureForWasmIC = initializeBoxedShortsCacheBuiltIn.value
+        initializeBoxedIntsCache.owner.signatureForWasmIC = initializeBoxedIntsCacheBuiltIn.value
+        initializeBoxedLongsCache.owner.signatureForWasmIC = initializeBoxedLongsCacheBuiltIn.value
+        initializeBoxedCharsCache.owner.signatureForWasmIC = initializeBoxedCharsCacheBuiltIn.value
     }
 
     backendContext.findUnitGetInstanceFunction().signatureForWasmIC = unitGetInstanceBuiltIn.value

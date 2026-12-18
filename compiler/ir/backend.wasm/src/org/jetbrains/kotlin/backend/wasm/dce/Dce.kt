@@ -72,6 +72,11 @@ private fun buildRoots(modules: List<IrModuleFragment>, context: WasmBackendCont
     add(context.wasmSymbols.reflectionSymbols.getInterfaceVTable.owner)
     add(context.wasmSymbols.createString.owner)
     add(context.irBuiltIns.throwableClass.owner)
+    add(context.wasmSymbols.initializeBoxedBytesCache.owner)
+    add(context.wasmSymbols.initializeBoxedShortsCache.owner)
+    add(context.wasmSymbols.initializeBoxedIntsCache.owner)
+    add(context.wasmSymbols.initializeBoxedLongsCache.owner)
+    add(context.wasmSymbols.initializeBoxedCharsCache.owner)
     add(context.findUnitGetInstanceFunction())
 
     var hasTestDeclarator = false

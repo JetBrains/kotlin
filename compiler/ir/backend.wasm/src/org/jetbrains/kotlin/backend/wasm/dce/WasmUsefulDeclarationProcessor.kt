@@ -109,6 +109,8 @@ internal class WasmUsefulDeclarationProcessor(
             }
             context.wasmSymbols.createBoxIntrinsic -> {
                 context.irBuiltIns.booleanType.enqueueRuntimeClassOrAny(from, "intrinsic boxPrimitive")
+                val type = call.typeArguments[0]!!
+                type.enqueueRuntimeClassOrAny(from, "intrinsic boxPrimitive")
                 true
             }
             else -> false

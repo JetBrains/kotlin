@@ -195,6 +195,7 @@ class WasmCompiledModuleFragment(
 
         val masterInitFunction = createMasterInitFunction(
             definedDeclarations = definedDeclarations,
+            isStdlibOrMonolith = isStdlibOrMonolith,
         )
 
         val globals = getGlobals(definedDeclarations)
@@ -496,9 +497,17 @@ class WasmCompiledModuleFragment(
 
     private fun createMasterInitFunction(
         definedDeclarations: DefinedDeclarationsResolver,
+        isStdlibOrMonolith: Boolean,
     ): WasmFunction.Defined {
         val masterInitFunction = WasmFunction.Defined("_initializeModule", Synthetics.FunctionHeapTypes.parameterlessNoReturnFunctionType)
         with(WasmExpressionBuilder(masterInitFunction.instructions)) {
+            if (isStdlibOrMonolith) {
+                buildCall(Synthetics.Functions.initializeBoxedBytesCacheBuiltIn, serviceCodeLocation)
+                buildCall(Synthetics.Functions.initializeBoxedShortsCacheBuiltIn, serviceCodeLocation)
+                buildCall(Synthetics.Functions.initializeBoxedIntsCacheBuiltIn, serviceCodeLocation)
+                buildCall(Synthetics.Functions.initializeBoxedLongsCacheBuiltIn, serviceCodeLocation)
+                buildCall(Synthetics.Functions.initializeBoxedCharsCacheBuiltIn, serviceCodeLocation)
+            }
             buildCall(Synthetics.Functions.fieldInitializerFunction, serviceCodeLocation)
 
             if (definedDeclarations.functions.containsKey(Synthetics.Functions.associatedObjectGetter.value)) {
