@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.stubs.KotlinStubVersions
 import org.jetbrains.kotlin.psi.stubs.impl.createConstantValue
 import org.jetbrains.kotlin.serialization.deserialization.AnnotatedCallableKind
+import org.jetbrains.kotlin.serialization.deserialization.MetadataFirstAnnotationLoader
 import org.jetbrains.kotlin.serialization.deserialization.ProtoContainer
 import org.jetbrains.kotlin.serialization.deserialization.getClassId
 import org.jetbrains.kotlin.serialization.deserialization.getName
@@ -148,14 +149,77 @@ object KotlinClsStubBuilder : ClsStubBuilder() {
     fun isVersioned(virtualFile: VirtualFile): Boolean = VERSIONED_PATH_MARKER in virtualFile.path
 }
 
+/**
+ * Loads the annotations of declarations from the metadata when it has them, and from the bytecode otherwise, as
+ * `JvmBinaryAnnotationDeserializer` does. Only the metadata keeps unsigned arguments unsigned: the bytecode stores them as
+ * their underlying signed primitives. Libraries compiled without `AnnotationsInMetadata` (before 2.4 by default) have no
+ * annotations in the metadata.
+ */
 private class JvmClsAnnotationLoader(
+    kotlinClassFinder: KotlinClassFinder,
+    cachedFile: VirtualFile,
+    cachedFileContent: ByteArray,
+    metadataVersion: MetadataVersion,
+) : MetadataFirstAnnotationLoader<AnnotationWithArgs>(), ClsAnnotationLoader {
+    override val fallback = JvmClsBytecodeAnnotationLoader(kotlinClassFinder, cachedFile, cachedFileContent, metadataVersion)
+
+    /**
+     * Adds `@kotlin.jvm.Throws`, which the metadata doesn't have: it has the source retention and is synthesized from the
+     * `Exceptions` attribute of the method. The property annotations of annotation parameters aren't read from the metadata,
+     * as the compiler reads them only under `JvmLoadAnnotationsOnAnnotationProperties`; the bytecode lookup doesn't find them.
+     */
+    override fun loadCallableAnnotations(
+        container: ProtoContainer,
+        proto: MessageLite,
+        kind: AnnotatedCallableKind,
+    ): List<AnnotationWithArgs> {
+        val annotations = if (kind == PROPERTY && proto is ProtoBuf.Property && isAnnotationParameter(container, proto)) {
+            fallback.loadCallableAnnotations(container, proto, kind)
+        } else {
+            super.loadCallableAnnotations(container, proto, kind)
+        }
+
+        val throwsAnnotation = fallback.loadThrowsAnnotation(container, proto, kind) ?: return annotations
+        return annotations + throwsAnnotation
+    }
+
+    override fun loadPropertyBackingFieldAnnotations(container: ProtoContainer, proto: ProtoBuf.Property): List<AnnotationWithArgs> =
+        if (hasField(container, proto, delegateField = false)) super.loadPropertyBackingFieldAnnotations(container, proto) else emptyList()
+
+    override fun loadPropertyDelegateFieldAnnotations(container: ProtoContainer, proto: ProtoBuf.Property): List<AnnotationWithArgs> =
+        if (hasField(container, proto, delegateField = true)) super.loadPropertyDelegateFieldAnnotations(container, proto) else emptyList()
+
+    private fun hasField(container: ProtoContainer, proto: ProtoBuf.Property, delegateField: Boolean): Boolean =
+        getPropertyFieldSignature(
+            proto = proto,
+            nameResolver = container.nameResolver,
+            typeTable = container.typeTable,
+            delegateField = delegateField,
+        ) != null
+
+    override fun loadAnnotation(proto: ProtoBuf.Annotation, nameResolver: NameResolver): AnnotationWithArgs =
+        fallback.loadAnnotation(proto, nameResolver)
+
+    override fun loadPropertyInitializer(container: ProtoContainer, proto: ProtoBuf.Property): ConstantValue<*>? =
+        fallback.loadPropertyInitializer(container, proto)
+}
+
+/**
+ * Whether [proto] is a parameter of an annotation class, as opposed to a property of its companion.
+ */
+private fun isAnnotationParameter(container: ProtoContainer, proto: ProtoBuf.Property): Boolean =
+    container is ProtoContainer.Class
+            && container.kind == ProtoBuf.Class.Kind.ANNOTATION_CLASS
+            && !Flags.IS_STATIC_PROPERTY.get(proto.flags)
+
+private class JvmClsBytecodeAnnotationLoader(
     kotlinClassFinder: KotlinClassFinder,
     private val cachedFile: VirtualFile,
     private val cachedFileContent: ByteArray,
     override val metadataVersion: MetadataVersion
 ) : AbstractBinaryClassAnnotationLoader<AnnotationWithArgs, AnnotationsContainerWithConstants<AnnotationWithArgs, ConstantValue<*>>>(
     kotlinClassFinder
-), ClsAnnotationLoader {
+) {
 
     private class CachedData(
         val container: AnnotationsContainerWithConstants<AnnotationWithArgs, ConstantValue<*>>,
@@ -177,22 +241,9 @@ private class JvmClsAnnotationLoader(
     override fun maySynthesizeExtraCallableAnnotations(kind: AnnotatedCallableKind): Boolean = false
 
     /**
-     * Adds `@kotlin.jvm.Throws`, which is synthesized from the `Exceptions` attribute of the method.
-     */
-    override fun loadCallableAnnotations(
-        container: ProtoContainer,
-        proto: MessageLite,
-        kind: AnnotatedCallableKind,
-    ): List<AnnotationWithArgs> {
-        val annotations = super.loadCallableAnnotations(container, proto, kind)
-        val throwsAnnotation = loadThrowsAnnotation(container, proto, kind) ?: return annotations
-        return annotations + throwsAnnotation
-    }
-
-    /**
      * Returns `@kotlin.jvm.Throws` synthesized from the `Exceptions` attribute of the method of [proto].
      */
-    private fun loadThrowsAnnotation(container: ProtoContainer, proto: MessageLite, kind: AnnotatedCallableKind): AnnotationWithArgs? {
+    fun loadThrowsAnnotation(container: ProtoContainer, proto: MessageLite, kind: AnnotatedCallableKind): AnnotationWithArgs? {
         if (kind == PROPERTY) return null
 
         val signature = getCallableSignature(proto, container.nameResolver, container.typeTable, kind) ?: return null
@@ -217,7 +268,7 @@ private class JvmClsAnnotationLoader(
     override fun noClassAnnotationsInBytecode(classFlags: Int): Boolean =
         super.noClassAnnotationsInBytecode(classFlags) && !Flags.IS_VALUE_CLASS.get(classFlags)
 
-    override fun loadPropertyInitializer(container: ProtoContainer, proto: ProtoBuf.Property): ConstantValue<*>? {
+    fun loadPropertyInitializer(container: ProtoContainer, proto: ProtoBuf.Property): ConstantValue<*>? {
         val initializer = loadStoredPropertyInitializer(container, proto) ?: return null
         return normalizePropertyInitializer(initializer, proto.returnType(container.typeTable), container.nameResolver)
     }
@@ -233,12 +284,9 @@ private class JvmClsAnnotationLoader(
         val kotlinClass = findClassWithAnnotationsAndInitializers(container, specialCase) ?: return null
         val cached = storage(kotlinClass)
         val callableName = container.nameResolver.getName(proto.name)
-        val isAnnotationParameter = container is ProtoContainer.Class
-                && container.kind == ProtoBuf.Class.Kind.ANNOTATION_CLASS
-                && !Flags.IS_STATIC_PROPERTY.get(proto.flags)
 
         // Annotation default — only for annotation class properties
-        if (isAnnotationParameter) {
+        if (isAnnotationParameter(container, proto)) {
             val getterName = proto.getExtensionOrNull(JvmProtoBuf.propertySignature)
                 ?.let { if (it.hasGetter()) container.nameResolver.getName(it.getter.name) else null }
             return getterName?.let { cached.annotationDefaults[it] }

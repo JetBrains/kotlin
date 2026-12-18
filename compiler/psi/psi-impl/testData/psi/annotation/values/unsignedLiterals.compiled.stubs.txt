@@ -9,10 +9,10 @@ Declarations.class:
         MODIFIER_LIST[public]
           ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
             valueArguments: [
-              ub -> -1.toByte()
-              us -> -1.toShort()
-              ui -> -1
-              ul -> -1.toLong()
+              ub -> -1.toUByte()
+              us -> -1.toUShort()
+              ui -> -1.toUInt()
+              ul -> -1.toULong()
             ]
             CONSTRUCTOR_CALLEE
               TYPE_REFERENCE
@@ -23,36 +23,28 @@ Declarations.class:
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
                   REFERENCE_EXPRESSION[referencedName=ub]
-                PREFIX_EXPRESSION
-                  OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
                   REFERENCE_EXPRESSION[referencedName=us]
-                PREFIX_EXPRESSION
-                  OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
                   REFERENCE_EXPRESSION[referencedName=ui]
-                PREFIX_EXPRESSION
-                  OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
               VALUE_ARGUMENT[isSpread=false]
                 VALUE_ARGUMENT_NAME
                   REFERENCE_EXPRESSION[referencedName=ul]
-                PREFIX_EXPRESSION
-                  OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=constructorProperty]
             MODIFIER_LIST[]
               ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                 valueArguments: [
-                  ub -> -1.toByte()
-                  us -> -1.toShort()
-                  ui -> -1
-                  ul -> -1.toLong()
+                  ub -> -1.toUByte()
+                  us -> -1.toUShort()
+                  ui -> -1.toUInt()
+                  ul -> -1.toULong()
                 ]
                 CONSTRUCTOR_CALLEE
                   TYPE_REFERENCE
@@ -63,27 +55,19 @@ Declarations.class:
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ub]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=us]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ui]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ul]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -95,10 +79,10 @@ Declarations.class:
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               CONSTRUCTOR_CALLEE
                 TYPE_REFERENCE
@@ -109,27 +93,19 @@ Declarations.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -140,10 +116,10 @@ Declarations.class:
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               CONSTRUCTOR_CALLEE
                 TYPE_REFERENCE
@@ -154,27 +130,19 @@ Declarations.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -185,10 +153,10 @@ Declarations.class:
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               ANNOTATION_TARGET[useSiteTarget=FIELD]
               CONSTRUCTOR_CALLEE
@@ -200,27 +168,19 @@ Declarations.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -231,10 +191,10 @@ Declarations.class:
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               ANNOTATION_TARGET[useSiteTarget=PROPERTY_DELEGATE_FIELD]
               CONSTRUCTOR_CALLEE
@@ -246,27 +206,19 @@ Declarations.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           TYPE_REFERENCE
             USER_TYPE
               USER_TYPE
@@ -288,10 +240,10 @@ Declarations.class:
             MODIFIER_LIST[public final]
               ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                 valueArguments: [
-                  ub -> -1.toByte()
-                  us -> -1.toShort()
-                  ui -> -1
-                  ul -> -1.toLong()
+                  ub -> -1.toUByte()
+                  us -> -1.toUShort()
+                  ui -> -1.toUInt()
+                  ul -> -1.toULong()
                 ]
                 CONSTRUCTOR_CALLEE
                   TYPE_REFERENCE
@@ -302,35 +254,27 @@ Declarations.class:
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ub]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=us]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ui]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ul]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=false, mayHaveContract=false]
             MODIFIER_LIST[public final]
               ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                 valueArguments: [
-                  ub -> -1.toByte()
-                  us -> -1.toShort()
-                  ui -> -1
-                  ul -> -1.toLong()
+                  ub -> -1.toUByte()
+                  us -> -1.toUShort()
+                  ui -> -1.toUInt()
+                  ul -> -1.toULong()
                 ]
                 CONSTRUCTOR_CALLEE
                   TYPE_REFERENCE
@@ -341,35 +285,27 @@ Declarations.class:
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ub]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=us]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ui]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ul]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
         FUNCTION[fqName=Declarations.function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=function]
           MODIFIER_LIST[public final]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               CONSTRUCTOR_CALLEE
                 TYPE_REFERENCE
@@ -380,36 +316,28 @@ Declarations.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=parameter]
               MODIFIER_LIST[]
                 ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                   valueArguments: [
-                    ub -> -1.toByte()
-                    us -> -1.toShort()
-                    ui -> -1
-                    ul -> -1.toLong()
+                    ub -> -1.toUByte()
+                    us -> -1.toUShort()
+                    ui -> -1.toUInt()
+                    ul -> -1.toULong()
                   ]
                   CONSTRUCTOR_CALLEE
                     TYPE_REFERENCE
@@ -420,27 +348,19 @@ Declarations.class:
                     VALUE_ARGUMENT[isSpread=false]
                       VALUE_ARGUMENT_NAME
                         REFERENCE_EXPRESSION[referencedName=ub]
-                      PREFIX_EXPRESSION
-                        OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                     VALUE_ARGUMENT[isSpread=false]
                       VALUE_ARGUMENT_NAME
                         REFERENCE_EXPRESSION[referencedName=us]
-                      PREFIX_EXPRESSION
-                        OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                     VALUE_ARGUMENT[isSpread=false]
                       VALUE_ARGUMENT_NAME
                         REFERENCE_EXPRESSION[referencedName=ui]
-                      PREFIX_EXPRESSION
-                        OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                     VALUE_ARGUMENT[isSpread=false]
                       VALUE_ARGUMENT_NAME
                         REFERENCE_EXPRESSION[referencedName=ul]
-                      PREFIX_EXPRESSION
-                        OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
               TYPE_REFERENCE
                 USER_TYPE
                   USER_TYPE
@@ -459,10 +379,10 @@ Declarations.class:
             MODIFIER_LIST[]
               ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                 valueArguments: [
-                  ub -> -1.toByte()
-                  us -> -1.toShort()
-                  ui -> -1
-                  ul -> -1.toLong()
+                  ub -> -1.toUByte()
+                  us -> -1.toUShort()
+                  ui -> -1.toUInt()
+                  ul -> -1.toULong()
                 ]
                 ANNOTATION_TARGET[useSiteTarget=RECEIVER]
                 CONSTRUCTOR_CALLEE
@@ -474,27 +394,19 @@ Declarations.class:
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ub]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=us]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ui]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                   VALUE_ARGUMENT[isSpread=false]
                     VALUE_ARGUMENT_NAME
                       REFERENCE_EXPRESSION[referencedName=ul]
-                    PREFIX_EXPRESSION
-                      OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
             USER_TYPE
               USER_TYPE
                 REFERENCE_EXPRESSION[referencedName=kotlin]
@@ -514,10 +426,10 @@ Declarations.class:
                 MODIFIER_LIST[]
                   ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
                     valueArguments: [
-                      ub -> -1.toByte()
-                      us -> -1.toShort()
-                      ui -> -1
-                      ul -> -1.toLong()
+                      ub -> -1.toUByte()
+                      us -> -1.toUShort()
+                      ui -> -1.toUInt()
+                      ul -> -1.toULong()
                     ]
                     CONSTRUCTOR_CALLEE
                       TYPE_REFERENCE
@@ -528,27 +440,19 @@ Declarations.class:
                       VALUE_ARGUMENT[isSpread=false]
                         VALUE_ARGUMENT_NAME
                           REFERENCE_EXPRESSION[referencedName=ub]
-                        PREFIX_EXPRESSION
-                          OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                       VALUE_ARGUMENT[isSpread=false]
                         VALUE_ARGUMENT_NAME
                           REFERENCE_EXPRESSION[referencedName=us]
-                        PREFIX_EXPRESSION
-                          OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                       VALUE_ARGUMENT[isSpread=false]
                         VALUE_ARGUMENT_NAME
                           REFERENCE_EXPRESSION[referencedName=ui]
-                        PREFIX_EXPRESSION
-                          OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                       VALUE_ARGUMENT[isSpread=false]
                         VALUE_ARGUMENT_NAME
                           REFERENCE_EXPRESSION[referencedName=ul]
-                        PREFIX_EXPRESSION
-                          OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
                 TYPE_REFERENCE
                   USER_TYPE
                     USER_TYPE
@@ -593,10 +497,10 @@ EnumEntries.class:
           MODIFIER_LIST[]
             ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
               valueArguments: [
-                ub -> -1.toByte()
-                us -> -1.toShort()
-                ui -> -1
-                ul -> -1.toLong()
+                ub -> -1.toUByte()
+                us -> -1.toUShort()
+                ui -> -1.toUInt()
+                ul -> -1.toULong()
               ]
               CONSTRUCTOR_CALLEE
                 TYPE_REFERENCE
@@ -607,27 +511,19 @@ EnumEntries.class:
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ub]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=us]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ui]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
                 VALUE_ARGUMENT[isSpread=false]
                   VALUE_ARGUMENT_NAME
                     REFERENCE_EXPRESSION[referencedName=ul]
-                  PREFIX_EXPRESSION
-                    OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
 
 
 Unsigned.class:
@@ -692,10 +588,10 @@ WithMaxValues.class:
       MODIFIER_LIST[public final]
         ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
           valueArguments: [
-            ub -> -1.toByte()
-            us -> -1.toShort()
-            ui -> -1
-            ul -> -1.toLong()
+            ub -> -1.toUByte()
+            us -> -1.toUShort()
+            ui -> -1.toUInt()
+            ul -> -1.toULong()
           ]
           CONSTRUCTOR_CALLEE
             TYPE_REFERENCE
@@ -706,27 +602,19 @@ WithMaxValues.class:
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ub]
-              PREFIX_EXPRESSION
-                OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=us]
-              PREFIX_EXPRESSION
-                OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ui]
-              PREFIX_EXPRESSION
-                OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ul]
-              PREFIX_EXPRESSION
-                OPERATION_REFERENCE[operationToken=MINUS, referencedName=-]
-                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1L]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithMaxValues]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST
@@ -742,10 +630,10 @@ WithSmallValues.class:
       MODIFIER_LIST[public final]
         ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
           valueArguments: [
-            ub -> 1.toByte()
-            us -> 2.toShort()
-            ui -> 3
-            ul -> 4.toLong()
+            ub -> 1.toUByte()
+            us -> 2.toUShort()
+            ui -> 3.toUInt()
+            ul -> 4.toULong()
           ]
           CONSTRUCTOR_CALLEE
             TYPE_REFERENCE
@@ -756,19 +644,19 @@ WithSmallValues.class:
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ub]
-              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=1u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=us]
-              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=2]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=2u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ui]
-              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=3u]
             VALUE_ARGUMENT[isSpread=false]
               VALUE_ARGUMENT_NAME
                 REFERENCE_EXPRESSION[referencedName=ul]
-              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4L]
+              INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4uL]
       PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=WithSmallValues]
         MODIFIER_LIST[public]
         VALUE_PARAMETER_LIST

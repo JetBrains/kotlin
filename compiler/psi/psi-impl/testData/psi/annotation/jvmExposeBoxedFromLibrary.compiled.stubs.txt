@@ -64,22 +64,6 @@ ExposedResult.class:
                   USER_TYPE
                     REFERENCE_EXPRESSION[referencedName=Anno]
                       isClassRef: true
-            ANNOTATION_ENTRY[hasValueArguments=true, shortName=JvmExposeBoxed]
-              valueArguments: [ jvmName -> "" ]
-              CONSTRUCTOR_CALLEE
-                TYPE_REFERENCE
-                  USER_TYPE
-                    USER_TYPE
-                      USER_TYPE
-                        REFERENCE_EXPRESSION[referencedName=kotlin]
-                      REFERENCE_EXPRESSION[referencedName=jvm]
-                    REFERENCE_EXPRESSION[referencedName=JvmExposeBoxed]
-                      isClassRef: true
-              VALUE_ARGUMENT_LIST
-                VALUE_ARGUMENT[isSpread=false]
-                  VALUE_ARGUMENT_NAME
-                    REFERENCE_EXPRESSION[referencedName=jvmName]
-                  STRING_TEMPLATE
           VALUE_PARAMETER_LIST
             VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=result]
               TYPE_REFERENCE

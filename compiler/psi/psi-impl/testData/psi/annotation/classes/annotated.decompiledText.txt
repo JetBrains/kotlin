@@ -14,6 +14,7 @@ Targeted.class:
   package test
 
   public final annotation class Targeted public constructor(
+      @param:test.Marker
       public final val onParameter: kotlin.Int,
 
       public final val onProperty: kotlin.Int,
@@ -21,6 +22,7 @@ Targeted.class:
       @get:test.Marker
       public final val onGetter: kotlin.Int,
 
+      @param:test.Marker
       @get:test.Marker
       public final val onEveryTarget: kotlin.Int,
   ) : kotlin.Annotation {

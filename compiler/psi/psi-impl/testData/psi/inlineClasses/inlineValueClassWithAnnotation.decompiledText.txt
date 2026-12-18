@@ -10,7 +10,6 @@ AnnotatedValue.class:
   // Implementation of methods is not available
 
   @Anno
-  @kotlin.jvm.JvmInline
   public final inline value class AnnotatedValue public constructor(value: kotlin.String) {
       public final val value: kotlin.String /* compiled code */
 

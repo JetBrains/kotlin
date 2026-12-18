@@ -13,6 +13,5 @@ ExposedResult.class:
       public final fun consume(result: kotlin.Result<kotlin.String>?): kotlin.String { /* compiled code */ }
 
       @Anno
-      @kotlin.jvm.JvmExposeBoxed(jvmName = "")
       public final fun consumeAnnotated(result: kotlin.Result<kotlin.String>?): kotlin.String { /* compiled code */ }
   }
