@@ -34,6 +34,7 @@ internal enum class JvmLoweringTrigger {
     LATEINIT,
     ANNOTATED_TYPE_ALIAS,
     WHEN_BLOCK,
+    IMPLICIT_NOT_NULL,
 }
 
 private var IrFile.loweringTriggers: Set<JvmLoweringTrigger>? by irAttribute(copyByDefault = false)
@@ -68,6 +69,9 @@ private class TriggerCollectingVisitor : IrVisitorVoid() {
     override fun visitTypeOperator(expression: IrTypeOperatorCall) {
         if (expression.operator == IrTypeOperator.SAM_CONVERSION) {
             triggers += JvmLoweringTrigger.SAM_CONVERSION
+        }
+        if (expression.operator == IrTypeOperator.IMPLICIT_NOTNULL) {
+            triggers += JvmLoweringTrigger.IMPLICIT_NOT_NULL
         }
         super.visitTypeOperator(expression)
     }
