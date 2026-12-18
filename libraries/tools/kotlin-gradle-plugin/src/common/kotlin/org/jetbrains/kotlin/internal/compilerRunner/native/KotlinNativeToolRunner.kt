@@ -90,7 +90,7 @@ internal abstract class KotlinNativeToolRunner @Inject constructor(
     fun runToolWithWorkers(
         args: ToolArguments,
         taskPath: String,
-        parallelismProbe: Provider<out KotlinNativeToolParallelismProbe>,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>,
     ): WorkQueue =
         workerExecutor.noIsolation().apply {
             submit(KotlinNativeToolWorkAction::class.java) { executor ->
@@ -305,7 +305,7 @@ internal abstract class KotlinNativeToolRunner @Inject constructor(
         // Task path to report collected metrics back to via TaskExecutionResults, if any - see runToolWithWorkers.
         val taskPath: Property<String>
 
-        val parallelismProbe: Property<KotlinNativeToolParallelismProbe>
+        val parallelismProbe: Property<KotlinToolParallelismProbe>
     }
 
     /**

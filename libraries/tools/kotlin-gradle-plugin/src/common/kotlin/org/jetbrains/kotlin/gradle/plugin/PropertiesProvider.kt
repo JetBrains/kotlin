@@ -69,7 +69,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompilerExecutionStrategy
 import org.jetbrains.kotlin.gradle.utils.NativeCompilerDownloader
 import org.jetbrains.kotlin.gradle.utils.localProperties
 import org.jetbrains.kotlin.internal.KgpBuildConstants
-import org.jetbrains.kotlin.internal.compilerRunner.native.toNativeMaxWorkersOrNull
+import org.jetbrains.kotlin.internal.compilerRunner.native.toParallelMaxWorkersOrNull
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toLowerCaseAsciiOnly
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.toUpperCaseAsciiOnly
 import org.jetbrains.kotlin.util.prefixIfNot
@@ -415,7 +415,7 @@ internal class PropertiesProvider private constructor(private val project: Proje
         get() = nativeMaxWorkers(PropertyNames.KOTLIN_NATIVE_COMMONIZE_CINTEROP_MAX_WORKERS)
 
     private fun nativeMaxWorkers(propertyName: String): Int? =
-        this.property(propertyName).orNull?.toNativeMaxWorkersOrNull()
+        this.property(propertyName).orNull?.toParallelMaxWorkersOrNull()
 
     val nativeEnableReleaseBinaryCache: Boolean
         get() = booleanProperty(PropertyNames.KOTLIN_NATIVE_ENABLE_RELEASE_BINARY_CACHE) ?: false

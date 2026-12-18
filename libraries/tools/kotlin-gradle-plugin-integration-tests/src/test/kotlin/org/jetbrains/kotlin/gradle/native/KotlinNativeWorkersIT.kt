@@ -7,8 +7,8 @@ package org.jetbrains.kotlin.gradle.native
 
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.native.KotlinNativeToolParallelismTestProbeService.Companion.observedMaxParallelWorkers
-import org.jetbrains.kotlin.gradle.native.KotlinNativeToolParallelismTestProbeService.Companion.registerParallelismProbeServiceIfAbsent
+import org.jetbrains.kotlin.gradle.native.KotlinToolParallelismTestProbeService.Companion.observedMaxParallelWorkers
+import org.jetbrains.kotlin.gradle.native.KotlinToolParallelismTestProbeService.Companion.registerParallelismProbeServiceIfAbsent
 import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink

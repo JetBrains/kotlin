@@ -18,32 +18,32 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.tasks.withType
 
-private const val PARALLELISM_LIMIT_SERVICE_NAME = "KotlinNativeToolParallelismLimitService"
+private const val PARALLELISM_LIMIT_SERVICE_NAME = "KotlinToolParallelismLimitService"
 
 /**
  * Build service used to cap how many instances of a given task type (e.g. [KotlinNativeLink]) are allowed
  * to execute at the same time, regardless of how much parallelism (Workers API, Configuration Cache) would
  * otherwise be available.
  *
- * Register via [registerKotlinNativeParallelismLimitService], one service per task type.
+ * Register via [registerKotlinParallelismLimitService], one service per task type.
  */
-private abstract class KotlinNativeToolParallelismLimitService : BuildService<BuildServiceParameters.None>
+private abstract class KotlinToolParallelismLimitService : BuildService<BuildServiceParameters.None>
 
 /**
  * Registers (or reuses) the service that caps parallel tasks of [taskType] at [maxParallelUsages].
  */
-internal fun Gradle.registerKotlinNativeParallelismLimitService(
+internal fun Gradle.registerKotlinParallelismLimitService(
     taskType: Class<out Task>,
     maxParallelUsages: Int,
 ): Provider<out BuildService<*>> =
     sharedServices.registerIfAbsent(
         parallelismLimitServiceName(taskType),
-        KotlinNativeToolParallelismLimitService::class.java
+        KotlinToolParallelismLimitService::class.java
     ) { spec ->
         spec.maxParallelUsages.set(maxParallelUsages)
     }
 
-internal fun String.toNativeMaxWorkersOrNull(): Int? = toIntOrNull()?.takeIf { it > 0 }
+internal fun String.toParallelMaxWorkersOrNull(): Int? = toIntOrNull()?.takeIf { it > 0 }
 
 internal fun parallelismLimitServiceName(taskType: Class<out Task>): String =
     "$PARALLELISM_LIMIT_SERVICE_NAME${taskType.simpleName}"
@@ -60,7 +60,7 @@ internal val KotlinNativeToolParallelismLimitSetupAction = KotlinProjectSetupAct
 
 private inline fun <reified T : Task> Project.limitParallelismOf(maxParallelUsages: Int?) {
     val limitService = gradle.sharedServices.registrations.findByName(parallelismLimitServiceName(T::class.java))?.service
-        ?: maxParallelUsages?.let { gradle.registerKotlinNativeParallelismLimitService(T::class.java, it) }
+        ?: maxParallelUsages?.let { gradle.registerKotlinParallelismLimitService(T::class.java, it) }
         ?: return
     tasks.withType<T>().configureEach { it.usesService(limitService) }
 }

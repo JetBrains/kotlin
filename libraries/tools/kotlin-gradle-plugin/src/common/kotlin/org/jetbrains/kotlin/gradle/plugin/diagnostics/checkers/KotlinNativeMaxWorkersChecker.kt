@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerTas
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.internal.compilerRunner.native.parallelismLimitServiceName
-import org.jetbrains.kotlin.internal.compilerRunner.native.toNativeMaxWorkersOrNull
+import org.jetbrains.kotlin.internal.compilerRunner.native.toParallelMaxWorkersOrNull
 
 internal object KotlinNativeMaxWorkersChecker : KotlinGradleProjectChecker {
     private data class MaxWorkersSetting(val propertyName: String, val dslName: String, val taskType: Class<out Task>)
@@ -36,7 +36,7 @@ internal object KotlinNativeMaxWorkersChecker : KotlinGradleProjectChecker {
 
         for (setting in settings) {
             val propertyValue = kotlinPropertiesProvider.property(setting.propertyName).orNull
-            if (propertyValue != null && propertyValue.toNativeMaxWorkersOrNull() == null) {
+            if (propertyValue != null && propertyValue.toParallelMaxWorkersOrNull() == null) {
                 collector.reportOncePerGradleBuild(
                     diagnosticsContext,
                     InvalidKotlinNativeMaxWorkers.gradleProperty(setting.propertyName, propertyValue),

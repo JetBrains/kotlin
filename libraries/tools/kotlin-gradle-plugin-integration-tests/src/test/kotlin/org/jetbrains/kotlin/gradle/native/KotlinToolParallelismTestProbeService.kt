@@ -11,19 +11,19 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
-import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinNativeToolParallelismProbe
-import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinNativeToolParallelismProbe
+import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinToolParallelismProbe
+import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinToolParallelismProbe
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Records max concurrent Kotlin/Native tool workers.
+ * Records max concurrent Kotlin tool workers.
  * Each worker waits for [Parameters.expectedRunning] workers to start, and fails if more than that run at once.
  */
-internal abstract class KotlinNativeToolParallelismTestProbeService :
-    BuildService<KotlinNativeToolParallelismTestProbeService.Parameters>, KotlinNativeToolParallelismProbe, AutoCloseable {
+internal abstract class KotlinToolParallelismTestProbeService :
+    BuildService<KotlinToolParallelismTestProbeService.Parameters>, KotlinToolParallelismProbe, AutoCloseable {
 
     internal interface Parameters : BuildServiceParameters {
         val expectedRunning: Property<Int>
@@ -61,28 +61,28 @@ internal abstract class KotlinNativeToolParallelismTestProbeService :
         private const val EXPECTED_RUNNING_WAIT_TIMEOUT_SECONDS = 60L
         internal const val TEST_PROBE_NAME_PREFIX = "kotlinNativeToolParallelismTestProbe"
 
-        internal inline fun <reified T : UsesKotlinNativeToolParallelismProbe> File.reportFile(): File =
+        internal inline fun <reified T : UsesKotlinToolParallelismProbe> File.reportFile(): File =
             resolve("${T::class.java.simpleName}.txt")
 
-        internal inline fun <reified T : UsesKotlinNativeToolParallelismProbe> File.observedMaxParallelWorkers(): Int {
+        internal inline fun <reified T : UsesKotlinToolParallelismProbe> File.observedMaxParallelWorkers(): Int {
             val reportFile = reportFile<T>()
             check(reportFile.exists()) { "No parallelism report at $reportFile: no ${T::class.java.simpleName} worker ran" }
             return reportFile.readText().toInt()
         }
 
-        internal inline fun <reified T : UsesKotlinNativeToolParallelismProbe> Project.registerParallelismProbeServiceIfAbsent(
+        internal inline fun <reified T : UsesKotlinToolParallelismProbe> Project.registerParallelismProbeServiceIfAbsent(
             reportDir: File,
             expectedRunning: Int,
-        ): Provider<KotlinNativeToolParallelismTestProbeService> =
+        ): Provider<KotlinToolParallelismTestProbeService> =
             gradle.sharedServices.registerIfAbsent(
                 "$TEST_PROBE_NAME_PREFIX${T::class.java.simpleName}",
-                KotlinNativeToolParallelismTestProbeService::class.java,
+                KotlinToolParallelismTestProbeService::class.java,
             ) {
                 it.parameters.expectedRunning.value(expectedRunning).disallowChanges()
                 it.parameters.parallelismReportFile.fileValue(reportDir.reportFile<T>()).disallowChanges()
             }.also { serviceProvider ->
                 tasks.withType(T::class.java).configureEach { task ->
-                    task.kotlinNativeToolParallelismProbe.value(serviceProvider).disallowChanges()
+                    task.kotlinToolParallelismProbe.value(serviceProvider).disallowChanges()
                     task.usesService(serviceProvider)
                 }
             }

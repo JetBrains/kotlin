@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
 import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
-import org.jetbrains.kotlin.internal.compilerRunner.native.registerKotlinNativeParallelismLimitService
+import org.jetbrains.kotlin.internal.compilerRunner.native.registerKotlinParallelismLimitService
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 
-class KotlinNativeToolParallelismLimitServiceTest {
+class KotlinToolParallelismLimitServiceTest {
 
     abstract class FirstTask : DefaultTask()
     abstract class SecondTask : DefaultTask()
@@ -31,7 +31,7 @@ class KotlinNativeToolParallelismLimitServiceTest {
     fun `registerKotlinNativeParallelismLimitService sets maxParallelUsages`() {
         val project = buildProject()
 
-        project.gradle.registerKotlinNativeParallelismLimitService(FirstTask::class.java, maxParallelUsages = 3)
+        project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 3)
 
         assertEquals(3, project.maxParallelUsagesOf<FirstTask>())
     }
@@ -40,8 +40,8 @@ class KotlinNativeToolParallelismLimitServiceTest {
     fun `registerKotlinNativeParallelismLimitService reuses the same service instance for the same task type`() {
         val project = buildProject()
 
-        val first = project.gradle.registerKotlinNativeParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
-        val second = project.gradle.registerKotlinNativeParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
+        val first = project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
+        val second = project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
 
         assertSame(first.get(), second.get())
     }
@@ -50,8 +50,8 @@ class KotlinNativeToolParallelismLimitServiceTest {
     fun `registerKotlinNativeParallelismLimitService uses independent services for different task types`() {
         val project = buildProject()
 
-        project.gradle.registerKotlinNativeParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
-        project.gradle.registerKotlinNativeParallelismLimitService(SecondTask::class.java, maxParallelUsages = 6)
+        project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
+        project.gradle.registerKotlinParallelismLimitService(SecondTask::class.java, maxParallelUsages = 6)
 
         assertEquals(2, project.maxParallelUsagesOf<FirstTask>())
         assertEquals(6, project.maxParallelUsagesOf<SecondTask>())

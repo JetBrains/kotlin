@@ -61,12 +61,12 @@ class KotlinNativeSettingsDslImpl(
         if (overridden.isPresent && overridden.get() != value) {
             logger.lifecycle("Kotlin/Native settings DSL value $value overrides Gradle property $gradlePropertyName=${overridden.get()}")
         }
-        gradle.registerKotlinNativeParallelismLimitService(taskType, value)
+        gradle.registerKotlinParallelismLimitService(taskType, value)
     }
 
     private fun ObjectFactory.maxWorkersProperty(gradlePropertyName: String): Property<Int> =
         propertyWithConvention(gradlePropertyValue(gradlePropertyName))
 
     private fun gradlePropertyValue(gradlePropertyName: String): Provider<Int> =
-        providers.gradleProperty(gradlePropertyName).map { it.toNativeMaxWorkersOrNull() }
+        providers.gradleProperty(gradlePropertyName).map { it.toParallelMaxWorkersOrNull() }
 }
