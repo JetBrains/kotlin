@@ -241,6 +241,8 @@ static constexpr StringRef GoodFunctionNames[] = {
     "llvm.fabs.*",
     "llvm.floor.*",
     "llvm.fmuladd.*",
+    "llvm.fptosi.sat.*",
+    "llvm.fptoui.sat.*",
     "llvm.instrprof.*",
     "llvm.lifetime.*",
     "llvm.log.*",

@@ -1,0 +1,76 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+@file:OptIn(
+    kotlin.native.runtime.NativeRuntimeApi::class,
+    kotlinx.cinterop.ExperimentalForeignApi::class,
+)
+
+import kotlin.native.runtime.GC
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.microseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
+import kotlinx.cinterop.interpretObjCPointer
+import kotlinx.cinterop.objcPtr
+import kotlinx.cinterop.rawValue
+import probe.countOnMain
+import probe.countOnWorker
+import probe.createProbe
+import probe.pumpMainLoop
+import probe.releaseProbe
+
+private fun createObjects(count: Int) {
+    repeat(count) {
+        val probe = checkNotNull(createProbe())
+        // Leave the Kotlin wrapper as the only owner of the NSObject.
+        val owner = interpretObjCPointer<Any>(probe.rawValue)
+        releaseProbe(probe)
+        check(owner.objcPtr() == probe.rawValue)
+    }
+}
+
+private fun checkCounts(main: Int, worker: Int) {
+    check(countOnMain() == main && countOnWorker() == worker) {
+        "Expected main=$main worker=$worker, got main=${countOnMain()} worker=${countOnWorker()}"
+    }
+}
+
+fun main() {
+    // Before the main loop starts, even objects created on main need a
+    // working fallback. A synchronous collection must complete here.
+    check(!GC.MainThreadFinalizerProcessor.available)
+    createObjects(32)
+    repeat(4) { GC.collect() }
+    checkCounts(main = 0, worker = 32)
+
+    val start = TimeSource.Monotonic.markNow()
+    while (!GC.MainThreadFinalizerProcessor.available) {
+        check(start.elapsedNow() < 15.seconds) { "Main finalizer source did not attach" }
+        pumpMainLoop()
+    }
+    GC.MainThreadFinalizerProcessor.maxTimeInTask = Duration.ZERO
+    GC.MainThreadFinalizerProcessor.minTimeBetweenTasks = 100.microseconds
+    GC.MainThreadFinalizerProcessor.batchSize = 3uL
+
+    // Main-thread work can accumulate across epochs without blocking GC.
+    repeat(32) {
+        createObjects(64)
+        GC.collect()
+    }
+    repeat(4) { GC.collect() }
+    checkCounts(main = 0, worker = 32)
+
+    while (countOnMain() < 2048) {
+        check(start.elapsedNow() < 15.seconds) { "Main queue stalled at ${countOnMain()} releases" }
+        val before = countOnMain()
+        pumpMainLoop()
+        // A zero time budget still allows one batch per source callback.
+        check(countOnMain() - before <= 3)
+    }
+    GC.collect()
+    checkCounts(main = 2048, worker = 32)
+    println("OK")
+}

@@ -85,6 +85,9 @@ public:
         ~ThreadQueue() { publish(); }
 
 #ifdef KONAN_RUST_RUNTIME
+        Chain* localChain() noexcept { return &queue_; }
+        const Chain* globalChain() const noexcept { return &owner_.all_; }
+
         void publish() noexcept {
             if (queue_.first) owner_.publish(queue_);
         }

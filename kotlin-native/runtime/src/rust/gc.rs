@@ -183,7 +183,7 @@ unsafe extern "C" fn Kotlin_rust_gc_trace(head: &mut KRef, object: KRef, info: *
 
 #[cfg(test)]
 mod tests {
-    use super::roots::{Kotlin_rust_gc_scanThread, ThreadRoots, FRAME_WORDS};
+    use super::roots::{scan_thread, ThreadRoots, FRAME_WORDS};
     use super::*;
     use crate::memory::Frame;
     use std::vec;
@@ -279,10 +279,9 @@ mod tests {
         let tls = [permanent.object(), ptr::null_mut(), END, repeated, repeated];
         let mut roots = ThreadRoots::new();
         unsafe {
-            let counts =
-                Kotlin_rust_gc_scanThread(&mut roots, inner.frame(), tls.as_ptr(), tls.len());
+            let counts = scan_thread(&mut roots, inner.frame(), tls.as_ptr(), tls.len());
             assert_eq!((counts.stack, counts.tls), (3, 3));
-            let counts = Kotlin_rust_gc_scanThread(&mut roots, ptr::null(), ptr::null(), 0);
+            let counts = scan_thread(&mut roots, ptr::null(), ptr::null(), 0);
             assert_eq!((counts.stack, counts.tls), (0, 0));
             assert!(shared.link.is_null());
             assert!(!stack_child.link.is_null());
@@ -309,8 +308,7 @@ mod tests {
         slots.push(first);
         let mut snapshot = ThreadRoots::new();
         unsafe {
-            let counts =
-                Kotlin_rust_gc_scanThread(&mut snapshot, ptr::null(), slots.as_ptr(), slots.len());
+            let counts = scan_thread(&mut snapshot, ptr::null(), slots.as_ptr(), slots.len());
             assert_eq!(counts.tls, slots.len() as u64);
             assert!(!link(first).load(Ordering::Relaxed).is_null());
             assert!(link(second).load(Ordering::Relaxed).is_null());
@@ -339,8 +337,7 @@ mod tests {
         let mut work = MarkStack::new(END);
         unsafe {
             for _ in 0..2 {
-                let count =
-                    roots::Kotlin_rust_gc_scanGlobalSlots(&mut work, slots.as_ptr(), slots.len());
+                let count = roots::scan_slots(&mut work, slots.as_ptr(), slots.len());
                 assert_eq!(count, 2);
             }
             assert_eq!(work.drain(), 2);

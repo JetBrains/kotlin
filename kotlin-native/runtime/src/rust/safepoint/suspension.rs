@@ -8,6 +8,8 @@
 //! condition variable for long pauses or preempted collectors.
 
 use super::{Kotlin_Rust_activateSafePoints, Kotlin_Rust_deactivateSafePoints, NATIVE, RUNNABLE};
+use crate::sync::{park_for_suspension, wake_suspended};
+use core::ffi::CStr;
 use core::ptr;
 use core::sync::atomic::{AtomicI32, AtomicPtr, AtomicUsize, Ordering::*};
 
@@ -77,13 +79,8 @@ impl Suspension {
     }
 }
 
-extern "C" {
-    fn Kotlin_Rust_parkForSuspension();
-    fn Kotlin_Rust_wakeSuspended();
-}
-
 #[no_mangle]
-extern "C" fn Kotlin_Rust_suspensionReason() -> *mut u8 {
+pub(crate) extern "C" fn Kotlin_Rust_suspensionReason() -> *mut u8 {
     SUSPENSION.reason.load(SeqCst)
 }
 
@@ -99,22 +96,29 @@ extern "C" fn Kotlin_Rust_trySuspendThreads(reason: *mut u8) -> bool {
     false
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_resumeThreads() {
+// The collector runs on an unregistered thread. Its request competes with
+// memory dumps and other runtime clients through exactly the same state.
+pub(crate) fn request_from_collector(reason: &'static CStr) {
+    while !Kotlin_Rust_trySuspendThreads(reason.as_ptr().cast_mut().cast()) {
+        SUSPENSION.wait(park_for_suspension);
+    }
+}
+
+#[export_name = "Kotlin_Rust_resumeThreads"]
+pub(crate) unsafe extern "C" fn resume_threads() {
     let wake = SUSPENSION.resume();
     Kotlin_Rust_deactivateSafePoints();
     if wake {
-        Kotlin_Rust_wakeSuspended();
+        wake_suspended();
     }
 }
 
 #[no_mangle]
 unsafe extern "C" fn Kotlin_Rust_waitUntilResumed() {
-    SUSPENSION.wait(|| Kotlin_Rust_parkForSuspension());
+    SUSPENSION.wait(park_for_suspension);
 }
 
-#[no_mangle]
-extern "C" fn Kotlin_Rust_waitForMutator(state: &AtomicI32) {
+pub(crate) fn wait_for_mutator(state: &AtomicI32) {
     // Reentry checks this same request after publishing RUNNABLE. Once we
     // see NATIVE the thread cannot touch Kotlin roots before we resume it.
     // Avoid a scheduler handoff for a mutator already entering a safepoint.
@@ -131,13 +135,42 @@ extern "C" fn Kotlin_Rust_waitForMutator(state: &AtomicI32) {
 
 #[no_mangle]
 unsafe extern "C" fn Kotlin_Rust_resumeMutator(state: *const AtomicI32) {
-    SUSPENSION.reenter(&*state, || Kotlin_Rust_parkForSuspension());
+    SUSPENSION.reenter(&*state, park_for_suspension);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::{sync::Barrier, thread};
+
+    #[test]
+    fn collector_waits_for_a_runtime_pause_and_preserves_scheduler_polls() {
+        let _guard = crate::safepoint::tests::TEST_LOCK.lock().unwrap();
+        let dump = c"memory dump".as_ptr().cast_mut().cast();
+        let collection = c"collection";
+        Kotlin_Rust_activateSafePoints();
+        assert!(Kotlin_Rust_trySuspendThreads(dump));
+        thread::scope(|scope| {
+            let collector = scope.spawn(|| {
+                request_from_collector(collection);
+                assert_eq!(
+                    Kotlin_Rust_suspensionReason(),
+                    collection.as_ptr().cast_mut().cast()
+                );
+                assert!(!Kotlin_Rust_trySuspendThreads(ptr::dangling_mut()));
+                unsafe { resume_threads() };
+            });
+            while SUSPENSION.sleepers.load(SeqCst) == 0 && !collector.is_finished() {
+                thread::yield_now();
+            }
+            assert_eq!(Kotlin_Rust_suspensionReason(), dump);
+            unsafe { resume_threads() };
+        });
+        assert!(Kotlin_Rust_suspensionReason().is_null());
+        assert!(crate::safepoint::Kotlin_Rust_safePointsActive());
+        Kotlin_Rust_deactivateSafePoints();
+        assert!(!crate::safepoint::Kotlin_Rust_safePointsActive());
+    }
 
     #[test]
     fn suspension_observes_writes_before_the_mutator_enters_native() {
@@ -148,7 +181,7 @@ mod tests {
                 root.store(42, Relaxed);
                 state.store(NATIVE, Release);
             });
-            Kotlin_Rust_waitForMutator(&state);
+            wait_for_mutator(&state);
             assert_eq!(root.load(Relaxed), 42);
         });
     }

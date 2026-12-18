@@ -31,6 +31,12 @@ NO_INLINE void RunFinalizerHooksImpl(ObjHeader* object, const TypeInfo* type) no
 
 } // namespace
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_rust_runFinalizerHooks(ObjHeader* object, const TypeInfo* type) noexcept {
+    RunFinalizerHooksImpl(object, type);
+}
+#endif
+
 PERFORMANCE_INLINE bool kotlin::HasFinalizers(ObjHeader* object) noexcept {
     return object->has_meta_object() || HasFinalizersDataInObject(object);
 }

@@ -12,6 +12,35 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_Rust_addGlobal(mm::GlobalsRegistry::Pending* pending, ObjHeader** slot) noexcept;
+extern "C" void Kotlin_Rust_publishGlobals(mm::GlobalsRegistry::Pending* pending) noexcept;
+extern "C" void Kotlin_Rust_freeGlobals(mm::GlobalsRegistry::Block* blocks) noexcept;
+
+void mm::GlobalsRegistry::ThreadQueue::Insert(ObjHeader** location) noexcept {
+    Kotlin_Rust_addGlobal(&pending_, location);
+}
+
+void mm::GlobalsRegistry::ThreadQueue::Publish() noexcept {
+    if (pending_.first) Kotlin_Rust_publishGlobals(&pending_);
+}
+
+void mm::GlobalsRegistry::ThreadQueue::ClearForTests() noexcept {
+    Kotlin_Rust_freeGlobals(pending_.first);
+    pending_.first = pending_.last = nullptr;
+}
+
+void mm::GlobalsRegistry::ClearForTests() noexcept {
+    Kotlin_Rust_freeGlobals(head_.exchange(nullptr, std::memory_order_relaxed));
+}
+
+mm::GlobalsRegistry::~GlobalsRegistry() {
+    ClearForTests();
+}
+#else
+mm::GlobalsRegistry::~GlobalsRegistry() = default;
+#endif
+
 // static
 mm::GlobalsRegistry& mm::GlobalsRegistry::Instance() noexcept {
     return GlobalData::Instance().globalsRegistry();
@@ -26,4 +55,3 @@ void mm::GlobalsRegistry::ProcessThread(mm::ThreadData* threadData) noexcept {
 }
 
 mm::GlobalsRegistry::GlobalsRegistry() = default;
-mm::GlobalsRegistry::~GlobalsRegistry() = default;

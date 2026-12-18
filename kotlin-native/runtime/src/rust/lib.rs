@@ -28,6 +28,7 @@ mod regex;
 mod runtime;
 mod safepoint;
 mod strings;
+mod sync;
 mod tls;
 mod types;
 mod worker;

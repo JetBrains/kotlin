@@ -36,6 +36,9 @@ public:
 
     ~Index() noexcept { Kotlin_RustTLS_Release(&table_); }
 
+    // Use spare space in the original map so ThreadData keeps its shared ABI.
+    Roots roots_;
+
 private:
     RustTLSIndex table_;
 #else
@@ -58,6 +61,12 @@ private:
 mm::ThreadLocalStorage::ThreadLocalStorage() noexcept = default;
 mm::ThreadLocalStorage::~ThreadLocalStorage() noexcept = default;
 
+#if KONAN_RUST_RUNTIME
+const mm::ThreadLocalStorage::Roots* mm::ThreadLocalStorage::roots() const noexcept {
+    return &index_->roots_;
+}
+#endif
+
 void mm::ThreadLocalStorage::AddRecord(Key key, int size) noexcept {
     RuntimeAssert(state_ == State::kBuilding, "Storage must be in the building state");
     RuntimeAssert(size >= 0, "Size cannot be negative");
@@ -74,6 +83,9 @@ void mm::ThreadLocalStorage::Commit() noexcept {
     RuntimeLogDebug({kTagTLS}, "Committed");
     RuntimeAssert(state_ == State::kBuilding, "Storage must be in the building state");
     storage_.resize(size_);
+#if KONAN_RUST_RUNTIME
+    index_->roots_ = {storage_.data(), storage_.size()};
+#endif
     state_ = State::kCommitted;
 }
 
@@ -81,6 +93,9 @@ void mm::ThreadLocalStorage::Clear() noexcept {
     RuntimeLogDebug({kTagTLS}, "Cleared");
     RuntimeAssert(state_ == State::kCommitted, "Storage must be in the committed state");
     // Just free the storage.
+#if KONAN_RUST_RUNTIME
+    index_->roots_ = {};
+#endif
     storage_.clear();
     state_ = State::kCleared;
 }

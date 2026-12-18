@@ -7,6 +7,9 @@
 //! no mutator can access a dead object, but the previous epoch's finalizer
 //! can still own its body. Queue links are private until both sweeps finish.
 
+use super::finalizers::Queue;
+#[cfg(not(test))]
+use super::finalizers::{Finalizers, Queues};
 use super::{Heap, KeptStats};
 use crate::{ArrayHeader, KRef, TypeInfo};
 use core::mem::size_of;
@@ -26,6 +29,8 @@ const HAS_FINALIZER: i32 = 1 << 6;
 extern "C" {
     static Kotlin_Rust_extraSize: usize;
     fn Kotlin_Rust_destroyExtraCell(cell: KRef);
+    fn Kotlin_rust_runFinalizerHooks(object: KRef, info: *const TypeInfo);
+    fn Kotlin_Rust_releaseAssociated(meta: KRef);
 }
 
 #[cfg(test)]
@@ -63,15 +68,56 @@ pub(crate) unsafe fn weak_wrapper(meta: KRef) -> KRef {
     }
 }
 
+// A cell stays pinned while in its queue. A retained body has a direct
+// back pointer, even if a weak wrapper once occupied that slot. Publication
+// below is the final access: another sweep can immediately recycle the cell.
+pub(super) unsafe fn finalize(cell: KRef) {
+    let meta = cell.add(WORD);
+    let object = weak_or_base(meta).load(Acquire);
+    #[cfg(not(test))]
+    {
+        if !object.is_null() {
+            Kotlin_rust_runFinalizerHooks(object, meta.cast::<*const TypeInfo>().read());
+        }
+        // Most cells carry no Objective-C object, including every cell on
+        // non-Apple targets. Stay in Rust for that common case.
+        if extra_size() == 4 * WORD
+            && !(*meta.add(2 * WORD).cast::<AtomicPtr<u8>>())
+                .load(Acquire)
+                .is_null()
+        {
+            Kotlin_Rust_releaseAssociated(meta);
+        }
+    }
+    flags(meta).fetch_or(
+        if object.is_null() {
+            SWEEPABLE
+        } else {
+            FINALIZED
+        },
+        Release,
+    );
+}
+
+#[cfg(not(test))]
 #[derive(Default)]
 #[repr(C)]
+struct SweepResult {
+    kept: u64,
+    bytes: usize,
+    swept: u64,
+    extra_marks: u64,
+    pending: u64,
+}
+
+#[derive(Default)]
 struct SweepStats {
     kept: u64,
     bytes: usize,
     swept: u64,
     extra_marks: u64,
-    regular: KRef,
-    main: KRef,
+    regular: Queue,
+    main: Queue,
 }
 
 impl SweepStats {
@@ -90,13 +136,12 @@ impl SweepStats {
             // ExtraObjectCell's first word doubles as the intrusive link.
             // No finalizer can see it before the scheduler takes the lists.
             let cell = meta.sub(WORD);
-            let head = if on_main && bits & RELEASE_ON_MAIN != 0 {
+            let queue = if on_main && bits & RELEASE_ON_MAIN != 0 {
                 &mut self.main
             } else {
                 &mut self.regular
             };
-            cell.cast::<KRef>().write(*head);
-            *head = cell;
+            queue.push(cell);
             if (*info).flags & HAS_FINALIZER != 0 {
                 // A cleaner or weak wrapper needs its body. The object itself
                 // is known, so avoid following a possibly dead weak wrapper.
@@ -151,8 +196,7 @@ unsafe fn allocated_size(object: KRef, size: i32) -> usize {
     WORD + ((payload + WORD - 1) & !(WORD - 1))
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustHeap_Sweep(heap: &Heap, on_main: bool) -> SweepStats {
+unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
     let mut result = SweepStats::default();
     let mut batch = KeptStats::default();
     super::sweep(
@@ -169,8 +213,29 @@ unsafe extern "C" fn Kotlin_RustHeap_Sweep(heap: &Heap, on_main: bool) -> SweepS
 
 #[cfg(not(test))]
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustHeap_SweepExtra(heap: &Heap) -> SweepStats {
-    let mut result = SweepStats::default();
+unsafe extern "C" fn Kotlin_RustHeap_Sweep(
+    heap: &Heap,
+    on_main: bool,
+    finalizers: &Finalizers,
+) -> SweepResult {
+    let stats = sweep_heap(heap, on_main);
+    let pending = finalizers.submit(Queues {
+        regular: stats.regular,
+        main: stats.main,
+    });
+    SweepResult {
+        kept: stats.kept,
+        bytes: stats.bytes,
+        swept: stats.swept,
+        extra_marks: stats.extra_marks,
+        pending,
+    }
+}
+
+#[cfg(not(test))]
+#[no_mangle]
+unsafe extern "C" fn Kotlin_RustHeap_SweepExtra(heap: &Heap) -> SweepResult {
+    let mut result = SweepResult::default();
     super::sweep(
         heap,
         true,
@@ -222,10 +287,10 @@ mod tests {
             }
             destroy_mutator(thread);
             prepare(heap);
-            let batch = Kotlin_RustHeap_Sweep(heap, false);
+            let batch = sweep_heap(heap, false);
             assert_eq!((batch.kept, batch.bytes, batch.extra_marks), (2, 288, 2));
             prepare(heap);
-            let batch = Kotlin_RustHeap_Sweep(heap, false);
+            let batch = sweep_heap(heap, false);
             assert_eq!((batch.kept, batch.swept), (0, 2));
             destroy(raw);
         }
@@ -247,16 +312,16 @@ mod tests {
             weak_or_base(meta).store(obj.map_addr(|p| p | 1), Relaxed);
             let mut first = SweepStats::default();
             assert!(first.visit(slot.as_mut_ptr().cast(), false, true));
-            assert_eq!(first.main, link);
-            assert!(first.regular.is_null());
+            assert_eq!(first.main.head, link);
+            assert!(first.regular.head.is_null());
             assert_eq!(weak_or_base(meta).load(Acquire), obj);
             assert!(weak_wrapper(meta).is_null());
 
             let mut second = SweepStats::default();
             assert!(second.visit(slot.as_mut_ptr().cast(), false, true));
-            assert!(second.main.is_null() && second.regular.is_null());
+            assert!(second.main.head.is_null() && second.regular.head.is_null());
             assert_eq!(second.extra_marks, 1);
-            flags(meta).fetch_or(FINALIZED, Release);
+            finalize(link);
             assert!(!second.visit(slot.as_mut_ptr().cast(), false, true));
             assert_eq!(slot[1], cell[1]);
             assert_ne!(flags(meta).load(Acquire) & SWEEPABLE, 0);
@@ -279,8 +344,8 @@ mod tests {
                 flags(meta).store(RELEASE_ON_MAIN, Relaxed);
                 weak_or_base(meta).store(slot.as_mut_ptr().add(1).cast(), Relaxed);
                 assert!(!batch.visit(slot.as_mut_ptr().cast(), false, false));
-                assert_eq!(batch.regular, link);
-                assert!(batch.main.is_null());
+                assert_eq!(batch.regular.head, link);
+                assert!(batch.main.head.is_null());
                 assert_eq!(cell[0], previous);
                 assert!(weak_or_base(meta).load(Acquire).is_null());
                 assert_eq!(flags(meta).load(Acquire) & SWEEPABLE, 0);
@@ -288,5 +353,12 @@ mod tests {
             }
         }
         assert_eq!((batch.kept, batch.swept), (0, 2));
+        for cell in &mut cells {
+            unsafe {
+                let link = cell.as_mut_ptr().cast::<u8>();
+                finalize(link);
+                assert_ne!(flags(link.add(WORD)).load(Acquire) & SWEEPABLE, 0);
+            }
+        }
     }
 }

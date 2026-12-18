@@ -24,9 +24,9 @@ namespace {
 thread_local bool ownsSuspension = false;
 #else
 [[clang::no_destroy]] thread_local std::optional<mm::SafePointActivator> gSafePointActivator = std::nullopt;
-#endif
 [[clang::no_destroy]] std::mutex gSuspensionRequestMutex;
 [[clang::no_destroy]] std::condition_variable gSuspensionCondVar;
+#endif
 
 } // namespace
 
@@ -34,25 +34,8 @@ thread_local bool ownsSuspension = false;
 extern "C" bool Kotlin_Rust_trySuspendThreads(mm::internal::SuspensionReason reason) noexcept;
 extern "C" void Kotlin_Rust_resumeThreads() noexcept;
 extern "C" void Kotlin_Rust_waitUntilResumed() noexcept;
-extern "C" void Kotlin_Rust_waitForMutator(const std::atomic<ThreadState>* state) noexcept;
+extern "C" void Kotlin_Rust_waitForThreads(mm::ThreadData* currentThread) noexcept;
 extern "C" void Kotlin_Rust_resumeMutator(std::atomic<ThreadState>* state) noexcept;
-
-void mm::ThreadSuspensionData::waitUntilSuspendedOrNative() noexcept {
-    Kotlin_Rust_waitForMutator(&state_);
-}
-
-extern "C" void Kotlin_Rust_parkForSuspension() noexcept {
-    std::unique_lock lock(gSuspensionRequestMutex);
-    gSuspensionCondVar.wait(lock, [] { return !mm::IsThreadSuspensionRequested(); });
-}
-
-extern "C" void Kotlin_Rust_wakeSuspended() noexcept {
-    // Serialize the notification with the predicate check in the waiter.
-    // The Rust side has already cleared the request before calling us.
-    std::unique_lock lock(gSuspensionRequestMutex);
-    lock.unlock();
-    gSuspensionCondVar.notify_all();
-}
 #else
 std::atomic<mm::internal::SuspensionReason> mm::internal::gSuspensionRequestReason = nullptr;
 #endif
@@ -194,9 +177,7 @@ void kotlin::mm::WaitForThreadsSuspension() noexcept {
     auto& threadRegistry = kotlin::mm::ThreadRegistry::Instance();
     auto* currentThread = (threadRegistry.IsCurrentThreadRegistered()) ? threadRegistry.CurrentThreadData() : nullptr;
 #ifdef KONAN_RUST_RUNTIME
-    for (auto& thread : threadRegistry.LockForIter()) {
-        if (&thread != currentThread) thread.suspensionData().waitUntilSuspendedOrNative();
-    }
+    Kotlin_Rust_waitForThreads(currentThread);
 #else
     // Spin waiting for threads to suspend. Ignore Native threads.
     threadRegistry.waitAllThreads([currentThread](mm::ThreadData& thread) noexcept {

@@ -6,39 +6,12 @@
 #pragma once
 
 #include <atomic>
-#include <condition_variable>
-#include <mutex>
 
-#include "concurrent/UtilityThread.hpp"
 #include "gc/GC.hpp"
 
 namespace kotlin::gc {
 
-namespace internal {
-
-// Only the blocking slow path uses a mutex and condition variable.
-// Rust owns scheduling and all transitions of the counters in gc/cycle.rs.
-struct EpochWaiters : Pinned {
-    std::mutex mutex;
-    std::condition_variable condition;
-};
-
-struct EpochEvent {
-    std::atomic<int64_t> value;
-    EpochWaiters* waiters;
-};
-
-struct Epochs {
-    EpochEvent requests;
-    EpochEvent finished;
-    EpochEvent finalized;
-};
-
-static_assert(std::atomic<int64_t>::is_always_lock_free);
-static_assert(offsetof(EpochEvent, waiters) == 8 && sizeof(EpochEvent) == 16);
-static_assert(alignof(EpochEvent) == 8 && sizeof(Epochs) == 48);
-
-} // namespace internal
+struct RustCollector;
 
 // The Rust allocator places this word immediately before each heap object.
 // A null link means unmarked. Mutators and the marker compete to claim the link.
@@ -53,20 +26,10 @@ static_assert(sizeof(GC::ObjectData) == sizeof(void*));
 static_assert(std::is_trivially_destructible_v<GC::ObjectData>);
 
 class GC::Impl : private Pinned {
-    internal::EpochWaiters requested_;
-    internal::EpochWaiters finished_;
-    internal::EpochWaiters finalized_;
-
 public:
     Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept;
 
-    internal::Epochs epochs_{{0, &requested_}, {0, &finished_}, {0, &finalized_}};
-    alloc::Allocator& allocator_;
-    gcScheduler::GCScheduler& scheduler_;
-
-private:
-    // Join the collector before destroying its wait queues or registry lock.
-    UtilityThread thread_;
+    RustCollector* const collector;
 };
 
 class GC::ThreadData::Impl {};

@@ -67,6 +67,17 @@ public:
     template <typename Duration>
     void advance_time(Duration duration) {
         test_support::manual_clock::sleep_for(duration);
+#ifdef KONAN_RUST_RUNTIME
+        scheduler_.timerDelay();
+#endif
+    }
+
+    void waitForTick(microseconds interval) {
+#ifdef KONAN_RUST_RUNTIME
+        EXPECT_EQ(scheduler_.timerDelay(), static_cast<uint64_t>(interval.count().value));
+#else
+        test_support::manual_clock::waitForPending(test_support::manual_clock::now() + interval);
+#endif
     }
 
     int64_t assistsRequested() noexcept { return scheduler_.mutatorAssists().assistsRequested(std::memory_order_relaxed); }
@@ -175,11 +186,11 @@ TEST_F(AdaptiveSchedulerTest, CollectOnTimeoutReached) {
     GCSchedulerDataTestApi<mutatorsCount> schedulerTestApi(config);
 
     // Wait until the timer is initialized.
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
 
     EXPECT_CALL(schedulerTestApi.scheduleGC(), Call()).WillOnce(testing::Return(1));
     schedulerTestApi.advance_time(microseconds(10));
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
     testing::Mock::VerifyAndClearExpectations(&schedulerTestApi.scheduleGC());
     schedulerTestApi.OnPerformFullGC();
     schedulerTestApi.onGCFinish(1, 0);
@@ -195,7 +206,7 @@ TEST_F(AdaptiveSchedulerTest, FullTimeoutAfterLastGC) {
     GCSchedulerDataTestApi<mutatorsCount> schedulerTestApi(config);
 
     // Wait until the timer is initialized.
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
 
     schedulerTestApi.advance_time(microseconds(5));
     EXPECT_CALL(schedulerTestApi.scheduleGC(), Call()).WillOnce(testing::Return(1));
@@ -206,7 +217,7 @@ TEST_F(AdaptiveSchedulerTest, FullTimeoutAfterLastGC) {
 
     // pending should restart to be 10us since the previous collection without scheduling another GC.
     EXPECT_CALL(schedulerTestApi.scheduleGC(), Call()).Times(0);
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
     testing::Mock::VerifyAndClearExpectations(&schedulerTestApi.scheduleGC());
 }
 
@@ -310,7 +321,7 @@ TEST_F(AdaptiveSchedulerTest, DoNotCollectOnTimerInBackground) {
     mm::AppStateTrackingTestSupport appStateTracking(mm::GlobalData::Instance().appStateTracking());
 
     // Wait until the timer is initialized.
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
 
     // Now go into the background.
     ASSERT_THAT(mm::GlobalData::Instance().appStateTracking().state(), mm::AppStateTracking::State::kForeground);
@@ -319,7 +330,7 @@ TEST_F(AdaptiveSchedulerTest, DoNotCollectOnTimerInBackground) {
     // Timer works in the background, but does nothing.
     EXPECT_CALL(schedulerTestApi.scheduleGC(), Call()).Times(0);
     schedulerTestApi.advance_time(microseconds(10));
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
     testing::Mock::VerifyAndClearExpectations(&schedulerTestApi.scheduleGC());
 
     // Now go back into the foreground.
@@ -327,8 +338,99 @@ TEST_F(AdaptiveSchedulerTest, DoNotCollectOnTimerInBackground) {
 
     EXPECT_CALL(schedulerTestApi.scheduleGC(), Call()).WillOnce(testing::Return(1));
     schedulerTestApi.advance_time(microseconds(10));
-    test_support::manual_clock::waitForPending(test_support::manual_clock::now() + microseconds(10));
+    schedulerTestApi.waitForTick(microseconds(10));
     testing::Mock::VerifyAndClearExpectations(&schedulerTestApi.scheduleGC());
     schedulerTestApi.OnPerformFullGC();
     schedulerTestApi.onGCFinish(1, 0);
 }
+
+
+#ifdef KONAN_RUST_RUNTIME
+TEST_F(AdaptiveSchedulerTest, ManualRequestDuringSweepSurvivesEarlierCompletion) {
+    gcScheduler::GCSchedulerConfig config;
+    config.regularGcIntervalMicroseconds = 10;
+    config.autoTune = false;
+    config.targetHeapBytes = 100;
+    config.setMutatorAssists(true);
+    int64_t requests = 0;
+    gcScheduler::internal::GCSchedulerDataAdaptive<test_support::manual_clock> scheduler(config, [&] { return ++requests; });
+
+    scheduler.setAllocatedBytes(90);
+    ASSERT_EQ(requests, 1);
+    scheduler.onGCStart();
+    ASSERT_EQ(scheduler.scheduleManually(), 2);
+    scheduler.onGCFinish(1, 0);
+
+    // Both the timer and the hard limit must use the pending manual request.
+    test_support::manual_clock::sleep_for(microseconds(10));
+    EXPECT_EQ(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(scheduler.timerDelay(), 10u);
+    scheduler.setAllocatedBytes(100);
+    EXPECT_EQ(scheduler.mutatorAssists().assistsRequested(std::memory_order_relaxed), 2);
+    EXPECT_EQ(requests, 2);
+
+    scheduler.onGCStart();
+    scheduler.onGCFinish(2, 0);
+    scheduler.setAllocatedBytes(90);
+    EXPECT_EQ(requests, 3);
+    scheduler.onGCStart();
+    scheduler.onGCFinish(3, 0);
+}
+
+TEST_F(AdaptiveSchedulerTest, TimerCoalescesElapsedTicksDuringLongCollection) {
+    gcScheduler::GCSchedulerConfig config;
+    config.regularGcIntervalMicroseconds = 10;
+    int64_t requests = 0;
+    gcScheduler::internal::GCSchedulerDataAdaptive<test_support::manual_clock> scheduler(config, [&] { return ++requests; });
+
+    ASSERT_EQ(scheduler.scheduleManually(), 1);
+    scheduler.onGCStart();
+    test_support::manual_clock::sleep_for(microseconds(25));
+    scheduler.onGCFinish(1, 0);
+
+    EXPECT_EQ(scheduler.timerDelay(), 5u);
+    EXPECT_EQ(requests, 1);
+    test_support::manual_clock::sleep_for(microseconds(5));
+    EXPECT_EQ(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(requests, 2);
+    scheduler.onGCStart();
+    scheduler.onGCFinish(2, 0);
+}
+
+TEST_F(AdaptiveSchedulerTest, TimerRechecksIntervalAndHandlesZero) {
+    gcScheduler::GCSchedulerConfig config;
+    config.regularGcIntervalMicroseconds = 10;
+    int64_t requests = 0;
+    gcScheduler::internal::GCSchedulerDataAdaptive<test_support::manual_clock> scheduler(config, [&] { return ++requests; });
+
+    // A longer interval takes effect even if the original deadline has elapsed.
+    config.regularGcIntervalMicroseconds = 20;
+    test_support::manual_clock::sleep_for(microseconds(10));
+    EXPECT_EQ(scheduler.timerDelay(), 10u);
+    EXPECT_EQ(requests, 0);
+    test_support::manual_clock::sleep_for(microseconds(10));
+    EXPECT_EQ(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(requests, 1);
+    scheduler.onGCStart();
+    scheduler.onGCFinish(1, 0);
+
+    // Changing the interval alone does not wake the currently parked collector.
+    config.regularGcIntervalMicroseconds = 0;
+    EXPECT_EQ(scheduler.timerDelay(), 20u);
+    test_support::manual_clock::sleep_for(microseconds(20));
+    EXPECT_EQ(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(requests, 2);
+    scheduler.onGCStart();
+    scheduler.onGCFinish(2, 0);
+
+    EXPECT_EQ(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(requests, 3);
+    scheduler.onGCStart();
+    scheduler.onGCFinish(3, 0);
+    mm::AppStateTrackingTestSupport appStateTracking(mm::GlobalData::Instance().appStateTracking());
+    appStateTracking.setState(mm::AppStateTracking::State::kBackground);
+    EXPECT_GT(scheduler.timerDelay(), 0u);
+    EXPECT_EQ(requests, 3);
+    appStateTracking.setState(mm::AppStateTracking::State::kForeground);
+}
+#endif

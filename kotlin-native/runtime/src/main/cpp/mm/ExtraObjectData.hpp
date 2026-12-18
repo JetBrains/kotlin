@@ -82,7 +82,12 @@ public:
     explicit ExtraObjectData(ObjHeader* objHeader, const TypeInfo* info) noexcept :
         typeInfo_(nullptr), weakReferenceOrBaseObject_(objHeader) {
 #ifdef KONAN_RUST_RUNTIME
-        // Rust heap/sweep.rs reads the flags and the final pointer directly.
+        // Rust heap/sweep.rs reads the flags, optional association and last pointer directly.
+#ifdef KONAN_OBJC_INTEROP
+        static_assert(offsetof(ExtraObjectData, associatedObject_) == 2 * sizeof(void*) && sizeof(ExtraObjectData) == 4 * sizeof(void*));
+#else
+        static_assert(sizeof(ExtraObjectData) == 3 * sizeof(void*));
+#endif
         static_assert(offsetof(ExtraObjectData, flags_) == sizeof(void*));
         static_assert(offsetof(ExtraObjectData, weakReferenceOrBaseObject_) + sizeof(void*) == sizeof(ExtraObjectData));
         static_assert(std::atomic<uint32_t>::is_always_lock_free && sizeof(flags_) == 4 && alignof(decltype(flags_)) == 4);

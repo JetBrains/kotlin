@@ -9,62 +9,129 @@
 
 use super::{concurrent, roots::ThreadRoots, KRef};
 use crate::runtime::yield_thread;
-use core::ffi::c_char;
+use crate::safepoint::suspension;
+use crate::sync::{Condvar, Mutex, Thread};
+use core::cell::UnsafeCell;
+use core::ffi::CStr;
+use core::mem::MaybeUninit;
 use core::sync::atomic::{AtomicI32, AtomicI64, AtomicUsize, Ordering::*};
 
 const SHUTDOWN: i64 = -1;
 
-// Layout checked in GCImpl.hpp. The runtime supplies the blocking primitives.
-// Each counter has a separate queue so waking the marker never wakes callers
-// waiting for collection or finalization.
-#[repr(C)]
+// A request belongs to the single collector. Completion has independent
+// waiters for sweep and finalization. Most automatic cycles have neither.
 struct Event {
     value: AtomicI64,
-    waiters: *mut u8,
+    sleepers: AtomicUsize,
+    mutex: Mutex,
+    changed: Condvar,
 }
 
-#[repr(C)]
-struct Epochs {
+struct Collector {
     requests: Event,
     finished: Event,
     finalized: Event,
+    allocator: *mut u8,
+    scheduler: *mut u8,
+    // Only the creator and the joining thread access the handle.
+    worker: UnsafeCell<MaybeUninit<Thread>>,
 }
 
 extern "C" {
-    fn Kotlin_rust_gc_park(event: &Event, minimum: i64);
-    fn Kotlin_rust_gc_wake(event: &Event);
-
-    pub(super) fn Kotlin_rust_gc_suspend(handle: *mut u8, reason: *const c_char);
-    fn Kotlin_rust_gc_resume(handle: *mut u8);
-    fn Kotlin_rust_gc_onStart(collector: *mut u8);
+    fn malloc(size: usize) -> *mut u8;
+    fn free(ptr: *mut u8);
+    fn abort() -> !;
+    fn Kotlin_rust_gc_waitInitialized();
+    fn Kotlin_rust_gc_withLock(collector: *const u8, epoch: i64);
+    fn Kotlin_rust_gc_suspensionRequested(handle: *mut u8);
+    fn Kotlin_rust_gc_threadsSuspended(handle: *mut u8);
+    fn Kotlin_rust_gc_threadsResumed(handle: *mut u8);
+    fn Kotlin_rust_gc_onStart(scheduler: *mut u8);
     fn Kotlin_rust_gc_withMarkScope(handle: *mut u8, head: KRef) -> bool;
     fn Kotlin_rust_gc_processWeaks(handle: *mut u8);
-    fn Kotlin_rust_gc_detach(collector: *mut u8);
-    fn Kotlin_rust_gc_sweep(collector: *mut u8, handle: *mut u8);
-    fn Kotlin_rust_gc_finalize(collector: *mut u8, handle: *mut u8);
+    fn Kotlin_rust_gc_detach(allocator: *mut u8);
+    fn Kotlin_rust_gc_sweep(allocator: *mut u8, scheduler: *mut u8, handle: *mut u8);
+    fn Kotlin_rust_gc_finalize(allocator: *mut u8, handle: *mut u8);
 }
 
 impl Event {
-    fn wait(&self, minimum: i64) -> i64 {
-        let value = self.value.load(Acquire);
-        if value >= minimum || value == SHUTDOWN {
-            return value;
+    // The owner initializes each event once, in its final location.
+    unsafe fn new() -> Self {
+        Self {
+            value: AtomicI64::new(0),
+            sleepers: AtomicUsize::new(0),
+            mutex: Mutex::new(),
+            changed: Condvar::new(),
         }
-        // The slow path rechecks the predicate under the queue lock.
-        unsafe { Kotlin_rust_gc_park(self, minimum) };
-        self.value.load(Acquire)
+    }
+
+    unsafe fn init(&self) {
+        self.mutex.init();
+        self.changed.init();
+    }
+
+    unsafe fn destroy(&self) {
+        self.changed.destroy();
+        self.mutex.destroy();
+    }
+
+    fn wait(&self, minimum: i64, mut timeout: impl FnMut() -> Option<u64>) -> i64 {
+        loop {
+            let value = self.value.load(Acquire);
+            if value >= minimum || value == SHUTDOWN {
+                return value;
+            }
+            // The timer may itself request a collection. Never call it while
+            // holding the request lock. A spurious wake recomputes the delay.
+            let delay = timeout();
+            if delay == Some(0) {
+                continue;
+            }
+
+            let guard = self.mutex.lock();
+            self.sleepers.fetch_add(1, SeqCst);
+            let value = self.value.load(SeqCst);
+            if value < minimum && value != SHUTDOWN {
+                match delay {
+                    Some(micros) => {
+                        self.changed.wait_timeout_us(&guard, micros);
+                    }
+                    None => self.changed.wait(&guard),
+                }
+            }
+            self.sleepers.fetch_sub(1, SeqCst);
+        }
+    }
+
+    fn notify(&self, all: bool) {
+        // With the SC publication and recheck, either we see registration
+        // or the waiter sees the new value. Taking the lock then closes
+        // the interval between a waiter's recheck and entering pthreads.
+        if self.sleepers.load(SeqCst) != 0 {
+            let _guard = self.mutex.lock();
+            if all {
+                self.changed.notify_all();
+            } else {
+                self.changed.notify_one();
+            }
+        }
     }
 
     fn advance(&self, epoch: i64) {
-        let _ = self.value.fetch_update(Release, Relaxed, |old| {
-            (old != SHUTDOWN && old < epoch).then_some(epoch)
-        });
-        unsafe { Kotlin_rust_gc_wake(self) };
+        if self
+            .value
+            .fetch_update(SeqCst, Relaxed, |old| {
+                (old != SHUTDOWN && old < epoch).then_some(epoch)
+            })
+            .is_ok()
+        {
+            self.notify(true);
+        }
     }
 
     fn shutdown(&self) {
-        self.value.store(SHUTDOWN, Release);
-        unsafe { Kotlin_rust_gc_wake(self) };
+        self.value.store(SHUTDOWN, SeqCst);
+        self.notify(true);
     }
 }
 
@@ -72,7 +139,7 @@ impl Event {
 // request in the low bit. A single atomic RMW orders requests against the
 // snapshot boundary. No mutex or broadcast is needed in the first pause.
 fn request(state: &AtomicI64) -> (i64, bool) {
-    let old = state.fetch_or(1, AcqRel);
+    let old = state.fetch_or(1, SeqCst);
     ((old >> 1) + 1, old & 1 == 0)
 }
 
@@ -81,43 +148,82 @@ fn start(state: &AtomicI64, epoch: i64) {
     let _ = state.compare_exchange(epoch * 2 - 1, epoch * 2, AcqRel, Relaxed);
 }
 
+unsafe extern "C" fn run(context: *mut u8) {
+    Kotlin_rust_gc_waitInitialized();
+    let gc = &*context.cast::<Collector>();
+    let mut next = 1;
+    loop {
+        let request = gc.requests.wait(next, crate::pacer::next_timeout_us);
+        if request == SHUTDOWN {
+            return;
+        }
+        let epoch = (request >> 1) + 1;
+        Kotlin_rust_gc_withLock(context, epoch);
+        next = epoch * 2 + 1;
+    }
+}
+
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_schedule(epochs: &Epochs) -> i64 {
-    let (epoch, notify) = request(&epochs.requests.value);
+unsafe extern "C" fn Kotlin_rust_gc_create(
+    allocator: *mut u8,
+    scheduler: *mut u8,
+) -> *mut Collector {
+    let gc = malloc(size_of::<Collector>()).cast::<Collector>();
+    if gc.is_null() {
+        abort();
+    }
+    gc.write(Collector {
+        requests: Event::new(),
+        finished: Event::new(),
+        finalized: Event::new(),
+        allocator,
+        scheduler,
+        worker: UnsafeCell::new(MaybeUninit::uninit()),
+    });
+    (*gc).requests.init();
+    (*gc).finished.init();
+    (*gc).finalized.init();
+    let worker = Thread::spawn(c"Main GC thread", run, gc.cast());
+    (*(*gc).worker.get()).write(worker);
+    gc
+}
+
+#[no_mangle]
+extern "C" fn Kotlin_rust_gc_schedule(gc: &Collector) -> i64 {
+    let (epoch, notify) = request(&gc.requests.value);
     if notify {
-        unsafe { Kotlin_rust_gc_wake(&epochs.requests) };
+        gc.requests.notify(false);
     }
     epoch
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_next(epochs: &Epochs) -> i64 {
-    let last = epochs.finished.value.load(Relaxed);
-    let request = epochs.requests.wait(last * 2 + 1);
-    // SHUTDOWN is -1, so it maps to the reserved epoch zero.
-    (request >> 1) + 1
+extern "C" fn Kotlin_rust_gc_waitFinished(gc: &Collector, epoch: i64) {
+    gc.finished.wait(epoch, || None);
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_waitFinished(epochs: &Epochs, epoch: i64) {
-    epochs.finished.wait(epoch);
+extern "C" fn Kotlin_rust_gc_waitFinalized(gc: &Collector, epoch: i64) {
+    gc.finalized.wait(epoch, || None);
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_waitFinalized(epochs: &Epochs, epoch: i64) {
-    epochs.finalized.wait(epoch);
+extern "C" fn Kotlin_rust_gc_finalized(gc: &Collector, epoch: i64) {
+    gc.finalized.advance(epoch);
 }
 
+// GlobalData normally lives until process exit. Explicit destruction
+// requires exclusive access from clients, just like joining a utility thread.
 #[no_mangle]
-extern "C" fn Kotlin_rust_gc_finalized(epochs: &Epochs, epoch: i64) {
-    epochs.finalized.advance(epoch);
-}
-
-#[no_mangle]
-extern "C" fn Kotlin_rust_gc_shutdown(epochs: &Epochs) {
-    epochs.requests.shutdown();
-    epochs.finished.shutdown();
-    epochs.finalized.shutdown();
+unsafe extern "C" fn Kotlin_rust_gc_destroy(gc: *mut Collector) {
+    (*gc).requests.shutdown();
+    (*gc).finished.shutdown();
+    (*gc).finalized.shutdown();
+    (*(*gc).worker.get()).assume_init_read().join();
+    (*gc).requests.destroy();
+    (*gc).finished.destroy();
+    (*gc).finalized.destroy();
+    free(gc.cast());
 }
 
 // The only writer is the collector. Set the low bit before waiting for
@@ -174,40 +280,54 @@ pub(crate) fn release_native(count: &AtomicI32) -> Result<i32, i32> {
     result
 }
 
-// Called before the collector takes any locks to scan regular globals.
+// Native releases can proceed during the rest of the root scan.
 pub(super) fn stable_roots_scanned() {
     if concurrent::concurrent() {
         EXTERNAL.end_scan();
     }
 }
 
-// The calling utility thread holds the runtime's GC lock. The collector
+unsafe fn request_suspension(handle: *mut u8, reason: &'static CStr) {
+    suspension::request_from_collector(reason);
+    Kotlin_rust_gc_suspensionRequested(handle);
+}
+
+pub(super) unsafe fn suspend(handle: *mut u8, reason: &'static CStr) {
+    request_suspension(handle, reason);
+    // The collector has no ThreadData and never exempts a mutator.
+    super::roots::wait_for_threads(core::ptr::null_mut());
+    Kotlin_rust_gc_threadsSuspended(handle);
+}
+
+unsafe fn resume(handle: *mut u8) {
+    suspension::resume_threads();
+    Kotlin_rust_gc_threadsResumed(handle);
+}
+
+// The calling thread holds the runtime's GC lock. The collector
 // and statistics handle are borrowed until the finalizer batch is submitted.
 #[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_rust_gc_collect(
-    collector: *mut u8,
-    handle: *mut u8,
-    epochs: &Epochs,
-    epoch: i64,
-) {
+unsafe extern "C-unwind" fn Kotlin_rust_gc_collect(gc: &Collector, handle: *mut u8, epoch: i64) {
     let concurrent = concurrent::concurrent();
     let mut snapshot = ThreadRoots::new();
-    // Reset the adaptive timer while mutators are running. Its condition
-    // variable and clock are independent of the snapshot. Commit the epoch
+    // Reset the collector's deadline while mutators are running. Commit the epoch
     // only after suspension so earlier requests still coalesce.
-    Kotlin_rust_gc_onStart(collector);
-    Kotlin_rust_gc_suspend(handle, c"GC stop the world: mark".as_ptr());
-    start(&epochs.requests.value, epoch);
-    #[cfg(not(test))]
-    snapshot.capture(handle);
+    Kotlin_rust_gc_onStart(gc.scheduler);
+    request_suspension(handle, c"GC stop the world: mark");
+    super::roots::wait_and_capture(&mut snapshot, handle, || {
+        Kotlin_rust_gc_threadsSuspended(handle);
+        start(&gc.requests.value, epoch);
+    });
 
     if concurrent {
         // Native threads cannot see safepoints. Exclude final releases
         // until stable_roots_scanned, before scanning ordinary globals.
         EXTERNAL.begin_scan();
         concurrent::begin();
-        Kotlin_rust_gc_resume(handle);
+        resume(handle);
     }
+    #[cfg(not(test))]
+    snapshot.report(handle);
     let head = super::roots::scan_globals(handle, snapshot.enqueue());
 
     // Marking can already have requested the second pause when producers
@@ -216,28 +336,76 @@ unsafe extern "C-unwind" fn Kotlin_rust_gc_collect(
     Kotlin_rust_gc_processWeaks(handle);
     if concurrent {
         if !suspended {
-            Kotlin_rust_gc_suspend(handle, c"GC stop the world: prepare to sweep".as_ptr());
+            suspend(handle, c"GC stop the world: prepare to sweep");
         }
         concurrent::end();
     }
 
     // No detached page may remain in a mutator's allocation cache.
-    Kotlin_rust_gc_detach(collector);
+    super::roots::reset_mutators();
+    Kotlin_rust_gc_detach(gc.allocator);
     if concurrent {
-        Kotlin_rust_gc_resume(handle);
+        resume(handle);
     }
-    Kotlin_rust_gc_sweep(collector, handle);
+    Kotlin_rust_gc_sweep(gc.allocator, gc.scheduler, handle);
     if !concurrent {
-        Kotlin_rust_gc_resume(handle);
+        resume(handle);
     }
-    epochs.finished.advance(epoch);
-    Kotlin_rust_gc_finalize(collector, handle);
+    gc.finished.advance(epoch);
+    Kotlin_rust_gc_finalize(gc.allocator, handle);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use std::{sync::Barrier, thread};
+
+    #[test]
+    fn a_timer_can_request_work_from_the_waiting_collector() {
+        unsafe {
+            let requests = Event::new();
+            requests.init();
+            let mut first = true;
+            let value = requests.wait(1, || {
+                if core::mem::take(&mut first) {
+                    return Some(100);
+                }
+                assert_eq!(request(&requests.value), (1, true));
+                requests.notify(false);
+                Some(0)
+            });
+            assert_eq!(value, 1);
+            assert_eq!(requests.sleepers.load(Relaxed), 0);
+            requests.destroy();
+        }
+    }
+
+    #[test]
+    fn completion_and_shutdown_wake_waiters_at_different_epochs() {
+        unsafe {
+            let finished = Event::new();
+            finished.init();
+            thread::scope(|scope| {
+                let callers: [_; 8] = core::array::from_fn(|i| {
+                    let event = &finished;
+                    scope.spawn(move || event.wait(1 + i as i64 % 2, || None))
+                });
+                while finished.sleepers.load(SeqCst) != callers.len() {
+                    thread::yield_now();
+                }
+                finished.advance(1);
+                for (i, caller) in callers.into_iter().enumerate() {
+                    if i % 2 == 0 {
+                        assert_eq!(caller.join().unwrap(), 1);
+                    }
+                }
+                finished.shutdown();
+            });
+            assert_eq!(finished.sleepers.load(Relaxed), 0);
+            assert_eq!(finished.wait(2, || unreachable!()), SHUTDOWN);
+            finished.destroy();
+        }
+    }
 
     #[test]
     fn pending_scan_excludes_late_native_releases() {

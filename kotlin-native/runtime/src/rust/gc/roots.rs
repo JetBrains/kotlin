@@ -12,6 +12,10 @@ use crate::{external, memory::Frame, KRef, TypeInfo};
 use core::mem::{size_of, MaybeUninit};
 use core::sync::atomic::{AtomicPtr, Ordering};
 
+mod globals;
+mod threads;
+pub(super) use threads::{reset_mutators, wait_and_capture, wait_for_threads};
+
 pub(super) const FRAME_WORDS: usize = size_of::<Frame>() / size_of::<KRef>();
 // Bound scratch space on the collector thread. Overflow uses the ordinary
 // intrusive stack, so deep call chains never allocate while suspended.
@@ -29,13 +33,10 @@ pub(super) struct ThreadRoots {
     len: usize,
     work: MarkStack,
     counts: ThreadRootCounts,
-    #[cfg(not(test))]
-    handle: *mut u8,
 }
 
 #[cfg(not(test))]
 extern "C" {
-    fn Kotlin_rust_gc_scanThreads(snapshot: *mut u8, handle: *mut u8);
     fn Kotlin_rust_gc_reportThreadRoots(handle: *mut u8, counts: ThreadRootCounts);
 }
 
@@ -47,16 +48,13 @@ impl ThreadRoots {
             len: 0,
             work: MarkStack::new(END),
             counts: ThreadRootCounts::default(),
-            #[cfg(not(test))]
-            handle: core::ptr::null_mut(),
         }
     }
 
     #[cfg(not(test))]
     #[inline]
-    pub(super) unsafe fn capture(&mut self, handle: *mut u8) {
-        self.handle = handle;
-        Kotlin_rust_gc_scanThreads(core::ptr::from_mut(self).cast(), handle);
+    pub(super) unsafe fn report(&self, handle: *mut u8) {
+        Kotlin_rust_gc_reportThreadRoots(handle, self.counts);
     }
 
     // Count nonempty slots, even if several refer to the same object.
@@ -95,8 +93,6 @@ impl ThreadRoots {
     // some of the same objects, so the deferred path must claim each link.
     #[inline]
     pub(super) unsafe fn enqueue(&mut self) -> KRef {
-        #[cfg(not(test))]
-        Kotlin_rust_gc_reportThreadRoots(self.handle, self.counts);
         for slot in self.deferred.get_unchecked(..self.len) {
             let object = slot.assume_init();
             let word = link(object);
@@ -108,8 +104,8 @@ impl ThreadRoots {
     }
 }
 
-#[no_mangle]
-pub(super) unsafe extern "C" fn Kotlin_rust_gc_scanThread(
+#[inline]
+pub(super) unsafe fn scan_thread(
     snapshot: &mut ThreadRoots,
     mut frame: *const Frame,
     tls: *const KRef,
@@ -164,10 +160,9 @@ unsafe fn visit_root(work: &mut MarkStack, object: KRef) -> u64 {
     1
 }
 
-// The registry lock pins slot addresses, but mutators can still write
-// their contents. Pair with their deletion barriers as in heap traversal.
-#[no_mangle]
-pub(super) unsafe extern "C" fn Kotlin_rust_gc_scanGlobalSlots(
+// Slot addresses are immutable. Pair with the deletion barriers on writes
+// to their contents, just as in heap traversal.
+pub(super) unsafe fn scan_slots(
     work: &mut MarkStack,
     slots: *const *mut KRef,
     count: usize,

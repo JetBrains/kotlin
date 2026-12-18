@@ -84,12 +84,19 @@ if [[ $benchmark == --benchmark-cms ]]; then
 fi
 
 run_pair ConcurrentGC concurrent
+run_pair GCServices services
 run_pair RuntimeSmoke adaptive
 run_pair Intrinsics intrinsics
 if [[ -n $benchmark ]]; then
     run_pair RuntimeSmoke stop-the-world -Xbinary=gc=stwms -Xbinary=gcMarkSingleThreaded=true -Xbinary=concurrentWeakSweep=false
     run_pair RuntimeSmoke manual -Xbinary=gcSchedulerType=manual
 else
+    # Exercise duration conversions, native waits and callbacks with
+    # runnable/native state checks enabled at every external call.
+    echo "services rust debug"
+    "$compiler" "$tests/GCServices.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -o "$work/services-debug"
+    "$work/services-debug.kexe"
     for setting in "concurrentMarkMaxIterations=0" "concurrentWeakSweep=false"; do
         echo "concurrent rust $setting"
         "$compiler" "$tests/ConcurrentGC.kt" -opt -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \

@@ -330,7 +330,7 @@ unsafe extern "C-unwind" fn Kotlin_rust_gc_mark(handle: *mut u8, roots: KRef) ->
         0
     };
     CYCLE.mark(roots, attempts, || {
-        super::cycle::Kotlin_rust_gc_suspend(handle, c"GC stop the world: finish marking".as_ptr());
+        super::cycle::suspend(handle, c"GC stop the world: finish marking");
     })
 }
 

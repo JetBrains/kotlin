@@ -50,7 +50,7 @@ struct List {
 // own a private list. Only the collector also receives published chains.
 #[repr(C)]
 #[derive(Default)]
-struct Chain {
+pub(crate) struct Chain {
     entries: UnsafeCell<List>,
     pending: AtomicUsize,
 }
@@ -134,11 +134,11 @@ unsafe extern "C" fn Kotlin_Rust_rcAllocate(queue: &mut Chain) -> *mut Node {
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcPublish(all: &Chain, queue: &mut Chain) {
-    let batch = core::mem::take(queue.entries.get_mut());
-    if batch.first == 0 {
+pub(crate) unsafe extern "C" fn Kotlin_Rust_rcPublish(all: &Chain, queue: &mut Chain) {
+    if queue.entries.get_mut().first == 0 {
         return;
     }
+    let batch = core::mem::take(queue.entries.get_mut());
     // Never dereference the observed head. It may have been detached, freed
     // and recycled while this thread was preempted. If its address matches
     // again, prepend to the current chain at that address. The consumer

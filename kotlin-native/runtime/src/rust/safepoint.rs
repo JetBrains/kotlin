@@ -6,7 +6,7 @@
 //! Polling is a single load on the fast path. All activators share a count,
 //! so enabling and disabling a poll requires no locks and no separate action
 //! publication. Thread suspension and the scheduler can overlap activations.
-mod suspension;
+pub(crate) mod suspension;
 
 use core::ffi::c_void;
 use core::sync::atomic::{AtomicI32, AtomicUsize, Ordering::*};
@@ -23,17 +23,17 @@ extern "C" {
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_activateSafePoints() {
+pub(crate) extern "C" fn Kotlin_Rust_activateSafePoints() {
     ACTIVE.fetch_add(1, SeqCst);
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_deactivateSafePoints() {
+pub(crate) extern "C" fn Kotlin_Rust_deactivateSafePoints() {
     ACTIVE.fetch_sub(1, SeqCst);
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_safePointsActive() -> bool {
+pub(crate) extern "C" fn Kotlin_Rust_safePointsActive() -> bool {
     ACTIVE.load(SeqCst) != 0
 }
 
@@ -48,7 +48,7 @@ unsafe extern "C" fn slow_path(thread: *mut c_void, sequential: bool) {
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_poll(thread: *mut c_void, sequential: bool) {
+pub(crate) unsafe extern "C" fn Kotlin_Rust_poll(thread: *mut c_void, sequential: bool) {
     // Native -> runnable must observe any outstanding suspension request
     // in the same total order as the thread state exchange. Ordinary loop
     // polls can defer synchronization until they take the slow path.
@@ -74,13 +74,13 @@ unsafe extern "C" fn Kotlin_Rust_setThreadState(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::sync::{Barrier, Mutex};
     use std::thread;
 
     // The runtime has one process-wide activation count.
-    static TEST_LOCK: Mutex<()> = Mutex::new(());
+    pub(crate) static TEST_LOCK: Mutex<()> = Mutex::new(());
 
     struct Mutator {
         state: AtomicI32,

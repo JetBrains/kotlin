@@ -15,6 +15,7 @@
 //! - Visit and clear require exclusive access (no mutators or collector).
 //! - Callbacks do not unwind, allocate in this heap or reach a Kotlin safepoint.
 
+mod finalizers;
 pub(crate) mod sweep;
 
 use core::ffi::c_void;

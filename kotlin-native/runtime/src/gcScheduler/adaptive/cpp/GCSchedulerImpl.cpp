@@ -25,7 +25,13 @@ gcScheduler::GCScheduler::Impl::Impl(gcScheduler::GCSchedulerConfig& config) noe
         return mm::GlobalData::Instance().gc().Schedule();
     }) {}
 
-gcScheduler::GCScheduler::GCScheduler() noexcept : impl_(std::make_unique<Impl>(config_)) {}
+gcScheduler::GCScheduler::GCScheduler() noexcept : impl_(std::make_unique<Impl>(config_)) {
+#ifdef KONAN_RUST_RUNTIME
+    // The collector borrows the timer for the lifetime of GlobalData. Never
+    // publish a pointer into a shorter-lived scheduler, e.g. a test fixture.
+    if (this == &mm::GlobalData::Instance().gcScheduler()) impl().impl().installTimer();
+#endif
+}
 
 gcScheduler::GCScheduler::~GCScheduler() = default;
 

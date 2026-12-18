@@ -53,8 +53,14 @@ public:
 
     Iterator begin() noexcept { return Iterator(storage_.begin()); }
     Iterator end() noexcept { return Iterator(storage_.end()); }
-    ObjHeader** data() noexcept { return storage_.data(); }
-    size_t size() const noexcept { return storage_.size(); }
+#ifdef KONAN_RUST_RUNTIME
+    // The descriptor stays pinned even when Commit or Clear changes storage.
+    struct Roots {
+        ObjHeader** data = nullptr;
+        size_t size = 0;
+    };
+    const Roots* roots() const noexcept;
+#endif
 
 private:
     enum class State {

@@ -10,16 +10,17 @@
 #include "mm/AppStateTracking.hpp"
 #include "gcScheduler/GCSchedulerConfig.hpp"
 #include "mm/GlobalData.hpp"
-#include "gcScheduler/HeapGrowthController.hpp"
 #ifdef KONAN_RUST_RUNTIME
 #include "RustPacer.hpp"
-#endif
+#else
+#include "gcScheduler/HeapGrowthController.hpp"
 #include "Logging.hpp"
 #include "gcScheduler/MutatorAssists.hpp"
 #include "gcScheduler/RegularIntervalPacer.hpp"
 #include "RepeatedTimer.hpp"
 #include "mm/SafePoint.hpp"
 #include "gcScheduler/EpochScheduler.hpp"
+#endif
 #include "mm/ThreadData.hpp"
 
 namespace kotlin::gcScheduler {
@@ -30,18 +31,25 @@ class GCSchedulerDataAdaptive;
 }
 
 class GCScheduler::ThreadData::Impl : private Pinned {
+#ifdef KONAN_RUST_RUNTIME
+    using Assists = internal::RustAssists;
+#else
+    using Assists = internal::MutatorAssists;
+#endif
+
 public:
     Impl(GCScheduler& scheduler, mm::ThreadData& thread) noexcept;
 
     internal::GCSchedulerDataAdaptive<steady_clock>& scheduler() noexcept { return scheduler_; }
 
-    internal::MutatorAssists::ThreadData& mutatorAssists() noexcept { return mutatorAssists_; }
+    Assists::ThreadData& mutatorAssists() noexcept { return mutatorAssists_; }
 
 private:
     internal::GCSchedulerDataAdaptive<steady_clock>& scheduler_;
-    internal::MutatorAssists::ThreadData mutatorAssists_;
+    Assists::ThreadData mutatorAssists_;
 };
 
+#ifndef KONAN_RUST_RUNTIME
 namespace internal {
 
 template <typename Clock>
@@ -105,17 +113,14 @@ private:
     GCSchedulerConfig& config_;
     EpochScheduler scheduleGC_;
     mm::AppStateTracking& appStateTracking_;
-#ifdef KONAN_RUST_RUNTIME
-    RustPacer heapGrowthController_;
-#else
     HeapGrowthController heapGrowthController_;
-#endif
     RegularIntervalPacer<Clock> regularIntervalPacer_;
     RepeatedTimer<Clock> timer_;
     MutatorAssists mutatorAssists_;
 };
 
 } // namespace internal
+#endif
 
 class GCScheduler::Impl : private Pinned {
 public:

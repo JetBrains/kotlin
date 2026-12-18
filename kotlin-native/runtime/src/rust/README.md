@@ -53,8 +53,8 @@ allocate and mutate the graph during marking and sweeping.
 2. The marker scans stable roots first, then ordinary globals. Runnable threads
    publish a final external release through the deletion barrier. Native threads,
    including unattached ones, synchronize only the last decrement with the
-   stable root scan. The collector admits these releases again before taking
-   the global registry lock. Other decrements need no thread state lookup.
+   stable root scan. The collector admits these releases again before scanning
+   the published global blocks. Other decrements need no thread state lookup.
    The marker then traverses the graph and drains work published by mutators.
    A weak read can promote its referent while marking is open. An atomic phase
    and producer count prevent the marker from declaring completion while a
@@ -90,6 +90,15 @@ accesses Kotlin roots. Sleepers register and recheck the request so the
 collector can skip notification if no thread has parked. The spin budget
 trades some CPU time for lower wakeup latency on short pauses.
 
+[Thread registration](gc/roots/threads.rs) gives the collector a dense array
+of 64-byte descriptors. Each stores the addresses of the thread's state,
+current shadow stack, TLS span, allocator cache and root queues. A thread
+registers in native state and participates in the suspension handshake before
+entering Kotlin. Detachment holds the Rust registry lock through destruction
+so root publication and page handoff finish before the next snapshot or cache
+reset. Attaching and detaching take the shared runtime registry lock first.
+The collector only needs the Rust lock. The array grows on registration.
+
 [Root capture](gc/roots.rs) borrows frames and TLS only under the registry
 lock. It copies at most 512 heap references onto the collector's stack and
 claims them after resumption. It scans stack and permanent objects immediately.
@@ -97,6 +106,41 @@ Excess heap references go directly on the intrusive work list while the
 collector still has exclusive access. This bounds scratch space without
 allocating during suspension or dropping roots. Thread root statistics are
 reported in aggregate after resumption.
+
+[Global registration](gc/roots/globals.rs) fills private blocks of up to
+64 slot addresses. Publication splices a whole chain onto the global list
+with a release compare-and-exchange. The marker and memory dumper acquire a
+head pointer and traverse immutable blocks. Slot contents can still change
+while marking, so the marker loads them atomically. No published block is
+freed before exclusive teardown.
+
+### Scheduling and finalization
+
+The [adaptive scheduler](pacer/adaptive.rs) checks one atomic threshold
+on the common allocation path. The slow path coalesces automatic requests
+and raises the trigger to the hard limit after a soft-limit request.
+Generation checks reject reports overtaken by a heap target update.
+An explicit request can reserve the next epoch while sweeping is in progress.
+Under hard pressure, [mutator assists](pacer/assists.rs) park participating
+threads in native state. The collector waits only for enrolled threads to
+acknowledge completion. A waiter for a later epoch re-enrolls before unlocking.
+
+The collector's idle wait doubles as the adaptive timer. The single global
+scheduler installs its timer before the collector starts polling and lives
+for the lifetime of the runtime. A long collection skips elapsed ticks.
+Background apps defer timer requests, with a 1 ms retry for a zero interval.
+The manual and aggressive schedulers do not install a timer.
+[Thread and wait primitives](sync.rs) use pthreads, with relative timed
+waits on Apple platforms and monotonic deadlines on Linux and Android.
+
+[Finalization](heap/finalizers.rs) transfers intrusive lists with head, tail
+and count from the sweeper to a worker in constant time. The worker drains
+older batches first. An empty epoch completes on the collector if no regular
+work is queued or in flight. Otherwise completion waits for the earlier
+batch, including its completion callback. Main-thread disposal uses the
+regular worker until the main run loop is available. After that, main work
+has its own budget, batch size and cooldown. A synchronous GC on the main
+thread never waits for its own run loop or for user cleaner jobs.
 
 ## Design
 
@@ -136,12 +180,13 @@ unresolved symbols to a final executable.
   memory operations.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
-and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still provides
-the GC utility thread, runtime lock, blocking waits, registered thread access,
-global slot enumeration, scheduler timer and statistics. It also invokes
-finalizers, destroys reclaimed extra cells and provides platform services,
-worker execution, exception handling, stack traces, Objective-C and Swift
-integration, and some library functions.
+and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still owns
+thread objects and their attachment, the runtime GC lock, statistics and
+logging. It connects the scheduler to configuration, the clock, app state and
+GC entry points. It also provides Kotlin finalizer hooks, extra-cell destruction,
+Objective-C association release, autorelease pools, run-loop sources and timers.
+Other shared services include worker execution, exception handling, stack
+traces, Swift integration and some library functions.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -162,6 +207,7 @@ building the distribution.
 bash kotlin-native/runtime/tests/rust/check.sh
 bash kotlin-native/runtime/tests/rust/check.sh --benchmark-cms
 bash kotlin-native/runtime/tests/rust/check.sh --benchmark
+bash kotlin-native/runtime/tests/rust/check-finalizers.sh
 ```
 
 The [comparison script](../../tests/rust/check.sh) compiles both variants with
@@ -169,6 +215,20 @@ The [comparison script](../../tests/rust/check.sh) compiles both variants with
 cycles, atomics, exception propagation and library operations. The default run
 also forces the retry limit and synchronous weak processing in separate Rust
 binaries. Set `KONANC` to choose a different compiler.
+
+The [GC services test](../../tests/rust/GCServices.kt) exercises periodic
+collections, worker attachment and exit, roots held by parked workers and
+exactly-once execution of 1,024 cleaner actions. The default script also
+runs it with debug assertions and external-call state checking. With
+`--benchmark` it measures 100 explicit collections after three warmups
+at each of 1, 8 and 32 parked workers. `collect_p50_ns` measures wall time
+inside `GC.collect()`, including the wait for regular finalization.
+
+The [Apple finalizer probe](../../tests/rust/check-finalizers.sh) uses
+Xcode command line tools and cinterop on macOS. It checks Objective-C
+destruction before and after the main loop starts, with both settings of
+`objcDisposeWithRunLoop`. It sets the main-thread time budget to zero to
+check bounded progress, then pumps the loop until all objects are released.
 
 The [concurrent GC test](../../tests/rust/ConcurrentGC.kt) rotates cyclic
 objects through overlapping array copies and fields while three workers race

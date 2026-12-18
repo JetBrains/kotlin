@@ -65,7 +65,7 @@ public:
 
     bool suspendedOrNative() noexcept { return state() == kotlin::ThreadState::kNative; }
 #ifdef KONAN_RUST_RUNTIME
-    void waitUntilSuspendedOrNative() noexcept;
+    const std::atomic<ThreadState>* stateAddress() const noexcept { return &state_; }
 #endif
 
     void suspendIfRequested() noexcept;
