@@ -177,6 +177,8 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     ENUM_ENTRIES_CALL(EnumExternalEntriesLowering::class.java),
     JVM_STATIC(JvmStaticInCompanionLowering::class.java),
     IMPLICIT_NOTNULL(JvmArgumentNullabilityAssertionsLowering::class.java),
+
+    /** Duplicates which calls [ReplaceKFunctionInvokeWithFunctionInvoke] changes. */
     KFUNCTION_INVOKE(ReplaceKFunctionInvokeWithFunctionInvoke::class.java),
     NUMBER_TO_CHAR_CALL(ReplaceNumberToCharCallSitesLowering::class.java),
 }
@@ -387,6 +389,7 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
         }
         if (expression.isPolymorphicCall()) triggers += LoweringTrigger.POLYMORPHIC_SIGNATURE_CALL
         if (LoweringTrigger.JVM_BUILTIN_CALL !in triggers && expression.isJvmBuiltInCall()) triggers += LoweringTrigger.JVM_BUILTIN_CALL
+        if (expression.isKFunctionInvokeCall()) triggers += LoweringTrigger.KFUNCTION_INVOKE
         if (expression.superQualifierSymbol?.owner?.isInterface == true) triggers += LoweringTrigger.INTERFACE_SUPER_CALL
         if (callee.visibility == DescriptorVisibilities.PROTECTED && (callee.parent as? IrClass)?.isCompanion == true) {
             triggers += LoweringTrigger.JVM_STATIC
@@ -397,7 +400,6 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
                 if (expression.arguments.firstOrNull() is IrRichFunctionReference && expression.symbol.isFunctionalTypeInvoke) {
                     triggers += LoweringTrigger.DIRECT_INVOKE
                 }
-                if (expression.isKFunctionInvoke()) triggers += LoweringTrigger.KFUNCTION_INVOKE
             }
             OperatorNameConventions.PLUS -> if (expression.type.isStringClassType()) triggers += LoweringTrigger.STRING_CONCATENATION
             OperatorNameConventions.TO_STRING -> triggers += LoweringTrigger.STRING_CONCATENATION
@@ -438,11 +440,15 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
         return constructedClass == arrayClass || constructedClass in primitiveArrayClasses
     }
 
-    private fun IrCall.isKFunctionInvoke(): Boolean {
-        val calleeClass = symbol.owner.parentClassOrNull?.symbol
-        if (calleeClass != null && (calleeClass.isKFunction() || calleeClass.isKSuspendFunction())) return true
-        val receiverType = arguments.firstOrNull()?.type ?: return false
-        return receiverType.isKFunction() || receiverType.isKSuspendFunction()
+    // The calls that ReplaceKFunctionInvokeWithFunctionInvoke changes: `invoke` of a `KFunction` type, and `invoke` of a function type
+    // called on a `KFunction`.
+    private fun IrCall.isKFunctionInvokeCall(): Boolean {
+        val callee = symbol.owner
+        if (callee.name != OperatorNameConventions.INVOKE) return false
+        val parentClass = callee.parent as? IrClass ?: return false
+        val receiverType = dispatchReceiver?.type
+        return parentClass.defaultType.isKFunction() || parentClass.defaultType.isKSuspendFunction() ||
+                receiverType != null && (receiverType.isKFunction() || receiverType.isKSuspendFunction())
     }
 
     private fun isConstField(field: IrField?): Boolean =
