@@ -7,7 +7,7 @@ package org.jetbrains.dokka.model
 import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.links.DRI
-import org.jetbrains.dokka.model.doc.DocumentationNode
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.dokka.model.properties.WithExtraProperties
 import org.jetbrains.kotlin.documentation.KdVisibility
@@ -18,7 +18,7 @@ internal abstract class Documentable : WithChildren<Documentable>,
     AnnotationTarget {
     abstract val name: String?
     abstract val dri: DRI
-    abstract val documentation: SourceSetDependent<DocumentationNode>
+    abstract val documentation: SourceSetDependent<KdParsedDocumentation>
     abstract val sourceSets: Set<DokkaSourceSet>
     abstract val expectPresentInSet: DokkaSourceSet?
     abstract override val children: List<Documentable>
@@ -113,7 +113,7 @@ internal sealed class DClasslike : Documentable(), WithScope, WithVisibility, Wi
 internal data class DModule(
     override val name: String,
     val packages: List<DPackage>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet? = null,
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DModule> = PropertyContainer.empty()
@@ -131,7 +131,7 @@ internal data class DPackage(
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
     override val typealiases: List<DTypeAlias>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet? = null,
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DPackage> = PropertyContainer.empty()
@@ -164,7 +164,7 @@ internal data class DClass(
     override val companion: DObject?,
     override val generics: List<DTypeParameter>,
     override val supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val modifier: SourceSetDependent<Modifier>,
     override val sourceSets: Set<DokkaSourceSet>,
@@ -187,7 +187,7 @@ internal data class DClass(
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         modifier: SourceSetDependent<Modifier>,
         sourceSets: Set<DokkaSourceSet>,
@@ -227,7 +227,7 @@ internal data class DClass(
         companion: DObject?,
         generics: List<DTypeParameter>,
         supertypes: SourceSetDependent<List<TypeConstructorWithKind>>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         modifier: SourceSetDependent<Modifier>,
         sourceSets: Set<DokkaSourceSet>,
@@ -264,7 +264,7 @@ internal data class DEnum(
     override val dri: DRI,
     override val name: String,
     val entries: List<DEnumEntry>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val functions: List<DFunction>,
@@ -287,7 +287,7 @@ internal data class DEnum(
         dri: DRI,
         name: String,
         entries: List<DEnumEntry>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -325,7 +325,7 @@ internal data class DEnum(
         dri: DRI,
         name: String,
         entries: List<DEnumEntry>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -364,7 +364,7 @@ internal data class DEnum(
 internal data class DEnumEntry(
     override val dri: DRI,
     override val name: String,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
@@ -383,7 +383,7 @@ internal data class DFunction(
     override val name: String,
     val isConstructor: Boolean,
     val parameters: List<DParameter>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val visibility: SourceSetDependent<KdVisibility>,
@@ -404,7 +404,7 @@ internal data class DFunction(
         name: String,
         isConstructor: Boolean,
         parameters: List<DParameter>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         visibility: SourceSetDependent<KdVisibility>,
@@ -440,7 +440,7 @@ internal data class DFunction(
         name: String,
         isConstructor: Boolean,
         parameters: List<DParameter>,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         visibility: SourceSetDependent<KdVisibility>,
@@ -479,7 +479,7 @@ internal data class DFunction(
 internal data class DInterface(
     override val dri: DRI,
     override val name: String,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val functions: List<DFunction>,
@@ -503,7 +503,7 @@ internal data class DInterface(
     constructor(
         dri: DRI,
         name: String,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -541,7 +541,7 @@ internal data class DInterface(
     fun copy(
         dri: DRI,
         name: String,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -581,7 +581,7 @@ internal data class DInterface(
 internal data class DObject(
     override val name: String?,
     override val dri: DRI,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val functions: List<DFunction>,
@@ -601,7 +601,7 @@ internal data class DObject(
     constructor(
         name: String?,
         dri: DRI,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -633,7 +633,7 @@ internal data class DObject(
     fun copy(
         name: String?,
         dri: DRI,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         functions: List<DFunction>,
@@ -667,7 +667,7 @@ internal data class DObject(
 internal data class DAnnotation(
     override val name: String,
     override val dri: DRI,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val functions: List<DFunction>,
@@ -690,7 +690,7 @@ internal data class DAnnotation(
 internal data class DProperty(
     override val dri: DRI,
     override val name: String,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val visibility: SourceSetDependent<KdVisibility>,
@@ -711,7 +711,7 @@ internal data class DProperty(
     constructor(
         dri: DRI,
         name: String,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         visibility: SourceSetDependent<KdVisibility>,
@@ -747,7 +747,7 @@ internal data class DProperty(
     fun copy(
         dri: DRI,
         name: String,
-        documentation: SourceSetDependent<DocumentationNode>,
+        documentation: SourceSetDependent<KdParsedDocumentation>,
         expectPresentInSet: DokkaSourceSet?,
         sources: SourceSetDependent<DocumentableSource>,
         visibility: SourceSetDependent<KdVisibility>,
@@ -789,7 +789,7 @@ internal data class DProperty(
 internal data class DParameter(
     override val dri: DRI,
     override val name: String?,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val type: Bound,
     override val sourceSets: Set<DokkaSourceSet>,
@@ -803,7 +803,7 @@ internal data class DParameter(
 
 internal data class DTypeParameter(
     val variantTypeParameter: Variance<TypeParameter>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     val bounds: List<Bound>,
     override val sourceSets: Set<DokkaSourceSet>,
@@ -825,7 +825,7 @@ internal data class DTypeAlias(
     override val type: Bound,
     val underlyingType: SourceSetDependent<Bound>,
     override val visibility: SourceSetDependent<KdVisibility>,
-    override val documentation: SourceSetDependent<DocumentationNode>,
+    override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
     override val sourceSets: Set<DokkaSourceSet>,
     override val generics: List<DTypeParameter>,

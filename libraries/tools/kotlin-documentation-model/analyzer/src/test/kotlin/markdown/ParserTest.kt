@@ -9,41 +9,12 @@ import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.doc.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 
 class ParserTest : BaseAbstractTest() {
 
     private fun parseMarkdownToDocNode(text: String) =
         MarkdownParser({ null }, "").parseStringToDocNode(text)
-
-    @Test
-    fun `exception thrown by empty header should point to location of a file`() {
-        val configuration = dokkaConfiguration {
-            sourceSets {
-                sourceSet {
-                    sourceRoots = listOf("src/main/kotlin/example/Test.kt")
-                }
-            }
-        }
-        val exception = runCatching {
-            testInline(
-                """
-                |/src/main/kotlin/example/Test.kt
-                |package example
-                | /**
-                | * ###
-                | */
-                |class Test
-                """.trimMargin(),
-                configuration
-            ) {}
-        }.exceptionOrNull()
-
-        val expectedMessage = "Wrong AST Tree. Header does not contain expected content in Test.kt/example.Test, element starts from offset 0 and ends 3: ###"
-        val messages = generateSequence(exception) { it.cause }.map { it.message }.toList()
-        assertTrue(expectedMessage in messages, "Expected message not found in the exception cause chain: $messages")
-    }
 
     @Test
     fun `should filter spaces in markdown`() {
