@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.konan.test.blackbox.support.group.PredefinedTestCase
             DogfoodedExperimentalFeatures.ENABLE_CONTEXT_SENSITIVE_RESOLUTION,
             DogfoodedExperimentalFeatures.ENABLE_EXPLICIT_CONTEXT_ARGUMENTS,
             DogfoodedExperimentalFeatures.ENABLE_COMPANION_BLOCKS,
+            DogfoodedExperimentalFeatures.USE_KMP_PARSER,
             DogfoodedExperimentalFeatures.REDUNDANT_CLI_WARNING_SUPPRESSION,
             ENABLE_MPP, STDLIB_IS_A_FRIEND, ENABLE_X_STDLIB_API, ENABLE_X_ENCODING_API,
             ENABLE_X_FOREIGN_API, ENABLE_X_NATIVE_API, ENABLE_OBSOLETE_NATIVE_API, ENABLE_NATIVE_RUNTIME_API,
@@ -99,6 +100,7 @@ private object DogfoodedExperimentalFeatures {
     const val ENABLE_CONTEXT_SENSITIVE_RESOLUTION = "-Xcontext-sensitive-resolution"
     const val ENABLE_EXPLICIT_CONTEXT_ARGUMENTS = "-Xexplicit-context-arguments"
     const val ENABLE_COMPANION_BLOCKS = "-Xcompanion-blocks"
+    const val USE_KMP_PARSER = "-Xuse-kmp-parser"
 
     const val REDUNDANT_CLI_WARNING_SUPPRESSION = "-Xwarning-level=REDUNDANT_CLI_ARG:disabled"
 }
