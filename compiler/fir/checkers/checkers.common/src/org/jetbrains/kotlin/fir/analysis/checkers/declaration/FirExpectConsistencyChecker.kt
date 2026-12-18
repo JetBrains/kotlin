@@ -76,7 +76,7 @@ object FirExpectConsistencyChecker : FirBasicDeclarationChecker(MppCheckerKind.C
         containingClass: FirClassSymbol<*>?,
     ): List<FirValueParameter> {
         if (declaration is FirPrimaryConstructor &&
-            containingClass != null && containingClass.classKind != ClassKind.ANNOTATION_CLASS && !containingClass.isValue
+            containingClass != null && containingClass.classKind != ANNOTATION_CLASS && !containingClass.isInline
         ) {
             return declaration.valueParameters.filter { it.source.valOrVarKeyword != null }
         }

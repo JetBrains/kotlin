@@ -2,7 +2,7 @@
 // The compiler reports ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT in the IR actualizer, on the 'actual' modifier,
 // while Analysis API reports it in the frontend, on the declaration name
 // LL_FIR_DIVERGENCE
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
@@ -10,7 +10,7 @@
 // FILE: common.kt
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualRegularClass<!>
+expect class ExpectWillBecomeValueClassActualRegularClass
 
 expect class ExpectRegularClassActualWillBecomeValueClass
 
@@ -20,7 +20,7 @@ expect object ExpectWillBecomeValueObjectActualRegularObject
 expect object ExpectRegularObjectActualWillBecomeValueObject
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualTypeAliasToRegularClass<!>
+expect class ExpectWillBecomeValueClassActualTypeAliasToRegularClass
 
 expect class ExpectRegularClassActualTypeAliasToWillBecomeValueClass
 
@@ -30,7 +30,7 @@ expect object ExpectWillBecomeValueObjectActualTypeAliasToRegularObject
 expect object ExpectRegularObjectActualTypeAliasToWillBecomeValueObject
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualTypeAliasToJavaClass<!>
+expect class ExpectWillBecomeValueClassActualTypeAliasToJavaClass
 
 expect class ExpectRegularClassActualTypeAliasToJavaWillBecomeValueClass
 

@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
@@ -6,7 +6,7 @@
 // FILE: common.kt
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualRegularClass<!>
+expect class ExpectWillBecomeValueClassActualRegularClass
 
 expect class ExpectRegularClassActualWillBecomeValueClass
 
@@ -16,7 +16,7 @@ expect object ExpectWillBecomeValueObjectActualRegularObject
 expect object ExpectRegularObjectActualWillBecomeValueObject
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualTypeAliasToRegularClass<!>
+expect class ExpectWillBecomeValueClassActualTypeAliasToRegularClass
 
 expect class ExpectRegularClassActualTypeAliasToWillBecomeValueClass
 
@@ -26,7 +26,7 @@ expect object ExpectWillBecomeValueObjectActualTypeAliasToRegularObject
 expect object ExpectRegularObjectActualTypeAliasToWillBecomeValueObject
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualTypeAliasToJavaClass<!>
+expect class ExpectWillBecomeValueClassActualTypeAliasToJavaClass
 
 expect class ExpectRegularClassActualTypeAliasToJavaWillBecomeValueClass
 
@@ -50,7 +50,7 @@ public final class JWillBecomeValue {
 
 // FILE: platform.kt
 
-actual class ExpectWillBecomeValueClassActualRegularClass
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> class ExpectWillBecomeValueClassActualRegularClass
 
 @WillBecomeValue
 actual class ExpectRegularClassActualWillBecomeValueClass(val value: Int) {
@@ -59,7 +59,7 @@ actual class ExpectRegularClassActualWillBecomeValueClass(val value: Int) {
     override fun toString(): String = TODO()
 }
 
-actual object ExpectWillBecomeValueObjectActualRegularObject
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> object ExpectWillBecomeValueObjectActualRegularObject
 
 @WillBecomeValue
 actual object ExpectRegularObjectActualWillBecomeValueObject {
@@ -82,15 +82,15 @@ object WillBecomeValueObject {
     override fun toString(): String = TODO()
 }
 
-actual typealias ExpectWillBecomeValueClassActualTypeAliasToRegularClass = RegularClass
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> typealias ExpectWillBecomeValueClassActualTypeAliasToRegularClass = RegularClass
 
 actual typealias ExpectRegularClassActualTypeAliasToWillBecomeValueClass = WillBecomeValueClass
 
-actual typealias ExpectWillBecomeValueObjectActualTypeAliasToRegularObject = RegularObject
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> typealias ExpectWillBecomeValueObjectActualTypeAliasToRegularObject = RegularObject
 
 actual typealias ExpectRegularObjectActualTypeAliasToWillBecomeValueObject = WillBecomeValueObject
 
-actual typealias ExpectWillBecomeValueClassActualTypeAliasToJavaClass = JRegular
+<!ACTUAL_ANNOTATIONS_NOT_MATCH_EXPECT!>actual<!> typealias ExpectWillBecomeValueClassActualTypeAliasToJavaClass = JRegular
 
 actual typealias ExpectRegularClassActualTypeAliasToJavaWillBecomeValueClass = JWillBecomeValue
 

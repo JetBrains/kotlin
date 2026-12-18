@@ -404,7 +404,6 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirErrors.WILL_BECOME_VALUE_CLASS_NOT_TOP_LEVEL to KtDeclaration::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_OPEN to KtDeclaration::class.java,
     FirErrors.ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS to KtDeclaration::class.java,
-    FirErrors.EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY to KtDeclaration::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_EMPTY_CONSTRUCTOR to KtElement::class.java,
     FirErrors.WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER to KtParameter::class.java,
     FirErrors.ABSTRACT_WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER to KtParameter::class.java,

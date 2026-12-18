@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects, +AllowExpectValueClassesWithNoPrimaryConstructor
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
@@ -6,7 +6,7 @@
 
 @WillBecomeValue
 expect class CommonFinal {
-    <!EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY!>constructor(value: Int)<!>
+    constructor(value: Int)
 
     override fun equals(other: Any?): Boolean
     override fun hashCode(): Int

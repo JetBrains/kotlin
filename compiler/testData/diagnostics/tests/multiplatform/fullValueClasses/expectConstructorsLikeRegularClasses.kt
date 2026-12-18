@@ -1,35 +1,34 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// IGNORE_FIR_DIAGNOSTICS
 // LANGUAGE: +FullValueClasses -AllowExpectValueClassesWithNoPrimaryConstructor
 // LANGUAGE: -StrictEquals
 // WITH_STDLIB
 // MODULE: common
 
-expect <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_VALUE_CLASS!>value<!> class NoPrimaryConstructor
+expect value class NoPrimaryConstructor
 
-expect <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_VALUE_CLASS!>value<!> class OnlySecondaryConstructors {
+expect value class OnlySecondaryConstructors {
     constructor(value: Int)
     constructor(value: Int, other: String)
 }
 
-expect value class EmptyPrimaryConstructor<!VALUE_CLASS_EMPTY_CONSTRUCTOR!>()<!>
+expect value class EmptyPrimaryConstructor()
 
-expect value class PlainParameters(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>, <!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>other: String<!>)
+expect value class PlainParameters(value: Int, other: String)
 
-expect value class PrimaryAndSecondaryConstructors(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>) {
+expect value class PrimaryAndSecondaryConstructors(value: Int) {
     constructor(value: String)
 }
 
-expect value class VarargParameter(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>vararg values: Int<!>)
+expect value class VarargParameter(vararg values: Int)
 
-expect value class UnitAndNothingParameters(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>unit: Unit<!>, <!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>nothing: Nothing?<!>)
+expect value class UnitAndNothingParameters(unit: Unit, nothing: Nothing?)
 
-expect value class PropertiesInBody(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>, <!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>other: String<!>) {
+expect value class PropertiesInBody(value: Int, other: String) {
     val value: Int
     val other: String
 }
 
-expect value class PrivateConstructor private constructor(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>)
+expect value class PrivateConstructor private constructor(value: Int)
 
 expect abstract value class AbstractOnlySecondaryConstructor {
     constructor(value: Int)

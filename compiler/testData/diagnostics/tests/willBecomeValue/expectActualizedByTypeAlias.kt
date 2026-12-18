@@ -1,14 +1,14 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
 // MODULE: common
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ActualizedByClass<!>
+expect class ActualizedByClass
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ConstructorlessClassActualizedByObject<!>
+expect class ConstructorlessClassActualizedByObject
 
 @WillBecomeValue
 expect abstract class AbstractActualizedByAbstractClass

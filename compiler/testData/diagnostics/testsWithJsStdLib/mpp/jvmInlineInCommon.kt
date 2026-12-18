@@ -8,7 +8,7 @@ import kotlin.jvm.JvmInline
 @JvmInline
 expect value class Val(val x: Int)
 
-expect value class ForRef(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>s: String<!>)
+expect value class ForRef(s: String)
 
 // MODULE: js()()(commonjs)
 // FILE: js.kt

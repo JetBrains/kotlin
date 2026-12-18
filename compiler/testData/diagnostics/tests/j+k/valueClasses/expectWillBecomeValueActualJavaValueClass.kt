@@ -9,7 +9,7 @@
 // FILE: common.kt
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>ExpectWillBecomeValueClassActualTypeAliasToJavaValueClass<!>
+expect class ExpectWillBecomeValueClassActualTypeAliasToJavaValueClass
 
 @WillBecomeValue
 expect abstract class ExpectWillBecomeValueAbstractClassActualTypeAliasToJavaAbstractValueClass

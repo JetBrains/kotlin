@@ -8,10 +8,10 @@
 expect class ValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
 @WillBecomeValue
-expect abstract class AbstractValParameter(<!ABSTRACT_WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER, EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
+expect abstract class AbstractValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
 @WillBecomeValue
-expect sealed class SealedValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER, SEALED_WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
+expect sealed class SealedValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
 // MODULE: platform()()(common)
 

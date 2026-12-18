@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects, +AllowExpectValueClassesWithNoPrimaryConstructor
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
@@ -12,12 +12,12 @@ expect class WithoutOverrides
 expect class WithOverrides
 
 @WillBecomeValue
-expect class WithPlainPrimaryConstructorParameters(<!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>, <!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>other: String<!>)
+expect class WithPlainPrimaryConstructorParameters(value: Int, other: String)
 
 @WillBecomeValue
 expect class WithOnlySecondaryConstructors {
-    <!EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY!>constructor(value: Int)<!>
-    <!EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY!>constructor(value: Int, other: String)<!>
+    constructor(value: Int)
+    constructor(value: Int, other: String)
 }
 
 @WillBecomeValue
