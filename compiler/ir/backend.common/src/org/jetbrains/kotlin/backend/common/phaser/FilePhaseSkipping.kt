@@ -178,6 +178,10 @@ enum class FilePhaseSkipMode {
 }
 
 object FilePhaseSkipping {
+    val undumpableFiles: MutableSet<String> = mutableSetOf()
+
+    private val identityHashRegex = Regex("@[0-9a-f]+")
+
     /** Descriptions of skipped phases that changed the file when run by the verification mode. */
     val violations: MutableList<String> = mutableListOf()
 
@@ -215,6 +219,9 @@ object FilePhaseSkipping {
         try {
             result.append(irFile.dumpOrFail(DumpIrTreeOptions(printSourceOffsets = true)))
         } catch (e: Exception) {
+            if (undumpableFiles.add(irFile.fileEntry.name)) {
+                System.err.println("UNDUMPABLE ${irFile.fileEntry.name}: $e at ${e.stackTrace.take(6).joinToString()}")
+            }
             // An undumpable tree never compares equal to anything.
             return "undumpable ${System.nanoTime()} ${e.message}"
         }
@@ -229,7 +236,7 @@ object FilePhaseSkipping {
                     result.append('p').append(System.identityHashCode(parent)).append('\n')
                 }
                 for ([key, value] in (element as IrElementBase).attributes) {
-                    result.append(key)
+                    result.append(if (comparableAcrossRuns) key.toString().replace(identityHashRegex, "") else key.toString())
                     if (!comparableAcrossRuns) {
                         result.append('=').append(System.identityHashCode(value)).append(' ')
                         if (value !is IrElement) result.append(value)

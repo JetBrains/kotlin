@@ -159,10 +159,16 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                         val before = FilePhaseSkipping.fingerprint(irFile)
                         val createdBefore = IrElementKinds.createdCount
                         phase.invoke(phaseConfig, phaserState, context, irFile)
-                        if (before != FilePhaseSkipping.fingerprint(irFile) || createdBefore != IrElementKinds.createdCount) {
+                        val created = IrElementKinds.createdCount - createdBefore
+                        val after = FilePhaseSkipping.fingerprint(irFile)
+                        if (before != after || created != 0L) {
+                            val difference = before.commonPrefixWith(after).length.let {
+                                if (before == after) "" else " first difference: '${before.drop(maxOf(0, it - 150)).take(300)}' -> " +
+                                        "'${after.drop(maxOf(0, it - 150)).take(300)}'"
+                            }
                             reportViolation(
                                 "SKIP VIOLATION: ${phase.name} was skipped for ${irFile.fileEntry.name} but changes it " +
-                                        "or creates elements", scannedKinds, scannedFeatures
+                                        "or creates elements (created: $created)$difference", scannedKinds, scannedFeatures
                             )
                         }
                     }
