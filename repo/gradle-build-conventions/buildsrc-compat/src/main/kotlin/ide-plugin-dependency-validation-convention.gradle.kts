@@ -2,7 +2,6 @@ import java.util.Properties
 
 import org.gradle.api.attributes.Usage
 import org.gradle.api.plugins.JavaPluginExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 // Publish compiler options and source roots to the IDE dependency validator through configurations, avoiding
@@ -54,7 +53,10 @@ fun Project.configureIdePluginDependencyValidationPublication() {
             val properties = Properties()
             properties.setProperty("project.path", projectPath)
             for (compileTaskName in compileTaskNames) {
-                properties.setProperty("apiVersion.$compileTaskName", (inputs.properties.getValue("$compileTaskName.apiVersion") as KotlinVersion).version)
+                @Suppress("DEPRECATION")
+                val apiVersion = inputs.properties.getValue("$compileTaskName.apiVersion") as
+                        org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+                properties.setProperty("apiVersion.$compileTaskName", apiVersion.version)
                 val freeCompilerArgs = inputs.properties.getValue("$compileTaskName.freeCompilerArgs") as List<*>
                 properties.setProperty("freeCompilerArgs.$compileTaskName.size", freeCompilerArgs.size.toString())
                 for ((index, argument) in freeCompilerArgs.withIndex()) {
