@@ -372,8 +372,27 @@ after changing compiler versions or adding destructors.
   Graceful termination requests wait outside the ready ring until the last
   timer becomes ready. Otherwise multiple requests can prevent the loop from
   reaching the timer check. Immediate termination drains pending requests
-  for cancellation. The C++ worker still owns startup, job dispatch, futures
-  and the worker registry.
+  for cancellation. C++ retains worker startup, job dispatch and the worker
+  registry.
+* [Worker futures](worker/futures.rs) use the existing Kotlin integer IDs
+  in the job queue. Sixteen separately locked tables hold 16-byte entries
+  and share one condition variable per table. A waiting consumer claims its
+  ID before parking and looks it up again after every wakeup. Table growth
+  and deletion can move entries. Only one consumer can take a retained
+  result, even if a second consumer races the first during a wait. Failure
+  and cancellation also remove the entry before throwing. ID allocation
+  skips zero and live IDs on wraparound. The 32-bit API cannot distinguish
+  a stale consumed handle from a later reuse of the same ID.
+  Each table caches eight recent states with the complete ID in one atomic
+  word. Polls that hit this cache need no lock. A ready result still needs
+  a locked ownership check. An uncontended read can stay runnable when
+  removal cannot free storage. All blocking paths run in native state and
+  drop their locks before reentering Kotlin.
+* [Group waits](worker/notifications.rs) use a wrapping version and waiter
+  count in the same atomic word. Completion increments the version after
+  publishing the result. It takes the group lock only when a waiter has
+  registered. A waiter racing this increment either sees a stale version
+  and retries the scan or receives a broadcast.
 * [monitor.rs](monitor.rs) uses an atomic state word so that uncontended
   locks avoid switching to native state.
 * [String hashing](strings/polyhash.rs) evaluates the Kotlin polynomial on
@@ -439,6 +458,13 @@ cycles, atomics, exception propagation and library operations. The default run
 also forces the retry limit and synchronous weak processing in separate Rust
 binaries and checks the manual and aggressive policies with assertions,
 thread state checks and scheduler startup logs. Set `KONANC` to choose a different compiler.
+
+The [worker future test](../../tests/rust/WorkerFutures.kt) checks group
+wakeups, timeout, cancellation, nullable results and the lifetime of
+unconsumed results across collections. Checked and optimized Rust runs
+also race two consumers and verify that failed jobs become invalid after
+consumption. The [benchmarks](../../tests/rust/bench/README.md#worker-futures-on-macos)
+measure blocking, polling, ready results and multi-worker waits separately.
 
 The [GC services test](../../tests/rust/GCServices.kt) exercises periodic
 collections, worker attachment and exit, roots held by parked workers and

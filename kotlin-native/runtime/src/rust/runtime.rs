@@ -223,6 +223,19 @@ unsafe fn switch(runtime: *mut Runtime, state: i32) -> i32 {
     safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).thread)
 }
 
+// The caller is a runnable Kotlin thread. The native operation may block
+// but cannot call Kotlin or unwind. Drop all its locks before the return
+// transition, which can suspend the caller for GC.
+#[cfg(not(test))]
+#[inline]
+pub(crate) unsafe fn with_native<R>(action: impl FnOnce() -> R) -> R {
+    let runtime = current();
+    switch(runtime, NATIVE);
+    let result = action();
+    switch(runtime, RUNNABLE);
+    result
+}
+
 // A nested run loop can deliver a callback while Kotlin is runnable. Enter
 // native state before locking, arming timers or pushing a pool. An unattached
 // main thread only needs a runtime when it actually drains Kotlin objects.

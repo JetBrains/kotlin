@@ -60,6 +60,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--stress", action="store_true", help="run sustained allocation in separate macOS executables")
     mode.add_argument("--app", choices=("tiles", "catalog"), help="run one macOS application workload per launch")
+    mode.add_argument("--futures", choices=("roundtrip", "ready", "poll", "wait"),
+                      help="time Kotlin/Native worker futures on macOS")
     parser.add_argument("--item-bytes", type=int, choices=(128, 512, 8192), help="stress payload size (default 512)")
     parser.add_argument("--retained-mib", type=int, choices=(1, 6, 16), help="stress ring size in MiB (default 16)")
     parser.add_argument("--rounds", type=int, default=6)
@@ -70,13 +72,15 @@ def main():
     if args.csv and args.csv.exists():
         parser.error("--csv must name a new file")
 
-    if (args.stress or args.app) and sys.platform != "darwin":
-        parser.error("--stress and --app use macOS peak RSS units")
+    scenario = args.app or args.futures
+    if (args.stress or scenario) and sys.platform != "darwin":
+        parser.error("--stress, --app and --futures use macOS peak RSS units")
     if (args.item_bytes or args.retained_mib) and not args.stress:
         parser.error("--item-bytes and --retained-mib require --stress")
-    if args.app:
-        prefix, sources, cases = "app-", [HERE / "Applications.kt"], (args.app,)
-        arguments = [args.app]
+    if scenario:
+        prefix, sources = ("futures-", [HERE / "Futures.kt"]) if args.futures else ("app-", [HERE / "Applications.kt"])
+        cases = (scenario,)
+        arguments = [scenario]
         columns = ["active_ns", "rss_mib"]
     elif args.stress:
         prefix, sources, cases = "stress-", [HERE / "Stress.kt"], ("stress",)
@@ -125,7 +129,7 @@ def main():
                 for position, name in enumerate(orders[i % len(orders)], 1):
                     for case, row in runs[name][i].items():
                         extra = []
-                        if args.app:
+                        if scenario:
                             extra = [row["active"], row["rss"]]
                         elif args.stress:
                             extra = arguments + [row["mibps"], row["rss"]]
@@ -134,7 +138,7 @@ def main():
     if args.stress:
         print("Payload {} bytes, 256 KiB batches, 512 MiB measured, {} MiB retained.".format(*arguments))
     extra_header = ""
-    if args.app:
+    if scenario:
         extra_header = " active ms   RSS MiB"
     elif args.stress:
         extra_header = "     MiB/s   RSS MiB"
@@ -144,10 +148,10 @@ def main():
         for name, series in runs.items():
             samples = [data[case] for data in series]
             durations = [median(row[key] for row in samples) / 1000 for key in metrics]
-            epochs = median(row["epochs"] for row in samples) if args.app or case in ("burst", "stress") else "-"
+            epochs = median(row["epochs"] for row in samples) if scenario or case in ("burst", "stress") else "-"
             extra = ""
-            if args.app or args.stress:
-                if args.app:
+            if scenario or args.stress:
+                if scenario:
                     extra = "{:10.2f}".format(median(row["active"] for row in samples) / 1e6)
                 else:
                     extra = "{:10.1f}".format(median(row["mibps"] for row in samples))

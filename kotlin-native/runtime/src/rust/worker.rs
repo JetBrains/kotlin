@@ -6,6 +6,9 @@
 //! One synchronized inbox per worker. Moving a job transfers its external
 //! references. The worker owns each job until execution or cancellation.
 
+mod futures;
+mod notifications;
+
 use crate::sync::{Condvar, Guard, Mutex};
 use core::cell::UnsafeCell;
 use core::mem::{align_of, size_of, MaybeUninit};

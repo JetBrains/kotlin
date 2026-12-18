@@ -39,6 +39,20 @@ extern "C" {
 extern "C-unwind" {
     fn TheEmptyString(slot: *mut KRef) -> KRef;
     fn ThrowOutOfMemoryError() -> !;
+    #[cfg(not(test))]
+    fn ThrowIllegalStateExceptionWithMessage(message: KRef) -> !;
+}
+
+#[cfg(not(test))]
+#[cold]
+pub(crate) unsafe fn throw_illegal_state(message: &[u8]) -> ! {
+    let Ok(len) = u32::try_from(message.len()) else {
+        ThrowOutOfMemoryError()
+    };
+    crate::memory::with_object_slot(|slot| {
+        let string = encoding::CreateStringFromUtf8(message.as_ptr(), len, slot);
+        ThrowIllegalStateExceptionWithMessage(string)
+    })
 }
 
 #[inline(always)]

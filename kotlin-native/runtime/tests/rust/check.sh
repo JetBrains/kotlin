@@ -86,6 +86,7 @@ fi
 run_pair ConcurrentGC concurrent
 run_pair GCServices services
 run_pair ThreadLifecycle lifecycle
+run_pair WorkerFutures futures
 run_pair ExceptionInterop exceptions
 run_pair GCStatistics statistics
 run_pair RuntimeSmoke adaptive
@@ -108,6 +109,11 @@ else
     "$compiler" "$tests/ThreadLifecycle.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/lifecycle-debug"
     "$work/lifecycle-debug.kexe"
+    echo "futures rust debug"
+    "$compiler" "$tests/WorkerFutures.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -o "$work/futures-debug"
+    "$work/futures-debug.kexe" --rust-only
+    "$work/futures-rust.kexe" --rust-only
     echo "exceptions rust debug"
     "$compiler" "$tests/ExceptionInterop.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/exceptions-debug"

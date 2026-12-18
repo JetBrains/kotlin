@@ -184,6 +184,40 @@ unsafe extern "C" fn LeaveFrame(start: *mut Frame, _parameters: i32, _count: i32
     SetCurrentFrame((*start).previous);
 }
 
+/// Run on an attached, runnable thread. The callback may use the slot only
+/// until it returns or unwinds, and must leave the shadow stack balanced.
+#[cfg(not(test))]
+pub(crate) unsafe fn with_object_slot<T>(body: impl FnOnce(*mut KRef) -> T) -> T {
+    use core::{cell::UnsafeCell, mem::MaybeUninit, pin::pin};
+
+    // Match Memory.h's ObjHolder. The slot count includes the frame header.
+    #[repr(C)]
+    struct Holder {
+        frame: MaybeUninit<Frame>,
+        object: KRef,
+    }
+    const WORDS: i32 = (size_of::<Holder>() / size_of::<KRef>()) as i32;
+
+    struct Registered(*mut Frame);
+    impl Drop for Registered {
+        fn drop(&mut self) {
+            unsafe { LeaveFrame(self.0, 0, WORDS) }
+        }
+    }
+
+    // The GC can read the slot at a safepoint. Keep the guard separate so
+    // its destructor borrows only the pointer, never the registered storage.
+    let holder = pin!(UnsafeCell::new(Holder {
+        frame: MaybeUninit::uninit(),
+        object: ptr::null_mut(),
+    }));
+    let raw = holder.get();
+    let frame = raw.cast::<Frame>();
+    EnterFrame(frame, 0, WORDS);
+    let _guard = Registered(frame);
+    body(&raw mut (*raw).object)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

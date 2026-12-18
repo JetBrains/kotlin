@@ -121,3 +121,45 @@ process, including fixture construction.
   accented Latin, Arabic, East Asian text and emoji. The checksum combines
   identifier hashes and both lookup results. This measures decoding and
   hash-table work together.
+
+## Worker futures on macOS
+
+The [worker future results](FUTURES.md) compare C++, prior Rust and the
+Rust future implementation. The report includes raw timings, a checksum
+verifier and the tile workload as a larger integration case.
+
+Use [Futures.kt](Futures.kt) to measure worker synchronization with a
+single integer XOR as the job. All four scenarios share the same
+`futures-cpp.kexe` and `futures-rust.kexe` binaries. Each fresh process
+warms up with 512 payloads and measures another 4,096. It checks every
+result by submission slot and hashes the measured results in that order.
+The same seed yields the same checksum across all four scenarios.
+
+```sh
+bench=kotlin-native/runtime/tests/rust/bench/run.py
+out=$(mktemp -d)
+python3 "$bench" "$out/base" --konanc /path/to/old/bin/konanc --futures roundtrip --rounds 2
+prior="$out/base/futures-rust.kexe"
+python3 "$bench" "$out/new" --futures roundtrip --reference "$prior" --rounds 12 --csv "$out/roundtrip.csv"
+for case in ready poll wait; do
+    python3 "$bench" "$out/new" --futures "$case" --reference "$prior" --reuse --rounds 12 --csv "$out/$case.csv"
+done
+```
+
+- `roundtrip` times each submission to one worker through the blocking
+  read of its result, for 4,096 samples.
+- `ready` times consumption of 256 batches of 16 completed futures. A final
+  untimed job on the same FIFO queue ensures completion. The timed section
+  includes the state check performed by each `Future.result` call.
+- `poll` uses the same batches as `ready` and adds four explicit reads of
+  every future's state before consuming the results.
+- `wait` times 1,024 batches of four submissions, one per worker. It calls
+  `waitForMultipleFutures` on outstanding jobs and consumes completions
+  until the batch is empty. Timing includes collection bookkeeping. The
+  number of calls varies with scheduling and some calls can return immediately.
+
+Latency percentiles describe **one sample** of the selected scenario.
+Compare builds within a scenario. The `active ms` column sums timed intervals,
+excluding worker creation, warmup, result validation and shutdown. An epoch
+count of zero is expected in short runs. CSV timings and RSS follow the same
+conventions as `--app`.
