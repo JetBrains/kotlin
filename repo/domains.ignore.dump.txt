@@ -21,6 +21,12 @@ ignored:
  - analysis/test-data-manager/README.md
  - benchmarks/jvm/kapt/README.md
  - build-common/src/org/jetbrains/kotlin/incremental/impl/README.md
+ - build-tools/gradle/documentation/Readme.md
+ - build-tools/gradle/fus-statistics-gradle-plugin/ReadMe.md
+ - build-tools/gradle/kotlin-gradle-ecosystem-plugin/Readme.md
+ - build-tools/gradle/tests/android-test-fixes/Readme.md
+ - build-tools/gradle/tests/gradle-warnings-detector/Readme.md
+ - build-tools/gradle/tests/kotlin-compiler-args-properties/Readme.md
  - build-tools/libraries/README.md
  - compiler/android-tests/ReadMe.md
  - compiler/arguments/Readme.md
@@ -137,12 +143,6 @@ ignored:
  - libraries/tools/abi-validation/kgp-integration-tests/README.md
  - libraries/tools/analysis-api-based-klib-reader/ReadMe.md
  - libraries/tools/binary-compatibility-validator/ReadMe.md
- - build-tools/gradle/tests/android-test-fixes/Readme.md
- - build-tools/gradle/documentation/Readme.md
- - build-tools/gradle/fus-statistics-gradle-plugin/ReadMe.md
- - build-tools/gradle/tests/gradle-warnings-detector/Readme.md
- - build-tools/gradle/tests/kotlin-compiler-args-properties/Readme.md
- - build-tools/gradle/kotlin-gradle-ecosystem-plugin/Readme.md
  - libraries/tools/ide-plugin-dependencies-validator/README.md
  - libraries/tools/jdk-api-validator/ReadMe.md
  - libraries/tools/kotlin-documentation-model/analyzer/README.md

@@ -221,7 +221,7 @@ DocumentationModel:
  - libraries/tools/kotlin-documentation-model
 
 Gradle:
- - libraries/tools/gradle
+ - build-tools/gradle
  - libraries/tools/kotlin-gradle-build-metrics
  - libraries/tools/kotlin-gradle-compiler-types
  - libraries/tools/kotlin-gradle-plugin
