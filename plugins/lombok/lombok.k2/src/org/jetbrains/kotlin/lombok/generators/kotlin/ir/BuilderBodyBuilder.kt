@@ -28,7 +28,6 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
-import org.jetbrains.kotlin.ir.expressions.implicitCastTo
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrValueSymbol
@@ -381,13 +380,11 @@ object BuilderBodyBuilder : IrBodyBuilder<BuilderGeneratorKey>() {
             var parent = declaration.parentClassOrNull
             while (parent != null) {
                 val candidate = parent.declarations.filterIsInstance<IrClass>().find {
-                    it.name.asString() == "${builderClass.name}Impl"
+                    val key = (it.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey
+                    key?.type is BuilderDeclarationType.Class.BuilderImpl && it.name.asString().startsWith(builderClass.name.asString())
                 }
                 if (candidate != null) {
-                    val key = (candidate.origin as? GeneratedByPlugin)?.pluginKey as? BuilderGeneratorKey
-                    if (key?.type is BuilderDeclarationType.Class.BuilderImpl) {
-                        return@run candidate
-                    }
+                    return@run candidate
                 }
                 parent = parent.parentClassOrNull
             }
