@@ -64,8 +64,11 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     private static void declareBuiltinCompilerPluginDependencies(MavenProject project, Plugin kotlinMavenPlugin) {
         Object configuration = kotlinMavenPlugin.getConfiguration();
         Stream<String> compilerPlugins = Stream.concat(
-                compilerPluginNames(configuration),
-                KotlinCompilerPlugin.dslConfiguredPluginNames(configuration)
+                Stream.concat(
+                        compilerPluginNames(configuration),
+                        KotlinCompilerPlugin.dslConfiguredPluginNames(configuration)
+                ),
+                KotlinCompilerPlugin.inferredPluginNames(project).stream()
         );
         KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin.getDependencies(), compilerPlugins, kotlinMavenPlugin.getVersion());
     }

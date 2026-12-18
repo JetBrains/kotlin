@@ -54,6 +54,13 @@ enum KotlinCompilerPlugin {
         return getBooleanProperty(project, ENABLE_COMPILER_PLUGIN_DEPENDENCY_INJECTION, true);
     }
 
+    /**
+     * The Maven coordinates of the Spring Boot plugin, whose presence in the build infers the bundled
+     * spring and jpa compiler plugins.
+     */
+    private static final String SPRING_BOOT_MAVEN_PLUGIN_GROUP_ID = "org.springframework.boot";
+    private static final String SPRING_BOOT_MAVEN_PLUGIN_ARTIFACT_ID = "spring-boot-maven-plugin";
+
     final String pluginName;
     private final Set<String> artifactIds;
     final String compilerPluginId;
@@ -103,6 +110,28 @@ enum KotlinCompilerPlugin {
 
     static boolean isLegacyExtensionWithUnalignedVersion(String className) {
         return LEGACY_EXTENSIONS.contains(className);
+    }
+
+    /**
+     * Names of the compiler plugins inferred from the other plugins in the build (KT-92496): when the Spring
+     * Boot plugin is present, the bundled spring and jpa plugins are applied as if they were enabled through
+     * the settings DSL tags ({@code <spring/>} and {@code <jpa/>}), simplifying the Spring Boot onboarding
+     * case.
+     * <p>
+     * Inferred names are merged into the explicitly configured ones; an explicitly configured plugin takes
+     * precedence over an inferred name.
+     */
+    static List<String> inferredPluginNames(MavenProject project) {
+        if (!hasSpringBootPlugin(project)) {
+            return Collections.emptyList();
+        }
+        return Arrays.asList(SPRING.pluginName, JPA.pluginName);
+    }
+
+    private static boolean hasSpringBootPlugin(MavenProject project) {
+        return project.getBuildPlugins().stream().anyMatch(plugin ->
+                SPRING_BOOT_MAVEN_PLUGIN_GROUP_ID.equals(plugin.getGroupId())
+                        && SPRING_BOOT_MAVEN_PLUGIN_ARTIFACT_ID.equals(plugin.getArtifactId()));
     }
 
     List<PluginOption> presetOptions() {

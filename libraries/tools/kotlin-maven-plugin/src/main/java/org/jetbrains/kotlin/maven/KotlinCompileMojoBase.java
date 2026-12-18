@@ -330,7 +330,10 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         KotlinCompilerPlugin.injectBuiltinCompilerPluginDependencies(
                 project,
                 dependencies,
-                Stream.concat(orEmpty(compilerPlugins).stream(), getDslConfiguredPluginNames().stream()),
+                Stream.concat(
+                        Stream.concat(orEmpty(compilerPlugins).stream(), getDslConfiguredPluginNames().stream()),
+                        KotlinCompilerPlugin.inferredPluginNames(project).stream()
+                ),
                 mojoExecution.getVersion()
         );
         if (dependencies.isEmpty()) return Collections.emptyList();
@@ -387,6 +390,11 @@ public abstract class KotlinCompileMojoBase<A extends CommonCompilerArguments> e
         Map<String, String> compilerPluginIdByPluginName = new HashMap<>();
         Set<String> pluginNames = new LinkedHashSet<>(orEmpty(compilerPlugins));
         pluginNames.addAll(getDslConfiguredPluginNames());
+        List<String> inferredPluginNames = KotlinCompilerPlugin.inferredPluginNames(project);
+        if (!inferredPluginNames.isEmpty()) {
+            getLog().info("Inferred compiler plugins from the Spring Boot plugin: " + String.join(", ", inferredPluginNames));
+        }
+        pluginNames.addAll(inferredPluginNames);
         if (pluginNames.contains(KotlinCompilerPlugin.JPA.pluginName)) {
             pluginNames.add(KotlinCompilerPlugin.ALL_OPEN.pluginName);
         }
