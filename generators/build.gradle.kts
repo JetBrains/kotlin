@@ -99,6 +99,7 @@ dependencies {
     testImplementation(testFixtures(project(":compiler:tests-common-new")))
     testImplementation(testFixtures(project(":js:js.tests")))
     testImplementation(project(":kotlin-gradle-compiler-types"))
+    testImplementation(project(":compiler:build-tools:kotlin-build-tools-api"))
     testImplementation(project(":jps:jps-common"))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter.api)
