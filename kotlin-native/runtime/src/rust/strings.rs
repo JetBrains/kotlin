@@ -1,0 +1,682 @@
+/*
+ * Copyright 2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+//! KString.h stores both encodings as a CharArray, with the hash in the
+//! ArrayHeader's tail padding and a flag word at the start of the payload.
+//! String operations index UTF-16 code units, including unpaired surrogates.
+//! A view borrows its input for one call. The caller roots the immutable
+//! string and the collector does not relocate it during allocation.
+
+mod encoding;
+mod format;
+
+use crate::{
+    arrays::{count, data, return_ref, ThrowArrayIndexOutOfBoundsException},
+    memory::{AllocArrayInstance, Kotlin_Any_getTypeInfo},
+    ArrayHeader, KRef,
+};
+use core::{
+    mem::size_of,
+    ptr,
+    sync::atomic::{AtomicI32, AtomicU16, Ordering::Relaxed},
+};
+
+const HASH_IS_ZERO: u16 = 1;
+const ODD: u16 = 2;
+const LATIN1: u16 = 1 << 12;
+
+extern "C" {
+    static theStringTypeInfo: *const u8;
+    fn Kotlin_Rust_latin1Strings() -> bool;
+    fn Kotlin_Rust_polyHash(data: *const u8, len: i32, latin: bool) -> i32;
+    fn calloc(count: usize, size: usize) -> *mut u8;
+    fn memchr(s: *const u8, value: i32, size: usize) -> *const u8;
+    fn memcmp(a: *const u8, b: *const u8, size: usize) -> i32;
+}
+
+extern "C-unwind" {
+    fn TheEmptyString(slot: *mut KRef) -> KRef;
+    fn ThrowOutOfMemoryError() -> !;
+}
+
+#[inline(always)]
+unsafe fn chars(string: KRef) -> *mut u8 {
+    data::<u8>(string).add(2)
+}
+
+#[inline(always)]
+unsafe fn flags<'a>(string: KRef) -> &'a AtomicU16 {
+    AtomicU16::from_ptr(data(string))
+}
+
+#[inline(always)]
+unsafe fn hash<'a>(string: KRef) -> &'a AtomicI32 {
+    AtomicI32::from_ptr(data::<i32>(string).sub(1))
+}
+
+#[derive(Clone, Copy)]
+struct View {
+    bytes: *const u8,
+    len: usize,
+    latin: bool,
+}
+
+impl View {
+    #[inline(always)]
+    unsafe fn of(string: KRef) -> Self {
+        let f = flags(string).load(Relaxed);
+        let latin = f & LATIN1 != 0;
+        let units = count(string) as usize - 1;
+        let len = if latin {
+            units * 2 - usize::from(f & ODD != 0)
+        } else {
+            units
+        };
+        Self {
+            bytes: chars(string),
+            len,
+            latin,
+        }
+    }
+
+    #[inline(always)]
+    fn byte_len(self, units: usize) -> usize {
+        if self.latin {
+            units
+        } else {
+            units * 2
+        }
+    }
+
+    #[inline(always)]
+    unsafe fn part(self, start: usize, len: usize) -> Self {
+        Self {
+            bytes: self.bytes.add(self.byte_len(start)),
+            len,
+            latin: self.latin,
+        }
+    }
+
+    #[inline(always)]
+    unsafe fn get(self, index: usize) -> u16 {
+        if self.latin {
+            *self.bytes.add(index) as u16
+        } else {
+            *self.bytes.cast::<u16>().add(index)
+        }
+    }
+
+    // The destination is either equally wide or wider than the source.
+    #[inline]
+    unsafe fn write(self, dst: *mut u8, latin: bool) {
+        if self.latin && !latin {
+            for i in 0..self.len {
+                *dst.cast::<u16>().add(i) = *self.bytes.add(i) as u16;
+            }
+        } else {
+            ptr::copy_nonoverlapping(self.bytes, dst, self.byte_len(self.len));
+        }
+    }
+
+    #[inline]
+    unsafe fn equals(self, rhs: Self) -> bool {
+        if self.len != rhs.len {
+            return false;
+        }
+        if self.latin == rhs.latin {
+            memcmp(self.bytes, rhs.bytes, self.byte_len(self.len)) == 0
+        } else {
+            (0..self.len).all(|i| self.get(i) == rhs.get(i))
+        }
+    }
+
+    #[inline]
+    unsafe fn find(self, ch: u16, start: usize) -> Option<usize> {
+        if start >= self.len {
+            return None;
+        }
+        if self.latin {
+            if ch > 255 {
+                return None;
+            }
+            let found = memchr(self.bytes.add(start), ch as i32, self.len - start);
+            if found.is_null() {
+                None
+            } else {
+                Some(found.offset_from(self.bytes) as usize)
+            }
+        } else {
+            self.part(start, self.len - start)
+                .scan::<false>(ch)
+                .map(|pos| start + pos)
+        }
+    }
+
+    // Test a word's lanes for equality in parallel. XOR with a repeated
+    // needle reduces the problem to detecting a zero byte or halfword.
+    #[inline(always)]
+    unsafe fn scan<const BACKWARDS: bool>(self, ch: u16) -> Option<usize> {
+        if self.latin && ch > 255 {
+            return None;
+        }
+        let (ones, high, lanes) = if self.latin {
+            (0x0101_0101_0101_0101u64, 0x8080_8080_8080_8080u64, 8)
+        } else {
+            (0x0001_0001_0001_0001u64, 0x8000_8000_8000_8000u64, 4)
+        };
+        let needle = ones * u64::from(ch);
+        let mut start = 0;
+        let mut end = self.len;
+        while end - start >= lanes {
+            let at = if BACKWARDS { end - lanes } else { start };
+            let word = self
+                .bytes
+                .add(self.byte_len(at))
+                .cast::<u64>()
+                .read_unaligned()
+                ^ needle;
+            if word.wrapping_sub(ones) & !word & high != 0 {
+                break;
+            }
+            if BACKWARDS {
+                end -= lanes;
+            } else {
+                start += lanes;
+            }
+        }
+        if BACKWARDS {
+            (start..end).rev().find(|&i| self.get(i) == ch)
+        } else {
+            (start..end).find(|&i| self.get(i) == ch)
+        }
+    }
+
+    unsafe fn find_string(self, pattern: Self, start: usize) -> i32 {
+        if pattern.len == 0 {
+            return start.min(self.len) as i32;
+        }
+        if pattern.len > self.len {
+            return -1;
+        }
+
+        let first = pattern.get(0);
+        if pattern.len == 1 {
+            return self.find(first, start).map_or(-1, |i| i as i32);
+        }
+        let last = pattern.get(pattern.len - 1);
+        // For a leading run ("aaaaab"), anchor on the different suffix
+        // instead of repeatedly verifying the same partial match.
+        let anchor = if last != first
+            && (pattern.get(1) == first || pattern.get(pattern.len - 2) == first)
+        {
+            pattern.len - 1
+        } else {
+            0
+        };
+        let needle = pattern.get(anchor);
+        let mut next = start;
+        let possible = self.part(anchor, self.len - pattern.len + 1);
+        while next < possible.len {
+            let i = if possible.get(next) == needle {
+                next
+            } else if let Some(i) = possible.find(needle, next + 1) {
+                i
+            } else {
+                break;
+            };
+            if self.get(i) == first
+                && self.get(i + pattern.len - 1) == last
+                && self.part(i, pattern.len).equals(pattern)
+            {
+                return i as i32;
+            }
+            next = i + 1;
+        }
+        -1
+    }
+}
+
+#[inline]
+unsafe fn allocate(latin: bool, len: usize, slot: *mut KRef, permanent: bool) -> KRef {
+    if !permanent && len == 0 {
+        return TheEmptyString(slot);
+    }
+    let count = if latin { len.div_ceil(2) } else { len } + 1;
+    if count > i32::MAX as usize || len > i32::MAX as usize {
+        ThrowOutOfMemoryError()
+    }
+    let object = if permanent {
+        // Called in native thread state. Permanent objects are off-heap and tagged.
+        let result = calloc(1, size_of::<ArrayHeader>() + count * 2);
+        if result.is_null() {
+            ThrowOutOfMemoryError()
+        }
+        let header = result.cast::<ArrayHeader>();
+        (*header).type_info_or_meta = theStringTypeInfo.cast_mut().map_addr(|p| p | 1);
+        (*header).count = count as u32;
+        result
+    } else {
+        AllocArrayInstance(theStringTypeInfo, count as i32, slot)
+    };
+    let encoding = if latin {
+        LATIN1 | if len % 2 == 1 { ODD } else { 0 }
+    } else {
+        0
+    };
+    flags(object).store(encoding, Relaxed);
+    object
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn CreateUninitializedString(
+    encoding: u8,
+    len: u32,
+    slot: *mut KRef,
+) -> KRef {
+    allocate(encoding == 1, len as usize, slot, false)
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn CreateStringFromUtf16(
+    src: *const u16,
+    len: u32,
+    slot: *mut KRef,
+) -> KRef {
+    if src.is_null() {
+        return return_ref(slot, ptr::null_mut());
+    }
+    let result = allocate(false, len as usize, slot, false);
+    ptr::copy_nonoverlapping(src, chars(result).cast(), len as usize);
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn ConvertStringToUtf16(string: KRef, slot: *mut KRef) -> KRef {
+    let source = View::of(string);
+    if !source.latin {
+        return return_ref(slot, string);
+    }
+    let result = allocate(false, source.len, slot, false);
+    source.write(chars(result), false);
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_getStringLength(string: KRef) -> i32 {
+    View::of(string).len as i32
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_Arrays_getStringAddressOfElement(
+    string: KRef,
+    index: i32,
+) -> *const u8 {
+    let view = View::of(string);
+    if index as usize >= view.len {
+        ThrowArrayIndexOutOfBoundsException()
+    }
+    view.bytes.add(view.byte_len(index as usize))
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_String_get(string: KRef, index: i32) -> u16 {
+    let view = View::of(string);
+    if index as usize >= view.len {
+        ThrowArrayIndexOutOfBoundsException()
+    }
+    view.get(index as usize)
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_String_replace(
+    string: KRef,
+    old: u16,
+    new: u16,
+    slot: *mut KRef,
+) -> KRef {
+    let source = View::of(string);
+    if source.latin && old > 255 {
+        return return_ref(slot, string);
+    }
+    let latin = source.latin && new <= 255;
+    let result = allocate(latin, source.len, slot, false);
+    let dst = chars(result);
+    for i in 0..source.len {
+        let ch = source.get(i);
+        let out = if ch == old { new } else { ch };
+        if latin {
+            *dst.add(i) = out as u8;
+        } else {
+            *dst.cast::<u16>().add(i) = out;
+        }
+    }
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_String_plusImpl(
+    left: KRef,
+    right: KRef,
+    slot: *mut KRef,
+) -> KRef {
+    let a = View::of(left);
+    let b = View::of(right);
+    if Kotlin_Rust_latin1Strings() {
+        if a.len == 0 {
+            return return_ref(slot, right);
+        }
+        if b.len == 0 {
+            return return_ref(slot, left);
+        }
+    }
+    let latin = a.latin && b.latin;
+    let result = allocate(latin, a.len + b.len, slot, false);
+    let dst = chars(result);
+    a.write(dst, latin);
+    b.write(dst.add(if latin { a.len } else { a.len * 2 }), latin);
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_String_subSequence(
+    string: KRef,
+    start: i32,
+    end: i32,
+    slot: *mut KRef,
+) -> KRef {
+    let source = View::of(string);
+    if start < 0 || start > end || end as usize > source.len {
+        ThrowArrayIndexOutOfBoundsException()
+    }
+    let part = source.part(start as usize, (end - start) as usize);
+    let result = allocate(part.latin, part.len, slot, false);
+    part.write(chars(result), part.latin);
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_compareTo(left: KRef, right: KRef) -> i32 {
+    let a = View::of(left);
+    let b = View::of(right);
+    let n = a.len.min(b.len);
+    if a.latin && b.latin {
+        let cmp = memcmp(a.bytes, b.bytes, n);
+        if cmp != 0 {
+            return cmp.signum();
+        }
+    } else {
+        // Compare equal-width prefixes in 32-unit blocks. The first
+        // mismatch still needs code-unit ordering, not byte ordering.
+        let mut start = 0;
+        if !a.latin && !b.latin {
+            while start + 32 <= n {
+                let pa = a.bytes.add(2 * start).cast::<u128>();
+                let pb = b.bytes.add(2 * start).cast::<u128>();
+                let mut mismatch = 0;
+                for i in 0..4 {
+                    mismatch |= pa.add(i).read_unaligned() ^ pb.add(i).read_unaligned();
+                }
+                if mismatch != 0 {
+                    break;
+                }
+                start += 32;
+            }
+        }
+        for i in start..n {
+            let lhs = a.get(i);
+            let rhs = b.get(i);
+            if lhs != rhs {
+                return lhs.cmp(&rhs) as i32;
+            }
+        }
+    }
+    a.len.cmp(&b.len) as i32
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_equals(left: KRef, right: KRef) -> bool {
+    if left == right {
+        return true;
+    }
+    if right.is_null() || Kotlin_Any_getTypeInfo(right) != theStringTypeInfo {
+        return false;
+    }
+    let a = View::of(left);
+    let b = View::of(right);
+    if a.len != b.len {
+        return false;
+    }
+    let ha = hash(left).load(Relaxed);
+    if ha != 0 {
+        let hb = hash(right).load(Relaxed);
+        if hb != 0 && ha != hb {
+            return false;
+        }
+    }
+    a.equals(b)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_unsafeRangeEquals(
+    left: KRef,
+    from: i32,
+    right: KRef,
+    to: i32,
+    len: i32,
+) -> bool {
+    len == 0
+        || View::of(left)
+            .part(from as usize, len as usize)
+            .equals(View::of(right).part(to as usize, len as usize))
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_hashCode(string: KRef) -> i32 {
+    let cached = hash(string).load(Relaxed);
+    if cached != 0 || flags(string).load(Relaxed) & HASH_IS_ZERO != 0 {
+        return cached;
+    }
+    let view = View::of(string);
+    if view.len == 0 {
+        return 0;
+    }
+    // Reuse the target-specific SIMD polynomial hash. The two cache entries are
+    // mutually exclusive and never need to be observed together.
+    let result = Kotlin_Rust_polyHash(view.bytes, view.len as i32, view.latin);
+    if result == 0 {
+        flags(string).fetch_or(HASH_IS_ZERO, Relaxed);
+    } else {
+        hash(string).store(result, Relaxed);
+    }
+    result
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_indexOfChar(string: KRef, ch: u16, from: i32) -> i32 {
+    View::of(string)
+        .find(ch, from.max(0) as usize)
+        .map_or(-1, |index| index as i32)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_lastIndexOfChar(string: KRef, ch: u16, from: i32) -> i32 {
+    if from < 0 {
+        return -1;
+    }
+    let source = View::of(string);
+    let end = source.len.min(from as usize + 1);
+    source
+        .part(0, end)
+        .scan::<true>(ch)
+        .map_or(-1, |index| index as i32)
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_indexOfString(
+    string: KRef,
+    pattern: KRef,
+    from: i32,
+) -> i32 {
+    View::of(string).find_string(View::of(pattern), from.max(0) as usize)
+}
+
+#[no_mangle]
+pub extern "C" fn Kotlin_Char_isISOControl(ch: u16) -> bool {
+    ch <= 0x1f || (0x7f..=0x9f).contains(&ch)
+}
+
+#[no_mangle]
+pub extern "C" fn Kotlin_Char_isHighSurrogate(ch: u16) -> bool {
+    ch & 0xfc00 == 0xd800
+}
+
+#[no_mangle]
+pub extern "C" fn Kotlin_Char_isLowSurrogate(ch: u16) -> bool {
+    ch & 0xfc00 == 0xdc00
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_StringBuilder_insertString(
+    array: KRef,
+    offset: i32,
+    string: KRef,
+    start: i32,
+    len: i32,
+) -> i32 {
+    let source = View::of(string).part(start as usize, len as usize);
+    source.write(data::<u16>(array).add(offset as usize).cast(), false);
+    len
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn Kotlin_String_toCharArray(
+    string: KRef,
+    array: KRef,
+    offset: i32,
+    start: i32,
+    len: i32,
+    slot: *mut KRef,
+) -> KRef {
+    Kotlin_StringBuilder_insertString(array, offset, string, start, len);
+    return_ref(slot, array)
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_Interop_pinnable(object: KRef, slot: *mut KRef) -> KRef {
+    if !object.is_null() && Kotlin_Any_getTypeInfo(object) == theStringTypeInfo {
+        ConvertStringToUtf16(object, slot)
+    } else {
+        return_ref(slot, object)
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C-unwind" fn Kotlin_Char_toString(value: u16, slot: *mut KRef) -> KRef {
+    CreateStringFromUtf16(&value, 1, slot)
+}
+
+#[cfg(test)]
+fn latin(bytes: &[u8]) -> View {
+    View {
+        bytes: bytes.as_ptr(),
+        len: bytes.len(),
+        latin: true,
+    }
+}
+
+#[cfg(test)]
+fn wide(units: &[u16]) -> View {
+    View {
+        bytes: units.as_ptr().cast(),
+        len: units.len(),
+        latin: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use std::{vec, vec::Vec};
+
+    #[test]
+    fn search_uses_utf16_indices_for_mixed_encodings() {
+        let units: Vec<_> = "🌊ééa".encode_utf16().collect();
+        let text = wide(&units);
+        unsafe {
+            assert_eq!(text.find_string(latin(&[233, 97]), 0), 3);
+            assert_eq!(text.find_string(latin(&[233]), 4), -1);
+            assert_eq!(text.find_string(latin(&[]), 100), 5);
+            assert_eq!(text.find_string(wide(&[units[1]]), 0), 1);
+            assert_eq!(latin(b"abc").find_string(wide(&[98, 99]), 0), 1);
+            assert_eq!(latin(b"abc").find_string(wide(&[0x162]), 0), -1);
+            assert!(text.part(2, 2).equals(latin(&[233, 233])));
+        }
+    }
+
+    #[test]
+    fn word_search_checks_all_lanes_and_tails() {
+        for len in 1..=35 {
+            for at in 0..len {
+                let mut bytes = vec![0x80; len];
+                let mut words = vec![0xd800; len];
+                bytes[at] = 0xff;
+                words[at] = 0xffff;
+                unsafe {
+                    assert_eq!(latin(&bytes).scan::<true>(0xff), Some(at));
+                    assert_eq!(wide(&words).scan::<true>(0xffff), Some(at));
+                    assert_eq!(wide(&words).find(0xffff, 0), Some(at));
+                    assert_eq!(wide(&words).find(0xffff, at + 1), None);
+                    assert_eq!(latin(&bytes).scan::<true>(0x1ff), None);
+                }
+            }
+        }
+        unsafe {
+            assert_eq!(latin(b"xxxxxxxxxy").find_string(latin(b"xxxxy"), 2), 5);
+            assert_eq!(latin(b"abababac").find_string(latin(b"abac"), 2), 4);
+        }
+    }
+
+    #[test]
+    fn utf16_block_comparison_orders_by_units() {
+        let mut a = [0u64; 20];
+        let mut b = [0u64; 20];
+        let left: KRef = a.as_mut_ptr().cast();
+        let right: KRef = b.as_mut_ptr().cast();
+        unsafe {
+            (*left.cast::<ArrayHeader>()).count = 66;
+            (*right.cast::<ArrayHeader>()).count = 66;
+            for i in 0..65 {
+                let x = chars(left).cast::<u16>().add(i);
+                let y = chars(right).cast::<u16>().add(i);
+                *x = 0xff;
+                *y = 0x100;
+                assert_eq!(Kotlin_String_compareTo(left, right), -1);
+                assert_eq!(Kotlin_String_compareTo(right, left), 1);
+                *x = *y;
+                assert_eq!(Kotlin_String_compareTo(left, right), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn packed_length_ignores_padding_and_hash_flag() {
+        // A 64-bit object, count 3, hash 0, odd Latin1 data with a padding byte.
+        let mut bytes = [0u64; 3];
+        let string: KRef = bytes.as_mut_ptr().cast();
+        unsafe {
+            (*string.cast::<ArrayHeader>()).count = 3;
+            flags(string).store(LATIN1 | ODD | HASH_IS_ZERO, Relaxed);
+            ptr::copy_nonoverlapping(b"abc!".as_ptr(), chars(string), 4);
+            assert_eq!(Kotlin_String_getStringLength(string), 3);
+            assert_eq!(Kotlin_String_indexOfChar(string, b'!' as u16, -1), -1);
+            assert_eq!(
+                Kotlin_String_lastIndexOfChar(string, b'c' as u16, i32::MAX),
+                2
+            );
+            assert_eq!(Kotlin_String_get(string, 0), b'a' as u16);
+        }
+    }
+}

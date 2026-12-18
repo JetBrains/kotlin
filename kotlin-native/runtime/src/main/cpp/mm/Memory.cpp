@@ -102,6 +102,7 @@ extern "C" void ClearMemoryForTests(MemoryState* state) {
     state->GetThreadData()->ClearForTests();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" RUNTIME_NOTHROW OBJ_GETTER(AllocInstance, const TypeInfo* typeInfo) {
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();
     RETURN_RESULT_OF(mm::AllocateObject, threadData, typeInfo);
@@ -115,12 +116,15 @@ extern "C" OBJ_GETTER(AllocArrayInstance, const TypeInfo* typeInfo, int32_t elem
     RETURN_RESULT_OF(mm::AllocateArray, threadData, typeInfo, static_cast<uint32_t>(elements));
 }
 
+#endif
+
 extern "C" RUNTIME_NOTHROW void RegisterGlobal(ObjHeader** location) {
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();
     AssertThreadState(threadData, ThreadState::kRunnable);
     mm::GlobalsRegistry::Instance().RegisterStorageForGlobal(threadData, location);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" PERFORMANCE_INLINE RUNTIME_NOTHROW void ZeroHeapRef(ObjHeader** location) {
     mm::RefAccessor<false>{location} = nullptr;
 }
@@ -179,6 +183,8 @@ extern "C" RUNTIME_NOTHROW void LeaveFrame(ObjHeader** start, int parameters, in
     AssertThreadState(threadData, ThreadState::kRunnable);
     threadData->shadowStack().LeaveFrame(start, parameters, count);
 }
+
+#endif
 
 extern "C" RUNTIME_NOTHROW void SetCurrentFrame(ObjHeader** start) {
     auto* threadData = mm::ThreadRegistry::Instance().CurrentThreadData();

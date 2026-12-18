@@ -11,6 +11,9 @@
 #include "gcScheduler/GCSchedulerConfig.hpp"
 #include "mm/GlobalData.hpp"
 #include "gcScheduler/HeapGrowthController.hpp"
+#ifdef KONAN_RUST_RUNTIME
+#include "RustPacer.hpp"
+#endif
 #include "Logging.hpp"
 #include "gcScheduler/MutatorAssists.hpp"
 #include "gcScheduler/RegularIntervalPacer.hpp"
@@ -102,7 +105,11 @@ private:
     GCSchedulerConfig& config_;
     EpochScheduler scheduleGC_;
     mm::AppStateTracking& appStateTracking_;
+#ifdef KONAN_RUST_RUNTIME
+    RustPacer heapGrowthController_;
+#else
     HeapGrowthController heapGrowthController_;
+#endif
     RegularIntervalPacer<Clock> regularIntervalPacer_;
     RepeatedTimer<Clock> timer_;
     MutatorAssists mutatorAssists_;

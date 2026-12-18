@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+#
+# Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+# Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+#
+
+set -euo pipefail
+
+tests=$(cd "$(dirname "$0")" && pwd)
+compiler=${KONANC:-"$tests/../../../dist/bin/konanc"}
+work=$(mktemp -d "${TMPDIR:-/tmp}/konan-runtime.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+if [[ $# -gt 1 ]] || [[ $# -eq 1 && "$1" != "--benchmark" && "$1" != "--benchmark-cms" ]]; then
+    echo "Usage: bash $0 [--benchmark | --benchmark-cms]" >&2
+    exit 2
+fi
+
+# Check diagnostics too. Accidentally accepting an unknown binary option
+# would make the comparison run the same runtime twice.
+if "$compiler" "$tests/RuntimeSmoke.kt" -Xbinary=rustRuntime=true -Xbinary=gc=noop \
+        -o "$work/conflict" >"$work/conflict.log" 2>&1 ||
+        ! grep -q 'Rust runtime supports only concurrent' "$work/conflict.log"; then
+    cat "$work/conflict.log" >&2
+    exit 1
+fi
+
+compile_pair() {
+    local source=$1 label=$2
+    shift 2
+    local runtime
+    for runtime in cpp rust; do
+        local output="$work/$label-$runtime"
+        local flags=(-opt)
+        if [[ $runtime == rust ]]; then flags+=(-Xbinary=rustRuntime=true); fi
+        "$compiler" "$tests/$source.kt" "${flags[@]}" "$@" -o "$output"
+    done
+}
+
+run_pair() {
+    compile_pair "$@"
+    local label=$2 runtime
+    for runtime in cpp rust; do
+        local output="$work/$label-$runtime"
+        echo "$label $runtime"
+        "$output.kexe" ${benchmark:+"$benchmark"} | tee "$output.log"
+        grep -qx OK "$output.log"
+        awk '/checksum=/ { print $1, $NF }' "$output.log" >"$output.checksums"
+    done
+    diff -u "$work/$label-cpp.checksums" "$work/$label-rust.checksums"
+}
+
+benchmark=${1:-}
+if [[ $benchmark == --benchmark-cms ]]; then
+    compile_pair ConcurrentGC concurrent
+    # Alternate which runtime goes first. Measure fresh processes, with the
+    # same three warmups and thirty timed epochs in each process.
+    for round in {1..10}; do
+        order=(cpp rust)
+        if (( round % 2 == 0 )); then order=(rust cpp); fi
+        for runtime in "${order[@]}"; do
+            log="$work/$runtime-$round.log"
+            "$work/concurrent-$runtime.kexe" --benchmark >"$log"
+            grep -qx OK "$log"
+        done
+    done
+    for runtime in cpp rust; do
+        echo "$runtime medians across ten runs"
+        awk '
+            /p50=/ {
+                for (i = 3; i <= 4; i++) {
+                    split($i, a, "=")
+                    print $1 "_" a[1], a[2]
+                }
+            }
+            /^worker_iterations_per_second_during_gc=/ { split($1, a, "="); print a[1], a[2] }
+        ' "$work/$runtime"-*.log | LC_ALL=C sort -k1,1 -k2,2n | awk '
+            $1 != metric { metric = $1; n = 0 }
+            ++n == 5 { lower = $2 }
+            n == 6 { printf "%s=%.1f\n", metric, (lower + $2) / 2 }
+        '
+    done
+    exit 0
+fi
+
+run_pair ConcurrentGC concurrent
+run_pair RuntimeSmoke adaptive
+run_pair Intrinsics intrinsics
+if [[ -n $benchmark ]]; then
+    run_pair RuntimeSmoke stop-the-world -Xbinary=gc=stwms -Xbinary=gcMarkSingleThreaded=true -Xbinary=concurrentWeakSweep=false
+    run_pair RuntimeSmoke manual -Xbinary=gcSchedulerType=manual
+else
+    for setting in "concurrentMarkMaxIterations=0" "concurrentWeakSweep=false"; do
+        echo "concurrent rust $setting"
+        "$compiler" "$tests/ConcurrentGC.kt" -opt -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+                "-Xbinary=$setting" -o "$work/fallback"
+        "$work/fallback.kexe"
+    done
+fi

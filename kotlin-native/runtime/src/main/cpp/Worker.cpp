@@ -16,8 +16,13 @@
 
 #include <cstdint>
 #include <cstdlib>
+#if KONAN_RUST_RUNTIME
+#include <cstddef>
+#include <type_traits>
+#else
 #include <deque>
 #include <set>
+#endif
 #include <string.h>
 #include <stdio.h>
 #include <unordered_map>
@@ -106,17 +111,98 @@ struct Job {
   };
 };
 
+#if KONAN_RUST_RUNTIME
+
+// Match worker.rs. The Rust side copies Job as opaque storage and only
+// reads whenExecute on jobs with a positive delay.
+static_assert(std::is_trivially_copyable_v<Job> && sizeof(Job) == 32 && alignof(Job) == 8);
+static_assert(offsetof(Job, executeAfter.whenExecute) == 16);
+
+struct WorkerJobs;
+extern "C" void Kotlin_RustWorker_Push(WorkerJobs*, const Job*, bool front) noexcept;
+extern "C" void Kotlin_RustWorker_Schedule(WorkerJobs*, const Job*) noexcept;
+extern "C" KLong Kotlin_RustWorker_CheckDelayed(WorkerJobs*, uint64_t now) noexcept;
+extern "C" void Kotlin_RustWorker_Pop(WorkerJobs*, Job*) noexcept;
+extern "C" void Kotlin_RustWorker_Release(WorkerJobs*) noexcept;
+
+struct WorkerJobs {
+    WorkerJobs() = default;
+    WorkerJobs(const WorkerJobs&) = delete;
+    WorkerJobs& operator=(const WorkerJobs&) = delete;
+    ~WorkerJobs() { Kotlin_RustWorker_Release(this); }
+
+    bool hasReady() const noexcept { return readyCount != 0; }
+    bool hasDelayed() const noexcept { return timerCount != 0; }
+    void push(const Job& job, bool front) noexcept { Kotlin_RustWorker_Push(this, &job, front); }
+    void schedule(const Job& job) noexcept {
+        RuntimeAssert(job.kind == JOB_EXECUTE_AFTER, "Must be a delayed job");
+        Kotlin_RustWorker_Schedule(this, &job);
+    }
+    KLong checkDelayed(uint64_t now) noexcept { return Kotlin_RustWorker_CheckDelayed(this, now); }
+    Job pop() noexcept {
+        Job result;
+        Kotlin_RustWorker_Pop(this, &result);
+        return result;
+    }
+
+    Job* ready = nullptr;
+    size_t capacity = 0;
+    size_t readyCount = 0;
+    size_t head = 0;
+    void* timers = nullptr;
+    size_t timerCapacity = 0;
+    size_t timerCount = 0;
+    uint64_t sequence = 0;
+};
+static_assert(sizeof(WorkerJobs) == 64 && alignof(WorkerJobs) == 8);
+static_assert(offsetof(WorkerJobs, readyCount) == 16 && offsetof(WorkerJobs, timerCount) == 48);
+
+#else
+
 struct JobCompare {
-  bool operator() (const Job& lhs, const Job& rhs) const {
-    RuntimeAssert(lhs.kind == JOB_EXECUTE_AFTER && rhs.kind == JOB_EXECUTE_AFTER, "Must be delayed jobs");
-    return lhs.executeAfter.whenExecute < rhs.executeAfter.whenExecute;
-  }
+    bool operator()(const Job& lhs, const Job& rhs) const {
+        RuntimeAssert(lhs.kind == JOB_EXECUTE_AFTER && rhs.kind == JOB_EXECUTE_AFTER, "Must be delayed jobs");
+        return lhs.executeAfter.whenExecute < rhs.executeAfter.whenExecute;
+    }
 };
 
-// Using multiset instead of regular set, because we compare the jobs only by `whenExecute`.
-// So if `whenExecute` of two different jobs is the same, the jobs are considered equivalent,
-// and set would simply drop one of them.
-typedef std::multiset<Job, JobCompare> DelayedJobSet;
+class WorkerJobs {
+public:
+    bool hasReady() const noexcept { return !ready_.empty(); }
+    bool hasDelayed() const noexcept { return !delayed_.empty(); }
+    void push(const Job& job, bool front) {
+        if (front)
+            ready_.push_front(job);
+        else
+            ready_.push_back(job);
+    }
+    void schedule(const Job& job) { delayed_.insert(job); }
+    KLong checkDelayed(uint64_t now) {
+        auto deadline = delayed_.begin()->executeAfter.whenExecute;
+        if (deadline > now) return deadline - now;
+        ready_.push_back(popDelayed());
+        return 0;
+    }
+    Job pop() {
+        if (ready_.empty()) return popDelayed(); // Worker teardown.
+        auto job = ready_.front();
+        ready_.pop_front();
+        return job;
+    }
+
+private:
+    Job popDelayed() {
+        auto it = delayed_.begin();
+        auto job = *it;
+        delayed_.erase(it); // Erasing by value would remove all jobs with the same deadline.
+        return job;
+    }
+
+    std::deque<Job> ready_;
+    std::multiset<Job, JobCompare> delayed_;
+};
+
+#endif
 
 }  // namespace
 
@@ -183,8 +269,7 @@ class Worker {
 
   KInt id_;
   WorkerKind kind_;
-  std::deque<Job> queue_;
-  DelayedJobSet delayed_;
+  WorkerJobs jobs_;
   mm::OwningExternalRCRef name_;
   // Lock and condition for waiting on the queue.
   pthread_mutex_t lock_;
@@ -735,7 +820,8 @@ Worker::~Worker() {
   RuntimeAssert(pthread_equal(thread(), pthread_self()),
                 "Worker destruction must be executed by the worker thread.");
   // Cleanup jobs in the queue.
-  for (auto job : queue_) {
+  while (jobs_.hasReady() || jobs_.hasDelayed()) {
+      auto job = jobs_.pop();
       switch (job.kind) {
           case JOB_REGULAR:
               mm::releaseExternalRCRef(job.regularJob.argument);
@@ -758,12 +844,6 @@ Worker::~Worker() {
               break;
           }
       }
-  }
-
-  for (auto job : delayed_) {
-      RuntimeAssert(job.kind == JOB_EXECUTE_AFTER, "Must be delayed");
-      mm::releaseExternalRCRef(job.executeAfter.operation);
-      mm::disposeExternalRCRef(job.executeAfter.operation);
   }
 
   name_.reset();
@@ -805,23 +885,20 @@ void Worker::startEventLoop() {
 void Worker::putJob(Job job, bool toFront) {
   kotlin::ThreadStateGuard guard(ThreadState::kNative);
   Locker locker(&lock_);
-  if (toFront)
-    queue_.push_front(job);
-  else
-    queue_.push_back(job);
+  jobs_.push(job, toFront);
   pthread_cond_signal(&cond_);
 }
 
 void Worker::putDelayedJob(Job job) {
   kotlin::ThreadStateGuard guard(ThreadState::kNative);
   Locker locker(&lock_);
-  delayed_.insert(job);
+  jobs_.schedule(job);
   pthread_cond_signal(&cond_);
 }
 
 bool Worker::waitDelayed(bool blocking) {
   Locker locker(&lock_);
-  if (delayed_.size() == 0) return false;
+  if (!jobs_.hasDelayed()) return false;
   if (blocking) waitForQueueLocked(-1, nullptr);
   return true;
 }
@@ -829,35 +906,18 @@ bool Worker::waitDelayed(bool blocking) {
 Job Worker::getJob(bool blocking) {
   Locker locker(&lock_);
   RuntimeAssert(!terminated_, "Must not be terminated");
-  if (queue_.size() == 0 && !blocking) return Job { .kind = JOB_NONE, .regularJob = {} };
+  if (!jobs_.hasReady() && !blocking) return Job { .kind = JOB_NONE, .regularJob = {} };
   waitForQueueLocked(-1, nullptr);
-  auto result = queue_.front();
-  queue_.pop_front();
-  return result;
+  return jobs_.pop();
 }
 
 KLong Worker::checkDelayedLocked() {
-  if (delayed_.size() == 0) {
-    return -1;
-  }
-  auto it = delayed_.begin();
-  auto job = *it;
-  RuntimeAssert(job.kind == JOB_EXECUTE_AFTER, "Must be delayed job");
-  auto now = konan::getTimeMicros();
-  if (job.executeAfter.whenExecute <= now) {
-    // Note: `delayed_` is multiset sorted only by `whenExecute`.
-    // So using erase(it) instead of erase(job) is crucial,
-    // because the latter would remove all the jobs with the same `whenExecute`.
-    delayed_.erase(it);
-    queue_.push_back(job);
-    return 0;
-  } else {
-    return job.executeAfter.whenExecute - now;
-  }
+  if (!jobs_.hasDelayed()) return -1;
+  return jobs_.checkDelayed(konan::getTimeMicros());
 }
 
 bool Worker::waitForQueueLocked(KLong timeoutMicroseconds, KLong* remaining) {
-  while (queue_.size() == 0) {
+  while (!jobs_.hasReady()) {
     KLong closestToRunMicroseconds = checkDelayedLocked();
     if (closestToRunMicroseconds == 0) {
         continue;
@@ -883,7 +943,7 @@ bool Worker::waitForQueueLocked(KLong timeoutMicroseconds, KLong* remaining) {
       waitInNativeState(&cond_, &lock_);
       if (remaining) *remaining = 0;
     }
-    if (timeoutMicroseconds >= 0) return queue_.size() != 0;
+    if (timeoutMicroseconds >= 0) return jobs_.hasReady();
   }
   return true;
 }

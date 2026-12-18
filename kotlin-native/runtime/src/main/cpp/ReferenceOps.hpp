@@ -21,7 +21,12 @@
 //
 // Under this flag all tha operations with references in the kotlin heap
 // are implemented in complete complience with C++ memory model.
+#ifdef KONAN_RUST_RUNTIME
+// Rust traces these slots with atomic loads while mutators are running.
+#define STRICT_ATOMICS_IN_HEAP 1
+#else
 #define STRICT_ATOMICS_IN_HEAP __has_feature(thread_sanitizer)
+#endif
 
 namespace kotlin::mm {
 

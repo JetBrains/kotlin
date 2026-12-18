@@ -285,6 +285,7 @@ internal fun CompilerConfiguration.setupCommonOptionsForCaches(config: NativeSec
     put(BinaryOptions.canonicalizeNaNsInEquality, config.canonicalizeNaNsInEquality)
     put(BinaryOptions.stripDebugInfoFromNativeLibs, !config.useDebugInfoInNativeLibs)
     put(ALLOCATION_MODE, config.allocationMode)
+    put(BinaryOptions.rustRuntime, config.rustRuntime)
     put(BinaryOptions.gc, config.gc)
     put(BinaryOptions.gcSchedulerType, config.gcSchedulerType)
     put(BinaryOptions.runtimeAssertionsMode, config.runtimeAssertsMode)

@@ -27,8 +27,10 @@ using namespace kotlin;
 
 namespace {
 
+#ifndef KONAN_RUST_RUNTIME
 [[clang::no_destroy]] std::mutex safePointActionMutex;
 int64_t activeCount = 0;
+#endif
 std::atomic<void (*)(mm::ThreadData&)> safePointAction = nullptr;
 
 #if KONAN_SUPPORTS_SIGNPOSTS
@@ -74,6 +76,7 @@ void safePointActionImpl(mm::ThreadData& threadData) noexcept {
     threadData.suspensionData().suspendIfRequested();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 ALWAYS_INLINE void slowPathImpl(mm::ThreadData& threadData) noexcept {
     // reread an action to avoid register pollution outside the function
     auto action = safePointAction.load(std::memory_order_seq_cst);
@@ -112,7 +115,52 @@ void decrementActiveCount() noexcept {
     }
 }
 
+#endif
 } // namespace
+
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_Rust_activateSafePoints() noexcept;
+extern "C" void Kotlin_Rust_deactivateSafePoints() noexcept;
+extern "C" bool Kotlin_Rust_safePointsActive() noexcept;
+extern "C" void Kotlin_Rust_poll(mm::ThreadData* thread, bool sequential) noexcept;
+
+extern "C" void Kotlin_Rust_runSafePoint(mm::ThreadData* thread) noexcept {
+    if (!thread) thread = mm::ThreadRegistry::Instance().CurrentThreadData();
+    if (auto* action = safePointAction.load()) {
+        action(*thread);
+    } else {
+        safePointActionImpl(*thread);
+    }
+}
+
+mm::SafePointActivator::SafePointActivator() noexcept : active_(true) {
+    Kotlin_Rust_activateSafePoints();
+}
+
+mm::SafePointActivator::~SafePointActivator() {
+    if (active_) Kotlin_Rust_deactivateSafePoints();
+}
+
+PERFORMANCE_INLINE void mm::safePoint(std::memory_order fastPathOrder) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    Kotlin_Rust_poll(nullptr, fastPathOrder != std::memory_order_relaxed);
+}
+
+PERFORMANCE_INLINE void mm::safePoint(mm::ThreadData& threadData, std::memory_order fastPathOrder) noexcept {
+    AssertThreadState(&threadData, ThreadState::kRunnable);
+    Kotlin_Rust_poll(&threadData, fastPathOrder != std::memory_order_relaxed);
+}
+
+bool mm::test_support::safePointsAreActive() noexcept {
+    return Kotlin_Rust_safePointsActive();
+}
+
+void mm::test_support::setSafePointAction(void (*action)(mm::ThreadData&)) noexcept {
+    auto* previous = safePointAction.exchange(action);
+    if (action && !previous) Kotlin_Rust_activateSafePoints();
+    if (!action && previous) Kotlin_Rust_deactivateSafePoints();
+}
+#else
 
 mm::SafePointActivator::SafePointActivator() noexcept : active_(true) {
     incrementActiveCount();
@@ -147,3 +195,4 @@ bool mm::test_support::safePointsAreActive() noexcept {
 void mm::test_support::setSafePointAction(void (*action)(mm::ThreadData&)) noexcept {
     safePointAction.store(action, std::memory_order_seq_cst);
 }
+#endif

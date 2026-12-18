@@ -48,6 +48,9 @@ object BinaryOptions : BinaryOptionRegistry() {
 
     val dumpObjcSelectorToSignatureMapping by stringOption()
 
+    /** Select the experimental Rust runtime, including its allocator and concurrent GC. */
+    val rustRuntime by booleanOption()
+
     val gc by option<GC>(shortcut = { it.shortcut })
 
     val gcSchedulerType by option<GCSchedulerType>(hideValue = { it.deprecatedWithReplacement != null })

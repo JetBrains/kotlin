@@ -9,6 +9,12 @@ package org.jetbrains.kotlin.backend.konan.llvm.runtime
 enum class RuntimeModule(val filename: String) {
     COMPILER_INTERFACE("compiler_interface.bc"),
     RUNTIME("runtime.bc"),
+    RUST_RUNTIME("rust_runtime.bc"),
+    RUST_SUPPORT("rust_support.bc"),
+    RUST_ALLOC("rust_alloc.bc"),
+    RUST_GC("rust_gc.bc"),
+    RUST_CMS_GC("rust_cms_gc.bc"),
+    RUST_GC_SCHEDULER_ADAPTIVE("rust_adaptive_gcScheduler.bc"),
     DEBUG("debug.bc"),
     ALLOC_LEGACY("legacy_alloc.bc"),
     ALLOC_CUSTOM("custom_alloc.bc"),

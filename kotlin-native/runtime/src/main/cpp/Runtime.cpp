@@ -28,6 +28,9 @@ using kotlin::internal::FILE_BEING_INITIALIZED;
 using kotlin::internal::FILE_INITIALIZED;
 using kotlin::internal::FILE_FAILED_TO_INITIALIZE;
 
+const char* kotlin::programName = nullptr;
+
+#ifndef KONAN_RUST_RUNTIME
 namespace {
 
 InitNode* initHeadNode = nullptr;
@@ -161,8 +164,6 @@ bool kotlin::initializeGlobalRuntimeIfNeeded() noexcept {
     return true;
 }
 
-const char* kotlin::programName = nullptr;
-
 extern "C" {
 
 RUNTIME_NOTHROW void AppendToInitializersTail(InitNode *next) {
@@ -199,6 +200,11 @@ void Kotlin_shutdownRuntime() {
     kotlin::SwitchThreadState(runtime->memoryState, kotlin::ThreadState::kNative);
     return;
 }
+
+} // extern "C"
+#endif
+
+extern "C" {
 
 KInt Konan_Platform_canAccessUnaligned() {
 #if KONAN_NO_UNALIGNED_ACCESS
@@ -313,6 +319,7 @@ RUNTIME_NOTHROW KBoolean Kotlin_Debugging_isStack(KRef obj) {
     return obj->stack();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 static void CallInitGlobalAwaitInitialized(uintptr_t* state, const TypeInfo* typeInfo) {
     uintptr_t localState;
     // Switch to the native state to avoid dead-locks.
@@ -369,4 +376,5 @@ void CallInitThreadLocal(uintptr_t volatile* globalState, uintptr_t* localState,
     }
 }
 
+#endif
 }  // extern "C"

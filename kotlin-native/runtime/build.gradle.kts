@@ -82,6 +82,26 @@ val unpackGoogletest = tasks.register<Sync>("unpackGoogletest") {
 
 val targetList = enabledTargets(extensions.getByType<PlatformManager>())
 
+// Only distributions that request Rust modules need a matching rustc and target libraries.
+val rustTriples = mapOf(
+        KonanTarget.MACOS_ARM64 to "aarch64-apple-darwin",
+        KonanTarget.MACOS_X64 to "x86_64-apple-darwin",
+        KonanTarget.IOS_ARM64 to "aarch64-apple-ios",
+        KonanTarget.IOS_SIMULATOR_ARM64 to "aarch64-apple-ios-sim",
+        KonanTarget.LINUX_X64 to "x86_64-unknown-linux-gnu",
+        KonanTarget.LINUX_ARM64 to "aarch64-unknown-linux-gnu",
+        KonanTarget.ANDROID_ARM64 to "aarch64-linux-android",
+        KonanTarget.ANDROID_X64 to "x86_64-linux-android",
+)
+val rustTargets = providers.gradleProperty("kotlin.native.rustRuntimeTargets").orNull?.split(',').orEmpty().map { name ->
+    val target = if (name == "host") HostManager.host else platformManager.targetByName(name)
+    require(target in rustTriples && target in targetList) { "Unsupported Rust runtime target '$name'." }
+    target
+}
+val rustc = providers.gradleProperty("kotlin.native.rustc").getOrElse("rustc")
+val rustcVersion = providers.exec { commandLine(rustc, "-Vv") }.standardOutput.asText
+val rustSources = fileTree("src/rust") { include("**/*.rs") }
+
 // NOTE: the list of modules is duplicated in `RuntimeModule.kt`
 bitcode {
     // Cannot use output of `unpackGoogletest` to support Gradle Configuration Cache working before `unpackGoogletest`
@@ -170,6 +190,99 @@ bitcode {
                 main {}
                 testFixtures {}
                 test {}
+            }
+        }
+
+        if (target in rustTargets && sanitizer == null) {
+            val triple = rustTriples.getValue(target)
+            val rustBitcode = layout.buildDirectory.file("rust/$target/runtime.bc")
+            val compileRust = tasks.register<Exec>("${target}CompileRustRuntime") {
+                inputs.files(rustSources).withPathSensitivity(PathSensitivity.RELATIVE)
+                inputs.property("rustcVersion", rustcVersion)
+                inputs.property("triple", triple)
+                outputs.file(rustBitcode)
+                // Kotlin exceptions must be able to cross extern "C-unwind" call sites.
+                commandLine(rustc, "--edition=2021", "--crate-type=lib", "--crate-name=konan_runtime",
+                        "--target=$triple", "-Copt-level=3", "-Cpanic=unwind", "-Ccodegen-units=1",
+                        "--emit=llvm-bc", "src/rust/lib.rs", "-o", rustBitcode.get().asFile)
+            }
+
+            module("rust_runtime") {
+                srcRoot.set(layout.projectDirectory.dir("src/rust"))
+                headersDirs.from("src/main/cpp", "src/utfcpp/cpp")
+                compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                linkerArgs.add(rustBitcode.map { it.asFile.absolutePath })
+                sourceSets {
+                    main {
+                        task.configure {
+                            dependsOn(compileRust)
+                            inputs.file(rustBitcode)
+                        }
+                    }
+                }
+            }
+            module("rust_support") {
+                srcRoot.set(layout.projectDirectory.dir("src/main"))
+                headersDirs.from("src/utfcpp/cpp")
+                compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                sourceSets {
+                    main {
+                        inputFiles.exclude("Arrays.cpp", "Boxing.cpp", "Interop.cpp", "KotlinMath.cpp", "KString.cpp",
+                                "Monitor.cpp", "Operator.cpp", "ToString.cpp")
+                    }
+                    testFixtures {}
+                    test {}
+                }
+            }
+            module("rust_alloc") {
+                srcRoot.set(layout.projectDirectory.dir("src/alloc/rust"))
+                headersDirs.from("src/main/cpp", "src/alloc/custom/cpp")
+                compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                sourceSets {
+                    main {}
+                    testFixtures {}
+                }
+            }
+            for (collector in listOf("rust_cms_gc", "rust_gc")) {
+                module(collector) {
+                    srcRoot.set(layout.projectDirectory.dir("src/gc/rust"))
+                    headersDirs.from("src/main/cpp")
+                    compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                    if (collector == "rust_cms_gc") compilerArgs.add("-DKONAN_RUST_CMS=1")
+                    sourceSets {
+                        main {}
+                        test {}
+                    }
+                }
+            }
+            module("rust_adaptive_gcScheduler") {
+                srcRoot.set(layout.projectDirectory.dir("src/gcScheduler/adaptive"))
+                headersDirs.from("src/main/cpp", "src/rust/cpp")
+                compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                sourceSets {
+                    main {}
+                    test {}
+                }
+            }
+            val rustTestSupport = listOf(
+                    "rust_runtime", "rust_alloc", "noop_externalCallsChecker", "objc", "noop_crashHandler"
+            )
+            testsGroup("rust_runtime_test") {
+                testedModules.add("rust_support")
+                testSupportModules.addAll("rust_cms_gc", "manual_gcScheduler")
+                testSupportModules.addAll(rustTestSupport)
+            }
+            for (collector in listOf("rust_cms_gc", "rust_gc")) {
+                testsGroup("${collector}_test") {
+                    testedModules.add(collector)
+                    testSupportModules.addAll("rust_support", "manual_gcScheduler")
+                    testSupportModules.addAll(rustTestSupport)
+                }
+            }
+            testsGroup("rust_adaptive_gcScheduler_test") {
+                testedModules.add("rust_adaptive_gcScheduler")
+                testSupportModules.addAll("rust_support", "rust_cms_gc")
+                testSupportModules.addAll(rustTestSupport)
             }
         }
 
@@ -638,6 +751,23 @@ val hostRuntimeTests = tasks.register("hostRuntimeTests") {
     description = "Runs all runtime tests for host"
     group = CompileToBitcodeExtension.VERIFICATION_TASK_GROUP
     dependsOn("${PlatformInfo.hostName}RuntimeTests")
+}
+
+if (HostManager.host in rustTargets) {
+    val testBinary = layout.buildDirectory.file("rust/${HostManager.host}/unitTests")
+    val compileTests = tasks.register<Exec>("compileRustRuntimeUnitTests") {
+        inputs.files(rustSources).withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.property("rustcVersion", rustcVersion)
+        outputs.file(testBinary)
+        commandLine(rustc, "--edition=2021", "--test", "-O", "src/rust/lib.rs", "-o", testBinary.get().asFile)
+    }
+    val unitTests = tasks.register<Exec>("rustRuntimeUnitTests") {
+        description = "Runs the Rust runtime unit tests on the host"
+        group = CompileToBitcodeExtension.VERIFICATION_TASK_GROUP
+        dependsOn(compileTests)
+        commandLine(testBinary.get().asFile)
+    }
+    hostRuntimeTests.configure { dependsOn(unitTests) }
 }
 
 tasks.named("assemble") {

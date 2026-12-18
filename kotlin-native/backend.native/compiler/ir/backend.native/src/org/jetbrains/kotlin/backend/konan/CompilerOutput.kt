@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.backend.konan.llvm.objc.patchObjCRuntimeModule
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.RuntimeModule
 import org.jetbrains.kotlin.backend.konan.llvm.runtime.linkRuntimeModules
 import org.jetbrains.kotlin.backend.konan.serialization.CacheDeserializationStrategy
+import org.jetbrains.kotlin.backend.konan.util.reportCompilationErrorAndThrow
 import org.jetbrains.kotlin.config.nativeBinaryOptions.CCallMode
 import org.jetbrains.kotlin.config.nativeBinaryOptions.CInterfaceGenerationMode
 import org.jetbrains.kotlin.config.nativeBinaryOptions.GC
@@ -120,7 +121,18 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
 
     val runtimeBitcodeFiles = buildList<String> {
         if (runtimeModulesConfig.containsDebuggingRuntime) add(RuntimeModule.DEBUG)
-        add(RuntimeModule.RUNTIME)
+        if (config.rustRuntime) {
+            if (generationState.shouldLinkRuntimeNativeLibraries && !File(runtimeModulesConfig.absolutePathFor(RuntimeModule.RUST_RUNTIME)).isFile) {
+                config.configuration.reportCompilationErrorAndThrow(
+                        "This distribution does not include the Rust runtime for '${config.target}'. " +
+                                "Rebuild it with '-Pkotlin.native.rustRuntimeTargets=${config.target}' or remove '-Xbinary=rustRuntime=true'."
+                )
+            }
+            add(RuntimeModule.RUST_SUPPORT)
+            add(RuntimeModule.RUST_RUNTIME)
+        } else {
+            add(RuntimeModule.RUNTIME)
+        }
 
         if (config.target.family == Family.OSX && config.minidumpLocation != null) {
             add(RuntimeModule.BREAKPAD)
@@ -133,7 +145,7 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
                 add(RuntimeModule.GC_SCHEDULER_MANUAL)
             }
             GCSchedulerType.ADAPTIVE -> {
-                add(RuntimeModule.GC_SCHEDULER_ADAPTIVE)
+                add(if (config.rustRuntime) RuntimeModule.RUST_GC_SCHEDULER_ADAPTIVE else RuntimeModule.GC_SCHEDULER_ADAPTIVE)
             }
             GCSchedulerType.AGGRESSIVE -> {
                 add(RuntimeModule.GC_SCHEDULER_AGGRESSIVE)
@@ -143,10 +155,10 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
             }
         }
         when (config.gc) {
-            GC.STOP_THE_WORLD_MARK_AND_SWEEP -> add(RuntimeModule.GC_STOP_THE_WORLD_MARK_AND_SWEEP)
+            GC.STOP_THE_WORLD_MARK_AND_SWEEP -> add(if (config.rustRuntime) RuntimeModule.RUST_GC else RuntimeModule.GC_STOP_THE_WORLD_MARK_AND_SWEEP)
             GC.NOOP -> add(RuntimeModule.GC_NOOP)
             GC.PARALLEL_MARK_CONCURRENT_SWEEP -> add(RuntimeModule.GC_PARALLEL_MARK_CONCURRENT_SWEEP)
-            GC.CONCURRENT_MARK_AND_SWEEP -> add(RuntimeModule.GC_CONCURRENT_MARK_AND_SWEEP)
+            GC.CONCURRENT_MARK_AND_SWEEP -> add(if (config.rustRuntime) RuntimeModule.RUST_CMS_GC else RuntimeModule.GC_CONCURRENT_MARK_AND_SWEEP)
         }
         if (config.target.supportsCoreSymbolication()) {
             add(RuntimeModule.SOURCE_INFO_CORE_SYMBOLICATION)
@@ -156,12 +168,8 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
             add(RuntimeModule.LIBBACKTRACE)
         }
         when (config.allocationMode) {
-            AllocationMode.STD -> {
-                add(RuntimeModule.ALLOC_LEGACY)
-            }
-            AllocationMode.CUSTOM -> {
-                add(RuntimeModule.ALLOC_CUSTOM)
-            }
+            AllocationMode.STD -> add(RuntimeModule.ALLOC_LEGACY)
+            AllocationMode.CUSTOM -> add(if (config.rustRuntime) RuntimeModule.RUST_ALLOC else RuntimeModule.ALLOC_CUSTOM)
         }
         when (config.checkStateAtExternalCalls) {
             true -> add(RuntimeModule.EXTERNAL_CALLS_CHECKER_IMPL)

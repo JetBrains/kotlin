@@ -13,6 +13,9 @@ The common code lives in [libraries/stdlib](../../libraries/stdlib). Native-spec
 
 ## Runtime
 
+The default runtime is written in C++. The [experimental Rust runtime](src/rust/README.md)
+can be built alongside it and selected per binary with `-Xbinary=rustRuntime=true`.
+
 The sources should follow [the coding convention](codestyle/cpp/README.md).
 
 For IDE support, use `:kotlin-native:compdb` to generate the Compilation Database in `kotlin-native/compile_commands.json` which is supported

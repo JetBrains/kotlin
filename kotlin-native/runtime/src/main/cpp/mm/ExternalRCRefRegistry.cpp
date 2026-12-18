@@ -14,6 +14,20 @@ mm::ExternalRCRefRegistry& mm::ExternalRCRefRegistry::instance() noexcept {
     return GlobalData::Instance().externalRCRefRegistry();
 }
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcNext(
+        mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* tail, mm::ExternalRCRefImpl* current) noexcept;
+extern "C" void Kotlin_Rust_rcInsert(mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* ref) noexcept;
+
+mm::ExternalRCRefImpl* mm::ExternalRCRefRegistry::nextRoot(mm::ExternalRCRefImpl* current) noexcept {
+    RuntimeAssert(current && current != &rootsTail_, "Invalid root iterator");
+    return Kotlin_Rust_rcNext(&rootsHead_, &rootsTail_, current);
+}
+
+void mm::ExternalRCRefRegistry::insertIntoRootsHead(mm::ExternalRCRefImpl& ref) noexcept {
+    Kotlin_Rust_rcInsert(&rootsHead_, &ref);
+}
+#else
 mm::ExternalRCRefImpl* mm::ExternalRCRefRegistry::nextRoot(mm::ExternalRCRefImpl* current) noexcept {
     RuntimeAssert(current != nullptr, "current cannot be null");
     RuntimeAssert(current != &rootsTail_, "current cannot be tail");
@@ -102,6 +116,8 @@ void mm::ExternalRCRefRegistry::insertIntoRootsHead(mm::ExternalRCRefImpl& ref) 
         refExpectedNext = next;
     } while (!rootsHead_.nextRoot_.compare_exchange_weak(next, &ref, std::memory_order_release, std::memory_order_acquire));
 }
+
+#endif
 
 std::list<mm::ExternalRCRefImpl>::iterator mm::ExternalRCRefRegistry::nextAlive(std::list<mm::ExternalRCRefImpl>::iterator it) noexcept {
     while (it != all_.end() && it->rc_.load(std::memory_order_relaxed) == mm::ExternalRCRefImpl::disposedMarker) {

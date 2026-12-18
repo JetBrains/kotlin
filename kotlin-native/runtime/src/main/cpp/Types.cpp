@@ -13,6 +13,7 @@ RUNTIME_PURE RUNTIME_EXPORT RUNTIME_WEAK KBoolean IsInstance(const ObjHeader* ob
   return IsInstanceInternal(obj, type_info);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 KBoolean IsInstanceInternal(const ObjHeader* obj, const TypeInfo* type_info) {
   // We assume null check is handled by caller.
   RuntimeAssert(obj != nullptr, "must not be null");
@@ -92,6 +93,8 @@ bool IsSubInterface(const TypeInfo* thiz, const TypeInfo* other) {
 
   return false;
 }
+
+#endif
 
 KVector4f Kotlin_Interop_Vector4f_of(KFloat f0, KFloat f1, KFloat f2, KFloat f3) {
 	return {f0, f1, f2, f3};

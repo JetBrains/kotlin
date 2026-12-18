@@ -12,6 +12,9 @@
 #include "Logging.hpp"
 #include "Porting.h"
 #include "mm/SafePoint.hpp"
+#ifdef KONAN_RUST_RUNTIME
+#include "mm/ThreadState.hpp"
+#endif
 
 using namespace kotlin;
 
@@ -47,7 +50,20 @@ PERFORMANCE_INLINE void mm::ThreadSuspensionData::MutatorPauseHandle::resume() n
     resumed = true;
 }
 
+#ifdef KONAN_RUST_RUNTIME
+// The collector continues to observe this word through std::atomic<ThreadState>.
+static_assert(sizeof(ThreadState) == sizeof(int32_t) && std::atomic<ThreadState>::is_always_lock_free);
+static_assert(sizeof(std::atomic<ThreadState>) == 4 && alignof(std::atomic<ThreadState>) == 4);
+static_assert(static_cast<int32_t>(ThreadState::kRunnable) == 0 && static_cast<int32_t>(ThreadState::kNative) == 1);
+extern "C" ThreadState Kotlin_Rust_setThreadState(std::atomic<ThreadState>* state, ThreadState newState, mm::ThreadData* thread) noexcept;
+#endif
+
 kotlin::ThreadState kotlin::mm::ThreadSuspensionData::setState(kotlin::ThreadState newState) noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    // TLS may already be gone during thread detach. Use the thread attached to this state word.
+    ThreadState oldState = Kotlin_Rust_setThreadState(&state_, newState, &threadData_);
+    AssertThreadState(&threadData_, newState);
+#else
     ThreadState oldState = state_.exchange(newState);
     if (oldState == ThreadState::kNative && newState == ThreadState::kRunnable) {
         // Must use already acquired `ThreadData` because TLS may be in invalid state e.g. during thread detach.
@@ -60,6 +76,7 @@ kotlin::ThreadState kotlin::mm::ThreadSuspensionData::setState(kotlin::ThreadSta
         // `suspendIfRequested` is enough.
         safePoint(threadData_, std::memory_order_seq_cst);
     }
+#endif
     return oldState;
 }
 

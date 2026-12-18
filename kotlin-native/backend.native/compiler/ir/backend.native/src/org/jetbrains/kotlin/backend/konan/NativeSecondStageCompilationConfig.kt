@@ -149,12 +149,13 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         return@takeIf true
     }
 
+    internal val rustRuntime = configuration.getBoolean(BinaryOptions.rustRuntime)
     private val defaultGC get() = GC.CONCURRENT_MARK_AND_SWEEP
     val gc: GC
         get() = configuration.get(BinaryOptions.gc) ?: defaultGC
     val runtimeAssertsMode: RuntimeAssertsMode get() = configuration.get(BinaryOptions.runtimeAssertionsMode) ?: RuntimeAssertsMode.IGNORE
     val checkStateAtExternalCalls: Boolean get() = configuration.get(BinaryOptions.checkStateAtExternalCalls) ?: false
-    private val defaultDisableMmap get() = target.family == Family.MINGW || !pagedAllocator
+    private val defaultDisableMmap get() = rustRuntime || target.family == Family.MINGW || !pagedAllocator
     val disableMmap: Boolean by lazy {
         when (configuration.get(BinaryOptions.disableMmap)) {
             null -> defaultDisableMmap
@@ -251,7 +252,8 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
         } ?: arg
     }
 
-    private val defaultGcMarkSingleThreaded get() = target.family == Family.MINGW && gc == GC.PARALLEL_MARK_CONCURRENT_SWEEP
+    private val defaultGcMarkSingleThreaded get() = (rustRuntime && gc == GC.STOP_THE_WORLD_MARK_AND_SWEEP) ||
+            (target.family == Family.MINGW && gc == GC.PARALLEL_MARK_CONCURRENT_SWEEP)
 
     val gcMarkSingleThreaded: Boolean by lazy {
         configuration.get(BinaryOptions.gcMarkSingleThreaded) ?: defaultGcMarkSingleThreaded
@@ -262,7 +264,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     val fixedBlockPageSize: UInt
         get() = configuration.get(BinaryOptions.fixedBlockPageSize) ?: defaultFixedBlockPageSize
 
-    private val defaultConcurrentWeakSweep = true
+    private val defaultConcurrentWeakSweep = !rustRuntime || gc == GC.CONCURRENT_MARK_AND_SWEEP
     val concurrentWeakSweep: Boolean
         get() = configuration.get(BinaryOptions.concurrentWeakSweep) ?: defaultConcurrentWeakSweep
 
@@ -548,11 +550,33 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
     // By default use the new C++ passes.
     val runLLVMPassesInCompiler = configuration.get(BinaryOptions.runLLVMPassesInCompiler) ?: false
 
+    init {
+        if (rustRuntime) {
+            if (sanitizer != null) {
+                configuration.reportCompilationErrorAndThrow("The Rust runtime does not support sanitizers. Remove the sanitizer option or disable the Rust runtime.")
+            }
+            if (gc != GC.CONCURRENT_MARK_AND_SWEEP && gc != GC.STOP_THE_WORLD_MARK_AND_SWEEP) {
+                configuration.reportCompilationErrorAndThrow("The Rust runtime supports only concurrent ('-Xbinary=gc=cms') and stop-the-world ('-Xbinary=gc=stwms') garbage collection.")
+            }
+            if (gc == GC.STOP_THE_WORLD_MARK_AND_SWEEP && (!gcMarkSingleThreaded || concurrentWeakSweep)) {
+                configuration.reportCompilationErrorAndThrow("The Rust stop-the-world collector requires single-threaded marking and synchronous weak sweeping.")
+            }
+            if (auxGCThreads != 0U) {
+                configuration.reportCompilationErrorAndThrow("The Rust runtime does not support auxiliary GC threads. Remove the 'auxGCThreads' option.")
+            }
+            if (allocationMode != AllocationMode.CUSTOM || !pagedAllocator || !disableMmap ||
+                    fixedBlockPageSize != defaultFixedBlockPageSize || configuration.get(BinaryOptions.mmapTag) != null) {
+                configuration.reportCompilationErrorAndThrow("The Rust runtime requires its built-in paged allocator. Remove custom allocator settings.")
+            }
+        }
+    }
+
     private fun StringBuilder.appendCommonCacheFlavor() {
         append(target.toString())
         if (debug) append("-g")
         if (optimizationsEnabled) append("-opt")
         append("STATIC")
+        if (rustRuntime) append("-rust-${gc.shortcut}")
 
         if (perFileCacheForStdlib != defaultPerFileCacheForStdlib)
             append("-stdlib_cache${if (perFileCacheForStdlib) "PERFILE" else "MONOLITHIC"}")
@@ -591,7 +615,7 @@ class NativeSecondStageCompilationConfig(override val configuration: CompilerCon
             append("-runtime_debug")
         if (allocationMode != defaultAllocationMode)
             append("-allocator${allocationMode.name}")
-        if (gc != defaultGC)
+        if (!rustRuntime && gc != defaultGC)
             append("-gc${gc.shortcut}")
         if (gcSchedulerType != defaultGCSchedulerType)
             append("-gc_scheduler${gcSchedulerType.name}")

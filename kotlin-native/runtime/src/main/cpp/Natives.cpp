@@ -35,6 +35,7 @@
 
 using namespace kotlin;
 
+#ifndef KONAN_RUST_RUNTIME
 namespace {
 
 // Use the direction of the whole move, including when the native pointer aliases a Kotlin array.
@@ -47,6 +48,7 @@ void copyInteropChunk(void* dest, const void* src, KLong byteCount, KLong bytesD
 }
 
 } // namespace
+#endif
 
 extern "C" {
 
@@ -97,6 +99,7 @@ OBJ_GETTER0(Kotlin_native_internal_undefined) {
   RETURN_OBJ(nullptr);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 void* Kotlin_interop_malloc(KLong size, KInt align) {
   if (size < 0 || static_cast<std::make_unsigned_t<decltype(size)>>(size) > std::numeric_limits<size_t>::max()) {
     return nullptr;
@@ -114,12 +117,14 @@ void* Kotlin_interop_malloc(KLong size, KInt align) {
 void Kotlin_interop_free(void* ptr) {
     std_support::aligned_free(ptr);
 }
+#endif
 
 void Kotlin_system_exitProcess(KInt status) {
   SwitchThreadState(mm::GetMemoryState(), ThreadState::kNative);
   std::exit(status);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 RUNTIME_NOTHROW const void* Kotlin_Any_getTypeInfo(KConstRef obj) {
   return obj->type_info();
 }
@@ -170,4 +175,5 @@ RUNTIME_NOTHROW RUNTIME_PURE KLong* Kotlin_longArrayGetElementAddress(KRef array
     return LongArrayAddressOfElementAt(arr, index);
 }
 
+#endif
 }  // extern "C"

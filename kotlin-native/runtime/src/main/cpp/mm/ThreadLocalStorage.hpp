@@ -21,6 +21,9 @@ class ThreadLocalStorage : Pinned {
 public:
     using Key = void*;
 
+    ThreadLocalStorage() noexcept;
+    ~ThreadLocalStorage() noexcept;
+
     class Iterator {
     public:
         explicit Iterator(std::vector<ObjHeader*>::iterator iterator) : iterator_(iterator) {}
@@ -50,6 +53,8 @@ public:
 
     Iterator begin() noexcept { return Iterator(storage_.begin()); }
     Iterator end() noexcept { return Iterator(storage_.end()); }
+    ObjHeader** data() noexcept { return storage_.data(); }
+    size_t size() const noexcept { return storage_.size(); }
 
 private:
     enum class State {
@@ -66,8 +71,11 @@ private:
     ObjHeader** Lookup(Entry entry, int index) noexcept;
 
     std::vector<ObjHeader*> storage_;
-    // TODO: `std::unordered_map` is probably the wrong container here.
-    std::unordered_map<Key, Entry> map_;
+    // ThreadData is also used by bitcode modules shared between runtimes.
+    // Keep the index in the original map's space regardless of implementation.
+    class Index;
+    using Map = std::unordered_map<Key, Entry>;
+    FlatPImpl<Index, sizeof(Map), alignof(Map)> index_;
     State state_ = State::kBuilding;
     int size_ = 0; // Only used in `State::kBuilding`
     std::pair<Key, Entry> lastKeyAndEntry_;

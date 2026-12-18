@@ -134,15 +134,17 @@ public:
         requireValid();
         stats_.sweptCount += 1;
     }
-    void addKeptObject(size_t sizeBytes) noexcept {
+    void addKeptObject(size_t sizeBytes) noexcept { addKeptObjects(1, sizeBytes); }
+    void addKeptObjects(uint64_t count, size_t sizeBytes) noexcept {
         requireValid();
-        stats_.keptCount += 1;
+        stats_.keptCount += count;
         stats_.keptSizeBytes += sizeBytes;
     }
-    // To be finalized objects are kept alive.
-    void addMarkedObject() noexcept {
+    // Account for objects kept alive outside tracing (finalization or black allocation).
+    void addMarkedObject() noexcept { addMarkedObjects(1); }
+    void addMarkedObjects(uint64_t count) noexcept {
         requireValid();
-        markedCount_ += 1;
+        markedCount_ += count;
     }
 };
 
@@ -216,13 +218,15 @@ public:
     GCThreadRootSetScope(GCThreadRootSetScope&& that) = default;
     GCThreadRootSetScope& operator=(GCThreadRootSetScope&& that) = delete;
     ~GCThreadRootSetScope();
-    void addStackRoot() {
+    void addStackRoot() { addStackRoots(1); }
+    void addStackRoots(uint64_t count) {
         requireValid();
-        stackRoots_++;
+        stackRoots_ += count;
     }
-    void addThreadLocalRoot() {
+    void addThreadLocalRoot() { addThreadLocalRoots(1); }
+    void addThreadLocalRoots(uint64_t count) {
         requireValid();
-        threadLocalRoots_++;
+        threadLocalRoots_ += count;
     }
 };
 
@@ -244,9 +248,10 @@ public:
     }
     ~GCMarkScope();
 
-    void addObject() noexcept {
+    void addObject() noexcept { addObjects(1); }
+    void addObjects(uint64_t count) noexcept {
         requireValid();
-        ++stats_.markedCount;
+        stats_.markedCount += count;
     }
 };
 

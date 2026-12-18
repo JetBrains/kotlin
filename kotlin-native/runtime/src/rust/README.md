@@ -1,0 +1,160 @@
+# Experimental Kotlin/Native runtime in Rust
+
+The compiler selects one runtime at link time. C++ remains the default. Both implementations
+use the same 64-bit object and calling conventions, so they can consume the same Kotlin
+libraries. A process should use a single runtime.
+
+## Build and switch
+
+Build from the repository root with the usual Kotlin/Native prerequisites and a Rust
+compiler whose LLVM bitcode is compatible with the Kotlin/Native toolchain. The tested
+pair is rustc 1.93.1 and LLVM 21. Check `rustc -Vv` for the LLVM version.
+
+```sh
+./gradlew -Pkotlin.native.enabled=true -Pkotlin.native.rustRuntimeTargets=host \
+    :kotlin-native:distCompiler :kotlin-native:distRuntime
+
+kotlin-native/dist/bin/konanc hello.kt -opt -o hello-cpp
+kotlin-native/dist/bin/konanc hello.kt -opt -Xbinary=rustRuntime=true -o hello-rust
+```
+
+Use `-Pkotlin.native.rustc=/absolute/path/to/rustc` if the Gradle process needs a
+specific toolchain. Without `kotlin.native.rustRuntimeTargets`, a normal build
+does not invoke rustc. An application using a distribution that contains the
+Rust modules does not need a local Rust toolchain. Omit the binary option or
+use `-Xbinary=rustRuntime=false` to switch back.
+
+The build property accepts a comma-separated list such as `macos_arm64,ios_arm64`.
+Install the Rust target libraries for each selected target and build the corresponding
+Kotlin/Native target runtime. The build script maps macOS arm64 and x64, iOS arm64
+and arm64 simulator, and Linux and Android arm64 and x64. These mappings are
+experimental. End-to-end testing so far covers macOS arm64 only.
+
+The compiler separates automatic caches by runtime. When supplying caches explicitly,
+build a separate set for each runtime. Rebuild the relevant caches after modifying
+runtime bitcode. The Rust runtime requires its own paged allocator with mmap
+disabled. Leave the allocator settings at their defaults. Sanitizers and
+auxiliary GC threads are unsupported.
+
+## Concurrent collection
+
+Both runtimes default to concurrent mark-and-sweep (`-Xbinary=gc=cms`).
+The Rust collector has one marker and two pauses per epoch. Kotlin threads can
+allocate and mutate the graph during marking and sweeping.
+
+1. The first pause snapshots stacks and thread-local roots. The collector
+   enables [snapshot-at-the-beginning barriers](gc/concurrent.rs) before
+   resuming the threads. A reference update publishes an unvisited referent
+   before overwriting it. Bulk updates batch up to 128 slots per publication.
+   New objects are marked live before publication and counted during sweeping.
+2. The marker scans global and external roots concurrently. Registered threads
+   publish a final external release through the deletion barrier. Unattached
+   native threads synchronize that decrement with the global root scan.
+   The marker then traverses the graph and drains work published by mutators.
+   A weak read can promote its referent while marking is open. An atomic phase
+   and producer count prevent the marker from declaring completion while a
+   mutator is publishing work. After marking closes, a weak read only returns a
+   marked object. Weak processing is concurrent by default.
+3. During the second pause the collector disables barriers, resets thread caches
+   and detaches the pages to sweep. If concurrent termination exhausts
+   `concurrentMarkMaxIterations`, the pause starts earlier to finish marking
+   and process weak references. `-Xbinary=concurrentWeakSweep=false` also
+   moves weak processing to this pause.
+4. The collector resumes the mutators and sweeps the detached pages. Live slots
+   stay in place. The allocator can hand out free runs as each page finishes
+   sweeping, and keeps pages allocated during the sweep for the next epoch.
+
+Use `-Xbinary=gc=stwms` for the alternative stop-the-world collector. It keeps
+mutators suspended for the entire collection and skips the concurrent barriers.
+
+## Design
+
+Gradle compiles [lib.rs](lib.rs) and its modules as a single `no_std` LLVM bitcode
+unit. The compiler links it with the Kotlin program, allowing specialization and
+inlining of the allocation path. No Cargo dependencies or Rust panic runtime are
+linked. Preserve `extern "C-unwind"` at boundaries that propagate Kotlin exceptions.
+Introducing Rust panic paths or destructors that require exception cleanup can add
+unresolved symbols to a final executable.
+
+* [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages. Slots up to
+  128 bytes use exact eight-byte size classes. Larger classes extend to 2 KiB,
+  then allocations use dedicated pages. Sweeping coalesces holes, and the next
+  mutator zeroes a recycled run before allocation. Terminating threads can hand
+  partly used pages to other threads.
+* [gc.rs](gc.rs) scans shadow stacks and thread-local roots, then traces the graph
+  iteratively. A link immediately before each heap object doubles as its mark.
+  The collector skips the work list for leaf objects without extra metadata.
+  [pacer.rs](pacer.rs) coalesces requests when several threads cross a threshold.
+  Object addresses remain stable for native pointers, identity checks and interop.
+* [memory.rs](memory.rs), [external.rs](external.rs), [safepoint.rs](safepoint.rs),
+  [runtime.rs](runtime.rs) and [tls.rs](tls.rs) implement reference updates,
+  external root management, thread state transitions, safepoint polling,
+  initialization and TLS indexing.
+  Bulk reference copies check whether marking is active once per operation.
+* [worker.rs](worker.rs) uses a ring buffer for ready jobs and a stable min-heap
+  for delayed jobs. [monitor.rs](monitor.rs) uses an atomic state word so that
+  uncontended locks avoid switching to native state. The C++ adapter handles
+  blocking waits and wakeups.
+* The other Rust modules implement arrays, strings and encodings, integer formatting,
+  boxing, math, Unicode regex lookups, type checks, interface dispatch and native
+  memory operations.
+
+This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
+and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still provides
+thread creation, worker execution, registry storage, global root enumeration,
+suspension, weak processing and finalization, platform services, exception handling,
+stack traces, Objective-C and Swift integration, and some library functions.
+Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
+layouts and compiler-generated metadata.
+
+## Test and measure
+
+With the host modules enabled, `:kotlin-native:runtime:hostRuntimeTests` also runs the
+Rust tests. For a focused run on Apple silicon, use the following commands after
+building the distribution.
+
+```sh
+./gradlew -Pkotlin.native.enabled=true -Pkotlin.native.rustRuntimeTargets=host \
+    :kotlin-native:runtime:rustRuntimeUnitTests \
+    :kotlin-native:runtime:macos_arm64RustRuntimeTest \
+    :kotlin-native:runtime:macos_arm64RustCmsGcTest \
+    :kotlin-native:runtime:macos_arm64RustGcTest \
+    :kotlin-native:runtime:macos_arm64RustAdaptiveGcSchedulerTest
+
+bash kotlin-native/runtime/tests/rust/check.sh
+bash kotlin-native/runtime/tests/rust/check.sh --benchmark-cms
+bash kotlin-native/runtime/tests/rust/check.sh --benchmark
+```
+
+The [comparison script](../../tests/rust/check.sh) compiles both variants with
+`-opt`. It checks incompatible options, delayed jobs, worker roots, weak and stable references,
+cycles, atomics, exception propagation and library operations. The default run
+also forces the retry limit and synchronous weak processing in separate Rust
+binaries. Set `KONANC` to choose a different compiler.
+
+The [concurrent GC test](../../tests/rust/ConcurrentGC.kt) rotates cyclic
+objects through overlapping array copies and fields while three workers race
+on atomic references, allocate, promote weak references and create stable references.
+With `--benchmark` it records 30 collections after three warmups and reports
+pause durations and worker progress between pauses. Worker throughput counts
+completed batches of 64 iterations across all workers, divided by the combined
+collection time and scaled to iterations per second. `total_paused_ns` sums
+the intervals from suspension of all threads to resumption. The broader
+`total_request_to_resume_ns` also includes time waiting for threads to reach
+safepoints. Collection duration includes concurrent marking and sweeping.
+
+Use `--benchmark-cms` to run only this benchmark. The script compiles both
+binaries before measuring, alternates their order over ten pairs of processes
+and reports the median of each per-process statistic. Each pair compares
+whole runtimes, so allocation, barriers and other differences all affect the
+results.
+
+The allocation benchmark discards three warmups and measures seven samples.
+`build_us` times construction of a chain of 500,000 live nodes. `collect_us`
+times the following explicit collection. `total_us` covers both phases. Automatic
+scheduling can include additional collections during construction. The stop-the-world
+run selects single-threaded marking and synchronous weak processing in both runtimes.
+The manual run disables automatic collections
+to separate allocation from GC work. An explicit collection can overlap with
+automatically scheduled work, so its duration alone cannot measure total GC cost or pause time.
+The other workloads print median nanoseconds per operation and compare checksums.

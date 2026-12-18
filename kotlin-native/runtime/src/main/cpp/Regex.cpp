@@ -1,4 +1,7 @@
 #include <cstring>
+#ifdef KONAN_RUST_RUNTIME
+#include <array>
+#endif
 #include "Types.h"
 #include "KString.h"
 #include "Natives.h"
@@ -540,6 +543,46 @@ constexpr Decomposition decompositionValues[] = {
   {{40709}, 1}, {{40719}, 1}, {{40726}, 1}, {{40763}, 1}, {{173568}, 1}
 };
 
+#ifdef KONAN_RUST_RUNTIME
+// Index the shared Unicode data at compile time. Each adjacent pair gives
+// the half-open range of keys belonging to a 256-codepoint page.
+template <auto& keys>
+constexpr auto pageOffsets() {
+    constexpr size_t count = ARRAY_SIZE(keys);
+    static_assert(count <= UINT16_MAX);
+    std::array<uint16_t, (keys[count - 1] >> 8) + 2> offsets{};
+    size_t i = 0;
+    for (size_t page = 0; page < offsets.size(); ++page) {
+        while (i < count && static_cast<size_t>(keys[i] >> 8) < page) ++i;
+        offsets[page] = static_cast<uint16_t>(i);
+    }
+    return offsets;
+}
+
+constexpr auto canonicalPages = pageOffsets<canonicalClassesKeys>();
+constexpr auto singlePages = pageOffsets<singleDecompositions>();
+constexpr auto decompositionPages = pageOffsets<decompositionKeys>();
+
+// Keep in sync with regex.rs.
+struct Index {
+    const KInt* keys;
+    const uint16_t* offsets;
+    KInt first;
+    KInt last;
+};
+
+struct RegexTables {
+    Index canonical;
+    Index single;
+    Index decomposition;
+    const KInt* classes;
+    const Decomposition* decompositions;
+};
+
+static_assert(sizeof(Decomposition) == 20 && offsetof(Decomposition, length) == 16);
+static_assert(ARRAY_SIZE(canonicalClassesKeys) == ARRAY_SIZE(canonicalClassesValues));
+static_assert(ARRAY_SIZE(decompositionKeys) == ARRAY_SIZE(decompositionValues));
+#else
 template <typename T>
 int binarySearchRange(const T* array, int arrayLength, T needle) {
   int bottom = 0;
@@ -574,9 +617,19 @@ const Decomposition* getDecomposition(KInt codePoint) {
   }
   return &decompositionValues[index];
 }
+#endif
 
 } // namespace
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" const RegexTables Kotlin_Rust_regexTables = {
+        {canonicalClassesKeys, canonicalPages.data(), canonicalClassesKeys[0], canonicalClassesKeys[ARRAY_SIZE(canonicalClassesKeys) - 1]},
+        {singleDecompositions, singlePages.data(), singleDecompositions[0], singleDecompositions[ARRAY_SIZE(singleDecompositions) - 1]},
+        {decompositionKeys, decompositionPages.data(), decompositionKeys[0], decompositionKeys[ARRAY_SIZE(decompositionKeys) - 1]},
+        canonicalClassesValues,
+        decompositionValues,
+};
+#else
 extern "C" {
 
 KInt Kotlin_text_regex_getCanonicalClassInternal(KInt ch) {
@@ -639,3 +692,4 @@ KInt Kotlin_text_regex_decomposeCodePoint(KInt codePoint, ArrayHeader* outputCod
 }
 
 } // extern "C"
+#endif

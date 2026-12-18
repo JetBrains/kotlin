@@ -20,6 +20,11 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" int32_t Kotlin_Rust_rcRetain(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl* (*head)()) noexcept;
+extern "C" void Kotlin_Rust_rcDispose(mm::ExternalRCRefImpl*) noexcept;
+#endif
+
 // Implementation of kotlin.native.internal.ref.ExternalRCRef
 
 namespace {
@@ -69,6 +74,11 @@ RUNTIME_NOTHROW extern "C" void Kotlin_mm_disposeExternalRCRef(mm::RawExternalRC
 }
 
 mm::ExternalRCRefImpl::ExternalRCRefImpl(mm::ExternalRCRefRegistry& registry, KRef obj, Rc rc) noexcept : obj_(obj), rc_(rc) {
+#ifdef KONAN_RUST_RUNTIME
+    // Rust also operates on the list sentinels. Check the full layout of external.rs::Node.
+    static_assert(offsetof(ExternalRCRefImpl, obj_) == 0 && offsetof(ExternalRCRefImpl, rc_) == 8);
+    static_assert(offsetof(ExternalRCRefImpl, nextRoot_) == 16 && sizeof(ExternalRCRefImpl) == 24);
+#endif
     RuntimeAssert(obj != nullptr, "Creating ExternalRCRefImpl for null object");
     RuntimeAssert(rc >= 0, "Creating ExternalRCRefImpl with negative rc %d", rc);
     // Runtime tests occasionally use sentinel values under 8 for opaque objects
@@ -92,6 +102,14 @@ mm::ExternalRCRefImpl& mm::ExternalRCRefImpl::create(KRef obj, Rc rc) noexcept {
 }
 
 void mm::ExternalRCRefImpl::dispose() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    if (compiler::runtimeAssertsEnabled()) {
+        auto rc = rc_.load(std::memory_order_relaxed);
+        RuntimeAssert(rc >= 0 && (rc == 0 || !objAtomic().load(std::memory_order_relaxed)),
+                      "Disposing ExternalRCRefImpl@%p with rc %d", this, rc);
+    }
+    Kotlin_Rust_rcDispose(this);
+#else
     // Synchronization with `ExternalRCRefRegistry::findAliveNode()`.
     // TODO: When assertions are disabled, exchange may pollute the
     //       generated assembly. Check if this a problem.
@@ -109,6 +127,7 @@ void mm::ExternalRCRefImpl::dispose() noexcept {
         }
         RuntimeAssert(rc >= 0, "Disposing ExternalRCRefImpl@%p with rc %d", this, rc);
     }
+#endif
 }
 
 KRef mm::ExternalRCRefImpl::ref() const noexcept {
@@ -135,6 +154,12 @@ OBJ_GETTER0(mm::ExternalRCRefImpl::tryRef) noexcept {
     RETURN_RESULT_OF(mm::weakRefReadBarrier, objAtomic());
 }
 
+#ifdef KONAN_RUST_RUNTIME
+void mm::ExternalRCRefImpl::retainRef() noexcept {
+    auto rc = Kotlin_Rust_rcRetain(this, [] { return &ExternalRCRefRegistry::instance().rootsHead_; });
+    RuntimeAssert(rc >= 0, "Retaining ExternalRCRefImpl@%p with rc %d", this, rc);
+}
+#else
 void mm::ExternalRCRefImpl::retainRef() noexcept {
     auto rc = rc_.fetch_add(1, std::memory_order_relaxed);
     RuntimeAssert(rc >= 0, "Retaining ExternalRCRefImpl@%p with rc %d", this, rc);
@@ -170,6 +195,7 @@ void mm::ExternalRCRefImpl::retainRef() noexcept {
         ExternalRCRefRegistry::instance().insertIntoRootsHead(*this);
     }
 }
+#endif
 
 void mm::ExternalRCRefImpl::releaseRef() noexcept {
     if (gc::barriers::ExternalRCRefReleaseGuard::isNoop()) {
