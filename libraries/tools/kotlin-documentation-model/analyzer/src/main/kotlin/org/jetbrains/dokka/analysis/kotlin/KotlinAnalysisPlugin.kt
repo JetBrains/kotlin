@@ -9,9 +9,7 @@ import org.jetbrains.dokka.analysis.kotlin.sample.SampleAnalysisEnvironmentCreat
 import org.jetbrains.dokka.analysis.kotlin.sample.SampleAnalysisEnvironment
 import org.jetbrains.dokka.analysis.kotlin.sample.SampleRewriter
 import org.jetbrains.dokka.plugability.DokkaPlugin
-import org.jetbrains.dokka.plugability.DokkaPluginApiPreview
 import org.jetbrains.dokka.plugability.ExtensionPoint
-import org.jetbrains.dokka.plugability.PluginApiPreviewAcknowledgement
 
 internal class KotlinAnalysisPlugin : DokkaPlugin() {
 
@@ -39,7 +37,4 @@ internal class KotlinAnalysisPlugin : DokkaPlugin() {
      * @see sampleAnalysisEnvironmentCreator
      */
     val sampleRewriter: ExtensionPoint<SampleRewriter> by extensionPoint()
-
-    @OptIn(DokkaPluginApiPreview::class)
-    override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement = PluginApiPreviewAcknowledgement
 }

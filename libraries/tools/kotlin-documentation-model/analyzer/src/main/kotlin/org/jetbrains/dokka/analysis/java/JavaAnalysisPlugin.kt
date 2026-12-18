@@ -84,9 +84,6 @@ internal class JavaAnalysisPlugin : DokkaPlugin() {
         }
     }
 
-    @OptIn(DokkaPluginApiPreview::class)
-    override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement = PluginApiPreviewAcknowledgement
-
     private companion object {
         init {
             // Suppress messages emitted by the IntelliJ logger since
