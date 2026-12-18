@@ -8,11 +8,8 @@
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
-import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
-import org.jetbrains.kotlin.cli.common.arguments.getFatalDiagnosticsMessage
-import org.jetbrains.kotlin.cli.common.arguments.hasFatalError
-import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
-import org.jetbrains.kotlin.cli.common.arguments.reportCliArgumentFatalDiagnostics
+import com.intellij.openapi.util.Disposer
+import org.jetbrains.kotlin.cli.common.arguments.*
 import org.jetbrains.kotlin.cli.common.checkPluginsArguments
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
@@ -28,9 +25,9 @@ import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
-import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependencies
+import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
 import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.ScriptingHostConfiguration
@@ -50,13 +47,13 @@ class SharedScriptCompilationContext(
 /**
  * Creates the compiler configuration and the JVM environments of an isolated K2 compilation and passes them to [createState]
  * together with the initial script compilation configuration. The project environment is created only if a compiler plugin updates the
- * configuration through the project, or on request (see [ScriptingCompilerEnvironment]).
+ * configuration through the project, or on request (see [ScriptingCompilerEnvironment]). The environments, and the class loaders of the
+ * compiler plugins, are released when the state is closed.
  */
 internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingState(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
     messageCollector: ScriptDiagnosticsMessageCollector,
-    parentDisposable: Disposable,
     configureCompiler: CompilerConfiguration.() -> Unit,
     createState: (
         initialConfiguration: ScriptCompilationConfiguration,
@@ -66,26 +63,32 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
     ) -> S,
 ): S {
     val ignoredOptionsReportingState = IgnoredOptionsReportingState()
+    val disposable = Disposer.newDisposable("Scripting compiler state")
+    try {
+        val [initialScriptCompilationConfiguration, kotlinCompilerConfiguration] =
+            createInitialConfigurations(
+                baseScriptCompilationConfiguration,
+                hostConfiguration,
+                messageCollector,
+                ignoredOptionsReportingState,
+                disposable,
+            )
+        kotlinCompilerConfiguration.configureCompiler()
+        val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, disposable)
+        if (!kotlinCompilerConfiguration.tryApplyPluginConfigurationUpdates()) {
+            // the project environment updates the configuration, so it must exist before the classpath is built from the configuration
+            environmentFactory.coreProjectEnvironment
+        }
 
-    val [initialScriptCompilationConfiguration, kotlinCompilerConfiguration] =
-        createInitialConfigurations(
-            baseScriptCompilationConfiguration,
-            hostConfiguration,
-            messageCollector,
+        return createState(
+            initialScriptCompilationConfiguration, kotlinCompilerConfiguration,
+            environmentFactory.toScriptingCompilerEnvironment { Disposer.dispose(disposable) },
             ignoredOptionsReportingState,
-            parentDisposable,
         )
-    kotlinCompilerConfiguration.configureCompiler()
-    val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, parentDisposable)
-    if (!kotlinCompilerConfiguration.tryApplyPluginConfigurationUpdates()) {
-        // the project environment updates the configuration, so it must exist before the classpath is built from the configuration
-        environmentFactory.coreProjectEnvironment
+    } catch (e: Throwable) {
+        Disposer.dispose(disposable)
+        throw e
     }
-
-    return createState(
-        initialScriptCompilationConfiguration, kotlinCompilerConfiguration, environmentFactory.toScriptingCompilerEnvironment(),
-        ignoredOptionsReportingState,
-    )
 }
 
 fun createCompilationContextFromEnvironment(

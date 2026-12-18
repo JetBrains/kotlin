@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.Disposable
 import org.jetbrains.kotlin.KtSourceFile
 import org.jetbrains.kotlin.cli.common.fir.reportToMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
@@ -100,15 +99,8 @@ class K2ReplCompiler(
 
         fun createCompilationState(
             messageCollector: ScriptDiagnosticsMessageCollector,
-            rootDisposable: Disposable,
             scriptCompilationConfiguration: ScriptCompilationConfiguration,
-            hostConfiguration: ScriptingHostConfiguration =
-                ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration) {
-                    repl {
-                        firReplHistoryProvider(FirReplHistoryProviderImpl())
-                        isReplSnippetSource { _, _ -> true }
-                    }
-                }
+            hostConfiguration: ScriptingHostConfiguration = defaultReplHostConfiguration(),
         ): ReplCompilerState {
 
             val effectiveHostConfig =
@@ -117,7 +109,6 @@ class K2ReplCompiler(
                 scriptCompilationConfiguration,
                 effectiveHostConfig,
                 messageCollector,
-                rootDisposable,
                 { add(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS, ReplCompilerPluginRegistrar(effectiveHostConfig)) },
             ) { _, compilerConfiguration, environment, ignoredOptionsReportingState ->
                 ReplCompilerState(
@@ -132,6 +123,14 @@ class K2ReplCompiler(
         }
     }
 }
+
+private fun defaultReplHostConfiguration(): ScriptingHostConfiguration =
+    ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration) {
+        repl {
+            firReplHistoryProvider(FirReplHistoryProviderImpl())
+            isReplSnippetSource { _, _ -> true }
+        }
+    }
 
 @OptIn(LegacyK2CliPipeline::class, DirectDeclarationsAccess::class)
 private fun compileImpl(
