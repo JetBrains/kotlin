@@ -26,6 +26,13 @@ open class CleanSingletonListSnapshotBenchmark : SnapshotBenchmarkTools {
             blackhole.consume(iterable.toList())
         }
     }
+
+    @Benchmark
+    fun listCopyOf(blackhole: Blackhole) {
+        for (iterable in iterables) {
+            blackhole.consume(java.util.List.copyOf(iterable as Collection))
+        }
+    }
 }
 
 @State(Scope.Benchmark)
