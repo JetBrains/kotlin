@@ -193,6 +193,63 @@ impl View {
         }
     }
 
+    // Each lane represents a complete pair. A frequent first or last unit
+    // alone never causes a candidate check or a restart of the scan.
+    #[cfg(all(
+        target_arch = "aarch64",
+        target_feature = "neon",
+        target_endian = "little"
+    ))]
+    #[inline]
+    unsafe fn find_pair(self, first: u16, last: u16, mut i: usize) -> i32 {
+        use core::arch::aarch64::*;
+
+        let end = self.len - 1;
+        if i >= end || (self.latin && (first | last) > 255) {
+            return -1;
+        }
+
+        // 'end' excludes the final code unit, so the offset load also fits.
+        if self.latin {
+            let a = vdupq_n_u8(first as u8);
+            let b = vdupq_n_u8(last as u8);
+            while i + 16 <= end {
+                let p = self.bytes.add(i);
+                let left = vceqq_u8(vld1q_u8(p), a);
+                let right = vceqq_u8(vld1q_u8(p.add(1)), b);
+                // Keep four bits per byte, in increasing address order.
+                let pairs = vreinterpretq_u16_u8(vandq_u8(left, right));
+                let mask = vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(pairs)));
+                if mask != 0 {
+                    return (i + mask.trailing_zeros() as usize / 4) as i32;
+                }
+                i += 16;
+            }
+        } else {
+            let a = vdupq_n_u16(first);
+            let b = vdupq_n_u16(last);
+            while i + 8 <= end {
+                let p = self.bytes.cast::<u16>().add(i);
+                let left = vceqq_u16(vld1q_u16(p), a);
+                let right = vceqq_u16(vld1q_u16(p.add(1)), b);
+                let matched = vreinterpret_u64_u8(vmovn_u16(vandq_u16(left, right)));
+                let mask = vget_lane_u64::<0>(matched);
+                if mask != 0 {
+                    return (i + mask.trailing_zeros() as usize / 8) as i32;
+                }
+                i += 8;
+            }
+        }
+
+        while i < end {
+            if self.get(i) == first && self.get(i + 1) == last {
+                return i as i32;
+            }
+            i += 1;
+        }
+        -1
+    }
+
     unsafe fn find_string(self, pattern: Self, start: usize) -> i32 {
         if pattern.len == 0 {
             return start.min(self.len) as i32;
@@ -206,9 +263,18 @@ impl View {
             return self.find(first, start).map_or(-1, |i| i as i32);
         }
         let last = pattern.get(pattern.len - 1);
+        #[cfg(all(
+            target_arch = "aarch64",
+            target_feature = "neon",
+            target_endian = "little"
+        ))]
+        if pattern.len == 2 {
+            return self.find_pair(first, last, start);
+        }
         // For a leading run ("aaaaab"), anchor on the different suffix
         // instead of repeatedly verifying the same partial match.
-        let anchor = if last != first
+        let anchor = if pattern.len > 2
+            && last != first
             && (pattern.get(1) == first || pattern.get(pattern.len - 2) == first)
         {
             pattern.len - 1
@@ -636,6 +702,52 @@ mod tests {
         unsafe {
             assert_eq!(latin(b"xxxxxxxxxy").find_string(latin(b"xxxxy"), 2), 5);
             assert_eq!(latin(b"abababac").find_string(latin(b"abac"), 2), 4);
+        }
+    }
+
+    #[test]
+    fn pair_search_checks_every_lane_start_and_tail() {
+        for len in 2..=36 {
+            for at in 0..len - 1 {
+                // A rare first unit, a rare second unit and overlapping matches.
+                let mut bytes = vec![0xff; len];
+                bytes[at] = 0;
+                let units: Vec<_> = bytes.iter().copied().map(u16::from).collect();
+                for pair in [[0, 0xff], [0xff, 0], [0xff, 0xff], [0, 0]] {
+                    let pattern = pair.map(u16::from);
+                    for start in 0..=len + 1 {
+                        let expected = bytes
+                            .windows(2)
+                            .enumerate()
+                            .skip(start)
+                            .find(|(_, w)| *w == pair)
+                            .map_or(-1, |(i, _)| i as i32);
+                        for haystack in [latin(&bytes), wide(&units)] {
+                            for needle in [latin(&pair), wide(&pattern)] {
+                                let actual = unsafe { haystack.find_string(needle, start) };
+                                assert_eq!(actual, expected, "{len} {at} {start} {pair:?}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn pair_search_preserves_full_code_units() {
+        let mut units = [0xd800; 34];
+        units[8] = 0xdc00;
+        units[32] = 0xdc00;
+        unsafe {
+            let text = wide(&units);
+            let pair = [0xd800, 0xdc00];
+            assert_eq!(text.find_string(wide(&pair), 0), 7);
+            assert_eq!(text.find_string(wide(&pair), 8), 31);
+            assert_eq!(text.find_string(wide(&pair), 32), -1);
+            assert_eq!(text.find_string(latin(&[0, 0]), 0), -1);
+            assert_eq!(latin(&[0; 34]).find_string(wide(&pair), 0), -1);
+            assert_eq!(text.find_string(wide(&pair), i32::MAX as usize), -1);
         }
     }
 

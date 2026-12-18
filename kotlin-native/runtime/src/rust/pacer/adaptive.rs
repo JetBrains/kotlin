@@ -26,6 +26,15 @@ extern "C" {
 
 const BUSY: i64 = -1;
 
+// The default 90% trigger leaves a tenth of the target for concurrent work.
+// Bring that window up to 2 MiB for bursts, adding at most 25% of the target.
+// Each report uses the same boundary. The heap counter resets for sweep,
+// so this limits reported pressure rather than total bytes allocated.
+fn burst_limit(target: usize) -> usize {
+    let reserve = (target / 4).min((2usize * 1024 * 1024).saturating_sub(target / 10));
+    target.saturating_add(reserve).min(i64::MAX as usize)
+}
+
 #[repr(C)]
 enum Request {
     Manual,
@@ -218,6 +227,23 @@ impl Scheduler {
         unsafe { &*self.config }
     }
 
+    // Called only at or above the target. Recheck on each oversized report
+    // so enabling assists explicitly takes effect even during a collection.
+    fn should_assist(&self, bytes: usize) -> bool {
+        let config = self.config();
+        config.assists_enabled_if(|| {
+            // Read the target from this generation of the pacer. The config
+            // mirror can still refer to the previous collection during reset.
+            // Keep the defaults in sync with GCSchedulerConfig.hpp.
+            self.policy != Policy::Adaptive
+                || !gc::is_concurrent()
+                || bytes >= burst_limit(self.heap.target.load(Relaxed))
+                || config.min.load(Relaxed) != 5 * 1024 * 1024
+                || config.utilization.load(Relaxed) != 0.5f64.to_bits()
+                || config.trigger.load(Relaxed) != 0.9f64.to_bits()
+        })
+    }
+
     fn reset(&self, live: usize, tune: bool) {
         let config = self.config();
         let utilization = if tune {
@@ -393,9 +419,8 @@ pub(crate) fn allocated_bytes(scheduler: &Scheduler, bytes: usize) {
 #[cold]
 #[inline(never)]
 extern "C" fn report_pressure(scheduler: &Scheduler, bytes: usize) {
-    let (pressure, generation) = heap_pressure(&scheduler.heap, bytes, || {
-        scheduler.config().assists_enabled()
-    });
+    let (pressure, generation) =
+        heap_pressure(&scheduler.heap, bytes, || scheduler.should_assist(bytes));
     if pressure != NONE {
         let epoch = scheduler.request(Request::Allocation { bytes, generation });
         if pressure == PAUSE && epoch > 0 {
@@ -498,6 +523,116 @@ mod tests {
             run(&*scheduler, &requests);
             Kotlin_Rust_schedulerDestroy(scheduler);
         }
+    }
+
+    const MIB: usize = 1024 * 1024;
+
+    fn default_heap() -> Config {
+        let config = config();
+        config.target.store((10 * MIB) as i64, Relaxed);
+        config.min.store((5 * MIB) as i64, Relaxed);
+        config
+    }
+
+    #[test]
+    fn cms_starts_at_the_same_trigger_and_bounds_a_burst_across_reports() {
+        let config = default_heap();
+        with_scheduler(&config, |scheduler, requests| {
+            allocated_bytes(scheduler, 9 * MIB - 1);
+            assert_eq!(requests.load(Relaxed), 0);
+            for bytes in (9 * MIB..11 * MIB).step_by(8192) {
+                allocated_bytes(scheduler, bytes);
+                assert_eq!(requests.load(Relaxed), 1);
+                assert_eq!(assists::pending(&scheduler.assists), 0);
+            }
+            assert_eq!(config.target.load(Relaxed), (10 * MIB) as i64);
+            allocated_bytes(scheduler, 11 * MIB);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            assert_eq!(requests.load(Relaxed), 1);
+            scheduler.finish(1, MIB);
+
+            // A smaller heap gets the relative limit, with no carry-over.
+            let limit = 5 * MIB + 5 * MIB / 4;
+            allocated_bytes(scheduler, limit - 1);
+            assert_eq!(requests.load(Relaxed), 2);
+            assert_eq!(assists::pending(&scheduler.assists), 0);
+            allocated_bytes(scheduler, limit);
+            assert_eq!(assists::pending(&scheduler.assists), 2);
+            scheduler.finish(2, 10 * MIB);
+
+            // At 20 MiB the original trigger already leaves enough space.
+            allocated_bytes(scheduler, 20 * MIB);
+            assert_eq!(assists::pending(&scheduler.assists), 3);
+            scheduler.finish(3, MIB);
+        });
+    }
+
+    #[test]
+    fn one_large_report_can_request_collection_and_assists_together() {
+        assert_eq!(burst_limit(i64::MAX as usize - 1), i64::MAX as usize - 1);
+        with_scheduler(&default_heap(), |scheduler, requests| {
+            allocated_bytes(scheduler, 13 * MIB);
+            assert_eq!(requests.load(Relaxed), 1);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            scheduler.finish(1, MIB);
+        });
+    }
+
+    #[test]
+    fn explicit_assists_take_effect_inside_the_reserve() {
+        let config = default_heap();
+        with_scheduler(&config, |scheduler, requests| {
+            allocated_bytes(scheduler, 10 * MIB);
+            assert_eq!(requests.load(Relaxed), 1);
+            assert_eq!(assists::pending(&scheduler.assists), 0);
+            config.assists.store(1, Relaxed);
+            allocated_bytes(scheduler, 10 * MIB + 8192);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            scheduler.finish(1, MIB);
+            config.assists.store(2, Relaxed);
+            allocated_bytes(scheduler, usize::MAX);
+            assert_eq!(requests.load(Relaxed), 2);
+            assert_eq!(assists::pending(&scheduler.assists), 0);
+            scheduler.finish(2, MIB);
+        });
+    }
+
+    #[test]
+    fn overflow_uses_the_published_target_and_one_assist_override() {
+        let config = default_heap();
+        with_scheduler(&config, |scheduler, _| {
+            // Model a published pacer with a stale copy in the tuning API.
+            config.target.store((5 * MIB) as i64, Relaxed);
+            assert!(!scheduler.should_assist(10 * MIB));
+            assert!(scheduler.should_assist(11 * MIB));
+            config.assists.store(2, Relaxed);
+            assert!(!config.assists_enabled_if(|| unreachable!()));
+            assert!(!scheduler.should_assist(11 * MIB));
+            config.assists.store(1, Relaxed);
+            assert!(config.assists_enabled_if(|| unreachable!()));
+            assert!(scheduler.should_assist(10 * MIB));
+        });
+    }
+
+    #[test]
+    fn custom_heap_settings_and_aggressive_policy_keep_the_strict_limit() {
+        let config = default_heap();
+        with_scheduler(&config, |scheduler, _| {
+            let target = 10 * MIB;
+            config.trigger.store(0.8f64.to_bits(), Relaxed);
+            assert!(scheduler.should_assist(target));
+            config.trigger.store(0.9f64.to_bits(), Relaxed);
+            config.utilization.store(0.6f64.to_bits(), Relaxed);
+            assert!(scheduler.should_assist(target));
+            config.utilization.store(0.5f64.to_bits(), Relaxed);
+            config.min.store(0, Relaxed);
+            assert!(scheduler.should_assist(target));
+        });
+        with_policy(2, &default_heap(), |scheduler, _| {
+            allocated_bytes(scheduler, 10 * MIB);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            scheduler.finish(1, MIB);
+        });
     }
 
     #[test]

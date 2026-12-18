@@ -32,12 +32,18 @@ const _: () = {
 
 impl Config {
     pub(super) fn assists_enabled(&self) -> bool {
+        self.assists_enabled_if(|| true)
+    }
+
+    // Sample the override once. A concurrent change from default to disabled
+    // must never look like an explicit request to pause.
+    pub(super) fn assists_enabled_if(&self, default: impl FnOnce() -> bool) -> bool {
         match self.assists.load(SeqCst) {
             1 => true,
             2 => false,
             // A fixed or capped target can be smaller than the live set.
             // Pausing on every allocation in that case would prevent progress.
-            _ => self.auto_tune.load(SeqCst) && self.max.load(SeqCst) == i64::MAX,
+            _ => self.auto_tune.load(SeqCst) && self.max.load(SeqCst) == i64::MAX && default(),
         }
     }
 }

@@ -186,9 +186,29 @@ A late completion for an evicted epoch cannot update a newer collection.
 
 The [adaptive scheduler](pacer/adaptive.rs) checks one atomic threshold
 on the common allocation path. The slow path coalesces automatic requests
-and raises the trigger to the hard limit after a soft-limit request.
+and raises the trigger to the heap target after a soft-limit request.
 Generation checks reject reports overtaken by a heap target update.
 An explicit request can reserve the next epoch while sweeping is in progress.
+
+With the default autotuned adaptive CMS policy, the soft trigger stays at
+90% of the target. If the remaining 10% gives the collector less than
+2 MiB of headroom, the scheduler fills that gap by delaying the wait
+threshold by at most one quarter of the target. For a 10 MiB target,
+collection starts at 9 MiB and waits begin at 11 MiB. Targets of 20 MiB
+or more need no extra space.
+This threshold applies to the reported allocation counter. The heap resets
+that counter before sweep and adds survivors back afterwards. Actual peak
+memory and the next live-set estimate can therefore grow during a burst.
+
+The opt-in Rust runtime changes the meaning of the default
+`GC.pauseOnTargetHeapOverflow`. Its getter still returns true when waits
+are enabled. Assigning true explicitly enforces the nominal target immediately,
+even if the getter already returned true. Assigning false disables the waits.
+Fixed or capped heaps, nondefault trigger, utilization or minimum settings,
+and other policies keep their original behavior.
+See the [iPhone investigation](../../tests/rust/ios/PROFILING.md)
+for the distinction between these waits and collector pauses.
+
 Under hard pressure, [mutator assists](pacer/assists.rs) park participating
 threads in native state. The collector waits only for enrolled threads to
 acknowledge completion. A waiter for a later epoch re-enrolls before unlocking.
@@ -352,6 +372,11 @@ after changing compiler versions or adding destructors.
 * The other Rust modules implement arrays, strings and encodings, integer formatting,
   boxing, math, Unicode regex lookups, type checks, interface dispatch and native
   memory operations.
+  For a two-code-unit substring, [string search](strings.rs) compares both
+  positions together on little-endian ARM64 with NEON. Each iteration checks
+  16 Latin-1 or eight UTF-16 candidate positions, followed by a scalar tail.
+  The second vector load stays within the string even on the last block.
+  Other targets search from the first unit for two-unit patterns.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
 and [gc/rust](../gc/rust) connect Rust to the shared runtime. Shared modules
@@ -365,6 +390,13 @@ Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rus
 layouts and compiler-generated metadata.
 
 ## Test and measure
+
+The [fast host benchmarks](../../tests/rust/bench/README.md) exercise feed
+search, substring scans and allocation bursts. Keep a previous executable
+to compare two Rust builds against C++ on the same inputs.
+The [type-ahead results](../../tests/rust/bench/RESULTS.md) cover the
+adaptive scheduler and two-unit search changes, including the remaining
+memory spikes under sustained 8 KiB allocations on macOS.
 
 With the host modules enabled, `:kotlin-native:runtime:hostRuntimeTests` also runs the
 Rust tests. For a focused run on Apple silicon, use the following commands after
