@@ -8,24 +8,25 @@ package org.jetbrains.kotlin.maven;
 import org.apache.maven.AbstractMavenLifecycleParticipant;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.model.Dependency;
+import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.PluginExecution;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.logging.LogEnabled;
 import org.codehaus.plexus.logging.Logger;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 import java.util.stream.Stream;
 
 public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipant implements LogEnabled {
     private static final String KOTLIN_MAVEN_PLUGIN_GROUP_ID = "org.jetbrains.kotlin";
     private static final String KOTLIN_MAVEN_PLUGIN_ARTIFACT_ID = "kotlin-maven-plugin";
+    private static final String KOTLINX_GROUP_ID = "org.jetbrains.kotlinx";
     private static final String KOTLIN_STDLIB_ARTIFACT_ID = "kotlin-stdlib";
     private static final String SMART_DEFAULTS_ENABLED_PROPERTY = "kotlin.smart.defaults.enabled";
     private static final String COMPILE_GOAL = "compile";
@@ -55,6 +56,7 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
                 configureSmartDefaults(project, kotlinMavenPlugin);
             }
             declareBuiltinCompilerPluginDependencies(project, kotlinMavenPlugin);
+            addSerializationFormatDependencies(project, kotlinMavenPlugin);
         }
     }
 
@@ -73,6 +75,106 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
     private static Stream<String> compilerPluginNames(Object configuration) {
         Xpp3Dom compilerPlugins = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("compilerPlugins") : null;
         return compilerPlugins == null ? Stream.empty() : Arrays.stream(compilerPlugins.getChildren()).map(Xpp3Dom::getValue);
+    }
+
+    /**
+     * Adds the artifacts of the formats requested through the plugin-level {@code <serialization><formats>}
+     * configuration to the project dependencies: with the configured {@code <artifactVersion>}, or with the
+     * version {@code <dependencyManagement>} assigns to the artifact, or not at all when the artifact is
+     * already declared. Reports a warning when a format has no version source.
+     */
+    private void addSerializationFormatDependencies(MavenProject project, Plugin kotlinMavenPlugin) {
+        if (!KotlinCompilerPlugin.isCompilerPluginDependencyInjectionEnabled(project)) return;
+
+        Map<String, String> formatVersions = serializationFormatVersions(kotlinMavenPlugin.getConfiguration());
+        if (formatVersions.isEmpty()) return;
+
+        for (Map.Entry<String, String> format : formatVersions.entrySet()) {
+            String name = format.getKey();
+            String artifactId = CompilerPluginSettings.SerializationSettings.Format.SUPPORTED_FORMATS.get(name);
+            if (artifactId == null) {
+                if (logger != null) {
+                    logger.warn("Unknown kotlinx.serialization format '" + name + "' in <serialization><formats>; supported formats: "
+                                + CompilerPluginSettings.SerializationSettings.Format.SUPPORTED_FORMATS.keySet());
+                }
+                continue;
+            }
+
+            if (hasDependency(project, artifactId)) continue;
+
+            String version = format.getValue();
+            boolean versionFromDependencyManagement = false;
+            if (version == null) {
+                String managedVersion = managedVersion(project, artifactId);
+                if (managedVersion == null) {
+                    if (logger != null) {
+                        logger.warn("No version for the kotlinx.serialization '" + name + "' format; specify <artifactVersion>,"
+                                    + " declare " + KOTLINX_GROUP_ID + ":" + artifactId + " as a dependency, or import the"
+                                    + " " + KOTLINX_GROUP_ID + ":"
+                                    + CompilerPluginSettings.SerializationSettings.PLUGIN_BOM_ARTIFACT_ID + " BOM in <dependencyManagement>");
+                    }
+                    continue;
+                }
+                // A versionless dependency would be rejected by the lifecycle dependency resolution: dependency
+                // management is not re-applied to dependencies added after model building.
+                version = managedVersion;
+                versionFromDependencyManagement = true;
+            }
+
+            Dependency dependency = new Dependency();
+            dependency.setGroupId(KOTLINX_GROUP_ID);
+            dependency.setArtifactId(artifactId);
+            dependency.setVersion(version);
+            dependency.setScope("compile");
+            project.getDependencies().add(dependency);
+            if (logger != null) {
+                logger.info("Added " + KOTLINX_GROUP_ID + ":" + artifactId + ", version " + version
+                            + (versionFromDependencyManagement ? " (from <dependencyManagement>)" : ""));
+            }
+        }
+    }
+
+    static Map<String, String> serializationFormatVersions(Object configuration) {
+        Xpp3Dom serialization = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("serialization") : null;
+        if (serialization == null) return Collections.emptyMap();
+
+        Xpp3Dom formats = serialization.getChild("formats");
+        if (formats == null) return Collections.emptyMap();
+
+        Map<String, String> formatVersions = new LinkedHashMap<>();
+        for (Xpp3Dom format : formats.getChildren("format")) {
+            Xpp3Dom name = format.getChild("name");
+            if (name == null || name.getValue() == null || name.getValue().trim().isEmpty()) continue;
+
+            Xpp3Dom artifactVersion = format.getChild("artifactVersion");
+            formatVersions.putIfAbsent(
+                    name.getValue(),
+                    artifactVersion == null ? null : artifactVersion.getValue()
+            );
+        }
+        return formatVersions;
+    }
+
+    private static boolean hasDependency(MavenProject project, String artifactId) {
+        return project.getDependencies().stream().anyMatch(dependency ->
+                KOTLINX_GROUP_ID.equals(dependency.getGroupId()) && artifactId.equals(dependency.getArtifactId())
+        );
+    }
+
+    /**
+     * The version {@code <dependencyManagement>} assigns to the artifact, or {@code null} when not managed.
+     */
+    @Nullable
+    private static String managedVersion(MavenProject project, String artifactId) {
+        DependencyManagement dependencyManagement = project.getDependencyManagement();
+        if (dependencyManagement == null) return null;
+
+        for (Dependency managed : dependencyManagement.getDependencies()) {
+            if (KOTLINX_GROUP_ID.equals(managed.getGroupId()) && artifactId.equals(managed.getArtifactId())) {
+                return managed.getVersion();
+            }
+        }
+        return null;
     }
 
     private boolean isSmartDefaultsEnabled(MavenProject project) {
