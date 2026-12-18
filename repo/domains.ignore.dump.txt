@@ -137,7 +137,7 @@ ignored:
  - libraries/tools/abi-validation/kgp-integration-tests/README.md
  - libraries/tools/analysis-api-based-klib-reader/ReadMe.md
  - libraries/tools/binary-compatibility-validator/ReadMe.md
- - libraries/tools/gradle/android-test-fixes/Readme.md
+ - build-tools/gradle/tests/android-test-fixes/Readme.md
  - libraries/tools/gradle/documentation/Readme.md
  - libraries/tools/gradle/fus-statistics-gradle-plugin/ReadMe.md
  - libraries/tools/gradle/gradle-warnings-detector/Readme.md
