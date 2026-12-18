@@ -1,0 +1,81 @@
+/*
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+ */
+
+package org.jetbrains.kotlin.ir
+
+/**
+ * Experiment-only registry of IR element classes ("kinds") that lowering skip conditions ask about.
+ *
+ * Every registered class gets one bit. The mask of an element is the union of the bits of all registered classes
+ * it is an instance of, so a registered abstract class such as [org.jetbrains.kotlin.ir.declarations.IrFunction]
+ * covers all its implementations, including lazy and hand-written ones.
+ *
+ * While [trackingThread] is set, every element constructed on that thread adds its mask to [created],
+ * and is appended to [pending] if its mask intersects [bufferedKinds].
+ */
+object IrElementKinds {
+    private val registered = ArrayList<Class<*>>()
+
+    @Volatile
+    private var masks = newMasks()
+
+    @JvmField
+    @Volatile
+    var trackingThread: Thread? = null
+
+    @JvmField
+    var created: Long = 0L
+
+    @JvmField
+    var bufferedKinds: Long = 0L
+
+    @JvmField
+    val pending: ArrayList<IrElement> = ArrayList()
+
+    /** Number of elements constructed on [trackingThread] while tracking was on. */
+    @JvmField
+    var createdCount: Long = 0L
+
+    @Synchronized
+    fun register(kind: Class<out IrElement>): Long {
+        var index = registered.indexOf(kind)
+        if (index < 0) {
+            check(registered.size < 64) { "Too many IR element kinds" }
+            index = registered.size
+            registered.add(kind)
+            // Masks computed before this registration do not have the new bit.
+            masks = newMasks()
+        }
+        return 1L shl index
+    }
+
+    fun maskOf(element: IrElement): Long = masks.get(element.javaClass)
+
+    @Synchronized
+    fun describe(mask: Long): String =
+        registered.withIndex().filter { mask and (1L shl it.index) != 0L }.joinToString { it.value.simpleName }
+
+    internal fun recordCreation(element: IrElementBase) {
+        if (Thread.currentThread() === trackingThread) {
+            val mask = masks.get(element.javaClass)
+            created = created or mask
+            if (mask and bufferedKinds != 0L) pending.add(element)
+            createdCount++
+        }
+    }
+
+    private fun newMasks(): ClassValue<Long> = object : ClassValue<Long>() {
+        override fun computeValue(type: Class<*>): Long = computeMask(type)
+    }
+
+    @Synchronized
+    private fun computeMask(type: Class<*>): Long {
+        var mask = 0L
+        for (index in registered.indices) {
+            if (registered[index].isAssignableFrom(type)) mask = mask or (1L shl index)
+        }
+        return mask
+    }
+}

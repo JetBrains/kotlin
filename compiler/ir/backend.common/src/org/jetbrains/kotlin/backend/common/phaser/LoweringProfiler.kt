@@ -45,6 +45,7 @@ object LoweringProfiler {
     fun entry(name: String): Entry = entries.getOrPut(name) { Entry(name) }
 
     fun count(name: String, delta: Long) {
+        if (!enabled) return
         counters[name] = (counters[name] ?: 0L) + delta
     }
 
