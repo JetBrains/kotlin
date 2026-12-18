@@ -74,6 +74,10 @@ allocate and mutate the graph during marking and sweeping.
    [Object sweeping](heap/sweep.rs) builds separate regular and main-thread
    finalizer lists. An object needed by a pending finalizer retains its body.
    The collector sweeps extra metadata last, after all ordinary objects.
+   This ordering lets the collector compute the lowest detached metadata
+   page address before sweeping. An unmarked object's header below that
+   bound cannot refer to metadata. All other candidates still get the
+   full check. This shortcut depends on the address layout for speed only.
 
 Use `-Xbinary=gc=stwms` for the alternative stop-the-world collector. It keeps
 mutators suspended for the entire collection and skips the concurrent barriers.
@@ -391,6 +395,11 @@ after changing compiler versions or adding destructors.
 
 * [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages for
   slots up to 2 KiB. Slots through 128 bytes use exact eight-byte classes.
+  The four rounded classes per doubling have four additional exact fits
+  for 128, 256, 512 and 1,024 byte array payloads with 24 bytes of overhead.
+  This costs 32 bytes per mutator and 64 bytes per heap for page pointers.
+  Using all four new classes can leave four more partially filled pages
+  per thread. See the [allocation benchmarks](../../tests/rust/bench/ALLOCATION.md).
   Sweeping visits contiguous occupied slots up to the next hole and
   coalesces adjacent free space. A mutator clears a recycled run on refill.
   String creation uses the same array allocation and publication path as

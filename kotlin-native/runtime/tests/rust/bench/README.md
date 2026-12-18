@@ -1,5 +1,10 @@
 # Fast host feedback for the iPhone feed
 
+The [allocation suite](ALLOCATION.md) compares throughput, process CPU,
+peak memory and automatic GC across three runtime builds. See the
+[results and replay instructions](ALLOCATION_RESULTS.md) for measurements
+using seven workloads and two additional array sizes.
+
 The [worker and string benchmarks](APPLICATIONS.md) compare the current
 Rust build with its predecessor and C++ on iPhone and Mac. They include
 the catalog and tile workloads, the search cutoff experiment and a replay
@@ -164,11 +169,12 @@ excluding worker creation, warmup, result validation and shutdown. An epoch
 count of zero is expected in short runs. CSV timings and RSS follow the same
 conventions as `--app`.
 
-`--futures`, `--handoff`, `--threads` and `--transfer` report process CPU from
+`--stress`, `--app`, `--futures`, `--handoff`, `--threads` and `--transfer`
+report process CPU from
 `wait4` (user plus system time across all threads). This includes startup,
 warmup, validation and shutdown. It can exceed elapsed time when threads run
 in parallel. The console uses milliseconds. New CSVs append `cpu_ns` after
-`rss_mib`. Older future results omit this field and remain comparable on
+`rss_mib`. Earlier results without this field remain comparable on
 the other metrics.
 
 ## Worker handoffs on macOS

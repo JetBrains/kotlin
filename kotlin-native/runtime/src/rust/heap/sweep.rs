@@ -168,13 +168,38 @@ impl SweepStats {
     }
 }
 
+// The final pause detached both lists. Until sweep_extra, every metadata
+// cell installed on a dead object lies on one of these pages. A mutator
+// installing metadata after resumption can only target a live or new object.
+// The collector owns this list, even as the mutators allocate fresh pages.
+unsafe fn metadata_lower_bound(heap: &Heap) -> usize {
+    let mut lower = usize::MAX;
+    let mut page = heap.detached[1].load(Acquire);
+    while !page.is_null() {
+        lower = lower.min(page.addr());
+        page = (*page).next;
+    }
+    lower
+}
+
 pub(crate) unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
     let mut result = SweepStats::default();
+    let lower = metadata_lower_bound(heap);
     let mut batch = KeptStats::default();
     super::sweep(
         heap,
         false,
-        |slot, marked| result.visit(slot, marked, on_main),
+        |slot, marked| {
+            // Direct TypeInfo pointers often fall below the metadata pages.
+            // Only compare addresses here. A possible match still takes the
+            // acquire load and full metadata check in visit, in any layout.
+            let header = slot.add(WORD).cast::<AtomicPtr<u8>>();
+            if !marked && (*header).load(Relaxed).addr() < lower {
+                result.swept += 1;
+                return false;
+            }
+            result.visit(slot, marked, on_main)
+        },
         Some(&mut batch),
     );
     result.kept += batch.count;
@@ -227,7 +252,10 @@ pub(crate) unsafe fn sweep_extra(heap: &Heap) -> SweepStats {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::heap::{allocate, create, create_mutator, destroy, destroy_mutator, prepare};
+    use crate::heap::{
+        allocate, create, create_mutator, destroy, destroy_mutator, objects::new_object, prepare,
+        reset_mutator, PAGE_BYTES,
+    };
     use crate::ArrayHeader;
 
     extern "C" fn ignore(_: usize) {}
@@ -236,6 +264,87 @@ mod tests {
         let mut info: TypeInfo = unsafe { core::mem::zeroed() };
         info.instance_size = size;
         info
+    }
+
+    #[test]
+    fn pending_finalizers_survive_across_metadata_pages() {
+        unsafe {
+            let raw = create(ignore);
+            let heap = &*raw;
+            let thread = create_mutator(heap);
+            let mut plain = info(16);
+            plain.type_info = &plain;
+            let mut ty = info(16);
+            ty.type_info = &ty;
+            ty.flags = HAS_FINALIZER;
+            // Mix direct and indirect headers on the same ordinary pages.
+            let n = (PAGE_BYTES / (WORD + EXTRA_SIZE) + 1) as u64;
+            for _ in 0..n {
+                new_object(&mut *thread, &plain);
+                new_object(&mut *thread, &ty);
+            }
+            destroy_mutator(thread);
+            prepare(heap);
+            let first = heap.detached[1].load(Acquire);
+            let second = (*first).next;
+            assert!(!second.is_null());
+            assert_eq!(metadata_lower_bound(heap), first.addr().min(second.addr()));
+            let batch = sweep_heap(heap, false);
+            assert_eq!((batch.kept, batch.swept, batch.extra_marks), (n, n, n));
+            let mut cell = batch.regular.head;
+            assert_eq!(batch.into_queues().count(), n);
+            assert_eq!(sweep_extra(heap).kept, n);
+
+            prepare(heap);
+            let pending = sweep_heap(heap, false);
+            assert_eq!((pending.kept, pending.swept), (n, 0));
+            assert_eq!(pending.into_queues().count(), 0);
+            assert_eq!(sweep_extra(heap).kept, n);
+            while !cell.is_null() {
+                let next = cell.cast::<KRef>().read();
+                finalize(cell);
+                cell = next;
+            }
+            prepare(heap);
+            assert_eq!(sweep_heap(heap, false).swept, n);
+            assert_eq!(sweep_extra(heap).swept, n);
+            destroy(raw);
+        }
+    }
+
+    #[test]
+    fn metadata_installed_after_detach_is_handled_next_epoch() {
+        unsafe {
+            let raw = create(ignore);
+            let heap = &*raw;
+            let thread = create_mutator(heap);
+            let mut ty = info(144);
+            ty.type_info = &ty;
+            let obj = new_object(&mut *thread, &ty);
+            crate::gc::link(obj).store(crate::gc::ALLOCATED, Relaxed);
+            reset_mutator(&mut *thread);
+            prepare(heap);
+
+            // Simulate a resumed mutator attaching metadata to a marked body
+            // before the collector walks the detached pages.
+            let cell = allocate(&mut *thread, WORD + EXTRA_SIZE, true);
+            let meta = cell.add(WORD);
+            meta.cast::<*const TypeInfo>().write(&ty);
+            weak_or_base(meta).store(obj, Relaxed);
+            AtomicPtr::from_ptr(obj.cast()).store(meta, Release);
+            destroy_mutator(thread);
+            assert_eq!(metadata_lower_bound(heap), usize::MAX);
+            let batch = sweep_heap(heap, false);
+            assert_eq!((batch.kept, batch.bytes), (1, 152));
+            assert_eq!(sweep_extra(heap).kept, 0);
+
+            prepare(heap);
+            let batch = sweep_heap(heap, false);
+            assert_eq!(batch.regular.head, cell);
+            assert_eq!(sweep_extra(heap).kept, 1);
+            finalize(cell);
+            destroy(raw);
+        }
     }
 
     #[test]

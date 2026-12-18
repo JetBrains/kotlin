@@ -36,7 +36,7 @@ const PAGE_BYTES: usize = 16 * 1024;
 const REPORT_BYTES: usize = 8 * 1024;
 const MAX_EXACT: usize = 128;
 const MAX_SMALL: usize = 2048;
-const EXTRA: usize = 32;
+const EXTRA: usize = FIRST_ROUNDED + ROUNDED_SIZES.len();
 // Group large objects by payload size. A power-of-two array and its
 // collector word and header fit in the same class. Larger allocations
 // still use a single exact-sized page.
@@ -108,17 +108,63 @@ impl Mutator {
 
 const _: () = assert!(size_of::<usize>() == 8 && size_of::<Run>() == 16);
 
-// Exact 8-byte classes up to 128 bytes, then four classes per doubling.
-// The out-of-line path also uses this mapping for rounded small slots.
-#[inline]
+// Keep the existing four classes per doubling and add exact fits for
+// arrays with power-of-two payloads. The header and GC word otherwise
+// push e.g. a 512-byte buffer from 512 to 640 bytes instead of 536.
+const FIRST_ROUNDED: usize = MAX_EXACT / 8;
+const ROUNDED_SIZES: &[usize] = &[
+    128 + OVERHEAD,
+    160,
+    192,
+    224,
+    256,
+    256 + OVERHEAD,
+    320,
+    384,
+    448,
+    512,
+    512 + OVERHEAD,
+    640,
+    768,
+    896,
+    1024,
+    1024 + OVERHEAD,
+    1280,
+    1536,
+    1792,
+    2048,
+];
+
+// One halfword per word-sized request. The low six bits hold the class
+// and the remaining bits the capacity in words. Short strings and
+// objects use the exact classes directly without accessing this table.
+const ROUNDED_LOOKUP: [u16; (MAX_SMALL - MAX_EXACT) / 8] = {
+    let mut entries = [0; (MAX_SMALL - MAX_EXACT) / 8];
+    let mut i = 0;
+    let mut k = 0;
+    while i < entries.len() {
+        let bytes = MAX_EXACT + (i + 1) * 8;
+        if bytes > ROUNDED_SIZES[k] {
+            k += 1;
+        }
+        let stride = ROUNDED_SIZES[k];
+        let class = FIRST_ROUNDED + k;
+        assert!(stride >= bytes && stride % 8 == 0);
+        assert!(stride <= (u16::MAX as usize >> 3) && class < 64);
+        entries[i] = ((stride << 3) | class) as u16;
+        i += 1;
+    }
+    entries
+};
+
+#[inline(always)]
 fn small_class(bytes: usize) -> (usize, usize) {
     if bytes <= MAX_EXACT {
         let class = (bytes - 1) / 8;
         (class, (class + 1) * 8)
     } else {
-        let shift = (usize::BITS - 3 - (bytes - 1).leading_zeros()) as usize;
-        let bucket = (bytes - 1) >> shift; // 4..=7
-        (16 + (shift - 5) * 4 + bucket - 4, (bucket + 1) << shift)
+        let pair = ROUNDED_LOOKUP[(bytes - MAX_EXACT - 1) / 8] as usize;
+        (pair & 63, (pair >> 3) & !7)
     }
 }
 
@@ -351,14 +397,9 @@ fn report(heap: &Heap, pending: &mut usize) {
     (heap.notify)(allocated);
 }
 
-// Keep size rounding off the inlined path. In particular a dynamic length
-// must not make every short array compute a logarithmic size class.
+// Do not inline the large size calculation into ordinary object allocation.
 #[inline(never)]
-unsafe fn allocate_larger(mutator: &mut Mutator, bytes: usize) -> *mut u8 {
-    if bytes <= MAX_SMALL {
-        let (class, stride) = small_class(bytes);
-        return allocate_in_class::<false>(mutator, class, stride, bytes);
-    }
+unsafe fn allocate_large(mutator: &mut Mutator, bytes: usize) -> *mut u8 {
     let (class, stride) = if bytes <= MAX_SLAB {
         slab_class(bytes)
     } else {
@@ -412,10 +453,10 @@ pub(crate) unsafe fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) 
             abort();
         }
         (EXTRA, bytes)
-    } else if bytes <= MAX_EXACT {
+    } else if bytes <= MAX_SMALL {
         small_class(bytes)
     } else {
-        return allocate_larger(mutator, bytes);
+        return allocate_large(mutator, bytes);
     };
     allocate_in_class::<false>(mutator, class, stride, bytes)
 }
@@ -739,6 +780,21 @@ mod tests {
             previous = (class, stride);
         }
         assert_eq!(previous, (EXTRA - 1, MAX_SMALL));
+    }
+
+    #[test]
+    fn rounded_lookup_keeps_old_classes_and_fits_power_of_two_payloads() {
+        // Check the packed lookup at every byte, including both ends of
+        // every bin. Derive the expected capacity independently of ROUNDED_SIZES.
+        for bytes in MAX_EXACT + 1..=MAX_SMALL {
+            let shift = usize::BITS - 3 - (bytes - 1).leading_zeros();
+            let step = 1 << shift;
+            let old = bytes.next_multiple_of(step);
+            let array = (bytes - OVERHEAD).next_power_of_two() + OVERHEAD;
+            let (class, stride) = small_class(bytes);
+            assert_eq!(stride, old.min(array));
+            assert_eq!(ROUNDED_SIZES[class - FIRST_ROUNDED], stride);
+        }
     }
 
     #[test]

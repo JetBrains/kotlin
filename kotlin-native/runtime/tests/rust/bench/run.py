@@ -78,7 +78,6 @@ def main():
         parser.error("--csv must name a new file")
 
     scenario = args.app or args.futures or args.handoff or args.threads or args.transfer
-    report_cpu = bool(args.futures or args.handoff or args.threads or args.transfer)
     phases = ("dispatch", "return") if args.handoff == "split" else ()
     if (args.stress or scenario) and sys.platform != "darwin":
         parser.error("--stress, --app, --futures, --handoff, --threads and --transfer use macOS peak RSS units")
@@ -136,7 +135,7 @@ def main():
     metrics = ["p50", "p95", "p99"] + (["p999"] if args.stress else []) + ["max"]
     if args.csv:
         phase_keys = [phase + "_" + metric for phase in phases for metric in metrics + ["active"]]
-        if report_cpu:
+        if arguments:
             columns += ["cpu_ns"] + [key + "_ns" for key in phase_keys]
         # Keep I/O out of the measured launches. Preserve order to support
         # paired comparisons and inspection of individual memory outliers.
@@ -150,10 +149,10 @@ def main():
                         extra = []
                         if scenario:
                             extra = [row["active"], row["rss"]]
-                            if report_cpu:
-                                extra += [row["cpu"]] + [row[key] for key in phase_keys]
                         elif args.stress:
                             extra = arguments + [row["mibps"], row["rss"]]
+                        if arguments:
+                            extra += [row["cpu"]] + [row[key] for key in phase_keys]
                         writer.writerow([2026 + i, position, name, case, row["samples"], row["checksum"], row["epochs"]] +
                                         [row[key] for key in metrics] + extra)
     if args.stress:
@@ -161,10 +160,10 @@ def main():
     extra_header = ""
     if scenario:
         extra_header = " active ms   RSS MiB"
-        if report_cpu:
-            extra_header += "    CPU ms"
     elif args.stress:
         extra_header = "     MiB/s   RSS MiB"
+    if arguments:
+        extra_header += "    CPU ms"
     print("case          runtime   samples" + "".join("{:>10}".format(key) for key in metrics) +
           "   epochs" + extra_header)
     for case in cases:
@@ -179,8 +178,7 @@ def main():
                 else:
                     extra = "{:10.1f}".format(median(row["mibps"] for row in samples))
                 extra += "{:10.1f}".format(median(row["rss"] for row in samples))
-                if report_cpu:
-                    extra += "{:10.2f}".format(median(row["cpu"] for row in samples) / 1e6)
+                extra += "{:10.2f}".format(median(row["cpu"] for row in samples) / 1e6)
             print("{:13} {:8} {:8}".format(case, name, samples[0]["samples"]) +
                   "".join("{:10.2f}".format(us) for us in durations) + "{:>9}".format(epochs) + extra)
             for phase in phases:
