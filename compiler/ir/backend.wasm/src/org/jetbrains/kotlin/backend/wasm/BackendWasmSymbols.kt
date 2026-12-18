@@ -190,6 +190,7 @@ class BackendWasmSymbols(
 
     val boxIntrinsic: IrSimpleFunctionSymbol by CallableIds.boxIntrinsic.functionSymbol()
     val unboxIntrinsic: IrSimpleFunctionSymbol by CallableIds.unboxIntrinsic.functionSymbol()
+    val initializeConstantBoxCaches: IrSimpleFunctionSymbol by CallableIds.initializeConstantBoxCaches.functionSymbol()
 
     val createString by CallableIds.createString.functionSymbol()
 
@@ -555,6 +556,7 @@ private object CallableIds {
 
     val boxIntrinsic = "boxIntrinsic".wasmCallableId
     val unboxIntrinsic = "unboxIntrinsic".wasmCallableId
+    val initializeConstantBoxCaches = "initializeConstantBoxCaches".wasmCallableId
 
     val getWasmAbiVersion = "getWasmAbiVersion".wasmCallableId
     val wasmTypeId = "wasmTypeId".wasmCallableId
