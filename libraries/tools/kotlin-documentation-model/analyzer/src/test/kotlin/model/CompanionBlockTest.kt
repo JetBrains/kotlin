@@ -2,11 +2,8 @@
  * Copyright 2014-2024 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license.
  */
 
-@file:OptIn(ExperimentalDokkaApi::class)
-
 package model
 
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.IsCompanion
 import org.jetbrains.dokka.model.DClass
@@ -50,7 +47,7 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
                 val unit = functions.firstOrNull { it.name == "unit" }
                     .assertNotNull("companion-block function 'unit'")
                 unit.extra[IsCompanion].assertNotNull("CompanionBlockMember on 'unit'")
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) unit.dri.callable?.isCompanion, "DRI for 'unit' should be marked isStatic=true")
+                assertEquals(true, unit.dri.callable?.isCompanion, "DRI for 'unit' should be marked isStatic=true")
             }
         }
     }
@@ -75,8 +72,8 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
 
                 zero.extra[IsCompanion].assertNotNull("CompanionBlockMember on 'Zero'")
                 dimensions.extra[IsCompanion].assertNotNull("CompanionBlockMember on 'Dimensions'")
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) zero.dri.callable?.isCompanion)
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) dimensions.dri.callable?.isCompanion)
+                assertEquals(true, zero.dri.callable?.isCompanion)
+                assertEquals(true, dimensions.dri.callable?.isCompanion)
             }
         }
     }
@@ -101,9 +98,9 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
                     .assertNotNull("instance property 'name'")
 
                 assertEquals(null, length.extra[IsCompanion])
-                assertEquals(false, @OptIn(ExperimentalDokkaApi::class) length.dri.callable?.isCompanion)
+                assertEquals(false, length.dri.callable?.isCompanion)
                 assertEquals(null, name.extra[IsCompanion])
-                assertEquals(false, @OptIn(ExperimentalDokkaApi::class) name.dri.callable?.isCompanion)
+                assertEquals(false, name.dri.callable?.isCompanion)
             }
         }
     }
@@ -128,8 +125,8 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
                 val instance = foos.single { it.extra[IsCompanion] == null }
                 val companion = foos.single { it.extra[IsCompanion] != null }
 
-                assertEquals(false, @OptIn(ExperimentalDokkaApi::class) instance.dri.callable?.isCompanion)
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) companion.dri.callable?.isCompanion)
+                assertEquals(false, instance.dri.callable?.isCompanion)
+                assertEquals(true, companion.dri.callable?.isCompanion)
                 assertTrue(
                     instance.dri.callable?.signature() != companion.dri.callable?.signature(),
                     "Callable signatures must differ between instance and companion-block members"
@@ -158,8 +155,8 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
 
                 values.extra[IsCompanion].assertNotNull("CompanionBlockMember on 'values'")
                 valueOf.extra[IsCompanion].assertNotNull("CompanionBlockMember on 'valueOf'")
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) values.dri.callable?.isCompanion)
-                assertEquals(true, @OptIn(ExperimentalDokkaApi::class) valueOf.dri.callable?.isCompanion)
+                assertEquals(true, values.dri.callable?.isCompanion)
+                assertEquals(true, valueOf.dri.callable?.isCompanion)
             }
         }
     }
@@ -250,8 +247,8 @@ class CompanionBlockTest : AbstractModelTest("/src/main/kotlin/companions/Test.k
             val nameExt = pkg.properties.firstOrNull { it.name == "name" }
                 .assertNotNull("plain extension property 'name'")
 
-            assertEquals(null, @OptIn(ExperimentalDokkaApi::class) length.extra[IsCompanion])
-            assertEquals(null, @OptIn(ExperimentalDokkaApi::class) nameExt.extra[IsCompanion])
+            assertEquals(null, length.extra[IsCompanion])
+            assertEquals(null, nameExt.extra[IsCompanion])
         }
     }
 

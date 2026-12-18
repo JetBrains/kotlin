@@ -5,9 +5,6 @@
 package org.jetbrains.dokka.analysis.kotlin.symbols.translators
 
 import com.intellij.psi.PsiMethod
-import org.jetbrains.dokka.ExperimentalDokkaApi
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getDRIFromFunction
-import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getDRIFromVariable
 import org.jetbrains.dokka.links.*
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaSession
@@ -126,7 +123,7 @@ internal fun getDRIFromContextParameter(symbol: KaContextParameterSymbol): DRI {
         is KaVariableSymbol -> getDRIFromVariable(callable)
         is KaFunctionSymbol -> getDRIFromFunction(callable)
     }
-    return callableDri.copy(target = @OptIn(ExperimentalDokkaApi::class) PointingToContextParameters(index))
+    return callableDri.copy(target = PointingToContextParameters(index))
 }
 
 /**

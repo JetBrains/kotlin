@@ -4,7 +4,6 @@
 
 package org.jetbrains.dokka.model
 
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.doc.DocumentationNode
@@ -86,7 +85,6 @@ internal interface WithGenerics {
     val generics: List<DTypeParameter>
 }
 
-@ExperimentalDokkaApi
 internal interface WithContextParameters {
     val contextParameters: List<DParameter>
 }
@@ -103,7 +101,6 @@ internal interface WithIsExpectActual {
     val isExpectActual: Boolean
 }
 
-@OptIn(ExperimentalDokkaApi::class)
 internal interface Callable : WithVisibility, WithContextParameters, WithType, WithAbstraction, WithSources, WithIsExpectActual {
     val receiver: DParameter?
 }
@@ -394,7 +391,6 @@ internal data class DFunction(
     override val sourceSets: Set<DokkaSourceSet>,
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DFunction> = PropertyContainer.empty(),
-    @property:ExperimentalDokkaApi
     override val contextParameters: List<DParameter> = emptyList(),
 ) : Documentable(), Callable, WithGenerics, WithExtraProperties<DFunction> {
 
@@ -471,7 +467,7 @@ internal data class DFunction(
     )
 
     override val children: List<Documentable>
-        get() = parameters + @OptIn(ExperimentalDokkaApi::class) contextParameters
+        get() = parameters + contextParameters
 
     override fun withNewExtras(newExtras: PropertyContainer<DFunction>): DFunction = copy(extra = newExtras)
 }
@@ -703,7 +699,6 @@ internal data class DProperty(
     override val generics: List<DTypeParameter>,
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DProperty> = PropertyContainer.empty(),
-    @property:ExperimentalDokkaApi
     override val contextParameters: List<DParameter> = emptyList()
 ) : Documentable(), Callable, WithExtraProperties<DProperty>, WithGenerics {
 
@@ -869,7 +864,6 @@ internal data class FunctionalTypeConstructor(
     val isExtensionFunction: Boolean = false,
     val isSuspendable: Boolean = false,
     override val extra: PropertyContainer<FunctionalTypeConstructor> = PropertyContainer.empty(),
-    @property:ExperimentalDokkaApi
     val contextParametersCount: Int = 0,
     /** The names of value parameters, e.g. `name` in `(name: String) -> Unit`; `null` for unnamed ones. */
     val valueParameterNames: List<String?>
