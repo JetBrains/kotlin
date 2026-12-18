@@ -36,31 +36,29 @@ import org.jetbrains.kotlin.analysis.api.types.KaClassType
 import org.jetbrains.kotlin.analysis.api.types.KaStandardTypeClassIds
 import org.jetbrains.kotlin.analysis.api.types.classId
 import org.jetbrains.kotlin.analysis.api.types.fullyExpandedType
+import org.jetbrains.kotlin.analysis.decompiler.psi.BuiltinsVirtualFileProvider
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSdkModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSourceModule
-import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.CliVirtualFileFinderFactory
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCliJavaFileManagerImpl
 import org.jetbrains.kotlin.cli.jvm.index.JavaRootRegistry
 import org.jetbrains.kotlin.cli.jvm.modules.CliJavaModuleFinder
 import org.jetbrains.kotlin.cli.jvm.modules.JavaModuleGraph
+import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.light.classes.symbol.withMultiplatformLightClassSupport
 import org.jetbrains.kotlin.load.kotlin.VirtualFileFinderFactory
-import org.jetbrains.kotlin.name.CallableId
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.platform.CommonPlatforms
 import org.jetbrains.kotlin.platform.TargetPlatform
 import org.jetbrains.kotlin.platform.js.JsPlatforms
 import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.findDescendantOfType
+import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.storage.LockBasedStorageManager
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.jetbrains.kotlin.test.testFramework.runWriteAction
@@ -899,6 +897,80 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         requireIsInstance<KaNotUnderContentRootModule>(contextModule)
         Assertions.assertNull(contextModule.file)
         assertEquals(CommonPlatforms.defaultCommonPlatform, contextModule.targetPlatform)
+    }
+
+    /**
+     * A built-in declaration should belong to the built-ins module of the use-site module's platform, because the use-site session
+     * resolves built-ins from that module. The built-ins module is currently always created for the platform of `buildKtModuleProvider`,
+     * though. Without a use-site module, the platform of `buildKtModuleProvider` is used.
+     */
+    @Test
+    fun testBuiltinsModulePlatform() {
+        val jsModule = buildJsModuleWithJvmDefaultPlatform()
+        val intPsi = findBuiltinsIntPsi(jsModule)
+
+        val useSiteBuiltinsModule = intPsi.kaModule(useSiteModule = jsModule)
+        requireIsInstance<KaBuiltinsModule>(useSiteBuiltinsModule)
+        assertEquals(JvmPlatforms.defaultJvmPlatform, useSiteBuiltinsModule.targetPlatform)
+
+        val defaultBuiltinsModule = intPsi.kaModule(useSiteModule = null)
+        requireIsInstance<KaBuiltinsModule>(defaultBuiltinsModule)
+        assertEquals(JvmPlatforms.defaultJvmPlatform, defaultBuiltinsModule.targetPlatform)
+    }
+
+    /**
+     * The symbol of a built-in declaration's PSI should come from the built-ins module which the use-site session resolves built-ins
+     * from. Because the PSI currently belongs to the built-ins module of the session builder's default platform, its symbol comes from
+     * that module instead.
+     */
+    @Test
+    fun testBuiltinsSymbolFromPsi() {
+        val jsModule = buildJsModuleWithJvmDefaultPlatform()
+        val intPsi = findBuiltinsIntPsi(jsModule)
+
+        analyze(jsModule) {
+            val resolvedModule = findClass(StandardClassIds.Int)?.containingModule ?: error("Cannot find `kotlin.Int`")
+            requireIsInstance<KaBuiltinsModule>(resolvedModule)
+            assertEquals(JsPlatforms.defaultJsPlatform, resolvedModule.targetPlatform)
+
+            val psiModule = intPsi.classSymbol?.containingModule ?: error("Cannot find the symbol of the `kotlin.Int` PSI")
+            requireIsInstance<KaBuiltinsModule>(psiModule)
+            assertEquals(JvmPlatforms.defaultJvmPlatform, psiModule.targetPlatform)
+        }
+    }
+
+    /**
+     * Builds a session with a single JS source module without a stdlib, so that built-ins are resolved from the built-ins module. The
+     * platform of `buildKtModuleProvider` is the JVM.
+     */
+    private fun buildJsModuleWithJvmDefaultPlatform(): KaSourceModule {
+        lateinit var jsModule: KaSourceModule
+        buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                platform = JvmPlatforms.defaultJvmPlatform
+                jsModule = addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath("builtinsModule"))
+                        platform = JsPlatforms.defaultJsPlatform
+                        moduleName = "main"
+                    }
+                )
+            }
+        }
+        return jsModule
+    }
+
+    /**
+     * Finds `kotlin.Int` in the decompiled built-ins file. The built-in symbols of the Standalone API have no PSI, as they are deserialized
+     * without stubs.
+     */
+    @OptIn(KtPlatformInterface::class)
+    private fun findBuiltinsIntPsi(module: KaModule): KtClassOrObject {
+        val builtinsFileName = BuiltInSerializerProtocol.getBuiltInsFileName(StandardClassIds.BASE_KOTLIN_PACKAGE)
+        val builtinsVirtualFile = BuiltinsVirtualFileProvider.getInstance().getBuiltinVirtualFiles().single { it.name == builtinsFileName }
+        val builtinsFile = PsiManager.getInstance(module.project).findFile(builtinsVirtualFile) as KtFile
+        val intName = StandardClassIds.Int.shortClassName.asString()
+        return builtinsFile.declarations.filterIsInstance<KtClassOrObject>().single { it.name == intName }
     }
 
     /**
