@@ -24,6 +24,24 @@ internal object KotlinJvmCompilerOptionsHelper {
         args.allowNoSourceFiles = true
     }
 
+    @OptIn(org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument::class)
+    internal fun fillBtaCompilerArguments(
+        from: org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions,
+        builder: org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpJvmCompilerArgumentsBuilder,
+    ) {
+        org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptionsHelper.fillBtaCompilerArguments(from, builder)
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.JAVA_PARAMETERS] = from.javaParameters.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.JVM_DEFAULT] = from.jvmDefault.orNull?.compilerArgument?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmDefaultMode.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.JVM_TARGET] = from.jvmTarget.get().target.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.MODULE_NAME] = from.moduleName.orNull
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.NO_JDK] = from.noJdk.get()
+
+        // Arguments with always default values when used from build tools
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.NO_STDLIB] = true
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.NO_REFLECT] = true
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JvmCompilerArguments.X_ALLOW_NO_SOURCE_FILES] = true
+    }
+
     internal fun syncOptionsAsConvention(
         from: org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions,
         into: org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions,

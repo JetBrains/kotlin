@@ -24,6 +24,24 @@ internal object KotlinJsCompilerOptionsHelper {
         args.useEsClasses = from.useEsClasses.orNull
     }
 
+    @OptIn(org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument::class)
+    internal fun fillBtaCompilerArguments(
+        from: org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions,
+        builder: org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpJsLinkingArgumentsBuilder,
+    ) {
+        org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptionsHelper.fillBtaCompilerArguments(from, builder)
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.X_FRIEND_MODULES_DISABLED] = from.friendModulesDisabled.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.MAIN] = from.main.get().mode.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.JsMainCallMode.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerLinkingArguments.MODULE_KIND] = from.moduleKind.orNull?.kind?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.JsModuleKind.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments.IR_OUTPUT_NAME] = from.moduleName.orNull
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.SOURCE_MAP] = from.sourceMap.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.SOURCE_MAP_EMBED_SOURCES] = from.sourceMapEmbedSources.orNull?.mode?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.SourceMapEmbedSources.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.SOURCE_MAP_NAMES_POLICY] = from.sourceMapNamesPolicy.orNull?.policy?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.SourceMapNamesPolicy.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmCompilerLinkingArguments.SOURCE_MAP_PREFIX] = from.sourceMapPrefix.orNull
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerLinkingArguments.TARGET] = from.target.get().let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.JsEcmaVersion.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerLinkingArguments.X_ES_CLASSES] = from.useEsClasses.orNull
+    }
+
     internal fun syncOptionsAsConvention(
         from: org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions,
         into: org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptions,

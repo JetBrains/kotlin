@@ -18,6 +18,17 @@ internal object KotlinCommonCompilerOptionsHelper {
         args.progressiveMode = from.progressiveMode.get()
     }
 
+    internal fun fillBtaCompilerArguments(
+        from: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions,
+        builder: org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpCommonCompilerArgumentsBuilder,
+    ) {
+        org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptionsHelper.fillBtaCompilerArguments(from, builder)
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.API_VERSION] = from.apiVersion.orNull?.version?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.LANGUAGE_VERSION] = from.languageVersion.orNull?.version?.let { value -> org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion.entries.single { it.stringValue == value } }
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.OPT_IN] = from.optIn.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.PROGRESSIVE] = from.progressiveMode.get()
+    }
+
     internal fun syncOptionsAsConvention(
         from: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions,
         into: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions,

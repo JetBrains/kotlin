@@ -21,6 +21,7 @@ import java.io.File
 import kotlin.reflect.KClass
 import kotlin.reflect.full.allSupertypes
 import kotlin.reflect.full.withNullability
+import kotlin.reflect.typeOf
 
 private val freeCompilerArgument = KotlinCompilerArgument(
     name = "freeCompilerArgs",
@@ -199,7 +200,8 @@ private fun generateKotlinCommonToolOptionsImpl(
             commonToolCompilerArgsImplFqName,
             null,
             k2CommonToolCompilerArgumentsFqName,
-            generatedOptions
+            generatedOptions,
+            BtaBuilderLevel.TOOL,
         )
     }
 
@@ -268,7 +270,8 @@ private fun generateKotlinCommonOptionsImpl(
             commonCompilerHelperFqName,
             commonToolCompilerHelperName,
             k2CommonCompilerArgumentsFqName,
-            commonCompilerOptions
+            commonCompilerOptions,
+            BtaBuilderLevel.COMMON,
         )
     }
 
@@ -336,7 +339,8 @@ private fun generateKotlinJvmOptionsImpl(
             jvmCompilerOptionsHelperFqName,
             commonCompilerHelperName,
             k2JvmCompilerArgumentsFqName,
-            jvmOptions
+            jvmOptions,
+            BtaBuilderLevel.JVM,
         )
     }
 }
@@ -402,7 +406,8 @@ private fun generateKotlinJsOptionsImpl(
             jsCompilerOptionsHelperFqName,
             commonCompilerHelperName,
             k2JsCompilerArgumentsFqName,
-            jsOptions
+            jsOptions,
+            BtaBuilderLevel.JS_LINKING,
         )
     }
 }
@@ -527,7 +532,8 @@ private fun generateMultiplatformCommonOptionsImpl(
             metadataCompilerHelperFqName,
             commonCompilerHelper,
             k2metadataCompilerArgumentsFqName,
-            multiplatformCommonOptions
+            multiplatformCommonOptions,
+            BtaBuilderLevel.METADATA,
         )
     }
 }
@@ -690,11 +696,18 @@ private fun Printer.generateImpl(
     }
 }
 
+/**
+ * @param btaBuilderLevel the KGP builder of the Build Tools API arguments filled by the generated 'fillBtaCompilerArguments'.
+ * Null if the options are not synchronized with the Build Tools API arguments:
+ * Native has no BTA builder in KGP yet.
+ * The parent helper must have 'fillBtaCompilerArguments' when [btaBuilderLevel] is set.
+ */
 private fun Printer.generateCompilerOptionsHelper(
     helperName: FqName,
     parentHelperName: FqName?,
     argsType: FqName,
     options: GeneratedOptions,
+    btaBuilderLevel: BtaBuilderLevel? = null,
 ) {
     val modifiers = "internal object"
     val type: FqName = options.optionsName
@@ -732,6 +745,11 @@ private fun Printer.generateCompilerOptionsHelper(
         }
         println("}")
 
+        if (btaBuilderLevel != null) {
+            println()
+            generateBtaFillFunction(parentHelperName, options, btaBuilderLevel, helperName)
+        }
+
         println()
         println("internal fun syncOptionsAsConvention(")
         withIndent {
@@ -764,6 +782,102 @@ private fun Printer.generateCompilerOptionsHelper(
             }
         }
         println("}")
+    }
+}
+
+private const val FREE_COMPILER_ARGS_OPTION_NAME = "freeCompilerArgs"
+
+private fun Printer.generateBtaFillFunction(
+    parentHelperName: FqName?,
+    options: GeneratedOptions,
+    builderLevel: BtaBuilderLevel,
+    helperName: FqName,
+) {
+    // Resolving all assignments first: it validates the options before anything is printed
+    val assignments = options.properties.mapNotNull { property ->
+        with(options.level) {
+            if (property.gradleDeprecatedOptionOrNull()?.level == DeprecationLevel.HIDDEN) return@mapNotNull null
+            // 'freeCompilerArgs' has no BTA key: the KGP builders cannot parse command line arguments,
+            // so they are passed to the compiler separately.
+            if (property.name == FREE_COMPILER_ARGS_OPTION_NAME) return@mapNotNull null
+            val assignment = property.btaAssignment(builderLevel)
+            assignment to "builder[${assignment.key.qualifiedName}] = ${property.btaValueExpression(assignment.conversion)}"
+        }
+    }
+    val additionalAssignments = additionalJvmBtaAssignments(helperName, builderLevel)
+
+    if ((assignments.map { it.first } + additionalAssignments).any { it.key.isExperimental }) {
+        println("@OptIn($BTA_EXPERIMENTAL_ARGUMENT_ANNOTATION::class)")
+    }
+    println("internal fun fillBtaCompilerArguments(")
+    withIndent {
+        println("from: ${options.optionsName},")
+        println("builder: ${builderLevel.builderType},")
+    }
+    println(") {")
+    withIndent {
+        if (parentHelperName != null) println("$parentHelperName.fillBtaCompilerArguments(from, builder)")
+        assignments.forEach { println(it.second) }
+        if (additionalAssignments.isNotEmpty()) {
+            println()
+            println("// Arguments with always default values when used from build tools")
+            additionalAssignments.forEach { println("builder[${it.key.qualifiedName}] = true") }
+        }
+    }
+    println("}")
+}
+
+context(_: KotlinCompilerArgumentsLevel)
+private fun KotlinCompilerArgument.btaAssignment(builderLevel: BtaBuilderLevel): BtaAssignment {
+    val values = gradleValues
+    val valueType = values.type.withNullability(false)
+    val valueClass = valueType.classifier as? KClass<*>
+    val stringValues = when {
+        valueClass?.java?.isEnum == true -> gradleEnumStringValues(
+            valueClass.java,
+            accessor = values.toArgumentConverter?.substringAfterLast('.')
+                ?: error("Enum Gradle option '$gradleName' has no converter to a string value"),
+        )
+        // Strings with a fixed set of values are enums in BTA
+        valueClass == String::class && values.possibleValues != null -> values.possibleValues.map { it.removeSurrounding("\"") }
+        else -> null
+    }
+    return resolveBtaAssignment(
+        description = "Gradle option '$gradleName' (compiler argument '$name')",
+        argumentName = name,
+        keyOwners = builderLevel.keyOwners,
+        gradleType = valueType,
+        gradleNullable = gradleDefaultValue == "null",
+        gradleStringValues = stringValues,
+    )
+}
+
+context(_: KotlinCompilerArgumentsLevel)
+private fun KotlinCompilerArgument.btaValueExpression(conversion: BtaValueConversion): String {
+    val getter = if (gradleDefaultValue == "null") ".orNull" else ".get()"
+    val gradleValue = "from.$gradleName$getter"
+    return when (conversion) {
+        BtaValueConversion.Direct -> gradleValue
+        is BtaValueConversion.ByStringValue -> {
+            val toString = gradleValues.toArgumentConverter?.substringAfter("this") ?: ""
+            val let = if (gradleDefaultValue == "null") "?.let" else ".let"
+            "$gradleValue$toString$let { value -> ${conversion.btaEnumType}.entries.single { it.stringValue == value } }"
+        }
+    }
+}
+
+private fun additionalJvmBtaAssignments(helperName: FqName, builderLevel: BtaBuilderLevel): List<BtaAssignment> {
+    // Same arguments as in 'addAdditionalJvmArgs'
+    if (helperName.shortName().toString() != "KotlinJvmCompilerOptions$IMPLEMENTATION_HELPERS_SUFFIX") return emptyList()
+    return listOf("no-stdlib", "no-reflect", "Xallow-no-source-files").map { argumentName ->
+        resolveBtaAssignment(
+            description = "Always set JVM argument '$argumentName'",
+            argumentName = argumentName,
+            keyOwners = builderLevel.keyOwners,
+            gradleType = typeOf<Boolean>(),
+            gradleNullable = false,
+            gradleStringValues = null,
+        )
     }
 }
 

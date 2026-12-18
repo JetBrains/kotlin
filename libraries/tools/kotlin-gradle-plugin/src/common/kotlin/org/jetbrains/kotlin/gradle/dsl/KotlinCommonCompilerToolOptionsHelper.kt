@@ -18,6 +18,16 @@ internal object KotlinCommonCompilerToolOptionsHelper {
         args.freeArgs += from.freeCompilerArgs.get()
     }
 
+    internal fun fillBtaCompilerArguments(
+        from: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptions,
+        builder: org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpCommonToolArgumentsBuilder,
+    ) {
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments.WERROR] = from.allWarningsAsErrors.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments.WEXTRA] = from.extraWarnings.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments.NOWARN] = from.suppressWarnings.get()
+        builder[org.jetbrains.kotlin.buildtools.api.arguments.CommonToolArguments.VERBOSE] = from.verbose.get()
+    }
+
     internal fun syncOptionsAsConvention(
         from: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptions,
         into: org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerToolOptions,

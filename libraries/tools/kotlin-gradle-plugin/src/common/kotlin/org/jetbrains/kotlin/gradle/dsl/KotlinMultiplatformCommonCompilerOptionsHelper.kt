@@ -14,6 +14,13 @@ internal object KotlinMultiplatformCommonCompilerOptionsHelper {
         org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptionsHelper.fillCompilerArguments(from, args)
     }
 
+    internal fun fillBtaCompilerArguments(
+        from: org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptions,
+        builder: org.jetbrains.kotlin.compilerRunner.btapi.arguments.KgpMetadataArgumentsBuilder,
+    ) {
+        org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptionsHelper.fillBtaCompilerArguments(from, builder)
+    }
+
     internal fun syncOptionsAsConvention(
         from: org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptions,
         into: org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptions,
