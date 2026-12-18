@@ -141,7 +141,8 @@ class JvmIrCodegenFactory(
         irModuleFragment.files.removeIf { it.isBytecodeGenerationSuppressed }
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
-        for (phase in jvmLoweringPhases) {
+        val phases = if (evaluatorData == null) jvmLoweringPhases else jvmEvaluatorLoweringPhases
+        for (phase in phases) {
             engine.runPhase(phase, irModuleFragment)
         }
 
