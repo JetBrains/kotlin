@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
 import org.jetbrains.kotlin.fir.declarations.FirProperty
-import org.jetbrains.kotlin.fir.declarations.utils.isNativeObject
+import org.jetbrains.kotlin.fir.declarations.utils.isEffectivelyExternal
 
 /**
  * Reports a top-level 'var' that is imported from a JS module and therefore cannot be written to.
@@ -38,7 +38,7 @@ abstract class FirWebCommonVarInJsModuleFileChecker : FirPropertyChecker(MppChec
     override fun check(declaration: FirProperty) {
         if (!declaration.isVar || !context.isTopLevel) return
         // A non-external declaration is already covered by NON_EXTERNAL_DECLARATION_IN_INAPPROPRIATE_FILE.
-        if (!declaration.symbol.isNativeObject(context.session)) return
+        if (!declaration.symbol.isEffectivelyExternal(context.session)) return
         if (!isNonWritableModuleImport(declaration)) return
 
         reporter.reportOn(declaration.source, FirWebCommonErrors.JS_MODULE_PROHIBITED_ON_VAR_IN_MODULE_FILE, message)

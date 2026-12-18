@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2023 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.fir.expressions.impl.FirSingleExpressionBlock
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.references.toResolvedPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
-import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.isMarkedOrFlexiblyNullable
@@ -42,8 +41,6 @@ import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 abstract class FirWebCommonExternalChecker(
     private val allowCompanionInInterface: Boolean
 ) : FirBasicDeclarationChecker(MppCheckerKind.Common) {
-    abstract fun isNativeOrEffectivelyExternal(symbol: FirBasedSymbol<*>, session: FirSession): Boolean
-
     context(context: CheckerContext, reporter: DiagnosticReporter)
     abstract fun reportExternalEnum(declaration: FirDeclaration)
 
@@ -52,11 +49,9 @@ abstract class FirWebCommonExternalChecker(
 
     abstract fun isDefinedExternallyCallableId(callableId: CallableId?): Boolean
 
-    abstract fun hasExternalLikeAnnotations(declaration: FirDeclaration, session: FirSession): Boolean
-
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
-        if (!isNativeOrEffectivelyExternal(declaration.symbol, context.session)) return
+        if (!declaration.symbol.isEffectivelyExternal(context.session)) return
 
         if (!context.isTopLevel) {
             if (declaration !is FirPropertyAccessor && declaration.isDirectlyExternal(context.session)) {
@@ -183,7 +178,7 @@ abstract class FirWebCommonExternalChecker(
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun FirDeclaration.checkDelegation() {
-        if (this !is FirMemberDeclaration || !isNativeOrEffectivelyExternal(symbol, context.session)) return
+        if (this !is FirMemberDeclaration || !symbol.isEffectivelyExternal(context.session)) return
 
         if (this is FirClass) {
             primaryConstructorIfAny(context.session)?.let {
@@ -236,7 +231,7 @@ abstract class FirWebCommonExternalChecker(
         // source kind is checked, otherwise this function
         // may return true for a primary constructor of an external class
         if (this is FirDefaultPropertyAccessor || this.source?.kind !is KtRealSourceElementKind) return false
-        return hasModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) || hasExternalLikeAnnotations(this, session)
+        return hasModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER)
     }
 
     private fun FirDeclaration.isPrivateMemberOfExternalClass(session: FirSession): Boolean {
@@ -245,7 +240,7 @@ abstract class FirWebCommonExternalChecker(
         if (this !is FirMemberDeclaration || visibility != Visibilities.Private) return false
 
         val containingDeclaration = getContainingClassSymbol() ?: return false
-        return isNativeOrEffectivelyExternal(containingDeclaration, session)
+        return containingDeclaration.isEffectivelyExternal(session)
     }
 
     private fun FirDeclaration.isNonAbstractMemberIfInterface(): Boolean {

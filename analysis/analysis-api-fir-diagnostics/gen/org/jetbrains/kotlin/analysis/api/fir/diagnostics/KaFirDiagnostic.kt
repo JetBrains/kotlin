@@ -2003,13 +2003,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface JsNameProhibitedForNamedNative : KaFirDiagnostic<KtElement> {
-        override val diagnosticClass: KClass<JsNameProhibitedForNamedNative>
-            get() = JsNameProhibitedForNamedNative::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface JsNameOnPrimaryConstructorProhibited : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<JsNameOnPrimaryConstructorProhibited>
             get() = JsNameOnPrimaryConstructorProhibited::class
