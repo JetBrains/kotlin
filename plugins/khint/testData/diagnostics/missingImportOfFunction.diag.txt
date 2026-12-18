@@ -1,0 +1,3 @@
+/main.kt:9:5: error: Hint: add 'import harbor.tools.highTide'.
+
+/main.kt:9:5: error: Unresolved reference 'highTide'.

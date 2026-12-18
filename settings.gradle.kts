@@ -377,6 +377,7 @@ project(":gradle:generators").projectDir = File("$rootDir/libraries/tools/gradle
 
 include(
     ":kotlin-script-runtime",
+    ":plugins:khint",
     ":plugins:plugin-sandbox",
     ":plugins:plugin-sandbox:plugin-annotations",
     ":plugins:plugin-sandbox:plugin-sandbox-ic-test",

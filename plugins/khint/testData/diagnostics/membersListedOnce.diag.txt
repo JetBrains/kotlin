@@ -1,0 +1,5 @@
+/main.kt:21:10: error: Hint: members of 'Ship': 'fun dock(berth: Int)', 'fun leave()', 'val name: String'. Extension 'fun load(tons: Int)' needs 'import harbor.ext.load'.
+
+/main.kt:21:10: error: Unresolved reference 'moor' on receiver of type 'Ship'.
+
+/main.kt:22:10: error: Unresolved reference 'unload' on receiver of type 'Ship'.

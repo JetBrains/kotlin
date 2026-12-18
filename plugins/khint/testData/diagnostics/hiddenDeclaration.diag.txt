@@ -1,0 +1,3 @@
+/main.kt:14:10: error: Hint: 'moor' is deprecated and hidden. Use 'Ship.dock' from 'harbor.ext' instead.
+
+/main.kt:14:10: error: Unresolved reference 'moor' on receiver of type 'Ship'.

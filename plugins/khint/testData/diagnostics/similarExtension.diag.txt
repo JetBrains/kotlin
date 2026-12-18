@@ -1,0 +1,7 @@
+/similarExtension.kt:5:11: error: Hint: similar members of 'List<String>': 'fun first(): T', 'fun first(predicate: (T) -> Boolean): T'.
+
+/similarExtension.kt:5:11: error: Unresolved reference 'frist' on receiver of type 'List<String>'.
+
+/similarExtension.kt:6:11: error: Hint: similar members of 'List<String>': 'fun joinToString(separator: CharSequence = ..., prefix: CharSequence = ..., postfix: CharSequence = ..., limit: Int = ..., truncated: CharSequence = ..., transform: ((T) -> CharSequence)? = ...): String'.
+
+/similarExtension.kt:6:11: error: Unresolved reference 'jointToString' on receiver of type 'List<String>'.

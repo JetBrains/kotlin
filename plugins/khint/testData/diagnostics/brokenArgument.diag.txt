@@ -1,0 +1,3 @@
+/brokenArgument.kt:9:18: error: Hint: similar members of 'Cart': 'fun addItem(name: String)'.
+
+/brokenArgument.kt:9:18: error: Unresolved reference 'addItems' on receiver of type 'Cart'.

@@ -1,0 +1,7 @@
+/similarMember.kt:10:10: error: Hint: similar members of 'Cart': 'fun addItem(name: String, quantity: Int)'.
+
+/similarMember.kt:10:10: error: Unresolved reference 'addItems' on receiver of type 'Cart'.
+
+/similarMember.kt:11:10: error: Hint: similar members of 'Cart': 'val total: Int'.
+
+/similarMember.kt:11:10: error: Unresolved reference 'totl' on receiver of type 'Cart'.

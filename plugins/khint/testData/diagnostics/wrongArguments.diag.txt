@@ -1,0 +1,11 @@
+/wrongArguments.kt:11:11: error: Hint: declared as 'fun assign(ship: String, hours: Int = ...)'.
+
+/wrongArguments.kt:11:18: error: Expression '7' of type 'Int' does not conform to value parameter 'ship' of type 'String'.
+
+/wrongArguments.kt:12:5: error: None of the following candidates is applicable for expression 'measure("long")':
+
+fun measure(length: Int): Int:
+  Expression '"long"' of type 'String' does not conform to value parameter 'length' of type 'Int'.
+
+fun measure(length: Double): Double:
+  Expression '"long"' of type 'String' does not conform to value parameter 'length' of type 'Double'.

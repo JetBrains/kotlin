@@ -1,0 +1,7 @@
+/main.kt:8:17: error: Hint: add 'import harbor.Pilot'.
+
+/main.kt:8:17: error: Unresolved reference 'Pilot'.
+
+/main.kt:9:19: error: Hint: add 'import java.util.concurrent.atomic.AtomicInteger'.
+
+/main.kt:9:19: error: Unresolved reference 'AtomicInteger'.

@@ -1,0 +1,7 @@
+/importFromAnotherPackage.kt:2:36: error: Hint: add 'import java.util.concurrent.ConcurrentHashMap'.
+
+/importFromAnotherPackage.kt:2:36: error: Unresolved reference 'ConcurrentHashMap'.
+
+/importFromAnotherPackage.kt:3:36: error: Hint: 'java.util.concurrent' declares 'java.util.concurrent.atomic.AtomicInteger', 'java.util.concurrent.atomic.AtomicLong', 'java.util.concurrent.atomic.AtomicBoolean', 'java.util.concurrent.atomic.AtomicLongArray', 'java.util.concurrent.atomic.AtomicReference', 'java.util.concurrent.atomic.AtomicIntegerArray' and 16 more.
+
+/importFromAnotherPackage.kt:3:36: error: Unresolved reference 'AtomicCounter'.
