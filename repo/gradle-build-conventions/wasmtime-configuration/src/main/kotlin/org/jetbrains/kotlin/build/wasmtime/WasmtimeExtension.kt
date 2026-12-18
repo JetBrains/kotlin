@@ -7,6 +7,7 @@
 
 package org.jetbrains.kotlin.build.wasmtime
 
+import addLazyStringSystemProperty
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
@@ -35,13 +36,6 @@ abstract class WasmtimeExtension(
             dependsOn(project.wasmtimeSetupTaskProvider)
         }
 
-        val wasmtimeExecutablePath = wasmtimeExecutablePath
-
-        inputs.property("propertyName", "wasm.engine.path.Wasmtime")
-        inputs.property("destinationPath", wasmtimeExecutablePath)
-
-        doFirst {
-            systemProperty("wasm.engine.path.Wasmtime", wasmtimeExecutablePath.get())
-        }
+        addLazyStringSystemProperty(wasmtimeExecutablePath, "wasm.engine.path.Wasmtime")
     }
 }
