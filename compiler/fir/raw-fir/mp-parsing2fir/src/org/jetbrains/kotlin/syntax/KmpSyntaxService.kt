@@ -21,9 +21,9 @@ import org.jetbrains.kotlin.syntax.KmpTreeUtils.selector
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 /** Must not depend on the IntelliJ platform. */
-object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
-    override fun KtSourceElement.unwrap(): KmpSourceElement {
-        return this as? KmpSourceElement ?: unwrapError(this)
+object KmpSyntaxService : SyntaxService<AbstractKmpSourceElement>() {
+    override fun KtSourceElement.unwrap(): AbstractKmpSourceElement {
+        return this as? AbstractKmpSourceElement ?: unwrapError(this)
     }
 
     override val SyntaxId.name: String
@@ -33,7 +33,7 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         depth: Int,
         reverse: Boolean,
         isTargetType: SyntaxIdPredicate,
-        processChild: (KmpSourceElement) -> Boolean,
+        processChild: (AbstractKmpSourceElement) -> Boolean,
     ) {
         val (node, tree) = unwrap()
         forEachChildMatching(
@@ -46,22 +46,15 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
     }
 
     override fun KtSourceElement.extractModifierList(): SourceModifierList? {
-        val (node, tree, startOffset) = unwrap()
+        val (node, tree) = unwrap()
         val modifierListNode = tree.findChildByType(node, KotlinSyntaxElementTypes.MODIFIER_LIST) ?: return null
-        // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
-        val offsetDelta = startOffset - tree.getStartOffset(node)
         val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
         for (node in tree.getChildren(modifierListNode)) {
             when (val tokenType = tree.getType(node)) {
                 in KotlinSyntaxElementTypes.MODIFIERS -> modifiers += SourceModifier(
                     tokenType.syntaxId,
-                    KmpSourceElement(
-                        node,
-                        tree,
-                        startOffset = tree.getStartOffset(node) + offsetDelta,
-                        endOffset = tree.getEndOffset(node) + offsetDelta,
-                    ),
+                    KmpSourceElement(node, tree),
                 )
                 KotlinSyntaxElementTypes.ANNOTATION_ENTRY -> annotationSources += KmpSourceElement(node, tree)
             }
@@ -72,7 +65,7 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
     /**
      * Invokes [process] for the modifier keywords of the element in source order until it returns `false`.
      */
-    private inline fun KmpSourceElement.forEachModifierNode(process: (modifier: LightNode, tokenId: SyntaxId) -> Boolean) {
+    private inline fun AbstractKmpSourceElement.forEachModifierNode(process: (modifier: LightNode, tokenId: SyntaxId) -> Boolean) {
         val modifierListNode = tree.getModifierList(node) ?: return
         val children = tree.getChildren(modifierListNode)
         for (index in children.indices) {
@@ -80,17 +73,6 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
             val tokenType = tree.getType(child)
             if (tokenType in KotlinSyntaxElementTypes.MODIFIERS && !process(child, tokenType.syntaxId)) return
         }
-    }
-
-    private fun KmpSourceElement.modifierSource(modifier: LightNode): KmpSourceElement {
-        // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
-        val offsetDelta = startOffset - tree.getStartOffset(node)
-        return KmpSourceElement(
-            modifier,
-            tree,
-            startOffset = tree.getStartOffset(modifier) + offsetDelta,
-            endOffset = tree.getEndOffset(modifier) + offsetDelta,
-        )
     }
 
     override fun KtSourceElement.hasExplicitModifier(tokenId: SyntaxId): Boolean {
@@ -109,23 +91,23 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return false
     }
 
-    override fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): KmpSourceElement? {
+    override fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): AbstractKmpSourceElement? {
         val source = unwrap()
         source.forEachModifierNode { modifier, modifierId ->
-            if (modifierId == tokenId) return source.modifierSource(modifier)
+            if (modifierId == tokenId) return KmpSourceElement(modifier, source.tree)
             true
         }
         return null
     }
 
-    override fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<KmpSourceElement>) {
+    override fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<AbstractKmpSourceElement>) {
         val source = unwrap()
         source.forEachModifierNode { modifier, modifierId ->
-            process.process(modifierId, source.modifierSource(modifier))
+            process.process(modifierId, KmpSourceElement(modifier, source.tree))
         }
     }
 
-    override fun KtSourceElement.findContextParameterListSources(): List<KmpSourceElement> {
+    override fun KtSourceElement.findContextParameterListSources(): List<AbstractKmpSourceElement> {
         val (node, tree) = unwrap()
         return tree.findChildByType(node, KotlinSyntaxElementTypes.MODIFIER_LIST)
             ?.let { tree.getChildrenByType(it, KotlinSyntaxElementTypes.CONTEXT_PARAMETER_LIST) }
@@ -133,7 +115,7 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
             .orEmpty()
     }
 
-    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): KmpSourceElement? {
+    override fun KtSourceElement.findFunctionTypeContextParameterListSource(): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
 
         fun findContextParameterList(node: LightNode): LightNode? {
@@ -149,51 +131,40 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return findContextParameterList(node)?.let { KmpSourceElement(it, tree) }
     }
 
-    override fun KtSourceElement.findDefaultValueSource(): KmpSourceElement? {
-        val (node, tree, startOffset) = unwrap()
+    override fun KtSourceElement.findDefaultValueSource(): AbstractKmpSourceElement? {
+        val (node, tree) = unwrap()
         val expressionNode = tree.findChild(node) { it.syntaxId.isExpression() } ?: return null
-        // The lengths of the preceding children can't be summed up because the tree has no whitespace nodes.
-        // The offset is relative to keep the 'padding' of the source element (if its offsets differ from the node's ones).
-        val defaultValueOffset = startOffset + (tree.getStartOffset(expressionNode) - tree.getStartOffset(node))
-        return KmpSourceElement(
-            expressionNode,
-            tree,
-            startOffset = defaultValueOffset,
-            endOffset = defaultValueOffset + tree.getTextLength(expressionNode),
-        )
+        return KmpSourceElement(expressionNode, tree)
     }
 
-    override fun KtSourceElement.findValOrVarKeywordSource(): KmpSourceElement? {
+    override fun KtSourceElement.findValOrVarKeywordSource(): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
         return tree.findChild(node) { it in KotlinSyntaxElementTypes.VAL_VAR }?.let { KmpSourceElement(it, tree) }
     }
 
-    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): KmpSourceElement? {
+    override fun KtSourceElement.findExplicitReceiverOfDotQualifiedSource(): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
         return runIf(tree.getType(node) == KotlinSyntaxElementTypes.DOT_QUALIFIED_EXPRESSION) {
             tree.getChildren(node).firstOrNull()?.let { KmpSourceElement(it, tree) }
         }
     }
 
-    override fun KtSourceElement.findSelectorOfQualifiedSource(): KmpSourceElement? {
-        val (node, tree, startOffset, endOffset) = unwrap()
+    override fun KtSourceElement.findSelectorOfQualifiedSource(): AbstractKmpSourceElement? {
+        val (node, tree) = unwrap()
         val selector = tree.selector(node)
         return runIf(selector != null) {
-            val startDelta = tree.getStartOffset(selector) - tree.getStartOffset(node)
-            val endDelta = tree.getEndOffset(selector) - tree.getEndOffset(node)
-            // The deltas are applied to the offsets of the source element, which can differ from the node's ones
-            KmpSourceElement(selector, tree, startOffset + startDelta, endOffset + endDelta)
+            KmpSourceElement(selector, tree)
         }
     }
 
-    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): KmpSourceElement? {
+    override fun KtSourceElement.findParentSource(newKind: KtSourceElementKind): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
-        return tree.getParent(node)?.let { KmpSourceElement(it, tree, kind = newKind) }
+        return tree.getParent(node)?.let { createKmpSourceElement(it, tree, newKind) }
     }
 
-    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): KmpSourceElement? {
+    override fun KtSourceElement.findOperationReferenceSource(newKind: KtSourceElementKind): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
-        return tree.findChildByType(node, KotlinSyntaxElementTypes.OPERATION_REFERENCE)?.let { KmpSourceElement(it, tree, kind = newKind) }
+        return tree.findChildByType(node, KotlinSyntaxElementTypes.OPERATION_REFERENCE)?.let { createKmpSourceElement(it, tree, newKind) }
     }
 
     override fun KtSourceElement.hasUnwrappableAsAssignmentLhs(): Boolean {
@@ -201,17 +172,12 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return tree.getAssignmentLhsIfUnwrappable(node) != null
     }
 
-    override fun KtSourceElement.findParameterNameSource(name: Name): KmpSourceElement? {
+    override fun KtSourceElement.findParameterNameSource(name: Name): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
         val identifierNode = tree.getChildren(node).firstOrNull {
             tree.getType(it) == KotlinSyntaxElementTypes.IDENTIFIER && tree.textEquals(it, name.identifier)
         } ?: return null
-        return KmpSourceElement(
-            identifierNode,
-            tree,
-            startOffset = tree.getStartOffset(identifierNode),
-            endOffset = tree.getEndOffset(identifierNode)
-        )
+        return KmpSourceElement(identifierNode, tree)
     }
 
     override fun KtSourceElement.getContainingStringTemplateEntriesCount(): Int? {
@@ -351,7 +317,7 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return tree.getType(parent) in STATEMENT_OR_NODE_FOR_CONTROL_STRUCTURE_BODY_CONTAINER_SET
     }
 
-    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): KmpSourceElement? {
+    override fun KtSourceElement.findDelegatedSuperTypeEntrySource(): AbstractKmpSourceElement? {
         val (node, tree) = unwrap()
         val parent = tree.getParent(node) ?: return null
         return runIf(tree.getType(parent) == KotlinSyntaxElementTypes.DELEGATED_SUPER_TYPE_ENTRY) {
@@ -359,10 +325,9 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         }
     }
 
-    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: KmpSourceElement, operation: SyntaxId) -> Unit) {
-        val (node, tree, startOffset) = unwrap()
+    override fun KtSourceElement.forEachWhenConditionOperation(process: (expression: AbstractKmpSourceElement, operation: SyntaxId) -> Unit) {
+        val (node, tree) = unwrap()
 
-        val offset = startOffset - tree.getStartOffset(node)
         for (entry in tree.getChildren(node)) {
             if (tree.getType(entry) != KotlinSyntaxElementTypes.WHEN_ENTRY) continue
             for (node in tree.getChildren(entry)) {
@@ -389,15 +354,7 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
                     }
                     else -> continue
                 }
-                process(
-                    KmpSourceElement(
-                        expression,
-                        tree,
-                        offset + tree.getStartOffset(expression),
-                        offset + tree.getEndOffset(expression)
-                    ),
-                    operation
-                )
+                process(KmpSourceElement(expression, tree), operation)
             }
         }
     }
@@ -423,8 +380,8 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return startOffset + (skippedEndOffset - tree.getStartOffset(node))
     }
 
-    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KmpSourceElement> {
-        val (node, tree, startOffset) = unwrap()
+    override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<AbstractKmpSourceElement> {
+        val (tree) = unwrap()
 
         fun isUnderscoreInUserType(node: LightNode): Boolean {
             val typeReference = tree.findChildByType(node, KotlinSyntaxElementTypes.TYPE_REFERENCE) ?: return false
@@ -444,21 +401,12 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
 
         val annotations = getAnnotations(typeArgumentNode) ?: return emptyList()
 
-        return annotations.map {
-            // Keeps 'padding' of parent node in child node
-            val offsetDelta = startOffset - tree.getStartOffset(node)
-            KmpSourceElement(
-                it,
-                tree,
-                startOffset = tree.getStartOffset(it) + offsetDelta,
-                endOffset = tree.getEndOffset(it) + offsetDelta,
-            )
-        }
+        return annotations.map { KmpSourceElement(it, tree) }
     }
 
-    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): KmpSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralPrefixSource(): AbstractKmpSourceElement? = null
 
-    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): KmpSourceElement? = null
+    override fun KtSourceElement.findProhibitedLiteralSuffixSource(): AbstractKmpSourceElement? = null
 
     /**
      * A tree is built for a single file, so all its nodes (including the file node, which is the root) belong to that file.
@@ -468,5 +416,5 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return unwrap().tree === fileSource.unwrap().tree
     }
 
-    override fun KtSourceElement.isKotlinSource(): Boolean = this is KmpSourceElement && tree.isKotlin // TODO: KT-92911
+    override fun KtSourceElement.isKotlinSource(): Boolean = this is AbstractKmpSourceElement && tree.isKotlin // TODO: KT-92911
 }

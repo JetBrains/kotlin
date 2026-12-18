@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
-import org.jetbrains.kotlin.syntax.KmpSourceElement
+import org.jetbrains.kotlin.syntax.AbstractKmpSourceElement
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.collectDescendantsOfType
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.getModifierList
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.nameIdentifier
@@ -31,12 +31,12 @@ import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 abstract class KmpPositioningStrategy : PositioningStrategy() {
     @DiagnosticLossRisk
     override fun isValid(element: KtSourceElement): Boolean {
-        if (element !is KmpSourceElement) unwrapError(element, diagnosticName = null)
+        if (element !is AbstractKmpSourceElement) unwrapError(element, diagnosticName = null)
         return !element.tree.hasSyntaxErrors(element.node)
     }
 
-    protected fun KtDiagnosticWithSource.unwrapSource(): KmpSourceElement {
-        return element as? KmpSourceElement ?: unwrapError(element, factoryName)
+    protected fun KtDiagnosticWithSource.unwrapSource(): AbstractKmpSourceElement {
+        return element as? AbstractKmpSourceElement ?: unwrapError(element, factoryName)
     }
 
     /**

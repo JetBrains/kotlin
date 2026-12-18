@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.KtSourceElementKind
 import org.jetbrains.kotlin.java.direct.parse.parseJavaToLightTree
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
+import org.jetbrains.kotlin.syntax.AbstractKmpSourceElement
 import org.jetbrains.kotlin.syntax.KmpSourceElement
+import org.jetbrains.kotlin.syntax.createKmpSourceElement
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -38,8 +40,8 @@ class JavaElementTest {
     private fun LightSyntaxTree.firstClass(): LightNode =
         getChildrenByType(getRoot(), JavaSyntaxElementType.CLASS).first()
 
-    private fun LightSyntaxTree.sourceElement(node: LightNode, kind: KtSourceElementKind = KtRealSourceElementKind): KmpSourceElement =
-        KmpSourceElement(node, this, kind = kind)
+    private fun LightSyntaxTree.sourceElement(node: LightNode, kind: KtSourceElementKind = KtRealSourceElementKind): AbstractKmpSourceElement =
+        createKmpSourceElement(node, this, kind)
 
     @Test
     fun testClassSourceOffsetsAndText() {

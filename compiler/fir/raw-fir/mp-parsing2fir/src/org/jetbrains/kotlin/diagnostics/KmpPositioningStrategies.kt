@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
-import org.jetbrains.kotlin.syntax.KmpSourceElement
+import org.jetbrains.kotlin.syntax.AbstractKmpSourceElement
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.collectDescendantsOfType
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.getAssignmentLhsIfUnwrappable
 import org.jetbrains.kotlin.syntax.KmpTreeUtils.getModifierList
@@ -100,7 +100,7 @@ object KmpPositioningStrategies : PositioningStrategyRegistry<KmpPositioningStra
 
         @OptIn(DiagnosticLossRisk::class)
         override fun isValid(element: KtSourceElement): Boolean {
-            val (node, tree) = element as KmpSourceElement
+            val (node, tree) = element as AbstractKmpSourceElement
             val elementToMark = tree.getElementToMark(node)
             return !tree.hasSyntaxErrors(elementToMark)
         }
@@ -634,7 +634,7 @@ object KmpPositioningStrategies : PositioningStrategyRegistry<KmpPositioningStra
 
             @Suppress("UNCHECKED_CAST")
             val (reachable = a, unreachable = b) =
-                diagnostic as KtDiagnosticWithParameters2<Set<KmpSourceElement>, Set<KmpSourceElement>>
+                diagnostic as KtDiagnosticWithParameters2<Set<AbstractKmpSourceElement>, Set<AbstractKmpSourceElement>>
             val reachableNodes = reachable.mapTo(mutableSetOf()) { it.node }
             val unreachableNodes = unreachable.mapTo(mutableSetOf()) { it.node }
             if (!tree.hasDescendantIn(node, reachableNodes)) {

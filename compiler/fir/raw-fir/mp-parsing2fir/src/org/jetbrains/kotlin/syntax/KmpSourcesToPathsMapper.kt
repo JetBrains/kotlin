@@ -16,5 +16,5 @@ import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
  */
 class KmpSourcesToPathsMapper : NonPsiSourcesToPathsMapper<LightSyntaxTree>() {
     override val KtSourceElement.fileKey: LightSyntaxTree
-        get() = (this as KmpSourceElement).tree
+        get() = (this as AbstractKmpSourceElement).tree
 }

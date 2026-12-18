@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.fir.java.JavaDirectSourceElementOwner
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
 import org.jetbrains.kotlin.load.java.structure.JavaElement
-import org.jetbrains.kotlin.syntax.KmpSourceElement
+import org.jetbrains.kotlin.syntax.createKmpSourceElement
 
 abstract class JavaElementOverAst(
     val node: LightNode,
@@ -35,8 +35,7 @@ abstract class JavaElementOverAst(
     protected open val modifierList: LightNode?
         get() = tree.findChildByType(node, JavaSyntaxElementType.MODIFIER_LIST)
 
-    override fun toKtSourceElement(kind: KtSourceElementKind): KtSourceElement =
-        KmpSourceElement(node, tree, kind = kind)
+    override fun toKtSourceElement(kind: KtSourceElementKind): KtSourceElement = createKmpSourceElement(node, tree, kind)
 
     override fun equals(other: Any?): Boolean =
         other is JavaElementOverAst && node == other.node && tree === other.tree

@@ -14,8 +14,9 @@ import org.jetbrains.kotlin.fir.lightTree.converter.AbstractTreeRawFirBuilder
 import org.jetbrains.kotlin.kmp.KotlinSyntaxElementTypes.syntaxId
 import org.jetbrains.kotlin.kmp.tree.LightNode
 import org.jetbrains.kotlin.kmp.tree.LightSyntaxTree
-import org.jetbrains.kotlin.syntax.KmpSourceElement
+import org.jetbrains.kotlin.syntax.AbstractKmpSourceElement
 import org.jetbrains.kotlin.syntax.SyntaxId
+import org.jetbrains.kotlin.syntax.createKmpSourceElement
 
 @Suppress("UnstableApiUsage")
 abstract class AbstractMultiplatformParsingRawFirBuilder(
@@ -29,11 +30,11 @@ abstract class AbstractMultiplatformParsingRawFirBuilder(
     override fun SyntaxElementType.typeToSyntaxId(): SyntaxId = syntaxId
 
     override fun LightNode.toFirSourceElement(kind: KtFakeSourceElementKind?): KtSourceElement {
-        return KmpSourceElement(this, tree, kind = kind ?: KtRealSourceElementKind)
+        return createKmpSourceElement(this, tree, kind ?: KtRealSourceElementKind)
     }
 
     override fun KtSourceElement.toNode(): LightNode {
-        return (this as KmpSourceElement).node
+        return (this as AbstractKmpSourceElement).node
     }
 
     val LightNode.tokenType: SyntaxElementType
