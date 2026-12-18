@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilt
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLDiagnostic
 import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostics.LLFirDiagnosticVisitor
 import org.jetbrains.kotlin.analysis.low.level.api.fir.diagnostics.fir.psi
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.isAutonomousElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve.elementCanBeLazilyResolved
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.*
@@ -59,19 +58,20 @@ internal class FileStructure private constructor(
             val firFile = moduleComponents.firFileBuilder.buildRawFirFileWithCaching(ktFile)
             return FileStructure(ktFile, firFile, moduleComponents)
         }
-
-        /**
-         * Returns [KtElement] which will be used inside [getStructureElementFor].
-         * `null` means that [KtElement.containingKtFile] will be used instead.
-         *
-         * @see getNonLocalContainingOrThisElement
-         */
-        private fun findNonLocalContainer(element: PsiElement): KtElement? {
-            return element.getNonLocalContainingOrThisElement(predicate = KtElement::isAutonomousElement)
-        }
     }
 
     private val firProvider = firFile.moduleData.session.firProvider
+
+    /**
+     * Returns [KtElement] which will be used inside [getStructureElementFor].
+     * `null` means that [KtElement.containingKtFile] will be used instead.
+     *
+     * The container is looked up in the [cache][org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache]
+     * of the module, which an in-block modification clears.
+     */
+    private fun findNonLocalContainer(element: PsiElement): KtElement? {
+        return moduleComponents.nonLocalContainerCache.getNonLocalContainingOrThisElement(element, KtElement::isAutonomousElement)
+    }
 
     private val structureElements = ConcurrentHashMap<KtElement, FileStructureElement>()
 
@@ -116,6 +116,11 @@ internal class FileStructure private constructor(
             getStructureElementForContainer(container)
         }
     }
+
+    /**
+     * Returns the [non-local container][findNonLocalContainer] of [element], or the [ktFile] if there is none.
+     */
+    private fun nonLocalContainerOrFile(element: PsiElement): KtElement = findNonLocalContainer(element) ?: ktFile
 
     private fun getContainerKtElement(element: PsiElement, nonLocalContainer: KtElement?): KtElement {
         return getStructureKtElement(element, nonLocalContainer) ?: element.containingFile as KtFile
@@ -176,7 +181,7 @@ internal class FileStructure private constructor(
 
             // The super type call redirection is only relevant for the requested element: a container of a container is always found by
             // walking the parents up, so [getContainerKtElement] is not needed here.
-            else -> findNonLocalContainer(container.parent) ?: container.containingKtFile
+            else -> nonLocalContainerOrFile(container.parent)
         }
     }
 
@@ -215,7 +220,7 @@ internal class FileStructure private constructor(
      * @see coOwnersOf
      */
     fun directDiagnostics(element: PsiElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
-        val closestContainer = getContainerKtElement(element, findNonLocalContainer(element))
+        val closestContainer = getContainerKtElement(element, nonLocalContainerOrFile(element))
         val owners = (coOwnersOf(element, closestContainer).asSequence() + containersOf(closestContainer)).distinct()
 
         for (owner in owners) {
@@ -265,7 +270,7 @@ internal class FileStructure private constructor(
      * all nested declarations have to be fully resolved before the outer one (KT-65562).
      */
     private fun getStructureElementsFor(element: PsiElement): Sequence<FileStructureElement> {
-        val closestContainer = getContainerKtElement(element, findNonLocalContainer(element))
+        val closestContainer = getContainerKtElement(element, nonLocalContainerOrFile(element))
 
         val innerElements = collectInnerAnchorsFor(element, closestContainer)
             .asSequence()

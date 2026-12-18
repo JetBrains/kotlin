@@ -21,8 +21,8 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.LLResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.containingDeclaration
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisElement
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getNonLocalContainingOrThisDeclaration
 import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.isAutonomousElement
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.builder.LLFirFileBuilder
 import org.jetbrains.kotlin.analysis.low.level.api.fir.providers.LLFirProvider
@@ -116,10 +116,10 @@ internal fun KtDeclaration.findSourceNonLocalFirDeclaration(firFile: FirFile, pr
 
 /**
  * The non-local container of this declaration which is used to find its FIR declaration, or the declaration itself if it is non-local.
- * All elements inside a code fragment are local, so their container is the code fragment.
+ * All elements inside a code fragment are local, so their container is the code fragment. The container is looked up in the [cache].
  */
-internal val KtDeclaration.nonLocalContainerForFirLookup: KtElement?
-    get() = containingKtFile as? KtCodeFragment ?: getNonLocalContainingOrThisElement()
+internal fun KtDeclaration.nonLocalContainerForFirLookup(cache: LLNonLocalContainerCache): KtElement? =
+    containingKtFile as? KtCodeFragment ?: cache.getNonLocalContainingOrThisElement(this) { true }
 
 /**
  * Finds the symbol of the non-local source [declaration] in this session.
@@ -145,7 +145,7 @@ internal fun LLFirSession.findCompiledFirSymbol(declaration: KtDeclaration): Fir
 
 @KaImplementationDetail
 fun collectUseSiteContainers(element: PsiElement, resolutionFacade: LLResolutionFacade): List<FirDeclaration>? {
-    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration {
+    val containingDeclaration = element.getNonLocalContainingOrThisDeclaration(resolutionFacade) {
         // Dangling modifier lists are skipped, so the containing declaration is used for them
         it is KtDeclaration && it.isAutonomousElement
     } ?: return null
