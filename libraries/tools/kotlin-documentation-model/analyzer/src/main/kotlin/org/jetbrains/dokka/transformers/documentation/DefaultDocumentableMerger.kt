@@ -5,7 +5,6 @@
 package org.jetbrains.dokka.transformers.documentation
 
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.model.properties.ExtraProperty
 import org.jetbrains.dokka.model.properties.MergeStrategy
@@ -21,7 +20,6 @@ import org.jetbrains.dokka.CoreExtensions
  * for a core extension [CoreExtensions.documentableMerger], which is needed
  * in modules that only have access to `dokka-core`.
  */
-@InternalDokkaApi
 internal class DefaultDocumentableMerger(context: DokkaContext) : DocumentableMerger {
     private val dependencyInfo = context.getDependencyInfo()
 

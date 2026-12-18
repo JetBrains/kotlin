@@ -4,10 +4,8 @@
 
 package org.jetbrains.dokka.analysis.markdown.jb
 
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.model.doc.*
 
-@InternalDokkaApi
 internal abstract class Parser {
 
     abstract fun parseStringToDocNode(extractedString: String): DocTag

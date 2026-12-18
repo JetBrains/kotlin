@@ -4,9 +4,6 @@
 
 package org.jetbrains.dokka.analysis.java
 
-import org.jetbrains.dokka.InternalDokkaApi
-
-@InternalDokkaApi
 internal sealed class JavadocTag(
     val name: String
 )

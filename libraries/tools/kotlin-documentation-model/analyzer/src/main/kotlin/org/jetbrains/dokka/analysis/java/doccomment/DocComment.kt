@@ -4,13 +4,11 @@
 
 package org.jetbrains.dokka.analysis.java.doccomment
 
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.JavadocTag
 
 /**
  * MUST override equals and hashcode
  */
-@InternalDokkaApi
 internal interface DocComment {
     fun hasTag(tag: JavadocTag): Boolean
 

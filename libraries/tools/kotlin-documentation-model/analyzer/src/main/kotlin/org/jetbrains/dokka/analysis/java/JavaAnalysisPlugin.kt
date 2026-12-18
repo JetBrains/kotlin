@@ -9,7 +9,6 @@ import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiAnnotation
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.doccomment.DocCommentCreator
 import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFactory
 import org.jetbrains.dokka.analysis.java.doccomment.DocCommentFinder
@@ -24,24 +23,20 @@ import org.jetbrains.dokka.plugability.*
 import java.io.File
 
 
-@InternalDokkaApi
 internal interface ProjectProvider {
     fun getProject(sourceSet: DokkaSourceSet, context: DokkaContext): Project
 }
 
-@InternalDokkaApi
 internal interface SourceRootsExtractor {
     fun extract(sourceSet: DokkaSourceSet, context: DokkaContext): List<File>
 }
 
-@InternalDokkaApi
 internal interface BreakingAbstractionKotlinLightMethodChecker {
     // TODO [beresnev] not even sure it's needed, but left for compatibility and to preserve behaviour
     fun isLightAnnotation(annotation: PsiAnnotation): Boolean
     fun isLightAnnotationAttribute(attribute: JvmAnnotationAttribute): Boolean
 }
 
-@InternalDokkaApi
 internal class JavaAnalysisPlugin : DokkaPlugin() {
 
     // single

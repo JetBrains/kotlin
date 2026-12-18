@@ -6,13 +6,11 @@ package org.jetbrains.dokka.analysis.markdown.jb
 
 import org.intellij.markdown.lexer.Compat
 import org.intellij.markdown.lexer.Compat.forEachCodePoint
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.model.doc.DocTag
 import org.jetbrains.dokka.model.doc.Text
 import org.jsoup.internal.StringUtil
 import org.jsoup.nodes.TextNode
 
-@InternalDokkaApi
 internal fun String.parseHtmlEncodedWithNormalisedSpaces(
     renderWhiteCharactersAsSpaces: Boolean
 ): List<DocTag> {

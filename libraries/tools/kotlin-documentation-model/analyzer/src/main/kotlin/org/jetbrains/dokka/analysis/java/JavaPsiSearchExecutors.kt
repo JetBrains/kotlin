@@ -7,7 +7,6 @@ package org.jetbrains.dokka.analysis.java
 import com.intellij.openapi.Disposable
 import com.intellij.psi.impl.search.MethodSuperSearcher
 import com.intellij.psi.search.searches.SuperMethodsSearch
-import org.jetbrains.dokka.InternalDokkaApi
 
 /**
  * Registers the executors of the PSI search extension points that Dokka needs but the IntelliJ platform
@@ -22,7 +21,6 @@ import org.jetbrains.dokka.InternalDokkaApi
  * executor the search yields nothing and `findSuperMethods()` silently returns an empty array, breaking
  * Java documentation inheritance.
  */
-@InternalDokkaApi
 internal fun registerJavaPsiSearchExecutors(disposable: Disposable) {
     val superMethodsSearch = SuperMethodsSearch.EP_NAME.point
     if (superMethodsSearch.extensionList.none { it is MethodSuperSearcher }) {

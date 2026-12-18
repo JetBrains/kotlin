@@ -4,10 +4,8 @@
 
 package org.jetbrains.dokka.analysis.java.doccomment
 
-import org.jetbrains.dokka.InternalDokkaApi
 import org.jetbrains.dokka.analysis.java.JavadocTag
 
-@InternalDokkaApi
 internal interface DocumentationContent {
     val tag: JavadocTag
 

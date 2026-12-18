@@ -4,9 +4,6 @@
 
 package org.jetbrains.dokka.utilities
 
-import org.jetbrains.dokka.InternalDokkaApi
-
-@InternalDokkaApi
 internal inline fun <reified T> Any.cast(): T {
     return this as T
 }
