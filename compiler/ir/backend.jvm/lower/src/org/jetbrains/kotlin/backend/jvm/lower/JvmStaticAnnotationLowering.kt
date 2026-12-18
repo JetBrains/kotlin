@@ -50,8 +50,8 @@ private fun IrDeclaration.isJvmStaticDeclaration(): Boolean =
             (this as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true ||
             (this as? IrProperty)?.getter?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true
 
-private fun IrDeclaration.isJvmStaticInCompanion(): Boolean =
-    isJvmStaticDeclaration() && (parent as? IrClass)?.isCompanion == true
+internal fun IrDeclaration.isJvmStaticInCompanion(): Boolean =
+    (parent as? IrClass)?.isCompanion == true && isJvmStaticDeclaration()
 
 internal fun IrDeclaration.isJvmStaticInObject(): Boolean =
     isJvmStaticDeclaration() && (parent as? IrClass)?.isNonCompanionObject == true

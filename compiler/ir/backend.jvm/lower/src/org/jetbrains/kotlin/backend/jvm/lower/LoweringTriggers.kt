@@ -181,6 +181,8 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
      * to `entries` turn into by all such references.
      */
     ENUM_ENTRIES_CALL(EnumExternalEntriesLowering::class.java),
+
+    /** Shares [isJvmStaticInCompanion] with the lowering, but duplicates its condition on the calls of protected members of companions. */
     JVM_STATIC(JvmStaticInCompanionLowering::class.java),
     IMPLICIT_NOTNULL(JvmArgumentNullabilityAssertionsLowering::class.java),
 
@@ -258,7 +260,7 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
         if (declaration.isFakeOverride && declaration.mayInheritInterfaceImplementation()) {
             triggers += LoweringTrigger.INTERFACE_SUPER_CALL
         }
-        if (declaration.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic)) triggers += LoweringTrigger.JVM_STATIC
+        if (declaration.isJvmStaticInCompanion()) triggers += LoweringTrigger.JVM_STATIC
         super.visitSimpleFunction(declaration)
     }
 
@@ -270,7 +272,7 @@ private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFil
     override fun visitProperty(declaration: IrProperty) {
         if (declaration.isLateinit && !declaration.isFakeOverride) triggers += LoweringTrigger.LATEINIT
         if (declaration.mayHaveOptimizableDelegate()) triggers += LoweringTrigger.OPTIMIZABLE_DELEGATED_PROPERTY
-        if (declaration.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic)) triggers += LoweringTrigger.JVM_STATIC
+        if (declaration.isJvmStaticInCompanion()) triggers += LoweringTrigger.JVM_STATIC
         super.visitProperty(declaration)
     }
 
