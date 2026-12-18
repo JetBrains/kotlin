@@ -28,6 +28,35 @@ TEST(ThreadRegistryTest, RegisterCurrentThread) {
     });
 }
 
+#ifdef KONAN_RUST_RUNTIME
+TEST(ThreadRegistryTest, StandaloneViewsDoNotOwnTheRegisteredThreadsStorage) {
+    ScopedThread([] {
+        auto& registry = mm::ThreadRegistry::Instance();
+        auto* registered = registry.RegisterCurrentThread();
+        auto* thread = registered->Get();
+        int key = 0;
+        thread->setState(ThreadState::kRunnable);
+        thread->tls().AddRecord(&key, 2);
+        thread->tls().Commit();
+        auto* slot = thread->tls().Lookup(&key, 1);
+        {
+            mm::ThreadData local(123);
+            EXPECT_EQ(123u, local.threadId());
+            EXPECT_EQ(thread, registry.CurrentThreadData());
+            local.tls().AddRecord(&key, 2);
+            local.tls().Commit();
+            EXPECT_NE(slot, local.tls().Lookup(&key, 1));
+            // Both paths must also handle a caller that omits Clear().
+        }
+        EXPECT_EQ(slot, thread->tls().Lookup(&key, 1));
+        EXPECT_EQ(nullptr, *slot);
+        thread->setState(ThreadState::kNative);
+        mm::ThreadRegistry::ClearCurrentThreadData();
+        registry.Unregister(registered);
+    });
+}
+#endif
+
 TEST(ThreadRegistryTest, NestedIterationAndReattachment) {
     ScopedThread([] {
         auto& registry = mm::ThreadRegistry::Instance();

@@ -21,8 +21,7 @@ class GlobalsRegistry : Pinned {
 
 public:
 #ifdef KONAN_RUST_RUNTIME
-    // Keep the surrounding GlobalData and ThreadData layouts compatible
-    // with runtime modules shared by the two implementations.
+    // Keep the surrounding GlobalData layout compatible with shared modules.
     using LegacyQueue = MultiSourceQueue<ObjHeader**, Mutex>;
 
     // Rust owns these append-only blocks. A memory dump can walk the same
@@ -34,28 +33,20 @@ public:
     };
     static_assert(sizeof(Block) == 66 * sizeof(void*) && offsetof(Block, slots) == 2 * sizeof(void*));
 
-    struct Pending {
-        std::atomic<Block*>* published;
-        Block* first;
-        Block* last;
-    };
-    static_assert(sizeof(Pending) == 3 * sizeof(void*) && std::atomic<Block*>::is_always_lock_free);
+    struct Pending;
+    static_assert(std::atomic<Block*>::is_always_lock_free);
 
     class ThreadQueue : private Pinned {
     public:
-        explicit ThreadQueue(GlobalsRegistry& registry) noexcept : pending_{&registry.head_, nullptr, nullptr} {}
-        ~ThreadQueue() { Publish(); }
+        explicit ThreadQueue(Pending* pending) noexcept : pending_(pending) {}
 
         void Insert(ObjHeader** location) noexcept;
         void Publish() noexcept;
         void ClearForTests() noexcept;
-        Pending* pending() noexcept { return &pending_; }
 
     private:
-        Pending pending_;
-        [[maybe_unused]] std::byte padding_[sizeof(LegacyQueue::Producer) - sizeof(Pending)];
+        Pending* pending_;
     };
-    static_assert(sizeof(ThreadQueue) == sizeof(LegacyQueue::Producer) && alignof(ThreadQueue) == alignof(LegacyQueue::Producer));
 
     class Iterator {
     public:

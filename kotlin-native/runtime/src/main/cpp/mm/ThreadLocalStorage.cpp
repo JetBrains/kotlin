@@ -15,32 +15,29 @@ extern "C" ObjHeader** Kotlin_RustTLS_Lookup(mm::ThreadLocalStorage::Storage* st
 extern "C" bool Kotlin_RustTLS_Clear(mm::ThreadLocalStorage::Storage* storage) noexcept;
 extern "C" void Kotlin_RustTLS_Release(mm::ThreadLocalStorage::Storage* storage) noexcept;
 
-mm::ThreadLocalStorage::ThreadLocalStorage() noexcept = default;
-
 mm::ThreadLocalStorage::~ThreadLocalStorage() noexcept {
-    // Normal thread exit has already cleared TLS in runnable state.
-    if (storage_.slots) Kotlin_RustTLS_Release(&storage_);
+    Kotlin_RustTLS_Release(storage());
 }
 
-void mm::ThreadLocalStorage::AddRecord(Key key, int size) noexcept {
+void mm::ThreadLocalStorageView::AddRecord(Key key, int size) noexcept {
     RuntimeLogDebug({kTagTLS}, "Add record key = %p, size = %d\n", key, size);
     bool added = Kotlin_RustTLS_Add(&storage_, key, size);
     RuntimeAssert(added, "Invalid TLS record, conflicting size or storage already committed");
 }
 
-void mm::ThreadLocalStorage::Commit() noexcept {
+void mm::ThreadLocalStorageView::Commit() noexcept {
     RuntimeLogDebug({kTagTLS}, "Committed");
     bool committed = Kotlin_RustTLS_Commit(&storage_);
     RuntimeAssert(committed, "Storage must be in the building state");
 }
 
-void mm::ThreadLocalStorage::Clear() noexcept {
+void mm::ThreadLocalStorageView::Clear() noexcept {
     RuntimeLogDebug({kTagTLS}, "Cleared");
     bool cleared = Kotlin_RustTLS_Clear(&storage_);
     RuntimeAssert(cleared, "Storage must be in the committed state");
 }
 
-ObjHeader** mm::ThreadLocalStorage::Lookup(Key key, int index) noexcept {
+ObjHeader** mm::ThreadLocalStorageView::Lookup(Key key, int index) noexcept {
     RuntimeLogDebug({kTagTLS}, "Lookup key = %p, index = %d", key, index);
     auto* slot = Kotlin_RustTLS_Lookup(&storage_, key, index);
     RuntimeAssert(slot, "Invalid TLS record, index or uncommitted storage");

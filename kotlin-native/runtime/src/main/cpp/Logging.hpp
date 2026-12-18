@@ -151,7 +151,7 @@ inline constexpr auto kTagBalancing = logging::Tag::kBalancing;
 
 #define RuntimeLog(level, ...) \
     do { \
-        if (::kotlin::logging::internal::enabled(level, ##__VA_ARGS__)) { \
+        if (::kotlin::compiler::runtimeLogsEnabled() && ::kotlin::logging::internal::enabled(level, ##__VA_ARGS__)) { \
             ::kotlin::logging::Log(level, ##__VA_ARGS__); \
         } \
     } while (false)

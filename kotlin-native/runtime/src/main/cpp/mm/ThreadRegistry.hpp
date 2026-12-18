@@ -21,10 +21,9 @@ class ThreadRegistry final : private Pinned {
     using List = SingleLockList<ThreadData, std::recursive_mutex>;
 
 public:
-    // MemoryState and the current-thread fast path in shared bitcode use
-    // Node::Get() directly. The representation is independent of ownership.
-    using Node = List::Node;
 #ifdef KONAN_RUST_RUNTIME
+    using Node = ThreadData;
+
     class Mutex {
     public:
         void lock() noexcept;
@@ -62,6 +61,7 @@ public:
         std::unique_lock<Mutex> lock_;
     };
 #else
+    using Node = List::Node;
     using Mutex = std::recursive_mutex;
     using Iterable = List::Iterable;
 #endif
@@ -98,8 +98,7 @@ public:
 
     template <typename F>
     void waitAllThreads(F&& f) noexcept {
-        // The aggressive scheduler is shared between both runtimes. Keep
-        // the concrete iterator and its lock inside the selected runtime.
+        // Keep the concrete iterator and its lock inside the selected runtime.
         auto predicate = [&f](ThreadData& thread) noexcept { return f(thread); };
         waitAllThreadsImpl(&predicate, [](void* context, ThreadData& thread) noexcept {
             return (*static_cast<decltype(predicate)*>(context))(thread);

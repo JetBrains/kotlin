@@ -16,6 +16,8 @@ extern crate std;
 
 mod arrays;
 mod boxing;
+#[cfg(not(test))]
+mod exceptions;
 mod external;
 mod gc;
 mod heap;

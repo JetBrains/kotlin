@@ -21,29 +21,30 @@ thread_local unsigned registryBorrows = 0;
 
 } // namespace
 
-// Mirrored by gc/roots/threads.rs. Register pinned addresses once. The
-// collector only borrows their contents while the mutator is suspended.
-struct RustThread {
-    mm::ThreadData* thread;
-    const std::atomic<ThreadState>* state;
-    FrameOverlay* const* frame;
-    mm::ThreadLocalStorage::Storage* tls;
-    void* attachment;
-    mm::ExternalRCRefRegistry::Chain* localRefs;
-    mm::GlobalsRegistry::Pending* globals;
-};
-static_assert(sizeof(RustThread) == 7 * sizeof(void*));
-
-struct RustThreadSeed {
-    alloc::Allocator::ThreadData::Mutator* mutator;
+// All pointers in the seed refer to the same pinned Rust allocation.
+// Rust owns the layout of its prefix and passes only opaque handles.
+struct mm::ThreadSeed {
     uintptr_t id;
+    alloc::Allocator::ThreadData::Mutator* mutator;
+    mm::GlobalsRegistry::Pending* globals;
+    mm::ExternalRCRefRegistry::Chain* localRefs;
+    void* standalone;
 };
-static_assert(sizeof(RustThreadSeed) == 2 * sizeof(void*));
-// The pinned node follows the Rust allocation cache, dense table index and thread ID.
-static_assert(alignof(mm::ThreadRegistry::Node) <= alignof(size_t));
+static_assert(sizeof(mm::ThreadSeed) == 5 * sizeof(void*) && offsetof(mm::ThreadSeed, standalone) == 4 * sizeof(void*));
+static_assert(alignof(mm::ThreadData) <= alignof(size_t));
+static_assert(std::is_trivially_destructible_v<mm::GlobalsRegistry::ThreadQueue>);
+static_assert(std::is_trivially_destructible_v<mm::ThreadLocalStorageView>);
+static_assert(std::is_trivially_destructible_v<mm::ExternalRCRefRegistry::Producer>);
+static_assert(std::is_trivially_destructible_v<alloc::Allocator::ThreadData>);
+static_assert(std::is_trivially_destructible_v<gcScheduler::GCScheduler::ThreadData>);
+static_assert(std::is_trivially_destructible_v<gc::GC::ThreadData>);
 
-extern "C" void* Kotlin_Rust_prepareThread(size_t nodeSize, void* heap, RustThreadSeed* seed) noexcept;
-extern "C" void Kotlin_Rust_registerThread(mm::ThreadRegistry::Node* node, const RustThread* descriptor) noexcept;
+extern "C" void* Kotlin_Rust_prepareThread(
+        size_t nodeSize, void* heap, const std::atomic<mm::GlobalsRegistry::Block*>* globals, mm::ThreadSeed* seed) noexcept;
+extern "C" void Kotlin_Rust_disposeStandalone(
+        void* standalone, const mm::ExternalRCRefRegistry::Chain* published, mm::ThreadLocalStorageView::Storage* tls) noexcept;
+extern "C" void Kotlin_Rust_registerThread(
+        void* thread, const std::atomic<ThreadState>* state, FrameOverlay* const* frame, mm::ThreadLocalStorageView::Storage* tls) noexcept;
 extern "C" void Kotlin_Rust_unregisterThread(
         mm::ThreadRegistry::Node* node, const mm::ExternalRCRefRegistry::Chain* published) noexcept;
 extern "C" void Kotlin_Rust_reclaimThread(void* storage) noexcept;
@@ -51,6 +52,38 @@ extern "C" void Kotlin_Rust_lockThreads() noexcept;
 extern "C" void Kotlin_Rust_unlockThreads() noexcept;
 extern "C" size_t Kotlin_Rust_threadCount() noexcept;
 extern "C" mm::ThreadData* Kotlin_Rust_threadAt(size_t index) noexcept;
+
+extern "C" const std::atomic<ThreadState>* Kotlin_Rust_standaloneThreadState() noexcept {
+    if (!mm::ThreadRegistry::IsCurrentThreadRegistered()) return nullptr;
+    return mm::ThreadRegistry::Instance().CurrentThreadData()->suspensionData().stateAddress();
+}
+
+namespace {
+
+void* prepareThread(size_t bytes, mm::ThreadSeed& seed) noexcept {
+    auto& global = mm::GlobalData::Instance();
+    return Kotlin_Rust_prepareThread(bytes, global.allocator().rustHeap().heap, global.globalsRegistry().publishedBlocks(), &seed);
+}
+
+mm::ThreadSeed standaloneSeed(uintptr_t id) noexcept {
+    mm::ThreadSeed seed;
+    prepareThread(0, seed);
+    seed.id = id;
+    return seed;
+}
+
+} // namespace
+
+mm::ThreadData::ThreadData(uintptr_t id) noexcept : ThreadData(standaloneSeed(id)) {}
+
+mm::ThreadData::ThreadData(const ThreadSeed& seed) noexcept :
+    threadId_(seed.id), globalsThreadQueue_(seed.globals),
+    externalRCRefRegistry_(ExternalRCRefRegistry::instance(), seed.localRefs),
+    allocator_(seed.mutator), standalone_(seed.standalone), suspensionData_(ThreadState::kNative, *this) {}
+
+mm::ThreadData::~ThreadData() {
+    if (standalone_) Kotlin_Rust_disposeStandalone(standalone_, externalRCRefRegistry_.globalChain(), tls_.storage());
+}
 
 void mm::ThreadRegistry::Mutex::lock() noexcept {
     if (registryBorrows++ == 0) Kotlin_Rust_lockThreads();
@@ -76,17 +109,14 @@ mm::ThreadRegistry& mm::ThreadRegistry::Instance() noexcept {
 
 mm::ThreadRegistry::Node* mm::ThreadRegistry::RegisterCurrentThread() noexcept {
 #ifdef KONAN_RUST_RUNTIME
-    auto* heap = mm::GlobalData::Instance().allocator().rustHeap().heap;
-    RustThreadSeed seed;
-    auto* storage = Kotlin_Rust_prepareThread(sizeof(Node), heap, &seed);
-    // Shared modules (including the aggressive scheduler) require a real
-    // C++ Node and ThreadData. Start their lifetimes before publication.
-    auto* threadDataNode = ::new (storage) Node(std::allocator<ThreadData>{}, seed.id, seed.mutator);
-    auto* thread = threadDataNode->Get();
-    RustThread descriptor{
-            thread, thread->suspensionData().stateAddress(), thread->shadowStack().currentFrameAddress(), thread->tls().storage(),
-            nullptr, thread->externalRCRefRegistry().localChain(), thread->globalsThreadQueue().pending()};
-    Kotlin_Rust_registerThread(threadDataNode, &descriptor);
+    ThreadSeed seed;
+    auto* storage = prepareThread(sizeof(ThreadData), seed);
+    // Start the C++ views, shadow stack and suspension atomic in the
+    // allocation supplied by Rust before publishing the descriptor.
+    auto* threadDataNode = ::new (storage) ThreadData(seed);
+    Kotlin_Rust_registerThread(
+            storage, threadDataNode->suspensionData().stateAddress(), threadDataNode->shadowStack().currentFrameAddress(),
+            threadDataNode->tls().storage());
 #else
     auto lock = list_.LockForIter();
     auto* threadDataNode = list_.Emplace(konan::currentThreadId());
@@ -95,18 +125,17 @@ mm::ThreadRegistry::Node* mm::ThreadRegistry::RegisterCurrentThread() noexcept {
     Node*& currentDataNode = currentThreadDataNode_;
     RuntimeAssert(!IsCurrentThreadRegistered(), "This thread already had some data assigned to it.");
     currentDataNode = threadDataNode;
+#ifndef KONAN_RUST_RUNTIME
     threadDataNode->Get()->gc().onThreadRegistration();
+#endif
     return threadDataNode;
 }
 
 void mm::ThreadRegistry::Unregister(Node* threadDataNode) noexcept {
     AssertThreadState(threadDataNode->Get(), ThreadState::kNative);
 #ifdef KONAN_RUST_RUNTIME
-    auto* thread = threadDataNode->Get();
-    Kotlin_Rust_unregisterThread(threadDataNode, thread->externalRCRefRegistry().globalChain());
-    // Rust has handed off the embedded cache and emptied both queues. The
-    // remaining C++ destructors can run outside the registry critical section.
-    thread->allocator().detachMutator();
+    Kotlin_Rust_unregisterThread(threadDataNode, threadDataNode->externalRCRefRegistry().globalChain());
+    // The Rust handoff is complete. End the views' lifetimes outside the lock.
     std::destroy_at(threadDataNode);
     Kotlin_Rust_reclaimThread(threadDataNode);
 #else

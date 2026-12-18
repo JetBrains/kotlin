@@ -7,10 +7,35 @@
 #define RUNTIME_FORMAT_H
 
 #include <cstdarg>
+#include <type_traits>
 
 #include "std_support/Span.hpp"
 
 namespace kotlin {
+
+#ifdef KONAN_RUST_RUNTIME
+namespace internal {
+
+// Borrow the parameter for one synchronous vsnprintf call. Only the
+// variadic caller owns va_start/va_end. No va_list layout is mirrored in Rust.
+#if defined(__aarch64__) && !defined(__APPLE__)
+// AAPCS64 passes a struct by value. Forward its address to the typed shim
+// in Format.cpp so clang handles the ABI of the final libc call.
+static_assert(std::is_class_v<std::va_list>);
+inline void* opaqueVaList(std::va_list& args) noexcept {
+    return &args;
+}
+#else
+// Darwin arm64 uses a pointer. On SysV x86-64 the array parameter decays
+// to a pointer. In both cases the fourth libc argument is that pointer.
+static_assert(std::is_pointer_v<std::decay_t<std::va_list>>);
+inline void* opaqueVaList(std::va_list args) noexcept {
+    return args;
+}
+#endif
+
+} // namespace internal
+#endif
 
 /*
  * `FormatToSpan` is a `snprintf`-like API for formatting text.

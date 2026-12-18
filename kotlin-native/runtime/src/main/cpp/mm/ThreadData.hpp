@@ -24,36 +24,42 @@ struct ObjHeader;
 namespace kotlin {
 namespace mm {
 
+#ifdef KONAN_RUST_RUNTIME
+struct ThreadSeed;
+#endif
+
 // `ThreadData` is supposed to be thread local singleton.
 // Pin it in memory to prevent accidental copying.
 class ThreadData final : private Pinned {
 public:
 #ifdef KONAN_RUST_RUNTIME
-    explicit ThreadData(uintptr_t threadId, alloc::Allocator::ThreadData::Mutator* embedded = nullptr) noexcept :
+    explicit ThreadData(uintptr_t threadId) noexcept;
+    explicit ThreadData(const ThreadSeed& seed) noexcept;
+    ~ThreadData();
+
+    // MemoryState is opaque to shared bitcode. The selected runtime uses
+    // this object itself as the pinned node instead of a linked-list owner.
+    ThreadData* Get() noexcept { return this; }
 #else
     explicit ThreadData(uintptr_t threadId) noexcept :
-#endif
         threadId_(threadId),
         globalsThreadQueue_(GlobalsRegistry::Instance()),
         externalRCRefRegistry_(ExternalRCRefRegistry::instance()),
         gcScheduler_(GlobalData::Instance().gcScheduler(), *this),
-#ifdef KONAN_RUST_RUNTIME
-        allocator_(GlobalData::Instance().allocator(), embedded),
-#else
         allocator_(GlobalData::Instance().allocator()),
-#endif
         gc_(GlobalData::Instance().gc(), *this),
         suspensionData_(ThreadState::kNative, *this) {}
 
     ~ThreadData() = default;
+#endif
 
     uintptr_t threadId() const noexcept { return threadId_; }
 
     GlobalsRegistry::ThreadQueue& globalsThreadQueue() noexcept { return globalsThreadQueue_; }
 
-    ThreadLocalStorage& tls() noexcept { return tls_; }
+    ThreadLocalStorageView& tls() noexcept { return tls_; }
 
-    ExternalRCRefRegistry::ThreadQueue& externalRCRefRegistry() noexcept { return externalRCRefRegistry_; }
+    ExternalRCRefRegistry::Producer& externalRCRefRegistry() noexcept { return externalRCRefRegistry_; }
 
     ThreadState state() noexcept { return suspensionData_.state(); }
 
@@ -61,7 +67,9 @@ public:
 
     ShadowStack& shadowStack() noexcept { return shadowStack_; }
 
+#ifndef KONAN_RUST_RUNTIME
     std::vector<std::pair<ObjHeader**, ObjHeader*>>& initializingSingletons() noexcept { return initializingSingletons_; }
+#endif
 
     gcScheduler::GCScheduler::ThreadData& gcScheduler() noexcept { return gcScheduler_; }
 
@@ -86,13 +94,22 @@ public:
 private:
     const uintptr_t threadId_;
     GlobalsRegistry::ThreadQueue globalsThreadQueue_;
-    ThreadLocalStorage tls_;
-    ExternalRCRefRegistry::ThreadQueue externalRCRefRegistry_;
+    ThreadLocalStorageView tls_;
+    ExternalRCRefRegistry::Producer externalRCRefRegistry_;
     ShadowStack shadowStack_;
+#ifdef KONAN_RUST_RUNTIME
+    [[no_unique_address]] gcScheduler::GCScheduler::ThreadData gcScheduler_;
+    [[no_unique_address]] gc::GC::ThreadData gc_;
+    alloc::Allocator::ThreadData allocator_;
+    // For standalone instances only. Registered threads are released by
+    // the registry after the constructor's matching placement destruction.
+    void* standalone_;
+#else
     gcScheduler::GCScheduler::ThreadData gcScheduler_;
     alloc::Allocator::ThreadData allocator_;
     gc::GC::ThreadData gc_;
     std::vector<std::pair<ObjHeader**, ObjHeader*>> initializingSingletons_;
+#endif
     ThreadSuspensionData suspensionData_;
 };
 

@@ -24,6 +24,12 @@ struct RegularWeakReferenceImpl {
     void* referred;
 };
 
+#ifdef KONAN_RUST_RUNTIME
+static_assert(sizeof(RegularWeakReferenceImpl) == 3 * sizeof(void*));
+static_assert(offsetof(RegularWeakReferenceImpl, weakRef) == sizeof(void*));
+static_assert(offsetof(RegularWeakReferenceImpl, referred) == 2 * sizeof(void*));
+#endif
+
 RegularWeakReferenceImpl* asRegularWeakReferenceImpl(ObjHeader* weakRef) noexcept {
     return reinterpret_cast<RegularWeakReferenceImpl*>(weakRef);
 }
@@ -44,9 +50,11 @@ OBJ_GETTER(mm::createRegularWeakReferenceImpl, ObjHeader* object) noexcept {
     RETURN_OBJ(setWeakRef);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 void mm::disposeRegularWeakReferenceImpl(ObjHeader* weakRef) noexcept {
     mm::disposeExternalRCRef(asRegularWeakReferenceImpl(weakRef)->weakRef);
 }
+#endif
 
 ObjHeader* mm::regularWeakReferenceImplBaseObjectUnsafe(ObjHeader* weakRef) noexcept {
     return static_cast<ObjHeader*>(asRegularWeakReferenceImpl(weakRef)->referred);

@@ -28,18 +28,19 @@ public:
 };
 
 #ifdef KONAN_RUST_RUNTIME
-// C++ owns va_list and its ABI-specific formatting. Rust supplies the same
-// tag names, timestamp origin and line framing to both runtime languages.
+// Only the variadic caller owns the list. Rust writes the entry, including
+// the printf body, directly into its destination.
 static_assert(static_cast<int>(logging::Tag::kGC) == 2 && static_cast<int>(logging::Tag::kPause) == 5 &&
               static_cast<int>(logging::Tag::kGCScheduler) == 10 && static_cast<int>(logging::Tag::kEnumSize) == 12);
 static_assert(static_cast<int>(logging::Level::kWarning) == 2 && static_cast<int>(logging::Level::kInfo) == 3 &&
               static_cast<int>(logging::Level::kDebug) == 4);
 
 extern "C" void Kotlin_RustLog_init() noexcept;
-extern "C" void Kotlin_RustLog_message(
-        logging::Level level, const logging::Tag* tags, size_t count, const char* message, size_t size) noexcept;
-extern "C" size_t Kotlin_RustLog_prefix(
-        char* buffer, size_t capacity, logging::Level level, const logging::Tag* tags, size_t count, int threadId, int64_t nanos) noexcept;
+extern "C" void Kotlin_RustLog_vlog(
+        logging::Level level, const logging::Tag* tags, size_t count, const char* format, void* args) noexcept;
+extern "C" size_t Kotlin_RustLog_format(
+        char* buffer, size_t capacity, logging::Level level, const logging::Tag* tags, size_t count, int threadId, int64_t nanos,
+        const char* format, void* args) noexcept;
 #else
 std_support::span<char> FormatLevel(std_support::span<char> buffer, logging::Level level) noexcept {
     return FormatToSpan(buffer, "[%s]", logging::internal::name(level));
@@ -85,13 +86,10 @@ std_support::span<char> logging::internal::FormatLogEntry(
         const char* format,
         std::va_list args) noexcept {
 #ifdef KONAN_RUST_RUNTIME
-    if (buffer.size() < 2) {
-        if (!buffer.empty()) buffer.front() = '\0';
-        return buffer;
-    }
-    auto prefix = Kotlin_RustLog_prefix(
-            buffer.data(), buffer.size() - 2, level, tags.data(), tags.size(), threadId, timestamp.count().value);
-    auto subbuffer = buffer.subspan(prefix, buffer.size() - 1 - prefix);
+    auto written = Kotlin_RustLog_format(
+            buffer.data(), buffer.size(), level, tags.data(), tags.size(), threadId, timestamp.count().value, format,
+            kotlin::internal::opaqueVaList(args));
+    return buffer.subspan(written);
 #else
     auto subbuffer = buffer.subspan(0, buffer.size() - 1);
     subbuffer = FormatLevel(subbuffer, level);
@@ -99,11 +97,11 @@ std_support::span<char> logging::internal::FormatLogEntry(
     subbuffer = FormatThread(subbuffer, threadId);
     subbuffer = FormatTimestamp(subbuffer, timestamp);
     subbuffer = FormatToSpan(subbuffer, " ");
-#endif
     subbuffer = VFormatToSpan(subbuffer, format, args);
     buffer = buffer.subspan(subbuffer.data() - buffer.data());
     buffer = FormatToSpan(buffer, "\n");
     return buffer;
+#endif
 }
 
 void logging::internal::Log(
@@ -159,9 +157,7 @@ void logging::VLog(Level level, std::initializer_list<logging::Tag> tags, const 
     std_support::span<const logging::Tag> tagsSpan(std::data(tags), std::size(tags));
 #ifdef KONAN_RUST_RUNTIME
     RuntimeAssert(internal::enabled(level, tagsSpan, compiler::runtimeLogs()), "Caller must ensure that the logging requested is enabled");
-    std::array<char, 1024> message;
-    auto rest = VFormatToSpan(message, format, args);
-    Kotlin_RustLog_message(level, tagsSpan.data(), tagsSpan.size(), message.data(), message.size() - rest.size());
+    Kotlin_RustLog_vlog(level, tagsSpan.data(), tagsSpan.size(), format, kotlin::internal::opaqueVaList(args));
 #else
     [[clang::no_destroy]] static DefaultLogContext ctx;
     auto threadId = konan::currentThreadId();

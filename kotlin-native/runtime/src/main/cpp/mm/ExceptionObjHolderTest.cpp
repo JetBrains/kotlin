@@ -52,6 +52,35 @@ TEST_F(ExceptionObjHolderTest, Throw) {
     });
 }
 
+TEST_F(ExceptionObjHolderTest, LastOwnerOnUnregisteredThread) {
+    ObjHeader exception{};
+    std::exception_ptr stored;
+    // ScopedMemoryInit clears all pending roots, including live ones.
+    // Use normal detach so the exception's root survives its producer.
+    ScopedThread([&] {
+        auto* state = InitMemoryForTests();
+        SwitchThreadState(state, ThreadState::kRunnable);
+        try {
+            ExceptionObjHolder::Throw(&exception);
+        } catch (...) {
+            stored = std::current_exception();
+        }
+        SwitchThreadState(state, ThreadState::kNative);
+        DeinitMemoryForTests(state);
+    });
+    ASSERT_TRUE(stored);
+    RunInNewThread([&](mm::ThreadData& threadData) {
+        EXPECT_THAT(Collect(threadData), testing::ElementsAre(&exception));
+        try {
+            std::rethrow_exception(stored);
+        } catch (ExceptionObjHolder& e) {
+            EXPECT_EQ(e.GetExceptionObject(), &exception);
+        }
+        std::thread([owner = std::move(stored)]() mutable { owner = nullptr; }).join();
+        EXPECT_THAT(Collect(threadData), testing::IsEmpty());
+    });
+}
+
 TEST_F(ExceptionObjHolderTest, ThrowInsideCatch) {
     RunInNewThread([](mm::ThreadData& threadData) {
         ASSERT_THAT(Collect(threadData), testing::IsEmpty());

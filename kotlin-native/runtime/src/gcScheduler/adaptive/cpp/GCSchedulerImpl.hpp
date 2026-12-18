@@ -10,9 +10,6 @@
 #include "mm/AppStateTracking.hpp"
 #include "gcScheduler/GCSchedulerConfig.hpp"
 #include "mm/GlobalData.hpp"
-#ifdef KONAN_RUST_RUNTIME
-#include "RustPacer.hpp"
-#else
 #include "gcScheduler/HeapGrowthController.hpp"
 #include "Logging.hpp"
 #include "gcScheduler/MutatorAssists.hpp"
@@ -20,22 +17,10 @@
 #include "RepeatedTimer.hpp"
 #include "mm/SafePoint.hpp"
 #include "gcScheduler/EpochScheduler.hpp"
-#endif
 #include "mm/ThreadData.hpp"
 
 namespace kotlin::gcScheduler {
 
-#ifdef KONAN_RUST_RUNTIME
-class GCScheduler::ThreadData::Impl : private Pinned {
-public:
-    Impl(GCScheduler& scheduler, mm::ThreadData& thread) noexcept;
-    void safePoint() noexcept { internal::Kotlin_Rust_schedulerPoll(scheduler_, thread_.suspensionData().stateAddress()); }
-
-private:
-    internal::RustPacerState* const scheduler_;
-    mm::ThreadData& thread_;
-};
-#else
 namespace internal {
 template <typename Clock>
 class GCSchedulerDataAdaptive;
@@ -124,14 +109,9 @@ private:
 };
 
 } // namespace internal
-#endif
 
 class GCScheduler::Impl : private Pinned {
-#ifdef KONAN_RUST_RUNTIME
-    using Scheduler = internal::RustPacer;
-#else
     using Scheduler = internal::GCSchedulerDataAdaptive<steady_clock>;
-#endif
 
 public:
     explicit Impl(GCSchedulerConfig& config) noexcept;

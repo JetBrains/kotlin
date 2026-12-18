@@ -16,6 +16,7 @@
 //! - Callbacks do not unwind, allocate in this heap or reach a Kotlin safepoint.
 
 pub(crate) mod finalizers;
+mod hooks;
 pub(crate) mod sweep;
 
 use core::ffi::c_void;
@@ -63,7 +64,8 @@ pub struct Heap {
     deferred: AtomicUsize,
     reserved: AtomicUsize,
     allocated: AtomicUsize,
-    adaptive: Option<&'static crate::pacer::Adaptive>,
+    scheduler: Option<&'static crate::pacer::Scheduler>,
+    #[cfg(test)]
     notify: extern "C" fn(usize),
 }
 
@@ -115,7 +117,7 @@ unsafe fn zeroed(bytes: usize) -> *mut u8 {
 }
 
 #[export_name = "Kotlin_RustHeap_Create"]
-pub unsafe extern "C" fn create(notify: extern "C" fn(usize)) -> *mut Heap {
+pub unsafe extern "C" fn create(#[cfg(test)] notify: extern "C" fn(usize)) -> *mut Heap {
     let heap = zeroed(size_of::<Heap>()).cast::<Heap>();
     heap.write(Heap {
         pages: [const { AtomicPtr::new(null_mut()) }; 2],
@@ -125,7 +127,8 @@ pub unsafe extern "C" fn create(notify: extern "C" fn(usize)) -> *mut Heap {
         deferred: AtomicUsize::new(0),
         reserved: AtomicUsize::new(0),
         allocated: AtomicUsize::new(0),
-        adaptive: crate::pacer::current(),
+        scheduler: crate::pacer::current(),
+        #[cfg(test)]
         notify,
     });
     heap
@@ -275,12 +278,11 @@ unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Pag
 fn report(heap: &Heap, pending: &mut usize) {
     let allocated = heap.allocated.fetch_add(*pending, Ordering::Relaxed) + *pending;
     *pending = 0;
-    if let Some(scheduler) = heap.adaptive {
+    if let Some(scheduler) = heap.scheduler {
         crate::pacer::allocated_bytes(scheduler, allocated);
-    } else {
-        // The shared manual/aggressive modules retain the original ABI.
-        (heap.notify)(allocated);
     }
+    #[cfg(test)]
+    (heap.notify)(allocated);
 }
 
 #[export_name = "Kotlin_RustHeap_Allocate"]

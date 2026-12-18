@@ -49,7 +49,7 @@ static_assert(static_cast<int>(GCSchedulerConfig::MutatorAssists::kEnable) == 1)
 static_assert(static_cast<int>(GCSchedulerConfig::MutatorAssists::kDisable) == 2);
 
 extern "C" void Kotlin_Rust_installSchedulerConfig(GCSchedulerConfig*) noexcept;
-extern "C" gc::RustCollector* Kotlin_rust_gc_create(alloc::Allocator* allocator, gcScheduler::GCScheduler* scheduler) noexcept;
+extern "C" gc::RustCollector* Kotlin_rust_gc_create(alloc::Allocator* allocator) noexcept;
 extern "C" void Kotlin_rust_gc_destroy(gc::RustCollector* collector) noexcept;
 extern "C" void Kotlin_rust_gc_register(gc::RustCollector* collector) noexcept;
 extern "C" int64_t Kotlin_rust_gc_schedule(const gc::RustCollector* collector) noexcept;
@@ -69,8 +69,8 @@ extern "C" const bool Kotlin_Rust_concurrentMark = false;
 
 static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_HEAP == 0);
 
-gc::GC::Impl::Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
-    collector(Kotlin_rust_gc_create(&allocator, &scheduler)) {}
+gc::GC::Impl::Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler&) noexcept :
+    collector(Kotlin_rust_gc_create(&allocator)) {}
 
 // Mirrored by Runtime in rust/gc/cycle.rs. Borrow these addresses once,
 // after GlobalData initialization. All owners outlive the collector.
@@ -91,11 +91,6 @@ extern "C" void Kotlin_rust_gc_waitInitialized(alloc::Allocator* allocator, Rust
     *context = {
             allocator->rustHeap(), mm::GlobalsRegistry::Instance().publishedBlocks(), refs.rootsHead(), refs.rootsTail(),
             refs.storage(), refs.consumerLock(), compiler::objcDisposeOnMain()};
-}
-
-// The shared manual and aggressive schedulers do nothing on GC start.
-extern "C" void Kotlin_rust_gc_legacyFinish(gcScheduler::GCScheduler* scheduler, int64_t epoch, size_t keptBytes) noexcept {
-    scheduler->onGCFinish(epoch, keptBytes);
 }
 
 gc::GC::GC(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
@@ -157,13 +152,6 @@ ALWAYS_INLINE size_t type_layout::descriptor<gc::GC::ObjectData>::type::alignmen
 ALWAYS_INLINE gc::GC::ObjectData* type_layout::descriptor<gc::GC::ObjectData>::type::construct(uint8_t* ptr) noexcept {
     return new (ptr) gc::GC::ObjectData();
 }
-
-// The Rust barriers use a single published stack, with no thread-local buffers to flush.
-gc::GC::ThreadData::ThreadData(GC&, mm::ThreadData&) noexcept {}
-gc::GC::ThreadData::~ThreadData() = default;
-void gc::GC::ThreadData::OnSuspendForGC() noexcept {}
-void gc::GC::ThreadData::safePoint() noexcept {}
-void gc::GC::ThreadData::onThreadRegistration() noexcept {}
 
 #ifdef KONAN_RUST_CMS
 PERFORMANCE_INLINE void gc::GC::ThreadData::onAllocation(ObjHeader* object) noexcept {

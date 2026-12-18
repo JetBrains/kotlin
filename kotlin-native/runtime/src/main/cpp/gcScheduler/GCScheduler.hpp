@@ -26,6 +26,11 @@ public:
 
     class ThreadData : private Pinned {
     public:
+#ifdef KONAN_RUST_RUNTIME
+        // All policies borrow the mutator's existing state word when polling.
+        ThreadData() noexcept = default;
+        ThreadData(GCScheduler&, mm::ThreadData&) noexcept {}
+#else
         class Impl;
 
         ThreadData(GCScheduler&, mm::ThreadData&) noexcept;
@@ -37,6 +42,7 @@ public:
 
     private:
         std::unique_ptr<Impl> impl_;
+#endif
     };
 
     GCScheduler() noexcept;

@@ -67,7 +67,6 @@ struct Collector {
     finished: Event,
     finalized: Event,
     allocator: *mut u8,
-    scheduler: *mut u8,
     // Only the creator and the joining thread access the handle.
     worker: UnsafeCell<MaybeUninit<Thread>>,
 }
@@ -96,7 +95,6 @@ extern "C" {
     fn free(ptr: *mut u8);
     fn abort() -> !;
     fn Kotlin_rust_gc_waitInitialized(allocator: *mut u8, context: *mut u8);
-    fn Kotlin_rust_gc_legacyFinish(scheduler: *mut u8, epoch: i64, kept_bytes: usize);
 }
 
 impl Event {
@@ -203,30 +201,27 @@ unsafe extern "C" fn run(context: *mut u8) {
     } else {
         log!(INFO, [GC], "Initializing Rust stop-the-world GC.");
     }
-    let adaptive = if core::ptr::eq(GLOBAL.load(Acquire), gc) {
+    let scheduler = if core::ptr::eq(GLOBAL.load(Acquire), gc) {
         crate::pacer::current()
     } else {
         None
     };
     let mut next = 1;
     loop {
-        let request = gc
-            .requests
-            .wait(next, || adaptive.map(crate::pacer::Adaptive::poll_timer));
+        let request = gc.requests.wait(next, || {
+            scheduler.and_then(crate::pacer::Scheduler::next_timeout)
+        });
         if request == SHUTDOWN {
             return;
         }
         let epoch = (request >> 1) + 1;
-        collect(gc, &runtime, adaptive, epoch);
+        collect(gc, &runtime, scheduler, epoch);
         next = epoch * 2 + 1;
     }
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_create(
-    allocator: *mut u8,
-    scheduler: *mut u8,
-) -> *mut Collector {
+unsafe extern "C" fn Kotlin_rust_gc_create(allocator: *mut u8) -> *mut Collector {
     let gc = malloc(size_of::<Collector>()).cast::<Collector>();
     if gc.is_null() {
         abort();
@@ -236,7 +231,6 @@ unsafe extern "C" fn Kotlin_rust_gc_create(
         finished: Event::new(),
         finalized: Event::new(),
         allocator,
-        scheduler,
         worker: UnsafeCell::new(MaybeUninit::uninit()),
     });
     (*gc).requests.init();
@@ -265,7 +259,14 @@ extern "C" fn Kotlin_rust_gc_waitFinished(gc: &Collector, epoch: i64) {
 
 #[no_mangle]
 extern "C" fn Kotlin_rust_gc_waitFinalized(gc: &Collector, epoch: i64) {
-    gc.finalized.wait(epoch, || None);
+    // A cleaner or ObjC destructor on the regular worker can request
+    // another cycle. Its own batch must return before even an empty later
+    // job can complete. Sweep still runs on the independent collector.
+    if crate::runtime::is_finalizer_thread() {
+        Kotlin_rust_gc_waitFinished(gc, epoch);
+    } else {
+        gc.finalized.wait(epoch, || None);
+    }
 }
 
 #[no_mangle]
@@ -369,7 +370,7 @@ unsafe fn resume(epoch: i64, pause: Pause) {
 unsafe fn collect(
     gc: &Collector,
     runtime: &Runtime,
-    adaptive: Option<&crate::pacer::Adaptive>,
+    scheduler: Option<&crate::pacer::Scheduler>,
     epoch: i64,
 ) {
     // A memory dump uses the same guard. Hold it until the detached pages
@@ -381,7 +382,7 @@ unsafe fn collect(
     let mut snapshot = ThreadRoots::new();
     // Reset the collector's deadline while mutators are running. Commit the
     // epoch only after suspension so earlier requests still coalesce.
-    if let Some(scheduler) = adaptive {
+    if let Some(scheduler) = scheduler {
         scheduler.restart();
     }
     request_suspension(epoch, Pause::First, c"GC stop the world: mark");
@@ -459,10 +460,8 @@ unsafe fn collect(
     stage.sweep(epoch, true, extra.kept, extra.bytes, extra.swept);
     // The scheduler needs live bytes, whereas GCInfo reports reserved bytes.
     let live = objects.bytes + extra.bytes;
-    if let Some(scheduler) = adaptive {
+    if let Some(scheduler) = scheduler {
         scheduler.finish(epoch, live);
-    } else {
-        Kotlin_rust_gc_legacyFinish(gc.scheduler, epoch, live);
     }
     if !concurrent {
         resume(epoch, Pause::First);

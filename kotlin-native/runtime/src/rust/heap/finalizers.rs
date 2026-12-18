@@ -293,7 +293,8 @@ impl Finalizers {
 
 unsafe extern "C" fn worker(arg: KRef) {
     let owner = &*arg.cast::<Finalizers>();
-    Kotlin_initRuntimeIfNeeded();
+    #[cfg(not(test))]
+    crate::runtime::init_finalizer_thread();
     if owner.run_loop {
         #[cfg(all(target_vendor = "apple", not(test)))]
         owner.loops.run(owner);
@@ -486,7 +487,6 @@ mod tests {
     static EPOCH: AtomicI64 = AtomicI64::new(-1);
     static NOW: AtomicI64 = AtomicI64::new(0);
 
-    pub(super) unsafe fn Kotlin_initRuntimeIfNeeded() {}
     pub(super) unsafe fn finalizers_done(epoch: i64) {
         EPOCH.store(epoch, Release);
     }

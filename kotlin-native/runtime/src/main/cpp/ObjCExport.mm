@@ -87,9 +87,11 @@ static void setAssociatedTypeInfo(Class clazz, const TypeInfo* typeInfo) {
   objc_setAssociatedObject(clazz, &associatedTypeInfoKey, value, OBJC_ASSOCIATION_ASSIGN);
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" id Kotlin_ObjCExport_GetAssociatedObject(ObjHeader* obj) {
   return GetAssociatedObject(obj);
 }
+#endif
 
 extern "C" OBJ_GETTER(Kotlin_ObjCExport_AllocInstanceWithAssociatedObject,
                       const TypeInfo* typeInfo, id associatedObject) RUNTIME_NOTHROW;
@@ -101,6 +103,11 @@ RUNTIME_NOTHROW extern "C" OBJ_GETTER(Kotlin_ObjCExport_AllocInstanceWithAssocia
 
 static Class getOrCreateClass(const TypeInfo* typeInfo);
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_RustObjC_nullAssociation() noexcept {
+  RuntimeAssert(false, "Kotlin_ObjCExport_releaseAssociatedObject(nullptr)");
+}
+#else
 namespace {
 
 PERFORMANCE_INLINE void send_releaseAsAssociatedObject(void* associatedObject) {
@@ -116,6 +123,7 @@ extern "C" PERFORMANCE_INLINE void Kotlin_ObjCExport_releaseAssociatedObject(voi
   NativeOrUnregisteredThreadGuard guard(/*reentrant=*/ true);
   send_releaseAsAssociatedObject(associatedObject);
 }
+#endif
 
 extern "C" id Kotlin_ObjCExport_convertUnitToRetained(ObjHeader* unitInstance) {
   static dispatch_once_t onceToken;

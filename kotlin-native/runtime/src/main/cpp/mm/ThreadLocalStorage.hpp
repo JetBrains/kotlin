@@ -18,12 +18,20 @@
 namespace kotlin {
 namespace mm {
 
+#ifdef KONAN_RUST_RUNTIME
+// ThreadData embeds a non-owning view. Rust releases any remaining
+// backing allocations after the thread is no longer visible to the GC.
+class ThreadLocalStorageView : Pinned {
+#else
 class ThreadLocalStorage : Pinned {
+#endif
 public:
     using Key = void*;
 
+#ifndef KONAN_RUST_RUNTIME
     ThreadLocalStorage() noexcept;
     ~ThreadLocalStorage() noexcept;
+#endif
 
     class Iterator {
     public:
@@ -84,6 +92,9 @@ public:
 #endif
 
 private:
+#ifdef KONAN_RUST_RUNTIME
+    Storage storage_{};
+#else
     enum class State {
         kBuilding,
         kCommitted,
@@ -96,19 +107,6 @@ private:
     };
 
     using Map = std::unordered_map<Key, Entry>;
-#ifdef KONAN_RUST_RUNTIME
-    // ThreadData offsets are shared with bitcode built for both runtimes.
-    struct LegacyLayout {
-        std::vector<ObjHeader*> storage;
-        Map index;
-        State state;
-        int size;
-        std::pair<Key, Entry> cache;
-    };
-    static_assert(sizeof(Storage) < sizeof(LegacyLayout) && alignof(Storage) == alignof(LegacyLayout));
-    Storage storage_{};
-    [[maybe_unused]] std::byte padding_[sizeof(LegacyLayout) - sizeof(Storage)];
-#else
     ObjHeader** Lookup(Entry entry, int index) noexcept;
 
     std::vector<ObjHeader*> storage_;
@@ -119,6 +117,16 @@ private:
     std::pair<Key, Entry> lastKeyAndEntry_;
 #endif
 };
+
+#ifdef KONAN_RUST_RUNTIME
+// Standalone TLS (without a ThreadData) still needs an owner.
+class ThreadLocalStorage final : public ThreadLocalStorageView {
+public:
+    ~ThreadLocalStorage() noexcept;
+};
+#else
+using ThreadLocalStorageView = ThreadLocalStorage;
+#endif
 
 } // namespace mm
 } // namespace kotlin

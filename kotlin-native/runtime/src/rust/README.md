@@ -91,15 +91,22 @@ collector can skip notification if no thread has parked. The spin budget
 trades some CPU time for lower wakeup latency on short pauses. Separate
 cache lines keep the activation count and the suspension flag independent.
 
-[Thread registration](gc/roots/threads.rs) allocates the mutator's page cache,
-its table index and the pinned runtime node together. A thread joins in native
-state before it can enter Kotlin. The collector walks a dense table of 56-byte
-descriptors containing pointers to the state word, shadow stack, TLS span,
-cache and root queues. Detachment moves at most one descriptor and repairs
-the moved thread's index without touching its private cache. The registry
-lock covers page handoff and publication of pending roots. Destruction and
-deallocation run after unlocking. Detachment works from the supplied handle
-even after compiler TLS teardown.
+[Thread registration](gc/roots/threads.rs) allocates one pinned block. Rust
+initializes both root publication queues, the thread ID and dense table index
+in the first 64 bytes, followed by the mutator's page cache. The remaining
+C++ `ThreadData` object starts immediately after this prefix. Its constructor
+starts the lifetimes of the shadow stack, suspension atomic, TLS view and
+borrowed handles. The registered node needs no list links, per-thread GC or
+scheduler allocation, or separate queue destructors.
+
+Each thread joins in native state before it can enter Kotlin. A 32-byte
+descriptor holds pointers to the node, state word, shadow stack top and TLS
+storage. The scanner recovers the pinned prefix from the node address.
+Detachment moves at most one descriptor and repairs the moved thread's index
+without touching its private cache. The registry lock covers page handoff
+and publication of pending roots. Rust frees TLS storage and the thread block
+outside the lock, with C++ ending the borrowed views' lifetimes before the
+block is freed. Detachment needs no lookup through compiler TLS.
 
 The collector holds this same lock from the first suspension handshake
 through root capture. In the usual concurrent path it also keeps the table
@@ -143,9 +150,14 @@ to match libc++ across sleep. Wall time uses `CLOCK_REALTIME`.
 
 [Logging](logging.rs) checks the compiler's tag levels before evaluating
 arguments or reading clocks. Enabled messages use a bounded stack buffer.
-GC and scheduler messages format integer fields directly. Existing C++
-callers format their variadic arguments locally and share the Rust prefix,
-timestamp and output code.
+GC and scheduler messages format integer fields directly. For printf-style
+calls C++ owns `va_start` and `va_end`. Rust borrows the list for one
+synchronous libc conversion into the remaining buffer and tracks truncation
+and the terminating NUL. Darwin arm64 and SysV x86-64 pass a pointer. On
+Linux and Android arm64 a typed C++ shim passes the by-value list to libc.
+Disabling logging globally skips argument evaluation in both languages.
+When logging is enabled, C++ callers retain the legacy per-tag argument
+evaluation rules.
 
 ### Heap access and collection statistics
 
@@ -192,7 +204,18 @@ The collector's idle wait doubles as the adaptive timer. The single global
 scheduler installs its timer before the collector starts polling and lives
 for the lifetime of the runtime. A long collection skips elapsed ticks.
 Background apps defer timer requests, with a 1 ms retry for a zero interval.
-The manual and aggressive schedulers do not install a timer.
+
+The compiler selects the Rust policy with the same `gcSchedulerType`
+option as the default runtime. Manual scheduling accepts explicit requests
+without starting a timer or activating assists. [Aggressive scheduling](pacer/aggressive.rs)
+also skips the timer. It combines allocation pressure with requests on the
+first visit to a call stack at an allocation or safepoint. The tracker captures
+up to 16 return addresses before locking and compares complete traces on
+hash matches. It reuses its table when clearing 100,000 distinct sites.
+The C++ [scheduler adapter](../gcScheduler/rust/cpp/GCSchedulerImpl.cpp)
+selects the policy and serves shared callers. Allocation, polling and
+collection call the Rust policy directly.
+
 [Thread and wait primitives](sync.rs) use pthreads, with relative timed
 waits on Apple platforms and monotonic deadlines on Linux and Android.
 
@@ -203,7 +226,11 @@ work is queued or in flight. Otherwise completion waits for the earlier
 batch, including its completion callback. Main-thread disposal uses the
 regular worker until the main run loop is available. After that, main work
 has its own budget, batch size and cooldown. A synchronous GC on the main
-thread never waits for its own run loop or for user cleaner jobs.
+thread never waits for its own run loop. A cleaner or Objective-C destructor
+running on the regular finalizer worker can call `GC.collect()`. That worker
+waits for sweep completion only, since it must finish the current batch before
+it can complete the new epoch. Other callers still wait for regular finalization.
+The worker's POSIX binding records its role before Kotlin initialization.
 
 On Apple platforms [run-loop callbacks](heap/finalizers/apple.rs) use Core
 Foundation directly. The first main source callback announces availability.
@@ -211,6 +238,41 @@ A reusable timer enforces the cooldown between tasks. Nested callbacks enter
 native state before taking locks. Each batch runs in an autorelease pool
 that drains in native state. A worker whose loop is stopped by a destructor
 continues servicing requests until the scheduler commits to shutdown.
+
+### Exceptions and interop
+
+[External handles](external/handles.rs) serve the stable pointer, Kotlin
+external reference and exception holder APIs. A permanent object uses its
+tagged address. A heap handle reserves a slot in the thread's Rust queue and
+starts the C++ node lifetime there for compatibility with native iterators.
+A new strong root initializes its private link with a store before publishing
+at the list head. A re-retain still synchronizes with concurrent unlinking.
+Kotlin's `@GCUnsafeCall` release runs in runnable state, so it can decrement
+directly when marking is inactive. A new mark phase requires a safepoint.
+Weak promotion runs the concurrent read barrier before updating the return
+slot. An exception retained in a `std::exception_ptr` can outlive its thread.
+The last release uses the live POSIX binding or the native scan ticket, even
+in a late destructor after compiler TLS has disappeared.
+
+[Exception policy](exceptions.rs) validates throws in checked builds and
+keeps a stack of foreign terminate handlers. Attaching a thread checks the
+current process slot and skips locking and allocation if Kotlin owns it.
+When another handler has taken over, the exchange records its actual
+predecessor. Dispatch releases the lock before invoking a handler so it
+can delegate back to Kotlin. One reporting thread may reenter. A competing
+termination waits up to five seconds in native state before forcing exit.
+Typed throws, catches, RTTI, shadow stack restoration and the process
+terminate slot stay with the native unwinder. Initializer failures publish
+the failed state in Rust while the catch still roots the original throwable.
+
+[Finalizer hooks](heap/hooks.rs) dispatch on compiler type identities and
+read only the raw external handle in a cleaner or weak reference. Cleaner
+execution uses a C++ exception boundary. Rust validates retired metadata
+in checked builds before reuse. [Apple interop](interop/apple.rs) manages
+association access, detach and release, block copying and retain/release
+entry points. A small Objective-C++ guard restores the thread state if a
+foreign call unwinds. Exclusive disposal keeps the association visible
+through the callback. Competing detach operations transfer ownership once.
 
 ## Design
 
@@ -251,15 +313,12 @@ unresolved symbols to a final executable.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
 and [gc/rust](../gc/rust) connect Rust to the shared runtime. Shared modules
-still use a C++ current-thread pointer. The registry constructs and destroys
-the C++ `ThreadData` members in place to preserve their object lifetimes.
-The manual and aggressive schedulers and instrumented safepoints still use
-C++ adapters. The collector borrows the heap and root registries once at
-startup and runs marking, weak processing, sweeping and queue submission
-directly in Rust. Other shared services include crash handling, global memory
-initialization, the dump writer, GC statistics compatibility handles, Kotlin
-finalizer hooks, extra-cell destruction, Objective-C association release,
-worker execution, exception handling, stack traces and Swift integration.
+still use a C++ current-thread pointer and the pinned views described above.
+The collector borrows the heap and root registries once at startup and runs
+marking, weak processing, sweeping and queue submission directly in Rust.
+Other shared services include crash handling, global memory initialization,
+instrumented safepoints, the dump writer, GC statistics compatibility handles,
+worker execution, stack traces, autorelease pool exports and Swift integration.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -275,7 +334,8 @@ building the distribution.
     :kotlin-native:runtime:macos_arm64RustRuntimeTest \
     :kotlin-native:runtime:macos_arm64RustCmsGcTest \
     :kotlin-native:runtime:macos_arm64RustGcTest \
-    :kotlin-native:runtime:macos_arm64RustAdaptiveGcSchedulerTest
+    :kotlin-native:runtime:macos_arm64RustAdaptiveGcSchedulerTest \\
+    :kotlin-native:runtime:macos_arm64RustAggressiveGcSchedulerTest
 
 bash kotlin-native/runtime/tests/rust/check.sh
 bash kotlin-native/runtime/tests/rust/check.sh --benchmark-cms
@@ -288,12 +348,14 @@ The [comparison script](../../tests/rust/check.sh) compiles both variants with
 `-opt`. It checks incompatible options, delayed jobs, worker roots, weak and stable references,
 cycles, atomics, exception propagation and library operations. The default run
 also forces the retry limit and synchronous weak processing in separate Rust
-binaries. Set `KONANC` to choose a different compiler.
+binaries and checks the manual and aggressive policies with assertions,
+thread state checks and scheduler startup logs. Set `KONANC` to choose a different compiler.
 
 The [GC services test](../../tests/rust/GCServices.kt) exercises periodic
 collections, worker attachment and exit, roots held by parked workers and
 exactly-once execution of 1,024 cleaner actions. The default script also
-runs it with debug assertions and external-call state checking. With
+runs it with debug assertions and external-call state checking. Separate
+optimized and checked Rust runs request a collection from a cleaner. With
 `--benchmark` it measures 100 explicit collections after three warmups
 at each of 1, 8 and 32 parked workers. `collect_p50_ns` measures wall time
 inside `GC.collect()`, including the wait for regular finalization.
@@ -306,6 +368,13 @@ With `--benchmark`, it also measures the time to start a worker, execute
 one job accessing a thread-local root and await the termination future.
 Each process discards 16 warmups and records 128 samples. The interval
 includes OS scheduling and can end before POSIX thread destruction.
+
+The [exception and interop test](../../tests/rust/ExceptionInterop.kt)
+passes a stable pointer from a departing worker, collects during rethrow
+and hook processing, then checks that disposal permits reclamation. Its
+benchmark measures stable pointer round trips and throwing and catching
+a reused exception. Each process reports per-operation nanoseconds from
+31 batches after five warmups.
 
 The [statistics test](../../tests/rust/GCStatistics.kt) runs four readers
 of `GC.lastGCInfo` during 64 collections. It checks epoch ordering, pause

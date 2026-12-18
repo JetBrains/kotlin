@@ -9,6 +9,9 @@
 //! head and publish their separate storage chains in constant time. Only the
 //! collector unlinks roots or reclaims entries from a detached storage chain.
 
+#[cfg(not(test))]
+pub(crate) mod handles;
+
 use crate::gc::{link, TAG_MASK};
 use core::cell::UnsafeCell;
 use core::mem::{size_of, MaybeUninit};
@@ -234,11 +237,21 @@ unsafe extern "C" fn Kotlin_Rust_rcRetain(
     old
 }
 
+#[cfg(not(test))]
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcRelease(
-    node: *mut Node,
-    runnable: extern "C" fn() -> bool,
-) -> i32 {
+unsafe extern "C" fn Kotlin_Rust_rcRelease(node: *mut Node) -> i32 {
+    release(node, || {
+        // A late pthread destructor may release the last exception_ptr
+        // after compiler TLS and ThreadData are gone. Only a live POSIX
+        // binding can use the runnable deletion barrier. Foreign and
+        // standalone callers take a native root-scan ticket instead.
+        let state = crate::runtime::attached_state(ptr::null_mut());
+        !state.is_null() && (*state).load(Relaxed) == crate::safepoint::RUNNABLE
+    })
+}
+
+#[inline]
+unsafe fn release(node: *mut Node, runnable: impl Fn() -> bool) -> i32 {
     let count = &(*node).count;
     if !crate::gc::is_concurrent() {
         return count.fetch_sub(1, Relaxed);
@@ -274,9 +287,18 @@ unsafe extern "C" fn Kotlin_Rust_rcDispose(node: *mut Node) {
     (*node).count.store(i32::MIN, Release);
 }
 
+// Only the constructor can reach the new node. A plain link store is
+// enough until the head CAS publishes it, even with concurrent producers.
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcInsertNew(head: *mut Node, node: *mut Node) {
+    let first = (*head).next.load(Acquire);
+    (*node).next.store(first, Relaxed);
+    push_root(head, node, first);
+}
+
 #[no_mangle]
 unsafe extern "C" fn Kotlin_Rust_rcInsert(head: *mut Node, node: *mut Node) {
-    let mut first = (*head).next.load(Acquire);
+    let first = (*head).next.load(Acquire);
     let link = &(*node).next;
     let mut observed = ptr::null_mut::<Node>();
     loop {
@@ -291,6 +313,11 @@ unsafe extern "C" fn Kotlin_Rust_rcInsert(head: *mut Node, node: *mut Node) {
         }
     }
 
+    push_root(head, node, first);
+}
+
+#[inline]
+unsafe fn push_root(head: *mut Node, node: *mut Node, mut first: *mut Node) {
     // We own the non-null link until publishing at the head. Other producers
     // can change the head, but cannot splice a node into the middle.
     while let Err(actual) = (*head)
@@ -298,7 +325,7 @@ unsafe extern "C" fn Kotlin_Rust_rcInsert(head: *mut Node, node: *mut Node) {
         .compare_exchange_weak(first, node, AcqRel, Acquire)
     {
         first = actual;
-        link.store(first, Release);
+        (*node).next.store(first, Release);
     }
 }
 
@@ -382,19 +409,16 @@ mod tests {
             count: AtomicI32::new(1),
             next: AtomicPtr::new(null_mut()),
         };
-        extern "C" fn retain_before_decrement() -> bool {
+        fn retain_before_decrement() -> bool {
             NODE.count.fetch_add(1, Relaxed);
             false
         }
-        extern "C" fn runnable() -> bool {
+        fn runnable() -> bool {
             true
         }
         unsafe {
-            assert_eq!(
-                Kotlin_Rust_rcRelease(NODE.raw(), retain_before_decrement),
-                2
-            );
-            assert_eq!(Kotlin_Rust_rcRelease(NODE.raw(), runnable), 1);
+            assert_eq!(release(NODE.raw(), retain_before_decrement), 2);
+            assert_eq!(release(NODE.raw(), runnable), 1);
         }
         assert_eq!(NODE.count.load(Relaxed), 0);
     }
@@ -535,9 +559,16 @@ mod tests {
         head.next.store(tail.raw(), Relaxed);
         let nodes: Vec<_> = (0..4096).map(|_| Node::new()).collect();
         unsafe {
-            for node in &nodes {
-                Kotlin_Rust_rcInsert(head.raw(), node.raw());
-            }
+            thread::scope(|scope| {
+                for chunk in nodes.chunks(1024) {
+                    let head = &head;
+                    scope.spawn(move || {
+                        for node in chunk {
+                            Kotlin_Rust_rcInsertNew(head.raw(), node.raw());
+                        }
+                    });
+                }
+            });
             thread::scope(|scope| {
                 for chunk in nodes.chunks(1024) {
                     let head = &head;

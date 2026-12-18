@@ -38,11 +38,20 @@
 extern "C" void Kotlin_runUnhandledExceptionHook(KRef exception);
 extern "C" void ReportUnhandledException(KRef exception);
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void RUNTIME_NORETURN Kotlin_terminateWithUnhandledException(KRef exception);
+extern "C" void RUNTIME_NORETURN Kotlin_Rust_runPreviousHandler();
+
+extern "C" void Kotlin_Rust_invalidThrow() noexcept {
+    RuntimeAssert(false, "Throwing something non-throwable");
+}
+#else
 void ThrowException(KRef exception) {
   RuntimeAssert(exception != nullptr && IsInstanceInternal(exception, theThrowableTypeInfo),
                 "Throwing something non-throwable");
   ExceptionObjHolder::Throw(exception);
 }
+#endif
 
 void RUNTIME_NORETURN HandleCurrentExceptionWhenLeavingKotlinCode() {
   try {
@@ -52,8 +61,25 @@ void RUNTIME_NORETURN HandleCurrentExceptionWhenLeavingKotlinCode() {
   }
 }
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void RUNTIME_NORETURN Kotlin_Rust_flushException(KRef exception) noexcept {
+#if KONAN_REPORT_BACKTRACE_TO_IOS_CRASH_LOG
+    ReportBacktraceToIosCrashLog(exception);
+#endif
+    kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
+    konan::consoleFlush();
+    std::abort();
+}
+#endif
+
 namespace {
 
+#ifdef KONAN_RUST_RUNTIME
+void RUNTIME_NORETURN terminateWithUnhandledException(KRef exception) {
+    kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
+    Kotlin_terminateWithUnhandledException(exception);
+}
+#else
 class {
     /**
      * Timeout 5 sec for concurrent (second) terminate attempt to give a chance the first one to finish.
@@ -99,6 +125,8 @@ void RUNTIME_NORETURN terminateWithUnhandledException(KRef exception) {
     });
 }
 
+#endif
+
 void processUnhandledException(KRef exception) noexcept {
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
     try {
@@ -118,6 +146,7 @@ namespace {
 
 class TerminateHandlersRegistry : kotlin::Pinned {
 public:
+#ifndef KONAN_RUST_RUNTIME
     static TerminateHandlersRegistry& instance() {
         [[clang::no_destroy]] static TerminateHandlersRegistry instance;
         return instance;
@@ -128,6 +157,7 @@ public:
     }
 
 private:
+#endif
     RUNTIME_NORETURN static void kotlinHandler() {
         if (auto currentException = std::current_exception()) {
             try {
@@ -155,6 +185,11 @@ private:
         queuedHandler();
     }
 
+#ifdef KONAN_RUST_RUNTIME
+    RUNTIME_NORETURN static void queuedHandler() {
+        Kotlin_Rust_runPreviousHandler();
+    }
+#else
     RUNTIME_NORETURN static void queuedHandler() {
         concurrentTerminateWrapper([]() {
             // Not a Kotlin exception - call default handler
@@ -182,23 +217,37 @@ private:
 
     std::mutex handlersMutex_{};
     std::vector<std::terminate_handler> previousHandlers_{};
+#endif
 };
 
 } // anon namespace
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_Rust_hasTerminate() noexcept {
+    return std::get_terminate() == TerminateHandlersRegistry::kotlinHandler;
+}
+
+extern "C" std::terminate_handler Kotlin_Rust_swapTerminate() noexcept {
+    auto previous = std::set_terminate(TerminateHandlersRegistry::kotlinHandler);
+    return previous == TerminateHandlersRegistry::kotlinHandler ? nullptr : previous;
+}
+#else
 void SetKonanTerminateHandler() {
     TerminateHandlersRegistry::instance().installKotlinHandler();
 }
+#endif
 
 extern "C" void Kotlin_updateTerminateHandler() {
     kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
     SetKonanTerminateHandler();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" void RUNTIME_NORETURN Kotlin_terminateWithUnhandledException(KRef exception) {
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
     terminateWithUnhandledException(exception);
 }
+#endif
 
 extern "C" void Kotlin_processUnhandledException(KRef exception) {
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);

@@ -142,13 +142,13 @@ private fun collectLlvmModules(generationState: NativeGenerationState, generated
         }
         when (config.gcSchedulerType) {
             GCSchedulerType.MANUAL -> {
-                add(RuntimeModule.GC_SCHEDULER_MANUAL)
+                add(if (config.rustRuntime) RuntimeModule.RUST_GC_SCHEDULER_MANUAL else RuntimeModule.GC_SCHEDULER_MANUAL)
             }
             GCSchedulerType.ADAPTIVE -> {
                 add(if (config.rustRuntime) RuntimeModule.RUST_GC_SCHEDULER_ADAPTIVE else RuntimeModule.GC_SCHEDULER_ADAPTIVE)
             }
             GCSchedulerType.AGGRESSIVE -> {
-                add(RuntimeModule.GC_SCHEDULER_AGGRESSIVE)
+                add(if (config.rustRuntime) RuntimeModule.RUST_GC_SCHEDULER_AGGRESSIVE else RuntimeModule.GC_SCHEDULER_AGGRESSIVE)
             }
             GCSchedulerType.DISABLED, GCSchedulerType.WITH_TIMER, GCSchedulerType.ON_SAFE_POINTS -> {
                 throw IllegalStateException("Deprecated options must have already been handled")

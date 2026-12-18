@@ -50,12 +50,20 @@ void mm::ExtraObjectData::UnlinkFromBaseObject() noexcept {
             this);
 }
 
+#if defined(KONAN_OBJC_INTEROP) && defined(KONAN_RUST_RUNTIME)
+extern "C" void Kotlin_Rust_releaseAssociated(mm::ExtraObjectData* extra) noexcept;
+#endif
+
 void mm::ExtraObjectData::ReleaseAssociatedObject() noexcept {
 #ifdef KONAN_OBJC_INTEROP
+#ifdef KONAN_RUST_RUNTIME
+    Kotlin_Rust_releaseAssociated(this);
+#else
     if (void* associatedObject = associatedObject_) {
         Kotlin_ObjCExport_releaseAssociatedObject(associatedObject);
         associatedObject_ = nullptr;
     }
+#endif
 #endif
 }
 
@@ -80,6 +88,7 @@ void mm::ExtraObjectData::ClearRegularWeakReferenceImpl() noexcept {
     weakReferenceOrBaseObject_ = object;
 }
 
+#ifndef KONAN_RUST_RUNTIME
 mm::ExtraObjectData::~ExtraObjectData() {
     auto* weakReference = weakReferenceOrBaseObject_.load(std::memory_order_relaxed);
     if (hasPointerBits(weakReference, WEAK_REF_TAG)) {
@@ -94,3 +103,4 @@ mm::ExtraObjectData::~ExtraObjectData() {
     RuntimeAssert(associatedObject == nullptr, "ExtraObjectData %p must have cleared associated object %p", this, associatedObject);
 #endif
 }
+#endif

@@ -6,6 +6,7 @@
 #include "ExternalRCRef.hpp"
 
 #include <atomic>
+#include <new>
 #include <optional>
 
 #include "CompilerConstants.hpp"
@@ -21,8 +22,9 @@
 using namespace kotlin;
 
 #ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_Rust_rcInsertNew(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl*) noexcept;
 extern "C" int32_t Kotlin_Rust_rcRetain(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl* (*head)()) noexcept;
-extern "C" int32_t Kotlin_Rust_rcRelease(mm::ExternalRCRefImpl*, bool (*runnable)()) noexcept;
+extern "C" int32_t Kotlin_Rust_rcRelease(mm::ExternalRCRefImpl*) noexcept;
 extern "C" void Kotlin_Rust_rcDispose(mm::ExternalRCRefImpl*) noexcept;
 #endif
 
@@ -34,6 +36,28 @@ constexpr unsigned kPermanentTag = 1;
 
 }
 
+#ifdef KONAN_RUST_RUNTIME
+static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_PERMANENT == 1);
+
+// Iterators and ObjC export still use ExternalRCRefImpl. Begin the C++
+// lifetime in the Rust chain slot, including registration of strong roots.
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_newExternal(mm::ExternalRCRefImpl* storage, KRef obj, int32_t count) noexcept {
+    if (!storage) return &mm::ExternalRCRefImpl::create(obj, count);
+    return ::new (storage) mm::ExternalRCRefImpl(mm::ExternalRCRefRegistry::instance(), obj, count);
+}
+
+extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_externalHead() noexcept {
+    return mm::ExternalRCRefRegistry::instance().rootsHead();
+}
+
+extern "C" void Kotlin_Rust_checkExternal(const char* operation, mm::RawExternalRCRef* handle, int32_t count) noexcept {
+    if (!operation) {
+        AssertThreadState(ThreadState::kRunnable);
+    } else {
+        RuntimeAssert(false, "Invalid %s of ExternalRCRefImpl@%p with rc %d", operation, handle, count);
+    }
+}
+#else
 RUNTIME_NOTHROW extern "C" mm::RawExternalRCRef* Kotlin_native_internal_ref_createRetainedExternalRCRef(KRef obj) {
     return mm::createRetainedExternalRCRef(obj);
 }
@@ -74,6 +98,8 @@ RUNTIME_NOTHROW extern "C" void Kotlin_mm_disposeExternalRCRef(mm::RawExternalRC
     mm::disposeExternalRCRef(ref);
 }
 
+#endif
+
 mm::ExternalRCRefImpl::ExternalRCRefImpl(mm::ExternalRCRefRegistry& registry, KRef obj, Rc rc) noexcept : obj_(obj), rc_(rc) {
 #ifdef KONAN_RUST_RUNTIME
     // Rust also operates on the list sentinels. Check the full layout of external.rs::Node.
@@ -86,7 +112,11 @@ mm::ExternalRCRefImpl::ExternalRCRefImpl(mm::ExternalRCRefRegistry& registry, KR
     RuntimeAssert(reinterpret_cast<uintptr_t>(obj) < 8u || !obj->stack(), "Creating ExternalRCRefImpl to a stack-allocated object %p", obj);
 
     if (rc > 0) {
+#ifdef KONAN_RUST_RUNTIME
+        Kotlin_Rust_rcInsertNew(registry.rootsHead(), this);
+#else
         registry.insertIntoRootsHead(*this);
+#endif
     }
 }
 
@@ -200,10 +230,7 @@ void mm::ExternalRCRefImpl::retainRef() noexcept {
 
 void mm::ExternalRCRefImpl::releaseRef() noexcept {
 #ifdef KONAN_RUST_RUNTIME
-    auto rcBefore = Kotlin_Rust_rcRelease(this, [] {
-        if (!ThreadRegistry::IsCurrentThreadRegistered()) return false;
-        return ThreadRegistry::Instance().CurrentThreadData()->state() == ThreadState::kRunnable;
-    });
+    auto rcBefore = Kotlin_Rust_rcRelease(this);
     RuntimeAssert(rcBefore > 0, "Releasing ExternalRCRefImpl@%p with rc %d", this, rcBefore);
 #else
     if (gc::barriers::ExternalRCRefReleaseGuard::isNoop()) {

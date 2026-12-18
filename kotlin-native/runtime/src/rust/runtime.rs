@@ -5,6 +5,8 @@
 
 //! Global and per-thread lifecycle, including the compiler's three initializer
 //! passes. Calls into the platform runtime are kept outside the atomic fast paths.
+#[cfg(not(test))]
+use crate::exceptions::SetKonanTerminateHandler;
 use crate::safepoint::{self, NATIVE, RUNNABLE};
 use crate::{platform, tls, KRef, TypeInfo};
 use core::ffi::c_void;
@@ -27,6 +29,7 @@ struct Runtime {
     thread: Handle,
     state: *const AtomicI32,
     tls: *mut tls::Storage,
+    refs: *mut crate::external::Chain,
 }
 
 extern "C" {
@@ -34,6 +37,7 @@ extern "C" {
     fn free(p: *mut u8);
     fn abort() -> !;
     fn sched_yield() -> i32;
+    #[cfg(test)]
     fn SetKonanTerminateHandler();
     fn Kotlin_Rust_initSharedRuntime();
     #[cfg(target_vendor = "apple")]
@@ -50,6 +54,18 @@ extern "C" {
 extern "C-unwind" {
     fn Kotlin_Rust_invokeInitializer(init: Initializer, state: *mut usize, info: *const TypeInfo);
     fn StaticInitializationFailure(reason: KRef, info: *const TypeInfo) -> !;
+}
+
+// The C++ catch keeps the exception rooted until translation unwinds.
+// Publish failure before allocating or throwing the wrapper exception.
+#[no_mangle]
+unsafe extern "C-unwind" fn Kotlin_Rust_initializationFailed(
+    state: *mut usize,
+    reason: KRef,
+    info: *const TypeInfo,
+) -> ! {
+    AtomicUsize::from_ptr(state).store(FAILED, Release);
+    StaticInitializationFailure(reason, info)
 }
 
 static HEAD: AtomicPtr<InitNode> = AtomicPtr::new(ptr::null_mut());
@@ -100,10 +116,23 @@ unsafe extern "C" fn Kotlin_Rust_initGlobalRuntime() -> bool {
 // compiler TLS, which may have been destroyed before this callback ran.
 static CURRENT: platform::ThreadSlot = platform::ThreadSlot::new();
 const EXITING: usize = 1;
+// The regular finalizer worker must never wait for its own queue. Tag
+// before running Kotlin initializers, which can themselves call GC.collect.
+const FINALIZER: usize = 2;
+const _: () = assert!(core::mem::align_of::<Runtime>() >= 4);
+
+#[inline]
+fn runtime_from(raw: *mut u8) -> *mut Runtime {
+    raw.map_addr(|a| a & !(EXITING | FINALIZER)).cast()
+}
+
+pub(crate) fn is_finalizer_thread() -> bool {
+    CURRENT.get().addr() & FINALIZER != 0
+}
 
 #[inline]
 fn current() -> *mut Runtime {
-    CURRENT.get().map_addr(|a| a & !EXITING).cast()
+    runtime_from(CURRENT.get())
 }
 
 #[no_mangle]
@@ -118,12 +147,18 @@ extern "C" fn Kotlin_Rust_isThreadExiting() -> bool {
 // Called once before publishing the registry entry. Standalone registry
 // clients do not own a Runtime. The addresses stay pinned through DeinitMemory.
 #[cfg(not(test))]
-pub(crate) unsafe fn on_attach(thread: *mut u8, state: *const AtomicI32, tls: *mut tls::Storage) {
+pub(crate) unsafe fn on_attach(
+    thread: *mut u8,
+    state: *const AtomicI32,
+    tls: *mut tls::Storage,
+    refs: *mut crate::external::Chain,
+) {
     let runtime = current();
     if !runtime.is_null() && (*runtime).memory.is_null() {
         (*runtime).thread = thread.cast();
         (*runtime).state = state;
         (*runtime).tls = tls;
+        (*runtime).refs = refs;
     }
 }
 
@@ -135,6 +170,17 @@ pub(crate) unsafe fn attached_state(thread: *mut c_void) -> *const AtomicI32 {
         ptr::null()
     } else {
         (*runtime).state
+    }
+}
+
+#[cfg(not(test))]
+#[inline]
+pub(crate) unsafe fn attached_refs() -> *mut crate::external::Chain {
+    let runtime = current();
+    if runtime.is_null() {
+        ptr::null_mut()
+    } else {
+        (*runtime).refs
     }
 }
 
@@ -179,19 +225,29 @@ pub(crate) unsafe fn run_finalizers(action: impl FnOnce()) {
 #[no_mangle]
 pub(crate) unsafe extern "C" fn Kotlin_initRuntimeIfNeeded() {
     if CURRENT.get().is_null() {
-        init_runtime();
+        init_runtime(0);
+    }
+}
+
+#[cfg(not(test))]
+pub(crate) unsafe fn init_finalizer_thread() {
+    let raw = CURRENT.get();
+    if raw.is_null() {
+        init_runtime(FINALIZER);
+    } else {
+        CURRENT.set(raw.map_addr(|a| a | FINALIZER), thread_exit);
     }
 }
 
 #[cold]
 #[inline(never)]
-unsafe extern "C" fn init_runtime() {
+unsafe extern "C" fn init_runtime(tag: usize) {
     SetKonanTerminateHandler();
     let runtime = calloc(1, core::mem::size_of::<Runtime>()).cast::<Runtime>();
     if runtime.is_null() {
         abort();
     }
-    CURRENT.set(runtime.cast(), thread_exit);
+    CURRENT.set(runtime.cast::<u8>().map_addr(|a| a | tag), thread_exit);
     let first = Kotlin_Rust_initGlobalRuntime();
     let memory = InitMemory();
     (*runtime).memory = memory;
@@ -220,6 +276,8 @@ unsafe fn deinit(runtime: *mut Runtime) {
     }
     let id = Kotlin_Rust_workerDeinit((*runtime).worker);
     DeinitMemory((*runtime).memory);
+    (*runtime).state = ptr::null();
+    (*runtime).refs = ptr::null_mut();
     Kotlin_Rust_workerCleanup(id);
     // Explicit shutdown also removes the key, cancelling its destructor.
     CURRENT.set(ptr::null_mut(), thread_exit);
@@ -228,7 +286,7 @@ unsafe fn deinit(runtime: *mut Runtime) {
 
 unsafe extern "C" fn thread_exit(raw: *mut u8) {
     CURRENT.set(raw.map_addr(|a| a | EXITING), thread_exit);
-    let runtime = raw.cast::<Runtime>();
+    let runtime = runtime_from(raw);
     switch(runtime, RUNNABLE);
     deinit(runtime);
 }

@@ -6,10 +6,11 @@
 //! Only the first mutator to cross each boundary needs to schedule collection.
 //! The collector can update both thresholds while mutators run.
 mod adaptive;
+mod aggressive;
 mod assists;
 mod config;
 
-pub(crate) use adaptive::{allocated_bytes, current, poll, Adaptive};
+pub(crate) use adaptive::{allocated_bytes, current, poll, Scheduler};
 use core::sync::atomic::{AtomicUsize, Ordering::*};
 
 #[repr(C)]

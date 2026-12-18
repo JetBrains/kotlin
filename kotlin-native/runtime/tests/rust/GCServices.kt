@@ -65,12 +65,30 @@ private fun cleanerBatches() {
         retainCleaners(batch)
         GC.collect()
     }
-    // Finalizer hooks enqueue the user callback on the cleaner worker.
-    // Completion of a GC epoch alone does not imply callback completion.
+    // Check exactly-once execution independently of batch merging.
     GC.collect()
     await("cleaner worker") { batches.all { batch -> batch.all { it.calls.load() > 0 } } }
     GC.collect()
     check(batches.all { batch -> batch.all { it.calls.load() == 1 } })
+}
+
+private fun installReentrantCleaner(done: AtomicBoolean) {
+    val cleaner = createCleaner(done) {
+        GC.collect()
+        it.store(true)
+    }
+    check(WeakReference(cleaner).value === cleaner)
+}
+
+private fun reentrantCollection() {
+    val done = AtomicBoolean(false)
+    installReentrantCleaner(done)
+    // Keep the timeout on a separate thread from both the cleaner and
+    // the collector. A synchronous outer wait would mask a self-deadlock.
+    GC.schedule()
+    await("collection inside a cleaner") { done.load() }
+    // A normal caller still waits for the worker to finish its older job.
+    GC.collect()
 }
 
 private class Gate {
@@ -119,6 +137,11 @@ private fun parkedRoots(count: Int, benchmark: Boolean) {
 }
 
 fun main(args: Array<String>) {
+    if ("--nested-collection" in args) {
+        reentrantCollection()
+        println("OK")
+        return
+    }
     val benchmark = "--benchmark" in args
     idleTimer()
     for (count in listOf(1, 8, 32)) parkedRoots(count, benchmark)

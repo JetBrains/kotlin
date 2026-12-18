@@ -255,13 +255,22 @@ bitcode {
                     }
                 }
             }
-            module("rust_adaptive_gcScheduler") {
-                srcRoot.set(layout.projectDirectory.dir("src/gcScheduler/adaptive"))
-                headersDirs.from("src/main/cpp", "src/rust/cpp")
-                compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
-                sourceSets {
-                    main {}
-                    test {}
+            for (policy in listOf("manual", "adaptive", "aggressive")) {
+                module("rust_${policy}_gcScheduler") {
+                    srcRoot.set(layout.projectDirectory.dir("src/gcScheduler/rust"))
+                    headersDirs.from("src/main/cpp", "src/rust/cpp")
+                    compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
+                    compilerArgs.add("-DKONAN_RUST_SCHEDULER_${policy.uppercase()}=1")
+                    sourceSets {
+                        main {}
+                        if (policy != "manual") {
+                            test {
+                                inputFiles.from(layout.projectDirectory.dir("src/gcScheduler/$policy/cpp"))
+                                // The Rust tracker has its own capacity, collision and stack depth tests.
+                                inputFiles.exclude("SafePointTrackerTest.cpp")
+                            }
+                        }
+                    }
                 }
             }
             val rustTestSupport = listOf(
@@ -269,20 +278,22 @@ bitcode {
             )
             testsGroup("rust_runtime_test") {
                 testedModules.add("rust_support")
-                testSupportModules.addAll("rust_cms_gc", "manual_gcScheduler")
+                testSupportModules.addAll("rust_cms_gc", "rust_manual_gcScheduler")
                 testSupportModules.addAll(rustTestSupport)
             }
             for (collector in listOf("rust_cms_gc", "rust_gc")) {
                 testsGroup("${collector}_test") {
                     testedModules.add(collector)
-                    testSupportModules.addAll("rust_support", "manual_gcScheduler")
+                    testSupportModules.addAll("rust_support", "rust_manual_gcScheduler")
                     testSupportModules.addAll(rustTestSupport)
                 }
             }
-            testsGroup("rust_adaptive_gcScheduler_test") {
-                testedModules.add("rust_adaptive_gcScheduler")
-                testSupportModules.addAll("rust_support", "rust_cms_gc")
-                testSupportModules.addAll(rustTestSupport)
+            for (policy in listOf("adaptive", "aggressive")) {
+                testsGroup("rust_${policy}_gcScheduler_test") {
+                    testedModules.add("rust_${policy}_gcScheduler")
+                    testSupportModules.addAll("rust_support", "rust_cms_gc")
+                    testSupportModules.addAll(rustTestSupport)
+                }
             }
         }
 

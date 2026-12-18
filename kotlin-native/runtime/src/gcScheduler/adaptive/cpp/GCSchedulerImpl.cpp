@@ -13,47 +13,24 @@
 using namespace kotlin;
 
 gcScheduler::GCScheduler::ThreadData::Impl::Impl(GCScheduler& scheduler, mm::ThreadData& thread) noexcept :
-#ifdef KONAN_RUST_RUNTIME
-    scheduler_(scheduler.impl().impl().state()), thread_(thread) {}
-#else
     scheduler_(scheduler.impl().impl()), mutatorAssists_(scheduler_.mutatorAssists(), thread) {}
-#endif
 
 gcScheduler::GCScheduler::ThreadData::ThreadData(gcScheduler::GCScheduler& scheduler, mm::ThreadData& thread) noexcept :
-#ifdef KONAN_RUST_RUNTIME
-    // Both ordinary and instrumented polls borrow the state word directly.
-    // Only a standalone scheduler needs its own scheduler/thread binding.
-    impl_(&scheduler == &mm::GlobalData::Instance().gcScheduler() ? nullptr : std::make_unique<Impl>(scheduler, thread)) {}
-#else
     impl_(std::make_unique<Impl>(scheduler, thread)) {}
-#endif
 
 gcScheduler::GCScheduler::ThreadData::~ThreadData() = default;
 
 gcScheduler::GCScheduler::Impl::Impl(gcScheduler::GCSchedulerConfig& config) noexcept :
-#ifdef KONAN_RUST_RUNTIME
-    impl_(config) {}
-#else
     impl_(config, []() noexcept {
         return mm::GlobalData::Instance().gc().Schedule();
     }) {}
-#endif
 
-gcScheduler::GCScheduler::GCScheduler() noexcept : impl_(std::make_unique<Impl>(config_)) {
-#ifdef KONAN_RUST_RUNTIME
-    // Heap and collector borrow the process-lifetime scheduler only.
-    if (this == &mm::GlobalData::Instance().gcScheduler()) impl().impl().install();
-#endif
-}
+gcScheduler::GCScheduler::GCScheduler() noexcept : impl_(std::make_unique<Impl>(config_)) {}
 
 gcScheduler::GCScheduler::~GCScheduler() = default;
 
 PERFORMANCE_INLINE void gcScheduler::GCScheduler::ThreadData::safePoint() noexcept {
-#ifdef KONAN_RUST_RUNTIME
-    if (impl_) impl().safePoint();
-#else
     impl().mutatorAssists().safePoint();
-#endif
 }
 
 void gcScheduler::GCScheduler::schedule() noexcept {

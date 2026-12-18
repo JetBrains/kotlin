@@ -11,6 +11,10 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" void Kotlin_Rust_finalizeObject(ObjHeader* object, const TypeInfo* type) noexcept;
+extern "C" void Kotlin_Rust_setFinalizerHook(void (*hook)(ObjHeader*)) noexcept;
+#else
 namespace {
 
 void (*g_hookOverrideForTesting)(ObjHeader*) = nullptr;
@@ -30,11 +34,6 @@ NO_INLINE void RunFinalizerHooksImpl(ObjHeader* object, const TypeInfo* type) no
 }
 
 } // namespace
-
-#ifdef KONAN_RUST_RUNTIME
-extern "C" void Kotlin_rust_runFinalizerHooks(ObjHeader* object, const TypeInfo* type) noexcept {
-    RunFinalizerHooksImpl(object, type);
-}
 #endif
 
 PERFORMANCE_INLINE bool kotlin::HasFinalizers(ObjHeader* object) noexcept {
@@ -49,7 +48,11 @@ PERFORMANCE_INLINE void kotlin::RunFinalizers(ObjHeader* object) noexcept {
     auto* type = object->type_info();
     if ((type->flags_ & TF_HAS_FINALIZER) != 0) {
         // This is a cold path.
+#ifdef KONAN_RUST_RUNTIME
+        Kotlin_Rust_finalizeObject(object, type);
+#else
         RunFinalizerHooksImpl(object, type);
+#endif
     }
     if (object->has_meta_object()) {
         ObjHeader::destroyMetaObject(object);
@@ -57,5 +60,9 @@ PERFORMANCE_INLINE void kotlin::RunFinalizers(ObjHeader* object) noexcept {
 }
 
 void kotlin::SetFinalizerHookForTesting(void (*hook)(ObjHeader*)) noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    Kotlin_Rust_setFinalizerHook(hook);
+#else
     g_hookOverrideForTesting = hook;
+#endif
 }

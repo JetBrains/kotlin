@@ -86,6 +86,7 @@ fi
 run_pair ConcurrentGC concurrent
 run_pair GCServices services
 run_pair ThreadLifecycle lifecycle
+run_pair ExceptionInterop exceptions
 run_pair GCStatistics statistics
 run_pair RuntimeSmoke adaptive
 run_pair Intrinsics intrinsics
@@ -99,10 +100,16 @@ else
     "$compiler" "$tests/GCServices.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/services-debug"
     "$work/services-debug.kexe"
+    "$work/services-debug.kexe" --nested-collection
+    "$work/services-rust.kexe" --nested-collection
     echo "lifecycle rust debug"
     "$compiler" "$tests/ThreadLifecycle.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/lifecycle-debug"
     "$work/lifecycle-debug.kexe"
+    echo "exceptions rust debug"
+    "$compiler" "$tests/ExceptionInterop.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -o "$work/exceptions-debug"
+    "$work/exceptions-debug.kexe"
     echo "statistics rust debug"
     "$compiler" "$tests/GCStatistics.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -Xruntime-logs=gc=debug -o "$work/statistics-debug"
@@ -117,6 +124,17 @@ else
     "$compiler" "$tests/GCStatistics.kt" -opt -Xbinary=rustRuntime=true -Xbinary=gc=stwms \
             -Xbinary=gcMarkSingleThreaded=true -Xbinary=concurrentWeakSweep=false -o "$work/statistics-stw"
     "$work/statistics-stw.kexe" --stw
+    for policy in manual aggressive; do
+        echo "scheduler rust $policy"
+        "$compiler" "$tests/RuntimeSmoke.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+                -Xbinary=checkStateAtExternalCalls=true -Xruntime-logs=gc=info \
+                "-Xbinary=gcSchedulerType=$policy" -o "$work/$policy"
+        if ! "$work/$policy.kexe" 2>"$work/$policy.log" ||
+                ! grep -iq "$policy GC scheduler initialized" "$work/$policy.log"; then
+            tail -100 "$work/$policy.log" >&2
+            exit 1
+        fi
+    done
     for setting in "concurrentMarkMaxIterations=0" "concurrentWeakSweep=false"; do
         echo "concurrent rust $setting"
         "$compiler" "$tests/ConcurrentGC.kt" -opt -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \

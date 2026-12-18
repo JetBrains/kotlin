@@ -101,7 +101,6 @@ NO_EXTERNAL_CALLS_CHECK void kotlin::mm::ThreadSuspensionData::suspendIfRequeste
 #ifdef KONAN_RUST_RUNTIME
     if (auto* reason = internal::Kotlin_Rust_suspensionReason()) {
         auto pauseHandle = pauseMutationInScope(reason);
-        threadData_.gc().OnSuspendForGC();
     }
 #else
     if (IsThreadSuspensionRequested()) {

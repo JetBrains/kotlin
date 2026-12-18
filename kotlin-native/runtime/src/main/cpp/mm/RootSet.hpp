@@ -64,11 +64,11 @@ public:
         Phase phase_;
         union {
             ShadowStack::Iterator stackIterator_;
-            ThreadLocalStorage::Iterator tlsIterator_;
+            ThreadLocalStorageView::Iterator tlsIterator_;
         };
     };
 
-    ThreadRootSet(ShadowStack& stack, ThreadLocalStorage& tls) noexcept : stack_(stack), tls_(tls) {}
+    ThreadRootSet(ShadowStack& stack, ThreadLocalStorageView& tls) noexcept : stack_(stack), tls_(tls) {}
     explicit ThreadRootSet(ThreadData& threadData) noexcept;
 
     Iterator begin() noexcept { return Iterator(Iterator::begin, *this); }
@@ -76,7 +76,7 @@ public:
 
 private:
     ShadowStack& stack_;
-    ThreadLocalStorage& tls_;
+    ThreadLocalStorageView& tls_;
 };
 
 // TODO: Extremely useless class. Remove.

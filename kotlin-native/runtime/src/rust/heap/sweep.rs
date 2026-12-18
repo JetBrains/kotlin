@@ -19,16 +19,15 @@ use core::sync::atomic::{AtomicPtr, AtomicU32, Ordering::*};
 const WORD: usize = size_of::<KRef>();
 const IN_QUEUE: u32 = 1 << 2;
 const SWEEPABLE: u32 = 1 << 3;
-const RELEASE_ON_MAIN: u32 = 1 << 4;
+pub(crate) const RELEASE_ON_MAIN: u32 = 1 << 4;
 const FINALIZED: u32 = 1 << 5;
 const HAS_FINALIZER: i32 = 1 << 6;
 
 #[cfg(not(test))]
 extern "C" {
     static Kotlin_Rust_extraSize: usize;
-    fn Kotlin_Rust_destroyExtraCell(cell: KRef);
-    fn Kotlin_rust_runFinalizerHooks(object: KRef, info: *const TypeInfo);
-    fn Kotlin_Rust_releaseAssociated(meta: KRef);
+    static Kotlin_runtimeAssertsMode: i32;
+    fn Kotlin_Rust_invalidExtraCell(meta: KRef, weak: KRef, associated: KRef);
 }
 
 #[cfg(test)]
@@ -45,7 +44,7 @@ fn extra_size() -> usize {
 }
 
 #[inline(always)]
-unsafe fn flags<'a>(meta: KRef) -> &'a AtomicU32 {
+pub(crate) unsafe fn flags<'a>(meta: KRef) -> &'a AtomicU32 {
     &*meta.add(WORD).cast()
 }
 
@@ -75,17 +74,10 @@ pub(super) unsafe fn finalize(cell: KRef) {
     #[cfg(not(test))]
     {
         if !object.is_null() {
-            Kotlin_rust_runFinalizerHooks(object, meta.cast::<*const TypeInfo>().read());
+            super::hooks::run(object, meta.cast::<*const TypeInfo>().read());
         }
-        // Most cells carry no Objective-C object, including every cell on
-        // non-Apple targets. Stay in Rust for that common case.
-        if extra_size() == 4 * WORD
-            && !(*meta.add(2 * WORD).cast::<AtomicPtr<u8>>())
-                .load(Acquire)
-                .is_null()
-        {
-            Kotlin_Rust_releaseAssociated(meta);
-        }
+        #[cfg(target_vendor = "apple")]
+        crate::interop::apple::release_associated(meta);
     }
     flags(meta).fetch_or(
         if object.is_null() {
@@ -205,6 +197,25 @@ pub(crate) unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
     result
 }
 
+// The C++ metadata is trivially destructible. In checked builds, preserve
+// its logical destructor invariants before the allocator reuses the cell.
+// An unattached cell can still contain an untagged base pointer.
+#[cfg(not(test))]
+#[inline]
+unsafe fn check_extra(meta: KRef) {
+    if Kotlin_runtimeAssertsMode != 0 {
+        let weak = weak_wrapper(meta);
+        let associated = if extra_size() == 4 * WORD {
+            (*meta.add(2 * WORD).cast::<AtomicPtr<u8>>()).load(Relaxed)
+        } else {
+            ptr::null_mut()
+        };
+        if !weak.is_null() || !associated.is_null() {
+            Kotlin_Rust_invalidExtraCell(meta, weak, associated);
+        }
+    }
+}
+
 // Only after ordinary sweep can an extra cell lose its last owner.
 pub(crate) unsafe fn sweep_extra(heap: &Heap) -> SweepStats {
     let mut result = SweepStats::default();
@@ -214,7 +225,7 @@ pub(crate) unsafe fn sweep_extra(heap: &Heap) -> SweepStats {
         |cell, _| {
             if flags(cell.add(WORD)).load(Acquire) & SWEEPABLE != 0 {
                 #[cfg(not(test))]
-                Kotlin_Rust_destroyExtraCell(cell);
+                check_extra(cell.add(WORD));
                 result.swept += 1;
                 return false;
             }

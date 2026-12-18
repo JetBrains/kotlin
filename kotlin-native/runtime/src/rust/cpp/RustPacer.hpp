@@ -18,12 +18,12 @@ static_assert(sizeof(std::atomic<mm::AppStateTracking::State>) == 4);
 static_assert(static_cast<int>(mm::AppStateTracking::State::kBackground) == 1);
 
 struct RustPacerState;
+enum class RustPolicy : uint32_t { kAdaptive = 0, kManual = 1, kAggressive = 2 };
 extern "C" RustPacerState* Kotlin_Rust_schedulerCreate(
-        GCSchedulerConfig*, const std::atomic<mm::AppStateTracking::State>*, void* testContext,
+        RustPolicy, GCSchedulerConfig*, const std::atomic<mm::AppStateTracking::State>*, void* testContext,
         int64_t (*testClock)() noexcept, int64_t (*testSchedule)(void*) noexcept) noexcept;
 extern "C" void Kotlin_Rust_schedulerDestroy(RustPacerState*) noexcept;
 extern "C" void Kotlin_Rust_schedulerInstall(RustPacerState*) noexcept;
-extern "C" void Kotlin_Rust_schedulerPoll(const RustPacerState*, const std::atomic<ThreadState>*) noexcept;
 extern "C" void Kotlin_Rust_schedulerStart(const RustPacerState*) noexcept;
 extern "C" void Kotlin_Rust_schedulerFinish(const RustPacerState*, int64_t epoch, size_t live) noexcept;
 extern "C" int64_t Kotlin_Rust_scheduleManually(const RustPacerState*) noexcept;
@@ -32,10 +32,10 @@ extern "C" void Kotlin_Rust_allocatedBytes(const RustPacerState*, size_t bytes) 
 class RustPacer : private Pinned {
 public:
     explicit RustPacer(
-            GCSchedulerConfig& config, void* context = nullptr, int64_t (*clock)() noexcept = nullptr,
+            GCSchedulerConfig& config, RustPolicy policy, void* context = nullptr, int64_t (*clock)() noexcept = nullptr,
             int64_t (*schedule)(void*) noexcept = nullptr) noexcept :
         state_(Kotlin_Rust_schedulerCreate(
-                &config, mm::GlobalData::Instance().appStateTracking().stateAddress(), context, clock, schedule)) {}
+                policy, &config, mm::GlobalData::Instance().appStateTracking().stateAddress(), context, clock, schedule)) {}
 
     ~RustPacer() { Kotlin_Rust_schedulerDestroy(state_); }
 

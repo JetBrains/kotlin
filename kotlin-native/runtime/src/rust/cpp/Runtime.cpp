@@ -50,6 +50,8 @@ extern "C" void Kotlin_Rust_workerCleanup(KInt id) noexcept {
 static_assert(internal::FILE_NOT_INITIALIZED == 0 && internal::FILE_BEING_INITIALIZED == 1 &&
               internal::FILE_INITIALIZED == 2 && internal::FILE_FAILED_TO_INITIALIZE == 3);
 
+extern "C" void RUNTIME_NORETURN Kotlin_Rust_initializationFailed(uintptr_t* state, KRef reason, const TypeInfo* typeInfo);
+
 // ExceptionObjHolder must be caught with the C++ personality. Restore the
 // shadow stack before publishing failure, including when init unwinds.
 extern "C" void Kotlin_Rust_invokeInitializer(void (*init)(), uintptr_t* state, const TypeInfo* typeInfo) {
@@ -59,7 +61,6 @@ extern "C" void Kotlin_Rust_invokeInitializer(void (*init)(), uintptr_t* state, 
     } catch (ExceptionObjHolder& e) {
         ObjHolder holder;
         auto* exception = Kotlin_getExceptionObject(&e, holder.slot());
-        std_support::atomic_ref{*state}.store(internal::FILE_FAILED_TO_INITIALIZE, std::memory_order_release);
-        StaticInitializationFailure(exception, typeInfo);
+        Kotlin_Rust_initializationFailed(state, exception, typeInfo);
     }
 }

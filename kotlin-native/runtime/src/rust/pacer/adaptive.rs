@@ -3,10 +3,11 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-//! Adaptive scheduling. The collector owns the clock, so an idle wait
-//! doubles as the timer. Manual and aggressive schedulers do not register
-//! an adaptive instance and can sleep indefinitely between requests.
+//! All policies use one request queue and the same manual request API.
+//! Adaptive and aggressive modes share allocation pacing and assists. Only
+//! the adaptive collector uses an idle wait as a timer.
 
+use super::aggressive::Tracker;
 use super::config::Config;
 use super::{assists, heap_pressure, reset_pacer, Pacer, NONE, PAUSE, UPDATING};
 use crate::logging::{enabled, log, DEBUG, GC, GC_SCHEDULER, INFO, PAUSE as PAUSE_TAG, WARNING};
@@ -20,7 +21,7 @@ extern "C" {
     fn free(ptr: *mut u8);
     fn abort() -> !;
     #[cfg(not(test))]
-    fn Kotlin_rust_gc_legacyRequest(wait: bool);
+    fn Kotlin_Rust_standaloneThreadState() -> *const AtomicI32;
 }
 
 const BUSY: i64 = -1;
@@ -28,11 +29,21 @@ const BUSY: i64 = -1;
 #[repr(C)]
 enum Request {
     Manual,
+    Site,
     Timer,
     Allocation { bytes: usize, generation: usize },
 }
 
-pub(crate) struct Adaptive {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Policy {
+    Adaptive,
+    Manual,
+    Aggressive,
+}
+
+pub(crate) struct Scheduler {
+    policy: Policy,
+    sites: Tracker,
     heap: Pacer,
     pending: AtomicI64,
     started_us: AtomicI64,
@@ -48,25 +59,35 @@ pub(crate) struct Adaptive {
 
 // Shared config and app state contain only atomics. The injected test
 // clock is thread-safe. Ticket callbacks run under the pending reservation.
-unsafe impl Sync for Adaptive {}
+unsafe impl Sync for Scheduler {}
 
-static GLOBAL: AtomicPtr<Adaptive> = AtomicPtr::new(ptr::null_mut());
+static GLOBAL: AtomicPtr<Scheduler> = AtomicPtr::new(ptr::null_mut());
 
 // The scheduler is pinned before the first POSIX primitive is initialized.
 // Its borrowed config, app status and optional test hooks outlive all users.
 #[no_mangle]
 unsafe extern "C" fn Kotlin_Rust_schedulerCreate(
+    policy: u32,
     config: *const Config,
     app_state: *const AtomicI32,
     test_context: *mut u8,
     test_clock: Option<extern "C" fn() -> i64>,
     test_schedule: Option<unsafe extern "C" fn(*mut u8) -> i64>,
-) -> *mut Adaptive {
-    let owner = malloc(size_of::<Adaptive>()).cast::<Adaptive>();
+) -> *mut Scheduler {
+    let owner = malloc(size_of::<Scheduler>()).cast::<Scheduler>();
     if owner.is_null() {
         abort();
     }
-    owner.write(Adaptive {
+    // The RustPolicy values are fixed in RustPacer.hpp.
+    let policy = match policy {
+        0 => Policy::Adaptive,
+        1 => Policy::Manual,
+        2 => Policy::Aggressive,
+        _ => abort(),
+    };
+    owner.write(Scheduler {
+        policy,
+        sites: Tracker::new(),
         heap: Pacer::default(),
         pending: AtomicI64::new(0),
         started_us: AtomicI64::new(0),
@@ -79,27 +100,45 @@ unsafe extern "C" fn Kotlin_Rust_schedulerCreate(
         assists: assists::Assists::new(),
     });
     let scheduler = &*owner;
-    scheduler.assists.init();
-    scheduler.reset(0, false);
-    scheduler.restart();
-    log!(INFO, [GC], "Adaptive GC scheduler initialized");
+    if policy != Policy::Manual {
+        scheduler.assists.init();
+        scheduler.reset(0, false);
+    }
+    match policy {
+        Policy::Adaptive => {
+            scheduler.restart();
+            log!(INFO, [GC], "Adaptive GC scheduler initialized");
+        }
+        Policy::Manual => log!(INFO, [GC], "Manual GC scheduler initialized"),
+        Policy::Aggressive => {
+            scheduler.sites.init();
+            crate::safepoint::Kotlin_Rust_activateSafePoints();
+            log!(INFO, [GC], "Aggressive GC scheduler initialized");
+        }
+    }
     owner
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_schedulerDestroy(owner: *mut Adaptive) {
-    (*owner).assists.destroy();
+unsafe extern "C" fn Kotlin_Rust_schedulerDestroy(owner: *mut Scheduler) {
+    if (*owner).policy == Policy::Aggressive {
+        crate::safepoint::Kotlin_Rust_deactivateSafePoints();
+        (*owner).sites.destroy();
+    }
+    if (*owner).policy != Policy::Manual {
+        (*owner).assists.destroy();
+    }
     free(owner.cast());
 }
 
 // Only the process-lifetime scheduler installs itself. The heap and
 // collector can each cache this pointer before their first operation.
 #[no_mangle]
-extern "C" fn Kotlin_Rust_schedulerInstall(owner: *mut Adaptive) {
+extern "C" fn Kotlin_Rust_schedulerInstall(owner: *mut Scheduler) {
     GLOBAL.store(owner, Release);
 }
 
-pub(crate) fn current() -> Option<&'static Adaptive> {
+pub(crate) fn current() -> Option<&'static Scheduler> {
     unsafe { GLOBAL.load(Acquire).as_ref() }
 }
 
@@ -127,9 +166,9 @@ fn reserve(pending: &AtomicI64) -> i64 {
     }
 }
 
-impl Adaptive {
-    // At most one automatic request while a collection is pending or
-    // running. Explicit collections must always ask for a fresh snapshot.
+impl Scheduler {
+    // Timer and pressure coalesce with a running collection. Both explicit
+    // requests and newly observed sites ask for a fresh snapshot.
     extern "C" fn request(&self, reason: Request) -> i64 {
         let pending = reserve(&self.pending);
         if let Request::Allocation { generation, .. } = reason {
@@ -149,7 +188,7 @@ impl Adaptive {
             };
             self.heap.trigger.store(next, Relaxed);
         }
-        if pending != 0 && !matches!(reason, Request::Manual) {
+        if pending != 0 && matches!(reason, Request::Timer | Request::Allocation { .. }) {
             self.pending.store(pending, Release);
             return pending;
         }
@@ -159,6 +198,10 @@ impl Adaptive {
         };
         self.pending.store(epoch, Release);
         match reason {
+            Request::Site => log!(INFO, [GC_SCHEDULER], "Scheduling GC by safepoint"),
+            Request::Manual if self.policy == Policy::Manual => {
+                log!(INFO, [GC], "Scheduling GC manually")
+            }
             Request::Manual => log!(INFO, [GC_SCHEDULER], "Scheduling GC manually"),
             Request::Timer => log!(INFO, [GC_SCHEDULER], "Scheduling GC by timer"),
             Request::Allocation { bytes, .. } => log!(
@@ -197,7 +240,11 @@ impl Adaptive {
     }
 
     pub(crate) extern "C" fn finish(&self, epoch: i64, live: usize) {
-        self.skip_elapsed_ticks();
+        match self.policy {
+            Policy::Manual => return,
+            Policy::Adaptive => self.skip_elapsed_ticks(),
+            Policy::Aggressive => {}
+        }
         let pending = reserve(&self.pending);
         self.reset(live, self.config().auto_tune.load(Relaxed));
         self.pending
@@ -217,6 +264,9 @@ impl Adaptive {
     }
 
     pub(crate) fn restart(&self) {
+        if self.policy != Policy::Adaptive {
+            return;
+        }
         let start = self.now_us();
         self.started_us.store(start, Relaxed);
         self.deadline_us
@@ -238,7 +288,11 @@ impl Adaptive {
         }
     }
 
-    pub(crate) fn poll_timer(&self) -> u64 {
+    pub(crate) fn next_timeout(&self) -> Option<u64> {
+        (self.policy == Policy::Adaptive).then(|| self.poll_timer())
+    }
+
+    fn poll_timer(&self) -> u64 {
         let now = self.now_us();
         let interval = self.interval();
         // Honor an interval increase while the collector was asleep. A
@@ -261,48 +315,49 @@ impl Adaptive {
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_timerDelay(scheduler: &Adaptive) -> u64 {
+extern "C" fn Kotlin_Rust_timerDelay(scheduler: &Scheduler) -> u64 {
     scheduler.poll_timer()
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_schedulerStart(scheduler: &Adaptive) {
+extern "C" fn Kotlin_Rust_schedulerStart(scheduler: &Scheduler) {
     scheduler.restart();
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_schedulerFinish(scheduler: &Adaptive, epoch: i64, live: usize) {
+extern "C" fn Kotlin_Rust_schedulerFinish(scheduler: &Scheduler, epoch: i64, live: usize) {
     scheduler.finish(epoch, live);
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_scheduleManually(scheduler: &Adaptive) -> i64 {
+extern "C" fn Kotlin_Rust_scheduleManually(scheduler: &Scheduler) -> i64 {
     scheduler.request(Request::Manual)
 }
 
 #[cfg(not(test))]
 #[no_mangle]
 unsafe extern "C" fn Kotlin_native_internal_GC_schedule(_: crate::KRef) {
-    if let Some(scheduler) = current() {
-        scheduler.request(Request::Manual);
-    } else {
-        Kotlin_rust_gc_legacyRequest(false);
-    }
+    current()
+        .unwrap_or_else(|| abort())
+        .request(Request::Manual);
 }
 
 #[cfg(not(test))]
 #[no_mangle]
 unsafe extern "C" fn Kotlin_native_internal_GC_collect(_: crate::KRef) {
-    if let Some(scheduler) = current() {
-        if let Some(state) = crate::runtime::attached_state(ptr::null_mut()).as_ref() {
-            collect(scheduler, state, gc::cycle::wait_finalizers);
-            return;
-        }
+    let scheduler = current().unwrap_or_else(|| abort());
+    let state = crate::runtime::attached_state(ptr::null_mut())
+        .as_ref()
+        .or_else(|| Kotlin_Rust_standaloneThreadState().as_ref());
+    if let Some(state) = state {
+        collect(scheduler, state, gc::cycle::wait_finalizers);
+    } else {
+        // An unregistered caller has no Kotlin roots to publish.
+        gc::cycle::wait_finalizers(scheduler.request(Request::Manual));
     }
-    Kotlin_rust_gc_legacyRequest(true);
 }
 
-unsafe fn collect(scheduler: &Adaptive, state: &AtomicI32, wait_finalizers: impl FnOnce(i64)) {
+unsafe fn collect(scheduler: &Scheduler, state: &AtomicI32, wait_finalizers: impl FnOnce(i64)) {
     // Take the ticket before publishing native, just as a manual request
     // through the shared scheduler does. A later pause may already be in
     // progress when finalizers finish, so reenter through the normal poll.
@@ -313,22 +368,31 @@ unsafe fn collect(scheduler: &Adaptive, state: &AtomicI32, wait_finalizers: impl
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_allocatedBytes(scheduler: &Adaptive, bytes: usize) {
+extern "C" fn Kotlin_Rust_allocatedBytes(scheduler: &Scheduler, bytes: usize) {
     allocated_bytes(scheduler, bytes);
 }
 
 #[inline]
-pub(crate) fn allocated_bytes(scheduler: &Adaptive, bytes: usize) {
+pub(crate) fn allocated_bytes(scheduler: &Scheduler, bytes: usize) {
     // Recheck both limits on the slow path in case a new epoch started
     // after this optimistic read.
-    if bytes >= scheduler.heap.trigger.load(Relaxed) {
-        report_pressure(scheduler, bytes);
+    match scheduler.policy {
+        Policy::Manual => (),
+        Policy::Aggressive if bytes < scheduler.heap.trigger.load(Relaxed) => {
+            // Escalating from the soft to the hard boundary changes
+            // trigger. Do not treat in-between allocations as new sites.
+            if scheduler.heap.state.load(Relaxed) & UPDATING == NONE as usize {
+                visit(scheduler);
+            }
+        }
+        _ if bytes >= scheduler.heap.trigger.load(Relaxed) => report_pressure(scheduler, bytes),
+        _ => (),
     }
 }
 
 #[cold]
 #[inline(never)]
-extern "C" fn report_pressure(scheduler: &Adaptive, bytes: usize) {
+extern "C" fn report_pressure(scheduler: &Scheduler, bytes: usize) {
     let (pressure, generation) = heap_pressure(&scheduler.heap, bytes, || {
         scheduler.config().assists_enabled()
     });
@@ -349,27 +413,36 @@ extern "C" fn report_pressure(scheduler: &Adaptive, bytes: usize) {
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_assistsRequested(scheduler: &Adaptive) -> i64 {
+extern "C" fn Kotlin_Rust_assistsRequested(scheduler: &Scheduler) -> i64 {
     assists::requested(&scheduler.assists)
 }
 
-#[export_name = "Kotlin_Rust_schedulerPoll"]
-pub(crate) extern "C" fn poll(scheduler: &Adaptive, state: &AtomicI32) {
+pub(crate) extern "C" fn poll(scheduler: &Scheduler, state: &AtomicI32) {
+    if scheduler.policy == Policy::Manual {
+        return;
+    }
     let epoch = assists::pending(&scheduler.assists);
     if epoch != 0 {
         wait_for_assists(&scheduler.assists, state, epoch);
+    }
+    if scheduler.policy == Policy::Aggressive {
+        visit(scheduler);
+    }
+}
+
+#[export_name = "Kotlin_Rust_schedulerVisit"]
+extern "C" fn visit(scheduler: &Scheduler) {
+    if scheduler.sites.first_visit() {
+        scheduler.request(Request::Site);
     }
 }
 
 // Instrumented safepoints keep the C++ timing and signpost scopes. The
 // caller already has the thread, including when TLS is being torn down.
 #[no_mangle]
-extern "C" fn Kotlin_Rust_pollAdaptive(state: &AtomicI32) -> bool {
+extern "C" fn Kotlin_Rust_pollScheduler(state: &AtomicI32) {
     if let Some(scheduler) = current() {
         poll(scheduler, state);
-        true
-    } else {
-        false
     }
 }
 
@@ -405,12 +478,17 @@ mod tests {
         (*context.cast::<AtomicI64>()).fetch_add(1, Relaxed) + 1
     }
 
-    fn with_scheduler(config: &Config, run: impl FnOnce(&Adaptive, &AtomicI64)) {
+    fn with_scheduler(config: &Config, run: impl FnOnce(&Scheduler, &AtomicI64)) {
+        with_policy(0, config, run);
+    }
+
+    fn with_policy(policy: u32, config: &Config, run: impl FnOnce(&Scheduler, &AtomicI64)) {
         let _guard = TEST_LOCK.lock().unwrap();
         let requests = AtomicI64::new(0);
         let background = AtomicI32::new(0);
         unsafe {
             let scheduler = Kotlin_Rust_schedulerCreate(
+                policy,
                 config,
                 &background,
                 ptr::from_ref(&requests).cast_mut().cast(),
@@ -420,6 +498,37 @@ mod tests {
             run(&*scheduler, &requests);
             Kotlin_Rust_schedulerDestroy(scheduler);
         }
+    }
+
+    #[test]
+    fn manual_never_retunes_activates_or_schedules_automatically() {
+        let config = config();
+        with_policy(1, &config, |scheduler, requests| {
+            assert!(scheduler.next_timeout().is_none());
+            allocated_bytes(scheduler, usize::MAX);
+            poll(scheduler, &AtomicI32::new(RUNNABLE));
+            assert_eq!(requests.load(Relaxed), 0);
+            assert_eq!(scheduler.request(Request::Manual), 1);
+            scheduler.finish(1, 200);
+            assert_eq!(config.target.load(Relaxed), 100);
+            assert_eq!(scheduler.request(Request::Manual), 2);
+        });
+    }
+
+    #[test]
+    fn aggressive_sites_still_trigger_during_collection_but_no_timer_runs() {
+        with_policy(2, &config(), |scheduler, requests| {
+            assert!(scheduler.next_timeout().is_none());
+            assert!(crate::safepoint::Kotlin_Rust_safePointsActive());
+            assert_eq!(scheduler.request(Request::Manual), 1);
+            visit(scheduler);
+            assert_eq!(requests.load(Relaxed), 2);
+            allocated_bytes(scheduler, 100);
+            assert_eq!(assists::pending(&scheduler.assists), 2);
+            scheduler.finish(1, 50);
+            scheduler.finish(2, 50);
+            assert_eq!(assists::pending(&scheduler.assists), 0);
+        });
     }
 
     #[test]

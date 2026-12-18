@@ -63,8 +63,8 @@ class ExternalRCRefRegistry : private Pinned {
 
 public:
 #ifdef KONAN_RUST_RUNTIME
-    // Rust owns the entries. Keep the enclosing ThreadData and GlobalData
-    // layout identical for bitcode modules shared with the C++ runtime.
+    // Rust owns the entries. Keep the enclosing GlobalData layout
+    // identical for bitcode modules shared with the C++ runtime.
     struct Chain {
         uintptr_t first = 0;
         ExternalRCRefImpl* last = nullptr;
@@ -85,24 +85,38 @@ public:
     using Cursor = Storage::iterator;
 #endif
 
+#ifdef KONAN_RUST_RUNTIME
+    // A runtime thread borrows its local chain from the Rust attachment.
+    // The pointer is opaque to C++ and is only passed back to Rust.
+    class Producer : private Pinned {
+    public:
+        Producer(ExternalRCRefRegistry& registry, Chain* queue) noexcept : owner_(registry), queue_(queue) {}
+        const Chain* globalChain() const noexcept { return &owner_.all_; }
+        void publish() noexcept;
+        void clearForTests() noexcept;
+        [[nodiscard("must be manually disposed")]] ExternalRCRefImpl& createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept;
+
+    private:
+        ExternalRCRefRegistry& owner_;
+        Chain* queue_;
+    };
+
+    // Standalone registries have no thread attachment to publish on exit.
+    class ThreadQueue : public Producer {
+    public:
+        explicit ThreadQueue(ExternalRCRefRegistry& registry) noexcept : Producer(registry, &storage_) {}
+        ~ThreadQueue() { publish(); }
+
+    private:
+        Chain storage_;
+    };
+#else
     class ThreadQueue : private Pinned {
     public:
         explicit ThreadQueue(ExternalRCRefRegistry& registry) : owner_(registry) {}
 
         ~ThreadQueue() { publish(); }
 
-#ifdef KONAN_RUST_RUNTIME
-        Chain* localChain() noexcept { return &queue_; }
-        const Chain* globalChain() const noexcept { return &owner_.all_; }
-
-        void publish() noexcept {
-            if (queue_.first) owner_.publish(queue_);
-        }
-
-        void clearForTests() noexcept;
-
-        [[nodiscard("must be manually disposed")]] ExternalRCRefImpl& createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept;
-#else
         void publish() noexcept {
             std::unique_lock guard(owner_.mutex_);
             RuntimeAssert(owner_.all_.get_allocator() == queue_.get_allocator(), "allocators must match");
@@ -121,12 +135,13 @@ public:
             queue_.emplace_back(owner_, obj, rc);
             return queue_.back();
         }
-#endif
-
     private:
         ExternalRCRefRegistry& owner_;
         Storage queue_;
     };
+
+    using Producer = ThreadQueue;
+#endif
 
     class RootsIterator {
     public:
@@ -254,9 +269,7 @@ private:
     // previous to `ref`. Returns two refs between which `ref` was deleted.
     std::pair<ExternalRCRefImpl*, ExternalRCRefImpl*> eraseFromRoots(ExternalRCRefImpl* prev, ExternalRCRefImpl* ref) noexcept;
     void insertIntoRootsHead(ExternalRCRefImpl& ref) noexcept;
-#ifdef KONAN_RUST_RUNTIME
-    void publish(Chain& chain) noexcept;
-#else
+#ifndef KONAN_RUST_RUNTIME
     // Return the next undisposed ref, cleaning up the disposed in the process.
     std::list<ExternalRCRefImpl>::iterator nextAlive(std::list<ExternalRCRefImpl>::iterator it) noexcept;
 

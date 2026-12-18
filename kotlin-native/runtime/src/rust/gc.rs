@@ -9,6 +9,8 @@
 //! Concurrent collectors share that same word with mutator deletion barriers.
 
 mod concurrent;
+#[cfg(not(test))]
+pub(crate) use concurrent::Kotlin_rust_gc_weakRead as weak_read;
 pub(crate) mod cycle;
 mod lock;
 mod roots;

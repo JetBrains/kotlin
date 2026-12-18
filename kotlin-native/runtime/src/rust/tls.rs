@@ -172,6 +172,14 @@ pub(crate) unsafe extern "C" fn clear(storage: &mut Storage) -> bool {
     true
 }
 
+// Most registered threads have already cleared their slots while runnable.
+// A direct registry client may exit without committing or clearing TLS.
+pub(crate) unsafe fn release_if_needed(storage: &mut Storage) {
+    if !storage.index.slots.is_null() {
+        Kotlin_RustTLS_Release(storage);
+    }
+}
+
 // Also covers teardown before commit and standalone ThreadLocalStorage.
 #[no_mangle]
 unsafe extern "C" fn Kotlin_RustTLS_Release(storage: &mut Storage) {

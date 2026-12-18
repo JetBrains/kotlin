@@ -29,13 +29,13 @@ extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcNext(
         mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* tail, mm::ExternalRCRefImpl* current) noexcept;
 extern "C" void Kotlin_Rust_rcInsert(mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* ref) noexcept;
 
-mm::ExternalRCRefImpl& mm::ExternalRCRefRegistry::ThreadQueue::createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept {
+mm::ExternalRCRefImpl& mm::ExternalRCRefRegistry::Producer::createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept {
     AssertThreadState(ThreadState::kRunnable);
-    return *new (Kotlin_Rust_rcAllocate(&queue_)) ExternalRCRefImpl(owner_, obj, rc);
+    return *new (Kotlin_Rust_rcAllocate(queue_)) ExternalRCRefImpl(owner_, obj, rc);
 }
 
-void mm::ExternalRCRefRegistry::ThreadQueue::clearForTests() noexcept {
-    Kotlin_Rust_rcClear(&queue_);
+void mm::ExternalRCRefRegistry::Producer::clearForTests() noexcept {
+    Kotlin_Rust_rcClear(queue_);
 }
 
 mm::ExternalRCRefRegistry::~ExternalRCRefRegistry() {
@@ -47,8 +47,8 @@ void mm::ExternalRCRefRegistry::clearForTests() noexcept {
     Kotlin_Rust_rcClear(&all_);
 }
 
-void mm::ExternalRCRefRegistry::publish(Chain& chain) noexcept {
-    Kotlin_Rust_rcPublish(&all_, &chain);
+void mm::ExternalRCRefRegistry::Producer::publish() noexcept {
+    Kotlin_Rust_rcPublish(&owner_.all_, queue_);
 }
 
 void mm::ExternalRCRefRegistry::Mutex::lock() noexcept {

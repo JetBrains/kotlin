@@ -29,7 +29,7 @@ pub(in super::super) struct Block {
 }
 
 #[repr(C)]
-#[cfg_attr(test, derive(Default))]
+#[derive(Default)]
 pub(super) struct Pending {
     published: *const AtomicPtr<Block>,
     first: *mut Block,
@@ -38,8 +38,17 @@ pub(super) struct Pending {
 
 const _: () = assert!(size_of::<Block>() == 528 && size_of::<Pending>() == 24);
 
+impl Pending {
+    pub(super) fn new(published: *const AtomicPtr<Block>) -> Self {
+        Self {
+            published,
+            ..Self::default()
+        }
+    }
+}
+
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_addGlobal(queue: &mut Pending, slot: *mut KRef) {
+pub(super) unsafe extern "C" fn Kotlin_Rust_addGlobal(queue: &mut Pending, slot: *mut KRef) {
     if queue.first.is_null() || (*queue.first).count == SLOTS {
         let block = malloc(size_of::<Block>()).cast::<Block>();
         if block.is_null() {
@@ -79,12 +88,18 @@ pub(super) unsafe extern "C" fn Kotlin_Rust_publishGlobals(queue: &mut Pending) 
 
 // Teardown and test resets require exclusive ownership of all blocks.
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_freeGlobals(mut block: *mut Block) {
+pub(super) unsafe extern "C" fn Kotlin_Rust_freeGlobals(mut block: *mut Block) {
     while !block.is_null() {
         let next = (*block).next;
         free(block.cast());
         block = next;
     }
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_clearPendingGlobals(queue: &mut Pending) {
+    let old = core::mem::replace(queue, Pending::new(queue.published));
+    Kotlin_Rust_freeGlobals(old.first);
 }
 
 pub(super) unsafe fn scan(work: &mut MarkStack, mut block: *const Block) -> u64 {

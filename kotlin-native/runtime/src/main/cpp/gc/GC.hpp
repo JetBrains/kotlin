@@ -36,6 +36,10 @@ public:
 
     class ThreadData : private Pinned {
     public:
+#ifdef KONAN_RUST_RUNTIME
+        // Rust publishes barrier work directly to the collector.
+        ThreadData() noexcept = default;
+#else
         class Impl;
 
         ThreadData(GC& gc, mm::ThreadData& threadData) noexcept;
@@ -48,11 +52,14 @@ public:
         void safePoint() noexcept;
 
         void onThreadRegistration() noexcept;
+#endif
 
         void onAllocation(ObjHeader* object) noexcept;
 
+#ifndef KONAN_RUST_RUNTIME
     private:
         std::unique_ptr<Impl> impl_;
+#endif
     };
 
     // Header to be placed before each heap object. GC will use this to keep its data if needed.

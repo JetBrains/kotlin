@@ -16,18 +16,18 @@ using namespace kotlin;
 extern "C" void Kotlin_Rust_addGlobal(mm::GlobalsRegistry::Pending* pending, ObjHeader** slot) noexcept;
 extern "C" void Kotlin_Rust_publishGlobals(mm::GlobalsRegistry::Pending* pending) noexcept;
 extern "C" void Kotlin_Rust_freeGlobals(mm::GlobalsRegistry::Block* blocks) noexcept;
+extern "C" void Kotlin_Rust_clearPendingGlobals(mm::GlobalsRegistry::Pending* pending) noexcept;
 
 void mm::GlobalsRegistry::ThreadQueue::Insert(ObjHeader** location) noexcept {
-    Kotlin_Rust_addGlobal(&pending_, location);
+    Kotlin_Rust_addGlobal(pending_, location);
 }
 
 void mm::GlobalsRegistry::ThreadQueue::Publish() noexcept {
-    if (pending_.first) Kotlin_Rust_publishGlobals(&pending_);
+    Kotlin_Rust_publishGlobals(pending_);
 }
 
 void mm::GlobalsRegistry::ThreadQueue::ClearForTests() noexcept {
-    Kotlin_Rust_freeGlobals(pending_.first);
-    pending_.first = pending_.last = nullptr;
+    Kotlin_Rust_clearPendingGlobals(pending_);
 }
 
 void mm::GlobalsRegistry::ClearForTests() noexcept {

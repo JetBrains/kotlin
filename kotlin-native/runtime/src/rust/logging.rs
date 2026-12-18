@@ -8,6 +8,7 @@
 //! entry fits in one stack buffer and is written with a single trailing newline.
 
 use crate::platform;
+use core::ffi::{c_char, c_void};
 use core::mem::MaybeUninit;
 use core::slice;
 use core::sync::atomic::{AtomicI64, Ordering::Relaxed};
@@ -93,7 +94,7 @@ impl<'a> Line<'a> {
     }
 
     fn append(&mut self, bytes: &[u8]) {
-        let count = bytes.len().min(self.buf.len() - self.used);
+        let count = bytes.len().min(self.buf.len() - 1 - self.used);
         // Both ranges are bounded by count, and a mutable destination cannot
         // overlap an input slice.
         unsafe {
@@ -104,6 +105,17 @@ impl<'a> Line<'a> {
             );
         }
         self.used += count;
+    }
+
+    // The byte reserved for the newline doubles as the temporary NUL
+    // terminator. The caller lends a fresh va_list for exactly this call.
+    unsafe fn printf(&mut self, format: *const c_char, args: *mut c_void) {
+        self.used += Kotlin_RustFormat_toSpan(
+            self.buf.as_mut_ptr().add(self.used).cast(),
+            self.buf.len() - self.used,
+            format,
+            args,
+        );
     }
 
     fn unsigned(&mut self, mut value: u64, min_digits: usize) {
@@ -208,7 +220,7 @@ fn elapsed_ns() -> i64 {
 }
 
 fn render<'a>(
-    bytes: &'a mut [MaybeUninit<u8>; CAPACITY],
+    bytes: &'a mut [MaybeUninit<u8>],
     level: i32,
     tags: &[i32],
     thread: i32,
@@ -216,13 +228,19 @@ fn render<'a>(
     body: impl FnOnce(&mut Line<'_>),
 ) -> &'a [u8] {
     // Match FormatLogEntry's reserved newline and NUL, including truncation.
-    let mut line = Line::new(&mut bytes[..CAPACITY - 2]);
+    let Some((_, space)) = bytes.split_last_mut() else {
+        return &[];
+    };
+    if space.is_empty() {
+        return &[];
+    }
+    let mut line = Line::new(space);
     line.prefix(level, tags, thread, nanos);
     body(&mut line);
     let used = line.used;
     if let Some(last) = bytes.get_mut(used) {
         last.write(b'\n');
-        // append initialized the prefix and body; the remaining stack bytes
+        // The line initialized the prefix and body; the remaining stack bytes
         // are never read and need not be zero-filled on every message.
         unsafe { slice::from_raw_parts(bytes.as_ptr().cast(), used + 1) }
     } else {
@@ -256,26 +274,56 @@ pub(crate) extern "C" fn init() {
     }
 }
 
-// The ABI-specific va_list is consumed on the C++ side. The body can contain
-// arbitrary printf conversions and percent signs and is never parsed again.
+// Format.h enforces the supported va_list ABIs. Darwin arm64 and SysV
+// x86-64 pass a pointer. On AAPCS64 clang must pass a struct by value,
+// so use its typed shim for that one libc call. Never copy or retain args.
+extern "C" {
+    #[cfg_attr(
+        all(target_arch = "aarch64", not(target_vendor = "apple")),
+        link_name = "Kotlin_RustFormat_vsnprintf"
+    )]
+    fn vsnprintf(buffer: *mut u8, capacity: usize, format: *const c_char, args: *mut c_void)
+        -> i32;
+}
+
+/// Return the consumed length, excluding the NUL. Keep VFormatToSpan's
+/// no-op behavior for an empty buffer or a failed conversion.
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustLog_message(
+unsafe extern "C" fn Kotlin_RustFormat_toSpan(
+    buffer: *mut u8,
+    capacity: usize,
+    format: *const c_char,
+    args: *mut c_void,
+) -> usize {
+    if capacity == 0 {
+        return 0;
+    }
+    if capacity == 1 {
+        buffer.write(0);
+        return 0;
+    }
+    let written = vsnprintf(buffer, capacity, format, args);
+    (written.max(0) as usize).min(capacity - 1)
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_RustLog_vlog(
     level: i32,
     tags: *const i32,
     count: usize,
-    body: *const u8,
-    len: usize,
+    format: *const c_char,
+    args: *mut c_void,
 ) {
     if count == 0 {
         return;
     }
-    let tags = slice::from_raw_parts(tags, count);
-    let body = slice::from_raw_parts(body, len);
-    entry(level, tags, |line| line.append(body));
+    entry(level, slice::from_raw_parts(tags, count), |line| {
+        line.printf(format, args)
+    });
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustLog_prefix(
+unsafe extern "C" fn Kotlin_RustLog_format(
     buffer: *mut u8,
     capacity: usize,
     level: i32,
@@ -283,13 +331,27 @@ unsafe extern "C" fn Kotlin_RustLog_prefix(
     count: usize,
     thread: i32,
     nanos: i64,
+    format: *const c_char,
+    args: *mut c_void,
 ) -> usize {
-    if count == 0 || capacity == 0 {
+    if capacity == 0 {
         return 0;
     }
-    let mut line = Line::new(slice::from_raw_parts_mut(buffer.cast(), capacity));
-    line.prefix(level, slice::from_raw_parts(tags, count), thread, nanos);
-    line.used
+    if count == 0 {
+        buffer.write(0);
+        return 0;
+    }
+    let used = render(
+        slice::from_raw_parts_mut(buffer.cast(), capacity),
+        level,
+        slice::from_raw_parts(tags, count),
+        thread,
+        nanos,
+        |line| line.printf(format, args),
+    )
+    .len();
+    buffer.add(used).write(0);
+    used
 }
 
 #[cfg(test)]
@@ -331,6 +393,18 @@ mod tests {
             );
         });
         assert_eq!(line, b"[DEBUG][gc,pause][tid#-7][1.000s] Epoch #0: -9223372036854775808 18446744073709551615 9223372036854775807!\n");
+    }
+
+    #[test]
+    fn small_buffers_preserve_the_newline_and_terminator_slots() {
+        let mut buf = [MaybeUninit::new(0x55); 4];
+        for size in 0..=buf.len() {
+            let line = render(&mut buf[..size], INFO, &[GC], 42, 0, |out| {
+                out.append(b"body")
+            });
+            assert_eq!(line, [b"".as_slice(), b"", b"\n", b"[\n", b"[I\n"][size]);
+            assert_eq!(unsafe { buf[size.saturating_sub(1)].assume_init() }, 0x55);
+        }
     }
 
     #[test]

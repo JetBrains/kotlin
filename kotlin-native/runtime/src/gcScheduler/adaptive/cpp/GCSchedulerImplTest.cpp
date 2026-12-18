@@ -3,7 +3,11 @@
  * that can be found in the LICENSE file.
  */
 
+#ifdef KONAN_RUST_RUNTIME
+#include "RustPacer.hpp"
+#else
 #include "GCSchedulerImpl.hpp"
+#endif
 
 #include <vector>
 
@@ -29,7 +33,7 @@ template <typename Clock>
 class GCSchedulerDataAdaptive : public RustPacer {
 public:
     GCSchedulerDataAdaptive(GCSchedulerConfig& config, std::function<int64_t()> schedule) noexcept :
-        RustPacer(config, this, nowUs, request), schedule_(std::move(schedule)) {}
+        RustPacer(config, RustPolicy::kAdaptive, this, nowUs, request), schedule_(std::move(schedule)) {}
 
     uint64_t timerDelay() noexcept { return Kotlin_Rust_timerDelay(state()); }
     GCSchedulerDataAdaptive& mutatorAssists() noexcept { return *this; }

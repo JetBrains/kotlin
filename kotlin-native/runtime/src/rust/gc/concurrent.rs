@@ -296,7 +296,7 @@ unsafe extern "C" fn Kotlin_rust_gc_beforeStore(slot: *mut KRef) {
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_weakRead(object: KRef) -> KRef {
+pub(crate) unsafe extern "C" fn Kotlin_rust_gc_weakRead(object: KRef) -> KRef {
     CYCLE.weak_read(object)
 }
 

@@ -40,7 +40,7 @@ unsafe extern "C" fn IsSubtype(mut info: *const TypeInfo, target: *const TypeInf
 }
 
 #[no_mangle]
-unsafe extern "C" fn IsInstanceInternal(obj: KRef, target: *const TypeInfo) -> bool {
+pub(crate) unsafe extern "C" fn IsInstanceInternal(obj: KRef, target: *const TypeInfo) -> bool {
     IsSubtype(type_info(obj), target)
 }
 

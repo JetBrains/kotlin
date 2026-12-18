@@ -26,7 +26,7 @@
 using namespace kotlin;
 
 #ifdef KONAN_RUST_RUNTIME
-extern "C" bool Kotlin_Rust_pollAdaptive(const std::atomic<ThreadState>* state) noexcept;
+extern "C" void Kotlin_Rust_pollScheduler(const std::atomic<ThreadState>* state) noexcept;
 #endif
 
 namespace {
@@ -76,13 +76,11 @@ void safePointActionImpl(mm::ThreadData& threadData) noexcept {
         signpost.emplace(threadData);
     }
 #ifdef KONAN_RUST_RUNTIME
-    if (!Kotlin_Rust_pollAdaptive(threadData.suspensionData().stateAddress())) {
-        threadData.gcScheduler().safePoint();
-    }
+    Kotlin_Rust_pollScheduler(threadData.suspensionData().stateAddress());
 #else
     threadData.gcScheduler().safePoint();
-#endif
     threadData.gc().safePoint();
+#endif
     threadData.suspensionData().suspendIfRequested();
 }
 

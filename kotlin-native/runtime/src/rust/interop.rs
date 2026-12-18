@@ -9,6 +9,9 @@
 use crate::{arrays::data, KRef};
 use core::ptr;
 
+#[cfg(any(test, target_vendor = "apple"))]
+pub(crate) mod apple;
+
 extern "C" {
     fn calloc(count: usize, size: usize) -> *mut u8;
     fn posix_memalign(out: *mut *mut u8, alignment: usize, size: usize) -> i32;

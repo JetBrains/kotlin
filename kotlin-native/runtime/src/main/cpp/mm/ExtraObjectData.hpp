@@ -97,7 +97,12 @@ public:
                 "typeInfo_ must be at the same offset as in TypeInfo");
         std_support::atomic_ref{typeInfo_}.store(info, std::memory_order_release);
     }
+#ifdef KONAN_RUST_RUNTIME
+    // Rust checks the logical destructor invariants when sweeping the cell.
+    ~ExtraObjectData() = default;
+#else
     ~ExtraObjectData();
+#endif
 
 private:
     // Must be first to match `TypeInfo` layout.

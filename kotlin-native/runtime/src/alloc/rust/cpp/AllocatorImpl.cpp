@@ -45,12 +45,10 @@ struct Heap;
 using Mutator = alloc::Allocator::ThreadData::Mutator;
 using Visit = void(void*, uint8_t*) noexcept;
 
-extern "C" Heap* Kotlin_RustHeap_Create(void (*notify)(size_t) noexcept) noexcept;
+extern "C" Heap* Kotlin_RustHeap_Create() noexcept;
 extern "C" void Kotlin_RustHeap_Destroy(Heap*) noexcept;
 extern "C" void Kotlin_RustHeap_Clear(Heap*) noexcept;
 extern "C" size_t Kotlin_RustHeap_ReservedBytes(const Heap*) noexcept;
-extern "C" Mutator* Kotlin_RustHeap_CreateMutator(Heap*) noexcept;
-extern "C" void Kotlin_RustHeap_DestroyMutator(Mutator*) noexcept;
 extern "C" void Kotlin_RustHeap_ResetMutator(Mutator*) noexcept;
 extern "C" uint8_t* Kotlin_RustHeap_Allocate(Mutator*, size_t bytes, bool extra) noexcept;
 extern "C" void Kotlin_RustHeap_Visit(const Heap*, bool extra, void* context, Visit* visit) noexcept;
@@ -68,12 +66,12 @@ static_assert(Extra::FLAGS_RELEASE_ON_MAIN_QUEUE == 4 && Extra::FLAGS_FINALIZED 
 
 extern "C" const size_t Kotlin_Rust_extraSize = sizeof(Extra);
 
-extern "C" void Kotlin_Rust_destroyExtraCell(ExtraCell* cell) noexcept {
-    cell->Data()->~Extra();
-}
-
-extern "C" void Kotlin_Rust_releaseAssociated(Extra* extra) noexcept {
-    extra->ReleaseAssociatedObject();
+// The Rust sweep checks the two logical invariants before recycling the
+// storage. Only violations need the shared stack trace and panic policy.
+static_assert(std::is_trivially_destructible_v<Extra> && std::is_trivially_destructible_v<ExtraCell>);
+extern "C" void Kotlin_Rust_invalidExtraCell(Extra* meta, ObjHeader* weak, void* associated) noexcept {
+    RuntimeAssert(weak == nullptr, "ExtraObjectData %p must have cleared weak reference %p", meta, weak);
+    RuntimeAssert(associated == nullptr, "ExtraObjectData %p must have cleared associated object %p", meta, associated);
 }
 
 class alloc::Allocator::Impl : private Pinned {
@@ -84,7 +82,7 @@ public:
 
     // Keep storage alive until the finalizer processor has joined its thread.
     const std::unique_ptr<Heap, decltype(&Kotlin_RustHeap_Destroy)> heap{
-            Kotlin_RustHeap_Create(OnMemoryAllocation), Kotlin_RustHeap_Destroy};
+            Kotlin_RustHeap_Create(), Kotlin_RustHeap_Destroy};
     const std::unique_ptr<Finalizers, decltype(&Kotlin_RustFinalizers_Destroy)> finalizers{
 #if KONAN_HAS_FOUNDATION_FRAMEWORK
             Kotlin_RustFinalizers_Create(compiler::objcDisposeOnMain(), compiler::objcDisposeWithRunLoop()),
@@ -95,17 +93,6 @@ public:
 };
 
 static_assert(sizeof(alloc::Allocator::ThreadData) == sizeof(void*));
-
-alloc::Allocator::ThreadData::ThreadData(Allocator& allocator) noexcept : ThreadData(allocator, nullptr) {}
-
-alloc::Allocator::ThreadData::ThreadData(Allocator& allocator, Mutator* embedded) noexcept :
-    mutator_(embedded ? embedded : Kotlin_RustHeap_CreateMutator(allocator.impl().heap.get())) {}
-
-alloc::Allocator::ThreadData::~ThreadData() {
-    // Registered threads detach their embedded cache first. Standalone
-    // ThreadData (e.g. runtime tests) owns a separately allocated mutator.
-    if (mutator_) Kotlin_RustHeap_DestroyMutator(mutator_);
-}
 
 PERFORMANCE_INLINE ObjHeader* alloc::Allocator::ThreadData::allocateObject(const TypeInfo* typeInfo) noexcept {
     auto descriptor = Object::descriptorFrom(typeInfo);

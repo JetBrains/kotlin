@@ -3,7 +3,32 @@
  * that can be found in the LICENSE file.
  */
 
+#ifdef KONAN_RUST_RUNTIME
+#include "RustPacer.hpp"
+
+namespace kotlin::gcScheduler::internal {
+
+extern "C" void Kotlin_Rust_schedulerVisit(const RustPacerState*) noexcept;
+
+class GCSchedulerDataAggressive : public RustPacer {
+public:
+    GCSchedulerDataAggressive(GCSchedulerConfig& config, std::function<int64_t()> schedule) noexcept :
+        RustPacer(config, RustPolicy::kAggressive, this, nullptr, request), schedule_(std::move(schedule)) {}
+
+    void safePoint() noexcept { Kotlin_Rust_schedulerVisit(state()); }
+
+private:
+    static int64_t request(void* context) noexcept {
+        return static_cast<GCSchedulerDataAggressive*>(context)->schedule_();
+    }
+
+    std::function<int64_t()> schedule_;
+};
+
+} // namespace kotlin::gcScheduler::internal
+#else
 #include "GCSchedulerImpl.hpp"
+#endif
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"

@@ -25,16 +25,16 @@ public:
     public:
 #ifdef KONAN_RUST_RUNTIME
         struct Mutator;
-        ThreadData(Allocator& allocator, Mutator* embedded) noexcept;
-        // The registry has handed off this cache and owns its storage.
-        void detachMutator() noexcept { mutator_ = nullptr; }
+        // The Rust thread attachment owns the cache for both registered
+        // threads and standalone mm::ThreadData.
+        explicit ThreadData(Mutator* cache) noexcept : mutator_(cache) {}
 #else
         class Impl;
         Impl& impl() noexcept { return *impl_; }
-#endif
 
         explicit ThreadData(Allocator& allocator) noexcept;
         ~ThreadData();
+#endif
 
         ObjHeader* allocateObject(const TypeInfo* typeInfo) noexcept;
         ArrayHeader* allocateArray(const TypeInfo* typeInfo, uint32_t elements) noexcept;

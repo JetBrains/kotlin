@@ -32,6 +32,4 @@ public:
     RustCollector* const collector;
 };
 
-class GC::ThreadData::Impl {};
-
 } // namespace kotlin::gc

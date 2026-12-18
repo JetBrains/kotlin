@@ -347,6 +347,24 @@ void Kotlin_objc_autoreleasePoolPop(void* ptr) {
   objc_autoreleasePoolPop(ptr);
 }
 
+#ifdef KONAN_RUST_RUNTIME
+// Rust supplies the action. Keep the scope that restores the thread state
+// on an Objective-C exception in the runtime's native exception personality.
+void* Kotlin_RustObjC_inNative(bool reentrant, void* arg, void* (*action)(void*)) {
+  if (reentrant) {
+    NativeOrUnregisteredThreadGuard guard(/*reentrant=*/ true);
+    return action(arg);
+  }
+  kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
+  return action(arg);
+}
+
+// Uninstall and finalization are noexcept. A throwing dealloc must terminate
+// here, without unwinding through the Rust finalizer thread.
+void Kotlin_RustObjC_dispose(void* object, void* (*action)(void*)) noexcept {
+  Kotlin_RustObjC_inNative(true, object, action);
+}
+#else
 id Kotlin_objc_allocWithZone(Class clazz) {
   kotlin::ThreadStateGuard guard(kotlin::ThreadState::kNative);
   return objc_allocWithZone(clazz);
@@ -388,6 +406,7 @@ void Kotlin_objc_detachObjCObject(KRef ref) {
     associatedObject = actualAssociatedObject;
   }
 }
+#endif // KONAN_RUST_RUNTIME
 
 } // extern "C"
 
