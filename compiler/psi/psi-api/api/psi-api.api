@@ -1164,7 +1164,6 @@ public class org/jetbrains/kotlin/psi/KtCommonFile : com/intellij/extapi/psi/Psi
 	public fun getDeclarations ()Ljava/util/List;
 	public final fun getFileAnnotationList ()Lorg/jetbrains/kotlin/psi/KtFileAnnotationList;
 	public fun getFileType ()Lcom/intellij/openapi/fileTypes/FileType;
-	protected fun getGreenStub ()Lorg/jetbrains/kotlin/psi/stubs/KotlinFileStub;
 	public fun getImportDirectives ()Ljava/util/List;
 	public fun getImportList ()Lorg/jetbrains/kotlin/psi/KtImportList;
 	protected fun getImportLists ()Ljava/util/List;
@@ -1173,8 +1172,9 @@ public class org/jetbrains/kotlin/psi/KtCommonFile : com/intellij/extapi/psi/Psi
 	public final synthetic fun getPackageFqNameByTree ()Lorg/jetbrains/kotlin/name/FqName;
 	public fun getPsiOrParent ()Lorg/jetbrains/kotlin/psi/KtElement;
 	public final fun getScript ()Lorg/jetbrains/kotlin/psi/KtScript;
+	public fun getStub ()Lcom/intellij/psi/stubs/PsiFileStub;
 	public synthetic fun getStub ()Lcom/intellij/psi/stubs/StubElement;
-	public fun getStub ()Lorg/jetbrains/kotlin/psi/stubs/KotlinFileStub;
+	public final synthetic fun getStub ()Lorg/jetbrains/kotlin/psi/stubs/KotlinFileStub;
 	public final fun getVirtualFilePath ()Ljava/lang/String;
 	public final fun hasImportAlias ()Z
 	public final fun hasTopLevelCallables ()Z
