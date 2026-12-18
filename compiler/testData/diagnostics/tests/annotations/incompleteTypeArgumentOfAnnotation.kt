@@ -5,10 +5,10 @@
 annotation class Deprecated<T>
 
 open class Base(
-    @Deprecated<context(<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>) Unit<!SYNTAX!><!>> val a: String,
-    @Deprecated<context(<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>)<!SYNTAX!><!>> val b: String,
-    @Deprecated<List<context(<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>) Unit<!SYNTAX!><!>>> val c: String,
-    @Deprecated<<!UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE, UNRESOLVED_REFERENCE!>Nested<!>.<!SYNTAX!>><!><!SYNTAX!><!> val d: String,
+    @Deprecated<context(Nested) Unit<!SYNTAX!><!>> val a: String,
+    @Deprecated<context(Nested)<!SYNTAX!><!>> val b: String,
+    @Deprecated<List<context(Nested) Unit<!SYNTAX!><!>>> val c: String,
+    @Deprecated<Nested.<!SYNTAX!>><!><!SYNTAX!><!> val d: String,
 ) {
     class Nested
 }
