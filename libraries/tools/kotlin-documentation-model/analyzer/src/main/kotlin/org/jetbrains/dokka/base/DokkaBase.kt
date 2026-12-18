@@ -89,8 +89,4 @@ internal class DokkaBase : DokkaPlugin() {
     internal val sourceSetIdUniquenessChecker by extending {
         CoreExtensions.preGenerationCheck providing ::SourceSetIdUniquenessChecker
     }
-
-    @OptIn(DokkaPluginApiPreview::class)
-    override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement =
-        PluginApiPreviewAcknowledgement
 }

@@ -5,9 +5,7 @@
 package org.jetbrains.dokka.analysis.kotlin.internal
 
 import org.jetbrains.dokka.plugability.DokkaPlugin
-import org.jetbrains.dokka.plugability.DokkaPluginApiPreview
 import org.jetbrains.dokka.plugability.ExtensionPoint
-import org.jetbrains.dokka.plugability.PluginApiPreviewAcknowledgement
 
 /**
  * A plugin for internal use, has no stable public API and thus must not be used by third party,
@@ -22,7 +20,4 @@ internal class InternalKotlinAnalysisPlugin : DokkaPlugin() {
     val kotlinToJavaService: ExtensionPoint<KotlinToJavaService> by extensionPoint()
 
     val documentableSourceLanguageParser: ExtensionPoint<DocumentableSourceLanguageParser> by extensionPoint()
-
-    @OptIn(DokkaPluginApiPreview::class)
-    override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement = PluginApiPreviewAcknowledgement
 }

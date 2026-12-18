@@ -131,7 +131,4 @@ internal class SymbolsAnalysisPlugin : DokkaPlugin() {
     internal val sourceRootIndependentChecker by extending {
         CoreExtensions.preGenerationCheck providing ::SourceRootIndependentChecker
     }
-
-    @OptIn(DokkaPluginApiPreview::class)
-    override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement = PluginApiPreviewAcknowledgement
 }

@@ -10,23 +10,6 @@ import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 
-@RequiresOptIn(
-    level = RequiresOptIn.Level.WARNING,
-    message = "All of Dokka's plugin API is in preview and it can be changed " +
-            "in a backwards-incompatible manner with a best-effort migration. " +
-            "By opting in, you acknowledge the risks of relying on preview API."
-)
-@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.FIELD)
-@Retention(AnnotationRetention.BINARY)
-internal annotation class DokkaPluginApiPreview
-
-/**
- * Acknowledgement for empty methods that inform users about [DokkaPluginApiPreview]
- * Also, it allows to not propagates the annotation in IDE by default when a user autogenerate methods.
- */
-@DokkaPluginApiPreview
-internal object PluginApiPreviewAcknowledgement
-
 internal abstract class DokkaPlugin {
     private val extensionDelegates = mutableListOf<KProperty<*>>()
     private val unsafePlugins = mutableListOf<Lazy<Extension<*, *, *>>>()
@@ -36,11 +19,6 @@ internal abstract class DokkaPlugin {
 
     protected val logger: DokkaLogger get() = context?.logger ?: throw IllegalStateException("No logger found")
 
-    /**
-     * @see PluginApiPreviewAcknowledgement
-     */
-    @OptIn(DokkaPluginApiPreview::class)
-    protected abstract fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement
     protected inline fun <reified T : DokkaPlugin> plugin(): T = context?.plugin(T::class) ?: throwIllegalQuery()
 
     protected fun <T : Any> extensionPoint(): ReadOnlyProperty<DokkaPlugin, ExtensionPoint<T>> {
@@ -84,8 +62,6 @@ internal abstract class DokkaPlugin {
 internal interface WithUnsafeExtensionSuppression {
     val extensionsSuppressed: List<Extension<*, *, *>>
 }
-
-internal interface ConfigurableBlock
 
 internal inline fun <reified P : DokkaPlugin, reified E : Any> P.query(extension: P.() -> ExtensionPoint<E>): List<E> =
     context?.let { it[extension()] } ?: throwIllegalQuery()
