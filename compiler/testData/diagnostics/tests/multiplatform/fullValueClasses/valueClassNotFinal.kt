@@ -7,7 +7,9 @@
 
 // MODULE: common
 // FILE: common.kt
-expect final value class A(val s: String)
+expect final value class A(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>s: String<!>) {
+    val s: String
+}
 expect abstract value class Abstract(x: Int)
 expect sealed value class Sealed(x: Int)
 
