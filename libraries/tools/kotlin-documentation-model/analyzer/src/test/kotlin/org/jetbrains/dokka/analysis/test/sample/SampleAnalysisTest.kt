@@ -4,7 +4,6 @@
 
 package org.jetbrains.dokka.analysis.test.sample
 
-import org.jetbrains.dokka.DelicateDokkaApi
 import org.jetbrains.dokka.analysis.kotlin.sample.SampleSnippet
 import org.jetbrains.dokka.analysis.test.api.kotlinJvmTestProject
 import org.jetbrains.dokka.analysis.test.api.mixedJvmTestProject
@@ -16,7 +15,6 @@ import kotlin.test.*
 
 class SampleAnalysisTest {
 
-    @OptIn(DelicateDokkaApi::class)
     @Test
     fun `should resolve a valid sample if the environment is created manually`() {
         val testProject = kotlinJvmTestProject {
@@ -79,7 +77,6 @@ class SampleAnalysisTest {
         }
     }
 
-    @OptIn(DelicateDokkaApi::class)
     @Test
     fun `should resolve the same sample by multiple environments`() {
         val testProject = kotlinJvmTestProject {
@@ -481,14 +478,14 @@ class SampleAnalysisTest {
     @Test
     fun `should not duplicate a warning about unresolved samples during analyzing`() {
         val testProject = kotlinJvmTestProject {
-                ktFile("org/jetbrains/test/sample/KotlinFile.kt") {
-                    +"""
+            ktFile("org/jetbrains/test/sample/KotlinFile.kt") {
+                +"""
                         /**
                         * @sample org.jetbrains.test.sample.Unresolved
                         */
                         fun foo() {}
                     """
-                }
+            }
         }
 
         val collectingLogger = CollectingDokkaConsoleLogger()
@@ -642,5 +639,6 @@ class SampleAnalysisTest {
 
     @Test
     @Ignore // TODO [beresnev] should be implemented when there's api for KMP projects
-    fun `should return null for existing sample when resolving with the wrong source set`() {}
+    fun `should return null for existing sample when resolving with the wrong source set`() {
+    }
 }

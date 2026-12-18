@@ -8,7 +8,6 @@ import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import org.jetbrains.dokka.DelicateDokkaApi
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
 import org.jetbrains.dokka.analysis.kotlin.sample.SampleAnalysisEnvironment
@@ -46,7 +45,6 @@ internal class SymbolSampleAnalysisEnvironmentCreator(
         return create().use(block)
     }
 
-    @OptIn(DelicateDokkaApi::class)
     override fun create(): SampleAnalysisEnvironment {
         return SymbolSampleAnalysisEnvironment(
             samplesKotlinAnalysis = SamplesKotlinAnalysis(
