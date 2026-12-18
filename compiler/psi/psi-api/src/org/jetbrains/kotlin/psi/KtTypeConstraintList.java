@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.KtNodeTypes;
@@ -24,7 +25,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtTypeConstraintList extends KtElementImplStub<KotlinPlaceHolderStub<KtTypeConstraintList>> {
+public class KtTypeConstraintList extends KtElementImplStub<StubElement<KtTypeConstraintList>> {
     @KtImplementationDetail
     public KtTypeConstraintList(@NotNull ASTNode node) {
         super(node);

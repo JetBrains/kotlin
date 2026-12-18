@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.name.Name
@@ -28,7 +29,7 @@ import org.jetbrains.kotlin.resolution.KtResolvableCall
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtEnumEntrySuperclassReferenceExpression : KtExpressionImplStub<KotlinEnumEntrySuperclassReferenceExpressionStub>,
+class KtEnumEntrySuperclassReferenceExpression : KtExpressionImplStub<StubElement<KtEnumEntrySuperclassReferenceExpression>>,
     KtSimpleNameExpression,
     KtResolvableCall {
 
@@ -38,6 +39,10 @@ class KtEnumEntrySuperclassReferenceExpression : KtExpressionImplStub<KotlinEnum
     @KtImplementationDetail
     constructor(stub: KotlinEnumEntrySuperclassReferenceExpressionStub) :
             super(stub, KtNodeTypes.ENUM_ENTRY_SUPERCLASS_REFERENCE_EXPRESSION)
+
+    @KtImplementationDetail
+    protected override fun getKotlinStub(): KotlinEnumEntrySuperclassReferenceExpressionStub? =
+        stub as KotlinEnumEntrySuperclassReferenceExpressionStub?
 
     // It is the owner enum class (not an enum entry but the whole enum)
     private val referencedElement: KtClass?
@@ -49,7 +54,7 @@ class KtEnumEntrySuperclassReferenceExpression : KtExpressionImplStub<KotlinEnum
     }
 
     override fun getReferencedName(): String {
-        val stub = stub
+        val stub = kotlinStub
         if (stub != null) {
             return stub.referencedName
         }

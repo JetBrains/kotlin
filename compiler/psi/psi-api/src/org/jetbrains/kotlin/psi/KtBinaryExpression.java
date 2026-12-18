@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.IElementType;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +29,7 @@ import java.util.Arrays;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtBinaryExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<KtBinaryExpression>>
+public class KtBinaryExpression extends KtExpressionImplStub<StubElement<KtBinaryExpression>>
         implements KtOperationExpression, KtResolvableCall {
     @KtImplementationDetail
     public KtBinaryExpression(@NotNull ASTNode node) {

@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.tree.IElementType;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
@@ -13,7 +14,6 @@ import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
-import org.jetbrains.kotlin.psi.stubs.KotlinStubWithFqName;
 
 import java.util.Collections;
 import java.util.List;
@@ -24,10 +24,10 @@ import java.util.List;
  * <p>This is an internal implementation base class of the Kotlin PSI, not intended for direct use or subclassing outside of the PSI
  * implementation. See {@link KtElementImplStub} for details on stub backing.
  *
- * @param <T> the type of stub backing this declaration, carrying its fully qualified name
+ * @param <T> the type of stub backing this declaration, carrying its name
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public abstract class KtTypeParameterListOwnerStub<T extends KotlinStubWithFqName<?>>
+public abstract class KtTypeParameterListOwnerStub<T extends NamedStub<?>>
         extends KtNamedDeclarationStub<T> implements KtTypeParameterListOwner {
     @KtImplementationDetail
     public KtTypeParameterListOwnerStub(@NotNull T stub, @NotNull IElementType nodeType) {

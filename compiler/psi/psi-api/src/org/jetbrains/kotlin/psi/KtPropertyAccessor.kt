@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.psiUtil.isLegacyContractPresentPsiCheck
@@ -27,13 +28,16 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPropertyAccessorStub
  * Note: this class is not intended to be extended and is marked `open` solely for backward compatibility.
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, KtDeclarationWithBody, KtModifierListOwner,
+open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor>>, KtDeclarationWithBody, KtModifierListOwner,
     KtDeclarationWithInitializer, KtDeclarationWithReturnType {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinPropertyAccessorStub) : super(stub, KtNodeTypes.PROPERTY_ACCESSOR)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinPropertyAccessorStub? = greenStub as KotlinPropertyAccessorStub?
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D): R =
         visitor.visitPropertyAccessor(this, data)
@@ -43,7 +47,7 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
      */
     open val isGetter: Boolean
         get() {
-            greenStub?.let {
+            kotlinGreenStub?.let {
                 return it.isGetter
             }
             return findChildByType<PsiElement>(KtTokens.GET_KEYWORD) != null
@@ -54,7 +58,7 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
      */
     open val isSetter: Boolean
         get() {
-            greenStub?.let {
+            kotlinGreenStub?.let {
                 return !it.isGetter
             }
             return findChildByType<PsiElement>(KtTokens.SET_KEYWORD) != null
@@ -78,7 +82,7 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
         listOfNotNull(parameter)
 
     override fun getBodyExpression(): KtExpression? {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             if (!stub.hasBody) return null
 
@@ -89,7 +93,7 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
     }
 
     override fun getBodyBlockExpression(): KtBlockExpression? {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             if (!(it.hasNoExpressionBody && it.hasBody)) return null
         }
 
@@ -97,14 +101,14 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
     }
 
     override fun hasBlockBody(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasNoExpressionBody
         }
         return equalsToken == null
     }
 
     override fun hasBody(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasBody
         }
         return getBodyExpression() != null
@@ -146,7 +150,7 @@ open class KtPropertyAccessor : KtDeclarationStub<KotlinPropertyAccessorStub>, K
 
     @OptIn(KtImplementationDetail::class)
     override fun mayHaveContract(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.mayHaveContract
         }
         return isLegacyContractPresentPsiCheck()

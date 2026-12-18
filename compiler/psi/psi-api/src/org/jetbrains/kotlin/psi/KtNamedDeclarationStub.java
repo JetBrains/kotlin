@@ -14,6 +14,7 @@ import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.search.LocalSearchScope;
 import com.intellij.psi.search.PackageScope;
 import com.intellij.psi.search.SearchScope;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.tree.IElementType;
 import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.util.IncorrectOperationException;
@@ -34,10 +35,10 @@ import org.jetbrains.kotlin.psi.stubs.KotlinStubWithFqName;
  * <p>The stub carries the declaration's fully qualified name, so the name can be queried without parsing the source. This is an internal
  * implementation base class of the Kotlin PSI, not intended for direct use or subclassing outside of the PSI implementation.
  *
- * @param <T> the type of stub backing this declaration, carrying its fully qualified name
+ * @param <T> the type of stub backing this declaration, carrying its name
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public abstract class KtNamedDeclarationStub<T extends KotlinStubWithFqName<?>> extends KtDeclarationStub<T> implements KtNamedDeclaration {
+public abstract class KtNamedDeclarationStub<T extends NamedStub<?>> extends KtDeclarationStub<T> implements KtNamedDeclaration {
     @KtImplementationDetail
     public KtNamedDeclarationStub(@NotNull T stub, @NotNull IElementType nodeType) {
         super(stub, nodeType);
@@ -46,6 +47,13 @@ public abstract class KtNamedDeclarationStub<T extends KotlinStubWithFqName<?>> 
     @KtImplementationDetail
     public KtNamedDeclarationStub(@NotNull ASTNode node) {
         super(node);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinStubWithFqName<?> getKotlinGreenStub() {
+        return (KotlinStubWithFqName<?>) getGreenStub();
     }
 
     @Override
@@ -199,7 +207,7 @@ public abstract class KtNamedDeclarationStub<T extends KotlinStubWithFqName<?>> 
     @Nullable
     @Override
     public FqName getFqName() {
-        T stub = getGreenStub();
+        KotlinStubWithFqName<?> stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getFqName();
         }

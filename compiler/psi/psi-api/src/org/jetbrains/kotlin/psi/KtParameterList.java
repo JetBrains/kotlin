@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
 import kotlin.SubclassOptInRequired;
@@ -45,7 +46,7 @@ import java.util.List;
  * @see #getOwnerFunction()
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtParameterList extends KtElementImplStub<KotlinPlaceHolderStub<KtParameterList>> {
+public class KtParameterList extends KtElementImplStub<StubElement<KtParameterList>> {
     @KtImplementationDetail
     public KtParameterList(@NotNull ASTNode node) {
         super(node);

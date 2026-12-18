@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +36,7 @@ import static org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt.getTrailingCommaByClo
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtCollectionLiteralExpression extends KtElementImplStub<KotlinCollectionLiteralExpressionStub>
+public class KtCollectionLiteralExpression extends KtElementImplStub<StubElement<KtCollectionLiteralExpression>>
         implements KtReferenceExpression, KtResolvableCall {
     @KtImplementationDetail
     public KtCollectionLiteralExpression(@NotNull KotlinCollectionLiteralExpressionStub stub) {
@@ -45,6 +46,13 @@ public class KtCollectionLiteralExpression extends KtElementImplStub<KotlinColle
     @KtImplementationDetail
     public KtCollectionLiteralExpression(@NotNull ASTNode node) {
         super(node);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinCollectionLiteralExpressionStub getKotlinStub() {
+        return (KotlinCollectionLiteralExpressionStub) getStub();
     }
 
     @Override
@@ -77,7 +85,7 @@ public class KtCollectionLiteralExpression extends KtElementImplStub<KotlinColle
      * @return a list of inner expressions. If no inner expressions are present, an empty list is returned.
      */
     public @NotNull List<KtExpression> getInnerExpressions() {
-        KotlinCollectionLiteralExpressionStub stub = getStub();
+        KotlinCollectionLiteralExpressionStub stub = getKotlinStub();
         if (stub != null) {
             int expressionsCount = stub.getInnerExpressionCount();
             if (expressionsCount == 0) {

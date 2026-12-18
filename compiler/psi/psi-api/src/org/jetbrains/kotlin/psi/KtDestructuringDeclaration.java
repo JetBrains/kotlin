@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.TokenSet;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.SubclassOptInRequired;
@@ -34,7 +35,7 @@ import static org.jetbrains.kotlin.lexer.KtTokens.*;
  * @see KtDestructuringDeclarationEntry
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestructuringDeclarationStub>
+public class KtDestructuringDeclaration extends KtDeclarationStub<StubElement<KtDestructuringDeclaration>>
         implements KtValVarKeywordOwner, KtDeclarationWithInitializer, KtDeclarationWithReturnType {
 
     @KtImplementationDetail
@@ -45,6 +46,13 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
     @KtImplementationDetail
     public KtDestructuringDeclaration(@NotNull KotlinDestructuringDeclarationStub stub) {
         super(stub, KtNodeTypes.DESTRUCTURING_DECLARATION);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinDestructuringDeclarationStub getKotlinGreenStub() {
+        return (KotlinDestructuringDeclarationStub) getGreenStub();
     }
 
     @Override
@@ -66,7 +74,7 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
     @Nullable
     @Override
     public KtExpression getInitializer() {
-        KotlinDestructuringDeclarationStub stub = getGreenStub();
+        KotlinDestructuringDeclarationStub stub = getKotlinGreenStub();
         if (stub != null) {
             if (!stub.getHasInitializer()) {
                 return null;
@@ -87,7 +95,7 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
 
     @Override
     public boolean hasInitializer() {
-        KotlinDestructuringDeclarationStub stub = getGreenStub();
+        KotlinDestructuringDeclarationStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasInitializer();
         }
@@ -100,7 +108,7 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
      * ({@code val}).
      */
     public boolean isVar() {
-        KotlinDestructuringDeclarationStub stub = getGreenStub();
+        KotlinDestructuringDeclarationStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isVar();
         }
@@ -124,7 +132,7 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
      * See <a href="https://kotl.in/name-based-destructuring">KEEP</a>.
      */
     public boolean isFullForm() {
-        KotlinDestructuringDeclarationStub stub = getGreenStub();
+        KotlinDestructuringDeclarationStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isFullForm();
         }
@@ -152,7 +160,7 @@ public class KtDestructuringDeclaration extends KtDeclarationStub<KotlinDestruct
      * @return true when this destructuring declaration uses square brackets.
      */
     public boolean hasSquareBrackets() {
-        KotlinDestructuringDeclarationStub stub = getGreenStub();
+        KotlinDestructuringDeclarationStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasSquareBrackets();
         }

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.IElementType;
 import com.intellij.psi.tree.TokenSet;
 import kotlin.DeprecationLevel;
@@ -37,7 +38,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public abstract class KtModifierList extends KtElementImplStub<KotlinModifierListStub> implements KtAnnotationsContainer {
+public abstract class KtModifierList extends KtElementImplStub<StubElement<KtDeclarationModifierList>> implements KtAnnotationsContainer {
 
     @KtImplementationDetail
     public KtModifierList(@NotNull KotlinModifierListStub stub, @NotNull IElementType nodeType) {
@@ -47,6 +48,13 @@ public abstract class KtModifierList extends KtElementImplStub<KotlinModifierLis
     @KtImplementationDetail
     public KtModifierList(@NotNull ASTNode node) {
         super(node);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinModifierListStub getKotlinStub() {
+        return (KotlinModifierListStub) getStub();
     }
 
     @Override
@@ -138,7 +146,7 @@ public abstract class KtModifierList extends KtElementImplStub<KotlinModifierLis
 
     /** Returns {@code true} if this modifier list contains the given modifier keyword. */
     public boolean hasModifier(@NotNull KtModifierKeywordToken tokenType) {
-        KotlinModifierListStub stub = getStub();
+        KotlinModifierListStub stub = getKotlinStub();
         if (stub != null) {
             return stub.hasModifier(tokenType);
         }

@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
@@ -28,7 +29,7 @@ import org.jetbrains.kotlin.resolution.KtResolvable
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtTypeReference : KtModifierListOwnerStub<KotlinPlaceHolderStub<KtTypeReference>>,
+class KtTypeReference : KtModifierListOwnerStub<StubElement<KtTypeReference>>,
     KtAnnotated, KtAnnotationsContainer, KtResolvable {
 
     @KtImplementationDetail

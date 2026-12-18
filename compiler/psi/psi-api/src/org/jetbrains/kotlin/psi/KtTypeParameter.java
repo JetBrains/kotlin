@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi;
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.search.LocalSearchScope;
 import com.intellij.psi.search.SearchScope;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
@@ -29,7 +30,7 @@ import org.jetbrains.kotlin.types.Variance;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtTypeParameter extends KtNamedDeclarationStub<KotlinTypeParameterStub> {
+public class KtTypeParameter extends KtNamedDeclarationStub<NamedStub<KtTypeParameter>> {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtTypeParameter[] EMPTY_ARRAY = new KtTypeParameter[0];
 

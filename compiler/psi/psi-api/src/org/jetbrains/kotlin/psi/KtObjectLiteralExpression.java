@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.KtNodeTypes;
@@ -26,7 +27,7 @@ import java.util.Objects;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtObjectLiteralExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<KtObjectLiteralExpression>> {
+public class KtObjectLiteralExpression extends KtExpressionImplStub<StubElement<KtObjectLiteralExpression>> {
     @KtImplementationDetail
     public KtObjectLiteralExpression(@NotNull ASTNode node) {
         super(node);

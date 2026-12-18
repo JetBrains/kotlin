@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.IElementType;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +26,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinTypeProjectionStub;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtTypeProjection extends KtModifierListOwnerStub<KotlinTypeProjectionStub> {
+public class KtTypeProjection extends KtModifierListOwnerStub<StubElement<KtTypeProjection>> {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtTypeProjection[] EMPTY_ARRAY = new KtTypeProjection[0];
 
@@ -39,13 +40,20 @@ public class KtTypeProjection extends KtModifierListOwnerStub<KotlinTypeProjecti
         super(stub, KtNodeTypes.TYPE_PROJECTION);
     }
 
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinTypeProjectionStub getKotlinGreenStub() {
+        return (KotlinTypeProjectionStub) getGreenStub();
+    }
+
     /**
      * Returns the variance projection of this type argument: {@link KtProjectionKind#IN}, {@link KtProjectionKind#OUT},
      * {@link KtProjectionKind#STAR}, or {@link KtProjectionKind#NONE} for an invariant argument.
      */
     @NotNull
     public KtProjectionKind getProjectionKind() {
-        KotlinTypeProjectionStub stub = getGreenStub();
+        KotlinTypeProjectionStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getProjectionKind();
         }

@@ -12,6 +12,7 @@ import com.intellij.psi.impl.PsiClassImplUtil
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.SearchScope
 import com.intellij.psi.stubs.IStubElementType
+import com.intellij.psi.stubs.NamedStub
 import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.annotations.NonNls
@@ -29,7 +30,6 @@ import org.jetbrains.kotlin.light.classes.symbol.utils.*
 import org.jetbrains.kotlin.load.java.structure.LightClassOriginKind
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtImplementationDetail
-import org.jetbrains.kotlin.psi.stubs.KotlinClassOrObjectStub
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 
 internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> protected constructor(
@@ -37,7 +37,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
     override val symbolPointer: KaSymbolPointer<SType>,
     override val useSiteModule: KaModule,
 ) : SymbolLightClassBaseImpl<SType>(PsiManager.getInstance(useSiteModule.project)),
-    StubBasedPsiElement<KotlinClassOrObjectStub<out KtClassOrObject>> {
+    StubBasedPsiElement<NamedStub<out KtClassOrObject>> {
     @Suppress("RemoveRedundantQualifierName") // KTIJ-33595
     constructor(
         useSiteModule: KaModule,
@@ -162,7 +162,7 @@ internal abstract class SymbolLightClassForClassLike<SType : KaClassSymbol> prot
     @Suppress("DEPRECATION")
     override fun getElementType(): IStubElementType<out StubElement<*>, *>? = classOrObjectDeclaration?.elementType
     override fun getIElementType(): IElementType? = classOrObjectDeclaration?.iElementType
-    override fun getStub(): KotlinClassOrObjectStub<out KtClassOrObject>? = classOrObjectDeclaration?.stub
+    override fun getStub(): NamedStub<out KtClassOrObject>? = classOrObjectDeclaration?.stub
 
     override val originKind: LightClassOriginKind get() = LightClassOriginKind.SOURCE
 

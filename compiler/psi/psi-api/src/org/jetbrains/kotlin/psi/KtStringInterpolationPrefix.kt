@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.stubs.KotlinStringInterpolationPrefixStub
@@ -30,12 +31,15 @@ import org.jetbrains.kotlin.psi.stubs.KotlinStringInterpolationPrefixStub
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtStringInterpolationPrefix : KtElementImplStub<KotlinStringInterpolationPrefixStub> {
+class KtStringInterpolationPrefix : KtElementImplStub<StubElement<KtStringInterpolationPrefix>> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinStringInterpolationPrefixStub) : super(stub, KtNodeTypes.STRING_INTERPOLATION_PREFIX)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinStringInterpolationPrefixStub? = greenStub as KotlinStringInterpolationPrefixStub?
 
     /**
      * The interpolation prefix.
@@ -50,7 +54,7 @@ class KtStringInterpolationPrefix : KtElementImplStub<KotlinStringInterpolationP
      */
     val interpolationPrefix: String
         get() {
-            val stub = greenStub
+            val stub = kotlinGreenStub
             return if (stub != null) {
                 "$".repeat(stub.dollarSignCount)
             } else {

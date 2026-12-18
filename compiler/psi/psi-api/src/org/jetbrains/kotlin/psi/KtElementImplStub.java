@@ -150,6 +150,28 @@ public class KtElementImplStub<T extends StubElement<?>> extends StubBasedPsiEle
     }
 
     /**
+     * The same stub as {@link #getStub()}.
+     *
+     * <p>Subclasses that read Kotlin-specific data from the stub narrow the return type to their Kotlin stub.
+     */
+    @KtImplementationDetail
+    @Nullable
+    protected StubElement<?> getKotlinStub() {
+        return getStub();
+    }
+
+    /**
+     * The same stub as {@link #getGreenStub()}.
+     *
+     * <p>Subclasses that read Kotlin-specific data from the stub narrow the return type to their Kotlin stub.
+     */
+    @KtImplementationDetail
+    @Nullable
+    protected StubElement<?> getKotlinGreenStub() {
+        return getGreenStub();
+    }
+
+    /**
      * The expressions this element holds, taken from its stub, or an empty array if the stub does not have them.
      *
      * <p>An expression is stubbed only where {@link KtTokenSets#STUBBED_EXPRESSIONS} covers its element type, so a

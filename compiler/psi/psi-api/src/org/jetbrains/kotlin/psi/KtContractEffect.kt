@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.psiUtil.getChildOfType
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
@@ -23,7 +24,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtContractEffect : KtElementImplStub<KotlinPlaceHolderStub<KtContractEffect>> {
+class KtContractEffect : KtElementImplStub<StubElement<KtContractEffect>> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

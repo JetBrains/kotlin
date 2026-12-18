@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi.renderer
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.quoteIfNeeded
+import org.jetbrains.kotlin.psi.stubs.KotlinModifierListStub
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
@@ -390,7 +391,7 @@ class KtStubPsiRenderer(
     }
 
     private fun KtModifierList.hasAnyModifierKeyword(): Boolean {
-        val stub = stub
+        val stub = stub as KotlinModifierListStub?
         return if (stub != null) stub.hasAnyModifier() else getModifier(KtTokens.MODIFIER_KEYWORDS) != null
     }
 

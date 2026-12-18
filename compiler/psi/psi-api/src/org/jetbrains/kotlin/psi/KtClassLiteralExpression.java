@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.TokenSet;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +26,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtClassLiteralExpression extends KtElementImplStub<KotlinPlaceHolderStub<KtClassLiteralExpression>>
+public class KtClassLiteralExpression extends KtElementImplStub<StubElement<KtClassLiteralExpression>>
         implements KtDoubleColonExpression {
     @KtImplementationDetail
     public KtClassLiteralExpression(KotlinPlaceHolderStub<KtClassLiteralExpression> stub) {
@@ -46,7 +47,7 @@ public class KtClassLiteralExpression extends KtElementImplStub<KotlinPlaceHolde
     @Nullable
     @Override
     public KtExpression getReceiverExpression() {
-        KotlinPlaceHolderStub<KtClassLiteralExpression> stub = getStub();
+        StubElement<KtClassLiteralExpression> stub = getStub();
         if (stub != null) {
             KtExpression[] expressions = stub.getChildrenByType(CLASS_REFS, KtExpression.EMPTY_ARRAY);
             if (expressions.length == 1) {

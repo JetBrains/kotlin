@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
 import kotlin.SubclassOptInRequired;
@@ -29,7 +30,7 @@ import java.util.List;
  * For a single annotation entry, see {@link KtAnnotationEntry}.
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtAnnotation extends KtElementImplStub<KotlinPlaceHolderStub<KtAnnotation>> {
+public class KtAnnotation extends KtElementImplStub<StubElement<KtAnnotation>> {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtAnnotation[] EMPTY_ARRAY = new KtAnnotation[0];
 

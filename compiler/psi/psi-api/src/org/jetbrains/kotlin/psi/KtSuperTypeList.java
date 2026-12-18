@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.util.IncorrectOperationException;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
@@ -28,7 +29,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtSuperTypeList extends KtElementImplStub<KotlinPlaceHolderStub<KtSuperTypeList>> {
+public class KtSuperTypeList extends KtElementImplStub<StubElement<KtSuperTypeList>> {
     @KtImplementationDetail
     public KtSuperTypeList(@NotNull ASTNode node) {
         super(node);

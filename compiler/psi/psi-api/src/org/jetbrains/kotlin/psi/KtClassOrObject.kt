@@ -11,6 +11,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.navigation.ItemPresentation
 import com.intellij.navigation.ItemPresentationProviders
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.NamedStub
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 import org.jetbrains.kotlin.KtNodeTypes
@@ -40,13 +41,17 @@ import org.jetbrains.kotlin.psi.stubs.KotlinClassOrObjectStub
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
 abstract class KtClassOrObject :
-    KtTypeParameterListOwnerStub<KotlinClassOrObjectStub<out KtClassOrObject>>, KtDeclarationContainer, KtNamedDeclaration,
+    KtTypeParameterListOwnerStub<NamedStub<out KtClassOrObject>>, KtDeclarationContainer, KtNamedDeclaration,
     KtPureClassOrObject, KtClassLikeDeclaration {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinClassOrObjectStub<out KtClassOrObject>, nodeType: IElementType) : super(stub, nodeType)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinClassOrObjectStub<out KtClassOrObject>? =
+        greenStub as KotlinClassOrObjectStub<out KtClassOrObject>?
 
     /**
      * Returns the colon token separating the declaration from its supertype list, or `null` if there is no supertype list.
@@ -120,10 +125,10 @@ abstract class KtClassOrObject :
     /**
      * Returns `true` if this declaration is a top-level member of a file (not nested in another declaration or a local scope).
      */
-    fun isTopLevel(): Boolean = greenStub?.isTopLevel ?: isKtFile(parent)
+    fun isTopLevel(): Boolean = kotlinGreenStub?.isTopLevel ?: isKtFile(parent)
 
     override fun getClassId(): ClassId? {
-        greenStub?.let { return it.classId }
+        kotlinGreenStub?.let { return it.classId }
 
         if (isLocal()) return null
 
@@ -134,7 +139,7 @@ abstract class KtClassOrObject :
     private var isLocal: Boolean? = null
 
     override fun isLocal(): Boolean {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return when {
                 stub.classId != null -> false

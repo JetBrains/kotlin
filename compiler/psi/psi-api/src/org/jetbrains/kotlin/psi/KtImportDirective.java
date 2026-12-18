@@ -9,6 +9,7 @@ import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiComment;
 import com.intellij.psi.PsiErrorElement;
 import com.intellij.psi.SyntaxTraverser;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -30,7 +31,7 @@ import org.jetbrains.kotlin.resolve.ImportPath;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveStub> implements KtImportInfo {
+public class KtImportDirective extends KtElementImplStub<StubElement<KtImportDirective>> implements KtImportInfo {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtImportDirective[] EMPTY_ARRAY = new KtImportDirective[0];
 
@@ -42,6 +43,13 @@ public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveSt
     @KtImplementationDetail
     public KtImportDirective(@NotNull KotlinImportDirectiveStub stub) {
         super(stub, KtNodeTypes.IMPORT_DIRECTIVE);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinImportDirectiveStub getKotlinGreenStub() {
+        return (KotlinImportDirectiveStub) getGreenStub();
     }
 
     private volatile FqName importedFqName;
@@ -80,7 +88,7 @@ public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveSt
 
     @Override
     public boolean isAllUnder() {
-        KotlinImportDirectiveStub stub = getGreenStub();
+        KotlinImportDirectiveStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isAllUnder();
         }
@@ -99,7 +107,7 @@ public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveSt
     @Nullable
     @IfNotParsed
     public FqName getImportedFqName() {
-        KotlinImportDirectiveStub stub = getGreenStub();
+        KotlinImportDirectiveStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getImportedFqName();
         }
@@ -141,7 +149,7 @@ public class KtImportDirective extends KtElementImplStub<KotlinImportDirectiveSt
      * Errors inside comments, such as a broken KDoc link, don't count.
      */
     public boolean isValidImport() {
-        KotlinImportDirectiveStub stub = getGreenStub();
+        KotlinImportDirectiveStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isValid();
         }

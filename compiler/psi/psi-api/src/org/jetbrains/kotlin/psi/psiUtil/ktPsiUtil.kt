@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi.psiUtil
 import com.intellij.extapi.psi.StubBasedPsiElementBase
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.*
+import com.intellij.psi.stubs.NamedStub
 import com.intellij.psi.stubs.StubBase
 import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.TokenSet
@@ -221,7 +222,7 @@ fun KtClass.isAbstract(): Boolean = isInterface() || hasModifier(KtTokens.ABSTRA
  *
  * @return the list of possible superclass names
  */
-fun StubBasedPsiElementBase<out KotlinClassOrObjectStub<out KtClassOrObject>>.getSuperNames(): List<String> {
+fun StubBasedPsiElementBase<out NamedStub<out KtClassOrObject>>.getSuperNames(): List<String> {
     fun addSuperName(result: MutableList<String>, referencedName: String) {
         result.add(referencedName)
 
@@ -233,7 +234,7 @@ fun StubBasedPsiElementBase<out KotlinClassOrObjectStub<out KtClassOrObject>>.ge
 
     require(this is KtClassOrObject) { "it should be ${KtClassOrObject::class} but it is a ${this::class.java.name}" }
 
-    val stub = greenStub
+    val stub = greenStub as KotlinClassOrObjectStub<*>?
     if (stub != null) {
         @OptIn(KtIdeApi::class)
         return stub.superNames

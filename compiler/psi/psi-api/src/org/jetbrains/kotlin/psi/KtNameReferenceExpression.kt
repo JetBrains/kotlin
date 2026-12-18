@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 import org.jetbrains.kotlin.KtNodeTypes
@@ -65,15 +66,18 @@ import org.jetbrains.kotlin.resolution.KtResolvableCall
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtNameReferenceExpression : KtExpressionImplStub<KotlinNameReferenceExpressionStub>, KtSimpleNameExpression, KtResolvableCall {
+class KtNameReferenceExpression : KtExpressionImplStub<StubElement<KtNameReferenceExpression>>, KtSimpleNameExpression, KtResolvableCall {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinNameReferenceExpressionStub) : super(stub, KtNodeTypes.REFERENCE_EXPRESSION)
 
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinNameReferenceExpressionStub? = greenStub as KotlinNameReferenceExpressionStub?
+
     override fun getReferencedName(): String {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return stub.referencedName
         }

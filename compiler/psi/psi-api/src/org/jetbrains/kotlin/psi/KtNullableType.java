@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +33,7 @@ import java.util.List;
  * list belongs to this element rather than to the enclosing {@link KtTypeReference}.
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtNullableType extends KtModifierListOwnerStub<KotlinPlaceHolderStub<KtNullableType>>
+public class KtNullableType extends KtModifierListOwnerStub<StubElement<KtNullableType>>
         implements KtTypeElement, KtResolvable {
     @KtImplementationDetail
     public KtNullableType(@NotNull ASTNode node) {

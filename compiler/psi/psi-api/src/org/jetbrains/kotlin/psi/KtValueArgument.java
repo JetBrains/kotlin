@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi;
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.impl.source.tree.LeafPsiElement;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.IElementType;
 import com.intellij.psi.tree.TokenSet;
 import kotlin.SubclassOptInRequired;
@@ -15,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
 import org.jetbrains.kotlin.lexer.KtTokens;
-import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub;
 import org.jetbrains.kotlin.psi.stubs.KotlinValueArgumentStub;
 
 /**
@@ -28,7 +28,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinValueArgumentStub;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<? extends KtValueArgument>> implements ValueArgument {
+public class KtValueArgument extends KtElementImplStub<StubElement<? extends KtValueArgument>> implements ValueArgument {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtValueArgument[] EMPTY_ARRAY = new KtValueArgument[0];
 
@@ -45,6 +45,20 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
     @KtImplementationDetail
     protected KtValueArgument(@NotNull KotlinValueArgumentStub<? extends KtValueArgument> stub, @NotNull IElementType nodeType) {
         super(stub, nodeType);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinValueArgumentStub<?> getKotlinStub() {
+        return (KotlinValueArgumentStub<?>) getStub();
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinValueArgumentStub<?> getKotlinGreenStub() {
+        return (KotlinValueArgumentStub<?>) getGreenStub();
     }
 
     @Override
@@ -74,7 +88,7 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
      */
     @Nullable
     public KtStringTemplateExpression getStringTemplateExpression() {
-        KotlinPlaceHolderStub<? extends KtValueArgument> stub = getStub();
+        StubElement<? extends KtValueArgument> stub = getStub();
         KtExpression expression;
         if (stub != null) {
             KtExpression[] stringTemplateExpressions = stub.getChildrenByType(STRING_TEMPLATE_EXPRESSIONS_TYPES, KtExpression.EMPTY_ARRAY);
@@ -112,7 +126,7 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
 
     @Override
     public LeafPsiElement getSpreadElement() {
-        KotlinValueArgumentStub stub = getStub();
+        KotlinValueArgumentStub<?> stub = getKotlinStub();
         if (stub != null && !stub.isSpread()) {
             return null;
         }
@@ -123,7 +137,7 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
 
     @Override
     public boolean isSpread() {
-        KotlinValueArgumentStub stub = getGreenStub();
+        KotlinValueArgumentStub<?> stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isSpread();
         }
