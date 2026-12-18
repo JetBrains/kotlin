@@ -33,36 +33,6 @@ abstract class AbstractJsES6Test(
 }
 
 
-abstract class AbstractJsES6BoxTest(
-    testGroupOutputDirPrefix: String = "es6Box/",
-) : AbstractJsES6Test(
-    pathToTestDir = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
-)
-
-abstract class AbstractJsES6BoxWithInlineAnonymousFunctionsTest : AbstractJsES6BoxTest(
-    testGroupOutputDirPrefix = "es6BoxWithInlineAnonymousFunctions/"
-) {
-    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
-        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
-        }
-    }
-}
-
-abstract class AbstractJsES6WithConstLetBoxTest : AbstractJsES6BoxTest(
-    testGroupOutputDirPrefix = "es6BoxWithConstLet/",
-) {
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.useConstLet()
-    }
-}
-
 abstract class AbstractJsES6CodegenInlineTest(
     testGroupOutputDirPrefix: String = "codegen/es6BoxInline/",
 ) : AbstractJsES6Test(

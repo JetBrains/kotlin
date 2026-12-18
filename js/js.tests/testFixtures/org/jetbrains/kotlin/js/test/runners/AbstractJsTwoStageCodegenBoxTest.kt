@@ -283,9 +283,11 @@ abstract class AbstractJsCodegenWasmJsInteropTest(
 
 abstract class AbstractLightTreeJsBoxTest(
     testGroupOutputDirPrefix: String = "lightTreeBox/",
+    targetBackend: TargetBackend = TargetBackend.JS_IR,
 ) : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "${JsEnvironmentConfigurator.TEST_DATA_DIR_PATH}/box/",
     testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    targetBackend = targetBackend,
 ) {
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         super.configure(this)
@@ -312,6 +314,43 @@ abstract class AbstractJsBoxWithInlineAnonymousFunctionsTest(
                 +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
             }
         }
+    }
+}
+
+abstract class AbstractJsES6BoxTest(
+    testGroupOutputDirPrefix: String = "es6Box/",
+) : AbstractLightTreeJsBoxTest(testGroupOutputDirPrefix, TargetBackend.JS_IR_ES6) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useEs6()
+        nonGroupingStage {
+            configureLoweredIrDumpHandlers()
+        }
+    }
+}
+
+abstract class AbstractJsES6BoxWithInlineAnonymousFunctionsTest : AbstractJsES6BoxTest(
+    testGroupOutputDirPrefix = "es6BoxWithInlineAnonymousFunctions/",
+) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
+abstract class AbstractJsES6WithConstLetBoxTest : AbstractJsES6BoxTest(
+    testGroupOutputDirPrefix = "es6BoxWithConstLet/",
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useConstLet()
     }
 }
 
