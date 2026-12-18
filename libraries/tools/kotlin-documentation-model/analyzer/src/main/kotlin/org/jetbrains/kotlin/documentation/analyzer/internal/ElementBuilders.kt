@@ -8,15 +8,11 @@ package org.jetbrains.kotlin.documentation.analyzer.internal
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.links.parent
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.DocTag
-import org.jetbrains.dokka.model.doc.Since
-import org.jetbrains.dokka.model.doc.Text
-import org.jetbrains.dokka.model.doc.Throws
 import org.jetbrains.dokka.model.properties.PropertyContainer
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.UNRESOLVED_ELEMENT_ID
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.kdDocumentationIn
 import org.jetbrains.kotlin.documentation.*
 import org.jetbrains.dokka.model.AnnotationTarget as DokkaAnnotationTarget
-import org.jetbrains.dokka.model.doc.Deprecated as DeprecatedTag
 
 /** Shorthand to avoid repeating the fully-qualified name everywhere in this package. */
 internal typealias DokkaSourceSet = DokkaConfiguration.DokkaSourceSet
@@ -54,12 +50,16 @@ private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.sinceIn(
     sourceSet: DokkaSourceSet,
 ): String? = annotationIn("kotlin", "SinceKotlin", sourceSet)?.stringArgument("version")
     ?: annotationIn("kotlin", "IntroducedAt", sourceSet)?.stringArgument("version")
-    ?: documentable.documentation[sourceSet]?.children?.filterIsInstance<Since>()?.firstOrNull()
-        ?.root?.plainText()?.trim()?.takeIf { it.isNotEmpty() }
+    ?: documentable.kdDocumentationIn(sourceSet).tags.firstOrNull { it.name == "since" }
+        ?.content?.joinToString("") { it.plainText() }?.trim()?.takeIf { it.isNotEmpty() }
 
-private fun DocTag.plainText(): String = when (this) {
-    is Text -> body
-    else -> children.joinToString("") { it.plainText() }
+private fun KdDocumentationNode.plainText(): String = when (this) {
+    is KdDocumentationNode.Text -> content
+    is KdDocumentationNode.Markdown -> content
+    is KdDocumentationNode.Html -> content
+    is KdDocumentationNode.Tag -> this.content.joinToString("") { it.plainText() }
+    is KdDocumentationNode.Link -> label.joinToString("") { it.plainText() }
+    is KdDocumentationNode.Sample -> text
 }
 
 private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.deprecatedIn(
@@ -68,7 +68,7 @@ private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.deprecatedIn(
 ): KdDeprecated? {
     val kotlin = annotationIn("kotlin", "Deprecated", sourceSet)
     val java = annotationIn("java.lang", "Deprecated", sourceSet)
-    val tag = documentable.documentation[sourceSet]?.children?.any { it is DeprecatedTag } == true
+    val tag = documentable.kdDocumentationIn(sourceSet).tags.any { it.name == "deprecated" }
     if (kotlin == null && java == null && !tag) return null
 
     val level = when ((kotlin?.params?.get("level") as? EnumValue)?.enumName?.substringAfterLast('.')) {
@@ -104,9 +104,10 @@ internal fun <C> PropertyContainer<C>.throwsIn(
     val annotation = annotationIn("kotlin", "Throws", sourceSet) ?: annotationIn("kotlin.jvm", "Throws", sourceSet)
     val annotated = (annotation?.params?.get("exceptionClasses") as? ArrayValue)?.value.orEmpty()
         .filterIsInstance<ClassValue>().map { it.classDRI }
-    val documented = documentable.documentation[sourceSet]?.children.orEmpty().filterIsInstance<Throws>()
-        .mapNotNull { it.exceptionAddress }
-    return (declared + annotated + documented).map { it.toKdElementId() }.distinct().map { KdThrows(it) }
+    val documented = documentable.kdDocumentationIn(sourceSet).tags
+        .filter { it.name == "throws" || it.name == "exception" }
+        .mapNotNull { tag -> tag.subject?.takeIf { it != UNRESOLVED_ELEMENT_ID } }
+    return ((declared + annotated).map { it.toKdElementId() } + documented).distinct().map { KdThrows(it) }
 }
 
 internal fun buildFunctionElement(function: DFunction, sourceSet: DokkaConfiguration.DokkaSourceSet): KdFunction {
