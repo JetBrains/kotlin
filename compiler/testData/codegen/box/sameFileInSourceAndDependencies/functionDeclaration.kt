@@ -1,6 +1,5 @@
 // NATIVE error: static cache is broken: ld.gold invocation reported errors. Please try to disable compiler caches and rerun the build.
 // DONT_TARGET_EXACT_BACKEND: NATIVE
-// WASM_IGNORE_FOR: mode=multi-module
 
 // SKIP_IR_DESERIALIZATION_CHECKS
 // ISSUE: KT-91417
