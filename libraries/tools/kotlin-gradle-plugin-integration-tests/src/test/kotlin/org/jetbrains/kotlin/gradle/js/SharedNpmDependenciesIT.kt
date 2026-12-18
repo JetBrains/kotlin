@@ -9,7 +9,7 @@
 
 package org.jetbrains.kotlin.gradle.js
 
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
 import org.gradle.api.attributes.Attribute
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
@@ -24,10 +24,6 @@ import org.jetbrains.kotlin.gradle.targets.web.npm.shared.readNpmDependencyRepor
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.readPackageJsonDependencies
 import org.jetbrains.kotlin.gradle.targets.web.npm.shared.writeTo
 import org.jetbrains.kotlin.gradle.testbase.*
-import org.jetbrains.kotlin.gradle.testbase.PublisherConfiguration
-import org.jetbrains.kotlin.gradle.testbase.addPublishedProjectToRepositories
-import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
-import org.jetbrains.kotlin.gradle.testbase.publish
 import org.jetbrains.kotlin.gradle.testing.js.PackageLockJson
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -35,13 +31,9 @@ import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import kotlin.io.path.createDirectories
-import kotlin.io.path.deleteExisting
-import kotlin.io.path.exists
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
+import kotlin.io.path.*
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 @JsGradlePluginTests
@@ -1137,6 +1129,224 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
         }
     }
 
+    @DisplayName("npm dependencies of a klib published with Preview reach the npm dependency report of its consumer")
+    @GradleTest
+    fun testNpmDependenciesOfKlibPublishedWithPreview(gradleVersion: GradleVersion) {
+        val published = project(
+            "emptyKts", gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview)
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            settingsBuildScriptInjection {
+                settings.rootProject.name = "publishedKlib"
+            }
+            buildScriptInjection {
+                project.applyMultiplatform {
+                    js { nodejs() }
+                    sourceSets.getByName("jsMain").dependencies {
+                        npm("published-klib-dep", "3.0.1")
+                    }
+                }
+            }
+        }.publish(publisherConfiguration = PublisherConfiguration(group = "producer", version = "1.0.0"))
+
+        val publishedKlib = published.jsComponent.klib
+        val publishedKlibPackageJson = publishedKlib.readPackageJsonDependencies() ?: error("No package.json in $publishedKlib")
+        assertEquals("3.0.1", publishedKlibPackageJson.dependencies["published-klib-dep"])
+
+        project(
+            "emptyKts", gradleVersion,
+            buildOptions = defaultBuildOptions.withNpmIsolatedProjectsSupport(BuildOptions.NpmIsolatedProjectsSupport.Preview)
+        ) {
+            applyKotlinEcosystemSettingsPlugin()
+            plugins {
+                kotlin("multiplatform").apply(false)
+            }
+            addPublishedProjectToRepositories(published)
+
+            includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "lib") {
+                buildScriptInjection {
+                    project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                    kotlinMultiplatform.apply {
+                        js { nodejs() }
+                        sourceSets.getByName("jsMain").dependencies {
+                            implementation(published.rootCoordinate)
+                        }
+                    }
+                }
+            }
+
+            build(":lib:jsNpmDependenciesReport") {
+                val report = readNpmDependencyReport(
+                    projectPath.resolve("lib/build/kotlin-npm/js/npm-dep-reports/emptyKts-lib/npm-dep-report.json").toFile()
+                )
+                assertEquals("3.0.1", report.dependencies["published-klib-dep"])
+            }
+        }
+    }
+
+    @DisplayName("Klibs built with Off and Preview have the same package.json, apart from intended differences")
+    @GradleTest
+    fun testKlibPackageJsonsMatchBetweenOffAndPreview(gradleVersion: GradleVersion) {
+        /**
+         * Intended differences between the klib package.json of Off and Preview.
+         * The test fails if one of them disappears, so the list stays accurate.
+         */
+        val intendedPreviewDifferences: List<PackageJsonDifference> = listOf(
+            PackageJsonDifference(
+                "full/full-js-1.0-SNAPSHOT.klib", listOf("types"),
+                reason = "`types` is omitted: a klib has no TypeScript definitions to point to.",
+            ),
+            PackageJsonDifference(
+                "full/full-js-1.0-SNAPSHOT.klib", listOf("custom-field"),
+                reason = "npm ignores custom fields in a dependency without code.",
+            ),
+            PackageJsonDifference(
+                "full/full-js-1.0-SNAPSHOT.klib", listOf("dependencies", "in-two-versions"),
+                reason = "Off silently keeps the direct version; Preview keeps the conflict visible, as the shared npm install does.",
+            ),
+        )
+
+        val klibPackageJsonFixtureKlibs = setOf(
+            "dep/dep-js-1.0.0.klib",
+            "full/full-js-1.0-SNAPSHOT.klib",
+            "full/full-wasm-js-1.0-SNAPSHOT.klib",
+            "only-transitive/only-transitive-js-1.0.0.klib",
+            "no-npm/no-npm-js-1.0.0.klib",
+            "wasi/wasi-wasm-wasi-1.0.0.klib",
+        )
+
+        project("emptyKts", gradleVersion) {
+            setupKlibPackageJsonFixture()
+
+            /** The package.json of each klib of [setupKlibPackageJsonFixture] built with [mode], or `null` if it has none. */
+            fun TestProject.klibPackageJsons(mode: BuildOptions.NpmIsolatedProjectsSupport): Map<String, JsonObject?> {
+                build(
+                    ":dep:jsJar", ":full:jsJar", ":full:wasmJsJar", ":only-transitive:jsJar", ":no-npm:jsJar", ":wasi:wasmWasiJar",
+                    buildOptions = buildOptions.withNpmIsolatedProjectsSupport(mode),
+                )
+                return listOf("dep", "full", "only-transitive", "no-npm", "wasi")
+                    .flatMap { subproject -> projectPath.resolve("$subproject/build/libs").listDirectoryEntries("*.klib") }
+                    .associate { klib ->
+                        "${klib.parent.parent.parent.fileName}/${klib.fileName}" to klib.useAsZipFile { zip ->
+                            zip.getEntry("package.json")?.let { entry ->
+                                Json.parseToJsonElement(zip.getInputStream(entry).reader().readText()).jsonObject
+                            }
+                        }
+                    }
+            }
+
+            val off = klibPackageJsons(BuildOptions.NpmIsolatedProjectsSupport.Off)
+            val preview = klibPackageJsons(BuildOptions.NpmIsolatedProjectsSupport.Preview)
+
+            assertEquals(klibPackageJsonFixtureKlibs, off.keys, "klibs built with Off")
+            assertEquals(klibPackageJsonFixtureKlibs, preview.keys, "klibs built with Preview")
+            assertMatchApartFrom(intendedPreviewDifferences, off = off, preview = preview)
+        }
+    }
+
+    /** Each subproject covers cases that decide whether a klib has a package.json, or what it contains. */
+    private fun TestProject.setupKlibPackageJsonFixture() {
+        applyKotlinEcosystemSettingsPlugin()
+        plugins {
+            kotlin("multiplatform").apply(false)
+        }
+
+        // A project dependency with npm dependencies of its own.
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "dep") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                project.version = "1.0.0"
+                kotlinMultiplatform.apply {
+                    js { nodejs() }
+                    sourceSets.getByName("jsMain").dependencies {
+                        npm("from-project-dependency", "1.0.0")
+                        npm("in-two-versions", "^2.0.0")
+                    }
+                }
+            }
+        }
+
+        // Every case that changes the content of package.json.
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "full") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                // Not a semver version.
+                project.version = "1.0-SNAPSHOT"
+                kotlinMultiplatform.apply {
+                    js {
+                        outputModuleName.set("full-custom-name")
+                        // Tooling npm dependencies: webpack, and the test frameworks.
+                        browser()
+                        nodejs()
+                        generateTypeScriptDefinitions()
+                        compilations.getByName("main").packageJson { it.customField("custom-field", "value") }
+                    }
+                    wasmJs { nodejs() }
+                    sourceSets.getByName("commonMain").dependencies {
+                        npm("in-common-main", "1.0.0")
+                    }
+                    sourceSets.getByName("jsMain").dependencies {
+                        npm("normal", "1.0.0")
+                        npm("@scope/scoped", "~1.2.0")
+                        npmDev("dev", "1.0.0")
+                        npmPeer("peer", "1.0.0")
+                        npmOptional("optional", "1.0.0")
+                        // :dep requires another version.
+                        npm("in-two-versions", "1.0.0")
+                        npm("local-package", project.file("local-package"))
+                        // An external klib with npm dependencies.
+                        implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
+                        implementation(project(":dep"))
+                    }
+                    sourceSets.getByName("jsTest").dependencies {
+                        npm("in-js-test", "1.0.0")
+                    }
+                }
+            }
+        }
+        projectPath.resolve("full/local-package")
+            .createDirectories()
+            .resolve("package.json")
+            .writeText("""{ "name": "local-package", "version": "1.0.0" }""")
+
+        // Only npm dependencies of an external klib.
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "only-transitive") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                project.version = "1.0.0"
+                kotlinMultiplatform.apply {
+                    js { nodejs() }
+                    sourceSets.getByName("jsMain").dependencies {
+                        implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
+                    }
+                }
+            }
+        }
+
+        // No npm dependencies.
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "no-npm") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                project.version = "1.0.0"
+                kotlinMultiplatform.apply {
+                    js { nodejs() }
+                }
+            }
+        }
+
+        // WASI does not use npm.
+        includeOtherProjectAsSubmodule("emptyKts", newSubmoduleName = "wasi") {
+            buildScriptInjection {
+                project.plugins.apply("org.jetbrains.kotlin.multiplatform")
+                project.version = "1.0.0"
+                kotlinMultiplatform.apply {
+                    wasmWasi { wasmtime() }
+                }
+            }
+        }
+    }
+
     /**
      * Replaces the npm dependency report of `:lib` with [writeInvalidReport],
      * and excludes its report task so the setup task reads the invalid report.
@@ -1218,4 +1428,55 @@ class SharedNpmDependenciesIT : KGPBaseTest() {
     private companion object {
         private val lenientJson = Json { ignoreUnknownKeys = true }
     }
+}
+
+/** A difference at [path], the keys leading to one value, of the package.json of [klib]. */
+private data class PackageJsonDifference(val klib: String, val path: List<String>, val reason: String) {
+    init {
+        require(path.isNotEmpty()) { "The path of a package.json difference names at least one key" }
+    }
+}
+
+/** Compares the rendered snapshots, so a failure shows a readable diff of all klibs at once. */
+private fun assertMatchApartFrom(
+    intendedDifferences: List<PackageJsonDifference>,
+    off: Map<String, JsonObject?>,
+    preview: Map<String, JsonObject?>,
+) {
+    val prettyJson = Json { prettyPrint = true }
+
+    fun Map<String, JsonObject?>.valueAt(difference: PackageJsonDifference): JsonElement? =
+        difference.path.fold(get(difference.klib) as JsonElement?) { element, key -> (element as? JsonObject)?.get(key) }
+
+    fun Map<String, JsonObject?>.render(intendedDifferences: List<PackageJsonDifference>): String {
+        fun JsonElement.sortedKeys(): JsonElement = when (this) {
+            is JsonObject -> JsonObject(entries.sortedBy { it.key }.associate { it.key to it.value.sortedKeys() })
+            is JsonArray -> JsonArray(map { it.sortedKeys() })
+            else -> this
+        }
+
+        fun JsonObject.without(path: List<String>): JsonObject {
+            val key = path.first()
+            if (path.size == 1) return JsonObject(this - key)
+            val child = this[key] as? JsonObject ?: return this
+            return JsonObject(this + (key to child.without(path.drop(1))))
+        }
+
+        return toSortedMap().entries.joinToString("\n\n") { (klib, packageJson) ->
+            val differences = intendedDifferences.filter { it.klib == klib }
+            val content = when {
+                packageJson == null -> "<no package.json>"
+                else -> {
+                    val compared = differences.fold(packageJson) { json, difference -> json.without(difference.path) }
+                    prettyJson.encodeToString(JsonElement.serializer(), compared.sortedKeys())
+                }
+            }
+            "$klib:\n$content"
+        }
+    }
+
+    intendedDifferences.forEach { difference ->
+        assertNotEquals(off.valueAt(difference), preview.valueAt(difference), "Preview now matches Off, remove $difference")
+    }
+    assertEquals(off.render(intendedDifferences), preview.render(intendedDifferences))
 }
