@@ -199,11 +199,8 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
 
     context(context: CheckerContext)
     private fun isLastBranchOfExhaustiveWhen(l: ArgumentInfo): Boolean {
-        if (context.containingElements.size < 2) {
-            return false
-        }
-
-        val [whenExpression, whenBranch] = context.containingElements.dropLast(1).takeLast(2)
+        val whenExpression = context.nthLastContainer(3) ?: return false
+        val whenBranch = context.nthLastContainer(2) ?: return false
 
         return whenExpression is FirWhenExpression && whenBranch is FirWhenBranch
                 && whenExpression.isExhaustive && whenBranch == whenExpression.branches.lastOrNull()

@@ -139,9 +139,9 @@ class Fir2IrLazyClass(
         thisReceiver
     }
 
-    override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-        get() = computeValueClassRepresentation(fir)
-        set(_) = mutationNotSupported()
+    override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>? by lazyVar(lock) {
+        computeValueClassRepresentation(fir)
+    }
 
     @UnsafeDuringIrConstructionAPI
     override val declarations: MutableList<IrDeclaration> by lazyVar(lock) {
