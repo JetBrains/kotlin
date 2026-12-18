@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.test.model.ArtifactKind
 import org.jetbrains.kotlin.test.model.BackendKind
 import org.jetbrains.kotlin.test.model.DependencyKind
 import org.jetbrains.kotlin.test.model.FrontendKind
+import org.jetbrains.kotlin.test.model.TestFile
 import org.jetbrains.kotlin.test.model.TestModule
 import org.jetbrains.kotlin.test.services.AssertionsService
 import org.jetbrains.kotlin.test.services.CompilerConfigurationProvider
@@ -79,6 +80,7 @@ internal data class TestDataModule(
     val dependsOn: Set<String>,
     val binaryDependencies: List<String>,
     val files: Map<String, String>,
+    val sampleRoots: List<String>,
 ) {
     val name: String get() = testModule.name
 }
@@ -92,6 +94,14 @@ private object KdmTestDirectives : SimpleDirectivesContainer() {
     val VISIBILITIES: StringDirective by stringDirective(
         description = "Set of visibilities to include in the documentation analyzer source set.",
         applicability = DirectiveApplicability.Global,
+    )
+
+    val SAMPLE_ROOTS: StringDirective by stringDirective(
+        description = """
+            Directories (relative to the module) whose files are passed as sample roots (`KdAnalyzerSourceSet.sampleRoots`)
+            instead of source roots, e.g. `// SAMPLE_ROOTS: snippets` for `// FILE: snippets/Example.java`.
+        """.trimIndent(),
+        applicability = DirectiveApplicability.Module,
     )
 }
 
@@ -160,6 +170,7 @@ internal fun parseTestData(testDataFile: File): TestData {
                 platform = module.directives.singleOrZeroValue(KdmTestDirectives.PLATFORM) ?: KdAnalyzerPlatform.JVM,
                 dependsOn = module.dependsOnDependencies.mapTo(linkedSetOf()) { it.dependencyModule.name },
                 binaryDependencies = module.transitiveRegularDependencies(reverseOrder = true).map { it.name },
+                sampleRoots = module.directives[KdmTestDirectives.SAMPLE_ROOTS].map { it.trim('/') },
                 files = module.files.associate { file ->
                     // The shared extractor retains fixture headers and pads files to their original line numbers.
                     // KDM round-trip tests need only the source following those headers.
@@ -202,10 +213,11 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
                 sourceSets += KdAnalyzerSourceSet(
                     name = module.name,
                     platform = module.platform,
-                    sourceRoots = testData.testServices.sourceFileProvider.materializeModuleSources(module.testModule),
+                    sourceRoots = testData.testServices.sourceFileProvider.materializeModuleSources(module),
                     classpath = classpath,
                     dependsOn = module.dependsOn,
                     includes = testData.testServices.sourceFileProvider.materializeModuleIncludes(module),
+                    sampleRoots = testData.testServices.materializeModuleSampleRoots(module),
                 )
             }
         }
@@ -220,17 +232,49 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
     }
 }
 
-private fun SourceFileProvider.materializeModuleSources(module: TestModule): Set<Path> {
-    module.files.forEach { getOrCreateRealFileForSourceFile(it) }
-
-    return module.files.mapTo(linkedSetOf()) { file ->
-        when {
-            file.isKtFile -> getKotlinSourceDirectoryForModule(module)
-            file.isJavaFile -> getJavaSourceDirectoryForModule(module)
-            else -> getAdditionalFilesDirectoryForModule(module)
-        }.toPath()
-    }
+/**
+ * Writes the files of [dataModule] to disk and returns the source roots containing them.
+ *
+ * - Files under the module's sample roots ([TestDataModule.sampleRoots]) are skipped: they are written
+ *   separately by [materializeModuleSampleRoots]. As sources, they would be documented, and, being often
+ *   fragments of code, could fail the analysis.
+ * - Files in a `snippet-files` directory (external JavaDoc snippets, which can be in any language,
+ *   e.g. `.kt` or `.properties`) are written to the Java source directory, next to the Java sources
+ *   referencing them, rather than to the directory chosen by the file type. They are written without
+ *   the fixture headers, which would otherwise leak into whole-file snippets. They stay under
+ *   a source root, like in the `javadoc` tool; the analyzer excludes them from the documentation.
+ * - The other files are written as usual.
+ */
+private fun SourceFileProvider.materializeModuleSources(dataModule: TestDataModule): Set<Path> {
+    val module = dataModule.testModule
+    val javaSourceDirectory = getJavaSourceDirectoryForModule(module)
+    return module.files
+        .filterNot { dataModule.isSampleFile(it.relativePath) }
+        .mapTo(linkedSetOf()) { file ->
+            when {
+                file.isSnippetFile -> javaSourceDirectory.also {
+                    // Not `getOrCreateRealFileForSourceFile`: it keeps the fixture headers (`// FILE: ...`, etc.)
+                    // and pads the file to its original line numbers, which would leak into whole-file snippets.
+                    // `dataModule.files` holds the content without them.
+                    it.resolve(file.relativePath)
+                        .apply { parentFile.mkdirs() }
+                        .writeText(dataModule.files.getValue(file.relativePath))
+                }
+                else -> {
+                    getOrCreateRealFileForSourceFile(file)
+                    when {
+                        file.isKtFile -> getKotlinSourceDirectoryForModule(module)
+                        file.isJavaFile -> javaSourceDirectory
+                        else -> getAdditionalFilesDirectoryForModule(module)
+                    }
+                }
+            }.toPath()
+        }
 }
+
+/** Whether this file is an external JavaDoc snippet file, i.e. is in a `snippet-files` directory. */
+private val TestFile.isSnippetFile: Boolean
+    get() = "snippet-files/" in relativePath
 
 /**
  * Markdown files of [module] are its module and package documentation (Dokka `includes`).
@@ -244,6 +288,19 @@ private fun SourceFileProvider.materializeModuleIncludes(module: TestDataModule)
                 .apply { writeText(module.files.getValue(file.relativePath)) }
                 .toPath()
         }
+
+private fun TestDataModule.isSampleFile(relativePath: String): Boolean =
+    sampleRoots.any { relativePath.startsWith("$it/") }
+
+private fun TestServices.materializeModuleSampleRoots(module: TestDataModule): Set<Path> {
+    if (module.sampleRoots.isEmpty()) return emptySet()
+    val baseDir = temporaryDirectoryManager.getOrCreateTempDirectory("samples-${module.name}")
+    for ((relativePath, content) in module.files) {
+        if (!module.isSampleFile(relativePath)) continue
+        baseDir.resolve(relativePath).apply { parentFile.mkdirs() }.writeText(content)
+    }
+    return module.sampleRoots.mapTo(linkedSetOf()) { baseDir.resolve(it).toPath() }
+}
 
 private class KdmTargetPlatformProvider : TargetPlatformProvider() {
     override fun getTargetPlatform(module: TestModule): TargetPlatform {
