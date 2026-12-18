@@ -9,6 +9,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.definitions
 
 import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsCollector
 import org.jetbrains.kotlin.scripting.definitions.K1SpecificScriptingServiceAccessor
 import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
@@ -38,11 +39,11 @@ class CliScriptConfigurationsProvider(
 
     private val cache = hashMapOf<String, ScriptCompilationConfigurationResult?>()
 
-    private val knownVirtualFileSources = mutableMapOf<String, VirtualFileScriptSource>()
     private val scriptDefinitionProvider by lazy(LazyThreadSafetyMode.NONE) {
         getScriptDefinitionProvider()
     }
 
+    @Deprecated("Not used anymore: the refinement reports are returned with the result, and the compiler reports them")
     var reportSink: ScriptReportSink? = null
 
     private val annotationsCollector = PsiScriptAnnotationsCollector { getRegularClasspath() }
@@ -72,7 +73,8 @@ class CliScriptConfigurationsProvider(
         source: SourceCode,
         providedConfiguration: ScriptCompilationConfiguration?
     ): ScriptCompilationConfigurationResult? {
-        val path = source.locationId ?: return null
+        // the same script comes as a file source from the imports and as a PSI source from the FIR phase
+        val path = source.uniqueLocationId()
         val cached = cache[path]
         return if (cached != null) cached
         else {
@@ -85,12 +87,8 @@ class CliScriptConfigurationsProvider(
                     annotationsCollector.collectAnnotations(ktFile, compilationConfiguration, hostConfiguration)
                 }.onSuccess { collectedData ->
                     refineScriptCompilationConfiguration(
-                        compilationConfiguration, source, collectedData, knownVirtualFileSources, scriptDef
+                        compilationConfiguration, source, collectedData, knownVirtualFileSources = null, scriptDef
                     )
-                }
-
-                if (source is VirtualFileScriptSource) {
-                    (reportSink ?: project.getService(ScriptReportSink::class.java))?.attachReports(source.virtualFile, result.reports)
                 }
 
                 cacheLock.write {

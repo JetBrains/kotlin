@@ -16,17 +16,13 @@
 
 package org.jetbrains.kotlin.incremental
 
-import com.intellij.openapi.vfs.impl.ZipHandler
-import com.intellij.openapi.vfs.impl.jar.CoreJarFileSystem
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.build.GeneratedFile
 import org.jetbrains.kotlin.build.GeneratedJvmClass
 import org.jetbrains.kotlin.build.JvmSourceRoot
 import org.jetbrains.kotlin.build.isModuleMappingFile
 import org.jetbrains.kotlin.build.report.ICReporter
 import org.jetbrains.kotlin.build.report.debug
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
-import org.jetbrains.kotlin.cli.jvm.modules.CoreJrtFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.CompilerRuntimeHandle
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.load.kotlin.incremental.components.IncrementalCache
@@ -306,12 +302,4 @@ fun withSubtypes(
     return proccessedTypes
 }
 
-fun clearJarCaches() {
-    ZipHandler.clearFileAccessorCache()
-    @OptIn(CoreEnvironmentDeprecation::class)
-    KotlinCoreApplicationEnvironment.instance?.apply {
-        (jarFileSystem as? CoreJarFileSystem)?.clearHandlersCache()
-        (jrtFileSystem as? CoreJrtFileSystem)?.clearRoots()
-        idleCleanup()
-    }
-}
+fun clearJarCaches() = CompilerRuntimeHandle.releaseOpenLibraries()

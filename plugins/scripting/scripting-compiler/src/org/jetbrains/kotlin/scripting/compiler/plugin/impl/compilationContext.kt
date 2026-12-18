@@ -85,6 +85,7 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
     )
 }
 
+@Deprecated("Use ScriptJvmK2CompilerIsolated")
 fun createCompilationContextFromEnvironment(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     environment: KotlinCoreEnvironment,
@@ -322,7 +323,14 @@ internal fun collectRefinedSourcesAndUpdateEnvironment(
         val classpath, val newSources = sources, val sourceDependencies
     ) =
         @Suppress("DEPRECATION")
-        collectScriptsCompilationDependencies(sourceFiles, getScriptCompilationConfiguration)
+        collectScriptsCompilationDependencies(sourceFiles) { source ->
+            getScriptCompilationConfiguration(source)?.also { result ->
+                result.reports.forEach { report ->
+                    // a refinement handler may create a diagnostic without the script it belongs to
+                    messageCollector.report(if (report.sourcePath != null) report else report.copy(sourcePath = source.locationId))
+                }
+            }
+        }
 
     context.environment.updateClasspath(classpath.map(::JvmClasspathRoot))
 

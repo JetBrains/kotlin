@@ -360,7 +360,7 @@ object StandaloneProjectFactory {
     ): CliJavaModuleFinder = CliJavaModuleFinder(
         jdkHome?.toFile(),
         createStubConfigurationForReporting(),
-        javaFileManager,
+        javaFileManager::findClassOnClasspath,
         jdkRelease = null,
         rootRegistry,
     )

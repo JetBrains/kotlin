@@ -5,14 +5,9 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.fir
 
-import com.intellij.openapi.vfs.VirtualFile
-import org.jetbrains.kotlin.KtIoFileSourceFile
 import org.jetbrains.kotlin.KtSourceFile
-import org.jetbrains.kotlin.KtVirtualFileSourceFile
 import org.jetbrains.kotlin.backend.common.pop
 import org.jetbrains.kotlin.cli.CliDiagnostics
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -22,6 +17,7 @@ import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.config.scriptingHostConfiguration
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionConfiguration
+import org.jetbrains.kotlin.fir.extensions.AdditionalSourceFilesInput
 import org.jetbrains.kotlin.fir.extensions.CollectAdditionalSourceFilesExtension
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import org.jetbrains.kotlin.name.Name
@@ -54,13 +50,8 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
         configuration.getBoolean(ScriptingConfigurationKeys.DISABLE_SCRIPTING_PLUGIN_OPTION) == false
 
     @OptIn(SessionConfiguration::class)
-    override fun collectSources(
-        environment: Any,
-        configuration: CompilerConfiguration,
-        findVirtualFile: (File) -> VirtualFile?,
-        sources: Iterable<KtSourceFile>
-    ): Iterable<KtSourceFile> {
-        environment as VfsBasedProjectEnvironment
+    override fun collectSources(input: AdditionalSourceFilesInput, sources: Iterable<KtSourceFile>): Iterable<KtSourceFile> {
+        val configuration = input.configuration
         val providedHostConfiguration = configuration.scriptingHostConfiguration as? ScriptingHostConfiguration
 
         val definitionProvider =
@@ -86,7 +77,7 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
                                 scriptCompilationConfiguration,
                                 effectiveHostConfiguration(hostConfiguration, scriptCompilationConfiguration),
                                 configuration,
-                                environment
+                                input,
                             )
                         }
                     )
@@ -103,15 +94,9 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
             return refinedScriptCompilationConfiguration?.get(ScriptCompilationConfiguration.importScripts)?.takeIf { it.isNotEmpty() }
         }
 
-        // the same kind of source files as the source collection creates for the parse tree kind
-        val isPsi = configuration.parseTreeKind.isPsi
-        fun findSourceFile(file: File): KtSourceFile? =
-            if (isPsi) findVirtualFile(file)?.let(::KtVirtualFileSourceFile)
-            else file.normalize().takeIf { it.isFile }?.let(::KtIoFileSourceFile)
-
         fun toSourceFile(import: SourceCode): KtSourceFile? =
             if (import is FileBasedScriptSource)
-                findSourceFile(import.file.absoluteFile) ?: run {
+                input.findSourceFile(import.file.toPath()) ?: run {
                     configuration.report(
                         CliDiagnostics.SCRIPTING_ERROR,
                         "Unable to find imported script ${import.file}"
@@ -172,7 +157,7 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
             }
         }
 
-        environment.updateClasspath(updatedClasspath.toList())
+        input.updateClasspath(updatedClasspath.map(File::toPath))
 
         class CycleDetected(val node: SourceCode) : Throwable()
         return try {
@@ -212,19 +197,19 @@ class CollectAdditionalScriptSourcesExtension : CollectAdditionalSourceFilesExte
         scriptCompilationConfiguration: ScriptCompilationConfiguration,
         hostConfiguration: ScriptingHostConfiguration,
         configuration: CompilerConfiguration,
-        projectEnvironment: VfsBasedProjectEnvironment,
+        input: AdditionalSourceFilesInput,
     ): FirSession =
         dummySessionForAnnotationResolution ?: run {
             val extensionRegistrars = configuration.getCompilerExtensions(FirExtensionRegistrar)
 
             val dependencies = hostConfiguration[ScriptingHostConfiguration.configurationDependencies].orEmpty() +
                     scriptCompilationConfiguration[ScriptCompilationConfiguration.dependencies].orEmpty()
-            val classpath = dependencies.compilationClasspathOf(scriptCompilationConfiguration)
-            projectEnvironment.updateClasspath(classpath)
+            val classpath = dependencies.compilationClasspathOf(scriptCompilationConfiguration).map(File::toPath)
+            input.updateClasspath(classpath)
 
-            val moduleDataProvider = ScriptingModuleDataProvider("dummy", classpath.map(File::toPath))
+            val moduleDataProvider = ScriptingModuleDataProvider("dummy", classpath)
 
-            val sessionFactoryContext = createScriptingSessionFactoryContext(configuration, projectEnvironment)
+            val sessionFactoryContext = createScriptingSessionFactoryContext(configuration, input.compilationEnvironment)
             createScriptingLibrarySessions(
                 Name.special("<dummy>"),
                 moduleDataProvider,

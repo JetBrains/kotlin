@@ -14,7 +14,9 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiManager
 import org.jetbrains.kotlin.*
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsCollector
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withResolvedImportScripts
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.runReadAction
 import org.jetbrains.kotlin.scripting.scriptFileName
@@ -72,18 +74,21 @@ fun refineScriptCompilationConfiguration(
     }
 }
 
+/**
+ * The imported scripts are resolved by path, as in the K2 compiler; [knownVirtualFileSources] is ignored and kept for binary compatibility.
+ */
 fun refineScriptCompilationConfiguration(
     compilationConfiguration: ScriptCompilationConfiguration,
     sourceCode: SourceCode,
     collectedData: ScriptCollectedData,
-    knownVirtualFileSources: MutableMap<String, VirtualFileScriptSource>?,
+    @Suppress("unused") knownVirtualFileSources: MutableMap<String, VirtualFileScriptSource>?,
     definition: ScriptDefinition,
 ): ResultWithDiagnostics<ScriptCompilationConfigurationWrapper> =
     compilationConfiguration.refineOnAnnotations(sourceCode, collectedData)
         .onSuccess {
             it.refineBeforeCompiling(sourceCode, collectedData)
         }.onSuccess {
-            it.resolveImportsToVirtualFiles(knownVirtualFileSources)
+            it.withResolvedImportScripts(sourceCode)
         }.onSuccess {
             ScriptCompilationConfigurationWrapper(
                 sourceCode,
@@ -98,6 +103,7 @@ private fun additionalClasspath(definition: ScriptDefinition): List<File> {
     return definition.hostConfiguration[ScriptingHostConfiguration.configurationDependencies].toClassPathOrEmpty()
 }
 
+@Deprecated("Imported scripts are resolved by path now, the resolution to virtual files is not used by the compiler anymore")
 fun ScriptCompilationConfiguration.resolveImportsToVirtualFiles(
     knownFileBasedSources: MutableMap<String, VirtualFileScriptSource>?,
 ): ResultWithDiagnostics<ScriptCompilationConfiguration> {
@@ -164,14 +170,28 @@ fun SourceCode.getVirtualFile(definition: ScriptDefinition?): VirtualFile {
 
 fun SourceCode.getKtFile(definition: ScriptDefinition?, project: Project): KtFile =
     if (this is KtFileScriptSource) ktFile
-    else {
-        val file = getVirtualFile(definition)
-        ApplicationManager.getApplication().runReadAction<KtFile> {
-            val psiFile: PsiFile = PsiManager.getInstance(project).findFile(file)
-                ?: throw IllegalArgumentException("Unable to load PSI from ${file.path}")
-            (psiFile as? KtFile)
-                ?: throw IllegalArgumentException("Not a kotlin file ${file.path} (${file.fileType.name})")
-        }
+    else getVirtualFile(definition).toKtFile(project)
+
+/**
+ * Like [getKtFile], but an in-memory script gets its [uniqueLocationId] as the path, so that the compiler finds the PSI file of an
+ * imported script by the location id of the import.
+ */
+internal fun SourceCode.getImportedScriptKtFile(definition: ScriptDefinition?, project: Project): KtFile =
+    when (this) {
+        is KtFileScriptSource, is ExternalSourceCode -> getKtFile(definition, project)
+        else -> ScriptLightVirtualFile(
+            withCorrectExtension(name ?: definition?.defaultClassName ?: "script", definition?.fileExtension),
+            uniqueLocationId(),
+            getMergedScriptText(this, definition?.compilationConfiguration)
+        ).toKtFile(project)
+    }
+
+private fun VirtualFile.toKtFile(project: Project): KtFile =
+    ApplicationManager.getApplication().runReadAction<KtFile> {
+        val psiFile: PsiFile = PsiManager.getInstance(project).findFile(this)
+            ?: throw IllegalArgumentException("Unable to load PSI from $path")
+        (psiFile as? KtFile)
+            ?: throw IllegalArgumentException("Not a kotlin file $path (${fileType.name})")
     }
 
 fun SourceCode.toKtFileSource(definition: ScriptDefinition, project: Project): KtFileScriptSource =

@@ -5,15 +5,12 @@
 
 package org.jetbrains.kotlin.cli.pipeline.jvm
 
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.CliDiagnostics.COMPILER_ARGUMENTS_ERROR
 import org.jetbrains.kotlin.cli.CliDiagnostics.SCRIPTING_ERROR
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.extensions.ScriptEvaluationExtension
 import org.jetbrains.kotlin.cli.common.freeArgsForScript
 import org.jetbrains.kotlin.cli.common.scriptMode
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.ConfigurationPipelineArtifact
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
 import org.jetbrains.kotlin.cli.report
@@ -30,22 +27,14 @@ object JvmScriptPipelinePhase : PipelinePhase<ConfigurationPipelineArtifact, Jvm
             return null
         }
 
-        val projectEnvironment by lazy(LazyThreadSafetyMode.NONE) {
-            KotlinCoreProjectEnvironment(
-                rootDisposable,
-                @OptIn(CoreEnvironmentDeprecation::class)
-                KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(rootDisposable),
-                configuration
-            )
-        }
+        val environmentFactory = JvmCompilerEnvironmentFactory(configuration, rootDisposable)
 
         val result = if (configuration.scriptMode || configuration.expressionToEvaluate != null) {
             val argumentsStub = K2JVMCompilerArguments().apply {
                 script = true
             }
-            // ScriptEvaluationExtension is initialized inside projectEnvironment, along with other extensions
-            // That's why we need to provoke lazy property initialization here
-            projectEnvironment
+            // The project environment registers the compiler plugins, ScriptEvaluationExtension among them: create it before the lookup
+            val projectEnvironment = environmentFactory.coreProjectEnvironment
             val scriptingEvaluator = configuration.getCompilerExtensions(ScriptEvaluationExtension)
                 .find { it.isAccepted(argumentsStub) }
             if (scriptingEvaluator == null) {

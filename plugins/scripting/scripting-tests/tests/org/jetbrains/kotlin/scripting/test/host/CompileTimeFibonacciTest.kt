@@ -83,16 +83,12 @@ class CompileTimeFibonacciTest {
 
                 val expectedFile =
                     ForTestCompileRuntime.transformTestDataPath("plugins/scripting/scripting-tests/testData/host/compiler/compileTimeFibonacci/unsupported.fib.kts")
-                val expectedErrorMessage = """
-                    ($expectedFile:3:1) Fibonacci of non-positive numbers like 0 are not supported
-                """.trimIndent()
-                assertEquals(expectedErrorMessage, error.message)
-                // TODO: the location is not in the diagnostics because the `MessageCollector` defined in KotlinTestUtils,
-                //  throws the reports as `AssertionException`s. Evaluate using a different compiler configuration.
-//                assertEquals(3, error.location?.start?.line)
-//                assertEquals(1, error.location?.start?.col)
-//                assertEquals(3, error.location?.end?.line)
-//                assertEquals(14, error.location?.end?.col)
+                assertEquals("Fibonacci of non-positive numbers like 0 are not supported", error.message)
+                assertEquals(expectedFile.canonicalPath, error.sourcePath?.let { File(it).canonicalPath })
+                assertEquals(3, error.location?.start?.line)
+                assertEquals(1, error.location?.start?.col)
+                assertEquals(3, error.location?.end?.line)
+                assertEquals(22, error.location?.end?.col) // the end of `@file:Fib(number = 0)`
             }
         }
     }
@@ -127,6 +123,7 @@ class CompileTimeFibonacciTest {
 
         @OptIn(CoreEnvironmentDeprecation::class)
         val environment = KotlinCoreEnvironment.create(testRootDisposable, configuration)
+        @Suppress("DEPRECATION")
         val scriptCompiler = ScriptJvmCompilerFromEnvironment(environment)
         val scriptDefinition = environment.configuration.getCompilerExtensions(ScriptDefinitionProvider).first().findDefinition(script)!!
 

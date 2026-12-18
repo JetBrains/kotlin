@@ -238,6 +238,7 @@ class PsiScriptAnnotationsCollectorTest {
     private fun scriptFile(environment: KotlinCoreEnvironment, fileName: String): KtFile {
         val file = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + fileName)
         val messageCollector = ScriptDiagnosticsMessageCollector(null)
+        @Suppress("DEPRECATION")
         val context = createCompilationContextFromEnvironment(baseConfiguration, environment, messageCollector)
         return getScriptKtFile(file.toScriptSource(), baseConfiguration, context.environment.project, messageCollector).valueOrThrow()
     }

@@ -35,22 +35,19 @@ class KotlinCoreEnvironment private constructor(
         configuration,
         projectEnvironment.jarFileSystem,
         { it.findVirtualFile(projectEnvironment.environment.localFileSystem, projectEnvironment.jarFileSystem) },
-        javaFileManager,
     )
 
     private val classpathIndexes = classpathEnvironment.classpathIndexes
     private val psiClasspathRoots = classpathIndexes.createPsiClasspathRoots(projectEnvironment::addSourcesToClasspath)
 
     val packagePartProviders: List<JvmPackagePartProvider>
-        field = mutableListOf<JvmPackagePartProvider>()
-
-    private val classpathRootsResolver = classpathEnvironment.classpathRootsResolver
-    private val initialRoots = ArrayList<JavaRoot>(classpathEnvironment.initialRoots)
+        get() = classpathEnvironment.packagePartProviders
 
     init {
         val project = projectEnvironment.project
 
-        updateClasspathFromRootsIndex(classpathIndexes.javaFileManagerIndex)
+        psiClasspathRoots.addRoots(classpathIndexes.javaFileManagerIndex.indexedRoots.map(JavaRoot::id).toList())
+        classpathEnvironment.onRootsAdded(psiClasspathRoots::addRoots)
 
         javaFileManager.initialize(
             classpathIndexes.javaFileManagerIndex,
@@ -66,12 +63,8 @@ class KotlinCoreEnvironment private constructor(
         project.setupHighestLanguageLevel()
     }
 
-    fun createPackagePartProvider(classpath: JvmClasspath): JvmPackagePartProvider {
-        return JvmPackagePartProvider(classpathIndexes.moduleMappings, classpath).apply {
-            addRoots(initialRoots, configuration)
-            packagePartProviders += this
-        }
-    }
+    fun createPackagePartProvider(classpath: JvmClasspath): JvmPackagePartProvider =
+        classpathEnvironment.getPackagePartProvider(classpath)
 
     val project: Project
         get() = projectEnvironment.project
@@ -84,41 +77,21 @@ class KotlinCoreEnvironment private constructor(
 
     fun ensurePsiClasspathRootsRegistered() = psiClasspathRoots.ensureRegistered()
 
-    private fun updateClasspathFromRootsIndex(index: JvmDependenciesIndex) {
-        psiClasspathRoots.addRoots(index.indexedRoots.map(JavaRoot::id).toList())
-    }
-
+    /** Adds [contentRoots] to the classpath, see [JvmClasspathEnvironment.updateClasspath]; returns the files of the added roots. */
     fun updateClasspath(contentRoots: List<ContentRoot>): List<File>? {
-        // TODO: add new Java modules to CliJavaModuleResolver
-        val newRoots = classpathRootsResolver.convertClasspathRoots(contentRoots).roots - initialRoots
-
-        val unindexedRoots = classpathIndexes.javaFileManagerIndex.getUnindexedRoots(newRoots)
-        if (unindexedRoots.isEmpty()) return null
-
-        val newIndex = classpathIndexes.addRoots(unindexedRoots)
-        updateClasspathFromRootsIndex(newIndex)
-
-        if (packagePartProviders.isEmpty()) {
-            initialRoots.addAll(newRoots)
-        } else {
-            for (packagePartProvider in packagePartProviders) {
-                packagePartProvider.addRoots(newRoots, configuration)
-            }
-        }
-
-        configuration.addAll(CLIConfigurationKeys.CONTENT_ROOTS, contentRoots - configuration.contentRoots)
+        val rootIds = classpathEnvironment.updateClasspath(contentRoots) ?: return null
 
         val rootRegistry = classpathIndexes.rootRegistry
-        return newIndex.indexedRoots.mapNotNull { root ->
-            when (val location = rootRegistry.location(root.id)) {
+        return rootIds.mapNotNull { rootId ->
+            when (val location = rootRegistry.location(rootId)) {
                 is JvmRootLocation.LocalDirectory -> location.path.toFile()
                 is JvmRootLocation.LocalFile -> location.path.toFile()
                 is JvmRootLocation.ArchiveDirectory -> location.archive.toFile()
-                else -> rootRegistry.findVirtualFile(root.id)?.let { file ->
+                else -> rootRegistry.findVirtualFile(rootId)?.let { file ->
                     VfsUtilCore.virtualToIoFile(VfsUtilCore.getVirtualFileForJar(file) ?: file)
                 }
             }
-        }.toList()
+        }
     }
 
     companion object {
@@ -127,7 +100,12 @@ class KotlinCoreEnvironment private constructor(
         fun create(projectDisposable: Disposable, configuration: CompilerConfiguration): KotlinCoreEnvironment {
             setupIdeaStandaloneExecution()
             val appEnv = KotlinCoreApplicationEnvironment.getOrCreateApplicationEnvironment(projectDisposable)
-            val projectEnv = KotlinCoreProjectEnvironment(projectDisposable, appEnv, configuration)
+            val projectEnv = KotlinCoreProjectEnvironment(
+                projectDisposable,
+                appEnv,
+                configuration,
+                appEnv.jarFileSystemFor(configuration),
+            )
             val environment = KotlinCoreEnvironment(projectEnv, configuration)
 
             return environment

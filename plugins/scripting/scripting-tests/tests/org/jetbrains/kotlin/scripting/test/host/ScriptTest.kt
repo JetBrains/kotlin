@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.CompilationException
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
@@ -27,8 +28,14 @@ import org.jetbrains.kotlin.scripting.test.NUM_4_LINE
 import org.jetbrains.kotlin.scripting.test.assertEqualsTrimmed
 import org.jetbrains.kotlin.scripting.test.captureOut
 import org.jetbrains.kotlin.scripting.test.compileScript
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmCompilerFromEnvironment
+import org.jetbrains.kotlin.scripting.compiler.test.TestScriptWithRequire
+import org.jetbrains.kotlin.scripting.compiler.test.TestScriptWithRequireConfiguration
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
+import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
+import org.jetbrains.kotlin.scripting.resolve.ScriptLightVirtualFile
+import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
@@ -38,7 +45,12 @@ import org.jetbrains.kotlin.utils.tryConstructClassFromStringArgs
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.URLClassLoader
+import kotlinx.coroutines.runBlocking
+import kotlin.script.experimental.api.*
+import kotlin.script.experimental.host.ScriptingHostConfiguration
+import kotlin.script.experimental.host.StringScriptSource
 import kotlin.script.experimental.host.toScriptSource
+import kotlin.script.experimental.jvm.BasicJvmScriptEvaluator
 import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.test.*
 
@@ -122,10 +134,103 @@ class ScriptTest {
         )
     }
 
+    @Test
+    fun testImportedScriptRefinementErrorIsReportedInPsiMode(@TempDir tmpDir: File) {
+        tmpDir.resolve("main.req1.kts").writeText("@file:Import(\"imported.req1.kts\")\n")
+        tmpDir.resolve("imported.req1.kts").writeText("@file:Import(\"nonexistent.req1.kts\")\n")
+
+        when (val result = compileScriptInPsiMode(tmpDir.resolve("main.req1.kts"))) {
+            is ResultWithDiagnostics.Success ->
+                fail("main.req1.kts with a missing import in an imported script was expected to fail, but succeeded")
+
+            is ResultWithDiagnostics.Failure -> {
+                val messages = result.reports.joinToString("\n") { it.message }
+                assertNotNull(
+                    result.reports.firstOrNull { it.message.contains("Imported source file not found") },
+                    "expected \"Imported source file not found\" among the reports, got:\n$messages"
+                )
+            }
+        }
+    }
+
+    @Test
+    fun testImportedScriptsOfAllSourceKindsInPsiMode(@TempDir tmpDir: File) {
+        tmpDir.resolve("leaf.req1.kts").writeText("val leaf = \"leaf\"\n")
+        tmpDir.resolve("middle.req1.kts").writeText("@file:Import(\"leaf.req1.kts\")\nval middle = \"middle-\" + leaf\n")
+        tmpDir.resolve("main.req1.kts").writeText(
+            "@file:Import(\"middle.req1.kts\", \"middle.req1.kts\")\n\"\$middle,\$fromText,\$fromNullId,\$fromVirtual\"\n"
+        )
+        val textImport = StringScriptSource("val fromText = \"text\"\n", "text.req1.kts", "memory:/text.req1.kts")
+        val nullIdImport = object : SourceCode {
+            override val text = "val fromNullId = \"nullId\"\n"
+            override val name = "nullId.req1.kts"
+            override val locationId: String? = null
+        }
+        val definition = ScriptDefinition.FromConfigurations(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            ScriptCompilationConfiguration(TestScriptWithRequireConfiguration) {
+                refineConfiguration {
+                    beforeCompiling { context ->
+                        if (context.script.name != "main.req1.kts") return@beforeCompiling context.compilationConfiguration.asSuccess()
+                        // a virtual file without a copy on the disk, as IntelliJ supplies
+                        val virtualImport = VirtualFileScriptSource(
+                            ScriptLightVirtualFile("virtual.req1.kts", "/no-such-dir/virtual.req1.kts", "val fromVirtual = \"virtual\"\n")
+                        )
+                        context.compilationConfiguration.with {
+                            importScripts.append(textImport, nullIdImport, virtualImport)
+                        }.asSuccess()
+                    }
+                }
+            },
+            null
+        )
+
+        val compiledScript = compileScriptInPsiMode(tmpDir.resolve("main.req1.kts"), definition).valueOrThrow()
+        val evaluationResult = runBlocking { BasicJvmScriptEvaluator()(compiledScript, ScriptEvaluationConfiguration()) }.valueOrThrow()
+        assertEquals("middle-leaf,text,nullId,virtual", (evaluationResult.returnValue as ResultValue.Value).value)
+    }
+
     private fun compileScript(
         scriptPath: String,
         saveClassesDir: File? = null,
-    ): Class<*>? {
+    ): Class<*>? = withPsiModeEnvironment(ScriptDefinition.getDefault(defaultJvmScriptingHostConfiguration), saveClassesDir) {
+        environment, messageCollector ->
+        try {
+            compileScript(
+                ForTestCompileRuntime.transformTestDataPath("plugins/scripting/scripting-tests/testData/host/compiler/$scriptPath")
+                    .toScriptSource(),
+                environment,
+            ).first?.java
+        } catch (e: CompilationException) {
+            messageCollector.report(
+                CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e),
+                MessageUtil.psiElementToMessageLocation(e.element)
+            )
+            null
+        } catch (t: Throwable) {
+            MessageCollectorUtil.reportException(messageCollector, t)
+            throw t
+        }
+    }
+
+    private fun compileScriptInPsiMode(
+        scriptFile: File,
+        definition: ScriptDefinition = ScriptDefinition.FromTemplate(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            TestScriptWithRequire::class,
+            ScriptDefinition::class
+        ),
+    ): ResultWithDiagnostics<CompiledScript> = withPsiModeEnvironment(definition) { environment, _ ->
+        val script = scriptFile.toScriptSource()
+        val scriptDefinition = environment.configuration.getCompilerExtensions(ScriptDefinitionProvider).first().findDefinition(script)!!
+        ScriptJvmCompilerFromEnvironment(environment).compile(script, scriptDefinition.compilationConfiguration)
+    }
+
+    private fun <T> withPsiModeEnvironment(
+        definition: ScriptDefinition,
+        saveClassesDir: File? = null,
+        body: (KotlinCoreEnvironment, MessageCollector) -> T,
+    ): T {
         val messageCollector = PrintingMessageCollector(System.err, MessageRenderer.PLAIN_FULL_PATHS, false)
 
         val rootDisposable = Disposer.newDisposable("Disposable for ${ScriptTest::class.simpleName}")
@@ -134,10 +239,7 @@ class ScriptTest {
             configuration.updateWithBaseCompilerArguments()
             @OptIn(MessageCollectorAccess::class) // write access
             configuration.messageCollector = messageCollector
-            configuration.add(
-                ScriptingConfigurationKeys.SCRIPT_DEFINITIONS,
-                ScriptDefinition.getDefault(defaultJvmScriptingHostConfiguration)
-            )
+            configuration.add(ScriptingConfigurationKeys.SCRIPT_DEFINITIONS, definition)
             if (saveClassesDir != null) {
                 configuration.put(JVMConfigurationKeys.OUTPUT_DIRECTORY, saveClassesDir)
             }
@@ -149,22 +251,7 @@ class ScriptTest {
             @OptIn(CoreEnvironmentDeprecation::class)
             val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
 
-            try {
-                return compileScript(
-                    ForTestCompileRuntime.transformTestDataPath("plugins/scripting/scripting-tests/testData/host/compiler/$scriptPath")
-                        .toScriptSource(),
-                    environment,
-                ).first?.java
-            } catch (e: CompilationException) {
-                messageCollector.report(
-                    CompilerMessageSeverity.EXCEPTION, OutputMessageUtil.renderException(e),
-                    MessageUtil.psiElementToMessageLocation(e.element)
-                )
-                return null
-            } catch (t: Throwable) {
-                MessageCollectorUtil.reportException(messageCollector, t)
-                throw t
-            }
+            return body(environment, messageCollector)
         } finally {
             disposeRootInWriteAction(rootDisposable)
         }

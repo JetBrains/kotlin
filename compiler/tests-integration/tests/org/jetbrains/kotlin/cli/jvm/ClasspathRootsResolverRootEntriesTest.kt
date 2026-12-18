@@ -62,7 +62,7 @@ class ClasspathRootsResolverRootEntriesTest : JvmDependenciesIndexContractTestBa
             locationToVirtualFile = { location ->
                 jarFileSystem.findFileByPath((location as JvmRootLocation.ArchiveDirectory).archive.pathForVfs() + JAR_SEPARATOR)
             },
-            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, configuration, javaFileManager = null, jdkRelease = 8, rootRegistry),
+            javaModuleFinder = CliJavaModuleFinder(jdkHome = null, configuration, findClassOnClasspath = null, jdkRelease = 8, rootRegistry),
             requireStdlibModule = false,
             outputDirectory = null,
             findClassOnClasspath = { null },

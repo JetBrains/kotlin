@@ -106,12 +106,12 @@ internal abstract class BuildOperationImpl<R> : BuildOperation<R>, BuildOperatio
     ): R
 
     /**
-     * `true` if this operation uses [org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreApplicationEnvironment], so the [org.jetbrains.kotlin.buildtools.api.KotlinToolchains.BuildSession] can reuse it across operations.
+     * `true` if this operation uses the shared compiler runtime (see [org.jetbrains.kotlin.cli.jvm.compiler.CompilerRuntimeHandle]), so the [org.jetbrains.kotlin.buildtools.api.KotlinToolchains.BuildSession] can reuse it across operations.
      *
      * The value is checked only for in-process executions. The daemon uses `keepalive` mechanism of the compiler to cache it for the entire
      * lifetime of the daemon.
      */
-    internal abstract val usesApplicationEnvironment: Boolean
+    internal abstract val usesSharedCompilerRuntime: Boolean
 
     protected open fun createMessageCollector(logger: KotlinLogger): MessageCollectorWithDiagnosticId =
         DoNothingMessageCollector()

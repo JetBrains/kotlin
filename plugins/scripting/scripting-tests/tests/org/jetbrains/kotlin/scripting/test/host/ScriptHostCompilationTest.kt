@@ -138,6 +138,7 @@ class ScriptHostCompilationTest {
         assertEquals("template-only", isolatedCaptured.templateOnlyHostProperty)
 
         val fromEnvironmentCaptured = CapturedHostProperties()
+        @Suppress("DEPRECATION")
         val compiler = ScriptJvmK2CompilerFromEnvironment(createEnvironment(), explicitHostConfiguration)
         compiler.compile(
             hostConfigurationTestScript,

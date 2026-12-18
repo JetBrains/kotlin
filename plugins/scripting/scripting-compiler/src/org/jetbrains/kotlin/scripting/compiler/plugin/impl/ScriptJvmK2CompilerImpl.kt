@@ -76,6 +76,10 @@ class ScriptJvmK2CompilerIsolated(val hostConfiguration: ScriptingHostConfigurat
         }
 }
 
+/**
+ * The scripting compiler plugin should be already registered in the [environment].
+ */
+@Deprecated("Use ScriptJvmK2CompilerIsolated")
 class ScriptJvmK2CompilerFromEnvironment(
     val environment: KotlinCoreEnvironment,
     val hostConfiguration: ScriptingHostConfiguration,
@@ -88,6 +92,7 @@ class ScriptJvmK2CompilerFromEnvironment(
             val effectiveHostConfig = effectiveHostConfiguration(hostConfiguration, scriptCompilationConfiguration)
             val configWithEffectiveHost = scriptCompilationConfiguration.with { hostConfiguration(effectiveHostConfig) }
             withScriptCompilationCache(script, configWithEffectiveHost, messageCollector) {
+                @Suppress("DEPRECATION")
                 val compiler = ScriptJvmK2CompilerImpl(
                     createCompilerStateFromEnvironment(environment, messageCollector, configWithEffectiveHost, effectiveHostConfig),
                     SourceCode::convertScriptToFir

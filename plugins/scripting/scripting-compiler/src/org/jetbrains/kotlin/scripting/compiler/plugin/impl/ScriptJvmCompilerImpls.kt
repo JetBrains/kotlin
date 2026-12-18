@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.psi.KtScript
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptCompilerProxy
 import org.jetbrains.kotlin.scripting.compiler.plugin.configureFirSession
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.ScriptResultFieldData
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.scriptResultFieldDataAttr
 import org.jetbrains.kotlin.scripting.compiler.plugin.services.scriptDefinitionProviderService
@@ -44,7 +45,7 @@ import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
 import org.jetbrains.kotlin.scripting.resolve.KtFileScriptSource
-import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
+import org.jetbrains.kotlin.scripting.resolve.getImportedScriptKtFile
 import org.jetbrains.kotlin.scripting.resolve.getKtFile
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
@@ -55,6 +56,7 @@ import kotlin.script.experimental.impl._languageVersion
 import kotlin.script.experimental.jvm.*
 import kotlin.script.experimental.jvm.impl.KJvmCompiledScript
 
+@Deprecated("Use ScriptJvmK2CompilerIsolated")
 class ScriptJvmCompilerFromEnvironment(val environment: KotlinCoreEnvironment) : ScriptCompilerProxy {
 
     @OptIn(MessageCollectorAccess::class) // write access
@@ -69,6 +71,7 @@ class ScriptJvmCompilerFromEnvironment(val environment: KotlinCoreEnvironment) :
                     return@withScriptCompilationCache it
                 }
 
+                @Suppress("DEPRECATION")
                 val context = createCompilationContextFromEnvironment(initialConfiguration, environment, messageCollector)
 
                 val previousMessageCollector = environment.configuration[CommonConfigurationKeys.MESSAGE_COLLECTOR_KEY]
@@ -182,7 +185,7 @@ private fun compileImpl(
             context.baseScriptCompilationConfiguration,
             null
         )
-    val ktFiles = sourceFiles.map { it.getKtFile(definition, project) }
+    val ktFiles = sourceFiles.map { it.getImportedScriptKtFile(definition, project) }
 
     val syntaxErrors = ktFiles.fold(false) { errorsFound, ktFile ->
         SyntaxErrorReporter.reportSyntaxErrors(ktFile, compilerConfiguration.diagnosticsCollector).isHasErrors or errorsFound
@@ -192,13 +195,16 @@ private fun compileImpl(
         return failure(messageCollector)
     }
 
-    return doCompileWithK2(context, mainKtSource, ktFiles, sourceDependencies, definition, messageCollector, getScriptConfiguration)
+    return doCompileWithK2(
+        context, mainKtSource, sourceFiles, ktFiles, sourceDependencies, definition, messageCollector, getScriptConfiguration
+    )
 }
 
 @OptIn(LegacyK2CliPipeline::class, K1SpecificScriptingServiceAccessor::class)
 private fun doCompileWithK2(
     context: SharedScriptCompilationContext,
     script: SourceCode,
+    sourceFiles: List<SourceCode>,
     ktFiles: List<KtFile>,
     sourceDependencies: List<ScriptsCompilationDependencies.SourceDependencies>,
     definition: ScriptDefinition?,
@@ -254,22 +260,20 @@ private fun doCompileWithK2(
 
     val rawFir = session.buildFirFromKtFiles(ktFiles) //.reversed()
 
+    val ktFilesByLocation = sourceFiles.zip(ktFiles).associate { it.first.uniqueLocationId() to it.second }
+
     val orderedRawFir =
         if (scriptDefinitionProviderService == null) rawFir
         else {
+            val importedKtFiles = sourceDependencies.mapNotNull { dependencies ->
+                ktFilesByLocation[dependencies.script.uniqueLocationId()]?.let { ktFile ->
+                    ktFile to dependencies.sourceDependencies.valueOrNull().orEmpty().mapNotNull { ktFilesByLocation[it.uniqueLocationId()] }
+                }
+            }.toMap()
             val rawFirDeps = rawFir.associateWith { firFile ->
-                ((firFile.sourceFile as? KtPsiSourceFile)?.psiFile as? KtFile)?.let { ktFile ->
-                    @Suppress("DEPRECATION") val scriptCompilationConfiguration =
-                        scriptDefinitionProviderService.configurationProvider?.let {
-                            it.project = projectEnvironment.project
-                            it.getScriptConfiguration(ktFile)?.configuration
-                        }
-                    scriptCompilationConfiguration?.get(ScriptCompilationConfiguration.resolvedImportScripts)?.mapNotNull { depSource ->
-                        (depSource as? VirtualFileScriptSource)?.virtualFile?.let { depVFile ->
-                            rawFir.find { ((it.sourceFile as? KtPsiSourceFile)?.psiFile as? KtFile)?.virtualFile == depVFile }
-                        }
-                    }
-                }.orEmpty()
+                importedKtFiles[(firFile.sourceFile as? KtPsiSourceFile)?.psiFile].orEmpty().mapNotNull { importedKtFile ->
+                    rawFir.find { (it.sourceFile as? KtPsiSourceFile)?.psiFile == importedKtFile }
+                }
             }
 
             class CycleDetected(val node: FirFile) : Throwable()
@@ -305,7 +309,10 @@ private fun doCompileWithK2(
     return makeCompiledScript(
         backendOutput,
         script,
-        { it.getKtFile(definition, context.environment.project).declarations.firstIsInstanceOrNull<KtScript>()?.fqName },
+        { source ->
+            (ktFilesByLocation[source.uniqueLocationId()] ?: source.getKtFile(definition, context.environment.project))
+                .declarations.firstIsInstanceOrNull<KtScript>()?.fqName
+        },
         sourceDependencies,
         getScriptConfiguration,
         extractResultFields(irInput.irModuleFragment)
