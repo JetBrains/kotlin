@@ -42,6 +42,7 @@ private val temporaryExceptions: Set<String> = setOf(
     "Xallow-pre-17-runtime-jdk",
     "Xrepl",
     "Xjava-direct",
+    "Xwasm-enable-tail-calls",
 )
 
 internal fun Set<StableKotlinCompilerArgument>.filterNonDeprecated() = filter {

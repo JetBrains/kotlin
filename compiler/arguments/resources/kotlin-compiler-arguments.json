@@ -14011,7 +14011,7 @@
                                                     "valueInVersions": []
                                                 },
                                                 "releaseVersionsMetadata": {
-                                                    "introducedVersion": "2.4.20",
+                                                    "introducedVersion": "2.5.0",
                                                     "stabilizedVersion": null,
                                                     "deprecatedVersion": null,
                                                     "removedVersion": null
@@ -16423,7 +16423,7 @@
                                                     "valueInVersions": []
                                                 },
                                                 "releaseVersionsMetadata": {
-                                                    "introducedVersion": "2.4.20",
+                                                    "introducedVersion": "2.5.0",
                                                     "stabilizedVersion": null,
                                                     "deprecatedVersion": null,
                                                     "removedVersion": null
