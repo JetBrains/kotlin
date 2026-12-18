@@ -23,8 +23,14 @@ internal abstract class KgpCommonToolArgumentsBuilder(
     val level: BtaArgumentLevel,
 ) : CommonToolArguments.Builder, Serializable {
     private val values = LinkedHashMap<BtaArgumentId, BtaArgumentValue>()
+    private val commandLineArgumentBatches = ArrayList<List<String>>()
 
     internal val typedValues: Map<BtaArgumentId, BtaArgumentValue> get() = values
+
+    /**
+     * Arguments passed to [applyCommandLineArguments], one element per call, in the order of calls.
+     */
+    internal val commandLineArguments: List<List<String>> get() = commandLineArgumentBatches
 
     private fun argumentId(key: Any): BtaArgumentId {
         val keyLevel = BtaArgumentLevel.of(key)
@@ -75,28 +81,30 @@ internal abstract class KgpCommonToolArgumentsBuilder(
         "This method is deprecated. Use applyCommandLineArguments instead.",
         ReplaceWith("applyCommandLineArguments(arguments)"),
     )
-    override fun applyArgumentStrings(arguments: List<String>): Nothing = unsupportedCommandLineArguments()
+    override fun applyArgumentStrings(arguments: List<String>): Nothing = throw UnsupportedOperationException(
+        "Resetting arguments and parsing command-line compiler arguments is only supported by the Build Tools API implementation"
+    )
 
     /**
-     * Not supported: parsing command-line arguments requires the Build Tools API implementation.
+     * Records the command-line [arguments] without parsing them: parsing requires the Build Tools API implementation.
      */
     @DelicateBuildToolsApi
-    override fun applyCommandLineArguments(arguments: List<String>): Nothing = unsupportedCommandLineArguments()
-
-    private fun unsupportedCommandLineArguments(): Nothing = throw UnsupportedOperationException(
-        "Parsing command-line compiler arguments is only supported by the Build Tools API implementation"
-    )
+    override fun applyCommandLineArguments(arguments: List<String>) {
+        if (arguments.isNotEmpty()) commandLineArgumentBatches += arguments.toList()
+    }
 
     override fun equals(other: Any?): Boolean =
         other is KgpCommonToolArgumentsBuilder &&
                 other.javaClass == javaClass &&
                 other.level == level &&
-                other.values == values
+                other.values == values &&
+                other.commandLineArgumentBatches == commandLineArgumentBatches
 
-    override fun hashCode(): Int = 31 * (31 * javaClass.hashCode() + level.hashCode()) + values.hashCode()
+    override fun hashCode(): Int =
+        31 * (31 * (31 * javaClass.hashCode() + level.hashCode()) + values.hashCode()) + commandLineArgumentBatches.hashCode()
 
     override fun toString(): String =
-        "${javaClass.simpleName}($level, $values)"
+        "${javaClass.simpleName}($level, $values, $commandLineArgumentBatches)"
 }
 
 internal abstract class KgpCommonCompilerArgumentsBuilder(

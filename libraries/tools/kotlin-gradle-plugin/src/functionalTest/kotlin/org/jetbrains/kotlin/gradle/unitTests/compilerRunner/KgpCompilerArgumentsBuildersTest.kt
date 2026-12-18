@@ -137,10 +137,40 @@ class KgpCompilerArgumentsBuildersTest {
     }
 
     @Test
-    fun `parsing command-line arguments is not supported`() {
+    fun `command-line arguments are recorded without parsing`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder()
+        val passed = mutableListOf("-Xfoo", "-Xbar=1")
+
+        arguments.applyCommandLineArguments(passed)
+        arguments.applyCommandLineArguments(emptyList())
+        arguments.applyCommandLineArguments(listOf("-Xbaz"))
+        passed += "-Xmutated"
+
+        assertEquals(listOf(listOf("-Xfoo", "-Xbar=1"), listOf("-Xbaz")), arguments.commandLineArguments)
+        assertEquals(emptyMap(), arguments.typedValues)
+    }
+
+    @Test
+    fun `command-line arguments take part in equality and serialization`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply { applyCommandLineArguments(listOf("-Xfoo")) }
+
+        assertEquals(arguments, KgpJvmCompilerArgumentsBuilder().apply { applyCommandLineArguments(listOf("-Xfoo")) })
+        assertNotEquals(arguments, KgpJvmCompilerArgumentsBuilder())
+        assertNotEquals(arguments, KgpJvmCompilerArgumentsBuilder().apply { applyCommandLineArguments(listOf("-Xbar")) })
+
+        val bytes = ByteArrayOutputStream().also { ObjectOutputStream(it).use { out -> out.writeObject(arguments) } }.toByteArray()
+        val restored = ObjectInputStream(ByteArrayInputStream(bytes)).use { it.readObject() } as KgpJvmCompilerArgumentsBuilder
+
+        assertEquals(arguments, restored)
+        assertEquals(listOf(listOf("-Xfoo")), restored.commandLineArguments)
+    }
+
+    @Test
+    fun `resetting arguments from strings is not supported`() {
         val arguments = KgpJvmCompilerArgumentsBuilder()
 
-        assertFailsWith<UnsupportedOperationException> { arguments.applyCommandLineArguments(listOf("-verbose")) }
+        @Suppress("DEPRECATION")
+        assertFailsWith<UnsupportedOperationException> { arguments.applyArgumentStrings(listOf("-verbose")) }
     }
 
     @Test

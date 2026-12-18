@@ -3,11 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:OptIn(ExperimentalCompilerArgument::class)
+@file:OptIn(ExperimentalCompilerArgument::class, DelicateBuildToolsApi::class)
 
 package org.jetbrains.kotlin.gradle.unitTests.compilerRunner
 
 import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
+import org.jetbrains.kotlin.buildtools.api.DelicateBuildToolsApi
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments
 import org.jetbrains.kotlin.buildtools.api.arguments.CommonJsAndWasmArguments
@@ -29,6 +30,10 @@ class BtaArgumentsHelpersTest {
 
     private data class Call(val key: Any, val value: Any?)
 
+    private companion object {
+        const val APPLY_COMMAND_LINE_ARGUMENTS = "applyCommandLineArguments"
+    }
+
     private class RecordingBuilder<T : CommonToolArguments.Builder>(
         builderInterface: Class<T>,
         private val failingKeyIds: Set<String> = emptySet(),
@@ -43,6 +48,10 @@ class BtaArgumentsHelpersTest {
                         val id = key.javaClass.getMethod("getId").invoke(key)
                         if (id in failingKeyIds) throw IllegalStateException("$id is available only since 9.9.9")
                         calls += Call(key, args[1])
+                        null
+                    }
+                    "applyCommandLineArguments" -> {
+                        calls += Call(APPLY_COMMAND_LINE_ARGUMENTS, args[0])
                         null
                     }
                     else -> throw UnsupportedOperationException(method.toString())
@@ -73,6 +82,28 @@ class BtaArgumentsHelpersTest {
             recording.calls,
         )
         assertSame(JvmCompilerArguments.CLASSPATH, recording.calls[1].key)
+    }
+
+    @Test
+    fun `command-line arguments are applied after typed arguments in the order of calls`() {
+        val arguments = KgpJvmCompilerArgumentsBuilder().apply {
+            applyCommandLineArguments(listOf("-Xfoo", "-Xbar=1"))
+            this[CommonToolArguments.VERBOSE] = true
+            applyCommandLineArguments(emptyList())
+            applyCommandLineArguments(listOf("-Xbaz"))
+        }
+        val recording = RecordingBuilder(JvmCompilerArguments.Builder::class.java)
+
+        arguments.applyTo(recording.builder, compilerVersion, reportDiagnostic)
+
+        assertEquals(
+            listOf(
+                Call(CommonToolArguments.VERBOSE, true),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xfoo", "-Xbar=1")),
+                Call(APPLY_COMMAND_LINE_ARGUMENTS, listOf("-Xbaz")),
+            ),
+            recording.calls,
+        )
     }
 
     @Test
