@@ -113,7 +113,7 @@ configurations.embedded.configure {
 dependencies {
     commonApi(platform(project(":kotlin-gradle-plugins-bom")))
     commonApi(project(":kotlin-gradle-plugin-api"))
-    commonApi(project(":libraries:tools:gradle:fus-statistics-gradle-plugin"))
+    commonApi(project(":gradle:fus-statistics-gradle-plugin"))
 
     for (compilerRuntimeDependency in unpublishedCompilerRuntimeDependencies) {
         commonCompileOnly(project(compilerRuntimeDependency)) { isTransitive = false }
