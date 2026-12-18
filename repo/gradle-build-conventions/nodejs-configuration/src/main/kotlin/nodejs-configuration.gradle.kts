@@ -17,7 +17,7 @@ if (!buildFeatures.isolatedProjects.active.get()) {
         project,
         nodeJs,
         "javascript.engine.path.NodeJs",
-        "nodejs.lts",
+        "nodejs",
     )
 
     val wasmNodeJsKotlinBuild = extensions.create<NodeJsExtension>(

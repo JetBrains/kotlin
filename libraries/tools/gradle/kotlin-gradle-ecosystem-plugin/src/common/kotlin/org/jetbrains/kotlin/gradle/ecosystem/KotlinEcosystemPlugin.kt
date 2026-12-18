@@ -61,7 +61,7 @@ abstract class KotlinEcosystemPlugin internal constructor() : Plugin<Settings> {
         npmDeps.lockFile.autoReplace.convention(false)
         npmDeps.nodeJsVersionForDependencyResolution.convention(
             settings.providers.gradleProperty("kotlin.defaultNodeJsVersion")
-                .orElse("24.22.1")
+                .orElse("26.15.1")
                 .map(::NodeJsVersion)
         )
     }
