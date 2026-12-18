@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.native
 
+import org.gradle.api.tasks.Copy
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
@@ -347,6 +348,54 @@ class CinteropIT : KGPBaseTest() {
                 assertConfigurationCacheReused()
                 assertTasksExecuted(":compileStaticLibrary", ":archiveStaticLibrary", ":linkDebugExecutableNative")
                 assertGlobalCounterValue(6)
+            }
+        }
+    }
+
+    @DisplayName("KT-92873: cinterop with a generated .def file reuses the configuration cache and tracks its static library")
+    @GradleTest
+    fun cinteropGeneratedDefFileWithStaticLibraryUTDChecks(gradleVersion: GradleVersion) {
+        nativeProject("empty", gradleVersion) {
+            plugins {
+                kotlin("multiplatform")
+            }
+            val library = projectPath.resolve("libsample.a")
+            library.writeText("v1")
+            projectPath.resolve("sample.def").writeText(
+                """
+                package = sample
+                libraryPaths = .
+                staticLibraries = libsample.a
+                """.trimIndent()
+            )
+            buildScriptInjection {
+                // The .def file that cinterop uses doesn't exist when the configuration cache entry is stored
+                val generateDefFile = project.tasks.register("generateDefFile", Copy::class.java) {
+                    it.from("sample.def")
+                    it.into(project.layout.buildDirectory.dir("cinterop"))
+                }
+                project.applyMultiplatform {
+                    linuxX64().compilations.getByName("main").cinterops.create("sample") { cinterop ->
+                        cinterop.definitionFile.set(
+                            project.layout.file(generateDefFile.map { it.destinationDir.resolve("sample.def") })
+                        )
+                    }
+                }
+            }
+
+            val cinteropTask = ":cinteropSampleLinuxX64"
+            build(cinteropTask) {
+                assertTasksExecuted(":generateDefFile", cinteropTask)
+            }
+            build(cinteropTask) {
+                assertConfigurationCacheReused()
+                assertTasksUpToDate(cinteropTask)
+            }
+
+            library.writeText("v2")
+            build(cinteropTask) {
+                assertConfigurationCacheReused()
+                assertTasksExecuted(cinteropTask)
             }
         }
     }

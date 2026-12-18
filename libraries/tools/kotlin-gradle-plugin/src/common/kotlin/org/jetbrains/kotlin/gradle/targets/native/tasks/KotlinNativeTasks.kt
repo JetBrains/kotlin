@@ -839,7 +839,8 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
      */
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    internal val staticLibraryFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveStaticLibraries() })
+    internal val staticLibraryFiles: Provider<List<File>>
+        get() = definitionFiles.elements.map { resolveStaticLibraries() }
 
     /**
      * `<Module>.apinotes` files that cinterop reads when the .def file sets `apiNotesSwiftName = true` (KT-92210).
@@ -849,7 +850,12 @@ abstract class CInteropProcess @Inject internal constructor(params: Params) :
     @get:InputFiles
     @get:NormalizeLineEndings
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    internal val apiNotesFiles: ConfigurableFileCollection = objectFactory.fileCollection().from({ resolveApiNotesFiles() })
+    internal val apiNotesFiles: Provider<List<File>>
+        get() = definitionFiles.elements.map { resolveApiNotesFiles() }
+
+    // FileCollection.elements lets Gradle infer task dependencies without resolving generated files (KT-92873).
+    private val definitionFiles: FileCollection
+        get() = objectFactory.fileCollection().from(definitionFile.map { listOf(it) }.orElse(emptyList()))
 
     // The cinterop tool runs with the project directory as its working directory.
     private val projectDirectory: Directory = project.layout.projectDirectory
