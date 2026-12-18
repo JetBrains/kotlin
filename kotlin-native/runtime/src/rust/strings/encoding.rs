@@ -373,13 +373,13 @@ pub unsafe extern "C" fn DisposeCString(string: *mut u8) {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     use super::super::{latin, wide};
     use std::{string::String, vec, vec::Vec};
 
-    fn assert_decode(bytes: &[u8]) {
+    pub(in crate::strings) fn assert_decode(bytes: &[u8]) {
         let expected: Vec<_> = String::from_utf8_lossy(bytes).encode_utf16().collect();
         let mut units = vec![0; expected.len()];
         unsafe {
@@ -396,6 +396,19 @@ mod tests {
                 n
             );
             assert_eq!(units, expected);
+            if !units.is_empty() {
+                let capacity = units.len() - 1;
+                units[capacity] = 0xfeed;
+                let short = decode_utf8(
+                    bytes.as_ptr(),
+                    bytes.len(),
+                    false,
+                    units.as_mut_ptr(),
+                    capacity,
+                );
+                assert_eq!(short, None);
+                assert_eq!(units[capacity], 0xfeed);
+            }
             let strict = decode_utf8(bytes.as_ptr(), bytes.len(), true, ptr::null_mut(), 0);
             assert_eq!(strict.is_some(), core::str::from_utf8(bytes).is_ok());
         }
@@ -427,6 +440,26 @@ mod tests {
         }
     }
 
+    pub(in crate::strings) fn assert_encode(units: &[u16]) {
+        let expected = String::from_utf16_lossy(units);
+        let mut bytes = vec![0; expected.len()];
+        unsafe {
+            assert_eq!(
+                encode_utf8(wide(units), true, ptr::null_mut()).is_some(),
+                String::from_utf16(units).is_ok()
+            );
+            assert_eq!(
+                encode_utf8(wide(units), false, ptr::null_mut()),
+                Some(bytes.len())
+            );
+            assert_eq!(
+                encode_utf8(wide(units), false, bytes.as_mut_ptr()),
+                Some(bytes.len())
+            );
+            assert_eq!(bytes, expected.as_bytes());
+        }
+    }
+
     #[test]
     fn encoding_distinguishes_unpaired_surrogates_from_valid_pairs() {
         for units in [
@@ -436,19 +469,7 @@ mod tests {
             &[0xd83c, 0xdf0a],
             &[0, 255, 256, 2047, 2048],
         ] {
-            let expected = String::from_utf16_lossy(units);
-            let mut bytes = vec![0; expected.len()];
-            unsafe {
-                assert_eq!(
-                    encode_utf8(wide(units), true, ptr::null_mut()).is_some(),
-                    String::from_utf16(units).is_ok()
-                );
-                assert_eq!(
-                    encode_utf8(wide(units), false, bytes.as_mut_ptr()),
-                    Some(bytes.len())
-                );
-                assert_eq!(bytes, expected.as_bytes());
-            }
+            assert_encode(units);
         }
         let mut bytes = [0; 4];
         unsafe {

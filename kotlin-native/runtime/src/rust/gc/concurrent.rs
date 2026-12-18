@@ -11,6 +11,10 @@ use super::{link, KRef, MarkStack, ALLOCATED, END, SCANNED_ARRAY, TAG_MASK};
 use core::ptr;
 use core::sync::atomic::{fence, AtomicPtr, AtomicUsize, Ordering::*};
 
+#[cfg(test)]
+#[path = "properties.rs"]
+pub(crate) mod properties;
+
 #[cfg(not(test))]
 extern "C" {
     static Kotlin_Rust_concurrentMark: bool;

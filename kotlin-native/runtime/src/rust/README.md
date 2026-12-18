@@ -534,6 +534,11 @@ layouts and compiler-generated metadata.
 
 ## Test and measure
 
+The [verification guide](../../tests/rust/VERIFICATION.md) describes the
+seeded properties, bounded enumeration, AddressSanitizer fuzz targets and
+worker tests. The Rust host tests include a short deterministic run. The
+longer fuzzing campaigns are opt-in and need a host libFuzzer installation.
+
 The [fast host benchmarks](../../tests/rust/bench/README.md) exercise feed
 search, substring scans and allocation bursts. Keep a previous executable
 to compare two Rust builds against C++ on the same inputs.

@@ -12,6 +12,8 @@
 mod encoding;
 mod format;
 mod polyhash;
+#[cfg(test)]
+pub(crate) mod properties;
 
 use crate::{
     arrays::{count, data, return_ref, ThrowArrayIndexOutOfBoundsException},

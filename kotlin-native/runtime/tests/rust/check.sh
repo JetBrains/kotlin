@@ -98,6 +98,7 @@ if [[ -n $benchmark ]]; then
     run_pair RuntimeSmoke stop-the-world -Xbinary=gc=stwms -Xbinary=gcMarkSingleThreaded=true -Xbinary=concurrentWeakSweep=false
     run_pair RuntimeSmoke manual -Xbinary=gcSchedulerType=manual
 else
+    run_pair RuntimeProperties properties -Xbinary=gc=cms
     # Exercise duration conversions, native waits and callbacks with
     # runnable/native state checks enabled at every external call.
     echo "services rust debug"

@@ -28,6 +28,8 @@ mod memory;
 mod monitor;
 mod pacer;
 mod platform;
+#[cfg(test)]
+mod properties;
 mod regex;
 mod runtime;
 mod safepoint;

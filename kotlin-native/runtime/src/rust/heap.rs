@@ -18,6 +18,8 @@
 pub(crate) mod finalizers;
 mod hooks;
 pub(crate) mod objects;
+#[cfg(test)]
+pub(crate) mod properties;
 pub(crate) mod sweep;
 
 use core::ffi::c_void;
