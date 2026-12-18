@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.collectSupertypesWithDelegates
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
 import org.jetbrains.kotlin.fir.declarations.*
@@ -236,7 +236,7 @@ abstract class FirWebCommonExternalChecker(
         // source kind is checked, otherwise this function
         // may return true for a primary constructor of an external class
         if (this is FirDefaultPropertyAccessor || this.source?.kind !is KtRealSourceElementKind) return false
-        return hasModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) || hasExternalLikeAnnotations(this, session)
+        return hasExplicitModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) || hasExternalLikeAnnotations(this, session)
     }
 
     private fun FirDeclaration.isPrivateMemberOfExternalClass(session: FirSession): Boolean {

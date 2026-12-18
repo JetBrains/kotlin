@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.processAllDeclaredCallables
@@ -32,7 +32,7 @@ object FirOpenMemberChecker : FirClassChecker(MppCheckerKind.Common) {
             ) return@processAllDeclaredCallables
             val source = memberDeclaration.source ?: return@processAllDeclaredCallables
             if (memberDeclaration.isOpen && !memberDeclaration.isOverride && declaration.classKind == ClassKind.ANNOTATION_CLASS ||
-                memberDeclaration.hasModifier(KotlinSyntaxTokenIds.OPEN_MODIFIER) && source.shouldReportOpenFromSource
+                memberDeclaration.hasExplicitModifier(KotlinSyntaxTokenIds.OPEN_MODIFIER) && source.shouldReportOpenFromSource
             ) {
                 if (declaration.classKind == ClassKind.OBJECT) {
                     reporter.reportOn(source, FirErrors.NON_FINAL_MEMBER_IN_OBJECT)

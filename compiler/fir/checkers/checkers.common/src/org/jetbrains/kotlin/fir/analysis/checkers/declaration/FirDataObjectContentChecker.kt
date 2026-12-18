@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.isEquals
@@ -22,12 +22,12 @@ import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 object FirDataObjectContentChecker : FirNamedFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {
-        if (!declaration.hasModifier(KotlinSyntaxTokenIds.OVERRIDE_MODIFIER)) return
+        if (!declaration.hasExplicitModifier(KotlinSyntaxTokenIds.OVERRIDE_MODIFIER)) return
         val source = declaration.source
         if (source == null || source.kind is KtFakeSourceElementKind) return
 
         val containingClass = context.containingDeclarations.lastOrNull() as? FirClassSymbol<*> ?: return
-        if (containingClass.classKind != ClassKind.OBJECT || !containingClass.hasModifier(KotlinSyntaxTokenIds.DATA_MODIFIER)) return
+        if (containingClass.classKind != ClassKind.OBJECT || !containingClass.hasExplicitModifier(KotlinSyntaxTokenIds.DATA_MODIFIER)) return
 
         if (declaration.isEquals(context.session) || declaration.isHashCode()) {
             reporter.reportOn(source, FirErrors.DATA_OBJECT_CUSTOM_EQUALS_OR_HASH_CODE)

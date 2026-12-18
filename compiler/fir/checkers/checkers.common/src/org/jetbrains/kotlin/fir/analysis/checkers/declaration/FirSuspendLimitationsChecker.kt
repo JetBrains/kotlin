@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.getExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
@@ -30,7 +30,7 @@ object FirSuspendLimitationsChecker : FirFunctionChecker(MppCheckerKind.Common) 
         }
 
         if (declaration.annotations.any { it.isKotlinTestAnnotation(context.session) }) {
-            declaration.getModifier(KotlinSyntaxTokenIds.SUSPEND_MODIFIER)?.let {
+            declaration.getExplicitModifier(KotlinSyntaxTokenIds.SUSPEND_MODIFIER)?.let {
                 reporter.reportOn(it.source, FirErrors.UNSUPPORTED_SUSPEND_TEST)
             }
         }

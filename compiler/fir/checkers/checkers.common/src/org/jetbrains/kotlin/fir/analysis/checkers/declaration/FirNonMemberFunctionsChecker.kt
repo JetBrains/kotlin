@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.FirPlatformDiagnosticSuppressor
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirFunction
@@ -34,7 +34,7 @@ object FirNonMemberFunctionsChecker : FirFunctionChecker(MppCheckerKind.Common) 
 
         val source = declaration.source ?: return
         if (source.kind is KtFakeSourceElementKind) return
-        if (declaration.hasModifier(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER)) return
+        if (declaration.hasExplicitModifier(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER)) return
         if (declaration.isExternal) return
         if (!declaration.hasBody &&
             !declaration.isExpect &&

@@ -321,8 +321,8 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
             } else if (primaryConstructorParametersByName.size != 1) {
                 val jvmInlineAnnotation = StandardClassIds.Annotations.JvmInline
                 val hasJvmInlineAnnotation = declaration.hasAnnotation(jvmInlineAnnotation, context.session)
-                val valueModifier = declaration.getModifier(KotlinSyntaxTokenIds.VALUE_MODIFIER)
-                val hasInlineModifier = declaration.hasModifier(KotlinSyntaxTokenIds.INLINE_MODIFIER)
+                val valueModifier = declaration.getExplicitModifier(KotlinSyntaxTokenIds.VALUE_MODIFIER)
+                val hasInlineModifier = declaration.hasExplicitModifier(KotlinSyntaxTokenIds.INLINE_MODIFIER)
                 if (
                     primaryConstructorParametersByName.size > 1 && !hasJvmInlineAnnotation && valueModifier != null && !hasInlineModifier
                 ) {

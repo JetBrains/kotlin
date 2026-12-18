@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.extractClassFromArgument
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.analysis.checkers.unwrapVarargValue
 import org.jetbrains.kotlin.fir.analysis.diagnostics.native.FirNativeErrors
@@ -83,7 +83,7 @@ sealed class FirNativeThrowsChecker(mppKind: MppCheckerKind) : FirBasicDeclarati
             return
         }
 
-        if (declaration.hasModifier(KotlinSyntaxTokenIds.SUSPEND_MODIFIER) && classIds.none { it in cancellationExceptionAndSupersClassIds }) {
+        if (declaration.hasExplicitModifier(KotlinSyntaxTokenIds.SUSPEND_MODIFIER) && classIds.none { it in cancellationExceptionAndSupersClassIds }) {
             reporter.reportOn(
                 throwsAnnotation.source,
                 FirNativeErrors.MISSING_EXCEPTION_IN_THROWS_ON_SUSPEND,

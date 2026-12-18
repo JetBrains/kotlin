@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirFunctionChecker
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.isPrimaryConstructor
 import org.jetbrains.kotlin.fir.correspondingProperty
 import org.jetbrains.kotlin.fir.declarations.FirFunction
@@ -71,7 +71,7 @@ object FirLombokBuilderFunctionChecker : FirFunctionChecker(MppCheckerKind.Platf
         // again, nothing is generated for it, leaving the checks below nothing to say. A function builder
         // is untouched by this: it builds whatever the function returns, which need not be this class.
         if (functionBuilder != null && functionSymbol is FirConstructorSymbol) {
-            UNINSTANTIABLE_CLASS_MODIFIERS.firstOrNull { containingClassSymbol.hasModifier(it) }?.let { modifier ->
+            UNINSTANTIABLE_CLASS_MODIFIERS.firstOrNull { containingClassSymbol.hasExplicitModifier(it) }?.let { modifier ->
                 val annotationName = functionBuilder.annotation.toAnnotationClassId(context.session)?.shortClassName
                 if (annotationName != null) {
                     withSyntax {

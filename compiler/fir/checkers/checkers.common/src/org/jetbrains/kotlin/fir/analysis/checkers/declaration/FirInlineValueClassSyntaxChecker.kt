@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.LegacyJvmInlineHandling
@@ -32,8 +32,8 @@ object FirInlineValueClassSyntaxChecker : FirRegularClassChecker(Common) {
     override fun check(declaration: FirRegularClass) {
         val source = declaration.source?.takeIf { it.kind is KtRealSourceElementKind } ?: return
 
-        val hasInlineModifier = declaration.hasModifier(KotlinSyntaxTokenIds.INLINE_MODIFIER)
-        val hasValueModifier = declaration.hasModifier(KotlinSyntaxTokenIds.VALUE_MODIFIER)
+        val hasInlineModifier = declaration.hasExplicitModifier(KotlinSyntaxTokenIds.INLINE_MODIFIER)
+        val hasValueModifier = declaration.hasExplicitModifier(KotlinSyntaxTokenIds.VALUE_MODIFIER)
         val annotation = declaration.getAnnotationByClassId(StandardClassIds.Annotations.JvmInline, context.session)
 
         @OptIn(LegacyJvmInlineHandling::class)

@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyAccessorChecker
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
 import org.jetbrains.kotlin.fir.declarations.FirPropertyAccessor
 import org.jetbrains.kotlin.fir.declarations.impl.FirDefaultPropertyAccessor
@@ -34,6 +34,6 @@ object FirWebCommonExternalPropertyAccessorChecker : FirPropertyAccessorChecker(
 
     context(context: CheckerContext)
     private fun FirPropertyAccessor.isDirectlyExternal(): Boolean {
-        return hasModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER)
+        return hasExplicitModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER)
     }
 }

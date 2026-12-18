@@ -131,15 +131,15 @@ private val FirElement.sourceWithModifiers: KtSourceElement?
     }
 
 context(sessionHolder: SessionHolder)
-fun FirElement.getModifier(tokenId: SyntaxId): SourceModifier? =
+fun FirElement.getExplicitModifier(tokenId: SyntaxId): SourceModifier? =
     sourceWithModifiers.findExplicitModifierSource(tokenId)?.let { SourceModifier(tokenId, it) }
 
 context(sessionHolder: SessionHolder)
-fun FirElement.hasModifier(tokenId: SyntaxId): Boolean = sourceWithModifiers.hasExplicitModifier(tokenId)
+fun FirElement.hasExplicitModifier(tokenId: SyntaxId): Boolean = sourceWithModifiers.hasExplicitModifier(tokenId)
 
 @OptIn(SymbolInternals::class)
 context(sessionHolder: SessionHolder)
-fun FirBasedSymbol<*>.hasModifier(tokenId: SyntaxId): Boolean = fir.hasModifier(tokenId)
+fun FirBasedSymbol<*>.hasExplicitModifier(tokenId: SyntaxId): Boolean = fir.hasExplicitModifier(tokenId)
 
 internal enum class ValOrVarKeyword(val keyword: String) {
     VAL("val"),

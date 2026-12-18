@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.getExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirClass
 import org.jetbrains.kotlin.fir.declarations.utils.isFun
@@ -22,7 +22,7 @@ object FirSealedInterfaceAllowedChecker : FirClassChecker(MppCheckerKind.Common)
         if (!declaration.isInterface || !declaration.isFun) {
             return
         }
-        val keyword = declaration.getModifier(KotlinSyntaxTokenIds.SEALED_MODIFIER) ?: return
+        val keyword = declaration.getExplicitModifier(KotlinSyntaxTokenIds.SEALED_MODIFIER) ?: return
         reporter.reportOn(keyword.source, FirErrors.UNSUPPORTED_SEALED_FUN_INTERFACE)
     }
 }

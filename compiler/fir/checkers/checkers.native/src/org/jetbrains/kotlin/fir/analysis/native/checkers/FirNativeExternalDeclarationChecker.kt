@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.getExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.tokenName
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
@@ -32,7 +32,7 @@ object FirNativeExternalDeclarationChecker : FirBasicDeclarationChecker(MppCheck
         if (declaration is FirFunction || declaration is FirTypeAlias) return
         if (declaration.source?.kind !is KtRealSourceElementKind) return
 
-        val modifier = declaration.getModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) ?: return
+        val modifier = declaration.getExplicitModifier(KotlinSyntaxTokenIds.EXTERNAL_MODIFIER) ?: return
 
         reporter.reportOn(
             modifier.source,

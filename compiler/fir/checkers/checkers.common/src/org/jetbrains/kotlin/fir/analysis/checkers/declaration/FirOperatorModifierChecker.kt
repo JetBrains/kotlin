@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.getExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.CheckResult
 import org.jetbrains.kotlin.fir.declarations.FirFunction
@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.fir.declarations.OperatorDiagnostic
 import org.jetbrains.kotlin.fir.declarations.OperatorFunctionChecks
 import org.jetbrains.kotlin.fir.declarations.utils.isOperator
 import org.jetbrains.kotlin.fir.isDisabled
-import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 
 
@@ -28,7 +27,7 @@ object FirOperatorModifierChecker : FirFunctionChecker(MppCheckerKind.Common) {
     override fun check(declaration: FirFunction) {
         if (!declaration.isOperator) return
         //we are not interested in implicit operators from override
-        val operatorModifier = declaration.getModifier(KotlinSyntaxTokenIds.OPERATOR_MODIFIER) ?: return
+        val operatorModifier = declaration.getExplicitModifier(KotlinSyntaxTokenIds.OPERATOR_MODIFIER) ?: return
 
         when (val checkResult = OperatorFunctionChecks.isOperator(declaration, context.session, context.scopeSession)) {
             CheckResult.SuccessCheck -> {}

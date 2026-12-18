@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirEvaluatorResult
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.getModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.getExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.tokenName
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirProperty
@@ -36,7 +36,7 @@ object FirConstPropertyChecker : FirPropertyChecker(MppCheckerKind.Common) {
         if (!declaration.isConst) return
 
         if (declaration.isVar) {
-            val constModifier = declaration.getModifier(KotlinSyntaxTokenIds.CONST_MODIFIER)
+            val constModifier = declaration.getExplicitModifier(KotlinSyntaxTokenIds.CONST_MODIFIER)
             constModifier?.let {
                 reporter.reportOn(it.source, FirErrors.WRONG_MODIFIER_TARGET, it.tokenName, "vars")
             }

@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.containsErrorTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifierMatching
-import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -57,7 +57,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         // - backing fields (fields can't be declared in expect declaration)
         // - property accessors (they will be checked as part of the properties checking)
         // - functions and setters parameters (they will be checked as part of the properties/functions checking)
-        // This if is added because hasModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER) mistakenly returns `true` for these declarations (KT-63751)
+        // This if is added because hasExplicitModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER) mistakenly returns `true` for these declarations (KT-63751)
         if (declaration is FirBackingField || declaration is FirPropertyAccessor || declaration is FirValueParameter) return
 
         if (declaration.isExpect) {
@@ -423,7 +423,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
             is KtFakeSourceElementKind.DataClassGeneratedMembers -> false
             is KtFakeSourceElementKind.EnumGeneratedDeclaration -> false
             KtFakeSourceElementKind.ImplicitConstructor -> false
-            else -> hasModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER)
+            else -> hasExplicitModifier(KotlinSyntaxTokenIds.ACTUAL_MODIFIER)
         }
     }
 
