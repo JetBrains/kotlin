@@ -87,6 +87,8 @@ fun KGPBaseTest.project(
         workingDir,
         projectPathAdditionalSuffix,
     )
+    // Only the properties added on top of the template's own ones are mandatory for the test to keep
+    val templateGradlePropertyKeys = projectPath.resolve("gradle.properties").gradlePropertyKeys()
     projectPath.addDefaultSettingsToSettingsGradle(
         dependencyManagement,
         useLocalRepository = localRepoDir != null,
@@ -123,6 +125,8 @@ fun KGPBaseTest.project(
     addHeapDumpOptions.ifTrue { testProject.addHeapDumpOptions() }
     localRepoDir?.let { testProject.useLocalRepository(localRepoDir) }
     if (buildJdk != null) testProject.setupNonDefaultJdk(buildJdk)
+    testProject.mandatoryGradlePropertyKeys =
+        testProject.gradleProperties.gradlePropertyKeys() - templateGradlePropertyKeys
 
     val result = runCatching {
         testProject.test()
@@ -293,6 +297,7 @@ private fun TestProject.buildWithAction(
             runWithDebug && (environmentVariables.overridingEnvironmentVariablesInstantiationBacktrace != null || buildOptions.continuousBuild == true)
         assertBuildScriptsDoNotReferenceTestTempDirectories()
         writePathReferencesToGradleProperties()
+        assertMandatoryGradlePropertiesPresent()
         val allBuildArguments = commonBuildSetup(
             buildArguments = buildArguments + pathReferenceArguments,
             buildOptions = buildOptions,
@@ -406,6 +411,7 @@ fun <T> TestProject.buildModel(
 
     assertBuildScriptsDoNotReferenceTestTempDirectories()
     writePathReferencesToGradleProperties()
+    assertMandatoryGradlePropertiesPresent()
     return withToolingConnection(gradleRunner.projectDir) { connection ->
         val modelBuilder = connection.model(modelClass)
         modelBuilder
@@ -476,6 +482,7 @@ fun <T> TestProject.runBuildAction(
     )
     assertBuildScriptsDoNotReferenceTestTempDirectories()
     writePathReferencesToGradleProperties()
+    assertMandatoryGradlePropertiesPresent()
     val result = withToolingConnection(targetProjectDir) { connection ->
         // TODO KT-92152 pass the project's environment variables to the action run, like buildModel does
         connection.action(action)
@@ -696,6 +703,13 @@ class TestProject(
     counter: KGPBaseTest.Counter,
 ) : GradleProject(projectName, projectPath, counter) {
     fun subProject(name: String) = GradleProject(name, projectPath.resolve(name), counter)
+
+    /**
+     * Property keys the test infrastructure added to `gradle.properties` on top of the test template during setup
+     * (cache redirector, heap dump options, build JDK). Checked by [assertMandatoryGradlePropertiesPresent]
+     * before every build: tests may add or change properties, but must not remove these.
+     */
+    internal var mandatoryGradlePropertyKeys: Set<String> = emptySet()
 
     private val gradlePropertyPaths = mutableMapOf<String, Path>()
 

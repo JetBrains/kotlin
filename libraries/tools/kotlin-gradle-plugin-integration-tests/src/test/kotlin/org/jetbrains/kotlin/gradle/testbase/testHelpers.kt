@@ -207,6 +207,31 @@ fun GradleProject.addPropertyToGradleProperties(
 }
 
 /**
+ * Sets a single Gradle property in the project's Gradle properties file: replaces the existing line(s)
+ * for [key] with one `key=value` line, or appends it if the key is not present.
+ * All other lines, including the ones the test infrastructure set up, are kept intact.
+ */
+fun GradleProject.setGradleProperty(
+    key: String,
+    value: String,
+) {
+    if (!gradleProperties.exists()) gradleProperties.createFile()
+
+    val newLine = "$key=$value"
+    val lines = gradleProperties.readLines().toMutableList()
+    val existingLineIndexes = lines.indices.filter { gradlePropertyKeyOfLine(lines[it]) == key }
+    if (existingLineIndexes.isEmpty()) {
+        lines += newLine
+    } else {
+        lines[existingLineIndexes.first()] = newLine
+        // Drop duplicate lines for the key: Gradle lets the last one win, which would override the value just set
+        existingLineIndexes.drop(1).sortedDescending().forEach(lines::removeAt)
+    }
+
+    gradleProperties.writeLines(lines)
+}
+
+/**
  * Configures 'archivesBaseName' in Gradle older and newer versions compatible way avoiding
  * deprecation warnings.
  */
