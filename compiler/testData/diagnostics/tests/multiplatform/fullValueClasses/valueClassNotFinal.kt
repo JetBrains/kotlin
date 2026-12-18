@@ -7,7 +7,7 @@
 
 // MODULE: common
 // FILE: common.kt
-expect final value class A(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>s: String<!>) {
+expect final value class A(s: String) {
     val s: String
 }
 expect abstract value class Abstract(x: Int)
@@ -15,7 +15,7 @@ expect sealed value class Sealed(x: Int)
 
 // MODULE: jvm()()(common)
 // FILE: jvm.kt
-actual <!VALUE_CLASS_OPEN!>open<!> value class A<!ACTUAL_MISSING!>(val s: String)<!>
+actual <!VALUE_CLASS_OPEN!>open<!> value class A<!ACTUAL_MISSING!>(val <!ACTUAL_MISSING!>s<!>: String)<!>
 actual abstract value class Abstract<!ACTUAL_MISSING!>(x: Int)<!>
 actual sealed value class Sealed<!ACTUAL_MISSING!>(x: Int)<!>
 

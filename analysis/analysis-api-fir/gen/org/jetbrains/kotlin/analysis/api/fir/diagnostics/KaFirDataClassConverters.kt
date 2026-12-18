@@ -9372,12 +9372,6 @@ private fun KaDiagnosticConverterBuilder.addConversions189() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions190() {
-    add(FirErrors.EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY) { firDiagnostic ->
-        ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondaryImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.MIXING_NAMED_AND_POSITIONAL_ARGUMENTS) { firDiagnostic ->
         MixingNamedAndPositionalArgumentsImpl(
             firDiagnostic as KtDiagnosticWithSource,

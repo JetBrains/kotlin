@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: CODEGEN
-// IGNORE_FIR_DIAGNOSTICS
 // WITH_STDLIB
 // LANGUAGE: +FullValueClasses
 // LANGUAGE: -StrictEquals
@@ -7,10 +6,10 @@
 
 // MODULE: m1-common
 // FILE: common.kt
-expect value class Final(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: String = ""<!>) {
+expect value class Final(value: String = "") {
     val value: String
 }
-expect value class Final1(<!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value1: String = ""<!>, <!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value2: String = ""<!>) {
+expect value class Final1(value1: String = "", value2: String = "") {
     val value1: String
     val value2: String
 }

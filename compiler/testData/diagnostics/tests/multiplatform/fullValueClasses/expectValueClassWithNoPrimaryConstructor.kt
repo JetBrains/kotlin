@@ -7,7 +7,7 @@
 // MODULE: common
 
 expect value class CommonFinal {
-    <!EXPECT_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY!>constructor(value: Int)<!>
+    constructor(value: Int)
 }
 
 @kotlin.jvm.JvmInline

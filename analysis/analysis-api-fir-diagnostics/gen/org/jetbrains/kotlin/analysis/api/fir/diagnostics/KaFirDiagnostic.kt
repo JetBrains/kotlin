@@ -3110,13 +3110,6 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
-    public interface ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondary : KaFirDiagnostic<KtDeclaration> {
-        override val diagnosticClass: KClass<ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondary>
-            get() = ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondary::class
-    }
-
-    @KaUnstableDiagnosticApi
-    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface WillBecomeValueClassEmptyConstructor : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<WillBecomeValueClassEmptyConstructor>
             get() = WillBecomeValueClassEmptyConstructor::class

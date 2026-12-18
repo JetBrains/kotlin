@@ -6,15 +6,15 @@
 // WITH_STDLIB
 // MODULE: common
 
-expect value class ValParameter(val value: Int)
+expect value class ValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
-expect value class MixedParameters(val value: Int, <!VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>other: String<!>)
+expect value class MixedParameters(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>, other: String)
 
-expect value class DefaultValueValParameter(val value: Int = 0)
+expect value class DefaultValueValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int = 0<!>)
 
-expect abstract value class AbstractValParameter(<!ABSTRACT_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
+expect abstract value class AbstractValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
-expect sealed value class SealedValParameter(<!SEALED_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
+expect sealed value class SealedValParameter(<!EXPECTED_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER!>val value: Int<!>)
 
 @JvmInline
 expect value class JvmInlineValParameter(val value: Int)
@@ -25,11 +25,11 @@ expect <!INLINE_CLASS_DEPRECATED!>inline<!> class InlineClassValParameter(val va
 
 // MODULE: platform()()(common)
 
-actual value class ValParameter actual constructor(val value: Int)
+actual value class ValParameter actual constructor(val <!ACTUAL_MISSING!>value<!>: Int)
 
-actual value class MixedParameters actual constructor(val value: Int, val other: String)
+actual value class MixedParameters actual constructor(val <!ACTUAL_MISSING!>value<!>: Int, val other: String)
 
-actual value class DefaultValueValParameter actual constructor(val value: Int)
+actual value class DefaultValueValParameter actual constructor(val <!ACTUAL_MISSING!>value<!>: Int)
 
 actual abstract value class AbstractValParameter actual constructor(value: Int) {
     actual val value: Int get() = 0

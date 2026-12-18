@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.util.capitalizeDecapitalize.capitalizeAsciiOnly
+import org.jetbrains.kotlin.utils.addToStdlib.runUnless
 
 sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegularClassChecker(mppKind) {
     object Regular : FirValueClassDeclarationChecker(MppCheckerKind.Platform) {
@@ -96,8 +97,12 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
         checkInterfaceDelegation(declaration, kind, primaryConstructorParameters)
         checkReservedMembers(declaration, kind)
 
-        if (!checkPrimaryConstructor(declaration, kind, primaryConstructor, primaryConstructorParameters)) return
-        checkPrimaryConstructorParameters(declaration, kind, primaryConstructorParameters)
+        // Expect FVCs (and hence, WBVs) have the same constructor rules as regular expect classes for now.
+        // Inline classes are different, mostly because of legacy reasons. See KT-91668.
+        runUnless(declaration.isExpect && kind.isFullValueClass) {
+            if (!checkPrimaryConstructor(declaration, kind, primaryConstructor, primaryConstructorParameters)) return@check
+            checkPrimaryConstructorParameters(declaration, kind, primaryConstructorParameters)
+        }
 
         if (!kind.isFullValueClass && LanguageFeature.CustomEqualsInValueClasses.isEnabled()) {
             checkCustomEquals(declaration)
@@ -349,10 +354,10 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
                 )
             } else {
                 declaration.constructors(context.session).filter { !it.isPrimary }.forEach { constructor ->
-                    reportOn(
-                        constructor.source, kind.isWillBecomeValueClass,
-                        FirErrors.EXPECT_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY, kind.finalOrInlineClassPrefix,
-                        FirErrors.EXPECT_WILL_BECOME_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY,
+                    reporter.reportOn(
+                        constructor.source,
+                        FirErrors.EXPECT_VALUE_CLASS_WITH_NO_PRIMARY_CONSTRUCTOR_HAS_SECONDARY,
+                        kind.finalOrInlineClassPrefix,
                     )
                 }
             }
@@ -475,20 +480,6 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
             reporter.reportOn(source, willBecomeValueClassFactory)
         } else {
             reporter.reportOn(source, valueClassFactory, valueClassArgument)
-        }
-    }
-
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun reportOn(
-        source: KtSourceElement?,
-        isWillBecomeValueClass: Boolean,
-        valueClassFactory: KtDiagnosticFactoryForDeprecation0,
-        willBecomeValueClassFactory: KtDiagnosticFactory0,
-    ) {
-        if (isWillBecomeValueClass) {
-            reporter.reportOn(source, willBecomeValueClassFactory)
-        } else {
-            reporter.reportOn(source, valueClassFactory)
         }
     }
 

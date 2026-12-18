@@ -388,8 +388,8 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
     //  - implicit primary constructors
     //  - data class fake members
     //  - annotation constructors, because annotation classes can only have one constructor
-    //  - value class primary constructors, because value class must have primary constructor
-    //  - value parameter inside primary constructor of inline class, because inline class must have one value parameter
+    //  - inline value class primary constructors
+    //  - value parameter inside primary constructor of inline value class
     //  - enum entries and generated enum members entries, values and valueOf
     private fun requireActualModifier(
         declaration: FirBasedSymbol<*>,
@@ -402,17 +402,17 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
                 source.kind !is KtFakeSourceElementKind.EnumGeneratedDeclaration &&
                 declaration.origin != FirDeclarationOrigin.Synthetic.DataClassMember &&
                 !declaration.isAnnotationConstructor(platformSession) &&
-                !(declaration.isPrimaryConstructorOfInlineOrValueClass(platformSession) && actualContainingClass.isInlineClass) &&
-                !isUnderlyingPropertyOfValueClass(declaration, actualContainingClass, platformSession) &&
+                !declaration.isPrimaryConstructorOfInlineClass(platformSession) &&
+                !isUnderlyingPropertyOfInlineClass(declaration, actualContainingClass, platformSession) &&
                 declaration !is FirEnumEntrySymbol
     }
 
     @OptIn(ExperimentalContracts::class)
-    private fun FirBasedSymbol<*>.isPrimaryConstructorOfInlineOrValueClass(session: FirSession): Boolean {
-        contract { returns(true) implies (this@isPrimaryConstructorOfInlineOrValueClass is FirConstructorSymbol) }
+    private fun FirBasedSymbol<*>.isPrimaryConstructorOfInlineClass(session: FirSession): Boolean {
+        contract { returns(true) implies (this@isPrimaryConstructorOfInlineClass is FirConstructorSymbol) }
         if (this !is FirConstructorSymbol) return false
         val constructedClass = getConstructedClass(session) ?: return false
-        return constructedClass.isValue && this.isPrimary
+        return constructedClass.isInline && this.isPrimary
     }
 
     // Ideally, this function shouldn't exist KT-63751
@@ -427,11 +427,11 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         }
     }
 
-    private fun isUnderlyingPropertyOfValueClass(
+    private fun isUnderlyingPropertyOfInlineClass(
         symbol: FirBasedSymbol<*>,
         actualContainingClass: FirRegularClassSymbol,
         platformSession: FirSession
-    ): Boolean = (actualContainingClass.isValue) &&
+    ): Boolean = actualContainingClass.isInline &&
             symbol is FirPropertySymbol &&
             actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty()
                 .contains(symbol.correspondingValueParameterFromPrimaryConstructor)

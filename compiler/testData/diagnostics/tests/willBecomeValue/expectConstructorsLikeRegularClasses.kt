@@ -1,29 +1,29 @@
-// RUN_PIPELINE_TILL: FRONTEND
+// RUN_PIPELINE_TILL: CODEGEN
 // LANGUAGE: +MultiPlatformProjects -AllowExpectValueClassesWithNoPrimaryConstructor
 // WITH_STDLIB
 // OPT_IN: kotlin.ExperimentalValueClassesApi
 // MODULE: common
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>NoPrimaryConstructor<!>
+expect class NoPrimaryConstructor
 
 @WillBecomeValue
-expect class <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_WILL_BECOME_VALUE_CLASS!>OnlySecondaryConstructors<!> {
+expect class OnlySecondaryConstructors {
     constructor(value: Int)
     constructor(value: Int, other: String)
 }
 
 @WillBecomeValue
-expect class EmptyPrimaryConstructor<!WILL_BECOME_VALUE_CLASS_EMPTY_CONSTRUCTOR!>()<!>
+expect class EmptyPrimaryConstructor()
 
 @WillBecomeValue
-expect class PlainParameters(<!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>value: Int<!>, <!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>other: String<!>) {
+expect class PlainParameters(value: Int, other: String) {
     val value: Int
     val other: String
 }
 
 @WillBecomeValue
-expect class VarargParameter(<!WILL_BECOME_VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER!>vararg values: Int<!>)
+expect class VarargParameter(vararg values: Int)
 
 @WillBecomeValue
 expect abstract class AbstractOnlySecondaryConstructor {

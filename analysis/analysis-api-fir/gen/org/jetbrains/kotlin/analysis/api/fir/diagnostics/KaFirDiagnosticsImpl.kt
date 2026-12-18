@@ -2206,11 +2206,6 @@ internal class AbsenceOfPrimaryConstructorForWillBecomeValueClassImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.AbsenceOfPrimaryConstructorForWillBecomeValueClass
 
-internal class ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondaryImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtDeclaration>(firDiagnostic, token), KaFirDiagnostic.ExpectWillBecomeValueClassWithNoPrimaryConstructorHasSecondary
-
 internal class WillBecomeValueClassEmptyConstructorImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
