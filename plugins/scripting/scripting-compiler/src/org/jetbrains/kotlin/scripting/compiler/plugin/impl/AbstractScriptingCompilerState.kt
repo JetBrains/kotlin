@@ -40,6 +40,7 @@ import kotlin.script.experimental.host.with
 
 /**
  * The state shared by the K2 script and REPL compilers. The compiler plugins should be already registered in [compilerConfiguration].
+ * Closing the state releases the compiler environments it owns; the state is unusable afterward.
  */
 abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal constructor(
     val baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
@@ -50,7 +51,7 @@ abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal c
     hostConfiguration: ScriptingHostConfiguration,
     moduleName: Name,
     createModuleDataProvider: (List<File>) -> P,
-) {
+) : AutoCloseable {
     val hostConfiguration: ScriptingHostConfiguration =
         compilerConfiguration.addScriptDefinitionAndConfigureHost(hostConfiguration, baseScriptCompilationConfiguration)
             .also { compilerConfiguration.scriptingHostConfiguration = it }
@@ -103,13 +104,18 @@ abstract class AbstractScriptingCompilerState<P : ModuleDataProvider> internal c
     }
 
     protected abstract fun createModuleDataForAnnotationResolution(): FirModuleData
+
+    override fun close() {
+        environment.close()
+    }
 }
 
 internal class ScriptingCompilerEnvironment(
     val classpathEnvironment: JvmClasspathEnvironment,
     val compilationEnvironment: JvmCompilationEnvironment,
     private val getProjectEnvironmentIfCreated: () -> VfsBasedProjectEnvironment?,
-) {
+    private val release: () -> Unit = {},
+) : AutoCloseable {
     /** The project environment, if the compilation environment or a compiler plugin needed one. */
     val projectEnvironmentIfCreated: VfsBasedProjectEnvironment?
         get() = getProjectEnvironmentIfCreated()
@@ -117,13 +123,18 @@ internal class ScriptingCompilerEnvironment(
     fun updateClasspath(classpath: List<File>) {
         classpathEnvironment.updateClasspath(classpath.map(::JvmClasspathRoot))
     }
+
+    override fun close() {
+        release()
+    }
 }
 
-internal fun JvmCompilerEnvironmentFactory.toScriptingCompilerEnvironment(): ScriptingCompilerEnvironment =
+internal fun JvmCompilerEnvironmentFactory.toScriptingCompilerEnvironment(release: () -> Unit = {}): ScriptingCompilerEnvironment =
     ScriptingCompilerEnvironment(
         classpathEnvironment,
         if (configuration.useJavaDirect) classpathEnvironment else projectEnvironment,
         { projectEnvironmentIfCreated },
+        release,
     )
 
 internal fun VfsBasedProjectEnvironment.toScriptingCompilerEnvironment(): ScriptingCompilerEnvironment =

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.Disposable
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
@@ -112,13 +111,12 @@ open class ScriptingModuleDataProvider(private val baseName: String, baseLibrary
 
 fun createIsolatedCompilerState(
     messageCollector: ScriptDiagnosticsMessageCollector,
-    rootDisposable: Disposable,
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     hostConfiguration: ScriptingHostConfiguration,
     configureCompiler: CompilerConfiguration.() -> Unit = {},
 ): ScriptCompilerState =
     createIsolatedScriptingState(
-        baseScriptCompilationConfiguration, hostConfiguration, messageCollector, rootDisposable, configureCompiler
+        baseScriptCompilationConfiguration, hostConfiguration, messageCollector, configureCompiler
     ) { initialConfiguration, compilerConfiguration, environment, ignoredOptionsReportingState ->
         ScriptCompilerState(
             initialConfiguration,

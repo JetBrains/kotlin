@@ -63,13 +63,15 @@ inline fun <T> withMessageCollectorAndDisposable(
     }
 }
 
-fun disposeOnFinalization(disposable: Disposable): AutoCloseable = FinalizingDisposableHolder(disposable)
+fun disposeOnFinalization(disposable: Disposable): AutoCloseable = closeOnFinalization { Disposer.dispose(disposable) }
 
-private class FinalizingDisposableHolder(disposable: Disposable) : AutoCloseable {
-    private val disposableRef = AtomicReference<Disposable?>(disposable)
+fun closeOnFinalization(closeable: AutoCloseable): AutoCloseable = FinalizingCloseableHolder(closeable)
+
+private class FinalizingCloseableHolder(closeable: AutoCloseable) : AutoCloseable {
+    private val closeableRef = AtomicReference<AutoCloseable?>(closeable)
 
     override fun close() {
-        disposableRef.getAndSet(null)?.let { Disposer.dispose(it) }
+        closeableRef.getAndSet(null)?.close()
     }
 
     protected fun finalize() {

@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
-import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.fir.reportToMessageCollector
@@ -269,20 +268,12 @@ fun <T> withK2ScriptCompiler(
     parentMessageCollector: MessageCollector? = null,
     body: (ScriptJvmK2CompilerImpl) -> T,
 ): T {
-    val disposable = Disposer.newDisposable("Default disposable for scripting compiler")
-    return try {
-        body(
-            ScriptJvmK2CompilerImpl(
-                createIsolatedCompilerState(
-                    ScriptDiagnosticsMessageCollector(parentMessageCollector), disposable,
-                    scriptCompilationConfiguration,
-                    scriptCompilationConfiguration[ScriptCompilationConfiguration.hostConfiguration] ?: defaultJvmScriptingHostConfiguration
-                ),
-                SourceCode::convertScriptToFir
-            )
-        )
-    } finally {
-        Disposer.dispose(disposable)
+    return createIsolatedCompilerState(
+        ScriptDiagnosticsMessageCollector(parentMessageCollector),
+        scriptCompilationConfiguration,
+        scriptCompilationConfiguration[ScriptCompilationConfiguration.hostConfiguration] ?: defaultJvmScriptingHostConfiguration
+    ).use { state ->
+        body(ScriptJvmK2CompilerImpl(state, SourceCode::convertScriptToFir))
     }
 }
 

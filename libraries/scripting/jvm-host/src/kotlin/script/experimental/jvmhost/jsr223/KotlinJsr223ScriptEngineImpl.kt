@@ -8,8 +8,8 @@ package kotlin.script.experimental.jvmhost.jsr223
 import com.google.common.base.Throwables
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.K2ReplCompiler
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.currentSnippetNo
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.disposeOnFinalization
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withMessageCollectorAndDisposable
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.closeOnFinalization
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.withMessageCollector
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import javax.script.ScriptContext
 import javax.script.ScriptEngineFactory
@@ -79,19 +79,11 @@ class KotlinJsr223ScriptEngineImpl(
     override val replEvaluator: K2ReplEvaluator get() = getCurrentState(getContext()).evaluator
 
     override fun createState(lock: ReentrantReadWriteLock): K2ReplState =
-        withMessageCollectorAndDisposable(disposeOnSuccess = false) { messageCollector, disposable ->
-            K2ReplState(
-                K2ReplCompiler(
-                    K2ReplCompiler.createCompilationState(
-                        messageCollector,
-                        disposable,
-                        compilationConfiguration
-                    )
-                ),
-                K2ReplEvaluator()
-            ).also {
+        withMessageCollector { messageCollector ->
+            val compilationState = K2ReplCompiler.createCompilationState(messageCollector, compilationConfiguration)
+            K2ReplState(K2ReplCompiler(compilationState), K2ReplEvaluator()).also {
                 // JSR-223 hosts usually drop engines and contexts without closing them
-                it.compilerDisposal = disposeOnFinalization(disposable)
+                it.compilerDisposal = closeOnFinalization(compilationState)
             }.asSuccess()
         }.valueOrThrow() // TODO: consider error reporting
 
