@@ -151,11 +151,13 @@ class JvmIrCodegenFactory(
         irModuleFragment.files.removeIf { it.isBytecodeGenerationSuppressed }
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
+        // The phases register the element kinds and classifiers of their skip conditions, which the scan needs.
+        val phases = jvmLoweringPhases
         val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF && IrElementKinds.currentTracker() == null
         if (trackCreatedElements) FilePhaseSkipping.scanModule(IrElementKinds.startTracking(), irModuleFragment)
         IrElementKinds.parentPatchingNanos = 0L
         try {
-            for (phase in jvmLoweringPhases) {
+            for (phase in phases) {
                 LoweringProfiler.measure("[module] " + phase.name) { engine.runPhase(phase, irModuleFragment) }
             }
         } finally {

@@ -61,8 +61,8 @@ private fun IrMemberAccessExpression<*>.makeStatic(irBuiltIns: IrBuiltIns, repla
     val receiver = arguments.removeAt(0)
     if (replaceCallee != null) {
         (this as IrCall).symbol = replaceCallee.symbol
-        IrElementKinds.recordChange(this)
     }
+    IrElementKinds.recordChange(this)
     if (receiver == null) return this
     return this.addEvaluationOfArgIfSideEffects(receiver, irBuiltIns)
 }

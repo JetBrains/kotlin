@@ -94,14 +94,18 @@ object IrElementKinds {
         check(trackers.get() == null) { "This thread already tracks created elements" }
         val tracker = Tracker()
         trackers.set(tracker)
-        activeTrackers.incrementAndGet()
-        anyTrackerActive = true
+        synchronized(activeTrackers) {
+            activeTrackers.incrementAndGet()
+            anyTrackerActive = true
+        }
         return tracker
     }
 
     fun stopTracking() {
         trackers.remove()
-        if (activeTrackers.decrementAndGet() == 0) anyTrackerActive = activeTrackers.get() != 0
+        synchronized(activeTrackers) {
+            if (activeTrackers.decrementAndGet() == 0) anyTrackerActive = false
+        }
     }
 
     /** Experiment-only: whether `patchDeclarationParents` adds its wall time to [parentPatchingNanos]. Not thread-safe. */
