@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.gradle
 
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import io.ktor.http.*
 import io.ktor.server.cio.*
 import io.ktor.server.engine.*
@@ -20,14 +18,16 @@ import org.jetbrains.kotlin.build.report.metrics.NATIVE_IN_EXECUTOR
 import org.jetbrains.kotlin.build.report.metrics.NATIVE_IN_PROCESS
 import org.jetbrains.kotlin.build.report.metrics.RUN_ENTRY_POINT
 import org.jetbrains.kotlin.build.report.statistics.BuildDataType
-import org.jetbrains.kotlin.build.report.statistics.BuildFinishStatisticsData
 import org.jetbrains.kotlin.build.report.statistics.StatTag
-import org.jetbrains.kotlin.build.report.statistics.json.buildExecutionDataGson
 import org.jetbrains.kotlin.gradle.report.BuildReportType
-import org.jetbrains.kotlin.gradle.report.data.GradleCompileStatisticsData
 import org.jetbrains.kotlin.gradle.testbase.*
 import org.jetbrains.kotlin.gradle.testbase.BuildOptions.IsolatedProjectsMode
+import org.jetbrains.kotlin.gradle.util.HttpBuildReport
+import org.jetbrains.kotlin.gradle.util.HttpTaskReport
 import org.jetbrains.kotlin.gradle.util.awaitInitialization
+import org.jetbrains.kotlin.gradle.util.readHttpBuildReport
+import org.jetbrains.kotlin.gradle.util.readHttpTaskReport
+import org.jetbrains.kotlin.gradle.util.toJsonMetric
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.junit.jupiter.api.DisplayName
@@ -80,34 +80,31 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
             }
         }
 
-        private fun validateCall(port: Int, validate: (JsonObject) -> Unit) {
+        private fun validateCall(port: Int, validate: (String) -> Unit) {
             try {
                 val connection = URL("http://localhost:$port/validate").openConnection() as HttpURLConnection
                 connection.requestMethod = "GET"
                 connection.connect()
                 assertEquals(HttpStatusCode.OK.value, connection.responseCode)
                 val body = connection.inputStream.bufferedReader().readText()
-                val jsonObject = JsonParser.parseString(body).asJsonObject
-                validate(jsonObject)
+                validate(body)
             } catch (e: IOException) {
                 fail("Unable to open connection: ${e.message}", e)
             }
         }
 
-        fun validateTaskData(port: Int, validate: (GradleCompileStatisticsData) -> Unit) {
-            validateCall(port) { jsonObject ->
-                val type = jsonObject["type"].asString
-                assertEquals(BuildDataType.TASK_DATA, BuildDataType.valueOf(type))
-                val taskData = buildExecutionDataGson.fromJson(jsonObject, GradleCompileStatisticsData::class.java)
+        private fun validateTaskData(port: Int, validate: (HttpTaskReport) -> Unit) {
+            validateCall(port) { body ->
+                val taskData = readHttpTaskReport(body)
+                assertEquals(BuildDataType.TASK_DATA.name, taskData.type)
                 validate(taskData)
             }
         }
 
-        fun validateBuildData(port: Int, validate: (BuildFinishStatisticsData) -> Unit) {
-            validateCall(port) { jsonObject ->
-                val type = jsonObject["type"].asString
-                assertEquals(BuildDataType.BUILD_DATA, BuildDataType.valueOf(type))
-                val buildData = buildExecutionDataGson.fromJson(jsonObject, BuildFinishStatisticsData::class.java)
+        private fun validateBuildData(port: Int, validate: (HttpBuildReport) -> Unit) {
+            validateCall(port) { body ->
+                val buildData = readHttpBuildReport(body)
+                assertEquals(BuildDataType.BUILD_DATA.name, buildData.type)
                 validate(buildData)
             }
         }
@@ -132,7 +129,7 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
     private fun simpleTestHttpReport(
         gradleVersion: GradleVersion,
         additionalProjectSetup: (TestProject) -> Unit = {},
-        compileTaskAssertions: (GradleCompileStatisticsData) -> Unit,
+        compileTaskAssertions: (HttpTaskReport) -> Unit,
     ) {
         runWithKtorService { port ->
             project("incrementalMultiproject", gradleVersion) {
@@ -143,11 +140,11 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
                 }
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":lib:compileKotlin", taskData.getTaskName())
+                assertEquals(":lib:compileKotlin", taskData.taskName)
                 compileTaskAssertions(taskData)
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":app:compileKotlin", taskData.getTaskName())
+                assertEquals(":app:compileKotlin", taskData.taskName)
                 compileTaskAssertions(taskData)
             }
             validateBuildData(port) { buildData ->
@@ -162,14 +159,14 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
     @JvmGradlePluginTests
     fun testHttpRequest(gradleVersion: GradleVersion) {
         simpleTestHttpReport(gradleVersion) { taskData ->
-            assertContains(taskData.getTags(), StatTag.NON_INCREMENTAL)
-            assertContains(taskData.getNonIncrementalAttributes().map { it.name }, "UNKNOWN_CHANGES_IN_GRADLE_INPUTS")
-            assertFalse(taskData.getPerformanceMetrics().keys.isEmpty())
-            assertFalse(taskData.getBuildTimesMetrics().keys.isEmpty())
-            assertFalse(taskData.getCompilerArguments().isEmpty())
+            assertContains(taskData.tags, StatTag.NON_INCREMENTAL)
+            assertContains(taskData.nonIncrementalAttributes, "UNKNOWN_CHANGES_IN_GRADLE_INPUTS")
+            assertFalse(taskData.performanceMetrics.keys.isEmpty())
+            assertFalse(taskData.buildTimesMetrics.keys.isEmpty())
+            assertFalse(taskData.compilerArguments.isEmpty())
             assertEquals(
-                defaultBuildOptions.kotlinVersion, taskData.getKotlinVersion(),
-                "Unexpected kotlinVersion: ${taskData.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                defaultBuildOptions.kotlinVersion, taskData.kotlinVersion,
+                "Unexpected kotlinVersion: ${taskData.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
             )
         }
     }
@@ -187,14 +184,14 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
                 """.trimMargin()
             )
         }) { taskData ->
-            assertContains(taskData.getTags(), StatTag.NON_INCREMENTAL)
-            assertContains(taskData.getNonIncrementalAttributes().map { it.name }, "UNKNOWN_CHANGES_IN_GRADLE_INPUTS")
-            assertFalse(taskData.getPerformanceMetrics().keys.isEmpty())
-            assertFalse(taskData.getBuildTimesMetrics().keys.isEmpty())
-            assertTrue(taskData.getCompilerArguments().isEmpty())
+            assertContains(taskData.tags, StatTag.NON_INCREMENTAL)
+            assertContains(taskData.nonIncrementalAttributes, "UNKNOWN_CHANGES_IN_GRADLE_INPUTS")
+            assertFalse(taskData.performanceMetrics.keys.isEmpty())
+            assertFalse(taskData.buildTimesMetrics.keys.isEmpty())
+            assertTrue(taskData.compilerArguments.isEmpty())
             assertEquals(
-                defaultBuildOptions.kotlinVersion, taskData.getKotlinVersion(),
-                "Unexpected kotlinVersion: ${taskData.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                defaultBuildOptions.kotlinVersion, taskData.kotlinVersion,
+                "Unexpected kotlinVersion: ${taskData.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
             )
         }
     }
@@ -217,7 +214,7 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
                 }
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":lib:compileKotlin", taskData.getTaskName())
+                assertEquals(":lib:compileKotlin", taskData.taskName)
                 assertContentEquals(
                     listOf(
                         StatTag.ARTIFACT_TRANSFORM,
@@ -225,26 +222,26 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
                         StatTag.CONFIGURATION_CACHE,
                         StatTag.KOTLIN_2,
                     ),
-                    taskData.getTags().sorted(),
+                    taskData.tags.sorted(),
                 )
                 assertEquals(
-                    defaultBuildOptions.kotlinVersion, taskData.getKotlinVersion(),
-                    "Unexpected kotlinVersion: ${taskData.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                    defaultBuildOptions.kotlinVersion, taskData.kotlinVersion,
+                    "Unexpected kotlinVersion: ${taskData.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
                 )
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":app:compileKotlin", taskData.getTaskName())
+                assertEquals(":app:compileKotlin", taskData.taskName)
                 assertContentEquals(
                     listOf(
                         StatTag.ARTIFACT_TRANSFORM,
                         StatTag.NON_INCREMENTAL,
                         StatTag.CONFIGURATION_CACHE,
                         StatTag.KOTLIN_2
-                    ), taskData.getTags().sorted()
+                    ), taskData.tags.sorted()
                 )
                 assertEquals(
-                    defaultBuildOptions.kotlinVersion, taskData.getKotlinVersion(),
-                    "Unexpected kotlinVersion: ${taskData.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                    defaultBuildOptions.kotlinVersion, taskData.kotlinVersion,
+                    "Unexpected kotlinVersion: ${taskData.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
                 )
             }
             validateBuildData(port) { buildData ->
@@ -252,17 +249,17 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
             }
             //second build
             validateTaskData(port) { taskData ->
-                assertEquals(":lib:compileKotlin", taskData.getTaskName())
+                assertEquals(":lib:compileKotlin", taskData.taskName)
                 assertContentEquals(
                     listOf(StatTag.ARTIFACT_TRANSFORM, StatTag.INCREMENTAL, StatTag.CONFIGURATION_CACHE, StatTag.KOTLIN_2),
-                    taskData.getTags().sorted()
+                    taskData.tags.sorted()
                 )
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":app:compileKotlin", taskData.getTaskName())
+                assertEquals(":app:compileKotlin", taskData.taskName)
                 assertContentEquals(
                     listOf(StatTag.ARTIFACT_TRANSFORM, StatTag.INCREMENTAL, StatTag.CONFIGURATION_CACHE, StatTag.KOTLIN_2),
-                    taskData.getTags().sorted()
+                    taskData.tags.sorted()
                 )
             }
         }
@@ -288,10 +285,10 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
                 }
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":lib:compileKotlin", taskData.getTaskName())
+                assertEquals(":lib:compileKotlin", taskData.taskName)
             }
             validateTaskData(port) { taskData ->
-                assertEquals(":app:compileKotlin", taskData.getTaskName())
+                assertEquals(":app:compileKotlin", taskData.taskName)
             }
 
             validateBuildData(port) { buildData ->
@@ -328,16 +325,16 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
             }
             val commonizerNativeDistributionTask = ":commonizeNativeDistribution"
             validateTaskData(port) { taskReport ->
-                assertEquals(commonizerNativeDistributionTask, taskReport.getTaskName())
+                assertEquals(commonizerNativeDistributionTask, taskReport.taskName)
 
                 assertContains(
-                    taskReport.getBuildTimesMetrics().keys,
-                    NATIVE_IN_EXECUTOR,
+                    taskReport.buildTimesMetrics.keys,
+                    NATIVE_IN_EXECUTOR.toJsonMetric(),
                     "Assertion failed for task \"$commonizerNativeDistributionTask\""
                 )
                 assertEquals(
-                    defaultBuildOptions.kotlinVersion, taskReport.getKotlinVersion(),
-                    "Unexpected kotlinVersion: ${taskReport.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                    defaultBuildOptions.kotlinVersion, taskReport.kotlinVersion,
+                    "Unexpected kotlinVersion: ${taskReport.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
                 )
             }
 
@@ -349,21 +346,21 @@ class BuildStatisticsWithKtorIT : KGPBaseTest() {
             for (task in compileNativeTasks) {
                 validateTaskData(port) { taskReport ->
                     //can be sure in task execution order
-                    assertEquals(task, taskReport.getTaskName())
+                    assertEquals(task, taskReport.taskName)
 
                     assertContains(
-                        taskReport.getBuildTimesMetrics().keys,
-                        NATIVE_IN_PROCESS,
+                        taskReport.buildTimesMetrics.keys,
+                        NATIVE_IN_PROCESS.toJsonMetric(),
                         "Assertion failed for task \"$task\""
                     )
                     assertContains(
-                        taskReport.getBuildTimesMetrics().keys,
-                        RUN_ENTRY_POINT,
+                        taskReport.buildTimesMetrics.keys,
+                        RUN_ENTRY_POINT.toJsonMetric(),
                         "Assertion failed for task \"$task\""
                     )
                     assertEquals(
-                        defaultBuildOptions.kotlinVersion, taskReport.getKotlinVersion(),
-                        "Unexpected kotlinVersion: ${taskReport.getKotlinVersion()} instead of ${defaultBuildOptions.kotlinVersion}"
+                        defaultBuildOptions.kotlinVersion, taskReport.kotlinVersion,
+                        "Unexpected kotlinVersion: ${taskReport.kotlinVersion} instead of ${defaultBuildOptions.kotlinVersion}"
                     )
                 }
             }

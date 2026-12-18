@@ -30,6 +30,7 @@ private fun BuildPerformanceMetric.matches(metricName: String, parentMetricName:
     }
 }
 
+@Deprecated("Declare your own Gson instance to read build reports. Scheduled for removal in Kotlin 2.7.")
 val buildExecutionDataGson = GsonBuilder()
     .enableComplexMapKeySerialization()
     .registerTypeAdapter(File::class.java, object : JsonSerializer<File> {
@@ -83,3 +84,7 @@ val buildExecutionDataGson = GsonBuilder()
         }
     })
     .create()
+
+/** Used by JPS, which gets Gson from the IntelliJ Platform. KGP passes its own encoder. */
+@Suppress("DEPRECATION")
+internal val gsonReportEncoder: (Any) -> String = { buildExecutionDataGson.toJson(it) }
