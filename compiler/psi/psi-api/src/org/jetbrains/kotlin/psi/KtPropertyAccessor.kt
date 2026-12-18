@@ -33,9 +33,11 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPropertyAccessorStub) : super(stub, KtNodeTypes.PROPERTY_ACCESSOR)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     protected override fun getKotlinGreenStub(): KotlinPropertyAccessorStub? = greenStub as KotlinPropertyAccessorStub?
 
@@ -45,6 +47,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
     /**
      * `true` if this accessor is a getter (`get`).
      */
+    @OptIn(KtIdeApi::class)
     open val isGetter: Boolean
         get() {
             kotlinGreenStub?.let {
@@ -56,6 +59,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
     /**
      * `true` if this accessor is a setter (`set`).
      */
+    @OptIn(KtIdeApi::class)
     open val isSetter: Boolean
         get() {
             kotlinGreenStub?.let {
@@ -81,6 +85,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
     override fun getValueParameters(): List<KtParameter> =
         listOfNotNull(parameter)
 
+    @OptIn(KtIdeApi::class)
     override fun getBodyExpression(): KtExpression? {
         val stub = kotlinGreenStub
         if (stub != null) {
@@ -92,6 +97,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
         return findChildByClass(KtExpression::class.java)
     }
 
+    @OptIn(KtIdeApi::class)
     override fun getBodyBlockExpression(): KtBlockExpression? {
         kotlinGreenStub?.let {
             if (!(it.hasNoExpressionBody && it.hasBody)) return null
@@ -100,6 +106,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
         return findChildByClass(KtExpression::class.java) as? KtBlockExpression
     }
 
+    @OptIn(KtIdeApi::class)
     override fun hasBlockBody(): Boolean {
         kotlinGreenStub?.let {
             return it.hasNoExpressionBody
@@ -107,6 +114,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
         return equalsToken == null
     }
 
+    @OptIn(KtIdeApi::class)
     override fun hasBody(): Boolean {
         kotlinGreenStub?.let {
             return it.hasBody
@@ -148,7 +156,7 @@ open class KtPropertyAccessor : KtDeclarationStub<StubElement<KtPropertyAccessor
     override fun getTextOffset(): Int =
         namePlaceholder.textRange.startOffset
 
-    @OptIn(KtImplementationDetail::class)
+    @OptIn(KtImplementationDetail::class, KtIdeApi::class)
     override fun mayHaveContract(): Boolean {
         kotlinGreenStub?.let {
             return it.mayHaveContract

@@ -31,9 +31,11 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<NamedStub<KtTypeAlias>>, KtName
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinTypeAliasStub) : super(stub, KtNodeTypes.TYPEALIAS)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     protected override fun getKotlinGreenStub(): KotlinTypeAliasStub? = greenStub as KotlinTypeAliasStub?
 
@@ -43,6 +45,7 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<NamedStub<KtTypeAlias>>, KtName
     /**
      * Returns `true` if this type alias is declared directly at the top level of a file.
      */
+    @OptIn(KtIdeApi::class)
     fun isTopLevel(): Boolean = kotlinGreenStub?.isTopLevel ?: isKtFile(parent)
 
     /**
@@ -60,6 +63,7 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<NamedStub<KtTypeAlias>>, KtName
     fun getTypeReference(): KtTypeReference? =
         getStubOrPsiChild(KtNodeTypes.TYPE_REFERENCE, KtTypeReference::class.java)
 
+    @OptIn(KtIdeApi::class)
     override fun getClassId(): ClassId? {
         kotlinGreenStub?.let { return it.classId }
         return ClassIdCalculator.calculateClassId(this)

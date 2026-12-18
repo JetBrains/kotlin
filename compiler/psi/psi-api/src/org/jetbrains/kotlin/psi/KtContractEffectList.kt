@@ -31,6 +31,7 @@ class KtContractEffectList : KtElementImplStub<StubElement<KtContractEffectList>
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtContractEffectList>) : super(stub, KtNodeTypes.CONTRACT_EFFECT_LIST)
 }

@@ -39,6 +39,7 @@ interface KotlinStubElement<T : KtElement> : StubElement<T> {
     fun isEquivalentTo(other: KotlinStubElement<*>): Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinFileStub : PsiFileStub<KtFile>, KotlinStubElement<KtFile> {
     @KtIdeApi
@@ -55,27 +56,32 @@ interface KotlinFileStub : PsiFileStub<KtFile>, KotlinStubElement<KtFile> {
     val kind: KotlinFileStubKind
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinPlaceHolderStub<T : KtElement> : KotlinStubElement<T>
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinPlaceHolderWithTextStub<T : KtElement> : KotlinPlaceHolderStub<T> {
     @KtImplementationDetail
     val text: String
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinStubWithFqName<T : KtNamedDeclaration> : NamedStub<T>, KotlinStubElement<T> {
     @KtIdeApi
     val fqName: FqName?
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinClassifierStub<T : KtClassLikeDeclaration> : KotlinStubElement<T> {
     @KtImplementationDetail
     val classId: ClassId?
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinTypeAliasStub : KotlinClassifierStub<KtTypeAlias>, KotlinStubWithFqName<KtTypeAlias> {
     @KtImplementationDetail
@@ -91,6 +97,7 @@ interface KotlinTypeAliasStub : KotlinClassifierStub<KtTypeAlias>, KotlinStubWit
     val kdocText: String?
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinClassOrObjectStub<T : KtClassOrObject> : KotlinClassifierStub<T>, KotlinStubWithFqName<T> {
     @KtIdeApi
@@ -109,6 +116,7 @@ interface KotlinClassOrObjectStub<T : KtClassOrObject> : KotlinClassifierStub<T>
     val kdocText: String?
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinClassStub : KotlinClassOrObjectStub<KtClass> {
     @KtIdeApi
@@ -122,18 +130,21 @@ interface KotlinClassStub : KotlinClassOrObjectStub<KtClass> {
     val isClsStubCompiledToJvmDefaultImplementation: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinObjectStub : KotlinClassOrObjectStub<KtObjectDeclaration> {
     @KtIdeApi
     val isObjectLiteral: Boolean
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinValueArgumentStub<T : KtValueArgument> : KotlinPlaceHolderStub<T> {
     @KtImplementationDetail
     val isSpread: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinAnnotationEntryStub : KotlinStubElement<KtAnnotationEntry> {
     @KtIdeApi
@@ -143,6 +154,7 @@ interface KotlinAnnotationEntryStub : KotlinStubElement<KtAnnotationEntry> {
     val hasValueArguments: Boolean
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinAnnotationUseSiteTargetStub : KotlinStubElement<KtAnnotationUseSiteTarget> {
     @KtImplementationDetail
@@ -152,6 +164,7 @@ interface KotlinAnnotationUseSiteTargetStub : KotlinStubElement<KtAnnotationUseS
 /**
  * A marker interface for declarations with bodies.
  */
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinDeclarationWithBodyStub<T : KtDeclarationWithBody> : KotlinStubElement<T> {
     /**
@@ -174,12 +187,14 @@ interface KotlinDeclarationWithBodyStub<T : KtDeclarationWithBody> : KotlinStubE
     val hasBody: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinFunctionStub : KotlinCallableStubBase<KtNamedFunction>, KotlinDeclarationWithBodyStub<KtNamedFunction> {
     @KtImplementationDetail
     val hasTypeParameterListBeforeFunctionName: Boolean
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinConstructorStub<T : KtConstructor<T>> : KotlinCallableStubBase<T>, KotlinDeclarationWithBodyStub<T> {
     @KtImplementationDetail
@@ -189,9 +204,11 @@ interface KotlinConstructorStub<T : KtConstructor<T>> : KotlinCallableStubBase<T
     val isExplicitDelegationCall: Boolean
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinImportAliasStub : NamedStub<KtImportAlias>, KotlinStubElement<KtImportAlias>
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinImportDirectiveStub : KotlinStubElement<KtImportDirective> {
     @KtImplementationDetail
@@ -204,6 +221,7 @@ interface KotlinImportDirectiveStub : KotlinStubElement<KtImportDirective> {
     val isValid: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinModifierListStub : KotlinStubElement<KtDeclarationModifierList> {
     @KtIdeApi
@@ -244,6 +262,7 @@ interface KotlinModifierListStub : KotlinStubElement<KtDeclarationModifierList> 
     }
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinNameReferenceExpressionStub : KotlinStubElement<KtNameReferenceExpression> {
     @KtImplementationDetail
@@ -272,12 +291,14 @@ interface KotlinOperationReferenceExpressionStub : KotlinStubElement<KtOperation
     val operationToken: IElementType
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinEnumEntrySuperclassReferenceExpressionStub : KotlinStubElement<KtEnumEntrySuperclassReferenceExpression> {
     @KtImplementationDetail
     val referencedName: String
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinParameterStub : KotlinStubWithFqName<KtParameter> {
     @KtImplementationDetail
@@ -290,6 +311,7 @@ interface KotlinParameterStub : KotlinStubWithFqName<KtParameter> {
     val hasDefaultValue: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinPropertyAccessorStub : KotlinDeclarationWithBodyStub<KtPropertyAccessor> {
     @KtImplementationDetail
@@ -305,12 +327,14 @@ interface KotlinPropertyAccessorStub : KotlinDeclarationWithBodyStub<KtPropertyA
     val kdocText: String?
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinBackingFieldStub : KotlinStubElement<KtBackingField> {
     @KtImplementationDetail
     val hasInitializer: Boolean
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinDestructuringDeclarationStub : KotlinStubElement<KtDestructuringDeclaration> {
     @KtImplementationDetail
@@ -326,6 +350,7 @@ interface KotlinDestructuringDeclarationStub : KotlinStubElement<KtDestructuring
     val isFullForm: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinDestructuringDeclarationEntryStub : KotlinStubWithFqName<KtDestructuringDeclarationEntry> {
     /**
@@ -341,6 +366,7 @@ interface KotlinDestructuringDeclarationEntryStub : KotlinStubWithFqName<KtDestr
     val isSingleUnderscore: Boolean
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinPropertyStub : KotlinCallableStubBase<KtProperty> {
     @KtImplementationDetail
@@ -368,6 +394,7 @@ interface KotlinPropertyStub : KotlinCallableStubBase<KtProperty> {
     val hasBackingField: Boolean?
 }
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinCallableStubBase<TDeclaration : KtCallableDeclaration> : KotlinStubWithFqName<TDeclaration> {
     @KtIdeApi
@@ -386,6 +413,7 @@ interface KotlinCallableStubBase<TDeclaration : KtCallableDeclaration> : KotlinS
     val kdocText: String?
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinTypeParameterStub : KotlinStubWithFqName<KtTypeParameter>
 
@@ -398,6 +426,7 @@ enum class ConstantValueKind {
     INTEGER_CONSTANT
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinConstantExpressionStub : KotlinStubElement<KtConstantExpression> {
     @KtImplementationDetail
@@ -407,6 +436,7 @@ interface KotlinConstantExpressionStub : KotlinStubElement<KtConstantExpression>
     val value: String
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinCollectionLiteralExpressionStub : KotlinStubElement<KtCollectionLiteralExpression> {
     /**
@@ -420,15 +450,18 @@ interface KotlinCollectionLiteralExpressionStub : KotlinStubElement<KtCollection
     val innerExpressionCount: Int
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinTypeProjectionStub : KotlinStubElement<KtTypeProjection> {
     @KtImplementationDetail
     val projectionKind: KtProjectionKind
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinUserTypeStub : KotlinStubElement<KtUserType>
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinFunctionTypeStub : KotlinStubElement<KtFunctionType>
 
@@ -436,9 +469,11 @@ interface KotlinFunctionTypeStub : KotlinStubElement<KtFunctionType>
  * A stub of [KtUnionType].
  */
 @KtExperimentalApi
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinUnionTypeStub : KotlinStubElement<KtUnionType>
 
+@KtIdeApi
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinScriptStub : KotlinStubWithFqName<KtScript> {
     @KtIdeApi
@@ -450,9 +485,11 @@ interface KotlinScriptStub : KotlinStubWithFqName<KtScript> {
     level = DeprecationLevel.WARNING,
 )
 @Suppress("DEPRECATION")
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinContextReceiverStub : KotlinStubElement<KtContextReceiver>
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinStringInterpolationPrefixStub : KotlinStubElement<KtStringInterpolationPrefix> {
     /**
@@ -465,6 +502,7 @@ interface KotlinStringInterpolationPrefixStub : KotlinStubElement<KtStringInterp
     val dollarSignCount: Int
 }
 
+@KtImplementationDetail
 @SubclassOptInRequired(KtImplementationDetail::class)
 interface KotlinBlockStringTemplateEntryStub : KotlinPlaceHolderWithTextStub<KtBlockStringTemplateEntry> {
     /**

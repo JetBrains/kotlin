@@ -222,6 +222,7 @@ fun KtClass.isAbstract(): Boolean = isInterface() || hasModifier(KtTokens.ABSTRA
  *
  * @return the list of possible superclass names
  */
+@OptIn(KtIdeApi::class)
 fun StubBasedPsiElementBase<out NamedStub<out KtClassOrObject>>.getSuperNames(): List<String> {
     fun addSuperName(result: MutableList<String>, referencedName: String) {
         result.add(referencedName)
@@ -236,7 +237,6 @@ fun StubBasedPsiElementBase<out NamedStub<out KtClassOrObject>>.getSuperNames():
 
     val stub = greenStub as KotlinClassOrObjectStub<*>?
     if (stub != null) {
-        @OptIn(KtIdeApi::class)
         return stub.superNames
     }
 

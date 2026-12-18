@@ -37,6 +37,7 @@ class KtClassBody : KtElementImplStub<StubElement<KtClassBody>>, KtDeclarationCo
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtClassBody>) : super(stub, KtNodeTypes.CLASS_BODY)
 

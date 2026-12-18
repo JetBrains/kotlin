@@ -27,6 +27,7 @@ class KtScriptInitializer : KtDeclarationStub<StubElement<KtScriptInitializer>>,
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtScriptInitializer>) : super(stub, KtNodeTypes.SCRIPT_INITIALIZER)
 

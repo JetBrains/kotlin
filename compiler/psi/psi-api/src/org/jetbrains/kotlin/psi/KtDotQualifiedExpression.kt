@@ -28,6 +28,7 @@ class KtDotQualifiedExpression : KtExpressionImplStub<StubElement<KtDotQualified
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtDotQualifiedExpression>) : super(stub, KtNodeTypes.DOT_QUALIFIED_EXPRESSION)
 

@@ -36,6 +36,7 @@ abstract class KtContextParameterList : KtElementImplStub<StubElement<KtContextP
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtContextParameterList>) : super(stub, KtNodeTypes.CONTEXT_PARAMETER_LIST)
 

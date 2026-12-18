@@ -34,6 +34,7 @@ class KtContextReceiverList : KtContextParameterList {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
+    @OptIn(KtIdeApi::class)
     @KtImplementationDetail
     constructor(stub: KotlinPlaceHolderStub<KtContextParameterList>) : super(stub)
 
