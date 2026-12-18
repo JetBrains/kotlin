@@ -33,6 +33,16 @@ Targeted.class:
         VALUE_PARAMETER_LIST
           VALUE_PARAMETER[fqName=test.Targeted.onParameter, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=onParameter]
             MODIFIER_LIST[public final]
+              ANNOTATION_ENTRY[hasValueArguments=false, shortName=Marker]
+                valueArguments: [ ]
+                ANNOTATION_TARGET[useSiteTarget=CONSTRUCTOR_PARAMETER]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=test]
+                      REFERENCE_EXPRESSION[referencedName=Marker]
+                        isClassRef: true
             TYPE_REFERENCE
               USER_TYPE
                 USER_TYPE
@@ -67,6 +77,16 @@ Targeted.class:
                   isClassRef: true
           VALUE_PARAMETER[fqName=test.Targeted.onEveryTarget, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=onEveryTarget]
             MODIFIER_LIST[public final]
+              ANNOTATION_ENTRY[hasValueArguments=false, shortName=Marker]
+                valueArguments: [ ]
+                ANNOTATION_TARGET[useSiteTarget=CONSTRUCTOR_PARAMETER]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=test]
+                      REFERENCE_EXPRESSION[referencedName=Marker]
+                        isClassRef: true
               ANNOTATION_ENTRY[hasValueArguments=false, shortName=Marker]
                 valueArguments: [ ]
                 ANNOTATION_TARGET[useSiteTarget=PROPERTY_GETTER]

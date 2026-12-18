@@ -51,7 +51,7 @@ KaNamedFunctionSymbol:
 KaNamedFunctionSymbol:
   anchorPsi: KtNamedFunction
   annotations: [
-    test/DeclAnno(b = -1, i = -1, l = -1, s = -1)
+    test/DeclAnno(b = 255u, i = 4294967295u, l = 18446744073709551615uL, s = 65535u)
       psi: null
   ]
   callableId: test/MyInterface.declAnnotated

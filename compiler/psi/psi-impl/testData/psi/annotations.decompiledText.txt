@@ -23,6 +23,7 @@ Annotations.class:
       public final var withCustomAccessors: kotlin.Int /* compiled code */
           @a
           public final get
+          @a
           private final set(value: kotlin.Int) { /* compiled code */ }
 
       public final val @receiver:a kotlin.Int.receiverField: kotlin.String? /* compiled code */
