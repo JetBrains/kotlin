@@ -165,6 +165,8 @@ internal class FileStructure private constructor(
      *   all a part of the container's graph, so diagnostics reported inside them (`UNREACHABLE_CODE`, for instance) belong to the container
      *   as well, no matter how deeply nested the reported element is.
      *
+     * Declarations nested in the [closestContainer] may own such diagnostics as well, see [coOwnersOf].
+     *
      * @see getStructureElementFor
      */
     private fun containersOf(closestContainer: KtElement): Sequence<KtElement> = generateSequence(closestContainer) { container ->
@@ -179,17 +181,47 @@ internal class FileStructure private constructor(
     }
 
     /**
-     * Returns diagnostics reported on [element] itself, but not on its children.
+     * Returns the declarations nested in the [closestContainer] of [element] which may own diagnostics reported on [element] or inside
+     * it. Such declarations reuse the PSI of their container in their own FIR:
+     *
+     * - The entries of a non-local destructuring declaration are initialized with `componentN` calls on the initializer of the
+     *   declaration, so the diagnostics of these calls are reported on the initializer.
+     * - The constructors of a class delegate to its supertypes, so they may report diagnostics on the class header: on a supertype
+     *   reference, or on the class itself.
+     *
+     * Only lazily resolvable declarations are returned: the members of an enum entry body, such as an erroneous constructor, belong to the
+     * structure element of the enum entry itself.
      *
      * @see containersOf
      */
+    private fun coOwnersOf(element: PsiElement, closestContainer: KtElement): List<KtElement> {
+        val coOwners = when (closestContainer) {
+            is KtDestructuringDeclaration -> closestContainer.entries
+            is KtClassOrObject -> {
+                // Diagnostics of the constructors never get into the class body, apart from the constructors themselves
+                if (closestContainer.body?.isAncestor(element, strict = false) == true) emptyList() else closestContainer.allConstructors
+            }
+
+            else -> emptyList()
+        }
+
+        return coOwners.filter(::elementCanBeLazilyResolved)
+    }
+
+    /**
+     * Returns diagnostics reported on [element] itself, but not on its children.
+     *
+     * @see containersOf
+     * @see coOwnersOf
+     */
     fun directDiagnostics(element: KtElement, filter: DiagnosticCheckerFilter): Sequence<LLDiagnostic> = sequence {
         val closestContainer = getContainerKtElement(element, findNonLocalContainer(element))
+        val owners = (coOwnersOf(element, closestContainer).asSequence() + containersOf(closestContainer)).distinct()
 
-        for (container in containersOf(closestContainer)) {
+        for (owner in owners) {
             ProgressManager.checkCanceled()
 
-            val structureElement = getStructureElementForContainer(container)
+            val structureElement = getStructureElementForContainer(owner)
             yieldAll(structureElement.diagnostics.directDiagnostics(filter, element))
         }
     }
@@ -224,7 +256,7 @@ internal class FileStructure private constructor(
 
     /**
      * Returns all [FileStructureElement]s which may contain diagnostics reported on [element] or on its children: structure elements of all
-     * declarations inside [element], and structure elements of all [containers][containersOf] of [element].
+     * declarations inside [element], of its [co-owners][coOwnersOf], and of all its [containers][containersOf].
      *
      * The structure elements are computed lazily and in the post-order: the deepest declaration comes first and the [KtFile] last. A
      * consumer which stops early never computes the outer containers, which are the most expensive ones.
@@ -239,12 +271,17 @@ internal class FileStructure private constructor(
             .asSequence()
             .mapNotNull(::structureElementForOrNull)
 
+        // The co-owners are nested in the closest container, so they come before it
+        val coOwnerElements = coOwnersOf(element, closestContainer)
+            .asSequence()
+            .mapNotNull(::structureElementForContainerOrNull)
+
         // 'containersOf' starts with the closest container itself, which comes right after everything nested in the requested element.
         val outerElements = containersOf(closestContainer).mapNotNull(::structureElementForContainerOrNull)
 
         // A single structure element may be reached through several anchors, and an outer container may repeat an inner one, as a super
         // type call anchors the primary constructor while its own container is the class.
-        return (innerElements + outerElements).distinct()
+        return (innerElements + coOwnerElements + outerElements).distinct()
     }
 
     /**
