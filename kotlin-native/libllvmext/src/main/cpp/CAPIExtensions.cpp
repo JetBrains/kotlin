@@ -163,11 +163,17 @@ private:
 LLVMBool LLVMKotlinIsTargetTripleCompatible(const char *Expected,
                                             const char *Actual) {
   // `isCompatibleWith` ignores the environment for Apple triples, so a
-  // simulator or Mac Catalyst module would be accepted for a device or macOS
-  // target (and vice versa).
+  // simulator or Mac Catalyst module would be accepted for a device target
+  // (and vice versa).
   llvm::Triple E{llvm::Triple::normalize(Expected)};
   llvm::Triple A{llvm::Triple::normalize(Actual)};
-  return E.isCompatibleWith(A) && E.getEnvironment() == A.getEnvironment();
+  if (!E.isCompatibleWith(A))
+    return false;
+  if (E.getEnvironment() == A.getEnvironment())
+    return true;
+  // iOS simulator bitcode is compatible when compiling for Mac Catalyst.
+  return E.getOS() == llvm::Triple::IOS && E.isMacCatalystEnvironment() &&
+         A.isSimulatorEnvironment();
 }
 
 /// GlobalIsel is only used for aarch64 architectures.
