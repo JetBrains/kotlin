@@ -94,8 +94,8 @@ class BuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Builder>(
         return this
     }
 
-    override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
-        return false
+    override fun FirClassSymbol<*>.separateBuilderImplClassName(builderClassName: String): String? {
+        return null
     }
 
     override val builderItemFieldVisibility: Visibility
