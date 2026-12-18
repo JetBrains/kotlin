@@ -40,7 +40,6 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptionsDefault
 import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsDefault
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptionsHelper
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptionsDefault
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformCommonCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.util.buildProject
@@ -49,7 +48,8 @@ import kotlin.test.assertEquals
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.JsModuleKind as BtaJsModuleKind
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmDefaultMode as BtaJvmDefaultMode
 import org.jetbrains.kotlin.buildtools.api.arguments.enums.JvmTarget as BtaJvmTarget
-import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion as BtaKotlinVersion
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.set
 
 /**
  * Tests for the generated 'fillBtaCompilerArguments' functions of `Kotlin*CompilerOptionsHelper`.
@@ -111,8 +111,8 @@ class GradleOptionsToBtaArgumentsTest {
     @Test
     fun `common options fill the parent tool options too`() {
         val options = objects.newInstance(KotlinCommonCompilerOptionsDefault::class.java)
-        options.languageVersion.set(KotlinVersion.KOTLIN_2_3)
-        options.apiVersion.set(KotlinVersion.KOTLIN_2_3)
+        options.languageVersion.set(KotlinVersion.V2_3)
+        options.apiVersion.set(KotlinVersion.V2_3)
         options.optIn.addAll("a.B", "c.D")
         options.progressiveMode.set(true)
         options.suppressWarnings.set(true)
@@ -125,8 +125,8 @@ class GradleOptionsToBtaArgumentsTest {
                 CommonToolArguments.WEXTRA to false,
                 CommonToolArguments.NOWARN to true,
                 CommonToolArguments.VERBOSE to false,
-                CommonCompilerArguments.API_VERSION to BtaKotlinVersion.V2_3,
-                CommonCompilerArguments.LANGUAGE_VERSION to BtaKotlinVersion.V2_3,
+                CommonCompilerArguments.API_VERSION to KotlinVersion.V2_3,
+                CommonCompilerArguments.LANGUAGE_VERSION to KotlinVersion.V2_3,
                 CommonCompilerArguments.OPT_IN to listOf("a.B", "c.D"),
                 CommonCompilerArguments.PROGRESSIVE to true,
             ),
@@ -165,7 +165,7 @@ class GradleOptionsToBtaArgumentsTest {
         options.javaParameters.set(true)
         options.moduleName.set("my-module")
         options.noJdk.set(true)
-        options.languageVersion.set(KotlinVersion.KOTLIN_2_3)
+        options.languageVersion.set(KotlinVersion.V2_3)
 
         val builder = KgpJvmCompilerArgumentsBuilder().also { KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(options, it) }
 
@@ -174,7 +174,7 @@ class GradleOptionsToBtaArgumentsTest {
         assertEquals(true, builder[JvmCompilerArguments.JAVA_PARAMETERS])
         assertEquals("my-module", builder[JvmCompilerArguments.MODULE_NAME])
         assertEquals(true, builder[JvmCompilerArguments.NO_JDK])
-        assertEquals(BtaKotlinVersion.V2_3, builder[CommonCompilerArguments.LANGUAGE_VERSION])
+        assertEquals(KotlinVersion.V2_3, builder[CommonCompilerArguments.LANGUAGE_VERSION])
     }
 
     @Test
@@ -191,8 +191,8 @@ class GradleOptionsToBtaArgumentsTest {
             options.languageVersion.set(version)
             options.apiVersion.set(version)
             val builder = KgpJvmCompilerArgumentsBuilder().also { KotlinJvmCompilerOptionsHelper.fillBtaCompilerArguments(options, it) }
-            assertEquals(version.version, builder[CommonCompilerArguments.LANGUAGE_VERSION]?.stringValue)
-            assertEquals(version.version, builder[CommonCompilerArguments.API_VERSION]?.stringValue)
+            assertEquals(version.stringValue, builder[CommonCompilerArguments.LANGUAGE_VERSION]?.stringValue)
+            assertEquals(version.stringValue, builder[CommonCompilerArguments.API_VERSION]?.stringValue)
         }
 
         for (mode in JvmDefaultMode.entries) {
@@ -271,7 +271,7 @@ class GradleOptionsToBtaArgumentsTest {
     @Test
     fun `multiplatform common options fill the parent options`() {
         val options = objects.newInstance(KotlinMultiplatformCommonCompilerOptionsDefault::class.java)
-        options.languageVersion.set(KotlinVersion.KOTLIN_2_3)
+        options.languageVersion.set(KotlinVersion.V2_3)
         options.verbose.set(true)
 
         val builder = KgpMetadataArgumentsBuilder().also {
@@ -285,7 +285,7 @@ class GradleOptionsToBtaArgumentsTest {
                 CommonToolArguments.NOWARN to false,
                 CommonToolArguments.VERBOSE to true,
                 CommonCompilerArguments.API_VERSION to null,
-                CommonCompilerArguments.LANGUAGE_VERSION to BtaKotlinVersion.V2_3,
+                CommonCompilerArguments.LANGUAGE_VERSION to KotlinVersion.V2_3,
                 CommonCompilerArguments.OPT_IN to emptyList<String>(),
                 CommonCompilerArguments.PROGRESSIVE to false,
             ),
