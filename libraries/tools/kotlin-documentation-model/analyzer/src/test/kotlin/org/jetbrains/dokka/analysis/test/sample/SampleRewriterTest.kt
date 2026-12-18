@@ -14,8 +14,6 @@ import org.jetbrains.dokka.analysis.test.api.util.CollectingDokkaConsoleLogger
 import org.jetbrains.dokka.analysis.test.api.util.singleSourceSet
 import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.plugability.DokkaPlugin
-import org.jetbrains.dokka.plugability.DokkaPluginApiPreview
-import org.jetbrains.dokka.plugability.PluginApiPreviewAcknowledgement
 import kotlin.test.*
 
 class SampleRewriterTest {
@@ -107,10 +105,6 @@ class SampleRewriterTest {
         val stdLibKotlinAnalysis by extending {
             kotlinAnalysisPlugin.sampleRewriter providing ::DefaultSampleRewriter
         }
-
-        @OptIn(DokkaPluginApiPreview::class)
-        override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement =
-            PluginApiPreviewAcknowledgement
     }
 
     private val sampleUtilsKT = """
@@ -449,10 +443,6 @@ class SampleRewriterTest {
         val stdLibKotlinAnalysis by extending {
             kotlinAnalysisPlugin.sampleRewriter providing ::ConstructorSampleRewriter
         }
-
-        @OptIn(DokkaPluginApiPreview::class)
-        override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement =
-            PluginApiPreviewAcknowledgement
     }
 
     @Test
@@ -525,10 +515,6 @@ class SampleRewriterTest {
         val stdLibKotlinAnalysis by extending {
             kotlinAnalysisPlugin.sampleRewriter providing ::ConstructorSampleRewriter
         }
-
-        @OptIn(DokkaPluginApiPreview::class)
-        override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement =
-            PluginApiPreviewAcknowledgement
     }
 
     @Test
