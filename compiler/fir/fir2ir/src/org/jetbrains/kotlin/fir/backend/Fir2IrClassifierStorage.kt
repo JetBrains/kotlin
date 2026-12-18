@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.fir.backend.generators.isExternalParent
 import org.jetbrains.kotlin.fir.backend.utils.ConversionTypeOrigin
-import org.jetbrains.kotlin.fir.backend.utils.isVarOrLateinitVal
+import org.jetbrains.kotlin.fir.backend.utils.isAssignable
 import org.jetbrains.kotlin.fir.containingClassForLocalAttr
 import org.jetbrains.kotlin.fir.containingReplSymbolAttr
 import org.jetbrains.kotlin.fir.declarations.*
@@ -88,7 +88,7 @@ class Fir2IrClassifierStorage(
             val original = typeParameter.symbol.fir
             getCachedIrTypeParameter(original)
                 ?: createAndCacheIrTypeParameter(original, index)
-            if (owner is FirProperty && owner.isVarOrLateinitVal) {
+            if (owner is FirProperty && owner.isAssignable) {
                 val context = ConversionTypeOrigin.SETTER
                 getCachedIrTypeParameter(original, context)
                     ?: createAndCacheIrTypeParameter(original, index, context)

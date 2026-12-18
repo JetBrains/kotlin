@@ -66,7 +66,7 @@ class Fir2IrLazyProperty(
     }
 
     override var isVar: Boolean
-        get() = fir.isVarOrLateinitVal
+        get() = fir.isAssignable
         set(_) = mutationNotSupported()
 
     override var isConst: Boolean
@@ -149,7 +149,7 @@ class Fir2IrLazyProperty(
                 symbols.backingFieldSymbol,
                 c.visibilityConverter.convertToDescriptorVisibility(visibility),
                 fir.name,
-                !fir.isVarOrLateinitVal,
+                !fir.isAssignable,
                 initializer,
                 backingFieldType
             ).also { field ->
@@ -178,7 +178,7 @@ class Fir2IrLazyProperty(
                 symbols.backingFieldSymbol,
                 c.visibilityConverter.convertToDescriptorVisibility(fir.visibility),
                 fir.name,
-                !fir.isVarOrLateinitVal,
+                !fir.isAssignable,
                 fir.initializer,
                 type
             ).also { field ->
@@ -220,7 +220,7 @@ class Fir2IrLazyProperty(
     }
 
     override var setter: IrSimpleFunction? = run {
-        if (!fir.isVarOrLateinitVal || symbols.setterSymbol == null) return@run null
+        if (!fir.isAssignable || symbols.setterSymbol == null) return@run null
         Fir2IrLazyPropertyAccessor(
             c, startOffset, endOffset,
             origin = when {
