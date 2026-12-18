@@ -32,8 +32,16 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         for (irFile in input.files) {
             try {
                 ProgressManager.checkCanceled()
-                for (phase in lower) {
-                    phase.invoke(phaseConfig, phaserState, context, irFile)
+                if (LoweringProfiler.enabled) {
+                    LoweringProfiler.measureEmptyTraversals(irFile, "before")
+                    for (phase in lower) {
+                        LoweringProfiler.measure(phase.name) { phase.invoke(phaseConfig, phaserState, context, irFile) }
+                    }
+                    LoweringProfiler.measureEmptyTraversals(irFile, "after")
+                } else {
+                    for (phase in lower) {
+                        phase.invoke(phaseConfig, phaserState, context, irFile)
+                    }
                 }
             } catch (e: Throwable) {
                 BackendException.report(e, "IR lowering", irFile.fileEntry.name) { offset ->

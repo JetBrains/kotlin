@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.isBytecodeGenerationSuppressed
 import org.jetbrains.kotlin.backend.common.ir.isJvmBuiltin
+import org.jetbrains.kotlin.backend.common.phaser.LoweringProfiler
 import org.jetbrains.kotlin.backend.common.phaser.PhaseEngine
 import org.jetbrains.kotlin.backend.jvm.codegen.ClassCodegen
 import org.jetbrains.kotlin.backend.jvm.codegen.EnumEntriesIntrinsicMappingsCacheImpl
@@ -118,7 +119,13 @@ class JvmIrCodegenFactory(
         return invokeCodegen(result)
     }
 
-    fun invokeLowerings(state: GenerationState, input: BackendInput): CodegenInput {
+    fun invokeLowerings(state: GenerationState, input: BackendInput): CodegenInput =
+        LoweringProfiler.measure("<all lowerings>") { doInvokeLowerings(state, input) }
+
+    fun invokeCodegen(input: CodegenInput): BackendOutput =
+        LoweringProfiler.measure("<codegen>") { doInvokeCodegen(input) }.also { LoweringProfiler.finishIteration() }
+
+    private fun doInvokeLowerings(state: GenerationState, input: BackendInput): CodegenInput {
         (val irModuleFragment, val irBuiltIns, val debuggerExtensions, val backendExtension, val irPluginContext = pluginContext) = input
 
         val evaluatorData = ideCodegenSettings.evaluatorData
@@ -142,13 +149,13 @@ class JvmIrCodegenFactory(
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
         for (phase in jvmLoweringPhases) {
-            engine.runPhase(phase, irModuleFragment)
+            LoweringProfiler.measure("[module] " + phase.name) { engine.runPhase(phase, irModuleFragment) }
         }
 
         return CodegenInput(state, context, irModuleFragment, allBuiltins, generationExtensions)
     }
 
-    fun invokeCodegen(input: CodegenInput): BackendOutput {
+    private fun doInvokeCodegen(input: CodegenInput): BackendOutput {
         val (state, context, module, allBuiltins, intrinsicExtensions) = input
 
         fun hasErrors(): Boolean = (state.diagnosticReporter as? BaseDiagnosticsCollector)?.hasErrors == true

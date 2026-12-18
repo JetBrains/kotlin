@@ -166,6 +166,7 @@ include(
     ":benchmarks:jvm:kapt:samples:dagger-sample",
     ":benchmarks:jvm:kapt:samples:mapstruct-sample",
     ":benchmarks:jvm:reflection",
+    ":benchmarks:jvm:lowerings",
     ":compiler",
     ":compiler:util",
     ":compiler:config",
