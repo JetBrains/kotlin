@@ -98,8 +98,8 @@ private class JKlibPreSerializationSymbols(irBuiltIns: IrBuiltIns) : PreSerializ
     // Used by `KlibSyntheticAccessorGenerator` to disambiguate the synthetic accessors of private constructors.
     override val syntheticConstructorMarker: IrClassSymbol by lazy { SYNTHETIC_CONSTRUCTOR_MARKER.classSymbol() }
 
-    // Only used by `LateinitLowering`, which the JKlib first phase does not run.
-    // TODO(KT-90406): Return the right symbol once `LateinitLowering` runs on the first phase.
+    // The 3 properties below are only used by `LateinitLowering`, which the JKlib first phase does not run.
+    // TODO(KT-90406): Return the right symbols once `LateinitLowering` runs on the first phase.
     override val throwUninitializedPropertyAccessException: IrSimpleFunctionSymbol
         get() = notNeededOnTheFirstPhase("kotlin.internal.throwUninitializedPropertyAccessException")
 
