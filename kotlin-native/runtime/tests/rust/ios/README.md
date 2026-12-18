@@ -1,6 +1,8 @@
 # Compose feed on a physical iPhone
 
 See the [iPhone 15 Pro measurements](RESULTS.md) for a comparison of both runtimes.
+The [follow-up profiling study](PROFILING.md) isolates collector waits and
+short-pattern search using additional experiments on the same phone.
 
 Compare optimized builds using the same Kotlin application KLIB and default concurrent GC.
 Only the runtime selector changes at the final Kotlin/Native link. The Objective-C driver is
