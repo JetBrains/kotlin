@@ -24,8 +24,6 @@ dependencies {
 
     implementation(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     implementation(libs.jackson.module.kotlin)
-    implementation(libs.jsoup)
-    implementation(libs.jetbrains.markdown)
 
     runtimeOnly(commonDependency("com.fasterxml:aalto-xml"))
     runtimeOnly(libs.intellij.fastutil)
