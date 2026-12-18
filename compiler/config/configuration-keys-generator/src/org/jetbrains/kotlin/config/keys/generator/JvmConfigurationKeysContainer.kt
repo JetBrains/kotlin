@@ -25,6 +25,7 @@ object JvmConfigurationKeysContainer : KeysContainer("org.jetbrains.kotlin.confi
     val DISABLE_PARAM_ASSERTIONS by key<Boolean>()
     val ASSERTIONS_MODE by key<JVMAssertionsMode>()
     val DISABLE_OPTIMIZATION by key<Boolean>()
+    val RUN_LOWERINGS_UNCONDITIONALLY by key<Boolean>()
     val USE_TYPE_TABLE by key<Boolean>()
     val JVM_TARGET by key<JvmTarget>()
     val PARAMETERS_METADATA by key<Boolean>()

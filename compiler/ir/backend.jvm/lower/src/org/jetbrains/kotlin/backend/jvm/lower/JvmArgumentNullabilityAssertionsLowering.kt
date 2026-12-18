@@ -9,8 +9,10 @@ import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.SpecialBridgeMethods
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.JvmLoweringTrigger
 import org.jetbrains.kotlin.backend.jvm.ir.hasPlatformDependent
 import org.jetbrains.kotlin.backend.jvm.lower.JvmArgumentNullabilityAssertionsLowering.AssertionScope
+import org.jetbrains.kotlin.backend.jvm.shouldSkipByAbsenceOfTriggers
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationBase
@@ -29,7 +31,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
     // JvmStringConcatenationLowering may remove IMPLICIT_NOTNULL casts.
     JvmStringConcatenationLowering::class,
 )
-internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendContext) : FileLoweringPass,
+internal class JvmArgumentNullabilityAssertionsLowering(private val context: JvmBackendContext) : FileLoweringPass,
     IrTransformer<AssertionScope>() {
 
     enum class AssertionScope {
@@ -42,7 +44,10 @@ internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendConte
 
     private val specialBridgeMethods = SpecialBridgeMethods(context)
 
-    override fun lower(irFile: IrFile) = irFile.transformChildren(this, AssertionScope.Enabled)
+    override fun lower(irFile: IrFile) {
+        if (irFile.shouldSkipByAbsenceOfTriggers(context, JvmLoweringTrigger.IMPLICIT_NOT_NULL)) return
+        irFile.transformChildren(this, AssertionScope.Enabled)
+    }
 
     override fun visitElement(element: IrElement, data: AssertionScope): IrElement =
         super.visitElement(element, AssertionScope.Enabled)

@@ -11,8 +11,10 @@ import org.jetbrains.kotlin.backend.common.lower.irCatch
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
+import org.jetbrains.kotlin.backend.jvm.JvmLoweringTrigger
 import org.jetbrains.kotlin.backend.jvm.ir.findEnumValuesFunction
 import org.jetbrains.kotlin.backend.jvm.isPublicAbi
+import org.jetbrains.kotlin.backend.jvm.shouldSkipByAbsenceOfTriggers
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
@@ -23,6 +25,7 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrEnumEntry
 import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetEnumValueImpl
 import org.jetbrains.kotlin.ir.types.defaultType
@@ -100,6 +103,11 @@ internal class MappedEnumWhenLowering(override val context: JvmBackendContext) :
 
         val isPublicAbi: Boolean
             get() = mappings.values.any { it.isPublicAbi }
+    }
+
+    override fun lower(irFile: IrFile) {
+        if (irFile.shouldSkipByAbsenceOfTriggers(context, JvmLoweringTrigger.WHEN_BLOCK)) return
+        super.lower(irFile)
     }
 
     override fun mapConstEnumEntry(entry: IrEnumEntry): Int {

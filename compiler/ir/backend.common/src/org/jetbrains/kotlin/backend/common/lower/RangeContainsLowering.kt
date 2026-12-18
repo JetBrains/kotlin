@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.utils.addIfNotNull
  *
  * For example, the expression `X in A..B` is transformed into `A <= X && X <= B`.
  */
-class RangeContainsLowering(val context: CommonBackendContext) : BodyLoweringPass {
+open class RangeContainsLowering(val context: CommonBackendContext) : BodyLoweringPass {
     override fun lower(irBody: IrBody, container: IrDeclaration) {
         val transformer = Transformer(context, container as IrSymbolOwner)
         irBody.transformChildrenVoid(transformer)
