@@ -60,6 +60,19 @@ kotlin {
     }
 
     targets.configureEach {
+        if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
+            compilerOptions {
+                // TODO(KT-50876) Required for reproducible builds.
+                freeCompilerArgs.add("-Xklib-relative-path-base=${layout.buildDirectory.get().asFile},${layout.projectDirectory.asFile},$rootDir")
+            }
+        }
+
+        if (name == "metadata") {
+            mavenPublication {
+                project.logger.warn("KT-85034 is fixed in bootstrap KGP. Remove the metadata publication workaround in ${project.path}.")
+            }
+            return@configureEach
+        }
         configureSbomForTarget()
         mavenPublication {
             artifactId = artifactId.replace(project.name, publishedArtifactId)
@@ -74,12 +87,6 @@ kotlin {
                     KotlinPlatformType.androidJvm -> error("unexpected Android JVM target")
                 },
             )
-        }
-        if (this !is KotlinJvmTarget && this is HasConfigurableKotlinCompilerOptions<*>) {
-            compilerOptions {
-                // TODO(KT-50876) Required for reproducible builds.
-                freeCompilerArgs.add("-Xklib-relative-path-base=${layout.buildDirectory.get().asFile},${layout.projectDirectory.asFile},$rootDir")
-            }
         }
     }
 
@@ -191,7 +198,7 @@ configurations.configureEach {
 
 configureDefaultPublishing()
 
-// TODO(KT-85034): mavenPublication doesn't work for metadata
+// TODO(KT-85034): Remove when bootstrap KGP invokes mavenPublication for metadata.
 publishing {
     publications.configureEach {
         if (this is MavenPublication && name == "kotlinMultiplatform") {
