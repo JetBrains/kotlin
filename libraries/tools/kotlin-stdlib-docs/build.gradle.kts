@@ -72,7 +72,7 @@ dependencies {
 
 buildscript {
     dependencies {
-        classpath("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+        classpath("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     }
 }
 
