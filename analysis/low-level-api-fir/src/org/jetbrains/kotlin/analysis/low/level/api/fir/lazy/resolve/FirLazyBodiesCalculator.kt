@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.FirDesignation
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.withFirDesignationEntry
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder
+import org.jetbrains.kotlin.fir.builder.PsiRawFirBuilder.ConvertedLeadingStatements
 import org.jetbrains.kotlin.fir.contracts.*
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.getExplicitBackingField
@@ -57,6 +58,49 @@ object FirLazyBodiesCalculator {
         )
     }
 
+    /**
+     * Calculates the lazy body of a partially analyzed [designation] target.
+     * Only the statements after the first [analyzedPsiStatementCount] ones are built, the [analyzedStatements] precede them.
+     */
+    internal fun calculatePartiallyAnalyzedBody(
+        designation: FirDesignation,
+        analyzedPsiStatementCount: Int,
+        analyzedStatements: List<FirStatement>,
+    ) {
+        val analyzedBodyPart = ConvertedLeadingStatements(analyzedPsiStatementCount, analyzedStatements)
+
+        when (val target = designation.target) {
+            is FirNamedFunction -> if (needCalculatingLazyBodyForFunction(target)) {
+                calculateLazyBodiesForFunction(designation, analyzedBodyPart)
+            }
+
+            is FirConstructor -> if (needCalculatingLazyBodyForConstructor(target)) {
+                calculateLazyBodyForConstructor(designation, analyzedBodyPart)
+            }
+
+            is FirAnonymousInitializer -> if (target.body is FirLazyBlock) {
+                calculateLazyBodyForAnonymousInitializer(designation, analyzedBodyPart)
+            }
+
+            else -> errorWithAttachment("Unexpected partially analyzed declaration: ${target::class.simpleName}") {
+                withFirEntry("target", target)
+            }
+        }
+    }
+
+    /**
+     * Calculates the lazy body of the [target] with the given [path] as [calculatePartiallyAnalyzedBody] does.
+     */
+    @TestOnly
+    fun calculatePartiallyAnalyzedBody(
+        path: List<FirDeclaration>,
+        target: FirDeclaration,
+        analyzedPsiStatementCount: Int,
+        analyzedStatements: List<FirStatement>,
+    ) {
+        calculatePartiallyAnalyzedBody(FirDesignation(path, target), analyzedPsiStatementCount, analyzedStatements)
+    }
+
     internal fun calculateContracts(designation: FirDesignation) {
         designation.target.transformSingle(
             FirTargetLazyContractsCalculatorTransformer,
@@ -91,9 +135,13 @@ object FirLazyBodiesCalculator {
         firAnnotationCall.argumentList.arguments.any { it is FirLazyExpression }
 }
 
+/**
+ * @param analyzedBodyPart The leading body statements to use in the new body instead of converting them.
+ */
 private inline fun <reified T : FirDeclaration> revive(
     designation: FirDesignation,
     psi: PsiElement? = designation.target.psi,
+    analyzedBodyPart: ConvertedLeadingStatements? = null,
 ): T {
     val session = designation.target.moduleData.session
 
@@ -102,6 +150,7 @@ private inline fun <reified T : FirDeclaration> revive(
         scopeProvider = session.kotlinScopeProvider,
         designation = designation,
         rootNonLocalDeclaration = psi as KtAnnotated,
+        convertedLeadingBodyStatements = analyzedBodyPart,
     ) as T
 }
 
@@ -127,11 +176,18 @@ private fun replaceLazyValueParameters(target: FirFunction, copy: FirFunction) {
  * In the case of a false positive the redundant [FirContractCallBlock] should be unwrapped to allow the body be processed
  * correctly by other transformers and checkers.
  */
-private fun replaceLazyBody(target: FirFunction, copy: FirFunction, isContractResolved: Boolean = true) {
+private fun replaceLazyBody(
+    target: FirFunction,
+    copy: FirFunction,
+    isContractResolved: Boolean = true,
+    hasAnalyzedBodyPart: Boolean = false,
+) {
     if (target.body !is FirLazyBlock) return
 
     val newBody = copy.body
-    if (isContractResolved && target is FirContractDescriptionOwner) {
+
+    // The first statement of a body with an analyzed part is not built from scratch
+    if (isContractResolved && !hasAnalyzedBodyPart && target is FirContractDescriptionOwner) {
         val newContractBlock = newBody?.statements?.firstOrNull() as? FirContractCallBlock
         if (newContractBlock != null && target.contractDescription !is FirResolvedContractDescription) {
             newBody.replaceFirstStatement<FirStatement> { newContractBlock.call }
@@ -176,28 +232,32 @@ private fun replaceLazyDelegate(target: FirVariable, copy: FirVariable) {
 
 private val FirCallableDeclaration.originalPsi: PsiElement? get() = unwrapFakeOverridesOrDelegated().psi
 
-private fun calculateLazyBodiesForFunction(designation: FirDesignation) {
+private fun calculateLazyBodiesForFunction(designation: FirDesignation, analyzedBodyPart: ConvertedLeadingStatements? = null) {
     val simpleFunction = designation.target as FirNamedFunction
     require(needCalculatingLazyBodyForFunction(simpleFunction))
 
-    val newSimpleFunction = revive<FirNamedFunction>(designation, simpleFunction.originalPsi)
+    val newSimpleFunction = revive<FirNamedFunction>(designation, simpleFunction.originalPsi, analyzedBodyPart)
 
-    replaceLazyBody(simpleFunction, newSimpleFunction)
+    replaceLazyBody(simpleFunction, newSimpleFunction, hasAnalyzedBodyPart = analyzedBodyPart != null)
     replaceLazyValueParameters(simpleFunction, newSimpleFunction)
 }
 
-private fun calculateLazyBodyForConstructor(designation: FirDesignation) {
+private fun calculateLazyBodyForConstructor(designation: FirDesignation, analyzedBodyPart: ConvertedLeadingStatements? = null) {
     val constructor = designation.target as FirConstructor
     require(needCalculatingLazyBodyForConstructor(constructor))
 
-    val newConstructor = reviveConstructor(designation, constructor.psi)
+    val newConstructor = reviveConstructor(designation, constructor.psi, analyzedBodyPart)
 
-    replaceLazyBody(constructor, newConstructor)
+    replaceLazyBody(constructor, newConstructor, hasAnalyzedBodyPart = analyzedBodyPart != null)
     replaceLazyDelegatedConstructor(constructor, newConstructor)
     replaceLazyValueParameters(constructor, newConstructor)
 }
 
-private fun reviveConstructor(designation: FirDesignation, psi: PsiElement?): FirConstructor = revive<FirConstructor>(designation, psi)
+private fun reviveConstructor(
+    designation: FirDesignation,
+    psi: PsiElement?,
+    analyzedBodyPart: ConvertedLeadingStatements?,
+): FirConstructor = revive<FirConstructor>(designation, psi, analyzedBodyPart)
 
 private fun calculateLazyBodyForProperty(designation: FirDesignation) {
     val firProperty = designation.target as FirProperty
@@ -580,11 +640,14 @@ private fun calculateLazyInitializerForEnumEntry(designation: FirDesignation) {
     enumEntry.replaceInitializer(newEnumEntry.initializer)
 }
 
-private fun calculateLazyBodyForAnonymousInitializer(designation: FirDesignation) {
+private fun calculateLazyBodyForAnonymousInitializer(
+    designation: FirDesignation,
+    analyzedBodyPart: ConvertedLeadingStatements? = null,
+) {
     val initializer = designation.target as FirAnonymousInitializer
     require(initializer.body is FirLazyBlock)
 
-    val newInitializer = revive<FirAnonymousInitializer>(designation)
+    val newInitializer = revive<FirAnonymousInitializer>(designation, analyzedBodyPart = analyzedBodyPart)
     initializer.replaceBody(newInitializer.body)
 }
 

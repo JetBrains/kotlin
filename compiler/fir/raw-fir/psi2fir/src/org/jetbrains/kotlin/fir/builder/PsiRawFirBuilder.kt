@@ -90,6 +90,19 @@ open class PsiRawFirBuilder(
         return reference.accept(Visitor(), null) as FirTypeRef
     }
 
+    /**
+     * The raw FIR of the first [psiStatementCount] statements of a block, available without converting them again.
+     */
+    class ConvertedLeadingStatements(val psiStatementCount: Int, val statements: List<FirStatement>)
+
+    /**
+     * The already converted leading statements of the [block], used instead of converting its first statements,
+     * or `null` to convert all statements.
+     *
+     * The legacy contract of a body block with converted leading statements is not processed, as its first statement is not converted.
+     */
+    protected open fun getConvertedLeadingStatements(block: KtBlockExpression): ConvertedLeadingStatements? = null
+
     override fun PsiElement.toFirSourceElement(kind: KtFakeSourceElementKind?): KtPsiSourceElement {
         val actualKind = kind ?: KtRealSourceElementKind
         return this.toKtPsiSourceElement(actualKind)
@@ -561,8 +574,12 @@ open class PsiRawFirBuilder(
 
                 val contractDescription = if (!hasContractEffectList() && mayHaveContract()) {
                     buildOrLazy(
-                        build = {
+                        build = build@{
                             val blockSourcePsi = (block.source as? KtPsiSourceElement)?.psi
+                            if (blockSourcePsi is KtBlockExpression && getConvertedLeadingStatements(blockSourcePsi) != null) {
+                                return@build null
+                            }
+
                             val diagnostic = when {
                                 blockSourcePsi == null || !isCallTheFirstStatement(blockSourcePsi) -> ConeContractShouldBeFirstStatement
                                 functionCallHasLabel(blockSourcePsi) -> ConeContractMayNotHaveLabel
@@ -3028,7 +3045,14 @@ open class PsiRawFirBuilder(
         private fun configureBlockWithoutBuilding(expression: KtBlockExpression, kind: KtFakeSourceElementKind? = null): FirBlockBuilder {
             return FirBlockBuilder().apply {
                 source = expression.toFirSourceElement(kind)
-                for (statement in expression.statements) {
+                val convertedLeadingStatements = getConvertedLeadingStatements(expression)
+                if (convertedLeadingStatements != null) {
+                    statements += convertedLeadingStatements.statements
+                }
+
+                val psiStatements = expression.statements
+                for (index in (convertedLeadingStatements?.psiStatementCount ?: 0) ..< psiStatements.size) {
+                    val statement = psiStatements[index]
                     val firStatement = statement.toFirStatement { "Statement expected: ${statement.text}" }
                     val isForLoopBlock =
                         firStatement is FirBlock && firStatement.source?.kind == KtFakeSourceElementKind.DesugaredForLoop

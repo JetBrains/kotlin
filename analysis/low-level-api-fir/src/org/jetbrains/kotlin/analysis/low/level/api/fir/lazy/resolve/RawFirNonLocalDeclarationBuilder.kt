@@ -9,6 +9,7 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.KtPsiSourceFile
 import org.jetbrains.kotlin.analysis.api.impl.base.util.withPsiEntry
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.FirDesignation
+import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.bodyBlock
 import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.llFirModuleData
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.codeFragment
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.errorWithFirSpecificEntries
@@ -54,6 +55,7 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
     private val originalDeclaration: FirDeclaration,
     private val declarationToBuild: KtElement,
     private val declarationsToRebind: List<FirDeclaration>,
+    private val convertedLeadingBodyStatements: ConvertedLeadingStatements?,
 ) : PsiRawFirBuilder(
     session = session,
     baseScopeProvider = baseScopeProvider,
@@ -66,6 +68,7 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
             scopeProvider: FirScopeProvider,
             designation: FirDesignation,
             rootNonLocalDeclaration: KtAnnotated,
+            convertedLeadingBodyStatements: ConvertedLeadingStatements?,
         ): FirDeclaration {
             val declarationsToRebind = when (val originalDeclaration = designation.target) {
                 is FirFunction -> listOf(originalDeclaration)
@@ -79,6 +82,7 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
                 designation = designation,
                 rootNonLocalDeclaration = rootNonLocalDeclaration,
                 declarationsToRebind = declarationsToRebind,
+                convertedLeadingBodyStatements = convertedLeadingBodyStatements,
             )
         }
 
@@ -88,6 +92,7 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
             designation: FirDesignation,
             rootNonLocalDeclaration: KtElement,
             declarationsToRebind: List<FirDeclaration>,
+            convertedLeadingBodyStatements: ConvertedLeadingStatements?,
         ): FirDeclaration {
             check(rootNonLocalDeclaration is KtDeclaration || rootNonLocalDeclaration is KtCodeFragment)
 
@@ -97,6 +102,7 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
                 originalDeclaration = designation.target as FirDeclaration,
                 declarationToBuild = rootNonLocalDeclaration,
                 declarationsToRebind = declarationsToRebind,
+                convertedLeadingBodyStatements = convertedLeadingBodyStatements,
             )
 
             builder.context.packageFqName = rootNonLocalDeclaration.containingKtFile.packageFqName
@@ -105,6 +111,16 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
 
             return builder.moveNext(designation.path.iterator(), containingDeclaration = null)
         }
+    }
+
+    /**
+     * The body block of the [declarationToBuild] that starts with the [convertedLeadingBodyStatements].
+     */
+    private val bodyBlockWithConvertedLeadingStatements: KtBlockExpression? =
+        if (convertedLeadingBodyStatements != null) (declarationToBuild as KtDeclaration).bodyBlock else null
+
+    override fun getConvertedLeadingStatements(block: KtBlockExpression): ConvertedLeadingStatements? {
+        return if (block === bodyBlockWithConvertedLeadingStatements) convertedLeadingBodyStatements else null
     }
 
     override fun bindFunctionTarget(target: FirFunctionTarget, function: FirFunction) {
