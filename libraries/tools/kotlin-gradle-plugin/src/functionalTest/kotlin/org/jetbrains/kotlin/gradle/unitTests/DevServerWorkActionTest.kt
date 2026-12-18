@@ -3,12 +3,28 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalWasmDsl::class)
+
 package org.jetbrains.kotlin.gradle.unitTests
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.gradle.api.Project
+import org.gradle.api.internal.project.ProjectInternal
+import org.gradle.testfixtures.ProjectBuilder
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.KotlinBrowserBundler
 import org.jetbrains.kotlin.gradle.targets.js.ir.DevServerWorkAction
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmDevServerTaskImpl
+import org.jetbrains.kotlin.gradle.targets.js.npm.tasks.KotlinImportMapGenerateTask
 import org.jetbrains.kotlin.gradle.util.assertLogContains
 import org.jetbrains.kotlin.gradle.util.assertLogDoesNotContain
+import org.jetbrains.kotlin.gradle.util.buildProject
+import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
+import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.withGradleLogCapture
+import org.jetbrains.kotlin.gradle.utils.getFile
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -19,7 +35,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /**
@@ -29,6 +45,12 @@ import kotlin.test.assertNull
  * so only Kotlin sources must be available from it - any other file there may contain secrets.
  *
  * Requests of other sites are refused by the `Host` header check, which prevents DNS rebinding.
+ *
+ * The npm root package directory is mounted under a URL prefix.
+ * This prefix must be exactly the URL path a browser requests for an npm dependency,
+ * and that path is defined by the development import map of [KotlinImportMapGenerateTask].
+ * The tests of a configured project generate a real import map and resolve its paths with [DevServerWorkAction],
+ * so the two sides can't diverge unnoticed.
  */
 class DevServerWorkActionTest {
 
@@ -47,6 +69,7 @@ class DevServerWorkActionTest {
                 "/src/wasmJsMain/kotlin/A.kt",
                 "/build/wasm/node_modules/foo/dist/foo.mjs",
                 "/build/wasm/node_modules/foo/package.json",
+                "/build/wasm/packages/app/node_modules/bar/index.mjs",
                 "/build/dist/../../src/wasmJsMain/kotlin/A.kt",
             ).associateWith { client.get(it) }
         }
@@ -67,6 +90,7 @@ class DevServerWorkActionTest {
         assertEquals(NPM_MODULE, servedNpmModule.body)
         assertEquals("application/javascript", servedNpmModule.contentType)
         assertEquals(NPM_PACKAGE_JSON, responses.getValue("/build/wasm/node_modules/foo/package.json").body)
+        assertEquals(NPM_MODULE, responses.getValue("/build/wasm/packages/app/node_modules/bar/index.mjs").body)
     }
 
     @Test
@@ -86,9 +110,11 @@ class DevServerWorkActionTest {
                 "/%2e%2e/outside.kt",
                 "/build/dist/../../../outside.kt",
                 "/build/wasmFoo/secret.js",
+                "/build/wasm",
                 "/build/wasm/package.json",
                 "/build/wasm/.npmrc",
                 "/build/wasm/packages/other/kotlin/other.mjs",
+                "/build/wasm/packages/app/package.json",
                 "/build/wasm/node_modules/../../../local.properties",
                 "//" + project.rootDir.resolve("local.properties").invariantSeparatorsPath.trimStart('/'),
             ).associateWith { client.get(it) }
@@ -114,6 +140,23 @@ class DevServerWorkActionTest {
                 project.servedDirectories(),
             )
         )
+    }
+
+    @Test
+    fun `refuses a URL prefix which a browser can't request`(
+        @TempDir
+        tempDir: File,
+    ) {
+        val project = project(tempDir)
+
+        assertFailsWith<IllegalArgumentException> {
+            DevServerWorkAction.servedDirectories(
+                project.contentDir,
+                project.npmRootPackageDir,
+                "../out/wasm",
+                project.rootDir,
+            )
+        }
     }
 
     @Test
@@ -149,10 +192,65 @@ class DevServerWorkActionTest {
     }
 
     @Test
-    fun `refuses requests without a usable Host header`() {
-        // such requests can't be sent with HttpClient, which always sets the header to the authority of the request URI
-        assertFalse(DevServerWorkAction.isHostAllowed(null, SERVER_HOST))
-        assertFalse(DevServerWorkAction.isHostAllowed("", SERVER_HOST))
+    fun `allows only local host names and IP literals in a Host header`() {
+        assertHostsAllowed(
+            serverHost = SERVER_HOST,
+            "localhost" to true,
+            "localhost:8080" to true,
+            "LOCALHOST:8080" to true,
+            "127.0.0.1" to true,
+            "127.0.0.1:8080" to true,
+            "192.168.1.10:8080" to true,
+            "[::1]" to true,
+            "[::1]:8080" to true,
+            "[fe80::1]:8080" to true,
+            // requests without a usable header can't be sent with HttpClient,
+            // which always sets it to the authority of the request URI
+            null to false,
+            "" to false,
+            " " to false,
+            ":8080" to false,
+            "evil.example" to false,
+            "evil.example:8080" to false,
+            "localhost.evil.example" to false,
+            "127.0.0.1.evil.example" to false,
+            // a malformed port
+            "localhost:" to false,
+            "localhost:abc" to false,
+            "localhost:80:80" to false,
+            "[::1]:abc" to false,
+            // not IPv4 literals
+            "1.2.3" to false,
+            "1.2.3.256" to false,
+            "1.2.3.4.5" to false,
+            // an IPv6 literal must be enclosed in brackets, and only it can be
+            "::1" to false,
+            "[::1" to false,
+            "[::1]junk" to false,
+            "[localhost]" to false,
+            "[127.0.0.1]" to false,
+        )
+    }
+
+    @Test
+    fun `allows the configured server host in a Host header`() {
+        assertHostsAllowed(
+            serverHost = "my.dev.box",
+            "my.dev.box" to true,
+            "my.dev.box:8080" to true,
+            "MY.DEV.BOX:8080" to true,
+            "localhost:8080" to true,
+            "other.dev.box:8080" to false,
+        )
+
+        // a server bound to all interfaces is still available only by an IP address or `localhost`
+        assertHostsAllowed(
+            serverHost = "0.0.0.0",
+            "0.0.0.0:8080" to true,
+            "192.168.1.10:8080" to true,
+            "localhost:8080" to true,
+            "my-laptop.local:8080" to false,
+        )
     }
 
     @Test
@@ -173,6 +271,171 @@ class DevServerWorkActionTest {
         loopbackLogs.assertLogDoesNotContain(NON_LOOPBACK_WARNING)
     }
 
+    @Test
+    fun `npm root package directory is mounted under its root relative path`() {
+        val project = wasmProject()
+
+        assertEquals("build/wasm", project.devServerTask().npmRootPackagePrefix.get())
+    }
+
+    @Test
+    fun `npm dependencies are served under the import map paths`() {
+        assertNpmDependencyIsServed(wasmProject())
+    }
+
+    @Test
+    fun `npm dependencies are served under the import map paths in a subproject`() {
+        val rootProject = buildProject(projectBuilder = { withName("root-project") })
+
+        assertNpmDependencyIsServed(
+            wasmProject(projectBuilder = { withParent(rootProject).withName("app") })
+        )
+    }
+
+    @Test
+    fun `npm dependencies are served under the import map paths when the build directory is outside the project`() {
+        assertNpmDependencyIsServed(
+            wasmProject(
+                preApplyCode = {
+                    layout.buildDirectory.set(projectDir.parentFile.resolve("out/${project.name}"))
+                }
+            )
+        )
+    }
+
+    @Test
+    fun `npm dependencies are served under the import map paths in a subproject with the build directory outside the project`() {
+        val rootProject = buildProject(projectBuilder = { withName("root-project") })
+
+        assertNpmDependencyIsServed(
+            wasmProject(
+                projectBuilder = { withParent(rootProject).withName("app") },
+                preApplyCode = {
+                    rootProject.layout.buildDirectory.set(rootProject.projectDir.parentFile.resolve("out/root-project"))
+                    layout.buildDirectory.set(projectDir.parentFile.resolve("out/${project.name}"))
+                }
+            )
+        )
+    }
+
+    /**
+     * Asserts that [DevServerWorkAction.isHostAllowed] of a server started on [serverHost]
+     * allows exactly those `Host` headers of [expectations] which are mapped to `true`.
+     */
+    private fun assertHostsAllowed(serverHost: String, vararg expectations: Pair<String?, Boolean>) {
+        val expected = expectations.toMap()
+
+        assertEquals(
+            expected,
+            expected.mapValues { (hostHeader, _) -> DevServerWorkAction.isHostAllowed(hostHeader, serverHost) },
+            "Allowed Host headers of the development server started on '$serverHost'",
+        )
+    }
+
+    /**
+     * Asserts that the development server of [project] serves an npm dependency
+     * at the path its development import map points to.
+     */
+    private fun assertNpmDependencyIsServed(project: ProjectInternal) {
+        val devServer = project.devServerTask()
+        val npmRootPackageDirectory = devServer.npmRootPackageDirectory.getFile()
+        val npmModuleFile = installNpmPackage(npmRootPackageDirectory)
+        val npmRootPackagePrefix = devServer.npmRootPackagePrefix.get()
+
+        val importMapPath = project.generateImportMap().getValue(NPM_PACKAGE_NAME)
+
+        val servedFile = DevServerWorkAction.resolveFile(
+            requestPathOf(importMapPath),
+            DevServerWorkAction.servedDirectories(
+                project.contentDirectory(),
+                npmRootPackageDirectory,
+                npmRootPackagePrefix,
+                project.rootDir,
+            ),
+        )
+
+        assertEquals(
+            npmModuleFile.normalize().absoluteFile,
+            servedFile?.normalize()?.absoluteFile,
+            "The import map refers to the npm dependency as '$importMapPath', " +
+                    "so the development server must serve it at '${requestPathOf(importMapPath)}', " +
+                    "but the npm root package directory is mounted at '$npmRootPackagePrefix'",
+        )
+    }
+
+    private fun wasmProject(
+        projectBuilder: ProjectBuilder.() -> Unit = {},
+        preApplyCode: Project.() -> Unit = {},
+    ): ProjectInternal = buildProjectWithMPP(projectBuilder, preApplyCode) {
+        kotlin {
+            wasmJs {
+                binaries.executable()
+                browser(KotlinBrowserBundler.NONE)
+            }
+        }
+    }.also { it.evaluate() }
+
+    private fun Project.devServerTask(): KotlinWasmDevServerTaskImpl =
+        tasks.withType(KotlinWasmDevServerTaskImpl::class.java).single()
+
+    /**
+     * Returns the directory the link task syncs the application into.
+     *
+     * It is not taken from [KotlinWasmDevServerTaskImpl.contentDirectory],
+     * because the output of a task can't be queried before the task has run.
+     */
+    private fun Project.contentDirectory(): File =
+        layout.buildDirectory.dir("compileSync/wasmJs/main/developmentExecutable/kotlin").get().asFile
+
+    /**
+     * Creates an npm package as if it had been installed by a package manager.
+     *
+     * Returns the file the package resolves to.
+     */
+    private fun installNpmPackage(npmRootPackageDirectory: File): File {
+        val packageDirectory = npmRootPackageDirectory.resolve("node_modules/$NPM_PACKAGE_NAME")
+        val moduleFile = packageDirectory.resolve(NPM_PACKAGE_MAIN)
+        moduleFile.parentFile.mkdirs()
+        moduleFile.writeText(NPM_MODULE)
+        packageDirectory.resolve("package.json")
+            .writeText("""{ "name": "$NPM_PACKAGE_NAME", "main": "$NPM_PACKAGE_MAIN" }""")
+
+        return moduleFile
+    }
+
+    /**
+     * Runs the development import map task and returns the generated module name to module path mapping.
+     */
+    private fun Project.generateImportMap(): Map<String, String> {
+        val importMapTask = tasks.withType(KotlinImportMapGenerateTask::class.java)
+            .single { it.name.endsWith(DEV_IMPORT_MAP_TASK_SUFFIX) }
+        importMapTask.importMapFile.getFile().parentFile.mkdirs()
+        importMapTask.generate()
+
+        val importMap = Json.parseToJsonElement(importMapTask.importMapFile.getFile().readText()).jsonObject
+        return importMap.getValue("imports").jsonObject
+            .mapValues { (_, modulePath) -> modulePath.jsonPrimitive.content }
+    }
+
+    /**
+     * Returns the path of the request a browser sends for the import map entry [modulePath].
+     *
+     * Import map entries are resolved as URLs against the page, so dot segments are removed,
+     * and `..` segments of an absolute path can't escape the root of the server.
+     */
+    private fun requestPathOf(modulePath: String): String {
+        val segments = ArrayDeque<String>()
+        modulePath.split('/').forEach { segment ->
+            when (segment) {
+                "", "." -> Unit
+                ".." -> segments.removeLastOrNull()
+                else -> segments.addLast(segment)
+            }
+        }
+
+        return segments.joinToString("/")
+    }
+
     private class DevServerProject(
         val contentDir: File,
         val npmRootPackageDir: File,
@@ -187,6 +450,10 @@ class DevServerWorkActionTest {
         )
     }
 
+    /**
+     * Creates the directories of a project in [tempDir] as if it had been built,
+     * without configuring a Gradle project.
+     */
     private fun project(tempDir: File): DevServerProject {
         val rootDir = tempDir.resolve("project")
 
@@ -204,6 +471,10 @@ class DevServerWorkActionTest {
         npmRootPackageDir.resolve(".npmrc").writeText("//registry.npmjs.org/:_authToken=hunter2")
         npmRootPackageDir.resolve("packages/other/kotlin").mkdirs()
         npmRootPackageDir.resolve("packages/other/kotlin/other.mjs").writeText(NPM_MODULE)
+        // a workspace with a dependency which is not hoisted to the root `node_modules`
+        npmRootPackageDir.resolve("packages/app/node_modules/bar").mkdirs()
+        npmRootPackageDir.resolve("packages/app/node_modules/bar/index.mjs").writeText(NPM_MODULE)
+        npmRootPackageDir.resolve("packages/app/package.json").writeText(NPM_PACKAGE_JSON)
         rootDir.resolve("build/wasmFoo").mkdirs()
         rootDir.resolve("build/wasmFoo/secret.js").writeText("not mounted")
 
@@ -285,6 +556,14 @@ class DevServerWorkActionTest {
         const val MAIN_SOURCE = "fun main() {\n    println(\"Hello, world\")\n}"
         const val NPM_MODULE = "export const value = 42;"
         const val NPM_PACKAGE_JSON = "{\"type\":\"module\"}"
+
+        const val NPM_PACKAGE_NAME = "foo"
+        const val NPM_PACKAGE_MAIN = "dist/foo.mjs"
+
+        /**
+         * Distinguishes the import map of the development server from the one of the production distribution.
+         */
+        const val DEV_IMPORT_MAP_TASK_SUFFIX = "Server"
 
         const val SERVER_HOST = "localhost"
 

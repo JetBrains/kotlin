@@ -14,11 +14,11 @@ import org.gradle.api.provider.Property
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.jetbrains.kotlin.gradle.utils.getFile
+import org.jetbrains.kotlin.gradle.utils.resolveInside
 import java.io.File
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.nio.file.InvalidPathException
 import java.nio.file.Path
 import kotlin.io.path.extension
 import kotlin.io.path.name
@@ -293,14 +293,14 @@ internal abstract class DevServerWorkAction : WorkAction<DevServerWorkAction.Dev
 
             private val normalizedPrefix = urlPrefix.trim('/')
 
-            /**
-             * A browser removes `..` segments from a request path, so a prefix with them can never be matched.
-             */
-            private val isPrefixValid = normalizedPrefix.split('/').none { it == ".." }
+            init {
+                // a browser removes `..` segments from a request path, so a prefix with them could never be matched
+                require(normalizedPrefix.split('/').none { it == ".." }) {
+                    "URL prefix '$urlPrefix' of '$directory' must not contain '..' segments"
+                }
+            }
 
             fun resolve(requestPath: String): File? {
-                if (!isPrefixValid) return null
-
                 val relativePath = when {
                     normalizedPrefix.isEmpty() -> requestPath
                     requestPath == normalizedPrefix -> ""
@@ -309,16 +309,15 @@ internal abstract class DevServerWorkAction : WorkAction<DevServerWorkAction.Dev
                 }
 
                 val resolved = try {
-                    rootPath.resolve(relativePath).normalize()
-                } catch (_: InvalidPathException) {
+                    rootPath.toFile().resolveInside(relativePath).normalize()
+                } catch (_: IllegalArgumentException) {
+                    // the path points outside of the directory, or is not a valid file path
                     return null
                 }
 
-                if (!resolved.startsWith(rootPath)) return null
-
-                return resolved.toFile()
+                return resolved
                     .takeIf { it.isFile }
-                    ?.takeIf { isServable(rootPath.relativize(resolved)) }
+                    ?.takeIf { isServable(rootPath.relativize(resolved.toPath())) }
             }
         }
     }

@@ -158,23 +158,6 @@ internal class NoBundleConfigurator(
             }
     }
 
-    /**
-     * Returns the URL prefix the development server must serve [directory] at.
-     *
-     * The development import map refers to npm dependencies by their path relative to the Gradle root directory,
-     * see [KotlinImportMapGenerateTask.rootDirectory] in [locateOrRegisterImportMapGenerateTask].
-     * A browser resolves such a path as a URL against the development server,
-     * which drops its leading `..` segments.
-     * They appear when [directory] is outside of the root directory,
-     * for example, when the build directory is moved out of the project.
-     */
-    private fun urlPrefixOf(directory: File, rootDirectory: File): String =
-        directory.relativeTo(rootDirectory)
-            .invariantSeparatorsPath
-            .split('/')
-            .dropWhile { it == ".." }
-            .joinToString("/")
-
     override fun configureBuild(body: Action<KotlinWasmDevServer>) {
         // Dev server doesn't produce build artifacts
     }
@@ -183,3 +166,20 @@ internal class NoBundleConfigurator(
         runTaskConfigurations.add(body)
     }
 }
+
+/**
+ * Returns the URL prefix the development server must serve [directory] at.
+ *
+ * The development import map refers to npm dependencies by their path relative to the Gradle root directory,
+ * see [KotlinImportMapGenerateTask.rootDirectory] in [locateOrRegisterImportMapGenerateTask].
+ * A browser resolves such a path as a URL against the development server,
+ * which drops its leading `..` segments.
+ * They appear when [directory] is outside of the root directory,
+ * for example, when the build directory is moved out of the project.
+ */
+private fun urlPrefixOf(directory: File, rootDirectory: File): String =
+    directory.relativeTo(rootDirectory)
+        .invariantSeparatorsPath
+        .split('/')
+        .dropWhile { it == ".." }
+        .joinToString("/")
