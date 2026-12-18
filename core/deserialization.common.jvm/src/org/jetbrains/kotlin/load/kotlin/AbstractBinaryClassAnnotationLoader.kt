@@ -113,12 +113,12 @@ abstract class AbstractBinaryClassAnnotationLoader<A : Any, S : AbstractBinaryCl
             )
         }
 
-        val fieldSignature =
-            getPropertySignature(proto, container.nameResolver, container.typeTable, field = true) ?: return emptyList()
-
-        // TODO: check delegate presence in some other way
-        val isDelegated = JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX in fieldSignature.signature
-        if (isDelegated != (element == PropertyRelatedElement.DELEGATE_FIELD)) return emptyList()
+        val fieldSignature = getPropertyFieldSignature(
+            proto = proto,
+            nameResolver = container.nameResolver,
+            typeTable = container.typeTable,
+            delegateField = element == PropertyRelatedElement.DELEGATE_FIELD,
+        ) ?: return emptyList()
 
         return findClassAndLoadMemberAnnotations(
             container, fieldSignature, property = true, field = true, isConst = isConst,
@@ -397,6 +397,19 @@ class AnnotationsContainerWithConstants<out A, out C>(
     val propertyConstants: Map<MemberSignature, C>,
     val annotationParametersDefaultValues: Map<MemberSignature, C>
 ) : AbstractBinaryClassAnnotationLoader.AnnotationsContainer<A>()
+
+fun getPropertyFieldSignature(
+    proto: ProtoBuf.Property,
+    nameResolver: NameResolver,
+    typeTable: TypeTable,
+    delegateField: Boolean,
+): MemberSignature? {
+    val fieldSignature = getPropertySignature(proto, nameResolver, typeTable, field = true) ?: return null
+
+    // TODO: check delegate presence in some other way
+    val isDelegated = JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX in fieldSignature.signature
+    return fieldSignature.takeIf { isDelegated == delegateField }
+}
 
 fun getPropertySignature(
     proto: ProtoBuf.Property,
