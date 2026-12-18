@@ -1,0 +1,14 @@
+Module: lib
+Module: main
+public final class foo/Kotlin : java/lang/Object {
+    public void <init>()
+
+    public final bar.Box annotatedRaw()
+      @Lbar/Anno;([value="raw"]) : METHOD_RETURN, null
+
+    ()Lbar/Box<Ljava/lang/Integer;>;
+    public final bar.Box parameterized()
+      @Lbar/Anno;([value="argument"]) : METHOD_RETURN, 0;
+
+    public final bar.Box raw()
+}

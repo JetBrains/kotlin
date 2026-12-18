@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.fir.backend.jvm
 
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.functions.BuiltInFunctionArity
-import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.builtins.jvm.JavaToKotlinClassMap
 import org.jetbrains.kotlin.codegen.signature.JvmSignatureWriter
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -184,8 +183,7 @@ class FirJvmTypeMapper(override val session: FirSession) : FirSessionComponent, 
             val parameters = classifier?.typeParameters.orEmpty().map { it.symbol }
             val arguments = type.arguments
 
-            if ((defaultType.functionTypeKind(session).let { it == FunctionTypeKind.Function || it == FunctionTypeKind.SuspendFunction } &&
-                        (arguments.size > BuiltInFunctionArity.BIG_ARITY)) ||
+            if ((defaultType.isBasicFunctionType(session) && arguments.size > BuiltInFunctionArity.BIG_ARITY) ||
                 defaultType.isReflectFunctionType(session)
             ) {
                 writeGenericArguments(sw, listOf(arguments.last()), listOf(parameters.last()), mode)
@@ -276,7 +274,12 @@ class ConeTypeSystemCommonBackendContextForTypeMapping(
 
     override fun RigidTypeMarker.isSuspendFunction(): Boolean {
         require(this is ConeRigidType)
-        return isSuspendOrKSuspendFunctionType(session)
+        return isBasicSuspendFunctionType(session)
+    }
+
+    override fun RigidTypeMarker.isKSuspendFunction(): Boolean {
+        require(this is ConeRigidType)
+        return isKSuspendFunctionType(session)
     }
 
     override fun RigidTypeMarker.isKClass(): Boolean {

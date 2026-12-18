@@ -7,26 +7,20 @@ package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.getExplicitContainerClassOrNull
+import org.jetbrains.kotlin.backend.jvm.packRepeatedAnnotations
+import org.jetbrains.kotlin.backend.jvm.saveContainerConstructor
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationBase
 import org.jetbrains.kotlin.ir.declarations.IrFile
-import org.jetbrains.kotlin.ir.expressions.IrAnnotation
-import org.jetbrains.kotlin.ir.expressions.IrClassReference
-import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrVarargImpl
-import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
-import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
-import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
-import org.jetbrains.kotlin.name.Name
 
 /**
  * Encloses repeated annotations in a container annotation, generating a container class if needed.
@@ -59,75 +53,30 @@ internal class RepeatedAnnotationLowering(private val context: JvmBackendContext
     }
 
     override fun visitFile(declaration: IrFile) {
-        declaration.annotations = transformAnnotations(declaration.annotations)
+        declaration.annotations = context.packRepeatedAnnotations(declaration.annotations)
         super.visitFile(declaration)
     }
 
     override fun visitDeclaration(declaration: IrDeclarationBase) {
-        declaration.annotations = transformAnnotations(declaration.annotations)
+        declaration.annotations = context.packRepeatedAnnotations(declaration.annotations)
         super.visitDeclaration(declaration)
     }
 
     override fun visitClass(declaration: IrClass) {
-        if (declaration.kind == ClassKind.ANNOTATION_CLASS &&
-            declaration.hasAnnotation(StandardNames.FqNames.repeatable) &&
-            !declaration.hasAnnotation(JvmAnnotationNames.REPEATABLE_ANNOTATION)
-        ) {
-            declaration.declarations.add(context.cachedDeclarations.getRepeatedAnnotationSyntheticContainer(declaration))
+        if (declaration.kind == ClassKind.ANNOTATION_CLASS) {
+            val jvmRepeatable = declaration.getAnnotation(JvmAnnotationNames.REPEATABLE_ANNOTATION)
+            if (jvmRepeatable != null) {
+                // Capture the container constructor while it still exists. Malformed containers will be reported later at codegen,
+                // and only if the annotation is actually repeated.
+                getExplicitContainerClassOrNull(jvmRepeatable)
+                    ?.takeIf { it.primaryConstructor != null }
+                    ?.let(declaration::saveContainerConstructor)
+            } else if (declaration.hasAnnotation(StandardNames.FqNames.repeatable)) {
+                val containerClass = context.cachedDeclarations.getRepeatedAnnotationSyntheticContainer(declaration)
+                declaration.declarations.add(containerClass)
+                declaration.saveContainerConstructor(containerClass)
+            }
         }
         super.visitClass(declaration)
-    }
-
-    private fun transformAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation> {
-        if (!context.state.classBuilderMode.generateBodies) return annotations
-        if (annotations.size < 2) return annotations
-
-        val annotationsByClass = annotations.groupByTo(mutableMapOf()) { it.classSymbol.owner }
-        if (annotationsByClass.values.none { it.size > 1 }) return annotations
-
-        val result = mutableListOf<IrAnnotation>()
-        for (annotation in annotations) {
-            val annotationClass = annotation.classSymbol.owner
-            val grouped = annotationsByClass.remove(annotationClass) ?: continue
-            if (grouped.size < 2) {
-                result.add(grouped.single())
-                continue
-            }
-
-            val containerClass = getOrCreateContainerClass(annotationClass)
-            result.add(wrapAnnotationEntriesInContainer(annotationClass, containerClass, grouped))
-        }
-        return result
-    }
-
-    private fun getOrCreateContainerClass(annotationClass: IrClass): IrClass {
-        val metaAnnotations = annotationClass.annotations
-        val jvmRepeatable = metaAnnotations.find { it.isAnnotation(JvmAnnotationNames.REPEATABLE_ANNOTATION) }
-        return if (jvmRepeatable != null) {
-            val containerClassReference = jvmRepeatable.argumentMapping[Name.identifier("value")]
-            require(containerClassReference is IrClassReference) {
-                "Repeatable annotation container value must be a class reference: $annotationClass"
-            }
-            (containerClassReference.symbol as? IrClassSymbol)?.owner
-                ?: error("Repeatable annotation container must be a class: $annotationClass")
-        } else {
-            context.cachedDeclarations.getRepeatedAnnotationSyntheticContainer(annotationClass)
-        }
-    }
-
-    private fun wrapAnnotationEntriesInContainer(
-        annotationClass: IrClass,
-        containerClass: IrClass,
-        entries: List<IrAnnotation>,
-    ): IrAnnotation {
-        val annotationType = annotationClass.typeWith()
-        return IrAnnotationImpl.fromSymbolOwner(containerClass.defaultType, containerClass.primaryConstructor!!.symbol).apply {
-            arguments[0] = IrVarargImpl(
-                UNDEFINED_OFFSET, UNDEFINED_OFFSET,
-                context.irBuiltIns.arrayClass.typeWith(annotationType),
-                annotationType,
-                entries
-            )
-        }
     }
 }
