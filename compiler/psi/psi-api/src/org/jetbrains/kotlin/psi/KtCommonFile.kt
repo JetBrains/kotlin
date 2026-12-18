@@ -11,6 +11,7 @@ import com.intellij.extapi.psi.PsiFileBase
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.psi.*
+import com.intellij.psi.stubs.PsiFileStub
 import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
@@ -283,8 +284,23 @@ open class KtCommonFile(viewProvider: FileViewProvider, val isCompiled: Boolean)
         }?.alias
     }
 
-    override fun getStub(): KotlinFileStub? = super.getStub()?.let { it as KotlinFileStub }
+    override fun getStub(): PsiFileStub<KtFile>? = super.getStub()?.let { it as KotlinFileStub }
 
+    /**
+     * The same stub as [getStub].
+     */
+    @KtImplementationDetail
+    val kotlinStub: KotlinFileStub?
+        get() = stub as KotlinFileStub?
+
+    /**
+     * Keeps the binary signature of the former covariant override of [getStub] for already compiled callers.
+     */
+    @Deprecated(message = "Use 'org.jetbrains.kotlin.psi.KtCommonFile.getStub' instead", level = DeprecationLevel.HIDDEN)
+    @JvmName("getStub")
+    fun getKotlinFileStub(): KotlinFileStub? = kotlinStub
+
+    @KtImplementationDetail
     protected open val greenStub: KotlinFileStub?
         get() = stubTreeOrFileElement.first?.root?.let { it as KotlinFileStub }
 

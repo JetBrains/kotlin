@@ -1385,10 +1385,10 @@ open class PsiRawFirBuilder(
             if (hasInnerModifier()) dispatchReceiverForInnerClassConstructor() else null
 
         override fun visitKtFile(file: KtFile, data: FirElement?): FirElement {
-            @OptIn(KtIdeApi::class)
+            @OptIn(KtIdeApi::class, KtImplementationDetail::class)
             context.packageFqName = when (mode) {
                 BodyBuildingMode.NORMAL -> file.properPackageFqName
-                BodyBuildingMode.LAZY_BODIES -> file.stub?.getPackageFqName() ?: file.properPackageFqName
+                BodyBuildingMode.LAZY_BODIES -> file.kotlinStub?.getPackageFqName() ?: file.properPackageFqName
             }
 
             val sourceElement = file.toFirSourceElement()
