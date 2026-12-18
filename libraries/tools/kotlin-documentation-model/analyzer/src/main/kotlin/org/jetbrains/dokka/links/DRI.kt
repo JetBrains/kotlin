@@ -109,54 +109,6 @@ internal data class Callable(
 
     }
 
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        name: String,
-        receiver: TypeReference? = null,
-        params: List<TypeReference>
-    ) : this(name, receiver, params, emptyList())
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        name: String = this.name,
-        receiver: TypeReference? = this.receiver,
-        params: List<TypeReference> = this.params
-    ): Callable = Callable(name, receiver, params)
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        name: String,
-        receiver: TypeReference? = null,
-        params: List<TypeReference>,
-        contextParameters: List<TypeReference>,
-    ) : this(name, receiver, params, contextParameters)
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        name: String = this.name,
-        receiver: TypeReference? = this.receiver,
-        params: List<TypeReference> = this.params,
-        contextParameters: List<TypeReference>
-    ): Callable = Callable(name, receiver, params, contextParameters)
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        name: String,
-        receiver: TypeReference? = null,
-        params: List<TypeReference>,
-        contextParameters: List<TypeReference>,
-        isProperty: Boolean,
-    ) : this(name, receiver, params, contextParameters, isProperty, isCompanion = false)
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        name: String = this.name,
-        receiver: TypeReference? = this.receiver,
-        params: List<TypeReference> = this.params,
-        contextParameters: List<TypeReference>,
-        isProperty: Boolean,
-    ): Callable = Callable(name, receiver, params, contextParameters, isProperty, isCompanion = false)
-
     fun signature(): String {
         /**
          * Compatibility with [signature] without context parameters must be preserved,
@@ -190,17 +142,6 @@ internal data class TypeParam(
     val bounds: List<TypeReference>,
     val name: String,
 ) : TypeReference() {
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    constructor(
-        bounds: List<TypeReference>,
-    ) : this(bounds, "")
-
-
-    @Deprecated("Binary compatibility", level = DeprecationLevel.HIDDEN)
-    fun copy(
-        bounds: List<TypeReference>
-    ): TypeParam = copy(bounds = bounds, name = name)
 
     /**
      * Custom `toString` with no `name` parameter to keep compatibility of
