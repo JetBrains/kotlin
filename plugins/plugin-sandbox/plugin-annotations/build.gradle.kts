@@ -1,7 +1,5 @@
 @file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
 
-import org.gradle.kotlin.dsl.support.serviceOf
-
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -9,18 +7,13 @@ plugins {
     id("binaryen-configuration")
 }
 
-val buildFeatures = serviceOf<BuildFeatures>()
 kotlin {
     jvm()
     js {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            binaries.executable()
-        }
+        binaries.executable()
     }
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            binaries.executable()
-        }
+        binaries.executable()
     }
 
     if (kotlinBuildProperties.isInIdeaSync.get()) {

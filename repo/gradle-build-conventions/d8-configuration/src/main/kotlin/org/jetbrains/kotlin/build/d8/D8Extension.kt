@@ -7,6 +7,7 @@
 
 package org.jetbrains.kotlin.build.d8
 
+import addLazyStringSystemProperty
 import kotlinBuildProperties
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
@@ -31,14 +32,7 @@ abstract class D8Extension(
             dependsOn(project.d8SetupTaskProvider)
         }
 
-        val v8ExecutablePath = v8ExecutablePath
-
-        inputs.property("propertyName", "javascript.engine.path.V8")
-        inputs.property("destinationPath", v8ExecutablePath)
-
-        doFirst {
-            systemProperty("javascript.engine.path.V8", v8ExecutablePath.get())
-        }
+        addLazyStringSystemProperty(v8ExecutablePath, "javascript.engine.path.V8")
     }
 
 }

@@ -1,5 +1,4 @@
 import com.github.gradle.node.npm.task.NpmTask
-import org.gradle.kotlin.dsl.support.serviceOf
 import org.gradle.internal.os.OperatingSystem
 import org.jetbrains.kotlin.testFederation.Domain.CommonBackend
 import org.jetbrains.kotlin.testFederation.testFederation
@@ -334,19 +333,16 @@ projectTests {
             enableGroupingTestEngine = true,
             maxHeapSize = testMaxHeapSizeLarge,
         ) {
-            val buildFeatures = project.serviceOf<BuildFeatures>()
-            if (!buildFeatures.isolatedProjects.active.get()) {
-                with(d8KotlinBuild) {
-                    setupV8()
-                }
-                with(wasmNodeJsKotlinBuild) {
-                    setupNodeJs(nodejsVersion)
-                    dependsOn(":js:js.tests:npmInstall")
-                }
-                // it is necessary for TypeScript tests
-                with(nodeJsKotlinBuild) {
-                    setupNodeJs(nodejsVersion)
-                }
+            with(d8KotlinBuild) {
+                setupV8()
+            }
+            with(wasmNodeJsKotlinBuild) {
+                setupNodeJs(nodejsVersion)
+                dependsOn(":js:js.tests:npmInstall")
+            }
+            // it is necessary for TypeScript tests
+            with(nodeJsKotlinBuild) {
+                setupNodeJs(nodejsVersion)
             }
             with(wasmtimeKotlinBuild) {
                 setupWasmtime()
