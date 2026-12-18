@@ -10,6 +10,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.tree.IFileElementType
 import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.parsing.KotlinParser
+import org.jetbrains.kotlin.parsing.parseAndReport
 
 internal object KtFileElementType : IFileElementType(KtFileElementType.NAME, KotlinLanguage.INSTANCE) {
     const val NAME: String = "kotlin.FILE"
@@ -18,6 +19,7 @@ internal object KtFileElementType : IFileElementType(KtFileElementType.NAME, Kot
         val project = psi.project
         val languageForParser = getLanguageForParser(psi)
         val builder = PsiBuilderFactory.getInstance().createBuilder(project, chameleon, null, languageForParser, chameleon.chars)
-        return KotlinParser.parse(builder, psi.containingFile).firstChildNode
+        val file = psi.containingFile
+        return parseAndReport(builder, languageForParser) { KotlinParser.parse(it, file) }.firstChildNode
     }
 }

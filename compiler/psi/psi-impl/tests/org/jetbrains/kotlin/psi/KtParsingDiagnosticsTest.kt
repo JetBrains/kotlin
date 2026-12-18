@@ -42,7 +42,14 @@ class KtParsingDiagnosticsTest : KotlinTestWithEnvironment() {
             KtPsiFactory(project).createFile("test.kt", text)
         }
 
-        assertEquals(emptyList<String>(), reportedParses)
+        val expectedParses = listOf(
+            text,
+            "/** See [Foo]. */",
+            "[Foo]",
+            "{\n    bar()\n}",
+            "{ baz() }",
+        )
+        assertEquals(expectedParses, reportedParses)
     }
 
     @Test
@@ -51,7 +58,7 @@ class KtParsingDiagnosticsTest : KotlinTestWithEnvironment() {
             KtExpressionCodeFragment(project, "fragment.kt", "foo()", imports = null, context = null)
         }
 
-        assertEquals(emptyList<String>(), reportedParses)
+        assertEquals(listOf("foo()"), reportedParses)
     }
 
     @Test
@@ -60,7 +67,7 @@ class KtParsingDiagnosticsTest : KotlinTestWithEnvironment() {
             KtBlockCodeFragment(project, "fragment.kt", "foo()", imports = null, context = null)
         }
 
-        assertEquals(emptyList<String>(), reportedParses)
+        assertEquals(listOf("foo()"), reportedParses)
     }
 
     @Test
@@ -69,7 +76,7 @@ class KtParsingDiagnosticsTest : KotlinTestWithEnvironment() {
             KtTypeCodeFragment(project, "fragment.kt", "List<String>", context = null)
         }
 
-        assertEquals(emptyList<String>(), reportedParses)
+        assertEquals(listOf("List<String>"), reportedParses)
     }
 
     /**

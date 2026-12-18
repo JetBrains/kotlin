@@ -23,6 +23,8 @@ import com.intellij.lang.PsiParser
 import com.intellij.psi.tree.IElementType
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.parsing.parseAndReport
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 
 /**
  * Parses the contents of a Markdown link in KDoc. Uses the standard Kotlin lexer.
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.lexer.KtTokens
 class KDocLinkParser : PsiParser {
     companion object {
         @JvmStatic
+        @OptIn(KtImplementationDetail::class)
         fun parseMarkdownLink(root: IElementType, chameleon: ASTNode): ASTNode {
             val parentElement = chameleon.treeParent.psi
             val project = parentElement.project
@@ -42,7 +45,7 @@ class KDocLinkParser : PsiParser {
             )
             val parser = KDocLinkParser()
 
-            return parser.parse(root, builder).firstChildNode
+            return parseAndReport(builder, root.language) { parser.parse(root, it) }.firstChildNode
         }
     }
 

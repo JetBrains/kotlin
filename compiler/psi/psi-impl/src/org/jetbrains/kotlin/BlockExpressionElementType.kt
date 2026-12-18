@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.parsing.KotlinParser
+import org.jetbrains.kotlin.parsing.parseAndReport
 import org.jetbrains.kotlin.psi.KtBlockExpression
 
 class BlockExpressionElementType : IErrorCounterReparseableElementType("BLOCK", KotlinLanguage.INSTANCE), ICompositeElementType {
@@ -39,7 +40,7 @@ class BlockExpressionElementType : IErrorCounterReparseableElementType("BLOCK", 
             project, chameleon, null, KotlinLanguage.INSTANCE, chameleon.chars
         )
 
-        return KotlinParser.parseBlockExpression(builder).firstChildNode
+        return parseAndReport(builder, KotlinLanguage.INSTANCE, KotlinParser::parseBlockExpression).firstChildNode
     }
 
     companion object {

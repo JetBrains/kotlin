@@ -31,6 +31,7 @@ import org.jetbrains.kotlin.idea.KotlinLanguage;
 import org.jetbrains.kotlin.lexer.KotlinLexer;
 import org.jetbrains.kotlin.lexer.KtTokens;
 import org.jetbrains.kotlin.parsing.KotlinParser;
+import org.jetbrains.kotlin.parsing.KotlinParsingDiagnostics;
 import org.jetbrains.kotlin.psi.KtFunctionLiteral;
 import org.jetbrains.kotlin.psi.KtLambdaExpression;
 import org.jetbrains.kotlin.psi.KtParameterList;
@@ -45,7 +46,8 @@ public class LambdaExpressionElementType extends IErrorCounterReparseableElement
         Project project = chameleon.getPsi().getProject();
         PsiBuilder builder = PsiBuilderFactory.getInstance().createBuilder(
                 project, chameleon, null, KotlinLanguage.INSTANCE, chameleon.getChars());
-        return KotlinParser.parseLambdaExpression(builder).getFirstChildNode();
+        return KotlinParsingDiagnostics.parseAndReport(builder, KotlinLanguage.INSTANCE, KotlinParser::parseLambdaExpression)
+                .getFirstChildNode();
     }
 
     @Override

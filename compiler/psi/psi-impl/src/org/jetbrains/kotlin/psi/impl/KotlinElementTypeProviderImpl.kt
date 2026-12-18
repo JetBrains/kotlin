@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.kdoc.lexer.KDocLexer
 import org.jetbrains.kotlin.kdoc.parser.KDocLinkParser
 import org.jetbrains.kotlin.kdoc.parser.KDocParser
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocImpl
+import org.jetbrains.kotlin.parsing.parseAndReport
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.stubs.elements.KtFileElementType
 import org.jetbrains.kotlin.psi.stubs.elements.KtStubElementTypes
@@ -321,7 +322,7 @@ internal object KotlinElementTypeProviderImpl : KotlinElementTypeProvider {
                 val project = parentElement.project
                 val builder = PsiBuilderFactory.getInstance().createBuilder(project, chameleon, KDocLexer(), language, chameleon.text)
                 val parser = KDocParser()
-                return parser.parse(this, builder).firstChildNode
+                return parseAndReport(builder, language) { parser.parse(this, it) }.firstChildNode
             }
 
             override fun createNode(text: CharSequence?): ASTNode {
