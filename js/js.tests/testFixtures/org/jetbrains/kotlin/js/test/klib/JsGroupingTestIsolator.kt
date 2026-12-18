@@ -317,9 +317,12 @@ class JsGroupingTestIsolator(
 
         /**
          * What the backend generates properly only for the module it links as the main one, which is the launcher in
-         * a grouped batch: a top-level `main` function, and the associated objects of a class.
+         * a grouped batch: a top-level `main` function, the associated objects of a class, and the registration of
+         * the `kotlin.test` tests with the test framework (see `generateJsTests`).
          */
-        private val MAIN_MODULE_ONLY_FEATURES_REGEX = Regex("""(?m)^\s*(?:suspend\s+)?fun\s+main\s*\(|\bAssociatedObjectKey\b|\bfindAssociatedObject\b""")
+        private val MAIN_MODULE_ONLY_FEATURES_REGEX = Regex(
+            """(?m)^\s*(?:suspend\s+)?fun\s+main\s*\(|\bAssociatedObjectKey\b|\bfindAssociatedObject\b|@(?:kotlin\.test\.)?(?:Test|BeforeTest|AfterTest)\b"""
+        )
 
         /**
          * Declarations and code that reach outside the package of the test: exported or explicitly named declarations

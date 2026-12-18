@@ -71,6 +71,7 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
             "associatedObject", Grouping.ISOLATED,
             "annotation class Key(val kClass: kotlin.reflect.KClass<*>) // AssociatedObjectKey\n$BOX",
         ),
+        Case("kotlinTestAnnotation", Grouping.ISOLATED, "import kotlin.test.Test\n\nclass A {\n    @Test\n    fun foo() {}\n}\n$BOX"),
         Case("keptPackage", Grouping.ISOLATED, "package helpers\n\n$BOX"),
         Case(
             "ownPackageInString", Grouping.ISOLATED,
