@@ -21,6 +21,10 @@ plugins {
     id("jvm-toolchains-convention")
 }
 
+if (project.path in CompilerModules.projectsDependingOnStableStdlib) {
+    pluginManager.apply("ide-plugin-dependency-validation-convention")
+}
+
 // Common Group and version
 val kotlinVersion: String = project.kotlinBuildProperties.kotlinVersion.get()
 group = "org.jetbrains.kotlin"
