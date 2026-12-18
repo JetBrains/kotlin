@@ -244,6 +244,56 @@ KaNamedFunctionSymbol:
   javaMethodName: typeArgument
   importableFqName: null
 
+KaNamedFunctionSymbol:
+  anchorPsi: null
+  annotations: [
+    test/DeclAnno(b = 255u, i = 4294967295u, l = 18446744073709551615uL, s = 65535u)
+      psi: null
+  ]
+  callableId: test/MyInterface.declAnnotated
+  contextParameters: []
+  contractEffects: []
+  hasStableParameterNames: true
+  isActual: false
+  isBuiltinFunctionInvoke: false
+  isCompanion: false
+  isExpect: false
+  isExtension: false
+  isExternal: false
+  isInfix: false
+  isInline: false
+  isOperator: false
+  isOverride: false
+  isStatic: false
+  isSuspend: false
+  isTailRec: false
+  location: CLASS
+  modality: ABSTRACT
+  name: declAnnotated
+  origin: LIBRARY
+  psi: null
+  realPsi: null
+  receiverParameter: null
+  returnType: KaUsualClassType:
+    annotations: []
+    typeArguments: []
+    type: kotlin/Unit
+  typeParameters: []
+  valueParameters: []
+  visibility: PUBLIC
+  getDispatchReceiver(): KaUsualClassType:
+    annotations: []
+    typeArguments: []
+    type: test/MyInterface
+  getContainingFileSymbol: null
+  getContainingJvmClassName: test.MyInterface
+  canBeOperator: false
+  getContainingModule: KaLibraryModule "Library lib"
+  deprecation: null
+  returnValueStatus: Unspecified
+  javaMethodName: declAnnotated
+  importableFqName: null
+
 KaKotlinPropertySymbol:
   anchorPsi: null
   annotations: []

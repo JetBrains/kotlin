@@ -2,6 +2,48 @@
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available
 
+  public final class Declarations @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL) public constructor(@Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL) constructorProperty: kotlin.Int) {
+      @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      public final val constructorProperty: kotlin.Int /* compiled code */
+
+      @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      public final val property: kotlin.Int /* compiled code */
+
+      @field:Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      public final val field: kotlin.Int /* compiled code */
+
+      @delegate:Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      public final val delegated: kotlin.Int by COMPILED_CODE
+          public final get() { /* compiled code */ }
+
+      public final var accessors: kotlin.Int /* compiled code */
+          @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+          public final get
+          @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+          public final set
+
+      @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      public final fun function(@Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL) parameter: kotlin.Int): kotlin.Unit { /* compiled code */ }
+
+      public final fun @receiver:Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL) kotlin.Int.extension(): kotlin.Unit { /* compiled code */ }
+
+      context(@Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL) contextParameter: kotlin.String)
+      public final fun withContextParameter(): kotlin.Unit { /* compiled code */ }
+  }
+
+1_.knm:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
+  public final enum class EnumEntries private constructor() : kotlin.Enum<EnumEntries> {
+      @Unsigned(ub = 255u, us = 65535u, ui = 4294967295u, ul = 18446744073709551615uL)
+      ENTRY;
+  }
+
+2_.knm:
+  // IntelliJ API Decompiler stub source generated from a class file
+  // Implementation of methods is not available
+
   public final annotation class Unsigned public constructor(
       public final val ub: kotlin.UByte,
 
@@ -13,7 +55,7 @@
   ) : kotlin.Annotation {
   }
 
-1_.knm:
+3_.knm:
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available
 
@@ -21,7 +63,7 @@
   public final class WithMaxValues public constructor() {
   }
 
-2_.knm:
+4_.knm:
   // IntelliJ API Decompiler stub source generated from a class file
   // Implementation of methods is not available
 

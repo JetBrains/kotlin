@@ -1,3 +1,250 @@
+Declarations.kt:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/Declarations, fqName=Declarations, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=Declarations, superNames=[]]
+      PRIMARY_CONSTRUCTOR[fqName=null, hasBody=false, hasNoExpressionBody=true, isDelegatedCallToThis=false, isExplicitDelegationCall=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=Declarations]
+        MODIFIER_LIST[]
+          ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+            CONSTRUCTOR_CALLEE
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Unsigned]
+            VALUE_ARGUMENT_LIST
+              VALUE_ARGUMENT[isSpread=false]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+              VALUE_ARGUMENT[isSpread=false]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+              VALUE_ARGUMENT[isSpread=false]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+              VALUE_ARGUMENT[isSpread=false]
+                INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+        VALUE_PARAMETER_LIST
+          VALUE_PARAMETER[fqName=Declarations.constructorProperty, hasDefaultValue=false, hasValOrVar=true, isMutable=false, name=constructorProperty]
+            MODIFIER_LIST[]
+              ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Unsigned]
+                VALUE_ARGUMENT_LIST
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+            TYPE_REFERENCE
+              USER_TYPE
+                REFERENCE_EXPRESSION[referencedName=Int]
+      CLASS_BODY
+        FUNCTION[fqName=Declarations.function, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=function]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Unsigned]
+              VALUE_ARGUMENT_LIST
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+          VALUE_PARAMETER_LIST
+            VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=parameter]
+              MODIFIER_LIST[]
+                ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                  CONSTRUCTOR_CALLEE
+                    TYPE_REFERENCE
+                      USER_TYPE
+                        REFERENCE_EXPRESSION[referencedName=Unsigned]
+                  VALUE_ARGUMENT_LIST
+                    VALUE_ARGUMENT[isSpread=false]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                    VALUE_ARGUMENT[isSpread=false]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                    VALUE_ARGUMENT[isSpread=false]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                    VALUE_ARGUMENT[isSpread=false]
+                      INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+              TYPE_REFERENCE
+                USER_TYPE
+                  REFERENCE_EXPRESSION[referencedName=Int]
+        FUNCTION[fqName=Declarations.extension, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=true, isTopLevel=false, mayHaveContract=false, name=extension]
+          TYPE_REFERENCE
+            MODIFIER_LIST[]
+              ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                ANNOTATION_TARGET[useSiteTarget=RECEIVER]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Unsigned]
+                VALUE_ARGUMENT_LIST
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+          VALUE_PARAMETER_LIST
+        FUNCTION[fqName=Declarations.withContextParameter, hasBody=true, hasNoExpressionBody=true, hasTypeParameterListBeforeFunctionName=false, isExtension=false, isTopLevel=false, mayHaveContract=false, name=withContextParameter]
+          MODIFIER_LIST[]
+            CONTEXT_PARAMETER_LIST
+              VALUE_PARAMETER[fqName=null, hasDefaultValue=false, hasValOrVar=false, isMutable=false, name=contextParameter]
+                MODIFIER_LIST[]
+                  ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                    CONSTRUCTOR_CALLEE
+                      TYPE_REFERENCE
+                        USER_TYPE
+                          REFERENCE_EXPRESSION[referencedName=Unsigned]
+                    VALUE_ARGUMENT_LIST
+                      VALUE_ARGUMENT[isSpread=false]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                      VALUE_ARGUMENT[isSpread=false]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                      VALUE_ARGUMENT[isSpread=false]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                      VALUE_ARGUMENT[isSpread=false]
+                        INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=String]
+          VALUE_PARAMETER_LIST
+        PROPERTY[fqName=Declarations.property, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=property]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Unsigned]
+              VALUE_ARGUMENT_LIST
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
+        PROPERTY[fqName=Declarations.field, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=field]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+              ANNOTATION_TARGET[useSiteTarget=FIELD]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Unsigned]
+              VALUE_ARGUMENT_LIST
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
+        PROPERTY[fqName=Declarations.delegated, hasBackingField=null, hasDelegate=true, hasDelegateExpression=true, hasInitializer=false, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=false, name=delegated]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+              ANNOTATION_TARGET[useSiteTarget=PROPERTY_DELEGATE_FIELD]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Unsigned]
+              VALUE_ARGUMENT_LIST
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+        PROPERTY[fqName=Declarations.accessors, hasBackingField=null, hasDelegate=false, hasDelegateExpression=false, hasInitializer=true, hasReturnTypeRef=true, isExtension=false, isTopLevel=false, isVar=true, name=accessors]
+          TYPE_REFERENCE
+            USER_TYPE
+              REFERENCE_EXPRESSION[referencedName=Int]
+          INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=0]
+          PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=true, mayHaveContract=false]
+            MODIFIER_LIST[]
+              ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Unsigned]
+                VALUE_ARGUMENT_LIST
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+          PROPERTY_ACCESSOR[hasBody=false, hasNoExpressionBody=true, isGetter=false, mayHaveContract=false]
+            MODIFIER_LIST[]
+              ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+                CONSTRUCTOR_CALLEE
+                  TYPE_REFERENCE
+                    USER_TYPE
+                      REFERENCE_EXPRESSION[referencedName=Unsigned]
+                VALUE_ARGUMENT_LIST
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                  VALUE_ARGUMENT[isSpread=false]
+                    INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+
+
+EnumEntries.kt:
+  FILE[kind=File[packageFqName=<root>]]
+    PACKAGE_DIRECTIVE
+    IMPORT_LIST
+    CLASS[classId=/EnumEntries, fqName=EnumEntries, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=true, name=EnumEntries, superNames=[]]
+      MODIFIER_LIST[enum]
+      CLASS_BODY
+        ENUM_ENTRY[classId=null, fqName=EnumEntries.ENTRY, isClsStubCompiledToJvmDefaultImplementation=false, isInterface=false, isTopLevel=false, name=ENTRY, superNames=[]]
+          MODIFIER_LIST[]
+            ANNOTATION_ENTRY[hasValueArguments=true, shortName=Unsigned]
+              CONSTRUCTOR_CALLEE
+                TYPE_REFERENCE
+                  USER_TYPE
+                    REFERENCE_EXPRESSION[referencedName=Unsigned]
+              VALUE_ARGUMENT_LIST
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=255u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=65535u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=4294967295u]
+                VALUE_ARGUMENT[isSpread=false]
+                  INTEGER_CONSTANT[kind=INTEGER_CONSTANT, value=18446744073709551615uL]
+
+
 Unsigned.kt:
   FILE[kind=File[packageFqName=<root>]]
     PACKAGE_DIRECTIVE

@@ -2,6 +2,7 @@ Classifier names:
 
 Callable names:
   constants
+  declAnnotated
   function
   nested
   property
