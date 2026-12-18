@@ -12,6 +12,8 @@ mod futures;
 #[cfg(target_vendor = "apple")]
 mod handoff;
 mod notifications;
+#[cfg(not(test))]
+mod submission;
 
 use crate::sync::{Condvar, Guard, Mutex};
 use crate::KRef;
@@ -291,53 +293,6 @@ unsafe extern "C" fn init(storage: *mut Inbox, id: i32, report: bool) {
     let inbox = &*storage;
     inbox.mutex.init();
     inbox.changed.init();
-}
-
-// The C++ registry pins the inbox across submission and enters native
-// state before acquiring its lock. A null function requests termination.
-#[export_name = "Kotlin_RustWorker_Submit"]
-unsafe extern "C" fn submit(
-    inbox: &Inbox,
-    function: Option<Execute>,
-    argument: KRef,
-    front: bool,
-) -> u32 {
-    let future = futures::create();
-    let job = match function {
-        Some(function) => Job::Regular {
-            function,
-            argument,
-            future,
-        },
-        None => Job::Terminate {
-            future,
-            graceful: !front,
-        },
-    };
-    push(inbox, job, front);
-    future
-}
-
-#[export_name = "Kotlin_RustWorker_ExecuteAfter"]
-unsafe extern "C" fn execute_after(inbox: &Inbox, operation: KRef, delay: i64) {
-    if delay == 0 {
-        push(
-            inbox,
-            Job::After {
-                operation,
-                deadline: 0,
-            },
-            false,
-        );
-    } else {
-        schedule(
-            inbox,
-            Job::After {
-                operation,
-                deadline: now_us() + delay as u64,
-            },
-        );
-    }
 }
 
 unsafe fn push(inbox: &Inbox, job: Job, front: bool) {

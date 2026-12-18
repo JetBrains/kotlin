@@ -84,6 +84,7 @@ if [[ $benchmark == --benchmark-cms ]]; then
 fi
 
 run_pair ConcurrentGC concurrent
+run_pair LargeTransferSmoke large-transfer
 run_pair GCServices services
 run_pair ThreadLifecycle lifecycle
 run_pair ThreadStateSmoke thread-state
@@ -107,6 +108,10 @@ else
     "$work/services-rust.kexe" --nested-collection
     "$work/services-debug.kexe" --graceful-stop
     "$work/services-rust.kexe" --graceful-stop
+    echo "large-transfer rust debug"
+    "$compiler" "$tests/LargeTransferSmoke.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -o "$work/large-transfer-debug"
+    "$work/large-transfer-debug.kexe"
     echo "lifecycle rust debug"
     "$compiler" "$tests/ThreadLifecycle.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/lifecycle-debug"

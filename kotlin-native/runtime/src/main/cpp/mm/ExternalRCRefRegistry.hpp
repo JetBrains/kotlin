@@ -93,8 +93,6 @@ public:
     class Producer : private Pinned {
     public:
         Producer(ExternalRCRefRegistry& registry, Chain* queue) noexcept : owner_(registry), queue_(queue) {}
-        Chain* localChain() noexcept { return queue_; }
-        const Chain* globalChain() const noexcept { return &owner_.all_; }
         void publish() noexcept;
         void clearForTests() noexcept;
         [[nodiscard("must be manually disposed")]] RawExternalRCRef* createExternalRCRef(KRef obj, int32_t rc) noexcept;

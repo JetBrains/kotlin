@@ -26,6 +26,7 @@ use core::ptr::{self, null_mut};
 use core::sync::atomic::{AtomicPtr, AtomicUsize, Ordering};
 
 extern "C" {
+    fn malloc(size: usize) -> *mut u8;
     fn calloc(count: usize, size: usize) -> *mut u8;
     fn free(ptr: *mut u8);
     fn abort() -> !;
@@ -36,8 +37,19 @@ const REPORT_BYTES: usize = 8 * 1024;
 const MAX_EXACT: usize = 128;
 const MAX_SMALL: usize = 2048;
 const EXTRA: usize = 32;
-const CLASSES: usize = EXTRA + 1;
-const LARGE: usize = CLASSES;
+// Group large objects by payload size. A power-of-two array and its
+// collector word and header fit in the same class. Larger allocations
+// still use a single exact-sized page.
+const FIRST_SLAB: usize = EXTRA + 1;
+const OVERHEAD: usize = size_of::<crate::ArrayHeader>() + size_of::<usize>();
+const MAX_SLAB: usize = 64 * 1024 + OVERHEAD;
+const CLASSES: usize = FIRST_SLAB + 21;
+// Bounds per sweep for empty slabs and the prefix eligible for background
+// zeroing. Live, partially filled slabs are never evicted or moved.
+const SPARE_BYTES: usize = 16 * 1024 * 1024;
+const PRECLEAR_BYTES: usize = 6 * 1024 * 1024;
+const DEDICATED: usize = CLASSES;
+const _: () = assert!(OVERHEAD == 24 && DEDICATED <= u8::MAX as usize);
 
 // A free run occupies its first dead slot. The links are in address order.
 // Live objects need no size, occupancy or free-list metadata of their own.
@@ -52,7 +64,10 @@ struct Page {
     run: Run,
     limit: *mut u8,
     stride: usize,
-    class: usize,
+    class: u8,
+    // Fresh slabs and recycled slots that were not cleared by the
+    // sweeper require zeroing just the bytes of each new object.
+    clear_slot: bool,
     next: *mut Page,
     next_ready: *mut Page,
 }
@@ -94,18 +109,44 @@ impl Mutator {
 const _: () = assert!(size_of::<usize>() == 8 && size_of::<Run>() == 16);
 
 // Exact 8-byte classes up to 128 bytes, then four classes per doubling.
-// An oversized object gets a dedicated page that never enters a cache.
+// The out-of-line large path handles sizes above MAX_SMALL.
 #[inline]
-fn size_class(bytes: usize) -> (usize, usize) {
+fn small_class(bytes: usize) -> (usize, usize) {
     if bytes <= MAX_EXACT {
         let class = (bytes - 1) / 8;
         (class, (class + 1) * 8)
-    } else if bytes <= MAX_SMALL {
+    } else {
         let shift = (usize::BITS - 3 - (bytes - 1).leading_zeros()) as usize;
         let bucket = (bytes - 1) >> shift; // 4..=7
         (16 + (shift - 5) * 4 + bucket - 4, (bucket + 1) << shift)
+    }
+}
+
+// Four bins per doubling, from 2 KiB to 64 KiB plus array overhead.
+// A caller can request any word-aligned size in this range. The stride
+// is a capacity, so the sweeper still reads the actual size for GC stats.
+#[inline]
+fn slab_class(bytes: usize) -> (usize, usize) {
+    // The first possible payload is 2048 + 8 - OVERHEAD, so the first
+    // pair is (shift 8, bucket 7). The last is (shift 13, bucket 7).
+    let n = bytes - OVERHEAD - 1;
+    let shift = (usize::BITS - 3 - n.leading_zeros()) as usize;
+    let bucket = n >> shift;
+    (
+        FIRST_SLAB + (shift - 8) * 4 + bucket - 7,
+        ((bucket + 1) << shift) + OVERHEAD,
+    )
+}
+
+#[inline]
+fn page_bytes(class: usize, stride: usize) -> usize {
+    if class < FIRST_SLAB {
+        PAGE_BYTES
+    } else if class == DEDICATED {
+        size_of::<Page>() + stride
     } else {
-        (LARGE, bytes)
+        // Fit at least four objects and use the whole last 16 KiB block.
+        (size_of::<Page>() + 4 * stride + PAGE_BYTES - 1) & !(PAGE_BYTES - 1)
     }
 }
 
@@ -169,8 +210,7 @@ pub(crate) unsafe fn handoff_mutator(mutator: &Mutator) {
 
 #[export_name = "Kotlin_RustHeap_ResetMutator"]
 pub unsafe extern "C" fn reset_mutator(mutator: &mut Mutator) {
-    // Reporting clears pending without releasing pages. Conversely a
-    // dedicated large allocation leaves pending bytes but no cached page.
+    // A report can empty the byte counter while pages remain cached.
     if mutator.has_cached_pages {
         mutator.pages = [null_mut(); CLASSES];
         mutator.has_cached_pages = false;
@@ -200,19 +240,38 @@ unsafe fn publish(head: &AtomicPtr<Page>, first: *mut Page, link: *mut *mut Page
 
 unsafe fn new_page(heap: &Heap, class: usize, stride: usize) -> *mut Page {
     let header = size_of::<Page>();
-    let bytes = if class == LARGE {
-        header + stride
+    // There is no Rust panic runtime for division by zero in this bitcode.
+    if stride == 0 {
+        abort();
+    }
+    let bytes = page_bytes(class, stride);
+    // Large slabs are initialized one allocation at a time. Avoid zeroing
+    // unused slots or asking libc to clear an entire slab on the first hit.
+    let page = if (FIRST_SLAB..DEDICATED).contains(&class) {
+        let page = malloc(bytes);
+        if page.is_null() {
+            abort();
+        }
+        page
     } else {
-        PAGE_BYTES
-    };
-    let page = zeroed(bytes).cast::<Page>();
+        zeroed(bytes)
+    }
+    .cast::<Page>();
     let start = page.add(1).cast::<u8>();
     let limit = start.add((bytes - header) / stride * stride);
-    (*page).cursor = start;
-    (*page).run.end = limit;
-    (*page).limit = limit;
-    (*page).stride = stride;
-    (*page).class = class;
+    page.write(Page {
+        cursor: start,
+        run: Run {
+            end: limit,
+            next: null_mut(),
+        },
+        limit,
+        stride,
+        class: class as u8,
+        clear_slot: (FIRST_SLAB..DEDICATED).contains(&class),
+        next: null_mut(),
+        next_ready: null_mut(),
+    });
     heap.reserved.fetch_add(bytes, Ordering::Relaxed);
 
     let head = &heap.pages[(class == EXTRA) as usize];
@@ -254,7 +313,7 @@ unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Pag
     if heap.deferred.load(Ordering::Relaxed) != 0 {
         mutator.pending += heap.deferred.swap(0, Ordering::Relaxed);
     }
-    if class == LARGE {
+    if class == DEDICATED {
         return new_page(heap, class, stride);
     }
     let cache = mutator.pages.get_unchecked_mut(class);
@@ -265,13 +324,15 @@ unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Pag
         mutator.has_cached_pages = true;
     }
     if (*page).cursor == (*page).run.end {
-        // Fresh pages and the unconsumed portion of a handed-off run are
-        // already zero. Zero the next recycled run outside the GC pause.
+        // Small slots are cleared together. A large slab may have a long
+        // run and must not charge all its initialization to the first user.
         let next = (*page).run.next;
         let start = next.cast::<u8>();
         (*page).cursor = start;
         (*page).run = next.read();
-        ptr::write_bytes(start, 0, (*page).run.end.offset_from_unsigned(start));
+        if class < FIRST_SLAB {
+            ptr::write_bytes(start, 0, (*page).run.end.offset_from_unsigned(start));
+        }
     }
     page
 }
@@ -290,6 +351,48 @@ fn report(heap: &Heap, pending: &mut usize) {
     (heap.notify)(allocated);
 }
 
+// Do not inline the large size calculation into ordinary object allocation.
+#[inline(never)]
+unsafe fn allocate_large(mutator: &mut Mutator, bytes: usize) -> *mut u8 {
+    let (class, stride) = if bytes <= MAX_SLAB {
+        slab_class(bytes)
+    } else {
+        (DEDICATED, bytes)
+    };
+    allocate_in_class::<true>(mutator, class, stride, bytes)
+}
+
+#[inline(always)]
+unsafe fn allocate_in_class<const LARGE_PATH: bool>(
+    mutator: &mut Mutator,
+    class: usize,
+    stride: usize,
+    bytes: usize,
+) -> *mut u8 {
+    let page = if LARGE_PATH && class == DEDICATED {
+        refill(mutator, class, stride)
+    } else {
+        let page = *mutator.pages.get_unchecked(class);
+        if page.is_null() || (*page).cursor == (*page).run.end {
+            refill(mutator, class, stride)
+        } else {
+            page
+        }
+    };
+    let result = (*page).cursor;
+    (*page).cursor = result.add(stride);
+    if LARGE_PATH && (*page).clear_slot {
+        ptr::write_bytes(result, 0, bytes);
+    }
+    // Charge occupied capacity, as for small pages and post-sweep live
+    // accounting. Public GC statistics use the actual object sizes.
+    mutator.pending += stride;
+    if mutator.pending >= REPORT_BYTES {
+        report(&*mutator.heap, &mut mutator.pending);
+    }
+    result
+}
+
 #[inline(always)]
 pub(crate) unsafe fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) -> *mut u8 {
     if bytes < size_of::<Run>()
@@ -304,26 +407,12 @@ pub(crate) unsafe fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) 
             abort();
         }
         (EXTRA, bytes)
+    } else if bytes <= MAX_SMALL {
+        small_class(bytes)
     } else {
-        size_class(bytes)
+        return allocate_large(mutator, bytes);
     };
-    let page = if class == LARGE {
-        refill(mutator, class, stride)
-    } else {
-        let page = *mutator.pages.get_unchecked(class);
-        if page.is_null() || (*page).cursor == (*page).run.end {
-            refill(mutator, class, stride)
-        } else {
-            page
-        }
-    };
-    let result = (*page).cursor;
-    (*page).cursor = result.add(stride);
-    mutator.pending += stride;
-    if mutator.pending >= REPORT_BYTES {
-        report(&*mutator.heap, &mut mutator.pending);
-    }
-    result
+    allocate_in_class::<false>(mutator, class, stride, bytes)
 }
 
 // Visit all occupied slots in ascending order, skipping entire free runs.
@@ -399,7 +488,8 @@ unsafe fn sweep_page(
     // Heap descriptors are 8-byte aligned. In exact classes and dedicated
     // allocations the stride is the object size, so marked objects need no
     // TypeInfo loads or individual callbacks for GC statistics.
-    let exact = batch.is_some() && ((*page).class < MAX_EXACT / 8 || (*page).class == LARGE);
+    let class = (*page).class as usize;
+    let exact = batch.is_some() && (class < MAX_EXACT / 8 || class == DEDICATED);
     let mut marked_count = 0;
     let mut black_allocations = 0;
     for_each_slot(page, |slot| {
@@ -479,29 +569,51 @@ unsafe fn sweep(
     let mut tail = &raw mut kept;
     let mut released = 0;
     let mut live = 0;
+    let mut budget = SPARE_BYTES;
     while !current.is_null() {
         let page = current;
         current = (*page).next;
         let bytes = sweep_page(page, extra, &mut retain, batch.as_deref_mut());
+        let class = (*page).class as usize;
+        let mut available = !(*page).run.next.is_null();
         if bytes == 0 {
-            released += if (*page).class == LARGE {
-                size_of::<Page>() + (*page).stride
-            } else {
-                PAGE_BYTES
-            };
-            free(page.cast());
-        } else {
-            live += bytes;
-            // Mutators never access the heap-list link. We may finish the
-            // chain after handing the page's free runs to another thread.
-            tail.write(page);
-            tail = &raw mut (*page).next;
-            if !(*page).run.next.is_null() {
-                // Dedicated large allocations have exactly one slot, hence
-                // can never have both live bytes and a free run.
-                let head = heap.ready.get_unchecked((*page).class);
-                publish(head, page, &raw mut (*page).next_ready);
+            let capacity = page_bytes(class, (*page).stride);
+            let start = page.add(1).cast::<u8>();
+            // Offer a bounded set of entirely empty slabs to any mutator.
+            // If nobody allocates from a spare before the next collection
+            // its cursor is still at the start and we return it to libc.
+            let unused = (*page).cursor == start && (*page).run.end == (*page).limit;
+            if !(FIRST_SLAB..DEDICATED).contains(&class) || capacity > budget || unused {
+                released += capacity;
+                free(page.cast());
+                continue;
             }
+            // Bound speculative clearing within concurrent sweep. Never
+            // pre-fault the untouched tail of an underfilled slab.
+            let filled = (*page).cursor == (*page).run.end && !available;
+            let clear = filled && budget >= SPARE_BYTES - PRECLEAR_BYTES + capacity;
+            if clear {
+                ptr::write_bytes(start, 0, (*page).limit.offset_from_unsigned(start));
+            }
+            (*page).clear_slot = !clear;
+            budget -= capacity;
+            (*page).cursor = start;
+            (*page).run = Run {
+                end: (*page).limit,
+                next: null_mut(),
+            };
+            available = true;
+        } else if (FIRST_SLAB..DEDICATED).contains(&class) {
+            (*page).clear_slot = true;
+        }
+        live += bytes;
+        tail.write(page);
+        tail = &raw mut (*page).next;
+        if available {
+            // After publication a mutator may immediately own all slot and
+            // cursor data. Only the independent heap-list link remains ours.
+            let head = heap.ready.get_unchecked(class);
+            publish(head, page, &raw mut (*page).next_ready);
         }
     }
     if !kept.is_null() {
@@ -580,7 +692,7 @@ mod tests {
             }
             assert_eq!(cache.pending, 0);
             assert!(cache.has_cached_pages);
-            assert!(!cache.pages[size_class(32).0].is_null());
+            assert!(!cache.pages[small_class(32).0].is_null());
             reset_mutator(cache);
             assert!(!cache.has_cached_pages);
             assert!(cache.pages.iter().all(|page| page.is_null()));
@@ -590,16 +702,19 @@ mod tests {
     }
 
     #[test]
-    fn reset_clears_pending_bytes_for_large_allocations_without_a_cached_page() {
+    fn reset_clears_pending_bytes_for_partial_large_slabs() {
         unsafe {
             let heap = create(ignore);
             let thread = create_mutator(heap);
             let cache = &mut *thread;
             allocate(cache, MAX_SMALL + 8, false);
-            assert_eq!(cache.pending, MAX_SMALL + 8);
-            assert!(!cache.has_cached_pages);
+            assert_eq!(cache.pending, slab_class(MAX_SMALL + 8).1);
+            assert!(cache.has_cached_pages);
             reset_mutator(cache);
             assert_eq!(cache.pending, 0);
+            assert!(!cache.has_cached_pages);
+            allocate(cache, MAX_SLAB + 8, false);
+            assert!(!cache.has_cached_pages);
             destroy_mutator(thread);
             destroy(heap);
         }
@@ -609,13 +724,202 @@ mod tests {
     fn size_classes_are_aligned_and_do_not_overlap() {
         let mut previous = (0, 0);
         for size in size_of::<Run>()..=MAX_SMALL {
-            let (class, stride) = size_class(size);
+            let (class, stride) = small_class(size);
             assert!(class < EXTRA && stride >= size && stride % 8 == 0);
             assert!(class > previous.0 || (class, stride) == previous);
             previous = (class, stride);
         }
         assert_eq!(previous, (EXTRA - 1, MAX_SMALL));
-        assert_eq!(size_class(MAX_SMALL + 8), (LARGE, MAX_SMALL + 8));
+    }
+
+    #[test]
+    fn large_classes_cover_all_word_aligned_requests_and_preserve_array_boundaries() {
+        let mut last = (FIRST_SLAB, MAX_SMALL + OVERHEAD);
+        for size in (MAX_SMALL + 8..=MAX_SLAB).step_by(8) {
+            let (class, stride) = slab_class(size);
+            assert!((FIRST_SLAB..DEDICATED).contains(&class));
+            assert!(stride >= size && stride % 8 == 0);
+            assert!(last == (class, stride) || (class == last.0 + 1 && stride > last.1));
+            let bytes = page_bytes(class, stride);
+            assert_eq!(bytes % PAGE_BYTES, 0);
+            assert!(bytes >= 4 * stride + size_of::<Page>());
+            if (size - OVERHEAD).is_power_of_two() {
+                assert_eq!(stride, size);
+            }
+            last = (class, stride);
+        }
+        assert_eq!(last, (DEDICATED - 1, MAX_SLAB));
+    }
+
+    #[test]
+    fn recycled_large_slots_erase_every_byte_of_a_larger_successor() {
+        let raw = unsafe { create(ignore) };
+        let heap = unsafe { &*raw };
+        let size = 8 * 1024 + OVERHEAD;
+        let (class, stride) = slab_class(size);
+        unsafe {
+            let mut first = Mutator::new(heap);
+            let start = allocate(&mut first, size, false);
+            start.add(8).write_bytes(0xad, size - 8);
+            let live = allocate(&mut first, size - 16, false);
+            live.cast::<*mut u8>().write(live);
+            live.cast::<usize>().add(1).write(71);
+            reset_mutator(&mut first);
+            collect(heap);
+            assert_eq!(snapshot(heap, false), Slots::from([(live, 71)]));
+            let reserved = page_bytes(class, stride);
+            assert_eq!(reserved_bytes(heap), reserved);
+
+            // The first free run has exactly one slot. Write a smaller
+            // object there from a second thread before reclaiming the slab.
+            thread::scope(|scope| {
+                let owner = scope.spawn(|| {
+                    let mut next = Mutator::new(heap);
+                    let reused = allocate(&mut next, size - 16, false);
+                    assert!(slice::from_raw_parts(reused, size - 16)
+                        .iter()
+                        .all(|&b| b == 0));
+                    reused.add(8).write_bytes(0xba, size - 24);
+                    handoff_mutator(&next);
+                    reused.addr()
+                });
+                assert_eq!(owner.join().unwrap(), start.addr());
+            });
+            assert_eq!(live.cast::<usize>().add(1).read(), 71);
+            collect(heap);
+            assert!(snapshot(heap, false).is_empty());
+            assert_eq!(reserved_bytes(heap), reserved);
+            let reused = allocate(&mut first, size, false);
+            assert_eq!(reused, start);
+            assert!(slice::from_raw_parts(reused, size).iter().all(|&b| b == 0));
+            reset_mutator(&mut first);
+            collect(heap);
+            assert!(snapshot(heap, false).is_empty());
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), 0);
+            destroy(raw);
+        }
+    }
+
+    #[test]
+    fn empty_slabs_are_bounded_and_expire_even_after_a_fully_live_epoch() {
+        let raw = unsafe { create(ignore) };
+        let heap = unsafe { &*raw };
+        let (class, stride) = slab_class(MAX_SLAB);
+        let capacity = page_bytes(class, stride);
+        let slabs = SPARE_BYTES / capacity;
+        let slots = (capacity - size_of::<Page>()) / stride;
+        unsafe {
+            let mut owner = Mutator::new(heap);
+            for _ in 0..(slabs + 1) * slots {
+                let ptr = allocate(&mut owner, MAX_SLAB, false);
+                ptr.cast::<*mut u8>().write(ptr);
+                ptr.add(8).write_bytes(0xad, MAX_SLAB - 8);
+            }
+            reset_mutator(&mut owner);
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), (slabs + 1) * capacity);
+            assert!(heap.ready[class].load(Ordering::Relaxed).is_null());
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), slabs * capacity);
+            assert_eq!(heap.allocated.load(Ordering::Relaxed), 0);
+            assert!(snapshot(heap, false).is_empty());
+
+            let mut page = heap.ready[class].load(Ordering::Acquire);
+            let mut cleared = 0;
+            while !page.is_null() {
+                if !(*page).clear_slot {
+                    cleared += capacity;
+                    let first = page.add(1).cast::<u8>();
+                    assert!(slice::from_raw_parts(first, slots * stride)
+                        .iter()
+                        .all(|&b| b == 0));
+                }
+                page = (*page).next_ready;
+            }
+            assert_eq!(cleared, PRECLEAR_BYTES / capacity * capacity);
+
+            // Consume a whole spare and leave the rest untouched.
+            for _ in 0..slots {
+                let ptr = allocate(&mut owner, MAX_SLAB, false);
+                assert!(slice::from_raw_parts(ptr, MAX_SLAB).iter().all(|&b| b == 0));
+            }
+            reset_mutator(&mut owner);
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), capacity);
+
+            // Once it has a survivor, the precleared slab needs per-slot
+            // clearing again, including the free-list link in the GC word.
+            let dirty = allocate(&mut owner, MAX_SLAB, false);
+            assert!(!(*owner.pages[class]).clear_slot);
+            dirty.add(8).write_bytes(0xad, MAX_SLAB - 8);
+            let live = allocate(&mut owner, MAX_SLAB, false);
+            live.cast::<*mut u8>().write(live);
+            reset_mutator(&mut owner);
+            collect(heap);
+            let reused = allocate(&mut owner, MAX_SLAB, false);
+            assert_eq!(reused, dirty);
+            assert!(slice::from_raw_parts(reused, MAX_SLAB)
+                .iter()
+                .all(|&b| b == 0));
+            reset_mutator(&mut owner);
+            collect(heap);
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), 0);
+            destroy(raw);
+        }
+    }
+
+    #[test]
+    fn a_worker_can_claim_an_empty_slab_during_sweep() {
+        use self::std::sync::Barrier;
+        let raw = unsafe { create(ignore) };
+        let heap = unsafe { &*raw };
+        let size = MAX_SLAB;
+        unsafe {
+            let mut owner = Mutator::new(heap);
+            let last = allocate(&mut owner, 16, false);
+            let dirty = allocate(&mut owner, size, false);
+            dirty.add(8).write_bytes(0x7f, size - 8);
+            let capacity = reserved_bytes(heap);
+            reset_mutator(&mut owner);
+            prepare(heap);
+
+            let barrier = Barrier::new(2);
+            let (reused, clean) = thread::scope(|scope| {
+                let worker = scope.spawn(|| {
+                    let mut worker = Mutator::new(heap);
+                    barrier.wait();
+                    let ptr = allocate(&mut worker, size, false);
+                    let clean = slice::from_raw_parts(ptr, size).iter().all(|&b| b == 0);
+                    ptr.cast::<usize>().add(1).write(71);
+                    handoff_mutator(&worker);
+                    barrier.wait();
+                    (ptr.addr(), clean)
+                });
+                sweep(
+                    heap,
+                    false,
+                    |slot, _| {
+                        if slot == last {
+                            barrier.wait();
+                            barrier.wait();
+                        }
+                        false
+                    },
+                    None,
+                );
+                worker.join().unwrap()
+            });
+            assert_eq!(reused, dirty.addr());
+            assert!(clean);
+            assert_eq!(snapshot(heap, false), Slots::from([(dirty, 71)]));
+            assert_eq!(reserved_bytes(heap), capacity - PAGE_BYTES);
+            assert_eq!(heap.allocated.load(Ordering::Relaxed), size);
+            assert_eq!(allocate(&mut owner, size, false), dirty.add(size));
+            reset_mutator(&mut owner);
+            destroy(raw);
+        }
     }
 
     #[test]
@@ -666,15 +970,15 @@ mod tests {
             let raw = create(ignore);
             let heap = &*raw;
             let thread = create_mutator(heap);
-            for size in [24, MAX_EXACT, 136, MAX_SMALL, MAX_SMALL + 8] {
+            for size in [24, MAX_EXACT, 136, MAX_SMALL, MAX_SMALL + 8, MAX_SLAB + 8] {
                 let ptr = allocate(&mut *thread, size, false);
                 ptr.cast::<*mut u8>().write(ptr);
             }
             reset_mutator(&mut *thread);
             let batch = collect(heap);
             assert_eq!(batch.count, 3);
-            assert_eq!(batch.bytes, 24 + MAX_EXACT + MAX_SMALL + 8);
-            assert_eq!(snapshot(heap, false).len(), 5);
+            assert_eq!(batch.bytes, 24 + MAX_EXACT + MAX_SLAB + 8);
+            assert_eq!(snapshot(heap, false).len(), 6);
             destroy_mutator(thread);
             destroy(raw);
         }
@@ -686,7 +990,7 @@ mod tests {
             let raw = create(ignore);
             let heap = &*raw;
             let thread = create_mutator(heap);
-            for size in [32, 136, MAX_SMALL + 8] {
+            for size in [32, 136, MAX_SMALL + 8, MAX_SLAB + 8] {
                 for link in [ptr::without_provenance_mut(1), crate::gc::ALLOCATED] {
                     let slot = allocate(&mut *thread, size, false);
                     slot.cast::<*mut u8>().write(link);
@@ -694,9 +998,9 @@ mod tests {
             }
             reset_mutator(&mut *thread);
             let batch = collect(heap);
-            assert_eq!(batch.count, 4); // 136 bytes uses the size callback.
-            assert_eq!(batch.black_allocations, 3);
-            assert_eq!(snapshot(heap, false).len(), 6);
+            assert_eq!(batch.count, 4); // Both rounded classes use the size callback.
+            assert_eq!(batch.black_allocations, 4);
+            assert_eq!(snapshot(heap, false).len(), 8);
             assert_eq!(collect(heap).black_allocations, 0);
             assert!(snapshot(heap, false).is_empty());
             destroy_mutator(thread);
@@ -748,8 +1052,15 @@ mod tests {
             assert_eq!(REPORTED.load(Ordering::Relaxed), REPORT_BYTES);
             reset_mutator(&mut *thread);
             collect(heap);
-            allocate(&mut *thread, PAGE_BYTES, false);
-            assert_eq!(REPORTED.load(Ordering::Relaxed), PAGE_BYTES + 32);
+            // The scheduler tracks occupied capacity, including the
+            // padding of a rounded slot on both sides of a collection.
+            let slab = allocate(&mut *thread, PAGE_BYTES, false);
+            let stride = slab_class(PAGE_BYTES).1;
+            assert_eq!(REPORTED.load(Ordering::Relaxed), stride + 32);
+            slab.cast::<*mut u8>().write(slab);
+            reset_mutator(&mut *thread);
+            collect(heap);
+            assert_eq!(heap.allocated.load(Ordering::Relaxed), stride);
             destroy_mutator(thread);
             destroy(raw);
         }
@@ -827,7 +1138,7 @@ mod tests {
             let raw = create(ignore);
             let heap = &*raw;
             let owner = create_mutator(heap);
-            allocate(&mut *owner, PAGE_BYTES, false);
+            allocate(&mut *owner, MAX_SLAB + 8, false);
             let first = allocate(&mut *owner, 32, false);
             first.cast::<*mut u8>().write(first);
             allocate(&mut *owner, 40, true);
@@ -840,7 +1151,7 @@ mod tests {
                     barrier.wait();
                     let thread = create_mutator(heap);
                     let reused = allocate(&mut *thread, 32, false);
-                    allocate(&mut *thread, PAGE_BYTES, false);
+                    allocate(&mut *thread, MAX_SLAB + 8, false);
                     allocate(&mut *thread, 40, true);
                     destroy_mutator(thread);
                     barrier.wait();
@@ -858,8 +1169,11 @@ mod tests {
             assert_eq!(reused, first.add(32).addr());
             assert_eq!(snapshot(heap, false).len(), 3);
             assert_eq!(snapshot(heap, true).len(), 1);
-            assert_eq!(reserved_bytes(heap), 3 * PAGE_BYTES + size_of::<Page>());
-            assert_eq!(heap.allocated.load(Ordering::Relaxed), PAGE_BYTES + 64);
+            assert_eq!(
+                reserved_bytes(heap),
+                2 * PAGE_BYTES + size_of::<Page>() + MAX_SLAB + 8
+            );
+            assert_eq!(heap.allocated.load(Ordering::Relaxed), MAX_SLAB + 8 + 64);
             assert_eq!(heap.deferred.load(Ordering::Relaxed), 40);
             assert_eq!(allocate(&mut *owner, 32, false), first.add(64));
             destroy_mutator(owner);
@@ -875,21 +1189,27 @@ mod tests {
             for epoch in 0..8 {
                 prepare(heap);
                 thread::scope(|scope| {
-                    for worker in 0..4 {
+                    let workers = [0, 1, 2, 3].map(|worker| {
                         scope.spawn(move || {
                             for batch in 0..32 {
                                 let thread = create_mutator(heap);
                                 for i in 0..64 {
                                     let id = (epoch * 4 + worker) * 2048 + batch * 64 + i;
-                                    let slot = allocate(&mut *thread, 128, false);
+                                    let size = if i % 16 == 0 { MAX_SMALL + 8 } else { 128 };
+                                    let slot = allocate(&mut *thread, size, false);
                                     slot.cast::<usize>().add(1).write(id);
                                 }
                                 destroy_mutator(thread);
                             }
-                        });
-                    }
+                        })
+                    });
                     sweep(heap, false, keep_marked, None);
                     sweep(heap, true, keep_marked, None);
+                    // Explicit joins also expose completion to sanitizers
+                    // when the standard library itself is uninstrumented.
+                    for worker in workers {
+                        worker.join().unwrap();
+                    }
                 });
                 let objects = snapshot(heap, false);
                 let mut ids = Vec::new();
@@ -941,12 +1261,13 @@ mod tests {
             let heap = &*raw;
             for epoch in 0..8 {
                 thread::scope(|scope| {
-                    for worker in 0..4 {
+                    let workers = [0, 1, 2, 3].map(|worker| {
                         scope.spawn(move || {
                             for start in (0..1024).step_by(16) {
                                 let thread = create_mutator(heap);
                                 for id in start..start + 16 {
-                                    let slot = allocate(&mut *thread, 32, false);
+                                    let size = if id % 8 == 0 { 8192 } else { 32 };
+                                    let slot = allocate(&mut *thread, size, false);
                                     if id % 2 == 0 {
                                         slot.cast::<*mut u8>().write(slot);
                                     }
@@ -954,7 +1275,10 @@ mod tests {
                                 }
                                 destroy_mutator(thread);
                             }
-                        });
+                        })
+                    });
+                    for worker in workers {
+                        worker.join().unwrap();
                     }
                 });
                 assert_eq!(
@@ -965,7 +1289,10 @@ mod tests {
                 let mut ids = snapshot(heap, false).into_values().collect::<Vec<_>>();
                 ids.sort_unstable();
                 assert!(ids.into_iter().eq((0..4096).step_by(2)));
-                assert_eq!(heap.allocated.load(Ordering::Relaxed), 2048 * 32);
+                assert_eq!(
+                    heap.allocated.load(Ordering::Relaxed),
+                    1536 * 32 + 512 * slab_class(8192).1
+                );
             }
             destroy(raw);
         }

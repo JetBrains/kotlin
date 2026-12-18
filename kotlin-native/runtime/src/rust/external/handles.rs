@@ -5,8 +5,8 @@
 
 //! Raw ExternalRCRef and stable-pointer ABI. Permanent objects carry their
 //! own address with bit zero set. Heap handles point into a registered chain.
-use super::{allocate, dispose, global_head, release_any, retain, Chain, Node};
-use crate::{gc, memory::UpdateReturnRef, runtime, KRef};
+use super::{allocate, dispose, global_head, release_any, retain, Node};
+use crate::{gc, memory::UpdateReturnRef, KRef};
 use core::ptr;
 use core::sync::atomic::{
     AtomicPtr,
@@ -16,7 +16,6 @@ use core::sync::atomic::{
 extern "C" {
     static Kotlin_runtimeAssertsMode: i32;
     fn Kotlin_Rust_checkExternal(operation: *const core::ffi::c_char, handle: KRef, count: i32);
-    fn Kotlin_Rust_standaloneRefs() -> *mut Chain;
 }
 
 #[inline]
@@ -28,30 +27,23 @@ unsafe fn assert_runnable() {
 
 #[inline]
 unsafe fn create(object: KRef, count: i32) -> KRef {
-    assert_runnable();
     if object.is_null() {
+        assert_runnable();
         return object;
     }
     let header = AtomicPtr::<u8>::from_ptr(object.cast()).load(Relaxed);
     if header.addr() & gc::TAG_MASK == 1 {
+        assert_runnable();
         return object.map_addr(|address| address | 1);
     }
+    // Creation requires a runnable thread. Both Kotlin and direct InitMemory
+    // callers have a compiler TLS slot. Release can outlive that slot and
+    // uses the separate native path below.
+    let queue = gc::threads::current_refs();
     if Kotlin_runtimeAssertsMode != 0 && header.addr() & gc::TAG_MASK == 3 {
         Kotlin_Rust_checkExternal(c"stack reference".as_ptr(), object, count);
     }
-    // C++ tests may attach directly to the thread registry with no
-    // Kotlin runtime binding. Only this cold path needs a TLS lookup in C++.
-    let queue = match runtime::attached_refs().as_mut() {
-        Some(queue) => queue,
-        None => &mut *standalone_queue(),
-    };
-    allocate(queue, global_head(), object, count).cast()
-}
-
-#[cold]
-#[inline(never)]
-unsafe fn standalone_queue() -> *mut Chain {
-    Kotlin_Rust_standaloneRefs()
+    allocate(&mut *queue, global_head(), object, count).cast()
 }
 
 #[inline]

@@ -82,10 +82,8 @@ struct alignas(8) WorkerJobs {
     unsigned char storage[224];
 #endif
 };
-using JobFuture = KInt;
 extern "C" void Kotlin_RustWorker_Init(WorkerJobs*, KInt id, bool report) noexcept;
-extern "C" KInt Kotlin_RustWorker_Submit(WorkerJobs*, ExecuteJob, mm::RawExternalRCRef*, bool front) noexcept;
-extern "C" void Kotlin_RustWorker_ExecuteAfter(WorkerJobs*, mm::RawExternalRCRef*, KLong delay) noexcept;
+extern "C" uint32_t Kotlin_RustWorker_Accept(WorkerJobs*, const void* request) noexcept;
 extern "C" bool Kotlin_RustWorker_Poll(WorkerJobs*);
 extern "C" bool Kotlin_RustWorker_Park(WorkerJobs*, KLong timeout, bool process);
 extern "C" void Kotlin_RustWorker_RunLoop(WorkerJobs*);
@@ -444,23 +442,23 @@ class State {
     delete worker;
   }
 
+#if KONAN_RUST_RUNTIME
+  uint32_t trySubmitUnlocked(KInt id, const void* request) {
+    kotlin::AssertThreadState(ThreadState::kNative);
+    Locker locker(&lock_, false);
+    auto it = workers_.find(id);
+    if (it == workers_.end()) return 0;
+    // The Rust callback must finish before unregistration can free the inbox.
+    return Kotlin_RustWorker_Accept(it->second->jobs(), request);
+  }
+#else
   JobFuture addJobToWorkerUnlocked(
       KInt id, ExecuteJob jobFunction, mm::OwningExternalRCRef jobArgument, bool toFront) {
-    // Stay native from lookup through enqueue. Only the worker registry
-    // protects the destination against concurrent termination.
-#if KONAN_RUST_RUNTIME
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    Locker locker(&lock_, false);
-#else
     Locker locker(&lock_);
-#endif
     auto it = workers_.find(id);
     if (it == workers_.end()) return {};
     auto* worker = it->second;
 
-#if KONAN_RUST_RUNTIME
-    return Kotlin_RustWorker_Submit(worker->jobs(), jobFunction, jobArgument.detach(), toFront);
-#else
     auto* future = new Future(nextFutureId());
     futures_[future->id()] = future;
 
@@ -479,17 +477,11 @@ class State {
     worker->putJob(job, toFront);
 
     return future;
-#endif
   }
 
   bool executeJobAfterInWorkerUnlocked(KInt id, mm::OwningExternalRCRef operation, KLong afterMicroseconds) {
     Worker* worker = nullptr;
-#if KONAN_RUST_RUNTIME
-    kotlin::ThreadStateGuard guard(ThreadState::kNative);
-    Locker locker(&lock_, false);
-#else
     Locker locker(&lock_);
-#endif
 
     RuntimeAssert(afterMicroseconds >= 0, "afterMicroseconds cannot be negative");
 
@@ -498,9 +490,6 @@ class State {
       return false;
     }
     worker = it->second;
-#if KONAN_RUST_RUNTIME
-    Kotlin_RustWorker_ExecuteAfter(worker->jobs(), operation.detach(), afterMicroseconds);
-#else
     Job job;
     job.kind = JOB_EXECUTE_AFTER;
     job.executeAfter.operation = operation.detach();
@@ -510,9 +499,9 @@ class State {
       job.executeAfter.whenExecute = konan::getTimeMicros() + afterMicroseconds;
       worker->putDelayedJob(job);
     }
-#endif
     return true;
   }
+#endif
 
   // Returns `true` if something was indeed processed.
   bool processQueueUnlocked(KInt id) {
@@ -743,24 +732,22 @@ void Future::cancelUnlocked(MemoryState* memoryState) {
   }
   theState()->signalAnyFuture(memoryState);
 }
-#endif
 
 KInt requireFutureId(JobFuture future) {
   if (!future) ThrowWorkerAlreadyTerminated();
-#if KONAN_RUST_RUNTIME
-  return future;
-#else
   return future->id();
-#endif
 }
 
-#if KONAN_RUST_RUNTIME
+// Defined in RuntimeUtils.kt.
+extern "C" void ReportUnhandledException(KRef e);
+#else
+extern "C" uint32_t Kotlin_RustWorker_TrySubmit(KInt id, const void* request) noexcept {
+  return theState()->trySubmitUnlocked(id, request);
+}
+
 extern "C" void Kotlin_RustWorker_Unregister(KInt id) noexcept {
   theState()->removeWorkerUnlocked(id);
 }
-#else
-// Defined in RuntimeUtils.kt.
-extern "C" void ReportUnhandledException(KRef e);
 #endif
 
 KInt startWorker(WorkerExceptionHandling exceptionHandling, mm::OwningExternalRCRef name) {
@@ -775,6 +762,7 @@ KInt currentWorker() {
   return ::g_worker->id();
 }
 
+#if !KONAN_RUST_RUNTIME
 KInt execute(KInt id, mm::OwningExternalRCRef jobArgument, ExecuteJob jobFunction) {
   return requireFutureId(theState()->addJobToWorkerUnlocked(id, jobFunction, std::move(jobArgument), false));
 }
@@ -783,6 +771,7 @@ void executeAfter(KInt id, mm::OwningExternalRCRef job, KLong afterMicroseconds)
   if (!theState()->executeJobAfterInWorkerUnlocked(id, std::move(job), afterMicroseconds))
     ThrowWorkerAlreadyTerminated();
 }
+#endif
 
 KBoolean processQueue(KInt id) {
    return theState()->processQueueUnlocked(id);
@@ -806,12 +795,12 @@ mm::RawExternalRCRef* getWorkerName(KInt id) {
   return theState()->getWorkerNameUnlocked(id);
 }
 
+#if !KONAN_RUST_RUNTIME
 KInt requestTermination(KInt id, KBoolean processScheduledJobs) {
   return requireFutureId(theState()->addJobToWorkerUnlocked(
       id, nullptr, nullptr, /* toFront = */ !processScheduledJobs));
 }
 
-#if !KONAN_RUST_RUNTIME
 KBoolean waitForAnyFuture(KInt version, KInt millis) {
   return theState()->waitForAnyFuture(version, millis);
 }
@@ -1099,6 +1088,7 @@ KInt Kotlin_Worker_currentInternal() {
   return currentWorker();
 }
 
+#if !KONAN_RUST_RUNTIME
 KInt Kotlin_Worker_requestTerminationWorkerInternal(KInt id, KBoolean processScheduledJobs) {
   return requestTermination(id, processScheduledJobs);
 }
@@ -1110,6 +1100,7 @@ KInt Kotlin_Worker_executeInternal(KInt id, mm::RawExternalRCRef* jobArgument, E
 void Kotlin_Worker_executeAfterInternal(KInt id, mm::RawExternalRCRef* job, KLong afterMicroseconds) {
   executeAfter(id, mm::OwningExternalRCRef(job), afterMicroseconds);
 }
+#endif
 
 KBoolean Kotlin_Worker_processQueueInternal(KInt id) {
   return processQueue(id);

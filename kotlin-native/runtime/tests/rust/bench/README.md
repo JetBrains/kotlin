@@ -164,7 +164,7 @@ excluding worker creation, warmup, result validation and shutdown. An epoch
 count of zero is expected in short runs. CSV timings and RSS follow the same
 conventions as `--app`.
 
-`--futures`, `--handoff` and `--threads` also report total process CPU from
+`--futures`, `--handoff`, `--threads` and `--transfer` report process CPU from
 `wait4` (user plus system time across all threads). This includes startup,
 warmup, validation and shutdown. It can exceed elapsed time when threads run
 in parallel. The console uses milliseconds. New CSVs append `cpu_ns` after
@@ -247,3 +247,45 @@ batches. Use `active_ns / (samples * 2048)` for the mean per operation.
   thread-local slot, consumes its result and waits for termination. This
   includes scheduling, futures and teardown. Use `active_ns / samples` for
   the mean per lifecycle.
+
+## Large buffer transfers on macOS
+
+[Transfers.kt](Transfers.kt) compares allocation on the consumer thread
+with allocation on a persistent worker. Each sample produces a 256 KiB
+batch of four arrays. The default uses four 64 KiB buffers. The producer
+writes a seeded byte every 4 KiB and at the end of each buffer. This
+touches the backing memory without a full payload copy. The consumer
+keeps the last 32 batches (8 MiB).
+
+```sh
+bench=kotlin-native/runtime/tests/rust/bench/run.py
+out=$(mktemp -d)
+python3 "$bench" "$out/base" --konanc /path/to/old/bin/konanc --transfer local --rounds 2
+prior="$out/base/transfer-rust.kexe"
+python3 "$bench" "$out/new" --transfer local --reference "$prior" --rounds 12 --csv "$out/local.csv"
+for name in worker local-idle worker-idle local-mixed worker-mixed; do
+    python3 "$bench" "$out/new" --transfer "$name" --reference "$prior" --reuse --rounds 12 --csv "$out/$name.csv"
+done
+```
+
+- `local` allocates and replaces a batch on one thread.
+- `worker` sends the first buffer ID to the worker and receives the batch
+  by reference. Latency includes submission and waiting for the result.
+  Only one request is outstanding at a time.
+- `local-idle` and `worker-idle` repeat the same operations with a 1 ms
+  park between bursts of 16 batches. The park is outside timed intervals.
+- `local-mixed` and `worker-mixed` use uneven buffers without idle gaps.
+  The sizes in bytes are 3,073, 17,409, 44,031 and 197,631. This exercises
+  partially filled size classes and a dedicated allocation in one batch.
+
+Each process warms up for 128 batches, then times 1,024 batches (256 MiB).
+On eviction the consumer hashes the stamped bytes in order and checks
+adjacent untouched bytes for zero. It also checks the final 32 batches
+outside the timed interval. For a given seed and buffer layout all
+modes produce the same checksum, including warmup. The CSV follows
+`--threads` conventions.
+Compare latency per batch alongside total active time, process CPU,
+peak RSS and completed GC epochs. Epoch counts include collections that
+finish during idle gaps. These timings measure sparse writes and retention.
+A decoder that fills every byte would also spend time writing the payload.
+See [transfer measurements and reproduction instructions](TRANSFERS.md).

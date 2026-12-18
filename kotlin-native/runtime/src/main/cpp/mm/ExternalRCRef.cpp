@@ -37,10 +37,6 @@ extern "C" OBJ_GETTER(Kotlin_native_internal_ref_dereferenceExternalRCRefOrNull,
 extern "C" KRef Kotlin_Rust_refTarget(const void*) noexcept;
 extern "C" const TypeInfo* Kotlin_Rust_refTypeInfo(const mm::RawExternalRCRef*) noexcept;
 
-extern "C" mm::ExternalRCRefRegistry::Chain* Kotlin_Rust_standaloneRefs() noexcept {
-    return mm::ThreadRegistry::Instance().CurrentThreadData()->externalRCRefRegistry().localChain();
-}
-
 extern "C" void Kotlin_Rust_checkExternal(const char* operation, mm::RawExternalRCRef* handle, int32_t count) noexcept {
     if (!operation) {
         AssertThreadState(ThreadState::kRunnable);

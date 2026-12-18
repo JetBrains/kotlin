@@ -333,9 +333,9 @@ pub(crate) unsafe fn tls(node: *mut u8) -> *mut Storage {
 }
 
 #[cfg(not(test))]
-#[inline]
-pub(crate) unsafe fn local_refs(node: *mut u8) -> *mut external::Chain {
-    &raw mut (*attachment_of(node)).local_refs
+#[inline(always)]
+pub(crate) unsafe fn current_refs() -> *mut external::Chain {
+    &raw mut (*current()).local_refs
 }
 
 #[no_mangle]

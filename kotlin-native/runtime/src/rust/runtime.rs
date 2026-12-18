@@ -189,17 +189,6 @@ pub(crate) unsafe fn attached_thread_state() -> Option<(*const AtomicI32, *mut c
     }
 }
 
-#[cfg(not(test))]
-#[inline]
-pub(crate) unsafe fn attached_refs() -> *mut crate::external::Chain {
-    let runtime = current();
-    if runtime.is_null() || (*runtime).memory.is_null() {
-        ptr::null_mut()
-    } else {
-        crate::gc::threads::local_refs((*runtime).memory.cast())
-    }
-}
-
 #[inline]
 unsafe fn switch(runtime: *mut Runtime, state: i32) -> i32 {
     safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).memory)

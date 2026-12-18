@@ -246,23 +246,31 @@ mod tests {
             let thread = create_mutator(heap);
             let mut plain = info(129);
             let mut array = info(-4);
-            for ty in [&mut plain, &mut array] {
+            let mut large = info(-4);
+            for (ty, count, size) in [
+                (&mut plain, 0, 144),
+                (&mut array, 29, 144),
+                (&mut large, 2049, 8224),
+            ] {
                 ty.type_info = ptr::from_ref(ty);
-                let slot = allocate(&mut *thread, 144, false);
+                let slot = allocate(&mut *thread, size, false);
                 slot.cast::<KRef>().write(crate::gc::ALLOCATED);
                 let obj = slot.add(WORD).cast::<ArrayHeader>();
                 (*obj).type_info_or_meta = ptr::from_mut(ty).cast();
                 if ty.instance_size < 0 {
-                    (*obj).count = 29;
+                    (*obj).count = count;
                 }
             }
             destroy_mutator(thread);
             prepare(heap);
             let batch = sweep_heap(heap, false);
-            assert_eq!((batch.kept, batch.bytes, batch.extra_marks), (2, 288, 2));
+            assert_eq!(
+                (batch.kept, batch.bytes, batch.extra_marks),
+                (3, 288 + 8224, 3)
+            );
             prepare(heap);
             let batch = sweep_heap(heap, false);
-            assert_eq!((batch.kept, batch.swept), (0, 2));
+            assert_eq!((batch.kept, batch.swept), (0, 3));
             destroy(raw);
         }
     }

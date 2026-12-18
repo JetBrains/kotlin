@@ -303,8 +303,9 @@ cleaner or weak reference. A finalized object can outlive its referents.
 
 [External handles](external/handles.rs) serve the stable pointer, Kotlin
 external reference and exception holder APIs. A permanent object uses its
-tagged address. Rust initializes a 32-byte entry in the thread's queue for
-each heap handle. Independent registries need one additional owner pointer.
+tagged address. A runnable thread reads its queue directly from compiler
+TLS and initializes a 32-byte entry for each heap handle. Independent
+registries need one additional owner pointer.
 Native code passes opaque handles. The collector walks the links directly.
 A new strong root initializes its private link with a store before publishing
 at the list head. A re-retain still synchronizes with concurrent unlinking.
@@ -371,11 +372,24 @@ clauses before substituting the platform C++ personality for Rust cleanup
 pads. Keep all typed catches in the LLVM module. Verify the linked bitcode
 after changing compiler versions or adding destructors.
 
-* [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages. Slots up to
-  128 bytes use exact eight-byte size classes. Larger classes extend to 2 KiB,
-  then allocations use dedicated pages. Sweeping coalesces holes, and the next
-  mutator zeroes a recycled run before allocation. Terminating threads can hand
-  partly used pages to other threads.
+* [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages for
+  slots up to 2 KiB. Slots through 128 bytes use exact eight-byte classes.
+  Sweeping coalesces holes. A mutator clears a recycled run on refill.
+* Larger requests through 65,560 bytes use 21 separate classes. The
+  thresholds allow for the eight-byte GC link and 16-byte array header
+  so a power-of-two payload fits without rounding up to the next bin.
+  Each slab fits at least four objects and rounds up to a 16 KiB multiple.
+  Larger objects still use dedicated allocations. The pacer charges slot
+  capacity. GC statistics report the actual aligned size of survivors.
+* A fresh or partially occupied slab is cleared one allocation at a time,
+  including the GC word. Concurrent sweep offers up to 16 MiB of empty
+  slabs per epoch for reuse. Within the first 6 MiB, it clears previously
+  full slabs before publication. This avoids touching an unused tail.
+  A spare left untouched at the next sweep goes back to libc. The cap
+  excludes partially occupied slabs. A surviving object pins its slab.
+  The collector publishes each reusable page once per epoch. A departing
+  thread can pass its unused space through a separate single-slot handoff
+  without putting a page back on the collector's stack.
 * [gc.rs](gc.rs) traces the graph iteratively. A link immediately before each
   heap object doubles as its mark.
   During marking the collector finishes leaves and follows single-reference
@@ -399,8 +413,13 @@ after changing compiler versions or adding destructors.
   timer becomes ready. Otherwise multiple requests can prevent the loop from
   reaching the timer check. Immediate termination drains pending requests
   for cancellation. C++ retains thread startup and the worker registry.
-  Submissions hold the registry lock until the destination inbox has
-  accepted the job, so unregistration cannot race inbox destruction.
+* [Submission](worker/submission.rs) carries a retained handle in a
+  stack request. The caller enters native state and C++ looks up the
+  destination under the registry lock. Rust creates the future and
+  enqueues the job before the lock can be released. A rejected request
+  releases its handle after unlocking and returning to runnable state,
+  then throws the Kotlin exception. No payload bytes move during this
+  handoff. The inbox, dispatch and future provide successive owners.
 * [Dispatch](worker/dispatch.rs) shares one loop body across dedicated
   workers, `processQueue` and `park(process = true)`. Jobs are 24-byte
   Rust values. The dedicated loop stays native across dequeue, result
@@ -483,6 +502,11 @@ to compare two Rust builds against C++ on the same inputs.
 The [type-ahead results](../../tests/rust/bench/RESULTS.md) cover the
 adaptive scheduler and two-unit search changes, including the remaining
 memory spikes under sustained 8 KiB allocations on macOS.
+[LargeTransferSmoke.kt](../../tests/rust/LargeTransferSmoke.kt) checks
+rejected jobs, retained results after worker exit, reclamation and zeroed
+byte and reference arrays across size classes. The [transfer results](../../tests/rust/bench/TRANSFERS.md)
+compare continuous streams and bursts with idle gaps, including local
+allocation controls, sustained 8 KiB allocations and mixed tile sizes.
 
 With the host modules enabled, `:kotlin-native:runtime:hostRuntimeTests` also runs the
 Rust tests. For a focused run on Apple silicon, use the following commands after
