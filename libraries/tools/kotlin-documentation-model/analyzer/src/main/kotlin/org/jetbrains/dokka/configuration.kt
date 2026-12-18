@@ -45,8 +45,6 @@ internal enum class Platform(
 ) {
     jvm("jvm"),
     js("js"),
-    @Deprecated("Use `wasmWasi` or `wasmJs`")
-    wasm("wasm"),
     wasmWasi("wasmWasi"),
     wasmJs("wasmJs"),
     native("native"),
@@ -60,7 +58,6 @@ internal enum class Platform(
             return when (key.lowercase()) {
                 jvm.key -> jvm
                 js.key -> js
-                @Suppress("DEPRECATION") wasm.key -> @Suppress("DEPRECATION") wasm
                 wasmWasi.key.lowercase() -> wasmWasi
                 wasmJs.key.lowercase() -> wasmJs
                 native.key -> native

@@ -62,10 +62,6 @@ internal data class Annotations(
         override fun hashCode(): Int = dri.hashCode()
     }
 
-    @Deprecated("Use directAnnotations or fileLevelAnnotations")
-    val content: SourceSetDependent<List<Annotation>>
-        get() = myContent
-
     val directAnnotations: SourceSetDependent<List<Annotation>> = annotationsByScope(AnnotationScope.DIRECT)
 
     val fileLevelAnnotations: SourceSetDependent<List<Annotation>> = annotationsByScope(AnnotationScope.FILE)
@@ -133,11 +129,6 @@ internal object PrimaryConstructorExtra : ExtraProperty<DFunction>, ExtraPropert
 internal data class ActualTypealias(
     val typeAlias: DTypeAlias
 ) : ExtraProperty<DClasslike> {
-
-    @Suppress("unused")
-    @Deprecated(message = "It can be removed soon. Use [typeAlias.underlyingType]", ReplaceWith("this.typeAlias.underlyingType"))
-    val underlyingType: SourceSetDependent<Bound>
-        get() = typeAlias.underlyingType
 
     companion object : ExtraProperty.Key<DClasslike, ActualTypealias> {
         override fun mergeStrategyFor(
