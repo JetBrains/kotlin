@@ -13,7 +13,6 @@ import org.jetbrains.dokka.analysis.java.util.PsiHelper
 import org.jetbrains.dokka.analysis.kotlin.symbols.plugin.*
 import com.intellij.psi.util.PsiLiteralUtil
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.java.BreakingAbstractionKotlinLightMethodChecker
 import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
@@ -671,7 +670,7 @@ internal class DokkaSymbolVisitor(
                                 // a property can be from a constructor of a super class
                                 inheritedFrom == null
                     }?.let { IsAlsoParameter(listOf(sourceSet)) },
-                    @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) propertySymbol.isCompanion },
+                    IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) propertySymbol.isCompanion },
                     kdDocumentationExtraFrom(propertySymbol),
                 )
             )
@@ -712,7 +711,7 @@ internal class DokkaSymbolVisitor(
                     inheritedFrom?.let { InheritedMember(it.toSourceSetDependent()) },
                     // non-final java property should be var
                     takeUnless { javaFieldSymbol.isVal }?.let { IsVar },
-                    @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) javaFieldSymbol.isCompanion },
+                    IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) javaFieldSymbol.isCompanion },
                     kdDocumentationExtraFrom(javaFieldSymbol),
                 )
             )
@@ -896,7 +895,7 @@ internal class DokkaSymbolVisitor(
                         ?.toSourceSetDependent()?.toAnnotations(),
                     ObviousMember.takeIf { isObvious(functionSymbol, inheritedFrom) },
                     getCheckedExceptions(functionSymbol),
-                    @OptIn(ExperimentalDokkaApi::class) IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) functionSymbol.isCompanion },
+                    IsCompanion.takeIf { @OptIn(KaExperimentalApi::class) functionSymbol.isCompanion },
                     kdDocumentationExtraFrom(functionSymbol),
                 )
             )
@@ -936,7 +935,7 @@ internal class DokkaSymbolVisitor(
         index: Int, contextParameterSymbol: KaContextParameterSymbol, dri: DRI,
     ): DParameter {
         return DParameter(
-            dri = dri.copy(target = @OptIn(ExperimentalDokkaApi::class) PointingToContextParameters(index)),
+            dri = dri.copy(target = PointingToContextParameters(index)),
             name = if (contextParameterSymbol.name == UNDERSCORE_FOR_UNUSED_VAR) "_" else contextParameterSymbol.name.asString(),
             type = toBoundFrom(contextParameterSymbol.returnType, contextParameterSymbol),
             expectPresentInSet = null,

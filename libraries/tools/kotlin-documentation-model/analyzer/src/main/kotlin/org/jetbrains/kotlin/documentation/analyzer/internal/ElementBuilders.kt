@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:OptIn(org.jetbrains.dokka.ExperimentalDokkaApi::class)
-
 package org.jetbrains.kotlin.documentation.analyzer.internal
 
 import org.jetbrains.dokka.DokkaConfiguration

@@ -4,7 +4,6 @@
 
 package model
 
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
@@ -17,7 +16,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @MustRunOnChangesInAnalysisApi
-@OptIn(ExperimentalDokkaApi::class)
 class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types") {
 
     @Test
@@ -153,7 +151,6 @@ class TypesTest : AbstractModelTest("/src/main/kotlin/classes/Test.kt", "types")
     }
 
     @Test
-    @OptIn(ExperimentalDokkaApi::class)
     fun `functional type with context parameters and receiver`() {
         inlineModelTest(
             """

@@ -10,7 +10,6 @@ import org.jetbrains.dokka.links.PointingToCallableParameters
 import org.jetbrains.dokka.links.PointingToContextParameters
 import org.jetbrains.dokka.links.PointingToDeclaration
 import org.jetbrains.dokka.links.PointingToGenericParameters
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.kotlin.documentation.KdElementId
 import org.jetbrains.kotlin.documentation.KdDocumentationLinkTarget
 
@@ -29,7 +28,6 @@ internal fun DRI.toKdElementId(): KdElementId = KdElementId(toString())
  *
  * Parameter targets are represented structurally instead of being encoded in the opaque [KdElementId] string.
  */
-@OptIn(ExperimentalDokkaApi::class)
 internal fun DRI.toKdDocumentationLinkTarget(): KdDocumentationLinkTarget =
     when (val target = this.target) {
         is PointingToCallableParameters -> KdDocumentationLinkTarget.ValueParameter(target.parameterIndex)

@@ -4,7 +4,6 @@
 
 package markdown
 
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.*
@@ -1482,7 +1481,7 @@ class LinkTest : BaseAbstractTest() {
                             emptyList(),
                             listOf(TypeConstructor("kotlin.String", emptyList()))
                         ),
-                        @OptIn(ExperimentalDokkaApi::class) PointingToContextParameters(0)
+                        PointingToContextParameters(0)
                     ),
                     module.getLinkDRIFrom("saveFromResponse")
                 )

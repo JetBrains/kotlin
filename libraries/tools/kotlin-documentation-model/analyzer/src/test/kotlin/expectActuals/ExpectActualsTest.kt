@@ -5,7 +5,6 @@
 package expectActuals
 
 import org.jetbrains.dokka.DokkaSourceSetID
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.base.signatures.KotlinSignatureUtils.driOrNull
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.links.DRI
@@ -438,7 +437,6 @@ class ExpectActualsTest : BaseAbstractTest() {
 
 
     @Test
-    @OptIn(ExperimentalDokkaApi::class)
     fun `expect-actual overloads with context parameters`() {
         testInline(
             """
@@ -500,7 +498,6 @@ class ExpectActualsTest : BaseAbstractTest() {
     }
 
     @Test
-    @OptIn(ExperimentalDokkaApi::class)
     fun `expect-actual properties with context parameters`() {
         testInline(
             """

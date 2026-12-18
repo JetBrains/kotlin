@@ -10,7 +10,6 @@ import utils.assertNotNull
 import utils.name
 import utils.text
 import kotlin.test.Test
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.links.Nullable
 import org.jetbrains.dokka.links.TypeConstructor
 import org.jetbrains.dokka.links.TypeParam
@@ -19,7 +18,6 @@ import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 
 @MustRunOnChangesInAnalysisApi
-@OptIn(ExperimentalDokkaApi::class)
 class PropertyTest : AbstractModelTest("/src/main/kotlin/property/Test.kt", "property") {
 
     @Test

@@ -5,7 +5,6 @@
 package org.jetbrains.dokka.model
 
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
-import org.jetbrains.dokka.ExperimentalDokkaApi
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.properties.ExtraProperty
 import org.jetbrains.dokka.model.properties.MergeStrategy
@@ -61,7 +60,6 @@ internal object ObviousMember : ExtraProperty<Documentable>, ExtraProperty.Key<D
  * field of the [DRI] so that companion and instance callables with the same name
  * can be distinguished by their DRI signature.
  */
-@ExperimentalDokkaApi
 internal object IsCompanion : ExtraProperty<Documentable>, ExtraProperty.Key<Documentable, IsCompanion> {
     override val key: ExtraProperty.Key<Documentable, *> = this
 }

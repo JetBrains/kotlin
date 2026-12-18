@@ -100,7 +100,6 @@ internal fun Bound.toKdType(sourceSet: DokkaSourceSet): KdType = when (this) {
     )
 }
 
-@OptIn(org.jetbrains.dokka.ExperimentalDokkaApi::class)
 private fun FunctionalTypeConstructor.toFunctionalType(sourceSet: DokkaSourceSet): KdFunctionalType {
     val arguments = projections.map { projection ->
         // Function types with projected type arguments are represented as class-like types.
