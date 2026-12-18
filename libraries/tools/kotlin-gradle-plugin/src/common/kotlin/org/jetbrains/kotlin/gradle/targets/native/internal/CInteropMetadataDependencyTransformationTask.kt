@@ -10,7 +10,11 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.file.FileCollection
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.invocation.Gradle
 import org.gradle.api.model.ObjectFactory
+import org.gradle.api.provider.Provider
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 import org.gradle.api.tasks.*
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.commonizer.SharedCommonizerTarget
@@ -83,9 +87,30 @@ internal suspend fun Project.locateOrRegisterCInteropMetadataDependencyTransform
             /* cleaning = */
             CInteropMetadataDependencyTransformationTask.Cleaning.None,
         ),
-        configureTask = { configureTaskOrder() }
+        configureTask = {
+            configureTaskOrder()
+            usesService(project.gradle.registerCInteropMetadataForIdeOutputLockService())
+        }
     )
 }
+
+/**
+ * We register hundreds or thousands of [kotlinTransformedCInteropMetadataLibraryDirectoryForIde] that by design conflict
+ * over the same output directory, so such tasks never run in parallel. But without this build service,
+ * the task management is left to Gradle's execution planner; it resolves conflicts in a generic way, traversing
+ * all possible tasks, comparing their outputs, and worse, allocating tens of gigabytes along the way.
+ *
+ * See: https://youtrack.jetbrains.com/issue/KT-92925/
+ */
+private abstract class CInteropMetadataForIdeOutputLockService : BuildService<BuildServiceParameters.None>
+
+private fun Gradle.registerCInteropMetadataForIdeOutputLockService(): Provider<out BuildService<*>> =
+    sharedServices.registerIfAbsent(
+        CInteropMetadataForIdeOutputLockService::class.java.simpleName,
+        CInteropMetadataForIdeOutputLockService::class.java
+    ) { spec ->
+        spec.maxParallelUsages.set(1)
+    }
 
 /**
  * The transformation tasks will internally access the lazy [GranularMetadataTransformation.metadataDependencyResolutionsOrEmpty] property
