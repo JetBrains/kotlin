@@ -23,7 +23,11 @@ import org.jetbrains.dokka.analysis.java.util.PsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdDocumentationExtra
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getGenerateJavaDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKdDocumentationFrom
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKdModuleDocumentationFrom
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKdPackageDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.toKdDocumentationExtra
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs.ModuleAndPackageDocumentationFragment
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs.parseModuleAndPackageDocumentationFragments
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getGeneratedKDocDocumentationFrom
 import org.jetbrains.dokka.analysis.kotlin.symbols.services.KtPsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getJavaDocDocumentationFrom
@@ -117,6 +121,11 @@ internal class DokkaSymbolVisitor(
         SyntheticElementDocumentationProvider(it, analysisContext.getModule(sourceSet).project)
     }
 
+    /** The Markdown fragments of the module and package documentation from the `includes` files. */
+    private val includesFragments: List<ModuleAndPackageDocumentationFragment> by lazy {
+        sourceSet.includes.flatMap { parseModuleAndPackageDocumentationFragments(it) }
+    }
+
     private fun <T> T.toSourceSetDependent() = if (this != null) mapOf(sourceSet to this) else emptyMap()
 
     private fun <T : KaSymbol> Sequence<T>.filterSymbolsInSourceSet(
@@ -164,7 +173,11 @@ internal class DokkaSymbolVisitor(
                 packages = packages,
                 documentation = emptyMap(),
                 expectPresentInSet = null,
-                sourceSets = setOf(sourceSet)
+                sourceSets = setOf(sourceSet),
+                extra = PropertyContainer.withAll(
+                    getKdModuleDocumentationFrom(moduleName, includesFragments)
+                        ?.toSourceSetDependent()?.toKdDocumentationExtra()
+                ),
             )
         }
     }
@@ -206,6 +219,7 @@ internal class DokkaSymbolVisitor(
         }.orEmpty()
 
         val packageAnnotations = packageInfo?.packageStatement?.annotationList?.annotations
+        val packageFqName = packageSymbol.fqName.asString()
 
         return DPackage(
             dri = dri,
@@ -216,7 +230,9 @@ internal class DokkaSymbolVisitor(
             documentation = documentation,
             sourceSets = setOf(sourceSet),
             extra = PropertyContainer.withAll(
-                psiHelper.convertAnnotations(packageAnnotations?.toList().orEmpty()).toSourceSetDependent().toAnnotations()
+                psiHelper.convertAnnotations(packageAnnotations?.toList().orEmpty()).toSourceSetDependent().toAnnotations(),
+                getKdPackageDocumentationFrom(packageFqName, includesFragments, packageInfo)
+                    ?.toSourceSetDependent()?.toKdDocumentationExtra(),
             )
         )
     }

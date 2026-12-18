@@ -25,4 +25,9 @@ public class KdAnalyzerSourceSet(
     public val classpath: List<Path> = emptyList(),
     /** The names of the other [KdAnalyzerSourceSet]s (from the same call) that this source set depends on. */
     public val dependsOn: Set<String> = emptySet(),
+    /**
+     * Markdown files with the module and package documentation, in the Dokka `includes` format:
+     * `# Module <name>` and `# Package <name>` headers followed by the documentation.
+     */
+    public val includes: Set<Path> = emptySet(),
 )

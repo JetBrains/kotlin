@@ -165,7 +165,7 @@ internal fun parseTestData(testDataFile: File): TestData {
                     // KDM round-trip tests need only the source following those headers.
                     val lines = file.originalContent.lines()
                     val headerEnd = lines.indexOfLast {
-                        RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE")
+                        RegisteredDirectivesParser.parseDirective(it)?.name in setOf("MODULE", "PLATFORM", "FILE", ModuleStructureDirectives.SKIP_FILE_NAME_VALIDATION.name)
                     }
                     file.relativePath to lines.drop(headerEnd + 1).joinToString("\n")
                 },
@@ -205,6 +205,7 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
                     sourceRoots = testData.testServices.sourceFileProvider.materializeModuleSources(module.testModule),
                     classpath = classpath,
                     dependsOn = module.dependsOn,
+                    includes = testData.testServices.sourceFileProvider.materializeModuleIncludes(module),
                 )
             }
         }
@@ -230,6 +231,19 @@ private fun SourceFileProvider.materializeModuleSources(module: TestModule): Set
         }.toPath()
     }
 }
+
+/**
+ * Markdown files of [module] are its module and package documentation (Dokka `includes`).
+ * They are written without the fixture headers, which the Markdown format doesn't allow.
+ */
+private fun SourceFileProvider.materializeModuleIncludes(module: TestDataModule): Set<Path> =
+    module.testModule.files
+        .filter { it.name.endsWith(".md") }
+        .mapTo(linkedSetOf()) { file ->
+            getOrCreateRealFileForSourceFile(file)
+                .apply { writeText(module.files.getValue(file.relativePath)) }
+                .toPath()
+        }
 
 private class KdmTargetPlatformProvider : TargetPlatformProvider() {
     override fun getTargetPlatform(module: TestModule): TargetPlatform {
