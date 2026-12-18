@@ -14,10 +14,9 @@ import org.jetbrains.kotlin.gradle.internal.KOTLIN_MODULE_GROUP
 import org.jetbrains.kotlin.gradle.internal.attributes.setAttributeTo
 import org.jetbrains.kotlin.gradle.plugin.attributes.KlibPackaging
 import org.jetbrains.kotlin.gradle.plugin.categoryByName
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.FATAL
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.kotlinToolingDiagnosticsCollector
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.toolingDiagnosticsContext
 import org.jetbrains.kotlin.gradle.plugin.getKotlinPluginVersion
@@ -139,10 +138,10 @@ internal fun validateSwiftExportModuleIdentifier(
     moduleName: String,
     module: String,
     dsl: String? = null,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ) {
     if (!moduleName.matches(Regex(SWIFT_EXPORT_MODULE_NAME_VALIDATION_PATTERN))) {
-        reportDiagnostic(KotlinToolingDiagnostics.SwiftExportInvalidModuleName(moduleName, module, dsl, FATAL))
+        reportDiagnostic(KotlinToolingDiagnostics.SwiftExportInvalidModuleNameAtExecution(moduleName, module, dsl))
     }
 }
 
@@ -164,10 +163,10 @@ internal fun validateSwiftExportModuleName(
     moduleName: String,
     module: String,
     integrationDsl: String? = null,
-    reportDiagnostic: (ToolingDiagnostic) -> Unit,
+    reportDiagnostic: (ExecutionTimeDiagnostic) -> Unit,
 ) {
     if (swiftExportReservedModuleNames.any { moduleName.equals(it, ignoreCase = true) }) {
-        reportDiagnostic(KotlinToolingDiagnostics.SwiftExportReservedModuleName(moduleName, module, integrationDsl, FATAL))
+        reportDiagnostic(KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution(moduleName, module, integrationDsl))
     }
 }
 

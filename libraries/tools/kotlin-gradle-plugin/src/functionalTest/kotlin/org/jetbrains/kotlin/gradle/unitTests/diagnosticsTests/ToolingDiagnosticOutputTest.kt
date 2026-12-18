@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.unitTests.diagnosticsTests
 
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ConfigurationTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.DiagnosticGroup
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.TerminalColorSupport.TerminalStyle.blue
@@ -26,7 +27,7 @@ class ToolingDiagnosticOutputTest {
 
     @Test
     fun `test plain diagnostic with warning severity`() {
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             identifier = ToolingDiagnostic.ID("KT-1234", "Test Diagnostic", DiagnosticGroup.Kgp.Deprecation),
             message = "Detailed error description",
             severity = KotlinToolingDiagnosticsSeverity.WARNING,
@@ -43,7 +44,7 @@ class ToolingDiagnosticOutputTest {
 
     @Test
     fun `test styled diagnostic with error severity`() {
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             identifier = ToolingDiagnostic.ID("KT-5678", "Sample Diagnostic", DiagnosticGroup.Kgp.Misconfiguration),
             message = "Test error message",
             severity = KotlinToolingDiagnosticsSeverity.ERROR,
@@ -76,7 +77,7 @@ class ToolingDiagnosticOutputTest {
             Please update to a newer version.
         """.trimIndent()
 
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             identifier = ToolingDiagnostic.ID("KT-9999", "Minimal Test", DiagnosticGroup.Kgp.Experimental),
             message = messageWithCode,
             severity = KotlinToolingDiagnosticsSeverity.WARNING,
@@ -104,7 +105,7 @@ class ToolingDiagnosticOutputTest {
 
     @Test
     fun `test plain diagnostic without emoji`() {
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             identifier = ToolingDiagnostic.ID("KT-9999", "Minimal Test", DiagnosticGroup.Kgp.Misconfiguration),
             message = "Critical error occurred",
             severity = KotlinToolingDiagnosticsSeverity.FATAL,
@@ -120,7 +121,7 @@ class ToolingDiagnosticOutputTest {
 
     @Test
     fun `test styled diagnostic with documentation`() {
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             identifier = ToolingDiagnostic.ID("KT-9999", "Minimal Test", DiagnosticGroup.Kgp.Misconfiguration),
             message = "Configuration warning",
             severity = KotlinToolingDiagnosticsSeverity.WARNING,

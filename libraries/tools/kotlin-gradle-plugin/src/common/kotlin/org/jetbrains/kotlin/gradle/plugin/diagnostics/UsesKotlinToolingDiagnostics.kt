@@ -24,35 +24,38 @@ internal interface UsesKotlinToolingDiagnosticsParameters {
     val toolingDiagnosticsContext: Property<ToolingDiagnosticsContext>
 }
 
+/**
+ * Use this interface to make your [Task] able to report [ExecutionTimeDiagnostic] from its actions.
+ */
 internal interface UsesKotlinToolingDiagnostics : UsesKotlinToolingDiagnosticsParameters, Task {
     @InternalKotlinGradlePluginApi
-    fun reportDiagnostic(diagnostic: ToolingDiagnostic, reportOnce: Boolean = false) {
+    fun reportDiagnostic(diagnostic: ExecutionTimeDiagnostic, reportOnce: Boolean = false) {
         toolingDiagnosticsCollector.get().report(this, diagnostic, reportOnce = reportOnce)
     }
 }
 
 /**
- * Use this interface to make your [TransformAction] able to report [ToolingDiagnostic].
+ * Use this interface to make your [TransformAction] able to report [ExecutionTimeDiagnostic].
  * You must use [setupKotlinToolingDiagnosticsParameters] to set up the parameters.
  */
 internal interface TransformActionUsingKotlinToolingDiagnostics<P : TransformActionUsingKotlinToolingDiagnostics.Parameters> :
     TransformAction<P> {
     interface Parameters : TransformParameters, UsesKotlinToolingDiagnosticsParameters
 
-    fun reportDiagnostic(diagnostic: ToolingDiagnostic) {
+    fun reportDiagnostic(diagnostic: ExecutionTimeDiagnostic) {
         parameters.toolingDiagnosticsCollector.get().report(parameters, diagnostic)
     }
 }
 
 /**
- * Use this interface to make your [BuildService] able to report [ToolingDiagnostic].
+ * Use this interface to make your [BuildService] able to report [ExecutionTimeDiagnostic].
  * You must use [setupKotlinToolingDiagnosticsParameters] to set up the parameters.
  */
 internal interface BuildServiceUsingKotlinToolingDiagnostics<P : BuildServiceUsingKotlinToolingDiagnostics.Parameters> :
     BuildService<P> {
     interface Parameters : BuildServiceParameters, UsesKotlinToolingDiagnosticsParameters
 
-    fun reportDiagnostic(diagnostic: ToolingDiagnostic) {
+    fun reportDiagnostic(diagnostic: ExecutionTimeDiagnostic) {
         parameters.toolingDiagnosticsCollector.get().report(parameters, diagnostic)
     }
 }

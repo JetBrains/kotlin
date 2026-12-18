@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.gradle.plugin.ide.dependencyTransformers
 import org.jetbrains.kotlin.gradle.idea.tcs.IdeaKotlinDependency
 import org.jetbrains.kotlin.gradle.idea.tcs.IdeaKotlinResolvedBinaryDependency
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.UnsupportedKotlinArchiveUsage
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.UnsupportedKotlinArchiveUsageAtConfiguration
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.isKarOrKarXZFile
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnosticOncePerBuild
 import org.jetbrains.kotlin.gradle.plugin.ide.IdeDependencyTransformer
@@ -25,7 +25,7 @@ internal object IdeKotlinArchiveFilter : IdeDependencyTransformer {
                 val karFiles = dependency.classpath.filter { file -> file.isKarOrKarXZFile() }
                 if (karFiles.isNotEmpty()) {
                     sourceSet.project.reportDiagnosticOncePerBuild(
-                        UnsupportedKotlinArchiveUsage(karFiles, dependency.coordinates?.displayString)
+                        UnsupportedKotlinArchiveUsageAtConfiguration(karFiles, dependency.coordinates?.displayString)
                     )
 
                     return@filter false

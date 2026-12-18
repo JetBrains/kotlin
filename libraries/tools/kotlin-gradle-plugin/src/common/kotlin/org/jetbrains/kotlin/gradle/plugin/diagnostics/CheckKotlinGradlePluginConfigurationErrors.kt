@@ -23,10 +23,10 @@ import org.jetbrains.kotlin.gradle.tasks.withType
 )
 internal abstract class CheckKotlinGradlePluginConfigurationErrors : DefaultTask() {
     @get:Input
-    abstract val errorDiagnostics: ListProperty<ToolingDiagnostic>
+    abstract val errorDiagnostics: ListProperty<ConfigurationTimeDiagnostic>
 
     @get:Input
-    abstract val strongWarningDiagnostics: ListProperty<ToolingDiagnostic>
+    abstract val strongWarningDiagnostics: ListProperty<ConfigurationTimeDiagnostic>
 
     @get:Internal
     abstract val renderingOptions: Property<ToolingDiagnosticRenderingOptions>

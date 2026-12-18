@@ -47,9 +47,9 @@ import org.jetbrains.kotlin.gradle.internal.ParentClassLoaderProvider
 import org.jetbrains.kotlin.gradle.logging.*
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsCollector
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
 import org.jetbrains.kotlin.gradle.plugin.internal.state.TaskExecutionResults
@@ -355,7 +355,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
 
     private fun reportOnVersionMismatch(
         buildSession: KotlinToolchains.BuildSession,
-        diagnostic: (compilerVersion: String, pluginVersion: String) -> ToolingDiagnostic,
+        diagnostic: (compilerVersion: String, pluginVersion: String) -> ExecutionTimeDiagnostic,
     ) {
         val compilerVersion = buildSession.kotlinToolchains.getCompilerVersion()
         val compiler = compilerVersion.toToolingVersionOrNull() ?: return

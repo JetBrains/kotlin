@@ -17,19 +17,19 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal fun BuildResult.assertHasDiagnostic(
-    diagnosticFactory: ToolingDiagnosticFactory,
+    diagnosticFactory: ToolingDiagnosticFactory<*>,
     withSubstring: String? = null,
     expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ) {
     output.assertHasDiagnostic(diagnosticFactory, withSubstring, expectedSeverity)
 }
 
-internal fun BuildResult.assertNoDiagnostic(diagnosticFactory: ToolingDiagnosticFactory, withSubstring: String? = null) {
+internal fun BuildResult.assertNoDiagnostic(diagnosticFactory: ToolingDiagnosticFactory<*>, withSubstring: String? = null) {
     output.assertNoDiagnostic(diagnosticFactory, withSubstring)
 }
 
 internal fun String.assertHasDiagnostic(
-    diagnosticFactory: ToolingDiagnosticFactory,
+    diagnosticFactory: ToolingDiagnosticFactory<*>,
     withSubstring: String? = null,
     expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ) {
@@ -47,7 +47,7 @@ internal fun String.assertHasDiagnostic(
     }
 }
 
-internal fun String.assertNoDiagnostic(diagnosticFactory: ToolingDiagnosticFactory, withSubstring: String? = null) {
+internal fun String.assertNoDiagnostic(diagnosticFactory: ToolingDiagnosticFactory<*>, withSubstring: String? = null) {
     val diagnosticMessages = extractRenderedDiagnostics(diagnosticFactory, this)
     if (withSubstring != null) {
         val matchedWithSubstring = diagnosticMessages.find { withSubstring in it }
@@ -232,7 +232,7 @@ private val DIAGNOSTIC_START_REGEX = """\s*([we]:)?\s*\[\w+ \| \w+].*""".toRegex
          Text"
   */
 private fun extractRenderedDiagnostics(
-    diagnostic: ToolingDiagnosticFactory,
+    diagnostic: ToolingDiagnosticFactory<*>,
     fromText: String,
     expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
 ): List<String> {
@@ -247,7 +247,7 @@ private fun extractRenderedDiagnostics(
 
 // Returns diagnostic substring + index of the first symbol after the diagnostic message
 private fun extractNextDiagnosticAndIndex(
-    diagnostic: ToolingDiagnosticFactory,
+    diagnostic: ToolingDiagnosticFactory<*>,
     fromText: String,
     startIndex: Int,
     expectedSeverity: KotlinToolingDiagnosticsSeverity? = null,
