@@ -901,8 +901,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
     /**
      * A built-in declaration should belong to the built-ins module of the use-site module's platform, because the use-site session
-     * resolves built-ins from that module. The built-ins module is currently always created for the platform of `buildKtModuleProvider`,
-     * though. Without a use-site module, the platform of `buildKtModuleProvider` is used.
+     * resolves built-ins from that module. Without a use-site module, the platform of `buildKtModuleProvider` is used.
      */
     @Test
     fun testBuiltinsModulePlatform() {
@@ -911,7 +910,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
         val useSiteBuiltinsModule = intPsi.kaModule(useSiteModule = jsModule)
         requireIsInstance<KaBuiltinsModule>(useSiteBuiltinsModule)
-        assertEquals(JvmPlatforms.defaultJvmPlatform, useSiteBuiltinsModule.targetPlatform)
+        assertEquals(JsPlatforms.defaultJsPlatform, useSiteBuiltinsModule.targetPlatform)
 
         val defaultBuiltinsModule = intPsi.kaModule(useSiteModule = null)
         requireIsInstance<KaBuiltinsModule>(defaultBuiltinsModule)
@@ -920,8 +919,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
 
     /**
      * The symbol of a built-in declaration's PSI should come from the built-ins module which the use-site session resolves built-ins
-     * from. Because the PSI currently belongs to the built-ins module of the session builder's default platform, its symbol comes from
-     * that module instead.
+     * from.
      */
     @Test
     fun testBuiltinsSymbolFromPsi() {
@@ -934,8 +932,7 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
             assertEquals(JsPlatforms.defaultJsPlatform, resolvedModule.targetPlatform)
 
             val psiModule = intPsi.classSymbol?.containingModule ?: error("Cannot find the symbol of the `kotlin.Int` PSI")
-            requireIsInstance<KaBuiltinsModule>(psiModule)
-            assertEquals(JvmPlatforms.defaultJvmPlatform, psiModule.targetPlatform)
+            assertEquals(resolvedModule, psiModule)
         }
     }
 
