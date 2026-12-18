@@ -1430,11 +1430,6 @@ internal class JsNameIsNotOnAllAccessorsImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsNameIsNotOnAllAccessors
 
-internal class JsNameProhibitedForNamedNativeImpl(
-    firDiagnostic: KtDiagnosticWithSource,
-    token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.JsNameProhibitedForNamedNative
-
 internal class JsNameOnPrimaryConstructorProhibitedImpl(
     firDiagnostic: KtDiagnosticWithSource,
     token: KaLifetimeToken,
