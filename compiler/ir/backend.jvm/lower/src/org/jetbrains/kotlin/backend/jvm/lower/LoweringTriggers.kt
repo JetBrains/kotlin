@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
+import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.common.lower.ArrayConstructorLowering
 import org.jetbrains.kotlin.backend.common.lower.ConstEvaluationLowering
 import org.jetbrains.kotlin.backend.common.lower.FlattenStringConcatenationLowering
@@ -110,6 +111,11 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
         UniqueLoopLabelsLowering::class.java,
     ),
     OBJECT_LITERAL(AnonymousObjectSuperConstructorLowering::class.java),
+
+    /**
+     * Duplicates which calls [JvmBuiltInsLowering] replaces. The calls of static members of collection interfaces are recognized
+     * by the same table that the lowering uses, [org.jetbrains.kotlin.backend.jvm.JvmSymbols.mappedCollectionStaticMembers].
+     */
     JVM_BUILTIN_CALL(JvmBuiltInsLowering::class.java),
 
     /** Duplicates which `when` expressions [MappedEnumWhenLowering] changes: the ones whose subject has an enum type. */
@@ -180,16 +186,24 @@ internal var IrFile.loweringTriggers: EnumSet<LoweringTrigger>? by irAttribute(c
 
 private val CLONE_NAME = Name.identifier("clone")
 
+// The functions that JvmBuiltInsLowering replaces with JVM 8 methods, by their names and parent classes: `kotlin.compareTo` on unsigned
+// types, and the keys of `jvm8builtInReplacements`.
+private val JVM_BUILTIN_REPLACEMENT_NAMES = setOf("compareTo", "div", "rem", "toString")
+private val JVM_BUILTIN_REPLACEMENT_CLASSES = setOf("kotlin.CompareToKt", "kotlin.UInt", "kotlin.ULong")
+
 internal class CollectLoweringTriggers(private val context: JvmBackendContext) : FileLoweringPass {
     override fun lower(irFile: IrFile) {
-        val collector = LoweringTriggerCollector(context.irBuiltIns, irFile)
+        val collector = LoweringTriggerCollector(context, irFile)
         irFile.acceptChildrenVoid(collector)
         irFile.loweringTriggers = collector.triggers
     }
 }
 
-private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) : IrVisitorVoid() {
+private class LoweringTriggerCollector(context: JvmBackendContext, irFile: IrFile) : IrVisitorVoid() {
     val triggers: EnumSet<LoweringTrigger> = EnumSet.noneOf(LoweringTrigger::class.java)
+
+    private val irBuiltIns: IrBuiltIns = context.irBuiltIns
+    private val mappedCollectionStaticMembers = context.symbols.mappedCollectionStaticMembers
 
     private val arrayClass = irBuiltIns.arrayClass
     private val constFieldInliner = IrConstFieldInliner(irFile, inlineConstTracker = null)
@@ -365,9 +379,6 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     override fun visitCall(expression: IrCall) {
         if (expression.arguments.size >= BuiltInFunctionArity.BIG_ARITY) triggers += LoweringTrigger.LARGE_ARITY
         val callee = expression.symbol.owner
-        if (LoweringTrigger.JVM_BUILTIN_CALL !in triggers && callee.mayNeedJvmBuiltInsLowering()) {
-            triggers += LoweringTrigger.JVM_BUILTIN_CALL
-        }
         if (LoweringTrigger.CONST_EVALUATION !in triggers && expression.mayNeedConstEvaluation()) {
             triggers += LoweringTrigger.CONST_EVALUATION
         }
@@ -375,6 +386,7 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
             triggers += LoweringTrigger.IN_CALL
         }
         if (expression.isPolymorphicCall()) triggers += LoweringTrigger.POLYMORPHIC_SIGNATURE_CALL
+        if (LoweringTrigger.JVM_BUILTIN_CALL !in triggers && expression.isJvmBuiltInCall()) triggers += LoweringTrigger.JVM_BUILTIN_CALL
         if (expression.superQualifierSymbol?.owner?.isInterface == true) triggers += LoweringTrigger.INTERFACE_SUPER_CALL
         if (callee.visibility == DescriptorVisibilities.PROTECTED && (callee.parent as? IrClass)?.isCompanion == true) {
             triggers += LoweringTrigger.JVM_STATIC
@@ -403,11 +415,15 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
         super.visitCall(expression)
     }
 
-    private fun IrSimpleFunction.mayNeedJvmBuiltInsLowering(): Boolean = when (name.asString()) {
-        "compareTo", "div", "rem", "toString", "emptyArray" -> true
-        // All arrayOf and Array.of factories take a single vararg.
-        else -> parameters.singleOrNull()?.isVararg == true ||
-                dispatchReceiverParameter == null && (parent as? IrClass)?.packageFqName == StandardNames.COLLECTIONS_PACKAGE_FQ_NAME
+    // The calls that JvmBuiltInsLowering replaces: see JVM_BUILTIN_REPLACEMENT_NAMES, the static members of collection interfaces,
+    // `arrayOf` and `emptyArray`.
+    private fun IrCall.isJvmBuiltInCall(): Boolean {
+        val callee = symbol.owner
+        return callee.name.asString() in JVM_BUILTIN_REPLACEMENT_NAMES &&
+                callee.parent.fqNameForIrSerialization.asString() in JVM_BUILTIN_REPLACEMENT_CLASSES ||
+                callee.dispatchReceiverParameter == null && (callee.parent as? IrClass)?.classId in mappedCollectionStaticMembers ||
+                callee.isArrayOfOrArrayDotOf() ||
+                callee.isEmptyArray()
     }
 
     private fun recordReferencedFunction(function: IrFunction) {
