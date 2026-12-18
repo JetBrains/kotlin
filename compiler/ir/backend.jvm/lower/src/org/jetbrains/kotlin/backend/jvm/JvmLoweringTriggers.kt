@@ -33,6 +33,7 @@ internal enum class JvmLoweringTrigger {
     IN_CALL,
     LATEINIT,
     ANNOTATED_TYPE_ALIAS,
+    WHEN_BLOCK,
 }
 
 private var IrFile.loweringTriggers: Set<JvmLoweringTrigger>? by irAttribute(copyByDefault = false)
@@ -103,6 +104,9 @@ private class TriggerCollectingVisitor : IrVisitorVoid() {
     override fun visitBlock(expression: IrBlock) {
         if (expression.origin == IrStatementOrigin.FOR_LOOP) {
             triggers += JvmLoweringTrigger.FOR_LOOP
+        }
+        if (expression.origin == IrStatementOrigin.WHEN) {
+            triggers += JvmLoweringTrigger.WHEN_BLOCK
         }
         super.visitBlock(expression)
     }
