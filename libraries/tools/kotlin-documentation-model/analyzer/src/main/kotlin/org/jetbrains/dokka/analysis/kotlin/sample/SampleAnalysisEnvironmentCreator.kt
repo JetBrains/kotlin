@@ -4,7 +4,6 @@
 
 package org.jetbrains.dokka.analysis.kotlin.sample
 
-import org.jetbrains.dokka.DelicateDokkaApi
 import org.jetbrains.dokka.analysis.kotlin.KotlinAnalysisPlugin
 
 /**
@@ -50,6 +49,5 @@ internal interface SampleAnalysisEnvironmentCreator {
      *
      * @return a new instance of [SampleAnalysisEnvironment]
      */
-    @DelicateDokkaApi
     fun create(): SampleAnalysisEnvironment
 }
