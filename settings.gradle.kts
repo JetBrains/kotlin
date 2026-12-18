@@ -958,7 +958,7 @@ project(":kotlin-gradle-statistics:metric-helpers-generator").projectDir =
     File("$rootDir/libraries/tools/kotlin-gradle-statistics/metric-helpers-generator")
 project(":kotlin-gradle-build-metrics").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-build-metrics")
 project(":kotlin-gradle-plugin").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-plugin")
-project(":gradle:kotlin-gradle-ecosystem-plugin").projectDir = File("$rootDir/libraries/tools/gradle/kotlin-gradle-ecosystem-plugin")
+project(":gradle:kotlin-gradle-ecosystem-plugin").projectDir = File("$rootDir/build-tools/gradle/kotlin-gradle-ecosystem-plugin")
 project(":kotlin-gradle-plugin-tcs-android").projectDir = File("$rootDir/libraries/tools/kotlin-gradle-plugin-tcs-android")
 project(":kotlin-gradle-plugin-test-utils-embeddable").projectDir =
     File("$rootDir/libraries/tools/kotlin-gradle-plugin-test-utils-embeddable")
