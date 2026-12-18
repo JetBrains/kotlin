@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.backend.generators.isFakeOverride
 import org.jetbrains.kotlin.fir.backend.toIrType
 import org.jetbrains.kotlin.fir.backend.utils.computeValueClassRepresentation
 import org.jetbrains.kotlin.fir.backend.utils.getIrSymbolsForSealedSubclasses
+import org.jetbrains.kotlin.fir.backend.utils.irValueClassKind
 import org.jetbrains.kotlin.fir.backend.utils.setThisReceiver
 import org.jetbrains.kotlin.fir.backend.utils.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.*
@@ -102,8 +103,8 @@ class Fir2IrLazyClass(
         get() = fir.isExternal
         set(_) = mutationNotSupported()
 
-    override var isValue: Boolean
-        get() = fir.isValue
+    override var valueClassKind: IrValueClassKind
+        get() = fir.irValueClassKind
         set(_) = mutationNotSupported()
 
     override var isExpect: Boolean

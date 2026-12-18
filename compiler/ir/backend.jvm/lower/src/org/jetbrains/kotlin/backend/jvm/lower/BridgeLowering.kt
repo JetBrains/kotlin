@@ -145,7 +145,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
 
         bridgeTargets.forEach { createBridges(irClass, it.function, it.specialBridgeOrNull, bridgeTargetFunctions) }
 
-        if (irClass.isInlineClass) {
+        if (irClass.valueClassKind == IrValueClassKind.INLINE) {
             // Inline class (implementing 'MutableCollection<T>', where T is Int or an inline class mapped to Int)
             // can contain a static replacement for a function 'remove', which forces value parameter boxing
             // in order to avoid signature clash with 'remove(int)' method in 'java.util.List'.

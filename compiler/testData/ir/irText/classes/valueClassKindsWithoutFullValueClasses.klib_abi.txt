@@ -1,0 +1,22 @@
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: false
+// - Show declarations: true
+
+// Library unique name: <main>
+final value class /LegacyInline { // /LegacyInline|null[0]
+    final val x // /LegacyInline.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /LegacyInline.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /LegacyInline.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /LegacyInline.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /LegacyInline.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /LegacyInline.toString|toString(){}[0]
+}
+final value class /OptionalJvmInlineValue { // /OptionalJvmInlineValue|null[0]
+    final val x // /OptionalJvmInlineValue.x|{}x[0]
+        final fun <get-x>(): kotlin/Int // /OptionalJvmInlineValue.x.<get-x>|<get-x>(){}[0]
+    constructor <init>(kotlin/Int) // /OptionalJvmInlineValue.<init>|<init>(kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // /OptionalJvmInlineValue.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // /OptionalJvmInlineValue.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // /OptionalJvmInlineValue.toString|toString(){}[0]
+}

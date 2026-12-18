@@ -40,7 +40,7 @@ fun IrType.defaultValue(startOffset: Int, endOffset: Int, context: JvmBackendCon
         return classifier.owner.representativeUpperBound.defaultValue(startOffset, endOffset, context)
     }
 
-    if (this !is IrSimpleType || this.isMarkedNullable() || classOrNull?.owner?.isInlineClass != true)
+    if (this !is IrSimpleType || this.isMarkedNullable() || classOrNull?.owner?.valueClassKind != IrValueClassKind.INLINE)
         return IrConstImpl.defaultValueForType(startOffset, endOffset, this)
 
     val underlyingType = unboxInlineClass()
@@ -53,14 +53,14 @@ fun IrType.defaultValue(startOffset: Int, endOffset: Int, context: JvmBackendCon
 }
 
 fun IrType.isFullValueClassType(): Boolean =
-    erasedUpperBound.isFullValueClass
+    erasedUpperBound.valueClassKind == IrValueClassKind.FULL
 
 fun IrType.isInlineClassType(): Boolean {
     // Workaround for KT-69856
     return if (this is IrSimpleType && classifier.owner is IrScript) {
         false
     } else {
-        erasedUpperBound.isInlineClass
+        erasedUpperBound.valueClassKind == IrValueClassKind.INLINE
     }
 }
 

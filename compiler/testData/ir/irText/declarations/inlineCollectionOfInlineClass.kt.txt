@@ -1,4 +1,4 @@
-value class IT {
+inline value class IT {
   val x: Int
     field = x
     get
@@ -30,7 +30,7 @@ value class IT {
 
 }
 
-value class InlineMutableSet : MutableSet<IT> {
+inline value class InlineMutableSet : MutableSet<IT> {
   private val ms: MutableSet<IT>
     field = ms
     private get

@@ -6,8 +6,8 @@
 package org.jetbrains.kotlin.ir.declarations
 
 import org.jetbrains.kotlin.CompilerVersionOfApiDeprecation
+import org.jetbrains.kotlin.DeprecatedCompilerApi
 import org.jetbrains.kotlin.DeprecatedForRemovalCompilerApi
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.IrAttribute
@@ -37,12 +37,17 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
 }
 
 /**
- * `true` if the class is an inline class. A full value class is never an inline class.
+ * `true` if [IrClass.valueClassKind] is [IrValueClassKind.INLINE]. A full value class is never an inline class.
  *
- * See [ValueClassRepresentation] documentation for more details about value class types.
+ * An `expect` inline class without a primary constructor has no [inlineClassRepresentation].
  */
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead",
+    replaceWith = "valueClassKind == IrValueClassKind.INLINE",
+)
 val IrClass.isInlineClass: Boolean
-    get() = valueClassRepresentation is InlineClassRepresentation<*>
+    get() = valueClassKind == IrValueClassKind.INLINE
 
 /**
  * The [InlineClassRepresentation] of the class if it is an inline class, `null` otherwise.
@@ -52,8 +57,13 @@ val IrClass.isInlineClass: Boolean
 val IrClass.inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>?
     get() = valueClassRepresentation as? InlineClassRepresentation<IrSimpleType>
 
+@DeprecatedCompilerApi(
+    CompilerVersionOfApiDeprecation._2_5_20,
+    message = "Use `valueClassKind` instead",
+    replaceWith = "valueClassKind == IrValueClassKind.FULL",
+)
 val IrClass.isFullValueClass: Boolean
-    get() = valueClassRepresentation is FullValueClassRepresentation<*>
+    get() = valueClassKind == IrValueClassKind.FULL
 
 fun IrClass.addMember(member: IrDeclaration) {
     declarations.add(member)

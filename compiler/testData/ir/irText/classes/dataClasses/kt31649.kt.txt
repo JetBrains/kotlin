@@ -44,7 +44,7 @@ data class TestData {
 
 }
 
-value class TestInline {
+inline value class TestInline {
   val nn: Nothing?
     field = nn
     get

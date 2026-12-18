@@ -1,0 +1,36 @@
+CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:OptionalJvmInlineValue modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]
+  thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:<root>.OptionalJvmInlineValue
+  CONSTRUCTOR IR_EXTERNAL_DECLARATION_STUB visibility:public returnType:<root>.OptionalJvmInlineValue [primary]
+    VALUE_PARAMETER kind:Regular name:x index:0 type:kotlin.Int
+  FUN IR_EXTERNAL_DECLARATION_STUB name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+    VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+    overridden:
+      public open fun equals (other: kotlin.Any?): kotlin.Boolean [operator] declared in kotlin.Any
+  FUN IR_EXTERNAL_DECLARATION_STUB name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+    overridden:
+      public open fun hashCode (): kotlin.Int declared in kotlin.Any
+  FUN IR_EXTERNAL_DECLARATION_STUB name:toString visibility:public modality:OPEN returnType:kotlin.String
+    VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+    overridden:
+      public open fun toString (): kotlin.String declared in kotlin.Any
+  PROPERTY FAKE_OVERRIDE name:_hashCode visibility:internal modality:FINAL [fake_override,var]
+    overridden:
+      internal final _hashCode: kotlin.Int [var] declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:<get-_hashCode> visibility:internal modality:FINAL returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER FAKE_OVERRIDE kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+      correspondingProperty: PROPERTY FAKE_OVERRIDE name:_hashCode visibility:internal modality:FINAL [fake_override,var]
+      overridden:
+        internal final fun <get-_hashCode> (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:<set-_hashCode> visibility:internal modality:FINAL returnType:kotlin.Unit [fake_override]
+      VALUE_PARAMETER FAKE_OVERRIDE kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+      VALUE_PARAMETER kind:Regular name:<set-?> index:1 type:kotlin.Int
+      correspondingProperty: PROPERTY FAKE_OVERRIDE name:_hashCode visibility:internal modality:FINAL [fake_override,var]
+      overridden:
+        internal final fun <set-_hashCode> (<set-?>: kotlin.Int): kotlin.Unit declared in kotlin.Any
+  PROPERTY IR_EXTERNAL_DECLARATION_STUB name:x visibility:public modality:FINAL [val]
+    FIELD PROPERTY_BACKING_FIELD name:x type:kotlin.Int visibility:public [final]
+    FUN IR_EXTERNAL_DECLARATION_STUB name:<get-x> visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER IR_EXTERNAL_DECLARATION_STUB kind:DispatchReceiver name:<this> index:0 type:<root>.OptionalJvmInlineValue
+      correspondingProperty: PROPERTY IR_EXTERNAL_DECLARATION_STUB name:x visibility:public modality:FINAL [val]

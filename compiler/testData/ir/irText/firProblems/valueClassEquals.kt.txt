@@ -8,7 +8,7 @@ val equals: KFunction2<Z, @ParameterName(name = "other") Any?, Boolean>
 
   get
 
-value class Z {
+inline value class Z {
   val s: String
     field = s
     get

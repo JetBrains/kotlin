@@ -17,6 +17,9 @@ import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
+import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.impl.ModuleDescriptorImpl
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticWithoutSource
 import org.jetbrains.kotlin.diagnostics.impl.BaseDiagnosticsCollector
@@ -36,6 +39,7 @@ import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
 import org.jetbrains.kotlin.ir.expressions.impl.*
 import org.jetbrains.kotlin.ir.symbols.impl.*
 import org.jetbrains.kotlin.ir.types.IrDynamicType
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.SimpleTypeNullability
 import org.jetbrains.kotlin.ir.types.createType
@@ -3333,6 +3337,82 @@ class IrValidatorTest {
                     """.trimIndent(),
                     CompilerMessageLocation.create("test.kt", 0, 0, null),
                 )
+            ),
+        )
+    }
+
+    @Test
+    fun `value class kind inconsistent with value class representation is reported`() {
+        val file = createIrFile("test.kt")
+
+        fun addClass(
+            name: String,
+            kind: IrValueClassKind,
+            representation: ValueClassRepresentation<IrSimpleType>?,
+            isExpect: Boolean = false,
+        ) {
+            val klass = IrFactoryImpl.buildClass {
+                this.name = Name.identifier(name)
+                this.isExpect = isExpect
+            }
+            klass.superTypes = listOf(TestIrBuiltins.anyType)
+            klass.valueClassRepresentation = representation
+            // Set the kind last: setting a representation makes the class a value class of the matching kind.
+            klass.valueClassKind = kind
+            file.addChild(klass)
+        }
+
+        val inlineRepresentation = InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
+        val fullRepresentation = FullValueClassRepresentation(listOf(Name.identifier("value") to TestIrBuiltins.intType as IrSimpleType))
+
+        addClass("Regular", IrValueClassKind.REGULAR, null)
+        addClass("Inline", IrValueClassKind.INLINE, inlineRepresentation)
+        addClass("Full", IrValueClassKind.FULL, fullRepresentation)
+        addClass("ExpectInline", IrValueClassKind.INLINE, null, isExpect = true)
+        addClass("ExpectFull", IrValueClassKind.FULL, null, isExpect = true)
+        addClass("ExpectInlineWithRepresentation", IrValueClassKind.INLINE, inlineRepresentation, isExpect = true)
+
+        addClass("InlineWithoutRepresentation", IrValueClassKind.INLINE, null)
+        addClass("InlineWithFullRepresentation", IrValueClassKind.INLINE, fullRepresentation)
+        addClass("FullWithInlineRepresentation", IrValueClassKind.FULL, inlineRepresentation)
+        addClass("FullWithoutRepresentation", IrValueClassKind.FULL, null)
+        addClass("ExpectInlineWithFullRepresentation", IrValueClassKind.INLINE, fullRepresentation, isExpect = true)
+
+        fun message(text: String, renderedClass: String) = Message(
+            WARNING,
+            """
+            [IR VALIDATION] IrValidatorTest: $text
+            $renderedClass
+              inside FILE fqName:org.sample fileName:test.kt
+            """.trimIndent(),
+            CompilerMessageLocation.create("test.kt", 0, 0, null),
+        )
+
+        testValidation(
+            IrVerificationMode.WARNING,
+            file,
+            listOf(
+                message(
+                    "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: null",
+                    "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
+                ),
+                message(
+                    "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: FullValueClassRepresentation",
+                    "CLASS CLASS name:InlineWithFullRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
+                ),
+                message(
+                    "IrClass with valueClassKind=FULL has inconsistent valueClassRepresentation: InlineClassRepresentation",
+                    "CLASS CLASS name:FullWithInlineRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
+                ),
+                message(
+                    "IrClass with valueClassKind=FULL has inconsistent valueClassRepresentation: null",
+                    "CLASS CLASS name:FullWithoutRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
+                ),
+                message(
+                    "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: FullValueClassRepresentation",
+                    "CLASS CLASS name:ExpectInlineWithFullRepresentation modality:FINAL visibility:public [inline,value,expect] " +
+                            "superTypes:[kotlin.Any]",
+                ),
             ),
         )
     }
