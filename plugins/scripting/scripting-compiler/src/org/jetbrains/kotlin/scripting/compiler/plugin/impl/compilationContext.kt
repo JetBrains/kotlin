@@ -8,7 +8,6 @@
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.getFatalDiagnosticsMessage
 import org.jetbrains.kotlin.cli.common.arguments.hasFatalError
@@ -21,12 +20,12 @@ import org.jetbrains.kotlin.cli.common.setupCommonArguments
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.*
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
 import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
@@ -49,8 +48,9 @@ class SharedScriptCompilationContext(
 )
 
 /**
- * Creates the compiler configuration and the project environment of an isolated K2 compilation and passes them to [createState]
- * together with the initial script compilation configuration.
+ * Creates the compiler configuration and the JVM environments of an isolated K2 compilation and passes them to [createState]
+ * together with the initial script compilation configuration. The project environment is created only if a compiler plugin updates the
+ * configuration through the project, or on request (see [ScriptingCompilerEnvironment]).
  */
 internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingState(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
@@ -61,7 +61,7 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
     createState: (
         initialConfiguration: ScriptCompilationConfiguration,
         compilerConfiguration: CompilerConfiguration,
-        projectEnvironment: VfsBasedProjectEnvironment,
+        environment: ScriptingCompilerEnvironment,
         ignoredOptionsReportingState: IgnoredOptionsReportingState,
     ) -> S,
 ): S {
@@ -76,11 +76,14 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
             parentDisposable,
         )
     kotlinCompilerConfiguration.configureCompiler()
-    @OptIn(CoreEnvironmentDeprecation::class)
-    val environment = KotlinCoreEnvironment.create(parentDisposable, kotlinCompilerConfiguration)
+    val environmentFactory = JvmCompilerEnvironmentFactory(kotlinCompilerConfiguration, parentDisposable)
+    if (!kotlinCompilerConfiguration.tryApplyPluginConfigurationUpdates()) {
+        // the project environment updates the configuration, so it must exist before the classpath is built from the configuration
+        environmentFactory.coreProjectEnvironment
+    }
 
     return createState(
-        initialScriptCompilationConfiguration, kotlinCompilerConfiguration, environment.toVfsBasedProjectEnvironment(),
+        initialScriptCompilationConfiguration, kotlinCompilerConfiguration, environmentFactory.toScriptingCompilerEnvironment(),
         ignoredOptionsReportingState,
     )
 }
