@@ -113,6 +113,13 @@ constructor(
     private val objects = project.objects
     private val simpleKotlinNativeVersion = project.nativeProperties.kotlinNativeVersion
 
+    // FIXME: The reason we maintain this list of libraries to exclude is to support different use cases:
+    //
+    // - The Kotlin/Native compiler does not require stdlib or platform dependencies to be passed in for compilation, so we're
+    //   filtering them out before passing the list of libraries to the compiler (see KT-61559).
+    // - Tools like Dokka and KSP expect compilation.compileDependencyFiles to include all libraries.
+    //
+    // It would be great to simplify this logic in the future, as it's currently a source of inconsistency and confusion.
     @get:Internal
     internal val excludeDependencies
         get() = objects.getOriginalPlatformLibrariesForTargetWithKonanDistribution(actualNativeHomeDirectory.map {
