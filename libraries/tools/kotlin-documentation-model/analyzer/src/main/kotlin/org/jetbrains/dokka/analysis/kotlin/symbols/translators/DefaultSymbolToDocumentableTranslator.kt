@@ -14,11 +14,9 @@ import org.jetbrains.dokka.analysis.kotlin.symbols.plugin.*
 import com.intellij.psi.util.PsiLiteralUtil
 import org.jetbrains.dokka.DokkaConfiguration
 import org.jetbrains.dokka.ExperimentalDokkaApi
-import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.java.BreakingAbstractionKotlinLightMethodChecker
 import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
-import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
 import org.jetbrains.dokka.analysis.java.util.PsiDocumentableSource
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.getKdDocumentationFrom
@@ -62,10 +60,6 @@ import org.jetbrains.kotlin.psi.*
 
 internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : SourceToDocumentableTranslator {
     private val kotlinAnalysis = context.plugin<SymbolsAnalysisPlugin>().querySingle { kotlinAnalysis }
-    private val javadocParser = JavadocParser(
-        docCommentParsers = context.plugin<JavaAnalysisPlugin>().query { docCommentParsers },
-        docCommentFinder = context.plugin<JavaAnalysisPlugin>().docCommentFinder
-    )
     private val lightMethodChecker = context.plugin<JavaAnalysisPlugin>().querySingle { kotlinLightMethodChecker }
 
     override fun invoke(
@@ -79,7 +73,6 @@ internal class DefaultSymbolToDocumentableTranslator(context: DokkaContext) : So
             moduleName = context.configuration.moduleName,
             analysisContext = analysisContext,
             logger = context.logger,
-            javadocParser = if (sourceSet.analysisPlatform == Platform.jvm) javadocParser else null,
             lightMethodChecker = lightMethodChecker,
             filters = context.configuration.filters,
         ).visitModule()
@@ -95,15 +88,12 @@ internal fun <T : Bound> T.wrapWithVariance(variance: org.jetbrains.kotlin.types
 
 /**
  * Maps [KaSymbol] to Documentable model [Documentable]
- *
- * @param javadocParser can be null for non JVM platform
  */
 internal class DokkaSymbolVisitor(
     private val sourceSet: DokkaConfiguration.DokkaSourceSet,
     private val moduleName: String,
     private val analysisContext: KotlinAnalysis,
     private val logger: DokkaLogger,
-    private val javadocParser: JavadocParser? = null,
     private val filters: KdAnalyzerFilters,
     lightMethodChecker: BreakingAbstractionKotlinLightMethodChecker,
 ) {
@@ -111,9 +101,8 @@ internal class DokkaSymbolVisitor(
     private val annotationTranslator = AnnotationTranslator(logger)
     private val typeTranslator = TypeTranslator(sourceSet, annotationTranslator, logger)
 
-    private val syntheticJavaDocProvider = javadocParser?.let {
-        SyntheticElementDocumentationProvider(it, analysisContext.getModule(sourceSet).project)
-    }
+    private val syntheticJavaDocProvider =
+        SyntheticElementDocumentationProvider(analysisContext.getModule(sourceSet).project)
 
     /** The Markdown fragments of the module and package documentation from the `includes` files. */
     private val includesFragments: List<ModuleAndPackageDocumentationFragment> by lazy {
@@ -1094,7 +1083,6 @@ internal class DokkaSymbolVisitor(
     private fun kdDocumentationFrom(symbol: KaDeclarationSymbol): SourceSetDependent<KdParsedDocumentation> =
         getKdDocumentationFrom(
             symbol = symbol,
-            isJavaDocEnabled = javadocParser != null,
             syntheticJavaDocProvider = syntheticJavaDocProvider,
         )?.toSourceSetDependent().orEmpty()
 

@@ -5,9 +5,7 @@
 package org.jetbrains.dokka.analysis.kotlin.symbols.services
 
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
-import org.jetbrains.dokka.Platform
 import org.jetbrains.dokka.analysis.java.JavaAnalysisPlugin
-import org.jetbrains.dokka.analysis.java.parsers.JavadocParser
 import org.jetbrains.dokka.analysis.kotlin.symbols.plugin.SymbolsAnalysisPlugin
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.DokkaSymbolVisitor
 import org.jetbrains.dokka.analysis.kotlin.symbols.translators.getClassIdFromDRI
@@ -18,8 +16,6 @@ import org.jetbrains.dokka.plugability.DokkaContext
 import org.jetbrains.dokka.plugability.plugin
 import org.jetbrains.dokka.plugability.querySingle
 import org.jetbrains.kotlin.analysis.api.session.analyze
-import org.jetbrains.kotlin.analysis.api.*
-import org.jetbrains.dokka.plugability.query
 import org.jetbrains.dokka.analysis.kotlin.documentable.ExternalDocumentableProvider
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
@@ -34,19 +30,11 @@ internal class SymbolExternalDocumentablesProvider(val context: DokkaContext) : 
 
         return analyze(kotlinAnalysis.getModule(sourceSet)) {
             val symbol = findClass(classId) ?: return@analyze null
-            val javadocParser =
-                if (sourceSet.analysisPlatform == Platform.jvm)
-                    JavadocParser(
-                        docCommentParsers = context.plugin<JavaAnalysisPlugin>().query { docCommentParsers },
-                        docCommentFinder = context.plugin<JavaAnalysisPlugin>().docCommentFinder
-                    )
-                else null
             val translator = DokkaSymbolVisitor(
                 sourceSet = sourceSet,
                 moduleName = sourceSet.displayName,
                 analysisContext = kotlinAnalysis,
                 logger = context.logger,
-                javadocParser = javadocParser,
                 lightMethodChecker = lightMethodChecker,
                 filters = context.configuration.filters,
             )
