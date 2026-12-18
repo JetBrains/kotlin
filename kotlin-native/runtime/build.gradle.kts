@@ -195,28 +195,50 @@ bitcode {
 
         if (target in rustTargets && sanitizer == null) {
             val triple = rustTriples.getValue(target)
-            val rustBitcode = layout.buildDirectory.file("rust/$target/runtime.bc")
+            val rustIr = layout.buildDirectory.file("rust/$target/runtime.ll")
+            val unwindSource = layout.projectDirectory.file("src/rust/unwind.ll")
+            val unwindIr = layout.buildDirectory.file("rust/$target/unwind.ll")
             val compileRust = tasks.register<Exec>("${target}CompileRustRuntime") {
                 inputs.files(rustSources).withPathSensitivity(PathSensitivity.RELATIVE)
                 inputs.property("rustcVersion", rustcVersion)
                 inputs.property("triple", triple)
-                outputs.file(rustBitcode)
+                inputs.file(unwindSource).withPathSensitivity(PathSensitivity.RELATIVE)
+                outputs.files(rustIr, unwindIr)
                 // Kotlin exceptions must be able to cross extern "C-unwind" call sites.
                 commandLine(rustc, "--edition=2021", "--crate-type=lib", "--crate-name=konan_runtime",
                         "--target=$triple", "-Copt-level=3", "-Cpanic=unwind", "-Ccodegen-units=1",
-                        "--emit=llvm-bc", "src/rust/lib.rs", "-o", rustBitcode.get().asFile)
+                        "--emit=llvm-ir", "src/rust/lib.rs", "-o", rustIr.get().asFile)
+                doLast {
+                    // There is no Rust panic runtime in a Kotlin/Native binary. All
+                    // rustc landing pads must be cleanups for foreign exceptions.
+                    // Give them the same personality as the compiler's Kotlin frames.
+                    val file = rustIr.get().asFile
+                    val ir = file.readText()
+                    check(!ir.contains("panic_cannot_unwind")) { "A throwing call crossed a non-unwinding Rust boundary" }
+                    check("@rust_eh_personality" in ir) { "Unexpected rustc exception personality" }
+                    check(!Regex("""(?m)^\s*(catch|filter)\s""").containsMatchIn(ir)) {
+                        "Rust runtime landing pads must be cleanup-only"
+                    }
+                    file.writeText(ir.replace("@rust_eh_personality", "@__gxx_personality_v0"))
+
+                    // The hand-written catch clauses share rustc's target ABI.
+                    val header = ir.lineSequence().filter { it.startsWith("target datalayout =") || it.startsWith("target triple =") }
+                    unwindIr.get().asFile.writeText(header.joinToString("\n", postfix = "\n") + unwindSource.asFile.readText())
+                }
             }
 
             module("rust_runtime") {
                 srcRoot.set(layout.projectDirectory.dir("src/rust"))
                 headersDirs.from("src/main/cpp", "src/utfcpp/cpp")
                 compilerArgs.add("-DKONAN_RUST_RUNTIME=1")
-                linkerArgs.add(rustBitcode.map { it.asFile.absolutePath })
+                linkerArgs.add(rustIr.map { it.asFile.absolutePath })
+                linkerArgs.add(unwindIr.map { it.asFile.absolutePath })
                 sourceSets {
                     main {
                         task.configure {
                             dependsOn(compileRust)
-                            inputs.file(rustBitcode)
+                            inputs.file(rustIr)
+                            inputs.file(unwindIr)
                         }
                     }
                 }

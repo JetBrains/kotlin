@@ -28,6 +28,7 @@ public:
         // The Rust thread attachment owns the cache for both registered
         // threads and standalone mm::ThreadData.
         explicit ThreadData(Mutator* cache) noexcept : mutator_(cache) {}
+        Mutator* mutator() noexcept { return mutator_; }
 #else
         class Impl;
         Impl& impl() noexcept { return *impl_; }

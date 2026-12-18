@@ -98,6 +98,31 @@ public:
     }
 };
 
+#ifdef KONAN_RUST_RUNTIME
+TEST_F(ExternalRCRefRegistryTest, PromoteWeakRefInOwningRegistry) {
+    RunInNewThread([this] {
+        HeapObject object;
+        mm::ExternalRCRefRegistry local;
+        mm::ExternalRCRefRegistry::ThreadQueue producer(local);
+        mm::WeakExternalRCRef ref(producer.createExternalRCRef(object.header(), 0));
+        producer.publish();
+
+        for (int i = 0; i < 2; ++i) {
+            mm::retainExternalRCRef(ref.get());
+            EXPECT_TRUE(roots().empty());
+            std::vector<KRef> observed;
+            for (auto* root : local.roots()) {
+                observed.push_back(root);
+            }
+            EXPECT_THAT(observed, testing::ElementsAre(object.header()));
+            mm::releaseExternalRCRef(ref.get());
+            auto range = local.roots();
+            EXPECT_EQ(range.begin(), range.end());
+        }
+    });
+}
+#endif
+
 TEST_F(ExternalRCRefRegistryTest, RegisterRefsWithoutPublish) {
     RunInNewThread([this] {
         HeapObject object1;

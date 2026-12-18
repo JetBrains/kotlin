@@ -239,12 +239,28 @@ native state before taking locks. Each batch runs in an autorelease pool
 that drains in native state. A worker whose loop is stopped by a destructor
 continues servicing requests until the scheduler commits to shutdown.
 
-### Exceptions and interop
+### Object lifetimes and external handles
+
+[Object allocation](heap/objects.rs) takes a zeroed slot from the mutator,
+reserving one word before the object for the collector. The common path
+writes the type pointer and optional array count, runs the allocation
+barrier, then publishes the return root after a release fence. Finalizable
+objects get separate metadata before publication. Shared C++ callers see
+layout-checked views of the same words.
+
+Weak references and Objective-C associations can install metadata later.
+A compare-and-exchange publishes the winning cell. Only a losing candidate
+can immediately become sweepable. A new weak wrapper is rooted in the
+caller's return slot before publication. There is no safepoint between
+the constructor's return and replacing that root with the winner.
+[Finalizer hooks](heap/hooks.rs) read only the raw external handle in a
+cleaner or weak reference. A finalized object can outlive its referents.
 
 [External handles](external/handles.rs) serve the stable pointer, Kotlin
 external reference and exception holder APIs. A permanent object uses its
-tagged address. A heap handle reserves a slot in the thread's Rust queue and
-starts the C++ node lifetime there for compatibility with native iterators.
+tagged address. Rust initializes a 32-byte entry in the thread's queue for
+each heap handle. Independent registries need one additional owner pointer.
+Native code passes opaque handles. The collector walks the links directly.
 A new strong root initializes its private link with a store before publishing
 at the list head. A re-retain still synchronizes with concurrent unlinking.
 Kotlin's `@GCUnsafeCall` release runs in runnable state, so it can decrement
@@ -254,25 +270,47 @@ slot. An exception retained in a `std::exception_ptr` can outlive its thread.
 The last release uses the live POSIX binding or the native scan ticket, even
 in a late destructor after compiler TLS has disappeared.
 
-[Exception policy](exceptions.rs) validates throws in checked builds and
-keeps a stack of foreign terminate handlers. Attaching a thread checks the
-current process slot and skips locking and allocation if Kotlin owns it.
+### Exception unwinding
+
+[Exceptions](exceptions.rs) use a single stable handle as the payload of
+`__cxa_throw`. The platform unwinder owns the allocation and calls the Rust
+destructor after the last catch or saved exception pointer releases it.
+[unwind.ll](unwind.ll) supplies the strong Itanium RTTI used by generated
+code and dynamic caches. A trivial C++ class would give this symbol hidden
+visibility on Apple arm64. This layout assumes a 64-bit Itanium ABI with
+absolute vtable pointers and a class without bases.
+
+A typed landing pad returns an active catch to Rust. Its guard ends the
+catch even if translating an initializer failure or reporting a worker
+failure throws. Foreign exceptions bypass this landing pad. A second
+landing pad enforces non-throwing callbacks such as cleaner execution.
+It enters the catch before calling `std::terminate` so the handler can
+inspect the exception. Failure while printing a fatal exception aborts
+without recursively invoking the handler.
+
+Rust validates throws in checked builds and keeps a stack of foreign
+terminate handlers. Attaching a thread checks the current process slot
+and skips locking and allocation if Kotlin owns it.
 When another handler has taken over, the exchange records its actual
 predecessor. Dispatch releases the lock before invoking a handler so it
 can delegate back to Kotlin. One reporting thread may reenter. A competing
 termination waits up to five seconds in native state before forcing exit.
-Typed throws, catches, RTTI, shadow stack restoration and the process
-terminate slot stay with the native unwinder. Initializer failures publish
-the failed state in Rust while the catch still roots the original throwable.
+C++ still accesses the process terminate slot and rethrows the current
+`std::exception_ptr`. Rust attaches foreign reporting threads before
+reading the handle. Initializer guards restore the shadow stack on normal
+return and unwind. The failed state is published while the catch still
+roots the original throwable.
 
-[Finalizer hooks](heap/hooks.rs) dispatch on compiler type identities and
-read only the raw external handle in a cleaner or weak reference. Cleaner
-execution uses a C++ exception boundary. Rust validates retired metadata
-in checked builds before reuse. [Apple interop](interop/apple.rs) manages
-association access, detach and release, block copying and retain/release
-entry points. A small Objective-C++ guard restores the thread state if a
-foreign call unwinds. Exclusive disposal keeps the association visible
-through the callback. Competing detach operations transfer ownership once.
+### Objective-C interop
+
+[Apple interop](interop/apple.rs) handles nulls, associated objects,
+converter caching, ownership of retained and autoreleased results, wrapper
+allocation and the message send back to Kotlin. An Objective-C++ resolver
+handles class and protocol lookup on a cache miss. Rust guards restore
+the caller's thread state and poll for suspension on reentry, including
+when a foreign call unwinds. Exclusive disposal keeps the association
+visible through the callback. Competing detach operations transfer
+ownership once.
 
 ## Design
 
@@ -280,8 +318,10 @@ Gradle compiles [lib.rs](lib.rs) and its modules as a single `no_std` LLVM bitco
 unit. The compiler links it with the Kotlin program, allowing specialization and
 inlining of the allocation path. No Cargo dependencies or Rust panic runtime are
 linked. Preserve `extern "C-unwind"` at boundaries that propagate Kotlin exceptions.
-Introducing Rust panic paths or destructors that require exception cleanup can add
-unresolved symbols to a final executable.
+Gradle checks the optimized Rust IR for non-unwinding violations and catch
+clauses before substituting the platform C++ personality for Rust cleanup
+pads. Keep all typed catches in the LLVM module. Verify the linked bitcode
+after changing compiler versions or adding destructors.
 
 * [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages. Slots up to
   128 bytes use exact eight-byte size classes. Larger classes extend to 2 KiB,
@@ -318,7 +358,7 @@ The collector borrows the heap and root registries once at startup and runs
 marking, weak processing, sweeping and queue submission directly in Rust.
 Other shared services include crash handling, global memory initialization,
 instrumented safepoints, the dump writer, GC statistics compatibility handles,
-worker execution, stack traces, autorelease pool exports and Swift integration.
+worker launch callbacks, stack traces, Objective-C class adapters and Swift integration.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -371,10 +411,11 @@ includes OS scheduling and can end before POSIX thread destruction.
 
 The [exception and interop test](../../tests/rust/ExceptionInterop.kt)
 passes a stable pointer from a departing worker, collects during rethrow
-and hook processing, then checks that disposal permits reclamation. Its
-benchmark measures stable pointer round trips and throwing and catching
-a reused exception. Each process reports per-operation nanoseconds from
-31 batches after five warmups.
+and hook processing, then checks that disposal permits reclamation. It
+also verifies failed futures, ignored and reported worker exceptions and
+subsequent worker progress. Its benchmark measures stable pointer round
+trips and throwing and catching a reused exception. Each process reports
+per-operation nanoseconds from 31 batches after five warmups.
 
 The [statistics test](../../tests/rust/GCStatistics.kt) runs four readers
 of `GC.lastGCInfo` during 64 collections. It checks epoch ordering, pause
@@ -389,8 +430,9 @@ collection and worker turnover in checked and optimized builds. It uses
 Python 3 to enforce a timeout and count 32 dump headers in a temporary file.
 
 The [Apple finalizer probe](../../tests/rust/check-finalizers.sh) uses
-Xcode command line tools and cinterop on macOS. It checks Objective-C
-destruction before and after the main loop starts, with both settings of
+Xcode command line tools and cinterop on macOS. It checks null and string
+conversion and Kotlin wrapper identity across collections. It checks
+Objective-C destruction before and after the main loop starts with both settings of
 `objcDisposeWithRunLoop`, worker-only disposal and a checked debug build.
 A probe stops the worker loop during destruction to exercise recovery.
 The test also sets a zero time budget to check bounded progress and pumps

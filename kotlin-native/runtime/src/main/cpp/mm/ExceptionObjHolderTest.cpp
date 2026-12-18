@@ -3,13 +3,17 @@
  * that can be found in the LICENSE file.
  */
 
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
+#include "Exceptions.h"
 #include "Memory.h"
+#include "Runtime.h"
+#include "RuntimePrivate.hpp"
 #include "TestSupport.hpp"
 #include "mm/ThreadData.hpp"
 #include "Types.h"
@@ -128,5 +132,71 @@ TEST_F(ExceptionObjHolderTest, StoreException) {
 
         storedException2 = std::exception_ptr();
         EXPECT_THAT(Collect(threadData), testing::IsEmpty());
+    });
+}
+
+TEST_F(ExceptionObjHolderTest, InitializerRestoresFrameAndEndsCatchDuringTranslation) {
+    RunInNewThread([](mm::ThreadData& thread) {
+        ObjHolder outer;
+        auto* saved = getCurrentFrame();
+        static ObjHeader failure{};
+        auto init = [] {
+            // Generated code can unwind past a frame without a LeaveFrame.
+            FrameOverlay frame{};
+            EnterFrame(reinterpret_cast<ObjHeader**>(&frame), 0, sizeof(frame) / sizeof(void*));
+            ExceptionObjHolder::Throw(&failure);
+        };
+
+        // StaticInitializationFailure throws std::runtime_error in test support.
+        // Its unwind must end the original catch and release the stable root.
+        uintptr_t global = internal::FILE_NOT_INITIALIZED;
+        EXPECT_THROW(CallInitGlobalPossiblyLock(&global, init, nullptr), std::runtime_error);
+        EXPECT_EQ(global, internal::FILE_FAILED_TO_INITIALIZE);
+        EXPECT_EQ(getCurrentFrame(), saved);
+        EXPECT_FALSE(std::current_exception());
+        EXPECT_THAT(Collect(thread), testing::IsEmpty());
+
+        uintptr_t local = internal::FILE_NOT_INITIALIZED;
+        EXPECT_THROW(CallInitThreadLocal(nullptr, &local, init, nullptr), std::runtime_error);
+        EXPECT_EQ(local, internal::FILE_FAILED_TO_INITIALIZE);
+        EXPECT_EQ(getCurrentFrame(), saved);
+        EXPECT_FALSE(std::current_exception());
+        EXPECT_THAT(Collect(thread), testing::IsEmpty());
+    });
+}
+
+TEST_F(ExceptionObjHolderTest, ForeignExceptionLeavesKotlinCodeUnchanged) {
+    std::exception_ptr original;
+    auto rethrow = [&] {
+        try {
+            throw std::logic_error("foreign callback");
+        } catch (...) {
+            original = std::current_exception();
+            HandleCurrentExceptionWhenLeavingKotlinCode();
+        }
+    };
+    try {
+        rethrow();
+        FAIL() << "Expected foreign exception";
+    } catch (const std::logic_error&) {
+        EXPECT_EQ(original, std::current_exception());
+    }
+    EXPECT_FALSE(std::current_exception());
+}
+
+TEST_F(ExceptionObjHolderTest, ForeignInitializerFailureBypassesKotlinCatch) {
+    RunInNewThread([](mm::ThreadData& thread) {
+        ObjHolder outer;
+        auto* saved = getCurrentFrame();
+        auto init = [] {
+            FrameOverlay frame{};
+            EnterFrame(reinterpret_cast<ObjHeader**>(&frame), 0, sizeof(frame) / sizeof(void*));
+            throw std::logic_error("foreign initializer");
+        };
+        uintptr_t local = internal::FILE_NOT_INITIALIZED;
+        EXPECT_THROW(CallInitThreadLocal(nullptr, &local, init, nullptr), std::logic_error);
+        EXPECT_EQ(getCurrentFrame(), saved);
+        EXPECT_FALSE(std::current_exception());
+        EXPECT_THAT(Collect(thread), testing::IsEmpty());
     });
 }

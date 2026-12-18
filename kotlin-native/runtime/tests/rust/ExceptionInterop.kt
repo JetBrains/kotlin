@@ -11,6 +11,7 @@
     kotlinx.cinterop.ExperimentalForeignApi::class,
 )
 
+import kotlin.native.concurrent.FutureState
 import kotlin.native.concurrent.TransferMode
 import kotlin.native.concurrent.Worker
 import kotlin.native.processUnhandledException
@@ -74,6 +75,39 @@ private fun cleared(weak: WeakReference<Failure>) = weak.value == null
 
 private fun throwAgain(failure: Failure): Nothing = throw failure
 
+private fun workerFailures() {
+    var handled = 0
+    val previous = setUnhandledExceptionHook { failure ->
+        GC.collect()
+        check(failure is Failure && failure.id == 42)
+        handled++
+    }
+    try {
+        val silent = Worker.start(errorReporting = false)
+        try {
+            silent.executeAfter { throw Failure(1) }
+            val failed = silent.execute<Int, Int>(TransferMode.SAFE, { 2 }) { throw Failure(it) }
+            // A subsequent job must run normally after both kinds of failure.
+            check(silent.execute(TransferMode.SAFE, { 3 }) { it }.result == 3)
+            check(failed.state == FutureState.THROWN)
+            check(runCatching { failed.result }.exceptionOrNull() is IllegalStateException)
+        } finally {
+            silent.requestTermination().result
+        }
+        check(handled == 0)
+
+        val reporting = Worker.start()
+        try {
+            reporting.executeAfter { throw Failure(42) }
+        } finally {
+            reporting.requestTermination(processScheduledJobs = true).result
+        }
+        check(handled == 1)
+    } finally {
+        setUnhandledExceptionHook(previous)
+    }
+}
+
 private inline fun measure(name: String, batch: Int, action: () -> Int) {
     val samples = LongArray(31)
     var checksum = 0
@@ -116,6 +150,8 @@ fun main(args: Array<String>) {
                 caught.id
             }
         }
+    } else {
+        workerFailures()
     }
     println("OK")
 }

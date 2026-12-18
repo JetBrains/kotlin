@@ -124,6 +124,19 @@ extern "C" void Kotlin_RustWorker_Schedule(WorkerJobs*, const Job*) noexcept;
 extern "C" KLong Kotlin_RustWorker_CheckDelayed(WorkerJobs*, uint64_t now) noexcept;
 extern "C" void Kotlin_RustWorker_Pop(WorkerJobs*, Job*) noexcept;
 extern "C" void Kotlin_RustWorker_Release(WorkerJobs*) noexcept;
+extern "C" bool Kotlin_RustWorker_Run(void (*launch)(void*), void* context, void (*report)(KRef));
+
+// Keep the autorelease pool inside the catch boundary so it drains on
+// both success and unwind before the worker reports a Kotlin exception.
+template <typename Launch>
+bool runWorkerJob(Launch launch, void (*report)(KRef)) {
+    return Kotlin_RustWorker_Run(
+            [](void* context) {
+                objc_support::AutoreleasePool autoreleasePool;
+                (*static_cast<Launch*>(context))();
+            },
+            &launch, report);
+}
 
 struct WorkerJobs {
     WorkerJobs() = default;
@@ -990,6 +1003,11 @@ JobKind Worker::processQueueElement(bool blocking) {
       break;
     }
     case JOB_EXECUTE_AFTER: {
+#if KONAN_RUST_RUNTIME
+      runWorkerJob(
+              [&] { WorkerExecuteAfterLaunchpad(job.executeAfter.operation); },
+              exceptionHandling() == WorkerExceptionHandling::kDefault ? kotlin::ProcessUnhandledException : nullptr);
+#else
       try {
           objc_support::AutoreleasePool autoreleasePool;
           WorkerExecuteAfterLaunchpad(job.executeAfter.operation);
@@ -1001,11 +1019,17 @@ JobKind Worker::processQueueElement(bool blocking) {
               break;
         }
       }
+#endif
 
       break;
     }
     case JOB_REGULAR: {
       mm::OwningExternalRCRef result;
+#if KONAN_RUST_RUNTIME
+      bool ok = runWorkerJob(
+              [&] { result.reset(WorkerExecuteLaunchpad(job.regularJob.function, job.regularJob.argument)); },
+              exceptionHandling() == WorkerExceptionHandling::kDefault ? ReportUnhandledException : nullptr);
+#else
       bool ok = true;
       try {
           objc_support::AutoreleasePool autoreleasePool;
@@ -1020,6 +1044,7 @@ JobKind Worker::processQueueElement(bool blocking) {
                 break;
         }
       }
+#endif
       // Notify the future.
       job.regularJob.future->storeResultUnlocked(std::move(result), ok);
       break;

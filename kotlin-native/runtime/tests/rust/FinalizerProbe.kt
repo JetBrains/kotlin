@@ -5,6 +5,7 @@
 
 @file:OptIn(
     kotlin.native.runtime.NativeRuntimeApi::class,
+    kotlinx.cinterop.BetaInteropApi::class,
     kotlinx.cinterop.ExperimentalForeignApi::class,
 )
 
@@ -13,7 +14,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.microseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
+import kotlinx.cinterop.autoreleasepool
 import kotlinx.cinterop.interpretObjCPointer
+import kotlinx.cinterop.interpretObjCPointerOrNull
 import kotlinx.cinterop.objcPtr
 import kotlinx.cinterop.rawValue
 import probe.countOnMain
@@ -21,6 +24,25 @@ import probe.countOnWorker
 import probe.createProbe
 import probe.pumpMainLoop
 import probe.releaseProbe
+
+private class Payload(val id: Int)
+
+private fun checkConversions() {
+    check(interpretObjCPointerOrNull<Any>(null.objcPtr()) == null)
+    repeat(8) { id ->
+        autoreleasepool {
+            // Exercise the initial class lookup, cached converter and
+            // associated wrapper paths across a collection.
+            val payload = Payload(id)
+            val wrapper = payload.objcPtr()
+            GC.collect()
+            check(payload.objcPtr() == wrapper)
+            check(interpretObjCPointer<Payload>(wrapper) === payload)
+            val text = "Kotlin $id"
+            check(interpretObjCPointer<String>(text.objcPtr()) == text)
+        }
+    }
+}
 
 private fun createObjects(count: Int) {
     repeat(count) {
@@ -42,6 +64,7 @@ fun main(args: Array<String>) {
     // Before the main loop starts, even objects created on main need a
     // working fallback. A synchronous collection must complete here.
     check(!GC.MainThreadFinalizerProcessor.available)
+    checkConversions()
     repeat(2) { batch ->
         createObjects(16)
         repeat(4) { GC.collect() }

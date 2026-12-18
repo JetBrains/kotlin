@@ -317,8 +317,15 @@ public:
 
     ObjHeader* GetExceptionObject() noexcept;
 
+#ifdef KONAN_RUST_RUNTIME
+    // The unwinder owns a trivial payload shared with exceptions.rs.
+    // The final exception_ptr owner releases the stable handle via the
+    // destructor callback passed to __cxa_throw.
+    void* stableHandle;
+#else
     // Exceptions are not on a hot path, so having virtual dispatch is fine.
     virtual ~ExceptionObjHolder();
+#endif
 };
 
 namespace kotlin {

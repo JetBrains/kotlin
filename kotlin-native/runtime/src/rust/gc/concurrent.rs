@@ -301,7 +301,7 @@ pub(crate) unsafe extern "C" fn Kotlin_rust_gc_weakRead(object: KRef) -> KRef {
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_rust_gc_onAllocation(object: KRef) {
+pub(crate) unsafe extern "C" fn Kotlin_rust_gc_onAllocation(object: KRef) {
     CYCLE.on_allocation(object);
 }
 

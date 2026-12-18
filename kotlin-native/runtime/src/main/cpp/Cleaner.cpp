@@ -24,15 +24,10 @@ struct CleanerImpl {
 
 #ifdef KONAN_RUST_RUNTIME
 static_assert(sizeof(CleanerImpl) == 2 * sizeof(void*) && offsetof(CleanerImpl, cleanerStablePtr) == sizeof(void*));
-
-// Keep exceptions from the Kotlin action on the C++ side of the Rust ABI.
-extern "C" void Kotlin_Rust_executeCleaner(mm::RawExternalRCRef* cleanerAction) noexcept {
-    try {
 #else
 RUNTIME_NOTHROW void DisposeCleaner(KRef thiz) {
     try {
         mm::RawExternalRCRef* cleanerAction = reinterpret_cast<CleanerImpl*>(thiz)->cleanerStablePtr;
-#endif
         Kotlin_internal_executeAndRelease(cleanerAction);
     } catch (...) {
         // A trick to terminate with unhandled exception. This will print a stack trace
@@ -40,3 +35,4 @@ RUNTIME_NOTHROW void DisposeCleaner(KRef thiz) {
         std::terminate();
     }
 }
+#endif

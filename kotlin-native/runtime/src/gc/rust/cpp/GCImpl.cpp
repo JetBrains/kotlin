@@ -77,8 +77,8 @@ gc::GC::Impl::Impl(alloc::Allocator& allocator, gcScheduler::GCScheduler&) noexc
 struct RustGCContext {
     alloc::Allocator::RustHeap heap;
     const std::atomic<mm::GlobalsRegistry::Block*>* globals;
-    mm::ExternalRCRefImpl* head;
-    mm::ExternalRCRefImpl* tail;
+    mm::RawExternalRCRef* head;
+    mm::RawExternalRCRef* tail;
     const mm::ExternalRCRefRegistry::Chain* storage;
     std::atomic<bool>* consumer;
     bool disposeOnMain;
@@ -134,11 +134,11 @@ void gc::GC::processArrayInMark(void* state, ArrayHeader* array) noexcept {
 }
 
 bool gc::isMarked(ObjHeader* object) noexcept {
-    return alloc::objectDataForObject(object).next.load(std::memory_order_relaxed) != nullptr;
+    return std_support::atomic_ref{alloc::objectDataForObject(object).next}.load(std::memory_order_relaxed) != nullptr;
 }
 
 PERFORMANCE_INLINE bool gc::tryResetMark(GC::ObjectData& objectData) noexcept {
-    return objectData.next.exchange(nullptr, std::memory_order_relaxed) != nullptr;
+    return std_support::atomic_ref{objectData.next}.exchange(nullptr, std::memory_order_relaxed) != nullptr;
 }
 
 ALWAYS_INLINE uint64_t type_layout::descriptor<gc::GC::ObjectData>::type::size() noexcept {

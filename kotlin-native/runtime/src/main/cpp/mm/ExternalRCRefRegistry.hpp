@@ -67,22 +67,24 @@ public:
     // identical for bitcode modules shared with the C++ runtime.
     struct Chain {
         uintptr_t first = 0;
-        ExternalRCRefImpl* last = nullptr;
+        RawExternalRCRef* last = nullptr;
         std::atomic<uintptr_t> pending = 0;
     };
-    static_assert(sizeof(Chain) == sizeof(std::list<ExternalRCRefImpl>));
-    static_assert(alignof(Chain) == alignof(std::list<ExternalRCRefImpl>));
+    static_assert(sizeof(Chain) == sizeof(std::list<RawExternalRCRef*>));
+    static_assert(alignof(Chain) == alignof(std::list<RawExternalRCRef*>));
     static_assert(offsetof(Chain, last) == 8 && offsetof(Chain, pending) == 16);
 
     const Chain* storage() const noexcept { return &all_; }
     std::atomic<bool>* consumerLock() noexcept { return &mutex_.busy; }
-    ExternalRCRefImpl* rootsHead() noexcept { return &rootsHead_; }
-    ExternalRCRefImpl* rootsTail() noexcept { return &rootsTail_; }
+    RawExternalRCRef* rootsHead() noexcept { return rootsHead_; }
+    RawExternalRCRef* rootsTail() noexcept { return rootsTail_; }
     using Storage = Chain;
-    using Cursor = ExternalRCRefImpl*;
+    using Cursor = RawExternalRCRef*;
+    using Root = RawExternalRCRef*;
 #else
     using Storage = std::list<ExternalRCRefImpl>;
     using Cursor = Storage::iterator;
+    using Root = ExternalRCRefImpl*;
 #endif
 
 #ifdef KONAN_RUST_RUNTIME
@@ -91,10 +93,11 @@ public:
     class Producer : private Pinned {
     public:
         Producer(ExternalRCRefRegistry& registry, Chain* queue) noexcept : owner_(registry), queue_(queue) {}
+        Chain* localChain() noexcept { return queue_; }
         const Chain* globalChain() const noexcept { return &owner_.all_; }
         void publish() noexcept;
         void clearForTests() noexcept;
-        [[nodiscard("must be manually disposed")]] ExternalRCRefImpl& createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept;
+        [[nodiscard("must be manually disposed")]] RawExternalRCRef* createExternalRCRef(KRef obj, int32_t rc) noexcept;
 
     private:
         ExternalRCRefRegistry& owner_;
@@ -135,6 +138,11 @@ public:
             queue_.emplace_back(owner_, obj, rc);
             return queue_.back();
         }
+
+        [[nodiscard("must be manually disposed")]] RawExternalRCRef* createExternalRCRef(KRef obj, int32_t rc) noexcept {
+            return createExternalRCRefImpl(obj, rc).toRaw();
+        }
+
     private:
         ExternalRCRefRegistry& owner_;
         Storage queue_;
@@ -145,12 +153,16 @@ public:
 
     class RootsIterator {
     public:
+#ifdef KONAN_RUST_RUNTIME
+        KRef operator*() const noexcept;
+#else
         KRef operator*() const noexcept {
             // Ignoring rc here. If someone nulls out rc during root
             // scanning, it's okay to be conservative and still make it a root.
             return ref_->objAtomic().load(std::memory_order_relaxed);
         }
 
+#endif
         RootsIterator& operator++() noexcept {
             ref_ = owner_->nextRoot(ref_);
             return *this;
@@ -163,17 +175,17 @@ public:
     private:
         friend class ExternalRCRefRegistry;
 
-        RootsIterator(ExternalRCRefRegistry& owner, ExternalRCRefImpl* ref) noexcept : owner_(&owner), ref_(ref) {}
+        RootsIterator(ExternalRCRefRegistry& owner, Root ref) noexcept : owner_(&owner), ref_(ref) {}
 
         ExternalRCRefRegistry* owner_;
-        ExternalRCRefImpl* ref_;
+        Root ref_;
     };
 
     class RootsIterable : private MoveOnly {
     public:
-        RootsIterator begin() const noexcept { return RootsIterator(*owner_, owner_->nextRoot(&owner_->rootsHead_)); }
+        RootsIterator begin() const noexcept { return RootsIterator(*owner_, owner_->nextRoot(owner_->rootsHead())); }
 
-        RootsIterator end() const noexcept { return RootsIterator(*owner_, &owner_->rootsTail_); }
+        RootsIterator end() const noexcept { return RootsIterator(*owner_, owner_->rootsTail()); }
 
     private:
         friend class ExternalRCRefRegistry;
@@ -185,11 +197,26 @@ public:
 
     class Iterator {
     public:
-        std_support::atomic_ref<KRef> operator*() noexcept { return iterator_->objAtomic(); }
-
 #ifdef KONAN_RUST_RUNTIME
+        // Diagnostic code can inspect or invalidate slots while holding
+        // the iterator lock, without aliasing Rust nodes as C++ objects.
+        class Slot {
+        public:
+            explicit Slot(Cursor ref) noexcept : ref_(ref) {}
+            operator KRef() const noexcept;
+            Slot& operator=(KRef object) noexcept;
+            KRef load(std::memory_order) const noexcept { return *this; }
+            void store(KRef object, std::memory_order) noexcept { *this = object; }
+
+        private:
+            Cursor ref_;
+        };
+
+        Slot operator*() noexcept { return Slot(iterator_); }
         Iterator& operator++() noexcept;
 #else
+        std_support::atomic_ref<KRef> operator*() noexcept { return iterator_->objAtomic(); }
+
         Iterator& operator++() noexcept {
             iterator_ = owner_->nextAlive(std::next(iterator_));
             return *this;
@@ -230,11 +257,12 @@ public:
         std::unique_lock<Mutex> guard_;
     };
 
-    ExternalRCRefRegistry() noexcept { rootsHead_.nextRoot_.store(&rootsTail_, std::memory_order_relaxed); }
-
 #ifdef KONAN_RUST_RUNTIME
+    enum class Kind { kGlobal, kStandalone };
+    explicit ExternalRCRefRegistry(Kind kind = Kind::kStandalone) noexcept;
     ~ExternalRCRefRegistry();
 #else
+    ExternalRCRefRegistry() noexcept { rootsHead_.nextRoot_.store(&rootsTail_, std::memory_order_relaxed); }
     ~ExternalRCRefRegistry() = default;
 #endif
 
@@ -261,15 +289,17 @@ public:
     Iterable lockForIter() noexcept { return Iterable(*this); }
 
 private:
-    friend class ExternalRCRefImpl;
     friend class ExternalRCRefRegistryTest;
 
-    ExternalRCRefImpl* nextRoot(ExternalRCRefImpl* current) noexcept;
+    Root nextRoot(Root current) noexcept;
+#ifndef KONAN_RUST_RUNTIME
+    friend class ExternalRCRefImpl;
+    Root rootsHead() noexcept { return &rootsHead_; }
+    Root rootsTail() noexcept { return &rootsTail_; }
     // Erase `ref` from the roots list. `prev` is the current guess of the ref
     // previous to `ref`. Returns two refs between which `ref` was deleted.
     std::pair<ExternalRCRefImpl*, ExternalRCRefImpl*> eraseFromRoots(ExternalRCRefImpl* prev, ExternalRCRefImpl* ref) noexcept;
     void insertIntoRootsHead(ExternalRCRefImpl& ref) noexcept;
-#ifndef KONAN_RUST_RUNTIME
     // Return the next undisposed ref, cleaning up the disposed in the process.
     std::list<ExternalRCRefImpl>::iterator nextAlive(std::list<ExternalRCRefImpl>::iterator it) noexcept;
 
@@ -279,8 +309,16 @@ private:
 #endif
     Storage all_;
     Mutex mutex_;
+#ifdef KONAN_RUST_RUNTIME
+    Root rootsHead_;
+    Root rootsTail_;
+    // Keep the 24 bytes occupied by the C++ sentinel in GlobalData.
+    [[maybe_unused]] std::byte padding_[sizeof(void*)];
+#else
     ExternalRCRefImpl rootsHead_{};
-    static inline ExternalRCRefImpl rootsTail_{};
+    // Keep the nontrivial destructor out of modules shared with the Rust runtime.
+    static ExternalRCRefImpl rootsTail_;
+#endif
 };
 
 } // namespace kotlin::mm

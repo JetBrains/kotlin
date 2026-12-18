@@ -17,9 +17,15 @@ use crate::external::handles::Kotlin_native_internal_ref_disposeExternalRCRef as
 extern "C" {
     static theCleanerImplTypeInfo: *const TypeInfo;
     static theRegularWeakReferenceImplTypeInfo: *const TypeInfo;
-    // This noexcept bridge terminates on an uncaught Kotlin exception.
-    #[link_name = "Kotlin_Rust_executeCleaner"]
-    fn execute_cleaner(action: KRef);
+}
+
+#[cfg(not(test))]
+#[inline]
+unsafe fn execute_cleaner(action: KRef) {
+    extern "C-unwind" {
+        fn Kotlin_internal_executeAndRelease(action: KRef);
+    }
+    crate::exceptions::invoke_noexcept(Kotlin_internal_executeAndRelease, action);
 }
 
 // CleanerImpl and RegularWeakReferenceImpl have this common prefix, checked

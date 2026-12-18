@@ -16,6 +16,7 @@ mod lock;
 mod roots;
 pub(crate) mod stats;
 pub(crate) use concurrent::concurrent as is_concurrent;
+pub(crate) use concurrent::Kotlin_rust_gc_onAllocation as on_allocation;
 pub(crate) use concurrent::{marking, remember, remember_range};
 pub(crate) use cycle::release_native;
 

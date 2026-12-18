@@ -137,9 +137,9 @@ TEST(GlobalRootSetTest, Basic) {
         auto stableRef1 = allocateObject();
         auto stableRef2 = allocateObject();
         auto stableRef3 = allocateObject();
-        mm::OwningExternalRCRef stableRefHandle1(stableRefsProducer.createExternalRCRefImpl(stableRef1->header(), 1).toRaw());
-        mm::OwningExternalRCRef stableRefHandle2(stableRefsProducer.createExternalRCRefImpl(stableRef2->header(), 1).toRaw());
-        mm::OwningExternalRCRef stableRefHandle3(stableRefsProducer.createExternalRCRefImpl(stableRef3->header(), 1).toRaw());
+        mm::OwningExternalRCRef stableRefHandle1(stableRefsProducer.createExternalRCRef(stableRef1->header(), 1));
+        mm::OwningExternalRCRef stableRefHandle2(stableRefsProducer.createExternalRCRef(stableRef2->header(), 1));
+        mm::OwningExternalRCRef stableRefHandle3(stableRefsProducer.createExternalRCRef(stableRef3->header(), 1));
 
         threadData.globalsThreadQueue().Publish();
         stableRefsProducer.publish();

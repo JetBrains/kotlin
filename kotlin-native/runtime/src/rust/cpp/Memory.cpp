@@ -32,18 +32,10 @@ static_assert(offsetof(TypeInfo, associatedObjects) == 96);
 #endif
 static_assert(TF_INTERFACE == 4 && TF_REFLECTION_SHOW_PKG_NAME == 256 && TF_REFLECTION_SHOW_REL_NAME == 512);
 
-extern "C" ALWAYS_INLINE ObjHeader* Kotlin_Rust_allocObject(const TypeInfo* typeInfo) noexcept {
+// Keep the compiler TLS access inline. All allocation and publication
+// decisions are made in rust/heap/objects.rs and rust/memory.rs.
+extern "C" ALWAYS_INLINE void* Kotlin_Rust_currentMutator() noexcept {
     auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
     AssertThreadState(thread, ThreadState::kRunnable);
-    auto* object = thread->allocator().allocateObject(typeInfo);
-    thread->gc().onAllocation(object);
-    return object;
-}
-
-extern "C" ALWAYS_INLINE ObjHeader* Kotlin_Rust_allocArray(const TypeInfo* typeInfo, uint32_t count) noexcept {
-    auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
-    AssertThreadState(thread, ThreadState::kRunnable);
-    auto* array = thread->allocator().allocateArray(typeInfo, count)->obj();
-    thread->gc().onAllocation(array);
-    return array;
+    return thread->allocator().mutator();
 }

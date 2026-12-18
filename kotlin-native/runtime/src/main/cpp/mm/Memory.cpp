@@ -31,6 +31,8 @@ using namespace kotlin;
 
 #ifdef KONAN_RUST_RUNTIME
 extern "C" void* Kotlin_ObjCExport_GetAssociatedObject(const ObjHeader* object);
+extern "C" void Kotlin_Rust_setAssociated(ObjHeader* object, void* value) noexcept;
+extern "C" void* Kotlin_Rust_casAssociated(ObjHeader* object, void* expected, void* value) noexcept;
 #endif
 
 PERFORMANCE_INLINE void* ObjHeader::GetAssociatedObject() const {
@@ -46,6 +48,9 @@ PERFORMANCE_INLINE void* ObjHeader::GetAssociatedObject() const {
 }
 
 PERFORMANCE_INLINE void ObjHeader::SetAssociatedObject(void* obj) {
+#ifdef KONAN_RUST_RUNTIME
+    Kotlin_Rust_setAssociated(this, obj);
+#else
     auto& extraObject = mm::ExtraObjectData::FromMetaObjHeader(meta_object());
     // TODO: Consider additional filtering based on types:
     //       * have some kind of an allowlist that can be populated by the user
@@ -58,9 +63,13 @@ PERFORMANCE_INLINE void ObjHeader::SetAssociatedObject(void* obj) {
         extraObject.setFlag(mm::ExtraObjectData::FLAGS_RELEASE_ON_MAIN_QUEUE);
     }
     return extraObject.AssociatedObject().store(obj, std::memory_order_release);
+#endif
 }
 
 PERFORMANCE_INLINE void* ObjHeader::CasAssociatedObject(void* expectedObj, void* obj) {
+#ifdef KONAN_RUST_RUNTIME
+    return Kotlin_Rust_casAssociated(this, expectedObj, obj);
+#else
     auto& extraObject = mm::ExtraObjectData::FromMetaObjHeader(meta_object());
     bool success = extraObject.AssociatedObject().compare_exchange_strong(expectedObj, obj);
     // TODO: Consider additional filtering outlined above.
@@ -68,6 +77,7 @@ PERFORMANCE_INLINE void* ObjHeader::CasAssociatedObject(void* expectedObj, void*
         extraObject.setFlag(mm::ExtraObjectData::FLAGS_RELEASE_ON_MAIN_QUEUE);
     }
     return expectedObj;
+#endif
 }
 
 #endif // KONAN_OBJC_INTEROP

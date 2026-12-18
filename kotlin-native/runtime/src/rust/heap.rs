@@ -17,6 +17,7 @@
 
 pub(crate) mod finalizers;
 mod hooks;
+pub(crate) mod objects;
 pub(crate) mod sweep;
 
 use core::ffi::c_void;
@@ -244,6 +245,7 @@ unsafe fn acquire_page(heap: &Heap, class: usize, stride: usize) -> *mut Page {
     new_page(heap, class, stride)
 }
 
+#[cold]
 #[inline(never)]
 unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Page {
     let heap = &*mutator.heap;
@@ -274,10 +276,13 @@ unsafe fn refill(mutator: &mut Mutator, class: usize, stride: usize) -> *mut Pag
     page
 }
 
-#[inline(always)]
+// Keep the scheduler's policy checks out of each inlined allocation.
+// Only completed batches need the shared counter or the scheduler.
+#[cold]
+#[inline(never)]
 fn report(heap: &Heap, pending: &mut usize) {
-    let allocated = heap.allocated.fetch_add(*pending, Ordering::Relaxed) + *pending;
-    *pending = 0;
+    let bytes = core::mem::take(pending);
+    let allocated = heap.allocated.fetch_add(bytes, Ordering::Relaxed) + bytes;
     if let Some(scheduler) = heap.scheduler {
         crate::pacer::allocated_bytes(scheduler, allocated);
     }
@@ -285,8 +290,8 @@ fn report(heap: &Heap, pending: &mut usize) {
     (heap.notify)(allocated);
 }
 
-#[export_name = "Kotlin_RustHeap_Allocate"]
-pub unsafe extern "C" fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) -> *mut u8 {
+#[inline(always)]
+pub(crate) unsafe fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) -> *mut u8 {
     if bytes < size_of::<Run>()
         || bytes > isize::MAX as usize - size_of::<Page>()
         || bytes % size_of::<usize>() != 0

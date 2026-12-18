@@ -25,11 +25,11 @@ public:
     ObjCBackRef() noexcept = default;
     ObjCBackRef(std::nullptr_t) noexcept {}
 
-    // Adopt `ExternalRCRefImpl*` without affecting reference count.
-    explicit ObjCBackRef(ExternalRCRefImpl* raw) noexcept : raw_(raw) {}
+    // Adopt `RawExternalRCRef*` without affecting reference count.
+    explicit ObjCBackRef(RawExternalRCRef* raw) noexcept : raw_(raw) {}
 
-    // Create new retained `ExternalRCRefImpl` pointing to `obj`.
-    explicit ObjCBackRef(KRef obj) noexcept : raw_(&mm::ExternalRCRefImpl::create(obj, 1)) {
+    // Create new retained `RawExternalRCRef` pointing to `obj`.
+    explicit ObjCBackRef(KRef obj) noexcept : raw_(mm::createRetainedExternalRCRef(obj)) {
         RuntimeAssert(!obj->permanent(), "ObjCBackRef does not support permanent objects");
     }
 
@@ -39,13 +39,13 @@ public:
         // This will wait for all concurrent `tryRetain` calls to finish.
         std::unique_lock guard(deallocMutex_);
         // Can be safely called with any thread state.
-        raw_->dispose();
+        disposeExternalRCRef(get());
         // Null out to make `ref`, `retain`, `release`, `tryRetain` safe to call after the destructor.
         // This can happen in both objc import and export. See the methods for more explanation.
         raw_ = nullptr;
     }
 
-    mm::ExternalRCRefImpl* get() const noexcept { return static_cast<mm::ExternalRCRefImpl*>(raw_); }
+    mm::RawExternalRCRef* get() const noexcept { return static_cast<mm::RawExternalRCRef*>(raw_); }
 
     // Return the underlying object.
     // The result is only safe to use, when reference count is >0, or there is a guarantee
@@ -55,8 +55,8 @@ public:
         // calling [self retain] inside [ObjCClass dealloc] and then passing the retained
         // reference back to Kotlin will lead to
         // this->ref() being called after this->~ObjCBackRef()
-        if (auto ref = raw_) {
-            return ref->ref();
+        if (auto* ref = get()) {
+            return dereferenceExternalRCRef(ref);
         }
         return nullptr;
     }
@@ -68,9 +68,9 @@ public:
         // In objc import if KtClass inherits from ObjCClass
         // calling [self retain] inside [ObjCClass dealloc] will lead to
         // this->retain() being called after this->~ObjCBackRef()
-        if (auto ref = raw_) {
+        if (auto* ref = get()) {
             // Can be safely called with any thread state.
-            ref->retainRef();
+            retainExternalRCRef(ref);
         }
     }
 
@@ -79,9 +79,9 @@ public:
         // In objc import if KtClass inherits from ObjCClass
         // calling [self release] inside [ObjCClass dealloc] will lead to
         // this->release() being called after this->~ObjCBackRef()
-        if (auto ref = raw_) {
+        if (auto* ref = get()) {
             // Can be safely called with any thread state.
-            ref->releaseRef();
+            releaseExternalRCRef(ref);
         }
     }
 
@@ -98,10 +98,10 @@ public:
         // In objc export if ObjCClass is objc_setAssociatedObject with KtClass
         // calling [KtClass _tryRetain] inside [ObjCClass dealloc] will lead to
         // this->tryRetain() being called after this->~ObjCBackRef()
-        if (auto ref = raw_) {
+        if (auto* ref = get()) {
             ObjHolder holder;
-            if (ref->tryRef(holder.slot())) {
-                ref->retainRef();
+            if (tryRefExternalRCRef(ref, holder.slot())) {
+                retainExternalRCRef(ref);
                 return true;
             }
         }
@@ -109,7 +109,7 @@ public:
     }
 
 private:
-    raw_ptr<ExternalRCRefImpl> raw_;
+    raw_ptr<RawExternalRCRef> raw_;
     RWSpinLock deallocMutex_;
 };
 

@@ -9,7 +9,7 @@
 
 use super::finalizers::{Queue, Queues};
 use super::{Heap, KeptStats};
-use crate::{ArrayHeader, KRef, TypeInfo};
+use crate::{KRef, TypeInfo};
 use core::mem::size_of;
 use core::ptr;
 use core::sync::atomic::{AtomicPtr, AtomicU32, Ordering::*};
@@ -18,10 +18,10 @@ use core::sync::atomic::{AtomicPtr, AtomicU32, Ordering::*};
 // Objective-C slot precedes the last field, so use the target's actual size.
 const WORD: usize = size_of::<KRef>();
 const IN_QUEUE: u32 = 1 << 2;
-const SWEEPABLE: u32 = 1 << 3;
+pub(super) const SWEEPABLE: u32 = 1 << 3;
 pub(crate) const RELEASE_ON_MAIN: u32 = 1 << 4;
-const FINALIZED: u32 = 1 << 5;
-const HAS_FINALIZER: i32 = 1 << 6;
+pub(super) const FINALIZED: u32 = 1 << 5;
+pub(super) const HAS_FINALIZER: i32 = 1 << 6;
 
 #[cfg(not(test))]
 extern "C" {
@@ -34,7 +34,7 @@ extern "C" {
 const EXTRA_SIZE: usize = 32;
 
 #[inline(always)]
-fn extra_size() -> usize {
+pub(super) fn extra_size() -> usize {
     #[cfg(test)]
     return EXTRA_SIZE;
     #[cfg(not(test))]
@@ -49,7 +49,7 @@ pub(crate) unsafe fn flags<'a>(meta: KRef) -> &'a AtomicU32 {
 }
 
 #[inline(always)]
-unsafe fn weak_or_base<'a>(meta: KRef) -> &'a AtomicPtr<u8> {
+pub(super) unsafe fn weak_or_base<'a>(meta: KRef) -> &'a AtomicPtr<u8> {
     &*meta.add(extra_size() - WORD).cast()
 }
 
@@ -163,23 +163,9 @@ impl SweepStats {
             self.extra_marks += 1;
         }
         self.kept += 1;
-        self.bytes += allocated_size(object, (*info).instance_size);
+        self.bytes += super::objects::allocated_size(object, (*info).instance_size);
         true
     }
-}
-
-// Mirror HeapObject and HeapArray descriptors including the mark word and
-// padding. A negative instance size encodes the array element width.
-#[inline]
-unsafe fn allocated_size(object: KRef, size: i32) -> usize {
-    let payload = if size < 0 {
-        let width = size.unsigned_abs() as usize;
-        let header = (size_of::<ArrayHeader>() + width - 1) & !(width - 1);
-        header + width * (*object.cast::<ArrayHeader>()).count as usize
-    } else {
-        size as usize
-    };
-    WORD + ((payload + WORD - 1) & !(WORD - 1))
 }
 
 pub(crate) unsafe fn sweep_heap(heap: &Heap, on_main: bool) -> SweepStats {
@@ -242,6 +228,7 @@ pub(crate) unsafe fn sweep_extra(heap: &Heap) -> SweepStats {
 mod tests {
     use super::*;
     use crate::heap::{allocate, create, create_mutator, destroy, destroy_mutator, prepare};
+    use crate::ArrayHeader;
 
     extern "C" fn ignore(_: usize) {}
 

@@ -6,9 +6,6 @@
 #include "mm/ExternalRCRefRegistry.hpp"
 
 #include "mm/GlobalData.hpp"
-#ifdef KONAN_RUST_RUNTIME
-#include <new>
-#endif
 
 using namespace kotlin;
 
@@ -18,32 +15,42 @@ mm::ExternalRCRefRegistry& mm::ExternalRCRefRegistry::instance() noexcept {
 }
 
 #ifdef KONAN_RUST_RUNTIME
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAllocate(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcHead(bool global) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcTail() noexcept;
+extern "C" void Kotlin_Rust_rcReset(mm::RawExternalRCRef* head, bool destroy) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcCreate(
+        mm::ExternalRCRefRegistry::Chain* queue, mm::RawExternalRCRef* head, KRef obj, int32_t count) noexcept;
+extern "C" KRef Kotlin_Rust_rcLoad(mm::RawExternalRCRef* node) noexcept;
+extern "C" void Kotlin_Rust_rcStore(mm::RawExternalRCRef* node, KRef object) noexcept;
 extern "C" void Kotlin_Rust_rcPublish(mm::ExternalRCRefRegistry::Chain* all, mm::ExternalRCRefRegistry::Chain* queue) noexcept;
 extern "C" void Kotlin_Rust_rcLock(std::atomic<bool>* busy) noexcept;
 extern "C" void Kotlin_Rust_rcUnlock(std::atomic<bool>* busy) noexcept;
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcBegin(mm::ExternalRCRefRegistry::Chain* all) noexcept;
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcAdvance(mm::ExternalRCRefImpl* entry) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcBegin(mm::ExternalRCRefRegistry::Chain* all) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcAdvance(mm::RawExternalRCRef* entry) noexcept;
 extern "C" void Kotlin_Rust_rcClear(mm::ExternalRCRefRegistry::Chain* queue) noexcept;
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_rcNext(
-        mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* tail, mm::ExternalRCRefImpl* current) noexcept;
-extern "C" void Kotlin_Rust_rcInsert(mm::ExternalRCRefImpl* head, mm::ExternalRCRefImpl* ref) noexcept;
+extern "C" mm::RawExternalRCRef* Kotlin_Rust_rcNext(
+        mm::RawExternalRCRef* head, mm::RawExternalRCRef* tail, mm::RawExternalRCRef* current) noexcept;
 
-mm::ExternalRCRefImpl& mm::ExternalRCRefRegistry::Producer::createExternalRCRefImpl(KRef obj, ExternalRCRefImpl::Rc rc) noexcept {
+mm::RawExternalRCRef* mm::ExternalRCRefRegistry::Producer::createExternalRCRef(KRef obj, int32_t rc) noexcept {
     AssertThreadState(ThreadState::kRunnable);
-    return *new (Kotlin_Rust_rcAllocate(queue_)) ExternalRCRefImpl(owner_, obj, rc);
+    RuntimeAssert(obj && !obj->stack() && rc >= 0, "Invalid external reference");
+    return Kotlin_Rust_rcCreate(queue_, owner_.rootsHead(), obj, rc);
 }
 
 void mm::ExternalRCRefRegistry::Producer::clearForTests() noexcept {
     Kotlin_Rust_rcClear(queue_);
 }
 
+mm::ExternalRCRefRegistry::ExternalRCRefRegistry(Kind kind) noexcept :
+    rootsHead_(Kotlin_Rust_rcHead(kind == Kind::kGlobal)), rootsTail_(Kotlin_Rust_rcTail()) {}
+
 mm::ExternalRCRefRegistry::~ExternalRCRefRegistry() {
+    Kotlin_Rust_rcReset(rootsHead_, true);
     Kotlin_Rust_rcClear(&all_);
 }
 
 void mm::ExternalRCRefRegistry::clearForTests() noexcept {
-    rootsHead_.nextRoot_ = &rootsTail_;
+    Kotlin_Rust_rcReset(rootsHead_, false);
     Kotlin_Rust_rcClear(&all_);
 }
 
@@ -68,15 +75,26 @@ mm::ExternalRCRefRegistry::Iterator& mm::ExternalRCRefRegistry::Iterator::operat
     return *this;
 }
 
-mm::ExternalRCRefImpl* mm::ExternalRCRefRegistry::nextRoot(mm::ExternalRCRefImpl* current) noexcept {
-    RuntimeAssert(current && current != &rootsTail_, "Invalid root iterator");
-    return Kotlin_Rust_rcNext(&rootsHead_, &rootsTail_, current);
+mm::ExternalRCRefRegistry::Iterator::Slot::operator KRef() const noexcept {
+    return Kotlin_Rust_rcLoad(ref_);
 }
 
-void mm::ExternalRCRefRegistry::insertIntoRootsHead(mm::ExternalRCRefImpl& ref) noexcept {
-    Kotlin_Rust_rcInsert(&rootsHead_, &ref);
+mm::ExternalRCRefRegistry::Iterator::Slot& mm::ExternalRCRefRegistry::Iterator::Slot::operator=(KRef object) noexcept {
+    Kotlin_Rust_rcStore(ref_, object);
+    return *this;
+}
+
+KRef mm::ExternalRCRefRegistry::RootsIterator::operator*() const noexcept {
+    return Kotlin_Rust_rcLoad(ref_);
+}
+
+mm::ExternalRCRefRegistry::Root mm::ExternalRCRefRegistry::nextRoot(Root current) noexcept {
+    RuntimeAssert(current && current != rootsTail_, "Invalid root iterator");
+    return Kotlin_Rust_rcNext(rootsHead_, rootsTail_, current);
 }
 #else
+mm::ExternalRCRefImpl mm::ExternalRCRefRegistry::rootsTail_{};
+
 mm::ExternalRCRefImpl* mm::ExternalRCRefRegistry::nextRoot(mm::ExternalRCRefImpl* current) noexcept {
     RuntimeAssert(current != nullptr, "current cannot be null");
     RuntimeAssert(current != &rootsTail_, "current cannot be tail");

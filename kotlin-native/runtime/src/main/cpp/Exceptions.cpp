@@ -41,6 +41,7 @@ extern "C" void ReportUnhandledException(KRef exception);
 #ifdef KONAN_RUST_RUNTIME
 extern "C" void RUNTIME_NORETURN Kotlin_terminateWithUnhandledException(KRef exception);
 extern "C" void RUNTIME_NORETURN Kotlin_Rust_runPreviousHandler();
+extern "C" void Kotlin_processUnhandledException(KRef exception);
 
 extern "C" void Kotlin_Rust_invalidThrow() noexcept {
     RuntimeAssert(false, "Throwing something non-throwable");
@@ -53,6 +54,15 @@ void ThrowException(KRef exception) {
 }
 #endif
 
+#ifdef KONAN_RUST_RUNTIME
+// std::exception_ptr is private to the C++ standard library. Rethrow a
+// copy so a foreign catch can still inspect the original exception.
+extern "C" void Kotlin_Rust_rethrowCurrent(void*) {
+    if (auto exception = std::current_exception()) std::rethrow_exception(exception);
+}
+
+extern "C" void Kotlin_Rust_processCurrent();
+#else
 void RUNTIME_NORETURN HandleCurrentExceptionWhenLeavingKotlinCode() {
   try {
       std::rethrow_exception(std::current_exception());
@@ -60,6 +70,7 @@ void RUNTIME_NORETURN HandleCurrentExceptionWhenLeavingKotlinCode() {
       std::terminate();  // Terminate when it's a kotlin exception.
   }
 }
+#endif
 
 #ifdef KONAN_RUST_RUNTIME
 extern "C" void RUNTIME_NORETURN Kotlin_Rust_flushException(KRef exception) noexcept {
@@ -129,24 +140,45 @@ void RUNTIME_NORETURN terminateWithUnhandledException(KRef exception) {
 
 void processUnhandledException(KRef exception) noexcept {
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
+#ifdef KONAN_RUST_RUNTIME
+    Kotlin_processUnhandledException(exception);
+#else
     try {
         Kotlin_runUnhandledExceptionHook(exception);
     } catch (ExceptionObjHolder& e) {
         terminateWithUnhandledException(e.GetExceptionObject());
     }
+#endif
 }
 
 } // namespace
 
+#ifndef KONAN_RUST_RUNTIME
 PERFORMANCE_INLINE RUNTIME_NOTHROW OBJ_GETTER(Kotlin_getExceptionObject, void* holder) {
     RETURN_OBJ(static_cast<ExceptionObjHolder*>(holder)->GetExceptionObject());
 }
+#endif
 
 namespace {
 
+#ifdef KONAN_RUST_RUNTIME
+RUNTIME_NORETURN void runPreviousHandler() {
+    kotlin::NativeOrUnregisteredThreadGuard guard(/* reentrant = */ true);
+    Kotlin_Rust_runPreviousHandler();
+}
+
+RUNTIME_NORETURN void kotlinHandler() {
+    try {
+        Kotlin_Rust_processCurrent();
+    } catch (...) {
+        // Preserve the active foreign catch for std::current_exception().
+        runPreviousHandler();
+    }
+    runPreviousHandler();
+}
+#else
 class TerminateHandlersRegistry : kotlin::Pinned {
 public:
-#ifndef KONAN_RUST_RUNTIME
     static TerminateHandlersRegistry& instance() {
         [[clang::no_destroy]] static TerminateHandlersRegistry instance;
         return instance;
@@ -157,7 +189,6 @@ public:
     }
 
 private:
-#endif
     RUNTIME_NORETURN static void kotlinHandler() {
         if (auto currentException = std::current_exception()) {
             try {
@@ -185,11 +216,6 @@ private:
         queuedHandler();
     }
 
-#ifdef KONAN_RUST_RUNTIME
-    RUNTIME_NORETURN static void queuedHandler() {
-        Kotlin_Rust_runPreviousHandler();
-    }
-#else
     RUNTIME_NORETURN static void queuedHandler() {
         concurrentTerminateWrapper([]() {
             // Not a Kotlin exception - call default handler
@@ -217,19 +243,19 @@ private:
 
     std::mutex handlersMutex_{};
     std::vector<std::terminate_handler> previousHandlers_{};
-#endif
 };
+#endif
 
 } // anon namespace
 
 #ifdef KONAN_RUST_RUNTIME
 extern "C" bool Kotlin_Rust_hasTerminate() noexcept {
-    return std::get_terminate() == TerminateHandlersRegistry::kotlinHandler;
+    return std::get_terminate() == kotlinHandler;
 }
 
 extern "C" std::terminate_handler Kotlin_Rust_swapTerminate() noexcept {
-    auto previous = std::set_terminate(TerminateHandlersRegistry::kotlinHandler);
-    return previous == TerminateHandlersRegistry::kotlinHandler ? nullptr : previous;
+    auto previous = std::set_terminate(kotlinHandler);
+    return previous == kotlinHandler ? nullptr : previous;
 }
 #else
 void SetKonanTerminateHandler() {
@@ -247,12 +273,12 @@ extern "C" void RUNTIME_NORETURN Kotlin_terminateWithUnhandledException(KRef exc
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
     terminateWithUnhandledException(exception);
 }
-#endif
 
 extern "C" void Kotlin_processUnhandledException(KRef exception) {
     kotlin::AssertThreadState(kotlin::ThreadState::kRunnable);
     processUnhandledException(exception);
 }
+#endif
 
 void kotlin::ProcessUnhandledException(KRef exception) noexcept {
     // This may be called from any state, do reentrant state switch to runnable.

@@ -48,7 +48,11 @@ private:
     ThreadRegistry threadRegistry_;
     AppStateTracking appStateTracking_;
     GlobalsRegistry globalsRegistry_;
+#ifdef KONAN_RUST_RUNTIME
+    ExternalRCRefRegistry externalRCRefRegistry_{ExternalRCRefRegistry::Kind::kGlobal};
+#else
     ExternalRCRefRegistry externalRCRefRegistry_;
+#endif
     gcScheduler::GCScheduler gcScheduler_;
     alloc::Allocator allocator_;
     gc::GC gc_{allocator_, gcScheduler_};

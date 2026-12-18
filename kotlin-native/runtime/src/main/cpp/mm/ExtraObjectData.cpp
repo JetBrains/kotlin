@@ -14,6 +14,42 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" mm::ExtraObjectData* Kotlin_Rust_installExtra(ObjHeader*) noexcept;
+extern "C" void Kotlin_Rust_unlinkExtra(mm::ExtraObjectData*) noexcept;
+extern "C" ObjHeader* Kotlin_Rust_weakWrapper(mm::ExtraObjectData*) noexcept;
+extern "C" ObjHeader* Kotlin_Rust_installWeak(mm::ExtraObjectData*, ObjHeader*, ObjHeader*) noexcept;
+extern "C" ObjHeader* Kotlin_Rust_extraBase(mm::ExtraObjectData*) noexcept;
+extern "C" void Kotlin_Rust_clearWeak(mm::ExtraObjectData*) noexcept;
+
+extern "C" RUNTIME_NORETURN void Kotlin_Rust_invalidMetadata(ObjHeader* object) noexcept {
+    RuntimeFail("Invalid object %p for installing or unlinking metadata", object);
+}
+
+mm::ExtraObjectData& mm::ExtraObjectData::Install(ObjHeader* object) noexcept {
+    return *Kotlin_Rust_installExtra(object);
+}
+
+void mm::ExtraObjectData::UnlinkFromBaseObject() noexcept {
+    Kotlin_Rust_unlinkExtra(this);
+}
+
+ObjHeader* mm::ExtraObjectData::GetRegularWeakReferenceImpl() noexcept {
+    return Kotlin_Rust_weakWrapper(this);
+}
+
+ObjHeader* mm::ExtraObjectData::GetOrSetRegularWeakReferenceImpl(ObjHeader* object, ObjHeader* weakRef) noexcept {
+    return Kotlin_Rust_installWeak(this, object, weakRef);
+}
+
+ObjHeader* mm::ExtraObjectData::GetBaseObject() noexcept {
+    return Kotlin_Rust_extraBase(this);
+}
+
+void mm::ExtraObjectData::ClearRegularWeakReferenceImpl() noexcept {
+    Kotlin_Rust_clearWeak(this);
+}
+#else
 // static
 mm::ExtraObjectData& mm::ExtraObjectData::Install(ObjHeader* object) noexcept {
     // TODO: Consider extracting initialization scheme with speculative load.
@@ -50,6 +86,8 @@ void mm::ExtraObjectData::UnlinkFromBaseObject() noexcept {
             this);
 }
 
+#endif
+
 #if defined(KONAN_OBJC_INTEROP) && defined(KONAN_RUST_RUNTIME)
 extern "C" void Kotlin_Rust_releaseAssociated(mm::ExtraObjectData* extra) noexcept;
 #endif
@@ -74,12 +112,13 @@ void mm::ExtraObjectData::Uninstall() noexcept {
 
 bool mm::ExtraObjectData::HasAssociatedObject() noexcept {
 #ifdef KONAN_OBJC_INTEROP
-    return associatedObject_ != nullptr;
+    return AssociatedObject().load() != nullptr;
 #else
     return false;
 #endif
 }
 
+#ifndef KONAN_RUST_RUNTIME
 void mm::ExtraObjectData::ClearRegularWeakReferenceImpl() noexcept {
     auto* object = GetBaseObject();
     // Not using `mm::SetHeapRef here`, because this code is called during sweep phase by the GC thread,
@@ -88,7 +127,6 @@ void mm::ExtraObjectData::ClearRegularWeakReferenceImpl() noexcept {
     weakReferenceOrBaseObject_ = object;
 }
 
-#ifndef KONAN_RUST_RUNTIME
 mm::ExtraObjectData::~ExtraObjectData() {
     auto* weakReference = weakReferenceOrBaseObject_.load(std::memory_order_relaxed);
     if (hasPointerBits(weakReference, WEAK_REF_TAG)) {

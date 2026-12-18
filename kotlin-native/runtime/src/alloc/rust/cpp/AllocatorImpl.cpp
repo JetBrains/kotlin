@@ -19,7 +19,6 @@ using namespace kotlin;
 namespace {
 
 using Object = alloc::HeapObject<gc::GC::ObjectData>;
-using Array = alloc::HeapArray<gc::GC::ObjectData>;
 using Extra = mm::ExtraObjectData;
 using ExtraCell = alloc::ExtraObjectCell;
 
@@ -39,8 +38,8 @@ extern "C" void Kotlin_RustFinalizers_Clear(Finalizers*) noexcept;
 extern "C" bool Kotlin_RustFinalizers_Running(Finalizers*) noexcept;
 extern "C" bool Kotlin_RustFinalizers_Available(const Finalizers*) noexcept;
 
-// Opaque handles to the allocator in rust/heap.rs. The C++ side constructs
-// Kotlin objects and supplies the runtime callbacks.
+// Shared runtime clients use these entry points. Compiler-generated code
+// reaches the allocation and publication paths directly in Rust.
 struct Heap;
 using Mutator = alloc::Allocator::ThreadData::Mutator;
 using Visit = void(void*, uint8_t*) noexcept;
@@ -50,11 +49,20 @@ extern "C" void Kotlin_RustHeap_Destroy(Heap*) noexcept;
 extern "C" void Kotlin_RustHeap_Clear(Heap*) noexcept;
 extern "C" size_t Kotlin_RustHeap_ReservedBytes(const Heap*) noexcept;
 extern "C" void Kotlin_RustHeap_ResetMutator(Mutator*) noexcept;
-extern "C" uint8_t* Kotlin_RustHeap_Allocate(Mutator*, size_t bytes, bool extra) noexcept;
+extern "C" ObjHeader* Kotlin_Rust_newObject(Mutator*, const TypeInfo*) noexcept;
+extern "C" ArrayHeader* Kotlin_Rust_newArray(Mutator*, const TypeInfo*, uint32_t count) noexcept;
+extern "C" Extra* Kotlin_Rust_newExtra(Mutator*, ObjHeader*, const TypeInfo*) noexcept;
+extern "C" void Kotlin_Rust_discardExtra(Extra*) noexcept;
+extern "C" void Kotlin_Rust_destroyExtra(Extra*) noexcept;
+extern "C" size_t Kotlin_Rust_allocatedSize(ObjHeader*) noexcept;
 extern "C" void Kotlin_RustHeap_Visit(const Heap*, bool extra, void* context, Visit* visit) noexcept;
 extern "C" void Kotlin_RustHeap_Prepare(Heap*) noexcept;
 
 static_assert(kObjectAlignment == sizeof(void*) && sizeof(void*) == 8);
+static_assert(std::is_trivial_v<ObjHeader> && std::is_standard_layout_v<ObjHeader>);
+static_assert(std::is_trivial_v<ArrayHeader> && std::is_standard_layout_v<ArrayHeader>);
+static_assert(std::is_trivial_v<Extra> && std::is_standard_layout_v<Extra>);
+static_assert(sizeof(ExtraCell) == sizeof(void*) + sizeof(Extra));
 static_assert(alignof(ExtraCell) <= kObjectAlignment && sizeof(ExtraCell) <= 2048);
 
 static_assert(offsetof(ExtraCell, next_) == 0 && offsetof(ExtraCell, data_) == sizeof(void*));
@@ -95,34 +103,19 @@ public:
 static_assert(sizeof(alloc::Allocator::ThreadData) == sizeof(void*));
 
 PERFORMANCE_INLINE ObjHeader* alloc::Allocator::ThreadData::allocateObject(const TypeInfo* typeInfo) noexcept {
-    auto descriptor = Object::descriptorFrom(typeInfo);
-    auto* heapObject = descriptor.construct(Kotlin_RustHeap_Allocate(mutator_, descriptor.size(), false));
-    auto* object = heapObject->object();
-    if (typeInfo->flags_ & TF_HAS_FINALIZER) {
-        auto& extra = allocateExtraObjectData(object, typeInfo);
-        object->typeInfoOrMeta_ = reinterpret_cast<TypeInfo*>(&extra);
-    } else {
-        object->typeInfoOrMeta_ = const_cast<TypeInfo*>(typeInfo);
-    }
-    return object;
+    return Kotlin_Rust_newObject(mutator_, typeInfo);
 }
 
 PERFORMANCE_INLINE ArrayHeader* alloc::Allocator::ThreadData::allocateArray(const TypeInfo* typeInfo, uint32_t elements) noexcept {
-    auto descriptor = Array::descriptorFrom(typeInfo, elements);
-    auto* heapArray = descriptor.construct(Kotlin_RustHeap_Allocate(mutator_, descriptor.size(), false));
-    auto* array = heapArray->array();
-    array->typeInfoOrMeta_ = const_cast<TypeInfo*>(typeInfo);
-    array->count_ = elements;
-    return array;
+    return Kotlin_Rust_newArray(mutator_, typeInfo, elements);
 }
 
 mm::ExtraObjectData& alloc::Allocator::ThreadData::allocateExtraObjectData(ObjHeader* object, const TypeInfo* typeInfo) noexcept {
-    auto* cell = new (Kotlin_RustHeap_Allocate(mutator_, sizeof(ExtraCell), true)) ExtraCell;
-    return *new (cell->data_) Extra(object, typeInfo);
+    return *Kotlin_Rust_newExtra(mutator_, object, typeInfo);
 }
 
 void alloc::Allocator::ThreadData::destroyUnattachedExtraObjectData(mm::ExtraObjectData& extraObject) noexcept {
-    extraObject.setFlag(Extra::FLAGS_SWEEPABLE);
+    Kotlin_Rust_discardExtra(&extraObject);
 }
 
 void alloc::Allocator::ThreadData::prepareForGC() noexcept {
@@ -151,13 +144,13 @@ void alloc::Allocator::clearForTests() noexcept {
 
 void alloc::Allocator::TraverseAllocatedObjects(std::function<void(ObjHeader*)> fn) noexcept {
     Kotlin_RustHeap_Visit(impl_->heap.get(), false, &fn, [](void* context, uint8_t* slot) noexcept {
-        (*static_cast<decltype(fn)*>(context))(reinterpret_cast<Object*>(slot)->object());
+        (*static_cast<decltype(fn)*>(context))(reinterpret_cast<ObjHeader*>(slot + sizeof(void*)));
     });
 }
 
 void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::ExtraObjectData*)> fn) noexcept {
     Kotlin_RustHeap_Visit(impl_->heap.get(), true, &fn, [](void* context, uint8_t* slot) noexcept {
-        (*static_cast<decltype(fn)*>(context))(reinterpret_cast<ExtraCell*>(slot)->Data());
+        (*static_cast<decltype(fn)*>(context))(reinterpret_cast<Extra*>(slot + sizeof(void*)));
     });
 }
 
@@ -196,7 +189,7 @@ ObjHeader* alloc::objectForObjectData(gc::GC::ObjectData& objectData) noexcept {
 }
 
 size_t alloc::allocatedHeapSize(ObjHeader* object) noexcept {
-    return Object::from(object).size();
+    return Kotlin_Rust_allocatedSize(object);
 }
 
 size_t alloc::allocatedBytes() noexcept {
@@ -204,6 +197,5 @@ size_t alloc::allocatedBytes() noexcept {
 }
 
 void alloc::destroyExtraObjectData(mm::ExtraObjectData& extraObject) noexcept {
-    extraObject.ReleaseAssociatedObject();
-    extraObject.setFlag(extraObject.GetBaseObject() ? Extra::FLAGS_FINALIZED : Extra::FLAGS_SWEEPABLE);
+    Kotlin_Rust_destroyExtra(&extraObject);
 }

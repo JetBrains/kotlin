@@ -232,15 +232,9 @@ impl ThreadSlot {
 #[cfg(not(test))]
 pub(crate) unsafe fn with_pool(action: impl FnOnce()) {
     #[cfg(target_vendor = "apple")]
-    extern "C" {
-        fn objc_autoreleasePoolPush() -> *mut u8;
-        fn objc_autoreleasePoolPop(token: *mut u8);
-    }
-    #[cfg(target_vendor = "apple")]
-    let token = objc_autoreleasePoolPush();
+    crate::interop::apple::with_pool(action);
+    #[cfg(not(target_vendor = "apple"))]
     action();
-    #[cfg(target_vendor = "apple")]
-    objc_autoreleasePoolPop(token);
 }
 
 #[cfg(test)]

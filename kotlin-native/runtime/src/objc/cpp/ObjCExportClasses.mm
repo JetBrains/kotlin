@@ -278,7 +278,7 @@ static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMetho
         return self;
     }
 
-    auto& regularRef = refHolder.emplace<RegularRef>(kotlin::mm::ExternalRCRefImpl::fromRaw(externalRCRef));
+    auto& regularRef = refHolder.emplace<RegularRef>(externalRCRef);
 
     id newSelf = ({
         // TODO: Make it okay to get/replace associated objects w/o runnable state.
@@ -350,7 +350,7 @@ static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMetho
         if constexpr (std::is_same_v<T, PermanentRef>) {
             return kotlin::mm::permanentObjectAsExternalRCRef(arg);
         } else if constexpr (std::is_same_v<T, RegularRef>) {
-            return arg.get()->toRaw();
+            return arg.get();
         }
     }, refHolder);
     return static_cast<void *>(ref);

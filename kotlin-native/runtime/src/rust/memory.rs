@@ -5,7 +5,7 @@
 
 //! Mutator operations for a non-moving heap. Stack slots are captured at
 //! safepoints. A concurrent marker also needs overwritten heap references.
-use crate::{arrays, gc, ArrayHeader, KRef, TypeInfo};
+use crate::{arrays, gc, heap::objects, ArrayHeader, KRef, TypeInfo};
 use core::ptr;
 use core::sync::atomic::{fence, AtomicPtr, Ordering::*};
 
@@ -17,8 +17,6 @@ pub(crate) struct Frame {
 }
 
 extern "C" {
-    fn Kotlin_Rust_allocObject(info: *const u8) -> KRef;
-    fn Kotlin_Rust_allocArray(info: *const u8, count: u32) -> KRef;
     fn getCurrentFrame() -> *mut Frame;
     fn SetCurrentFrame(frame: *mut Frame);
     fn CheckCurrentFrame(frame: *mut Frame);
@@ -30,6 +28,7 @@ extern "C-unwind" {
 
 #[inline(always)]
 unsafe fn publish(obj: KRef, slot: *mut KRef) -> KRef {
+    gc::on_allocation(obj);
     // Match ObjectOps.cpp, including publication of the class header (KT-58995).
     fence(Release);
     UpdateReturnRef(slot, obj);
@@ -37,8 +36,9 @@ unsafe fn publish(obj: KRef, slot: *mut KRef) -> KRef {
 }
 
 #[no_mangle]
-unsafe extern "C" fn AllocInstance(info: *const u8, slot: *mut KRef) -> KRef {
-    publish(Kotlin_Rust_allocObject(info), slot)
+pub(crate) unsafe extern "C" fn AllocInstance(info: *const u8, slot: *mut KRef) -> KRef {
+    let object = objects::new_object(&mut *objects::current_mutator(), info.cast());
+    publish(object, slot)
 }
 
 #[no_mangle]
@@ -50,7 +50,8 @@ pub(crate) unsafe extern "C-unwind" fn AllocArrayInstance(
     if count < 0 {
         ThrowIllegalArgumentException();
     }
-    publish(Kotlin_Rust_allocArray(info, count as u32), slot)
+    let array = objects::new_array(&mut *objects::current_mutator(), info.cast(), count as u32);
+    publish(array, slot)
 }
 
 #[inline(always)]

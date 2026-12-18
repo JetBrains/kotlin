@@ -91,7 +91,6 @@ static void setAssociatedTypeInfo(Class clazz, const TypeInfo* typeInfo) {
 extern "C" id Kotlin_ObjCExport_GetAssociatedObject(ObjHeader* obj) {
   return GetAssociatedObject(obj);
 }
-#endif
 
 extern "C" OBJ_GETTER(Kotlin_ObjCExport_AllocInstanceWithAssociatedObject,
                       const TypeInfo* typeInfo, id associatedObject) RUNTIME_NOTHROW;
@@ -100,12 +99,13 @@ RUNTIME_NOTHROW extern "C" OBJ_GETTER(Kotlin_ObjCExport_AllocInstanceWithAssocia
                             const TypeInfo* typeInfo, id associatedObject) {
   RETURN_RESULT_OF(AllocInstanceWithAssociatedObject, typeInfo, associatedObject);
 }
+#endif
 
 static Class getOrCreateClass(const TypeInfo* typeInfo);
 
 #ifdef KONAN_RUST_RUNTIME
-extern "C" void Kotlin_RustObjC_nullAssociation() noexcept {
-  RuntimeAssert(false, "Kotlin_ObjCExport_releaseAssociatedObject(nullptr)");
+extern "C" void Kotlin_RustObjC_assert(const char* message) noexcept {
+  RuntimeAssert(false, "%s", message);
 }
 #else
 namespace {
@@ -330,10 +330,13 @@ extern "C" void Kotlin_ObjCExport_initializeClass(Class clazz) {
 
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" PERFORMANCE_INLINE OBJ_GETTER(Kotlin_ObjCExport_convertUnmappedObjCObject, id obj) {
   const TypeInfo* typeInfo = Kotlin_ObjCExport_getOrCreateTypeInfo(object_getClass(obj));
   RETURN_RESULT_OF(AllocInstanceWithAssociatedObject, typeInfo, Kotlin_objc_retain_inNative(obj));
 }
+
+#endif
 
 // Initialized by [ObjCExportClasses.mm].
 extern "C" SEL Kotlin_ObjCExport_toKotlinSelector = nullptr;
@@ -496,6 +499,7 @@ static OBJ_GETTER(blockToKotlinImp, id block, SEL cmd) {
   }
 }
 
+#ifndef KONAN_RUST_RUNTIME
 static id Kotlin_ObjCExport_refToRetainedObjC_slowpath(ObjHeader* obj);
 
 extern "C" id objc_autorelease(id self);
@@ -567,6 +571,7 @@ extern "C" OBJ_GETTER(Kotlin_ObjCExport_refFromObjC, id obj) {
   auto msgSend = reinterpret_cast<ObjHeader* (*)(id self, SEL cmd, ObjHeader** slot)>(&objc_msgSend);
   RETURN_RESULT_OF(msgSend, obj, Kotlin_ObjCExport_toKotlinSelector);
 }
+#endif
 
 static id convertKotlinObjectToRetained(ObjHeader* obj) {
   Class clazz = objCExport(obj->type_info()).objCClass;
@@ -625,8 +630,12 @@ static convertReferenceToRetainedObjC findConvertToRetainedFromInterfaces(const 
     (convertReferenceToRetainedObjC)objCExport(foundTypeInfo).convertToRetained;
 }
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" convertReferenceToRetainedObjC Kotlin_RustObjC_resolveConverter(const TypeInfo* typeInfo) {
+#else
 static id Kotlin_ObjCExport_refToRetainedObjC_slowpath(ObjHeader* obj) {
   const TypeInfo* typeInfo = obj->type_info();
+#endif
   convertReferenceToRetainedObjC convertToRetained = findConvertToRetainedFromInterfaces(typeInfo);
 
   if (convertToRetained == nullptr) {
@@ -634,9 +643,13 @@ static id Kotlin_ObjCExport_refToRetainedObjC_slowpath(ObjHeader* obj) {
     convertToRetained = (typeInfo == theUnitTypeInfo) ? &Kotlin_ObjCExport_convertUnitToRetained : &convertKotlinObjectToRetained;
   }
 
+#ifdef KONAN_RUST_RUNTIME
+  return convertToRetained;
+#else
   objCExport(typeInfo).convertToRetained = (void*)convertToRetained;
 
   return convertToRetained(obj);
+#endif
 }
 
 static void buildITable(TypeInfo* result, const std::map<ClassId, std::vector<VTableElement>>& interfaceVTables) {

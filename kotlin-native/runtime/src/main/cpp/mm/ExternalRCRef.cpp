@@ -6,7 +6,6 @@
 #include "ExternalRCRef.hpp"
 
 #include <atomic>
-#include <new>
 #include <optional>
 
 #include "CompilerConstants.hpp"
@@ -21,43 +20,124 @@
 
 using namespace kotlin;
 
-#ifdef KONAN_RUST_RUNTIME
-extern "C" void Kotlin_Rust_rcInsertNew(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl*) noexcept;
-extern "C" int32_t Kotlin_Rust_rcRetain(mm::ExternalRCRefImpl*, mm::ExternalRCRefImpl* (*head)()) noexcept;
-extern "C" int32_t Kotlin_Rust_rcRelease(mm::ExternalRCRefImpl*) noexcept;
-extern "C" void Kotlin_Rust_rcDispose(mm::ExternalRCRefImpl*) noexcept;
-#endif
-
-// Implementation of kotlin.native.internal.ref.ExternalRCRef
-
 namespace {
 
 constexpr unsigned kPermanentTag = 1;
 
-}
+} // namespace
 
+// The shared Objective-C module passes opaque pointers. Only the selected
+// runtime defines how an ordinary (non-permanent) handle is represented.
 #ifdef KONAN_RUST_RUNTIME
-static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_PERMANENT == 1);
+static_assert(OBJECT_TAG_MASK == 3 && OBJECT_TAG_PERMANENT == 1 && OBJECT_TAG_STACK == 3);
 
-// Iterators and ObjC export still use ExternalRCRefImpl. Begin the C++
-// lifetime in the Rust chain slot, including registration of strong roots.
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_newExternal(mm::ExternalRCRefImpl* storage, KRef obj, int32_t count) noexcept {
-    if (!storage) return &mm::ExternalRCRefImpl::create(obj, count);
-    return ::new (storage) mm::ExternalRCRefImpl(mm::ExternalRCRefRegistry::instance(), obj, count);
-}
+extern "C" mm::RawExternalRCRef* Kotlin_native_internal_ref_createUnretainedExternalRCRef(KRef) noexcept;
+extern "C" void Kotlin_native_internal_ref_retainExternalRCRef(mm::RawExternalRCRef*) noexcept;
+extern "C" OBJ_GETTER(Kotlin_native_internal_ref_dereferenceExternalRCRefOrNull, mm::RawExternalRCRef* ref) noexcept;
+extern "C" KRef Kotlin_Rust_refTarget(const void*) noexcept;
+extern "C" const TypeInfo* Kotlin_Rust_refTypeInfo(const mm::RawExternalRCRef*) noexcept;
 
-extern "C" mm::ExternalRCRefImpl* Kotlin_Rust_externalHead() noexcept {
-    return mm::ExternalRCRefRegistry::instance().rootsHead();
+extern "C" mm::ExternalRCRefRegistry::Chain* Kotlin_Rust_standaloneRefs() noexcept {
+    return mm::ThreadRegistry::Instance().CurrentThreadData()->externalRCRefRegistry().localChain();
 }
 
 extern "C" void Kotlin_Rust_checkExternal(const char* operation, mm::RawExternalRCRef* handle, int32_t count) noexcept {
     if (!operation) {
         AssertThreadState(ThreadState::kRunnable);
     } else {
-        RuntimeAssert(false, "Invalid %s of ExternalRCRefImpl@%p with rc %d", operation, handle, count);
+        RuntimeAssert(false, "Invalid %s of external reference @%p with rc %d", operation, handle, count);
     }
 }
+
+namespace kotlin::mm {
+
+PERFORMANCE_INLINE RawExternalRCRef* createRetainedExternalRCRef(KRef obj) noexcept {
+    return Kotlin_mm_createRetainedExternalRCRef(obj);
+}
+
+PERFORMANCE_INLINE RawExternalRCRef* createUnretainedExternalRCRef(KRef obj) noexcept {
+    return Kotlin_native_internal_ref_createUnretainedExternalRCRef(obj);
+}
+
+PERFORMANCE_INLINE void disposeExternalRCRef(RawExternalRCRef* ref) noexcept {
+    Kotlin_mm_disposeExternalRCRef(ref);
+}
+
+PERFORMANCE_INLINE KRef dereferenceExternalRCRef(const RawExternalRCRef* ref) noexcept {
+    return Kotlin_Rust_refTarget(ref);
+}
+
+PERFORMANCE_INLINE const TypeInfo* typeOfExternalRCRef(const RawExternalRCRef* ref) noexcept {
+    return Kotlin_Rust_refTypeInfo(ref);
+}
+
+PERFORMANCE_INLINE void retainExternalRCRef(RawExternalRCRef* ref) noexcept {
+    Kotlin_native_internal_ref_retainExternalRCRef(ref);
+}
+
+PERFORMANCE_INLINE void releaseExternalRCRef(RawExternalRCRef* ref) noexcept {
+    Kotlin_mm_releaseExternalRCRef(ref);
+}
+
+PERFORMANCE_INLINE OBJ_GETTER(tryRefExternalRCRef, RawExternalRCRef* ref) noexcept {
+    RETURN_RESULT_OF(Kotlin_native_internal_ref_dereferenceExternalRCRefOrNull, ref);
+}
+
+} // namespace kotlin::mm
 #else
+namespace kotlin::mm {
+
+PERFORMANCE_INLINE RawExternalRCRef* createRetainedExternalRCRef(KRef obj) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    if (!obj) return nullptr;
+    if (obj->permanent()) return permanentObjectAsExternalRCRef(obj);
+    return ExternalRCRefImpl::create(obj, 1).toRaw();
+}
+
+PERFORMANCE_INLINE RawExternalRCRef* createUnretainedExternalRCRef(KRef obj) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    if (!obj) return nullptr;
+    if (obj->permanent()) return permanentObjectAsExternalRCRef(obj);
+    return ExternalRCRefImpl::create(obj, 0).toRaw();
+}
+
+PERFORMANCE_INLINE void disposeExternalRCRef(RawExternalRCRef* ref) noexcept {
+    if (!ref || externalRCRefAsPermanentObject(ref)) return;
+    ExternalRCRefImpl::fromRaw(ref)->dispose();
+}
+
+PERFORMANCE_INLINE KRef dereferenceExternalRCRef(const RawExternalRCRef* ref) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    if (!ref) return nullptr;
+    if (auto obj = externalRCRefAsPermanentObject(ref)) return obj;
+    return ExternalRCRefImpl::fromRaw(ref)->ref();
+}
+
+PERFORMANCE_INLINE const TypeInfo* typeOfExternalRCRef(const RawExternalRCRef* ref) noexcept {
+    if (!ref) return nullptr;
+    if (auto obj = externalRCRefAsPermanentObject(ref)) return obj->type_info();
+    return ExternalRCRefImpl::fromRaw(ref)->typeInfo();
+}
+
+PERFORMANCE_INLINE void retainExternalRCRef(RawExternalRCRef* ref) noexcept {
+    if (!ref || externalRCRefAsPermanentObject(ref)) return;
+    ExternalRCRefImpl::fromRaw(ref)->retainRef();
+}
+
+PERFORMANCE_INLINE void releaseExternalRCRef(RawExternalRCRef* ref) noexcept {
+    if (!ref || externalRCRefAsPermanentObject(ref)) return;
+    ExternalRCRefImpl::fromRaw(ref)->releaseRef();
+}
+
+PERFORMANCE_INLINE OBJ_GETTER(tryRefExternalRCRef, RawExternalRCRef* ref) noexcept {
+    AssertThreadState(ThreadState::kRunnable);
+    if (!ref) RETURN_OBJ(nullptr);
+    if (auto obj = externalRCRefAsPermanentObject(ref)) RETURN_OBJ(obj);
+    RETURN_RESULT_OF0(ExternalRCRefImpl::fromRaw(ref)->tryRef);
+}
+
+} // namespace kotlin::mm
+
 RUNTIME_NOTHROW extern "C" mm::RawExternalRCRef* Kotlin_native_internal_ref_createRetainedExternalRCRef(KRef obj) {
     return mm::createRetainedExternalRCRef(obj);
 }
@@ -98,25 +178,14 @@ RUNTIME_NOTHROW extern "C" void Kotlin_mm_disposeExternalRCRef(mm::RawExternalRC
     mm::disposeExternalRCRef(ref);
 }
 
-#endif
-
 mm::ExternalRCRefImpl::ExternalRCRefImpl(mm::ExternalRCRefRegistry& registry, KRef obj, Rc rc) noexcept : obj_(obj), rc_(rc) {
-#ifdef KONAN_RUST_RUNTIME
-    // Rust also operates on the list sentinels. Check the full layout of external.rs::Node.
-    static_assert(offsetof(ExternalRCRefImpl, obj_) == 0 && offsetof(ExternalRCRefImpl, rc_) == 8);
-    static_assert(offsetof(ExternalRCRefImpl, nextRoot_) == 16 && sizeof(ExternalRCRefImpl) == 24);
-#endif
     RuntimeAssert(obj != nullptr, "Creating ExternalRCRefImpl for null object");
     RuntimeAssert(rc >= 0, "Creating ExternalRCRefImpl with negative rc %d", rc);
     // Runtime tests occasionally use sentinel values under 8 for opaque objects
     RuntimeAssert(reinterpret_cast<uintptr_t>(obj) < 8u || !obj->stack(), "Creating ExternalRCRefImpl to a stack-allocated object %p", obj);
 
     if (rc > 0) {
-#ifdef KONAN_RUST_RUNTIME
-        Kotlin_Rust_rcInsertNew(registry.rootsHead(), this);
-#else
         registry.insertIntoRootsHead(*this);
-#endif
     }
 }
 
@@ -133,14 +202,6 @@ mm::ExternalRCRefImpl& mm::ExternalRCRefImpl::create(KRef obj, Rc rc) noexcept {
 }
 
 void mm::ExternalRCRefImpl::dispose() noexcept {
-#ifdef KONAN_RUST_RUNTIME
-    if (compiler::runtimeAssertsEnabled()) {
-        auto rc = rc_.load(std::memory_order_relaxed);
-        RuntimeAssert(rc >= 0 && (rc == 0 || !objAtomic().load(std::memory_order_relaxed)),
-                      "Disposing ExternalRCRefImpl@%p with rc %d", this, rc);
-    }
-    Kotlin_Rust_rcDispose(this);
-#else
     // Synchronization with `ExternalRCRefRegistry::findAliveNode()`.
     // TODO: When assertions are disabled, exchange may pollute the
     //       generated assembly. Check if this a problem.
@@ -158,7 +219,6 @@ void mm::ExternalRCRefImpl::dispose() noexcept {
         }
         RuntimeAssert(rc >= 0, "Disposing ExternalRCRefImpl@%p with rc %d", this, rc);
     }
-#endif
 }
 
 KRef mm::ExternalRCRefImpl::ref() const noexcept {
@@ -185,12 +245,6 @@ OBJ_GETTER0(mm::ExternalRCRefImpl::tryRef) noexcept {
     RETURN_RESULT_OF(mm::weakRefReadBarrier, objAtomic());
 }
 
-#ifdef KONAN_RUST_RUNTIME
-void mm::ExternalRCRefImpl::retainRef() noexcept {
-    auto rc = Kotlin_Rust_rcRetain(this, [] { return &ExternalRCRefRegistry::instance().rootsHead_; });
-    RuntimeAssert(rc >= 0, "Retaining ExternalRCRefImpl@%p with rc %d", this, rc);
-}
-#else
 void mm::ExternalRCRefImpl::retainRef() noexcept {
     auto rc = rc_.fetch_add(1, std::memory_order_relaxed);
     RuntimeAssert(rc >= 0, "Retaining ExternalRCRefImpl@%p with rc %d", this, rc);
@@ -226,13 +280,8 @@ void mm::ExternalRCRefImpl::retainRef() noexcept {
         ExternalRCRefRegistry::instance().insertIntoRootsHead(*this);
     }
 }
-#endif
 
 void mm::ExternalRCRefImpl::releaseRef() noexcept {
-#ifdef KONAN_RUST_RUNTIME
-    auto rcBefore = Kotlin_Rust_rcRelease(this);
-    RuntimeAssert(rcBefore > 0, "Releasing ExternalRCRefImpl@%p with rc %d", this, rcBefore);
-#else
     if (gc::barriers::ExternalRCRefReleaseGuard::isNoop()) {
         auto rcBefore = rc_.fetch_sub(1, std::memory_order_relaxed);
         RuntimeAssert(
@@ -258,7 +307,6 @@ void mm::ExternalRCRefImpl::releaseRef() noexcept {
                 rcBefore > 0, "Releasing ExternalRCRefImpl@%p(%p %s) with rc %d", this, obj_, obj_->type_info()->fqName().c_str(),
                 rcBefore);
     }
-#endif
 }
 
 // static
@@ -267,6 +315,7 @@ const mm::ExternalRCRefImpl* mm::ExternalRCRefImpl::fromRaw(const RawExternalRCR
     RuntimeAssert(obj == nullptr, "Trying to convert permanent ExternalRCRef (for %p) into ExternalRCRefImpl", obj);
     return reinterpret_cast<const mm::ExternalRCRefImpl*>(ref);
 }
+#endif
 
 KRef kotlin::mm::externalRCRefAsPermanentObject(const RawExternalRCRef* ref) noexcept {
     RuntimeAssert(ref != nullptr, "Cannot handle nullptr");

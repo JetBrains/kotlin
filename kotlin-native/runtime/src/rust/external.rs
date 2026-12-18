@@ -14,7 +14,7 @@ pub(crate) mod handles;
 
 use crate::gc::{link, TAG_MASK};
 use core::cell::UnsafeCell;
-use core::mem::{size_of, MaybeUninit};
+use core::mem::size_of;
 use core::ptr::{self, null_mut};
 use core::sync::atomic::{AtomicBool, AtomicI32, AtomicPtr, AtomicUsize, Ordering::*};
 
@@ -24,22 +24,77 @@ extern "C" {
     fn abort() -> !;
 }
 
-// Layout checked in ExternalRCRef.cpp. The object can be cleared by the weak
+// Opaque outside Rust. The object can be cleared by the weak
 // sweep. The count is positive for roots, zero for weak refs and MIN on disposal.
 #[repr(C)]
 struct Node {
     object: AtomicPtr<u8>,
     count: AtomicI32,
+    local_registry: bool,
     next: AtomicPtr<Node>,
 }
 
 // Keep the root link in Node independent of this registry link. A node may
 // enter the root set immediately, before its thread publishes its chain.
-// The C++ adapter constructs ExternalRCRefImpl in the first field in place.
 #[repr(C)]
 struct Entry {
-    node: MaybeUninit<Node>,
+    node: Node,
     next: usize,
+}
+
+// Only independent registries (e.g. diagnostic tests) need per-entry
+// ownership. Keep process-wide handles at 32 bytes and use the static head.
+#[repr(C)]
+struct LocalEntry {
+    entry: Entry,
+    head: *mut Node,
+}
+
+impl Node {
+    const fn sentinel(next: *mut Node) -> Self {
+        Self {
+            object: AtomicPtr::new(null_mut()),
+            count: AtomicI32::new(i32::MIN),
+            local_registry: false,
+            next: AtomicPtr::new(next),
+        }
+    }
+}
+
+static TAIL: Node = Node::sentinel(null_mut());
+static HEAD: Node = Node::sentinel(ptr::from_ref(&TAIL).cast_mut());
+
+#[inline]
+fn global_head() -> *mut Node {
+    ptr::from_ref(&HEAD).cast_mut()
+}
+
+#[no_mangle]
+extern "C" fn Kotlin_Rust_rcTail() -> *mut Node {
+    ptr::from_ref(&TAIL).cast_mut()
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcHead(global: bool) -> *mut Node {
+    if global {
+        return global_head();
+    }
+    let head = malloc(size_of::<Node>()).cast::<Node>();
+    if head.is_null() {
+        abort();
+    }
+    head.write(Node::sentinel(Kotlin_Rust_rcTail()));
+    head
+}
+
+// Exclusive teardown only. GlobalData and its sentinel are process-lifetime.
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcReset(head: *mut Node, destroy: bool) {
+    if destroy && head != global_head() {
+        free(head.cast());
+    } else {
+        (*head).next.store(Kotlin_Rust_rcTail(), Relaxed);
+    }
 }
 
 #[repr(C)]
@@ -63,6 +118,9 @@ pub(crate) struct Chain {
 unsafe impl Sync for Chain {}
 
 const _: () = assert!(size_of::<Entry>() == 32 && size_of::<Chain>() == 24);
+const _: () = assert!(
+    core::mem::offset_of!(Entry, node) == 0 && core::mem::offset_of!(LocalEntry, entry) == 0
+);
 
 #[derive(Default)]
 pub(crate) struct WeakCounts {
@@ -97,7 +155,7 @@ impl Chain {
         while address != 0 {
             let entry = ptr::with_exposed_provenance_mut::<Entry>(address);
             let next = (*entry).next;
-            let node = (*entry).node.assume_init_ref();
+            let node = &(*entry).node;
             if node.count.load(Acquire) == i32::MIN {
                 // Disposal releases all earlier accesses, including any
                 // insertion at the root head. Only a later scan can unlink
@@ -119,20 +177,52 @@ impl Chain {
     }
 }
 
-// The caller must initialize the returned slot before publication.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcAllocate(queue: &mut Chain) -> *mut Node {
+// Initialize both links and the object before publishing a strong root.
+// The storage chain is private to the runnable mutator until suspension.
+#[inline]
+unsafe fn allocate(queue: &mut Chain, head: *mut Node, object: *mut u8, count: i32) -> *mut Node {
     let list = queue.entries.get_mut();
-    let entry = malloc(size_of::<Entry>()).cast::<Entry>();
+    let local_registry = head != global_head();
+    let bytes = if local_registry {
+        size_of::<LocalEntry>()
+    } else {
+        size_of::<Entry>()
+    };
+    let entry = malloc(bytes).cast::<Entry>();
     if entry.is_null() {
         abort();
     }
-    (*entry).next = list.first;
+    if local_registry {
+        (*entry.cast::<LocalEntry>()).head = head;
+    }
+    entry.write(Entry {
+        node: Node {
+            object: AtomicPtr::new(object),
+            count: AtomicI32::new(count),
+            local_registry,
+            next: AtomicPtr::new(null_mut()),
+        },
+        next: list.first,
+    });
     if list.first == 0 {
         list.last = entry;
     }
     list.first = entry.expose_provenance();
-    entry.cast()
+    let node = entry.cast::<Node>();
+    if count > 0 {
+        insert_new(head, node);
+    }
+    node
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcCreate(
+    queue: &mut Chain,
+    head: *mut Node,
+    object: *mut u8,
+    count: i32,
+) -> *mut Node {
+    allocate(queue, head, object, count)
 }
 
 #[no_mangle]
@@ -213,6 +303,21 @@ unsafe extern "C" fn Kotlin_Rust_rcAdvance(node: *mut Node) -> *mut Node {
     ptr::with_exposed_provenance_mut((*node.cast::<Entry>()).next)
 }
 
+// Diagnostic callers have an exclusive iterator or a linked root, so
+// reclamation cannot race. Use SeqCst for the C++ atomic slot interface
+// regardless of its order argument. CMS uses its own relaxed loads.
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcLoad(node: *mut Node) -> *mut u8 {
+    (*node).object.load(core::sync::atomic::Ordering::SeqCst)
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_rcStore(node: *mut Node, object: *mut u8) {
+    (*node)
+        .object
+        .store(object, core::sync::atomic::Ordering::SeqCst);
+}
+
 // Only called at teardown, with exclusive ownership of all entries.
 #[no_mangle]
 unsafe extern "C" fn Kotlin_Rust_rcClear(chain: &mut Chain) {
@@ -224,22 +329,24 @@ unsafe extern "C" fn Kotlin_Rust_rcClear(chain: &mut Chain) {
     }
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcRetain(
-    node: *mut Node,
-    head: extern "C" fn() -> *mut Node,
-) -> i32 {
+#[inline]
+unsafe fn retain(node: *mut Node) -> i32 {
     let old = (*node).count.fetch_add(1, Relaxed);
     // ObjC can reenter retain while deallocating an already cleared referent.
     if old == 0 && !(*node).object.load(Relaxed).is_null() {
-        Kotlin_Rust_rcInsert(head(), node);
+        let head = if (*node).local_registry {
+            (*node.cast::<LocalEntry>()).head
+        } else {
+            global_head()
+        };
+        insert(head, node);
     }
     old
 }
 
 #[cfg(not(test))]
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcRelease(node: *mut Node) -> i32 {
+#[inline]
+unsafe fn release_any(node: *mut Node) -> i32 {
     release(node, || {
         // A late pthread destructor may release the last exception_ptr
         // after compiler TLS and ThreadData are gone. Only a live POSIX
@@ -280,8 +387,8 @@ unsafe fn release(node: *mut Node, runnable: impl Fn() -> bool) -> i32 {
     }
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcDispose(node: *mut Node) {
+#[inline]
+unsafe fn dispose(node: *mut Node) {
     // Pairs with Chain::visit. The caller has sole ownership at this
     // point. Do not access the node after publishing MIN.
     (*node).count.store(i32::MIN, Release);
@@ -289,15 +396,15 @@ unsafe extern "C" fn Kotlin_Rust_rcDispose(node: *mut Node) {
 
 // Only the constructor can reach the new node. A plain link store is
 // enough until the head CAS publishes it, even with concurrent producers.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcInsertNew(head: *mut Node, node: *mut Node) {
+#[inline]
+unsafe fn insert_new(head: *mut Node, node: *mut Node) {
     let first = (*head).next.load(Acquire);
     (*node).next.store(first, Relaxed);
     push_root(head, node, first);
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_rcInsert(head: *mut Node, node: *mut Node) {
+#[inline]
+unsafe fn insert(head: *mut Node, node: *mut Node) {
     let first = (*head).next.load(Acquire);
     let link = &(*node).next;
     let mut observed = ptr::null_mut::<Node>();
@@ -367,7 +474,7 @@ unsafe fn next_root(head: *mut Node, tail: *mut Node, mut prev: *mut Node) -> *m
         }
         (*node).next.swap(ptr::null_mut(), AcqRel);
         if (*node).count.load(Relaxed) > 0 {
-            Kotlin_Rust_rcInsert(head, node);
+            insert(head, node);
         }
         node = next;
     }
@@ -384,6 +491,7 @@ mod tests {
             Self {
                 object: AtomicPtr::new(ptr::dangling_mut()),
                 count: AtomicI32::new(0),
+                local_registry: false,
                 next: AtomicPtr::new(ptr::null_mut()),
             }
         }
@@ -393,12 +501,41 @@ mod tests {
         }
 
         unsafe fn create(queue: &mut Chain, object: *mut u8) -> *mut Self {
-            let slot = Kotlin_Rust_rcAllocate(queue);
-            slot.write(Self {
-                object: AtomicPtr::new(object),
-                ..Self::new()
-            });
-            slot
+            allocate(queue, global_head(), object, 0)
+        }
+    }
+
+    #[test]
+    fn strong_and_promoted_weak_roots_stay_with_their_own_registry() {
+        unsafe {
+            let tail = Kotlin_Rust_rcTail();
+            let global = Kotlin_Rust_rcHead(true);
+            let local = Kotlin_Rust_rcHead(false);
+            let mut queue = Chain::default();
+            let object = ptr::dangling_mut::<u8>();
+            let strong = allocate(&mut queue, global, object, 1);
+            let weak = Kotlin_Rust_rcCreate(&mut queue, local, object, 0);
+            assert_eq!(next_root(global, tail, global), strong);
+            assert_eq!(next_root(local, tail, local), tail);
+            assert_eq!(retain(weak), 0);
+            assert_eq!(next_root(local, tail, local), weak);
+            assert_eq!(Kotlin_Rust_rcLoad(weak), object);
+            assert_eq!(release(weak, || false), 1);
+            assert_eq!(next_root(local, tail, local), tail);
+            assert_eq!(release(strong, || false), 1);
+            assert_eq!(next_root(global, tail, global), tail);
+            assert_eq!(retain(strong), 0);
+            assert_eq!(next_root(global, tail, global), strong);
+            assert_eq!(release(strong, || false), 1);
+            Kotlin_Rust_rcStore(weak, null_mut());
+            assert_eq!(retain(weak), 0);
+            assert_eq!(next_root(local, tail, local), tail);
+            assert_eq!(release(weak, || false), 1);
+            dispose(weak);
+            dispose(strong);
+            assert_eq!(next_root(global, tail, global), tail);
+            assert!(Kotlin_Rust_rcBegin(&queue).is_null());
+            Kotlin_Rust_rcReset(local, true);
         }
     }
 
@@ -407,6 +544,7 @@ mod tests {
         static NODE: Node = Node {
             object: AtomicPtr::new(null_mut()),
             count: AtomicI32::new(1),
+            local_registry: false,
             next: AtomicPtr::new(null_mut()),
         };
         fn retain_before_decrement() -> bool {
@@ -483,8 +621,8 @@ mod tests {
         head.next.store(tail.raw(), Relaxed);
         unsafe {
             let root = Node::create(&mut chain, ptr::dangling_mut());
-            Kotlin_Rust_rcInsert(head.raw(), root);
-            Kotlin_Rust_rcDispose(root);
+            insert(head.raw(), root);
+            dispose(root);
             let counts = sweep(&mut chain);
             assert_eq!((counts.alive, counts.nulled, counts.undisposed), (0, 0, 0));
             assert_eq!(Kotlin_Rust_rcBegin(&chain), root);
@@ -503,7 +641,7 @@ mod tests {
         unsafe {
             let old = Node::create(&mut queue, null_mut());
             let first = Node::create(&mut queue, null_mut());
-            Kotlin_Rust_rcDispose(old);
+            dispose(old);
             Kotlin_Rust_rcPublish(&all, &mut queue);
             let last = Node::create(&mut queue, null_mut());
             all.visit(|_| Kotlin_Rust_rcPublish(&all, &mut queue));
@@ -511,8 +649,8 @@ mod tests {
             assert_eq!(Kotlin_Rust_rcAdvance(first), last);
             assert!(Kotlin_Rust_rcAdvance(last).is_null());
             assert_eq!(sweep(&all).undisposed, 2);
-            Kotlin_Rust_rcDispose(first);
-            Kotlin_Rust_rcDispose(last);
+            dispose(first);
+            dispose(last);
             assert!(Kotlin_Rust_rcBegin(&all).is_null());
         }
     }
@@ -528,7 +666,7 @@ mod tests {
                         let mut queue = Chain::default();
                         for i in 0..4096 {
                             let disposed = Node::create(&mut queue, null_mut());
-                            Kotlin_Rust_rcDispose(disposed);
+                            dispose(disposed);
                             if i % 16 == 0 {
                                 Node::create(&mut queue, null_mut());
                             }
@@ -545,7 +683,7 @@ mod tests {
             let mut cursor = Kotlin_Rust_rcBegin(&all);
             while !cursor.is_null() {
                 let next = Kotlin_Rust_rcAdvance(cursor);
-                Kotlin_Rust_rcDispose(cursor);
+                dispose(cursor);
                 cursor = next;
             }
             assert!(Kotlin_Rust_rcBegin(&all).is_null());
@@ -564,7 +702,7 @@ mod tests {
                     let head = &head;
                     scope.spawn(move || {
                         for node in chunk {
-                            Kotlin_Rust_rcInsertNew(head.raw(), node.raw());
+                            insert_new(head.raw(), node.raw());
                         }
                     });
                 }
@@ -575,7 +713,7 @@ mod tests {
                     scope.spawn(move || {
                         for node in chunk.iter().rev() {
                             node.count.fetch_add(1, Relaxed);
-                            Kotlin_Rust_rcInsert(head.raw(), node.raw());
+                            insert(head.raw(), node.raw());
                         }
                     });
                 }
@@ -600,7 +738,7 @@ mod tests {
             );
             for node in &nodes {
                 assert!(node.next.load(Acquire).is_null());
-                Kotlin_Rust_rcDispose(node.raw());
+                dispose(node.raw());
                 assert_eq!(node.count.load(Acquire), i32::MIN);
             }
         }

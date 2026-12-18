@@ -13,7 +13,11 @@
 using namespace kotlin;
 
 extern "C" {
+#ifdef KONAN_RUST_RUNTIME
+OBJ_GETTER(Kotlin_Rust_regularWeak, ObjHeader*) noexcept;
+#else
 OBJ_GETTER(makeRegularWeakReferenceImpl, KRef, void*);
+#endif
 }
 
 namespace {
@@ -40,6 +44,9 @@ OBJ_GETTER(mm::createRegularWeakReferenceImpl, ObjHeader* object) noexcept {
     auto* thread = mm::ThreadRegistry::Instance().CurrentThreadData();
     AssertThreadState(thread, ThreadState::kRunnable);
 
+#ifdef KONAN_RUST_RUNTIME
+    RETURN_RESULT_OF(Kotlin_Rust_regularWeak, object);
+#else
     auto& extraObject = mm::ExtraObjectData::GetOrInstall(object);
     if (auto* weakRef = extraObject.GetRegularWeakReferenceImpl()) {
         RETURN_OBJ(weakRef);
@@ -48,6 +55,7 @@ OBJ_GETTER(mm::createRegularWeakReferenceImpl, ObjHeader* object) noexcept {
     auto* weakRef = makeRegularWeakReferenceImpl(object, object, holder.slot());
     auto* setWeakRef = extraObject.GetOrSetRegularWeakReferenceImpl(object, weakRef);
     RETURN_OBJ(setWeakRef);
+#endif
 }
 
 #ifndef KONAN_RUST_RUNTIME

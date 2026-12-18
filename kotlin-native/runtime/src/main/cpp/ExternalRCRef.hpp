@@ -24,6 +24,7 @@ class ExternalRCRefRegistry;
 // See also: ExternalRCRefImpl, OwningExternalRCRef, WeakExternalRCRef.
 struct RawExternalRCRef;
 
+#ifndef KONAN_RUST_RUNTIME
 // An externally-reference-counted entity bound to a Kotlin object `obj_`.
 // `ExternalRCRefImpl` is registered in `ExternalRCRefRegistry` and has the following properties:
 // * `rc_ > 0` -> `obj_` is in global roots
@@ -117,6 +118,8 @@ private:
     std::atomic<ExternalRCRefImpl*> nextRoot_ = nullptr;
 };
 
+#endif
+
 // Object if the given `ref` points to permanent object, nullptr otherwise.
 KRef externalRCRefAsPermanentObject(const RawExternalRCRef* ref) noexcept;
 
@@ -125,77 +128,44 @@ RawExternalRCRef* permanentObjectAsExternalRCRef(KRef obj) noexcept;
 
 // Create `RawExternalRCRef*` pointing to `obj`. The initial reference count will be 1.
 // May only be called in the runnable state.
-inline RawExternalRCRef* createRetainedExternalRCRef(KRef obj) noexcept {
-    AssertThreadState(ThreadState::kRunnable);
-    if (!obj) return nullptr;
-    if (obj->permanent()) return permanentObjectAsExternalRCRef(obj);
-    return ExternalRCRefImpl::create(obj, 1).toRaw();
-}
+RawExternalRCRef* createRetainedExternalRCRef(KRef obj) noexcept;
 
 // Create `RawExternalRCRef*` pointing to `obj`. The initial reference count will be 0.
 // May only be called in the runnable state.
-inline RawExternalRCRef* createUnretainedExternalRCRef(KRef obj) noexcept {
-    AssertThreadState(ThreadState::kRunnable);
-    if (!obj) return nullptr;
-    if (obj->permanent()) return permanentObjectAsExternalRCRef(obj);
-    return ExternalRCRefImpl::create(obj, 0).toRaw();
-}
+RawExternalRCRef* createUnretainedExternalRCRef(KRef obj) noexcept;
 
 // Dispose `RawExternalRCRef*`. `ref` becomes invalid to use after this operation.
 // May only be called when the reference count is 0.
 // Can be called in any state.
-inline void disposeExternalRCRef(RawExternalRCRef* ref) noexcept {
-    if (!ref || externalRCRefAsPermanentObject(ref)) return;
-    ExternalRCRefImpl::fromRaw(ref)->dispose();
-}
+void disposeExternalRCRef(RawExternalRCRef* ref) noexcept;
 
 // Return object that `RawExternalRCRef*` points to.
 // The result is only safe to use when the reference count is >0 or if the object is
 // known to be in the roots in some other way (e.g. on stack).
 // May only be called in the runnable state.
-inline KRef dereferenceExternalRCRef(const RawExternalRCRef* ref) noexcept {
-    AssertThreadState(ThreadState::kRunnable);
-    if (!ref) return nullptr;
-    if (auto obj = externalRCRefAsPermanentObject(ref)) return obj;
-    return ExternalRCRefImpl::fromRaw(ref)->ref();
-}
+KRef dereferenceExternalRCRef(const RawExternalRCRef* ref) noexcept;
 
 // Return type of the object that `RawExternalRCRef*` points to.
 // Safe to call only when the reference count is >0 or if the object is
 // known to be in the roots in some other way (e.g. on stack).
 // Can be called in any state.
-inline const TypeInfo* typeOfExternalRCRef(const RawExternalRCRef* ref) noexcept {
-    if (!ref) return nullptr;
-    if (auto obj = externalRCRefAsPermanentObject(ref)) return obj->type_info();
-    return ExternalRCRefImpl::fromRaw(ref)->typeInfo();
-}
+const TypeInfo* typeOfExternalRCRef(const RawExternalRCRef* ref) noexcept;
 
 // Increment the reference count.
 // May only be called when the reference count is >0 or if the object is
 // known to be in the roots in some other way (e.g. on stack).
 // Can be called in any state.
-inline void retainExternalRCRef(RawExternalRCRef* ref) noexcept {
-    if (!ref || externalRCRefAsPermanentObject(ref)) return;
-    ExternalRCRefImpl::fromRaw(ref)->retainRef();
-}
+void retainExternalRCRef(RawExternalRCRef* ref) noexcept;
 
 // Decrement the reference count.
 // May only be called when the reference count is >0.
 // Can be called in any state.
-inline void releaseExternalRCRef(RawExternalRCRef* ref) noexcept {
-    if (!ref || externalRCRefAsPermanentObject(ref)) return;
-    ExternalRCRefImpl::fromRaw(ref)->releaseRef();
-}
+void releaseExternalRCRef(RawExternalRCRef* ref) noexcept;
 
 // Safely dereference `RawExternalRCRef*`: if the underlying object is not yet collected by the GC,
 // returns it. Otherwise returns `nullptr`.
 // May only be called in the runnable state.
-inline OBJ_GETTER(tryRefExternalRCRef, RawExternalRCRef* ref) noexcept {
-    AssertThreadState(ThreadState::kRunnable);
-    if (!ref) RETURN_OBJ(nullptr);
-    if (auto obj = externalRCRefAsPermanentObject(ref)) RETURN_OBJ(obj);
-    RETURN_RESULT_OF0(ExternalRCRefImpl::fromRaw(ref)->tryRef);
-}
+OBJ_GETTER(tryRefExternalRCRef, RawExternalRCRef* ref) noexcept;
 
 namespace internal {
 

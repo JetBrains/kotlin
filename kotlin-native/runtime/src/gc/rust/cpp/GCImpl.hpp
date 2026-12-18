@@ -17,13 +17,15 @@ struct RustCollector;
 // A null link means unmarked. Mutators and the marker compete to claim the link.
 class GC::ObjectData {
 public:
-    std::atomic<ObjHeader*> next = nullptr;
+    // Rust owns the link. Shared C++ accessors use atomic_ref so there
+    // is no std::atomic lifetime to start for each recycled object.
+    ObjHeader* next;
 };
 
 static_assert(std::atomic<ObjHeader*>::is_always_lock_free);
 static_assert(alignof(GC::ObjectData) == alignof(void*));
 static_assert(sizeof(GC::ObjectData) == sizeof(void*));
-static_assert(std::is_trivially_destructible_v<GC::ObjectData>);
+static_assert(std::is_trivial_v<GC::ObjectData> && std::is_standard_layout_v<GC::ObjectData>);
 
 class GC::Impl : private Pinned {
 public:

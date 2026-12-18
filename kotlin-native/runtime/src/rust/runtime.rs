@@ -52,20 +52,43 @@ extern "C" {
 }
 
 extern "C-unwind" {
-    fn Kotlin_Rust_invokeInitializer(init: Initializer, state: *mut usize, info: *const TypeInfo);
+    #[cfg(test)]
+    fn invoke_initializer(init: Initializer, state: *mut usize, info: *const TypeInfo);
     fn StaticInitializationFailure(reason: KRef, info: *const TypeInfo) -> !;
 }
 
-// The C++ catch keeps the exception rooted until translation unwinds.
-// Publish failure before allocating or throwing the wrapper exception.
-#[no_mangle]
-unsafe extern "C-unwind" fn Kotlin_Rust_initializationFailed(
-    state: *mut usize,
-    reason: KRef,
-    info: *const TypeInfo,
-) -> ! {
-    AtomicUsize::from_ptr(state).store(FAILED, Release);
-    StaticInitializationFailure(reason, info)
+// Restore the shadow stack on both the normal and foreign unwind paths.
+// No safepoint is permitted between an escaping initializer and this reset.
+#[cfg(not(test))]
+unsafe extern "C-unwind" fn run_initializer(argument: KRef) {
+    use crate::memory::Frame;
+    extern "C" {
+        fn getCurrentFrame() -> *mut Frame;
+        fn SetCurrentFrame(frame: *mut Frame);
+    }
+
+    struct RestoreFrame(*mut Frame);
+    impl Drop for RestoreFrame {
+        fn drop(&mut self) {
+            unsafe { SetCurrentFrame(self.0) }
+        }
+    }
+
+    let _frame = RestoreFrame(getCurrentFrame());
+    let init = *argument.cast::<Initializer>();
+    init();
+}
+
+#[cfg(not(test))]
+unsafe fn invoke_initializer(init: Initializer, state: *mut usize, info: *const TypeInfo) {
+    if let Some(failure) =
+        crate::exceptions::catch_kotlin(run_initializer, ptr::from_ref(&init).cast_mut().cast())
+    {
+        // Keep the original root alive until the wrapper has been thrown.
+        // Another thread observing FAILED must never retry the initializer.
+        AtomicUsize::from_ptr(state).store(FAILED, Release);
+        StaticInitializationFailure(failure.object(), info);
+    }
 }
 
 static HEAD: AtomicPtr<InitNode> = AtomicPtr::new(ptr::null_mut());
@@ -173,6 +196,17 @@ pub(crate) unsafe fn attached_state(thread: *mut c_void) -> *const AtomicI32 {
     }
 }
 
+#[cfg(all(target_vendor = "apple", not(test)))]
+#[inline]
+pub(crate) unsafe fn attached_thread_state() -> Option<(*const AtomicI32, *mut c_void)> {
+    let runtime = current();
+    if runtime.is_null() {
+        None
+    } else {
+        Some(((*runtime).state, (*runtime).thread))
+    }
+}
+
 #[cfg(not(test))]
 #[inline]
 pub(crate) unsafe fn attached_refs() -> *mut crate::external::Chain {
@@ -227,6 +261,14 @@ pub(crate) unsafe extern "C" fn Kotlin_initRuntimeIfNeeded() {
     if CURRENT.get().is_null() {
         init_runtime(0);
     }
+}
+
+// The terminate handler never returns. Entering runnable state is
+// reentrant and requires no restoration on this path.
+#[cfg(not(test))]
+pub(crate) unsafe fn enter_for_termination() {
+    Kotlin_initRuntimeIfNeeded();
+    switch(current(), RUNNABLE);
 }
 
 #[cfg(not(test))]
@@ -361,7 +403,7 @@ unsafe extern "C-unwind" fn CallInitGlobalPossiblyLock(
     if current == UNINITIALIZED {
         match atomic.compare_exchange(UNINITIALIZED, owner, AcqRel, Acquire) {
             Ok(_) => {
-                Kotlin_Rust_invokeInitializer(init, state, info);
+                invoke_initializer(init, state, info);
                 atomic.store(INITIALIZED, Release);
                 return;
             }
@@ -392,5 +434,5 @@ unsafe extern "C-unwind" fn CallInitThreadLocal(
         StaticInitializationFailure(ptr::null_mut(), info);
     }
     *local = INITIALIZED;
-    Kotlin_Rust_invokeInitializer(init, local, info);
+    invoke_initializer(init, local, info);
 }

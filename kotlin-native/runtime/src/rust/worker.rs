@@ -5,7 +5,7 @@
 
 //! One queue per worker. The caller in Worker.cpp holds the worker mutex
 //! (or has exclusive access at teardown). Moving a job transfers its external
-//! references. Only the C++ owner executes or cancels them.
+//! references. The worker owns each job until execution or cancellation.
 
 use core::mem::{align_of, size_of, MaybeUninit};
 use core::ptr;
@@ -15,6 +15,27 @@ extern "C" {
     fn realloc(ptr: *mut u8, size: usize) -> *mut u8;
     fn free(ptr: *mut u8);
     fn abort() -> !;
+}
+
+// The C++ launch thunk scopes the autorelease pool and the external result
+// handle. Only Kotlin failures make a future THROWN. A foreign exception
+// must escape to the caller, including one raised while reporting a failure.
+#[cfg(not(test))]
+#[no_mangle]
+unsafe extern "C-unwind" fn Kotlin_RustWorker_Run(
+    launch: crate::exceptions::Callback,
+    context: crate::KRef,
+    report: Option<crate::exceptions::Callback>,
+) -> bool {
+    let Some(failure) = crate::exceptions::catch_kotlin(launch, context) else {
+        return true;
+    };
+    // Keep the catch alive through reporting. Its stable handle roots the
+    // throwable across safepoints and is released on either return or unwind.
+    if let Some(report) = report {
+        report(failure.object());
+    }
+    false
 }
 
 // Job is a trivially copyable C++ tagged union. Padding and inactive fields
