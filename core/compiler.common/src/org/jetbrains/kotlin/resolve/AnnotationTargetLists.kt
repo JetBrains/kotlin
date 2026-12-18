@@ -36,29 +36,67 @@ object AnnotationTargetLists {
         }
     }
 
-    fun T_MEMBER_PROPERTY(backingField: Boolean, delegate: Boolean, isCompanionMember: Boolean) =
+    /**
+     * The first target, the one specific to [backingField] and [delegate], is the one rendered in diagnostics,
+     * e.g., WRONG_MODIFIER_TARGET and WRONG_ANNOTATION_TARGET.
+     */
+    private fun propertyTargetList(
+        backingField: Boolean,
+        delegate: Boolean,
+        withBackingField: KotlinTarget,
+        withDelegate: KotlinTarget,
+        withoutFieldOrDelegate: KotlinTarget,
+        withAnyFieldOrDelegate: KotlinTarget,
+    ): AnnotationTargetList =
         targetList(
             when {
-                backingField -> MEMBER_PROPERTY_WITH_BACKING_FIELD
-                delegate -> MEMBER_PROPERTY_WITH_DELEGATE
-                else -> MEMBER_PROPERTY_WITHOUT_FIELD_OR_DELEGATE
-            }, if (isCompanionMember) COMPANION_MEMBER_PROPERTY else MEMBER_PROPERTY, PROPERTY
+                backingField -> withBackingField
+                delegate -> withDelegate
+                else -> withoutFieldOrDelegate
+            }, withAnyFieldOrDelegate, PROPERTY
         ) {
             propertyTargets(backingField, delegate)
+        }
+
+    fun T_MEMBER_PROPERTY(backingField: Boolean, delegate: Boolean, isCompanionMember: Boolean): AnnotationTargetList =
+        if (isCompanionMember) {
+            propertyTargetList(
+                backingField, delegate,
+                withBackingField = COMPANION_MEMBER_PROPERTY_WITH_BACKING_FIELD,
+                withDelegate = COMPANION_MEMBER_PROPERTY_WITH_DELEGATE,
+                withoutFieldOrDelegate = COMPANION_MEMBER_PROPERTY_WITHOUT_FIELD_OR_DELEGATE,
+                withAnyFieldOrDelegate = COMPANION_MEMBER_PROPERTY,
+            )
+        } else {
+            propertyTargetList(
+                backingField, delegate,
+                withBackingField = MEMBER_PROPERTY_WITH_BACKING_FIELD,
+                withDelegate = MEMBER_PROPERTY_WITH_DELEGATE,
+                withoutFieldOrDelegate = MEMBER_PROPERTY_WITHOUT_FIELD_OR_DELEGATE,
+                withAnyFieldOrDelegate = MEMBER_PROPERTY,
+            )
         }
 
     @AnnotationTargetListForDeprecation
     val T_MEMBER_PROPERTY_IN_ANNOTATION = T_MEMBER_PROPERTY(backingField = false, delegate = false, isCompanionMember = false)
 
-    fun T_TOP_LEVEL_PROPERTY(backingField: Boolean, delegate: Boolean, isCompanionExtension: Boolean) =
-        targetList(
-            when {
-                backingField -> TOP_LEVEL_PROPERTY_WITH_BACKING_FIELD
-                delegate -> TOP_LEVEL_PROPERTY_WITH_DELEGATE
-                else -> TOP_LEVEL_PROPERTY_WITHOUT_FIELD_OR_DELEGATE
-            }, if (isCompanionExtension) COMPANION_EXTENSION_PROPERTY else TOP_LEVEL_PROPERTY, PROPERTY
-        ) {
-            propertyTargets(backingField, delegate)
+    fun T_TOP_LEVEL_PROPERTY(backingField: Boolean, delegate: Boolean, isCompanionExtension: Boolean): AnnotationTargetList =
+        if (isCompanionExtension) {
+            propertyTargetList(
+                backingField, delegate,
+                withBackingField = COMPANION_EXTENSION_PROPERTY_WITH_BACKING_FIELD,
+                withDelegate = COMPANION_EXTENSION_PROPERTY_WITH_DELEGATE,
+                withoutFieldOrDelegate = COMPANION_EXTENSION_PROPERTY_WITHOUT_FIELD_OR_DELEGATE,
+                withAnyFieldOrDelegate = COMPANION_EXTENSION_PROPERTY,
+            )
+        } else {
+            propertyTargetList(
+                backingField, delegate,
+                withBackingField = TOP_LEVEL_PROPERTY_WITH_BACKING_FIELD,
+                withDelegate = TOP_LEVEL_PROPERTY_WITH_DELEGATE,
+                withoutFieldOrDelegate = TOP_LEVEL_PROPERTY_WITHOUT_FIELD_OR_DELEGATE,
+                withAnyFieldOrDelegate = TOP_LEVEL_PROPERTY,
+            )
         }
 
     val T_PROPERTY_GETTER = targetList(PROPERTY_GETTER)

@@ -1,41 +1,41 @@
 /companionExtensionPropertyTargetRendering.kt:20:1: error: Modifier 'protected' is not applicable to 'companion extension function'.
 
-/companionExtensionPropertyTargetRendering.kt:22:1: error: Modifier 'protected' is not applicable to 'top level property without backing field or delegate'.
+/companionExtensionPropertyTargetRendering.kt:22:1: error: Modifier 'protected' is not applicable to 'companion extension property without backing field or delegate'.
 
-/companionExtensionPropertyTargetRendering.kt:23:1: error: Modifier 'protected' is not applicable to 'top level property with backing field'.
+/companionExtensionPropertyTargetRendering.kt:23:1: error: Modifier 'protected' is not applicable to 'companion extension property with backing field'.
 
-/companionExtensionPropertyTargetRendering.kt:24:1: error: Modifier 'protected' is not applicable to 'top level property with delegate'.
+/companionExtensionPropertyTargetRendering.kt:24:1: error: Modifier 'protected' is not applicable to 'companion extension property with delegate'.
 
-/companionExtensionPropertyTargetRendering.kt:26:1: error: Modifier 'open' is not applicable to 'top level property without backing field or delegate'.
+/companionExtensionPropertyTargetRendering.kt:26:1: error: Modifier 'open' is not applicable to 'companion extension property without backing field or delegate'.
 
-/companionExtensionPropertyTargetRendering.kt:27:1: error: Modifier 'abstract' is not applicable to 'top level property without backing field or delegate'.
+/companionExtensionPropertyTargetRendering.kt:27:1: error: Modifier 'abstract' is not applicable to 'companion extension property without backing field or delegate'.
 
-/companionExtensionPropertyTargetRendering.kt:29:1: error: This annotation is not applicable to target 'top level property without backing field or delegate'. Applicable targets: function
+/companionExtensionPropertyTargetRendering.kt:29:1: error: This annotation is not applicable to target 'companion extension property without backing field or delegate'. Applicable targets: function
 
-/companionExtensionPropertyTargetRendering.kt:32:1: error: This annotation is not applicable to target 'top level property without backing field or delegate'. Applicable targets: field
+/companionExtensionPropertyTargetRendering.kt:32:1: error: This annotation is not applicable to target 'companion extension property without backing field or delegate'. Applicable targets: field
 
-/companionExtensionPropertyTargetRendering.kt:36:1: error: This annotation is not applicable to target 'top level property with delegate'. Applicable targets: field
+/companionExtensionPropertyTargetRendering.kt:36:1: error: This annotation is not applicable to target 'companion extension property with delegate'. Applicable targets: field
 
 /companionExtensionPropertyTargetRendering.kt:39:1: error: Modifier 'protected' is not applicable to 'top level property without backing field or delegate'.
 
 /companionExtensionPropertyTargetRendering.kt:43:9: warning: 'open' has no effect on a final class.
 
-/companionExtensionPropertyTargetRendering.kt:43:9: error: Modifier 'open' is not applicable to 'member property without backing field or delegate'.
+/companionExtensionPropertyTargetRendering.kt:43:9: error: Modifier 'open' is not applicable to 'companion member property without backing field or delegate'.
 
 /companionExtensionPropertyTargetRendering.kt:44:9: warning: 'open' has no effect on a final class.
 
-/companionExtensionPropertyTargetRendering.kt:44:9: error: Modifier 'open' is not applicable to 'member property with backing field'.
+/companionExtensionPropertyTargetRendering.kt:44:9: error: Modifier 'open' is not applicable to 'companion member property with backing field'.
 
 /companionExtensionPropertyTargetRendering.kt:45:9: warning: 'open' has no effect on a final class.
 
-/companionExtensionPropertyTargetRendering.kt:45:9: error: Modifier 'open' is not applicable to 'member property with delegate'.
+/companionExtensionPropertyTargetRendering.kt:45:9: error: Modifier 'open' is not applicable to 'companion member property with delegate'.
 
-/companionExtensionPropertyTargetRendering.kt:47:9: error: This annotation is not applicable to target 'member property without backing field or delegate'. Applicable targets: function
+/companionExtensionPropertyTargetRendering.kt:47:9: error: This annotation is not applicable to target 'companion member property without backing field or delegate'. Applicable targets: function
 
-/companionExtensionPropertyTargetRendering.kt:50:9: error: This annotation is not applicable to target 'member property without backing field or delegate'. Applicable targets: field
+/companionExtensionPropertyTargetRendering.kt:50:9: error: This annotation is not applicable to target 'companion member property without backing field or delegate'. Applicable targets: field
 
-/companionExtensionPropertyTargetRendering.kt:54:9: error: This annotation is not applicable to target 'member property with delegate'. Applicable targets: field
+/companionExtensionPropertyTargetRendering.kt:54:9: error: This annotation is not applicable to target 'companion member property with delegate'. Applicable targets: field
 
-/companionExtensionPropertyTargetRendering.kt:58:9: error: Modifier 'inline' is not applicable to 'member property with backing field'.
+/companionExtensionPropertyTargetRendering.kt:58:9: error: Modifier 'inline' is not applicable to 'companion member property with backing field'.
 
 /companionExtensionPropertyTargetRendering.kt:58:16: error: Inline property cannot have a backing field.

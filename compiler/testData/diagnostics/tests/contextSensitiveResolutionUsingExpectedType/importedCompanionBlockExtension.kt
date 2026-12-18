@@ -8,7 +8,7 @@ import test.MyColor.EXT_COLOR_FROM_COMPANION
 
 class MyColor(val name: String) {
     companion {
-        <!COMPANION_BLOCK_MEMBER_EXTENSION!><!WRONG_MODIFIER_TARGET("companion; member property without backing field or delegate")!>companion<!> val MyColor.EXT_COLOR_FROM_COMPANION: MyColor<!> get() = MyColor("ext_color_from_companion")
+        <!COMPANION_BLOCK_MEMBER_EXTENSION!><!WRONG_MODIFIER_TARGET("companion; companion member property without backing field or delegate")!>companion<!> val MyColor.EXT_COLOR_FROM_COMPANION: MyColor<!> get() = MyColor("ext_color_from_companion")
     }
 }
 
