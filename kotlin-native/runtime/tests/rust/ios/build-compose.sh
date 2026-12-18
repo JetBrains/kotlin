@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
+#
 # Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
 # Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+#
 
 # Usage: bash build-compose.sh /path/to/temporary/output
 # Install the macOS arm64 Kotlin/Native 2.5.0 distribution first, e.g.
@@ -96,9 +98,9 @@ PY
 while IFS= read -r lib; do libs+=(-library "$lib"); done < "$work/platform.txt"
 
 link() {
-    local variant=$1 enabled=$2
+    local variant=$1 enabled=$2 compiler=${3:-$linker}
     mkdir -p "$out/$variant"
-    "$linker" -target ios_arm64 -opt -produce framework -Xinclude="$out/Mobile.klib" \
+    "$compiler" -target ios_arm64 -opt -produce framework -Xinclude="$out/Mobile.klib" \
         -Xbinary=gc=cms -Xbinary=rustRuntime="$enabled" -Xbinary=bundleId=org.jetbrains.bench.mobile \
         "${libs[@]}" -o "$out/$variant/Mobile"
 }
@@ -109,4 +111,9 @@ rust=$!
 result=0
 wait "$cpp" || result=1
 wait "$rust" || result=1
-exit "$result"
+if (( result )); then exit 1; fi
+cmp "$out/cpp/Mobile.framework/Headers/Mobile.h" "$out/rust/Mobile.framework/Headers/Mobile.h"
+if [[ -n "${PRIOR_KONANC:-}" ]]; then
+    link prior true "$PRIOR_KONANC"
+    cmp "$out/cpp/Mobile.framework/Headers/Mobile.h" "$out/prior/Mobile.framework/Headers/Mobile.h"
+fi

@@ -458,10 +458,11 @@ unsafe fn collect(
     let extra = sweep::sweep_extra(heap);
     stats::swept(epoch, true, extra.kept, extra.bytes, extra.swept, 0);
     stage.sweep(epoch, true, extra.kept, extra.bytes, extra.swept);
-    // The scheduler needs live bytes, whereas GCInfo reports reserved bytes.
+    // Pacing is based on live bytes. The reservation also bounds how much
+    // capacity a small adaptive heap can reuse before the next trigger.
     let live = objects.bytes + extra.bytes;
     if let Some(scheduler) = scheduler {
-        scheduler.finish(epoch, live);
+        scheduler.finish_sweep(epoch, live, heap::reserved_bytes(heap));
     }
     if !concurrent {
         resume(epoch, Pause::First);

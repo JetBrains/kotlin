@@ -111,7 +111,7 @@ unsafe extern "C" fn Kotlin_Rust_schedulerCreate(
     let scheduler = &*owner;
     if policy != Policy::Manual {
         scheduler.assists.init();
-        scheduler.reset(0, false);
+        scheduler.reset(0, false, 0);
     }
     match policy {
         Policy::Adaptive => {
@@ -227,6 +227,16 @@ impl Scheduler {
         unsafe { &*self.config }
     }
 
+    // Keep these defaults in sync with GCSchedulerConfig.hpp. Use the same
+    // sampled settings for eligibility and for the next pair of thresholds.
+    fn default_cms(&self, min: usize, utilization: f64, trigger: f64) -> bool {
+        self.policy == Policy::Adaptive
+            && gc::is_concurrent()
+            && min == 5 * 1024 * 1024
+            && utilization == 0.5
+            && trigger == 0.9
+    }
+
     // Called only at or above the target. Recheck on each oversized report
     // so enabling assists explicitly takes effect even during a collection.
     fn should_assist(&self, bytes: usize) -> bool {
@@ -234,45 +244,65 @@ impl Scheduler {
         config.assists_enabled_if(|| {
             // Read the target from this generation of the pacer. The config
             // mirror can still refer to the previous collection during reset.
-            // Keep the defaults in sync with GCSchedulerConfig.hpp.
-            self.policy != Policy::Adaptive
-                || !gc::is_concurrent()
-                || bytes >= burst_limit(self.heap.target.load(Relaxed))
-                || config.min.load(Relaxed) != 5 * 1024 * 1024
-                || config.utilization.load(Relaxed) != 0.5f64.to_bits()
-                || config.trigger.load(Relaxed) != 0.9f64.to_bits()
+            bytes >= burst_limit(self.heap.target.load(Relaxed))
+                || !self.default_cms(
+                    config.min.load(Relaxed) as usize,
+                    f64::from_bits(config.utilization.load(Relaxed)),
+                    f64::from_bits(config.trigger.load(Relaxed)),
+                )
         })
     }
 
-    fn reset(&self, live: usize, tune: bool) {
+    fn reset(&self, live: usize, tune: bool, reserved: usize) {
         let config = self.config();
         let utilization = if tune {
             f64::from_bits(config.utilization.load(Relaxed))
         } else {
             0.0
         };
+        let mut min = config.min.load(Relaxed) as usize;
+        let max = config.max.load(Relaxed) as usize;
+        let trigger = f64::from_bits(config.trigger.load(Relaxed));
+        // Small, allocation-driven heaps can reach the next trigger while
+        // still holding reusable pages from this sweep. Let the next target
+        // use some of that capacity, bounded by the same burst allowance as
+        // assists. At the default 50% utilization, twice the live bytes is
+        // the uncapped target. Recomputing from live bytes prevents compounding.
+        if reserved > min
+            && self.default_cms(min, utilization, trigger)
+            && max == i64::MAX as usize
+            && config.assists.load(Relaxed) == 0
+            && self.heap.state.load(Relaxed) & UPDATING != 0
+            && unsafe { (*self.app_state).load(Relaxed) } != 1
+        {
+            min = min.max(reserved.min(burst_limit(live.saturating_mul(2))));
+        }
         let next = reset_pacer(
             &self.heap,
             live,
             config.target.load(Relaxed) as usize,
             utilization,
-            config.min.load(Relaxed) as usize,
-            config.max.load(Relaxed) as usize,
-            f64::from_bits(config.trigger.load(Relaxed)),
+            min,
+            max,
+            trigger,
         );
         if tune {
             config.target.store(next as i64, SeqCst);
         }
     }
 
-    pub(crate) extern "C" fn finish(&self, epoch: i64, live: usize) {
+    fn finish(&self, epoch: i64, live: usize) {
+        self.finish_sweep(epoch, live, 0);
+    }
+
+    pub(crate) extern "C" fn finish_sweep(&self, epoch: i64, live: usize, reserved: usize) {
         match self.policy {
             Policy::Manual => return,
             Policy::Adaptive => self.skip_elapsed_ticks(),
             Policy::Aggressive => {}
         }
         let pending = reserve(&self.pending);
-        self.reset(live, self.config().auto_tune.load(Relaxed));
+        self.reset(live, self.config().auto_tune.load(Relaxed), reserved);
         self.pending
             .store(if pending > epoch { pending } else { 0 }, Release);
         assists::complete(&self.assists, epoch);
@@ -532,6 +562,66 @@ mod tests {
         config.target.store((10 * MIB) as i64, Relaxed);
         config.min.store((5 * MIB) as i64, Relaxed);
         config
+    }
+
+    #[test]
+    fn small_cms_heaps_reuse_only_bounded_capacity_after_allocation_pressure() {
+        let config = default_heap();
+        with_scheduler(&config, |scheduler, requests| {
+            let finish = |live, reserved| {
+                let trigger = scheduler.heap.trigger.load(Relaxed);
+                allocated_bytes(scheduler, trigger);
+                scheduler.finish_sweep(requests.load(Relaxed), live, reserved);
+                scheduler.heap.target.load(Relaxed)
+            };
+            // A manual collection without pressure uses the ordinary target.
+            let manual = scheduler.request(Request::Manual);
+            scheduler.finish_sweep(manual, 3 * MIB, 9 * MIB);
+            assert_eq!(scheduler.heap.target.load(Relaxed), 6 * MIB);
+            assert_eq!(finish(3 * MIB, 5 * MIB), 6 * MIB);
+            assert_eq!(finish(3 * MIB, 7 * MIB), 7 * MIB);
+            assert_eq!(config.target.load(Relaxed), (7 * MIB) as i64);
+            let trigger = (7.0 * MIB as f64 * 0.9) as usize;
+            assert_eq!(scheduler.heap.trigger.load(Relaxed), trigger);
+            allocated_bytes(scheduler, trigger - 1);
+            assert_eq!(requests.load(Relaxed), 3);
+
+            for _ in 0..3 {
+                assert_eq!(finish(3 * MIB, 16 * MIB), burst_limit(6 * MIB));
+            }
+            assert_eq!(finish(10 * MIB, 32 * MIB), 20 * MIB);
+            assert_eq!(finish(MIB, 16 * MIB), 5 * MIB);
+            unsafe { (*scheduler.app_state).store(1, Relaxed) };
+            assert_eq!(finish(3 * MIB, 16 * MIB), 6 * MIB);
+        });
+    }
+
+    #[test]
+    fn spare_capacity_never_relaxes_explicit_heap_settings_or_aggressive_pacing() {
+        let target = |policy, configure: fn(&Config)| {
+            let config = default_heap();
+            configure(&config);
+            with_policy(policy, &config, |scheduler, _| {
+                allocated_bytes(scheduler, scheduler.heap.trigger.load(Relaxed));
+                scheduler.finish_sweep(1, 3 * MIB, 16 * MIB);
+            });
+            config.target.load(Relaxed) as usize
+        };
+        assert_eq!(target(0, |c| c.auto_tune.store(false, Relaxed)), 10 * MIB);
+        assert_eq!(target(0, |c| c.min.store(0, Relaxed)), 6 * MIB);
+        assert_eq!(target(0, |c| c.max.store(7 * MIB as i64, Relaxed)), 6 * MIB);
+        assert_eq!(target(0, |c| c.max.store(4 * MIB as i64, Relaxed)), 4 * MIB);
+        assert_eq!(
+            target(0, |c| c.trigger.store(0.8f64.to_bits(), Relaxed)),
+            6 * MIB
+        );
+        assert_eq!(
+            target(0, |c| c.utilization.store(0.75f64.to_bits(), Relaxed)),
+            5 * MIB
+        );
+        assert_eq!(target(0, |c| c.assists.store(1, Relaxed)), 6 * MIB);
+        assert_eq!(target(0, |c| c.assists.store(2, Relaxed)), 6 * MIB);
+        assert_eq!(target(2, |_| {}), 6 * MIB);
     }
 
     #[test]

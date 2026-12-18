@@ -142,9 +142,58 @@ mod simd {
         }
     }
 
+    // The final N units use the fixed powers 31^(N-1)..1. The first
+    // N units use a sliding window of higher powers followed by zeroes.
+    // Repeated units in the overlap make no contribution. N is 4 or 8
+    // and N <= len < 2*N, so both full-width loads fit.
+    #[inline(always)]
+    unsafe fn short<T, const N: usize>(data: &[T]) -> u32 {
+        const fn prefix<const N: usize>() -> [u32; 16] {
+            let mut powers = [0; 16];
+            let mut i = 0;
+            while i < N {
+                powers[i] = 31u32.wrapping_pow((2 * N - 1 - i) as u32);
+                i += 1;
+            }
+            powers
+        }
+        let first = const { prefix::<N>() };
+        let last = const { weights::<N>() };
+        let offset = 2 * N - data.len();
+        let mut acc = vdupq_n_u32(0);
+        for i in 0..N / 4 {
+            let head = uint32x4_t::load(data.as_ptr().add(i * 4));
+            let tail = uint32x4_t::load(data.as_ptr().add(data.len() - N + i * 4));
+            acc = vmlaq_u32(acc, head, vld1q_u32(first.as_ptr().add(offset + i * 4)));
+            acc = vmlaq_u32(acc, tail, vld1q_u32(last.as_ptr().add(i * 4)));
+        }
+        vaddvq_u32(acc)
+    }
+
     #[inline(always)]
     pub(super) unsafe fn hash<T: Copy + Into<u32>>(data: &[T]) -> u32 {
-        vector::<uint32x4_t, _>(data)
+        // Keep the existing vector loop for complete blocks. The tail has
+        // 0..15 units. Compute its hash in parallel and combine it with
+        // the prefix using h(prefix) * 31^n + h(tail).
+        let n = data.len() & 15;
+        let split = data.len() - n;
+        let (prefix, tail) = data.split_at_unchecked(split);
+        let initial = if split == 0 {
+            0
+        } else {
+            vector::<uint32x4_t, _>(prefix)
+        };
+        let suffix = if n >= 8 {
+            short::<T, 8>(tail)
+        } else if n >= 4 {
+            short::<T, 4>(tail)
+        } else {
+            return scalar(initial, tail);
+        };
+        let multipliers = const { weights::<16>() };
+        initial
+            .wrapping_mul(multipliers[15 - n])
+            .wrapping_add(suffix)
     }
 }
 
@@ -355,6 +404,29 @@ mod tests {
                 full = full
                     .wrapping_mul(31)
                     .wrapping_add(units[offset + len] as i32);
+            }
+        }
+    }
+
+    #[test]
+    fn overlapping_tail_counts_each_code_unit_once() {
+        for prefix in [0, 16, 32, 256] {
+            for tail in 4..16 {
+                let len = prefix + tail;
+                let mut bytes = [0u8; 272];
+                let mut units = [0u16; 272];
+                let mut weight = 1i32;
+                for i in (0..len).rev() {
+                    bytes[i] = 0xff;
+                    units[i] = 0xffff;
+                    unsafe {
+                        assert_eq!(compute(latin(&bytes[..len])), weight.wrapping_mul(0xff));
+                        assert_eq!(compute(wide(&units[..len])), weight.wrapping_mul(0xffff));
+                    }
+                    bytes[i] = 0;
+                    units[i] = 0;
+                    weight = weight.wrapping_mul(31);
+                }
             }
         }
     }

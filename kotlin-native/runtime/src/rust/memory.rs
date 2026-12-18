@@ -48,7 +48,14 @@ pub(crate) unsafe extern "C-unwind" fn AllocArrayInstance(
     if count < 0 {
         ThrowIllegalArgumentException();
     }
-    let array = objects::new_array(&mut *objects::current_mutator(), info.cast(), count as u32);
+    allocate_array(info, count as u32, slot)
+}
+
+// Internal callers with a validated length and a known type can fold
+// element width and header alignment while sharing the publication path.
+#[inline(always)]
+pub(crate) unsafe fn allocate_array(info: *const u8, count: u32, slot: *mut KRef) -> KRef {
+    let array = objects::new_array(&mut *objects::current_mutator(), info.cast(), count);
     publish(array, slot)
 }
 

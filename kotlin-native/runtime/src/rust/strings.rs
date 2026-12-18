@@ -15,7 +15,7 @@ mod polyhash;
 
 use crate::{
     arrays::{count, data, return_ref, ThrowArrayIndexOutOfBoundsException},
-    memory::{AllocArrayInstance, Kotlin_Any_getTypeInfo},
+    memory::{allocate_array, Kotlin_Any_getTypeInfo},
     ArrayHeader, KRef,
 };
 use core::{
@@ -80,7 +80,11 @@ struct View {
 impl View {
     #[inline(always)]
     unsafe fn of(string: KRef) -> Self {
-        let f = flags(string).load(Relaxed);
+        Self::from_flags(string, flags(string).load(Relaxed))
+    }
+
+    #[inline(always)]
+    unsafe fn from_flags(string: KRef, f: u16) -> Self {
         let latin = f & LATIN1 != 0;
         let units = count(string) as usize - 1;
         let len = if latin {
@@ -183,6 +187,31 @@ impl View {
         let needle = ones * u64::from(ch);
         let mut start = 0;
         let mut end = self.len;
+        // Narrow two UTF-16 comparisons to one nibble per code unit.
+        // On little-endian NEON the least significant set bit identifies
+        // the first match, with no second pass over the matching block.
+        #[cfg(all(
+            target_arch = "aarch64",
+            target_feature = "neon",
+            target_endian = "little"
+        ))]
+        if !BACKWARDS && !self.latin {
+            use core::arch::aarch64::*;
+
+            let needle = vdupq_n_u16(ch);
+            while start + 16 <= end {
+                let p = self.bytes.cast::<u16>().add(start);
+                let lo = vreinterpretq_u8_u16(vceqq_u16(vld1q_u16(p), needle));
+                let hi = vreinterpretq_u8_u16(vceqq_u16(vld1q_u16(p.add(8)), needle));
+                let bytes = vuzp1q_u8(lo, hi);
+                let bits = vshrn_n_u16::<4>(vreinterpretq_u16_u8(bytes));
+                let mask = vget_lane_u64::<0>(vreinterpret_u64_u8(bits));
+                if mask != 0 {
+                    return Some(start + (mask.trailing_zeros() / 4) as usize);
+                }
+                start += 16;
+            }
+        }
         while end - start >= lanes {
             let at = if BACKWARDS { end - lanes } else { start };
             let word = self
@@ -375,7 +404,7 @@ unsafe fn allocate(latin: bool, len: usize, slot: *mut KRef, permanent: bool) ->
         (*header).count = count as u32;
         result
     } else {
-        AllocArrayInstance(theStringTypeInfo, count as i32, slot)
+        allocate_array(theStringTypeInfo, count as u32, slot)
     };
     let encoding = if latin {
         LATIN1 | if len % 2 == 1 { ODD } else { 0 }
@@ -496,6 +525,33 @@ pub unsafe extern "C-unwind" fn Kotlin_String_plusImpl(
     result
 }
 
+// Two words at each end cover up to 32 bytes. Below 16 bytes the inner
+// offsets clamp to the opposite end. All four loads stay in bounds, and
+// common short strings need neither a libc call nor a branch per size class.
+#[inline(always)]
+fn short_words(len: usize) -> Option<[usize; 4]> {
+    if !(8..=32).contains(&len) {
+        return None;
+    }
+    let last = len - 8;
+    let inner = last.min(8);
+    Some([0, inner, last - inner, last])
+}
+
+// The substring destination is new. Overlapping word stores always write
+// the same bytes and never touch the header or Latin-1 padding.
+#[inline]
+unsafe fn copy_substring(src: *const u8, dst: *mut u8, len: usize) {
+    if let Some(offsets) = short_words(len) {
+        for i in offsets {
+            let word = src.add(i).cast::<u64>().read_unaligned();
+            dst.add(i).cast::<u64>().write_unaligned(word);
+        }
+    } else {
+        ptr::copy_nonoverlapping(src, dst, len);
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C-unwind" fn Kotlin_String_subSequence(
     string: KRef,
@@ -509,7 +565,7 @@ pub unsafe extern "C-unwind" fn Kotlin_String_subSequence(
     }
     let part = source.part(start as usize, (end - start) as usize);
     let result = allocate(part.latin, part.len, slot, false);
-    part.write(chars(result), part.latin);
+    copy_substring(part.bytes, chars(result), part.byte_len(part.len));
     result
 }
 
@@ -560,11 +616,11 @@ pub unsafe extern "C" fn Kotlin_String_equals(left: KRef, right: KRef) -> bool {
     if right.is_null() || Kotlin_Any_getTypeInfo(right) != theStringTypeInfo {
         return false;
     }
-    let a = View::of(left);
-    let b = View::of(right);
-    if a.len != b.len {
-        return false;
-    }
+    content_equals(left, right)
+}
+
+#[inline]
+unsafe fn content_equals(left: KRef, right: KRef) -> bool {
     let ha = hash(left).load(Relaxed);
     if ha != 0 {
         let hb = hash(right).load(Relaxed);
@@ -572,7 +628,30 @@ pub unsafe extern "C" fn Kotlin_String_equals(left: KRef, right: KRef) -> bool {
             return false;
         }
     }
-    a.equals(b)
+
+    // Same encoding: compare packed counts and padding directly. No need
+    // to decode two lengths and convert them back to a byte count.
+    let a = flags(left).load(Relaxed);
+    let b = flags(right).load(Relaxed);
+    if (a ^ b) & LATIN1 != 0 {
+        return View::from_flags(left, a).equals(View::from_flags(right, b));
+    }
+    if count(left) != count(right) || (a ^ b) & ODD != 0 {
+        return false;
+    }
+    let bytes = (count(left) as usize - 1) * 2 - usize::from(a & ODD != 0);
+    let left = chars(left);
+    let right = chars(right);
+    if let Some(offsets) = short_words(bytes) {
+        let mut difference = 0;
+        for i in offsets {
+            let a = left.add(i).cast::<u64>().read_unaligned();
+            let b = right.add(i).cast::<u64>().read_unaligned();
+            difference |= a ^ b;
+        }
+        return difference == 0;
+    }
+    memcmp(left, right, bytes) == 0
 }
 
 #[no_mangle]
@@ -592,11 +671,12 @@ pub unsafe extern "C" fn Kotlin_String_unsafeRangeEquals(
 #[no_mangle]
 pub unsafe extern "C" fn Kotlin_String_hashCode(string: KRef) -> i32 {
     let cached = hash(string).load(Relaxed);
-    if cached != 0 || flags(string).load(Relaxed) & HASH_IS_ZERO != 0 {
+    if cached != 0 {
         return cached;
     }
-    let view = View::of(string);
-    if view.len == 0 {
+    let f = flags(string).load(Relaxed);
+    let view = View::from_flags(string, f);
+    if f & HASH_IS_ZERO != 0 || view.len == 0 {
         return 0;
     }
     // The two cache entries are mutually exclusive and never need to be
@@ -853,6 +933,60 @@ mod tests {
                 assert_eq!(Kotlin_String_compareTo(right, left), 1);
                 *x = *y;
                 assert_eq!(Kotlin_String_compareTo(left, right), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn substring_copies_preserve_guards_at_all_alignments() {
+        let src: [u8; 64] = core::array::from_fn(|i| (3 * i + 1) as u8);
+        for len in 0..=48 {
+            for offset in 0..16 {
+                let mut dst = [0xffu8; 64];
+                unsafe {
+                    copy_substring(src.as_ptr().add(offset), dst.as_mut_ptr().add(2), len);
+                }
+                assert_eq!(&dst[2..2 + len], &src[offset..offset + len]);
+                assert_eq!(dst[..2], [0xff; 2]);
+                assert!(dst[2 + len..].iter().all(|&b| b == 0xff));
+            }
+        }
+    }
+
+    #[test]
+    fn short_key_comparisons_cover_every_byte_and_ignore_latin_padding() {
+        let mut a = [0u64; 16];
+        let mut b = [0u64; 16];
+        let left: KRef = a.as_mut_ptr().cast();
+        let right: KRef = b.as_mut_ptr().cast();
+        unsafe {
+            for len in 0usize..=40 {
+                for latin in [true, false] {
+                    let bytes = if latin { len } else { 2 * len };
+                    for s in [left, right] {
+                        (*s.cast::<ArrayHeader>()).count = (bytes.div_ceil(2) + 1) as u32;
+                        let encoding = if latin { LATIN1 } else { 0 };
+                        flags(s).store(encoding | (bytes % 2) as u16 * ODD, Relaxed);
+                        chars(s).write_bytes(0, bytes);
+                    }
+                    flags(left).fetch_or(HASH_IS_ZERO, Relaxed);
+                    if bytes % 2 != 0 {
+                        *chars(right).add(bytes) = 0xff;
+                        flags(right).store(LATIN1, Relaxed);
+                        assert!(!content_equals(left, right));
+                        flags(right).store(LATIN1 | ODD, Relaxed);
+                    }
+                    assert!(content_equals(left, right));
+                    for i in 0..bytes {
+                        *chars(right).add(i) = 0x80;
+                        assert!(!content_equals(left, right));
+                        *chars(right).add(i) = 0;
+                    }
+                }
+                // Compare equal all-zero content across different encodings.
+                (*left.cast::<ArrayHeader>()).count = (len.div_ceil(2) + 1) as u32;
+                flags(left).store(LATIN1 | (len % 2) as u16 * ODD, Relaxed);
+                assert!(content_equals(left, right));
             }
         }
     }

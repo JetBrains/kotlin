@@ -2,7 +2,7 @@
 #  Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
 #  Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
 
-"""Build the same host for both dynamic frameworks and sign for a physical device."""
+"""Build one host for all selected frameworks and sign for a physical device."""
 
 import argparse
 import hashlib
@@ -27,6 +27,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path, help="directory containing cpp and rust subdirectories")
     parser.add_argument("profile", type=Path, help="development .mobileprovision for a dedicated benchmark ID")
+    parser.add_argument("--prior", action="store_true", help="also sign the baseline Rust framework in prior/")
     args = parser.parse_args()
     build = args.build.resolve()
     profile = plistlib.loads(output("security", "cms", "-D", "-i", args.profile))
@@ -82,7 +83,8 @@ def main():
             "-framework", "UIKit", "-framework", "Foundation", "-framework", "QuartzCore",
             "-framework", "Mobile", "-Wl,-rpath,@executable_path/Frameworks",
             Path(__file__).with_name("main.m"), "-o", host)
-        for runtime in ["cpp", "rust"]:
+        variants = ("cpp", "prior", "rust") if args.prior else ("cpp", "rust")
+        for runtime in variants:
             base = build / runtime
             app = base / "RuntimeBench.app"
             source = base / "Mobile.framework"

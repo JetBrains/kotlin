@@ -109,7 +109,7 @@ impl Mutator {
 const _: () = assert!(size_of::<usize>() == 8 && size_of::<Run>() == 16);
 
 // Exact 8-byte classes up to 128 bytes, then four classes per doubling.
-// The out-of-line large path handles sizes above MAX_SMALL.
+// The out-of-line path also uses this mapping for rounded small slots.
 #[inline]
 fn small_class(bytes: usize) -> (usize, usize) {
     if bytes <= MAX_EXACT {
@@ -351,9 +351,14 @@ fn report(heap: &Heap, pending: &mut usize) {
     (heap.notify)(allocated);
 }
 
-// Do not inline the large size calculation into ordinary object allocation.
+// Keep size rounding off the inlined path. In particular a dynamic length
+// must not make every short array compute a logarithmic size class.
 #[inline(never)]
-unsafe fn allocate_large(mutator: &mut Mutator, bytes: usize) -> *mut u8 {
+unsafe fn allocate_larger(mutator: &mut Mutator, bytes: usize) -> *mut u8 {
+    if bytes <= MAX_SMALL {
+        let (class, stride) = small_class(bytes);
+        return allocate_in_class::<false>(mutator, class, stride, bytes);
+    }
     let (class, stride) = if bytes <= MAX_SLAB {
         slab_class(bytes)
     } else {
@@ -407,10 +412,10 @@ pub(crate) unsafe fn allocate(mutator: &mut Mutator, bytes: usize, extra: bool) 
             abort();
         }
         (EXTRA, bytes)
-    } else if bytes <= MAX_SMALL {
+    } else if bytes <= MAX_EXACT {
         small_class(bytes)
     } else {
-        return allocate_large(mutator, bytes);
+        return allocate_larger(mutator, bytes);
     };
     allocate_in_class::<false>(mutator, class, stride, bytes)
 }
@@ -423,18 +428,22 @@ unsafe fn for_each_slot(page: *mut Page, mut visit: impl FnMut(*mut u8)) {
     let mut cursor = (*page).cursor;
     let mut run = (*page).run;
     let limit = (*page).limit;
-    while slot < limit {
-        if slot == cursor {
-            slot = run.end;
-            if run.next.is_null() {
-                cursor = limit;
-            } else {
-                cursor = run.next.cast();
-                run = run.next.read();
-            }
-        } else {
+    let stride = (*page).stride;
+    loop {
+        // Between free runs the cursor is the only bound we need to test.
+        while slot < cursor {
             visit(slot);
-            slot = slot.add((*page).stride);
+            slot = slot.add(stride);
+        }
+        if slot == limit {
+            return;
+        }
+        slot = run.end;
+        if run.next.is_null() {
+            cursor = limit;
+        } else {
+            cursor = run.next.cast();
+            run = run.next.read();
         }
     }
 }
@@ -730,6 +739,44 @@ mod tests {
             previous = (class, stride);
         }
         assert_eq!(previous, (EXTRA - 1, MAX_SMALL));
+    }
+
+    #[test]
+    fn exact_and_rounded_allocations_visit_only_occupied_slots_across_sweeps() {
+        unsafe {
+            let raw = create(ignore);
+            let heap = &*raw;
+            let mut mutator = Mutator::new(heap);
+            let mut live = Slots::new();
+            for bytes in (size_of::<Run>()..=MAX_SMALL).step_by(8) {
+                let slot = allocate(&mut mutator, bytes, false);
+                let (class, stride) = small_class(bytes);
+                let page = mutator.pages[class];
+                assert!(!page.is_null());
+                assert_eq!((*page).cursor, slot.add(stride));
+                slot.cast::<usize>().add(1).write(bytes);
+                live.insert(slot, bytes);
+            }
+            assert_eq!(snapshot(heap, false), live);
+
+            // Leave holes at both ends and inside the rounded pages.
+            // Coalescing on a second pass overwrites the old free runs.
+            for mask in [8, 24] {
+                live.retain(|slot, bytes| {
+                    if *bytes & mask != 0 {
+                        return false;
+                    }
+                    slot.cast::<*mut u8>().write(*slot);
+                    true
+                });
+                reset_mutator(&mut mutator);
+                collect(heap);
+                assert_eq!(snapshot(heap, false), live);
+            }
+            collect(heap);
+            assert_eq!(reserved_bytes(heap), 0);
+            destroy(raw);
+        }
     }
 
     #[test]

@@ -1,6 +1,8 @@
 # Compose feed on a physical iPhone
 
-See the [iPhone 15 Pro measurements](RESULTS.md) for a comparison of both runtimes.
+See the [three-way iPhone and energy study](ENERGY.md) for updated measurements
+of text processing, allocation pressure, CMS pacing and sustained Compose use.
+The [original iPhone 15 Pro measurements](RESULTS.md) compare both runtimes.
 The [follow-up profiling study](PROFILING.md) isolates collector waits and
 short-pattern search using additional experiments on the same phone.
 The [type-ahead study](../bench/RESULTS.md) compares the revised scheduler

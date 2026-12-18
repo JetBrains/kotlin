@@ -30,7 +30,8 @@ Kotlin/Native target runtime. The build script maps macOS arm64 and x64, iOS arm
 and arm64 simulator, and Linux and Android arm64 and x64. These mappings are
 experimental. End-to-end tests cover macOS arm64 and a physical arm64 iPhone.
 See the [Compose benchmark](../../tests/rust/ios/README.md) to reproduce the
-[iPhone measurements](../../tests/rust/ios/RESULTS.md) for both runtimes.
+[original iPhone measurements](../../tests/rust/ios/RESULTS.md) and the
+[three-way power and performance study](../../tests/rust/ios/ENERGY.md).
 
 The compiler separates automatic caches by runtime. When supplying caches explicitly,
 build a separate set for each runtime. Rebuild the relevant caches after modifying
@@ -223,6 +224,22 @@ This threshold applies to the reported allocation counter. The heap resets
 that counter before sweep and adds survivors back afterwards. Actual peak
 memory and the next live-set estimate can therefore grow during a burst.
 
+When a default adaptive CMS epoch observes allocation pressure, the next
+target can use some of the capacity already reserved after sweeping. Let
+`T` be twice the aligned live bytes and `R` the observed reservation. The
+target becomes `max(5 MiB, T, min(R, burst_limit(T)))`. Here `burst_limit`
+uses the same headroom calculation as the wait threshold. For example, with
+3 MiB live and 7 MiB reserved, the next target is 7 MiB instead of 6 MiB.
+The scheduler recomputes this floor from the live set each time. It can
+increase the nominal target by at most 25%, and never when T is at least
+20 MiB. The usual trigger and wait rules apply to the resulting target.
+
+This can change `GC.targetHeapBytes`, collection frequency and peak memory.
+The reservation includes pages the next size class may be unable to use.
+A collection without pressure or a sweep that observes the background state
+uses the ordinary target. Background detection depends on app state tracking.
+Explicit assist overrides or nondefault heap constraints bypass the floor.
+
 The opt-in Rust runtime changes the meaning of the default
 `GC.pauseOnTargetHeapOverflow`. Its getter still returns true when waits
 are enabled. Assigning true explicitly enforces the nominal target immediately,
@@ -374,7 +391,10 @@ after changing compiler versions or adding destructors.
 
 * [heap.rs](heap.rs) uses per-thread bump allocation in 16 KiB pages for
   slots up to 2 KiB. Slots through 128 bytes use exact eight-byte classes.
-  Sweeping coalesces holes. A mutator clears a recycled run on refill.
+  Sweeping visits contiguous occupied slots up to the next hole and
+  coalesces adjacent free space. A mutator clears a recycled run on refill.
+  String creation uses the same array allocation and publication path as
+  generated code, inlining it once the length has been checked.
 * Larger requests through 65,560 bytes use 21 separate classes. The
   thresholds allow for the eight-byte GC link and 16-byte array header
   so a power-of-two payload fits without rounding up to the next bin.
@@ -470,6 +490,15 @@ after changing compiler versions or adding destructors.
   little-endian ARM64 and selects SSE4.1 or AVX2 on capable x64 hosts. Other
   targets use a scalar loop. Only the logical length participates, including
   for odd-length Latin-1 strings. The cached hash and zero flag are unchanged.
+  On little-endian ARM64 the last 4 to 15 units use overlapping groups
+  from the two ends of the remaining slice. Sliding the polynomial weights
+  over a zero-padded table gives repeated lanes zero weight. The prefix
+  contributes its hash times 31 raised to the suffix length.
+* The ARM64 NEON forward character search checks 16 UTF-16 units at a
+  time and locates the first match using a four-bit mask per unit.
+  For copies and same-encoding equality checks between 8 and 32 bytes,
+  four unaligned words cover the payload. Overlapping stores copy the same
+  bytes into a fresh substring. No access extends into Latin-1 padding.
 * For patterns of 2–8 code units, [substring search](strings.rs) compares
   both endpoints together on little-endian ARM64 with NEON. Each iteration
   checks 16 Latin-1 or eight UTF-16 candidate positions, followed by a scalar
