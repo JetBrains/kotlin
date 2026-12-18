@@ -8,17 +8,25 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiJavaFile
 import com.intellij.psi.TokenType
 import org.jetbrains.dokka.analysis.java.SyntheticElementDocumentationProvider
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs.ModuleAndPackageDocumentation.Classifier
+import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs.ModuleAndPackageDocumentationFragment
+import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.kdoc.findKDoc
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
+import org.jetbrains.kotlin.analysis.api.projectStructure.contextModule
+import org.jetbrains.kotlin.analysis.api.session.useSiteModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaReceiverParameterSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.containingSymbol
 import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.kdoc.lexer.KDocTokens
+import org.jetbrains.kotlin.kdoc.psi.api.KDoc
 import org.jetbrains.kotlin.kdoc.parser.KDocKnownTag
 import org.jetbrains.kotlin.kdoc.parser.KDocElementTypes
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocLink
@@ -26,6 +34,7 @@ import org.jetbrains.kotlin.kdoc.psi.impl.KDocSection
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag
 import org.jetbrains.kotlin.kdoc.psi.impl.KDocTag.Companion.indentationWhiteSpaces
 import org.jetbrains.kotlin.psi.KtNonPublicApi
+import org.jetbrains.kotlin.psi.KtPsiFactory
 
 /**
  * Builds the KDM documentation of a symbol from the KDoc resolved by the Analysis API
@@ -285,3 +294,57 @@ private fun trimCommonIndent(builder: StringBuilder, prepend4WhiteSpaces: Boolea
 }
 
 private fun String.calcIndent() = indexOfFirst { !it.isWhitespace() }
+
+/**
+ * Builds the KDM documentation from raw KDoc [text] without comment delimiters, e.g. a module or package
+ * documentation from an `includes` file (see [org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.moduledocs])
+ * or a built-in KDoc template of a generated declaration.
+ *
+ * The text is parsed as a KDoc comment of a dangling file in the context of the current source
+ * module, so its links are resolved like in a regular KDoc of a declaration in [contextPackageFqName].
+ */
+@OptIn(KaExperimentalApi::class)
+context(_: KaSession)
+internal fun buildKdDocumentationFromRawKDoc(text: String, contextPackageFqName: String? = null): KdParsedDocumentation {
+    val currentModule = useSiteModule as? KaSourceModule
+        ?: error("Synthetic KDoc can be built only in a source module, not $useSiteModule")
+    val packageDirective = if (contextPackageFqName.isNullOrBlank()) "" else "package $contextPackageFqName\n\n"
+    val kdocText = text.lines().joinToString(separator = "\n", prefix = "/**\n", postfix = "\n */") { " * $it" }
+    val dummyFile = KtPsiFactory(currentModule.project).createFile(packageDirective + kdocText)
+    dummyFile.contextModule = currentModule
+    val kdoc = dummyFile.children.filterIsInstance<KDoc>().single()
+    val sections = kdoc.getAllSections()
+    return buildKdDocumentationFromSections(sections.first(), sections.drop(1))
+}
+
+context(_: KaSession)
+internal fun getKdPackageDocumentationFrom(
+    packageFqName: String,
+    fragments: List<ModuleAndPackageDocumentationFragment>,
+    packageInfo: PsiJavaFile?,
+): KdParsedDocumentation? {
+    val javadoc = packageInfo?.let { getKdPackageJavaDocDocumentationFrom(it) }
+    val includes = fragments
+        .filter { it.classifier == Classifier.Package && (if (it.name == "[root]") "" else it.name) == packageFqName }
+        .map { buildKdDocumentationFromRawKDoc(it.documentation, packageFqName) }
+    val documentations = (listOfNotNull(javadoc) + includes).ifEmpty { return null }
+    return KdParsedDocumentation(
+        content = documentations.flatMap { it.content },
+        tags = documentations.flatMap { it.tags },
+    )
+}
+
+context(_: KaSession)
+internal fun getKdModuleDocumentationFrom(
+    moduleName: String,
+    fragments: List<ModuleAndPackageDocumentationFragment>,
+): KdParsedDocumentation? {
+    val documentations = fragments
+        .filter { it.classifier == Classifier.Module && it.name == moduleName }
+        .map { buildKdDocumentationFromRawKDoc(it.documentation, contextPackageFqName = null) }
+        .ifEmpty { return null }
+    return KdParsedDocumentation(
+        content = documentations.flatMap { it.content },
+        tags = documentations.flatMap { it.tags },
+    )
+}

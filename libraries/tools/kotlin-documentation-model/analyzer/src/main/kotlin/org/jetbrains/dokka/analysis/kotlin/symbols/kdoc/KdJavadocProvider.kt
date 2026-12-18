@@ -8,6 +8,7 @@ package org.jetbrains.dokka.analysis.kotlin.symbols.kdoc
 import com.intellij.codeInsight.javadoc.JavaDocUtil
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.JavaDocTokenType
+import com.intellij.psi.PsiJavaFile
 import com.intellij.psi.PsiDocCommentOwner
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
@@ -18,6 +19,7 @@ import com.intellij.psi.PsiTypeParameterList
 import com.intellij.psi.impl.source.javadoc.PsiDocParamRef
 import com.intellij.psi.impl.source.tree.JavaDocElementType
 import com.intellij.psi.javadoc.PsiDocComment
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.javadoc.PsiDocTag
 import com.intellij.psi.javadoc.PsiDocToken
 import com.intellij.psi.javadoc.PsiInlineDocTag
@@ -56,6 +58,11 @@ internal fun getKdJavaDocDocumentationFrom(symbol: KaDeclarationSymbol): KdParse
      * JavaDoc of an overridden Java declaration.
      */
     symbol.findJavaDocComment()?.toKdDocumentation(symbol.psi as? PsiNamedElement)
+
+internal fun getKdPackageJavaDocDocumentationFrom(packageInfo: PsiJavaFile): KdParsedDocumentation? {
+    return PsiTreeUtil.getChildOfType(packageInfo, PsiDocComment::class.java)
+        ?.toKdDocumentation()
+}
 
 /**
  * The JavaDoc comment documenting a declaration: the own comment of a Java source declaration, or,

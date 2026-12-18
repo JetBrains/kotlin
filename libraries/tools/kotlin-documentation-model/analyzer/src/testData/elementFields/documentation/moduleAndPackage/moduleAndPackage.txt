@@ -1,0 +1,64 @@
+fragment main
+package sample [sample////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Package documentation with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link.\n\n"
+  }
+]
+package sample [sample////PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "since",
+    "subject": null,
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "2.0"
+      }
+    ]
+  }
+]
+
+module moduleAndPackage [////PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Module documentation with a "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Test"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.Test"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " link."
+  }
+]
