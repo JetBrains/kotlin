@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.metadata.deserialization.*
 import org.jetbrains.kotlin.metadata.jvm.JvmProtoBuf
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmProtoBufUtil
 import org.jetbrains.kotlin.name.*
+import org.jetbrains.kotlin.protobuf.MessageLite
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.stubs.KotlinStubVersions
 import org.jetbrains.kotlin.psi.stubs.impl.createConstantValue
@@ -160,6 +161,7 @@ private class JvmClsAnnotationLoader(
         val container: AnnotationsContainerWithConstants<AnnotationWithArgs, ConstantValue<*>>,
         val fieldInitializers: Map<Name, ConstantValue<*>>,
         val annotationDefaults: Map<Name, ConstantValue<*>>,
+        val throwsAnnotations: Map<MemberSignature, AnnotationWithArgs>,
     )
 
     private val storage =
@@ -171,9 +173,42 @@ private class JvmClsAnnotationLoader(
         return storage(binaryClass).container
     }
 
-    // @kotlin.jvm.Throws may be synthesized from bytecode Exceptions attribute
-    override fun maySynthesizeExtraCallableAnnotations(kind: AnnotatedCallableKind): Boolean =
-        kind != PROPERTY
+    // @kotlin.jvm.Throws is synthesized separately, see loadThrowsAnnotation
+    override fun maySynthesizeExtraCallableAnnotations(kind: AnnotatedCallableKind): Boolean = false
+
+    /**
+     * Adds `@kotlin.jvm.Throws`, which is synthesized from the `Exceptions` attribute of the method.
+     */
+    override fun loadCallableAnnotations(
+        container: ProtoContainer,
+        proto: MessageLite,
+        kind: AnnotatedCallableKind,
+    ): List<AnnotationWithArgs> {
+        val annotations = super.loadCallableAnnotations(container, proto, kind)
+        val throwsAnnotation = loadThrowsAnnotation(container, proto, kind) ?: return annotations
+        return annotations + throwsAnnotation
+    }
+
+    /**
+     * Returns `@kotlin.jvm.Throws` synthesized from the `Exceptions` attribute of the method of [proto].
+     */
+    private fun loadThrowsAnnotation(container: ProtoContainer, proto: MessageLite, kind: AnnotatedCallableKind): AnnotationWithArgs? {
+        if (kind == PROPERTY) return null
+
+        val signature = getCallableSignature(proto, container.nameResolver, container.typeTable, kind) ?: return null
+        val specialCase = getSpecialCaseContainerClass(
+            container = container,
+            property = false,
+            field = false,
+            isConst = null,
+            isMovedFromInterfaceCompanion = false,
+            kotlinClassFinder = kotlinClassFinder,
+            metadataVersion = metadataVersion,
+            isStaticProperty = false,
+        )
+        val kotlinClass = findClassWithAnnotationsAndInitializers(container, specialCase) ?: return null
+        return storage(kotlinClass).throwsAnnotations[signature]
+    }
 
     /**
      * The JVM backend adds `@kotlin.jvm.JvmInline` to inline classes, which their `HAS_ANNOTATIONS` flag doesn't account for, so the
@@ -263,6 +298,7 @@ private class JvmClsAnnotationLoader(
         val memberAnnotations = HashMap<MemberSignature, MutableList<AnnotationWithArgs>>()
         val fieldInitializers = HashMap<Name, ConstantValue<*>>()
         val annotationDefaults = HashMap<Name, ConstantValue<*>>()
+        val throwsAnnotations = HashMap<MemberSignature, AnnotationWithArgs>()
 
         ProgressManager.checkCanceled()
         kotlinClass.visitMembers(object : KotlinJvmBinaryClass.MemberVisitor {
@@ -270,25 +306,14 @@ private class JvmClsAnnotationLoader(
                 ProgressManager.checkCanceled()
 
                 val signature = MemberSignature.fromMethodNameAndDesc(name.asString(), desc)
-                val extraSynthesizedAnnotations: List<AnnotationWithArgs> = if (exceptions.isNotEmpty()) {
-                    listOf(
-                        AnnotationWithArgs(
-                            JvmStandardClassIds.Annotations.Throws,
-                            mapOf(Name.identifier("exceptionClasses") to ArrayValue(exceptions.map {
-                                KClassValue(
-                                    it,
-                                    arrayDimensions = 0
-                                )
-                            })),
-                        )
+                if (exceptions.isNotEmpty()) {
+                    throwsAnnotations[signature] = AnnotationWithArgs(
+                        JvmStandardClassIds.Annotations.Throws,
+                        mapOf(Name.identifier("exceptionClasses") to ArrayValue(exceptions.map { KClassValue(it, arrayDimensions = 0) })),
                     )
-                } else emptyList()
+                }
 
-                return AnnotationVisitorForMethod(
-                    methodName = name,
-                    signature = signature,
-                    extraAnnotations = extraSynthesizedAnnotations
-                )
+                return AnnotationVisitorForMethod(methodName = name, signature = signature)
             }
 
             override fun visitField(name: Name, desc: String, initializer: Any?): KotlinJvmBinaryClass.AnnotationVisitor {
@@ -299,14 +324,13 @@ private class JvmClsAnnotationLoader(
                 }
 
                 val signature = MemberSignature.fromFieldNameAndDesc(name.asString(), desc)
-                return MemberAnnotationVisitor(signature, emptyList())
+                return MemberAnnotationVisitor(signature)
             }
 
             inner class AnnotationVisitorForMethod(
                 private val methodName: Name,
                 signature: MemberSignature,
-                extraAnnotations: List<AnnotationWithArgs>
-            ) : MemberAnnotationVisitor(signature, extraAnnotations),
+            ) : MemberAnnotationVisitor(signature),
                 KotlinJvmBinaryClass.MethodAnnotationVisitor {
 
                 override fun visitParameterAnnotation(
@@ -333,7 +357,7 @@ private class JvmClsAnnotationLoader(
                 }
             }
 
-            open inner class MemberAnnotationVisitor(protected val signature: MemberSignature, private val extraAnnotations: List<AnnotationWithArgs>) :
+            open inner class MemberAnnotationVisitor(protected val signature: MemberSignature) :
                 KotlinJvmBinaryClass.AnnotationVisitor {
 
                 private val result = ArrayList<AnnotationWithArgs>()
@@ -343,7 +367,6 @@ private class JvmClsAnnotationLoader(
                 }
 
                 override fun visitEnd() {
-                    result.addAll(extraAnnotations)
                     if (result.isNotEmpty()) {
                         memberAnnotations[signature] = result
                     }
@@ -359,6 +382,7 @@ private class JvmClsAnnotationLoader(
             ),
             fieldInitializers,
             annotationDefaults,
+            throwsAnnotations,
         )
     }
 }
