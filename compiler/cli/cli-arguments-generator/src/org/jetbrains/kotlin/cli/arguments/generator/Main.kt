@@ -139,7 +139,7 @@ val levelToClassNameMap = listOf(
         levelName = CompilerArgumentsLevelNames.wasmArguments,
         className = "KotlinWasmCompilerArguments",
         levelIsFinal = true,
-        originFileName = "KotlinWasmCompilerArguments",
+        originFileName = "WasmCompilerArguments",
     ),
 ).associateBy { it.levelName }
 
