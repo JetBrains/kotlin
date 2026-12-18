@@ -21,10 +21,61 @@ import org.jetbrains.kotlin.ir.IrElementBase
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationContainer
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
+import org.jetbrains.kotlin.ir.visitors.IrVisitor
 
 inline fun <reified T : IrElement> MutableList<T>.transformInPlace(transformation: (T) -> IrElement) {
     for (i in 0 until size) {
         set(i, transformation(get(i)) as T)
+    }
+}
+
+/**
+ * Calls [action] on each element of the list and its index, like `forEachIndexed`.
+ *
+ * Lists of children of IR elements are usually instances of [ArrayList]. Such a list is traversed with an indexed loop, which doesn't
+ * allocate an iterator and doesn't use `invokeinterface`. The loop ends and fails in the same cases as the iterator of [ArrayList]:
+ * it ends when the index reaches the size of the list, and it throws [ConcurrentModificationException] if [action] has modified
+ * the list. Unlike the iterator, it can notice only the modifications that change the size of the list.
+ *
+ * The elements are passed to [action] as `Any?` to avoid casting them to interface, which is slow.
+ */
+private inline fun List<*>.fastForEachIndexed(action: (index: Int, element: Any?) -> Unit) {
+    if (this is ArrayList<*>) {
+        // `size` and `get` are called with invokevirtual on a variable of type ArrayList.
+        val list: ArrayList<*> = this
+        val expectedSize = list.size
+        var index = 0
+        while (index != list.size) {
+            if (list.size != expectedSize) throw ConcurrentModificationException()
+            action(index, list[index])
+            index++
+        }
+    } else {
+        var index = 0
+        for (element in this) {
+            action(index++, element)
+        }
+    }
+}
+
+/**
+ * Calls [IrElement.accept] on each element of the list.
+ *
+ * Unlike `forEach { it.accept(visitor, data) }`, it doesn't allocate an iterator and doesn't use `invokeinterface`
+ * if the list is an [ArrayList], see [fastForEachIndexed].
+ */
+fun <D> List<IrElement>.acceptAll(visitor: IrVisitor<Unit, D>, data: D) {
+    fastForEachIndexed { _, element ->
+        // Cast to IrElementBase to avoid invokeinterface, which is slow.
+        (element as IrElementBase).accept(visitor, data)
+    }
+}
+
+@JvmName("acceptAllNullable")
+fun <D> List<IrElement?>.acceptAll(visitor: IrVisitor<Unit, D>, data: D) {
+    fastForEachIndexed { _, element ->
+        // Cast to IrElementBase to avoid invokeinterface, which is slow.
+        (element as IrElementBase?)?.accept(visitor, data)
     }
 }
 
@@ -125,9 +176,10 @@ fun IrDeclarationContainer.transformDeclarationsFlat(transformation: (IrDeclarat
  */
 fun <T : IrElement, D> List<T>.transformIfNeeded(transformer: IrTransformer<D>, data: D): List<T> {
     var result: ArrayList<T>? = null
-    for ([i, item] in withIndex()) {
+    fastForEachIndexed { i, item ->
+        // Cast to IrElementBase to avoid casting to interface and invokeinterface, both of which are slow.
         @Suppress("UNCHECKED_CAST")
-        val transformed = item.transform(transformer, data) as T
+        val transformed = (item as IrElementBase).transform(transformer, data) as T
         if (transformed !== item && result == null) {
             result = ArrayList(this)
         }

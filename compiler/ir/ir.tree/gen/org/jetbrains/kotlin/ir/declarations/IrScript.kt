@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrScriptSymbol
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformIfNeeded
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
@@ -61,11 +62,11 @@ abstract class IrScript : IrDeclarationBase(), IrDeclarationWithName, IrDeclarat
         visitor.visitScript(this, data)
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
-        statements.forEach { it.accept(visitor, data) }
+        statements.acceptAll(visitor, data)
         thisReceiver?.accept(visitor, data)
-        explicitCallParameters.forEach { it.accept(visitor, data) }
-        implicitReceiversParameters.forEach { it.accept(visitor, data) }
-        providedPropertiesParameters.forEach { it.accept(visitor, data) }
+        explicitCallParameters.acceptAll(visitor, data)
+        implicitReceiversParameters.acceptAll(visitor, data)
+        providedPropertiesParameters.acceptAll(visitor, data)
         earlierScriptsParameter?.accept(visitor, data)
     }
 
