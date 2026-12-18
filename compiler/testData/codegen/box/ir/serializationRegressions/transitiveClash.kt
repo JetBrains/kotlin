@@ -2,6 +2,7 @@
 // WASM_MUTE_REASON: SERIALIZATION_REGRESSION: Conflicting overloads: public fun foo(): String defined in pkg in file lib1.kt, public fun foo(): String defined in pkg in file main.kt (6,1)
 // WASM_IGNORE_FOR: mode=regular
 // WASM_IGNORE_FOR: mode=multi-module
+// WASM_IGNORE_FOR: mode=single-module
 // JS_IR error: Cross module dependency resolution failed due to signature 'pkg/foo|-1041209573719867811[0]' redefinition
 // IGNORE_BACKEND: JS_IR
 // IGNORE_BACKEND: JS_IR_ES6
