@@ -5,12 +5,16 @@
 
 package org.jetbrains.kotlin.build.report.statistics
 
-import org.jetbrains.kotlin.build.report.statistics.json.buildExecutionDataGson
+import org.jetbrains.kotlin.build.report.statistics.json.gsonReportEncoder
 import java.io.File
 
-class JsonReportService(
+/**
+ * @param toJson encodes the data passed to [process]. The default needs Gson at runtime.
+ */
+class JsonReportService @JvmOverloads constructor(
     buildReportDir: File,
     projectName: String,
+    private val toJson: (Any) -> String = gsonReportEncoder,
 ) : FileReportService<Any>(buildReportDir, projectName, "json") {
 
     /**
@@ -18,8 +22,7 @@ class JsonReportService(
      */
     override fun printBuildReport(data: Any, outputFile: File) {
         outputFile.bufferedWriter().use {
-            it.write(buildExecutionDataGson.toJson(data))
+            it.write(toJson(data))
         }
     }
 }
-
