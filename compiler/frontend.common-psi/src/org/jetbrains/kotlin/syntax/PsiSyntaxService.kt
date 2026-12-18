@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.syntax
 
+import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiCompiledElement
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNameIdentifierOwner
@@ -66,20 +67,7 @@ object PsiSyntaxService : SyntaxService<KtPsiSourceElement>() {
     }
 
     override fun KtSourceElement.extractModifierList(): SourceModifierList? {
-        val source = unwrap()
-        // todo this code is buggy. psi for fake declarations (e.g. ImplicitConstructor, EnumGeneratedDeclaration) means a completely different thing
-        //  KT-63751
-        val modifierListOwner = source.psi as? KtModifierListOwner
-
-        // The check is required in the Analysis API mode as in this case property accessor
-        // has the containing property as a source
-        if (source.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor && modifierListOwner is KtProperty) {
-            errorWithAttachment("Don't request modifiers on fake PSI of delegated property accessors, it's not the right PSI") {
-                withPsiEntry("property", modifierListOwner)
-            }
-        }
-
-        val modifierList = modifierListOwner?.modifierList ?: return null
+        val modifierList = unwrap().findModifierList() ?: return null
         val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
         for (node in modifierList.node.children()) {
@@ -89,6 +77,64 @@ object PsiSyntaxService : SyntaxService<KtPsiSourceElement>() {
             }
         }
         return SourceModifierList(modifiers, annotationSources)
+    }
+
+    private fun KtPsiSourceElement.findModifierList(): KtModifierList? {
+        // todo this code is buggy. psi for fake declarations (e.g. ImplicitConstructor, EnumGeneratedDeclaration) means a completely different thing
+        //  KT-63751
+        val modifierListOwner = psi as? KtModifierListOwner
+
+        // The check is required in the Analysis API mode as in this case property accessor
+        // has the containing property as a source
+        if (kind is KtFakeSourceElementKind.DelegatedPropertyAccessor && modifierListOwner is KtProperty) {
+            errorWithAttachment("Don't request modifiers on fake PSI of delegated property accessors, it's not the right PSI") {
+                withPsiEntry("property", modifierListOwner)
+            }
+        }
+
+        return modifierListOwner?.modifierList
+    }
+
+    /**
+     * Invokes [process] for the modifier keywords of the element in source order until it returns `false`.
+     */
+    private inline fun KtPsiSourceElement.forEachModifierNode(process: (modifier: ASTNode, tokenId: SyntaxId) -> Boolean) {
+        var child = findModifierList()?.node?.firstChildNode
+        while (child != null) {
+            val elementType = child.elementType
+            if (elementType is KtModifierKeywordToken && !process(child, elementType.tokenId)) return
+            child = child.treeNext
+        }
+    }
+
+    override fun KtSourceElement.hasExplicitModifier(tokenId: SyntaxId): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (modifierId == tokenId) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.hasExplicitModifierMatching(isTargetModifier: SyntaxIdPredicate): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (isTargetModifier.matches(modifierId)) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): KtPsiSourceElement? {
+        unwrap().forEachModifierNode { modifier, modifierId ->
+            if (modifierId == tokenId) return modifier.psi.toKtPsiSourceElement()
+            true
+        }
+        return null
+    }
+
+    override fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<KtPsiSourceElement>) {
+        unwrap().forEachModifierNode { modifier, modifierId ->
+            process.process(modifierId, modifier.psi.toKtPsiSourceElement())
+        }
     }
 
     override fun KtSourceElement.findContextParameterListSources(): List<KtPsiSourceElement> {

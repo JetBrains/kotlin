@@ -18,11 +18,7 @@ import org.jetbrains.kotlin.KtSourceElement
  * @property modifiers The modifier keywords in source order.
  * @property annotationSources The sources of the annotation entries in source order.
  */
-class SourceModifierList(val modifiers: List<SourceModifier>, val annotationSources: List<KtSourceElement>) {
-    operator fun get(tokenId: SyntaxId): SourceModifier? = modifiers.firstOrNull { it.tokenId == tokenId }
-
-    operator fun contains(tokenId: SyntaxId): Boolean = modifiers.any { it.tokenId == tokenId }
-}
+class SourceModifierList(val modifiers: List<SourceModifier>, val annotationSources: List<KtSourceElement>)
 
 /** @property tokenId The ID of the modifier keyword (one of the `*_MODIFIER` IDs from [KotlinSyntaxTokenIds]). */
 class SourceModifier(

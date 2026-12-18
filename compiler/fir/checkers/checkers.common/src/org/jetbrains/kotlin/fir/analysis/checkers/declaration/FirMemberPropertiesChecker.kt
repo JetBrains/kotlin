@@ -16,9 +16,8 @@ import org.jetbrains.kotlin.fir.analysis.cfa.requiresInitialization
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PropertyInitializationInfoData
 import org.jetbrains.kotlin.fir.analysis.cfa.util.VariableInitializationInfo
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.analysis.checkers.contains
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -110,18 +109,17 @@ internal fun checkProperty(
     if (source.kind is KtFakeSourceElementKind) return
     // If multiple (potentially conflicting) modality modifiers are specified, not all modifiers are recorded at `status`.
     // So, our source of truth should be the full modifier list retrieved from the source.
-    val modifierList = propertySymbol.source.extractModifierList()
+    val hasAbstractModifier = source.hasExplicitModifier(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER)
 
     checkPropertyInitializer(
         containingDeclaration,
         propertySymbol,
-        modifierList,
+        hasAbstractModifier,
         isDefinitelyAssigned,
         reachable
     )
 
     if (containingDeclaration != null) {
-        val hasAbstractModifier = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER in modifierList
         val isAbstract = propertySymbol.isAbstract || hasAbstractModifier
         if (containingDeclaration.isInterface &&
             Visibilities.isPrivate(propertySymbol.visibility) &&
@@ -154,9 +152,8 @@ internal fun checkProperty(
             }
         }
 
-        val hasOpenModifier = KotlinSyntaxTokenIds.OPEN_MODIFIER in modifierList
-        if (hasOpenModifier &&
-            containingDeclaration.isInterface &&
+        if (containingDeclaration.isInterface &&
+            source.hasExplicitModifier(KotlinSyntaxTokenIds.OPEN_MODIFIER) &&
             shouldReportOpenInInterface(propertySymbol, containingDeclaration.symbol)
         ) {
             propertySymbol.source?.let {
@@ -168,8 +165,7 @@ internal fun checkProperty(
 
 context(context: CheckerContext)
 fun shouldReportOpenInInterface(symbol: FirCallableSymbol<*>, containingClassSymbol: FirClassSymbol<*>): Boolean {
-    val modifierList = symbol.source.extractModifierList()
-    val hasAbstractModifier = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER in modifierList
+    val hasAbstractModifier = symbol.source.hasExplicitModifier(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER)
 
     return !hasAbstractModifier &&
             symbol.isAbstract &&

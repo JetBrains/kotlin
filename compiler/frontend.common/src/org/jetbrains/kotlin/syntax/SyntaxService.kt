@@ -22,6 +22,19 @@ fun interface SyntaxIdPredicate {
 }
 
 /**
+ * Receives the modifier keywords of an element, see [SyntaxService.forEachExplicitModifier].
+ *
+ * Unlike `(SyntaxId, T) -> Boolean`, [process] takes the ID of the modifier as a primitive `Int`, so the ID isn't boxed.
+ */
+fun interface SourceModifierProcessor<in T : KtSourceElement> {
+    /**
+     * @param tokenId The ID of the modifier keyword (one of the `*_MODIFIER` IDs from [KotlinSyntaxTokenIds]).
+     * @return `true` to continue the iteration or `false` to stop it.
+     */
+    fun process(tokenId: SyntaxId, source: T): Boolean
+}
+
+/**
  * The operations on source elements that have to look into their parse tree.
  * Each parse tree (PSI, LightTree, KMP) has its own implementation, which is provided by [ParseTreeKind.syntaxService].
  *
@@ -95,7 +108,34 @@ abstract class SyntaxService<T : KtSourceElement> {
         }
     }
 
+    /**
+     * Returns the modifier keywords and the annotation entries of the element, or `null` if it has no modifier list.
+     *
+     * It creates the source elements of all the modifiers and annotations.
+     * Prefer [hasExplicitModifier], [hasExplicitModifierMatching], [findExplicitModifierSource] and [forEachExplicitModifier],
+     * which create only the requested ones.
+     */
     abstract fun KtSourceElement.extractModifierList(): SourceModifierList?
+
+    /**
+     * Returns whether the element has the modifier keyword with the given [tokenId]. No source elements are created.
+     */
+    abstract fun KtSourceElement.hasExplicitModifier(tokenId: SyntaxId): Boolean
+
+    /**
+     * Returns whether the element has a modifier keyword whose ID satisfies [isTargetModifier]. No source elements are created.
+     */
+    abstract fun KtSourceElement.hasExplicitModifierMatching(isTargetModifier: SyntaxIdPredicate): Boolean
+
+    /**
+     * Returns the source of the first modifier keyword with the given [tokenId], or `null` if the element doesn't have it.
+     */
+    abstract fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): T?
+
+    /**
+     * Iterates over the modifier keywords of the element in source order until [process] returns `false`.
+     */
+    abstract fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<T>)
 
     abstract fun KtSourceElement.findContextParameterListSources(): List<T>
 

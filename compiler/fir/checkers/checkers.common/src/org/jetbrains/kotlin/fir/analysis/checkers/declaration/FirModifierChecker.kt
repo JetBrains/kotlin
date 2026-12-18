@@ -31,7 +31,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirScriptSymbol
 import org.jetbrains.kotlin.syntax.SourceModifier
-import org.jetbrains.kotlin.syntax.SourceModifierList
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.deprecatedParentTargetMap
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.deprecatedTargetPredicateMap
 import org.jetbrains.kotlin.resolve.KotlinModifierHelpers.possibleParentTargetPredicateMap
@@ -54,15 +53,15 @@ object FirModifierChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
             return
         }
 
-        source.extractModifierList()?.let { checkModifiers(it, declaration) }
+        checkModifiers(source.collectExplicitModifiers(), declaration)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkModifiers(
-        list: SourceModifierList,
+        modifiers: List<SourceModifier>,
         owner: FirDeclaration,
     ) {
-        if (list.modifiers.isEmpty()) return
+        if (modifiers.isEmpty()) return
 
         // general strategy: report no more than one error and any number of warnings
         // therefore, a track of nodes with already reported errors should be kept
@@ -90,7 +89,6 @@ object FirModifierChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) {
             else -> KotlinTarget.FILE_LIST
         }
 
-        val modifiers = list.modifiers
         for ([secondIndex, secondModifier] in modifiers.withIndex()) {
             for (firstIndex in 0 until secondIndex) {
                 checkCompatibilityType(modifiers[firstIndex], secondModifier, reportedNodes, owner)

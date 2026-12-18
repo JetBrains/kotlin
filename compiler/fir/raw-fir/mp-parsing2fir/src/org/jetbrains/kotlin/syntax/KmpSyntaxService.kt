@@ -69,6 +69,62 @@ object KmpSyntaxService : SyntaxService<KmpSourceElement>() {
         return SourceModifierList(modifiers, annotationSources)
     }
 
+    /**
+     * Invokes [process] for the modifier keywords of the element in source order until it returns `false`.
+     */
+    private inline fun KmpSourceElement.forEachModifierNode(process: (modifier: LightNode, tokenId: SyntaxId) -> Boolean) {
+        val modifierListNode = tree.getModifierList(node) ?: return
+        val children = tree.getChildren(modifierListNode)
+        for (index in children.indices) {
+            val child = children[index]
+            val tokenType = tree.getType(child)
+            if (tokenType in KotlinSyntaxElementTypes.MODIFIERS && !process(child, tokenType.syntaxId)) return
+        }
+    }
+
+    private fun KmpSourceElement.modifierSource(modifier: LightNode): KmpSourceElement {
+        // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
+        val offsetDelta = startOffset - tree.getStartOffset(node)
+        return KmpSourceElement(
+            modifier,
+            tree,
+            startOffset = tree.getStartOffset(modifier) + offsetDelta,
+            endOffset = tree.getEndOffset(modifier) + offsetDelta,
+        )
+    }
+
+    override fun KtSourceElement.hasExplicitModifier(tokenId: SyntaxId): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (modifierId == tokenId) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.hasExplicitModifierMatching(isTargetModifier: SyntaxIdPredicate): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (isTargetModifier.matches(modifierId)) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): KmpSourceElement? {
+        val source = unwrap()
+        source.forEachModifierNode { modifier, modifierId ->
+            if (modifierId == tokenId) return source.modifierSource(modifier)
+            true
+        }
+        return null
+    }
+
+    override fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<KmpSourceElement>) {
+        val source = unwrap()
+        source.forEachModifierNode { modifier, modifierId ->
+            process.process(modifierId, source.modifierSource(modifier))
+        }
+    }
+
     override fun KtSourceElement.findContextParameterListSources(): List<KmpSourceElement> {
         val (node, tree) = unwrap()
         return tree.findChildByType(node, KotlinSyntaxElementTypes.MODIFIER_LIST)

@@ -15,46 +15,127 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.syntax.SourceModifier
 import org.jetbrains.kotlin.syntax.SourceModifierList
+import org.jetbrains.kotlin.syntax.SourceModifierProcessor
+import org.jetbrains.kotlin.syntax.SyntaxIdPredicate
 import org.jetbrains.kotlin.syntax.SyntaxService
 import org.jetbrains.kotlin.fir.syntax.withSyntax
 import org.jetbrains.kotlin.syntax.KotlinSyntaxNodeTypeIds
 import org.jetbrains.kotlin.syntax.KotlinSyntaxTokenIds
 import org.jetbrains.kotlin.syntax.SyntaxId
 
-operator fun SourceModifierList?.contains(tokenId: SyntaxId): Boolean = this?.contains(tokenId) == true
+private fun SyntaxId.toVisibility(): Visibility? = when (this) {
+    KotlinSyntaxTokenIds.PUBLIC_MODIFIER -> Visibilities.Public
+    KotlinSyntaxTokenIds.PRIVATE_MODIFIER -> Visibilities.Private
+    KotlinSyntaxTokenIds.PROTECTED_MODIFIER -> Visibilities.Protected
+    KotlinSyntaxTokenIds.INTERNAL_MODIFIER -> Visibilities.Internal
+    else -> null
+}
 
 /**
  * The visibility declared by the first visibility modifier in this list, or `null` if there is none.
  */
 val SourceModifierList.visibility: Visibility?
-    get() = modifiers.firstNotNullOfOrNull {
-        when (it.tokenId) {
-            KotlinSyntaxTokenIds.PUBLIC_MODIFIER -> Visibilities.Public
-            KotlinSyntaxTokenIds.PRIVATE_MODIFIER -> Visibilities.Private
-            KotlinSyntaxTokenIds.PROTECTED_MODIFIER -> Visibilities.Protected
-            KotlinSyntaxTokenIds.INTERNAL_MODIFIER -> Visibilities.Internal
-            else -> null
+    get() = modifiers.firstNotNullOfOrNull { it.tokenId.toVisibility() }
+
+/**
+ * The visibility declared by the first visibility modifier of the element, or `null` if there is none.
+ */
+context(sessionHolder: SessionHolder)
+val KtSourceElement.explicitVisibility: Visibility?
+    get() {
+        var visibility: Visibility? = null
+        forEachExplicitModifier { tokenId, _ ->
+            visibility = tokenId.toVisibility()
+            visibility == null
         }
+        return visibility
     }
 
 context(sessionHolder: SessionHolder)
 val SourceModifier.tokenName: String
-    get() = withSyntax { tokenId.name }
+    get() = tokenId.modifierName
 
+/**
+ * The text of the modifier keyword with this ID, e.g., `private`.
+ */
+context(sessionHolder: SessionHolder)
+val SyntaxId.modifierName: String
+    get() = withSyntax { name }
+
+/**
+ * Returns the modifier keywords and the annotation entries of the element.
+ *
+ * It creates the sources of all of them, so prefer [hasExplicitModifier], [hasExplicitModifierMatching],
+ * [findExplicitModifierSource], [forEachExplicitModifier] and [collectExplicitModifiers] when they are enough.
+ */
 context(sessionHolder: SessionHolder)
 fun KtSourceElement?.extractModifierList(): SourceModifierList? = this?.let { withSyntax { it.extractModifierList() } }
 
+/**
+ * Returns whether the element has the modifier keyword with the given [tokenId].
+ */
 context(sessionHolder: SessionHolder)
-fun FirElement.extractModifierList(): SourceModifierList? = when {
-    source?.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor && source?.syntaxId != KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR -> null
-    else -> source.extractModifierList()
+fun KtSourceElement?.hasExplicitModifier(tokenId: SyntaxId): Boolean {
+    val source = this ?: return false
+    return withSyntax { source.hasExplicitModifier(tokenId) }
 }
 
+/**
+ * Returns whether the element has a modifier keyword whose ID satisfies [isTargetModifier].
+ */
 context(sessionHolder: SessionHolder)
-fun FirElement.getModifier(tokenId: SyntaxId): SourceModifier? = extractModifierList()?.get(tokenId)
+fun KtSourceElement?.hasExplicitModifierMatching(isTargetModifier: SyntaxIdPredicate): Boolean {
+    val source = this ?: return false
+    return withSyntax { source.hasExplicitModifierMatching(isTargetModifier) }
+}
+
+/**
+ * Returns the source of the first modifier keyword with the given [tokenId], or `null` if the element doesn't have it.
+ */
+context(sessionHolder: SessionHolder)
+fun KtSourceElement?.findExplicitModifierSource(tokenId: SyntaxId): KtSourceElement? {
+    val source = this ?: return null
+    return withSyntax { source.findExplicitModifierSource(tokenId) }
+}
+
+/**
+ * Iterates over the modifier keywords of the element in source order until [process] returns `false`.
+ */
+context(sessionHolder: SessionHolder)
+fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<KtSourceElement>) {
+    val source = this
+    withSyntax { source.forEachExplicitModifier(process) }
+}
+
+/**
+ * Returns the modifier keywords of the element in source order.
+ */
+context(sessionHolder: SessionHolder)
+fun KtSourceElement.collectExplicitModifiers(): List<SourceModifier> {
+    var modifiers: MutableList<SourceModifier>? = null
+    forEachExplicitModifier { tokenId, source ->
+        val list = modifiers ?: mutableListOf<SourceModifier>().also { modifiers = it }
+        list += SourceModifier(tokenId, source)
+        true
+    }
+    return modifiers ?: emptyList()
+}
+
+/**
+ * The source to look for the modifiers of the element in, or `null` if its source belongs to another declaration:
+ * a delegated property accessor without its own syntax node has the source of the property.
+ */
+private val FirElement.sourceWithModifiers: KtSourceElement?
+    get() = source?.takeUnless {
+        it.kind is KtFakeSourceElementKind.DelegatedPropertyAccessor && it.syntaxId != KotlinSyntaxNodeTypeIds.PROPERTY_ACCESSOR
+    }
 
 context(sessionHolder: SessionHolder)
-fun FirElement.hasModifier(tokenId: SyntaxId): Boolean = tokenId in extractModifierList()
+fun FirElement.getModifier(tokenId: SyntaxId): SourceModifier? =
+    sourceWithModifiers.findExplicitModifierSource(tokenId)?.let { SourceModifier(tokenId, it) }
+
+context(sessionHolder: SessionHolder)
+fun FirElement.hasModifier(tokenId: SyntaxId): Boolean = sourceWithModifiers.hasExplicitModifier(tokenId)
 
 @OptIn(SymbolInternals::class)
 context(sessionHolder: SessionHolder)

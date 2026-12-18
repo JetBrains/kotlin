@@ -91,6 +91,59 @@ object LightTreeSyntaxService : SyntaxService<KtLightSourceElement>() {
         return SourceModifierList(modifiers, annotationSources)
     }
 
+    /**
+     * Invokes [process] for the modifier keywords of the element in source order until it returns `false`.
+     */
+    private inline fun KtLightSourceElement.forEachModifierNode(process: (modifier: LighterASTNode, tokenId: SyntaxId) -> Boolean) {
+        val modifierListNode = treeStructure.findChildByType(lighterASTNode, KtNodeTypes.MODIFIER_LIST) ?: return
+        for (child in modifierListNode.getChildren(treeStructure)) {
+            val tokenType = child.tokenType
+            if (tokenType is KtModifierKeywordToken && !process(child, tokenType.tokenId)) return
+        }
+    }
+
+    private fun KtLightSourceElement.modifierSource(modifier: LighterASTNode): KtLightSourceElement {
+        // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
+        val offsetDelta = startOffset - lighterASTNode.startOffset
+        return modifier.toKtLightSourceElement(
+            treeStructure,
+            startOffset = modifier.startOffset + offsetDelta,
+            endOffset = modifier.endOffset + offsetDelta,
+        )
+    }
+
+    override fun KtSourceElement.hasExplicitModifier(tokenId: SyntaxId): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (modifierId == tokenId) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.hasExplicitModifierMatching(isTargetModifier: SyntaxIdPredicate): Boolean {
+        unwrap().forEachModifierNode { _, modifierId ->
+            if (isTargetModifier.matches(modifierId)) return true
+            true
+        }
+        return false
+    }
+
+    override fun KtSourceElement.findExplicitModifierSource(tokenId: SyntaxId): KtLightSourceElement? {
+        val source = unwrap()
+        source.forEachModifierNode { modifier, modifierId ->
+            if (modifierId == tokenId) return source.modifierSource(modifier)
+            true
+        }
+        return null
+    }
+
+    override fun KtSourceElement.forEachExplicitModifier(process: SourceModifierProcessor<KtLightSourceElement>) {
+        val source = unwrap()
+        source.forEachModifierNode { modifier, modifierId ->
+            process.process(modifierId, source.modifierSource(modifier))
+        }
+    }
+
     override fun KtSourceElement.findContextParameterListSources(): List<KtLightSourceElement> {
         val source = unwrap()
         val tree = source.treeStructure

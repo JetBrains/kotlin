@@ -10,9 +10,8 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.analysis.checkers.contains
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.utils.*
@@ -39,8 +38,7 @@ object FirMemberFunctionsChecker : FirNamedFunctionChecker(MppCheckerKind.Common
         val functionSymbol = function.symbol
         // If multiple (potentially conflicting) modality modifiers are specified, not all modifiers are recorded at `status`.
         // So, our source of truth should be the full modifier list retrieved from the source.
-        val modifierList = source.extractModifierList()
-        val hasAbstractModifier = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER in modifierList
+        val hasAbstractModifier = source.hasExplicitModifier(KotlinSyntaxTokenIds.ABSTRACT_MODIFIER)
         val isAbstract = function.isAbstract || hasAbstractModifier
         if (isAbstract) {
             if (containingDeclaration is FirRegularClassSymbol && !containingDeclaration.canHaveAbstractDeclaration) {
@@ -57,13 +55,14 @@ object FirMemberFunctionsChecker : FirNamedFunctionChecker(MppCheckerKind.Common
         }
         val isInsideExpectClass = isInsideExpectClass(containingDeclaration)
         val isInsideExternal = isInsideExternalClass(containingDeclaration)
-        val hasOpenModifier = KotlinSyntaxTokenIds.OPEN_MODIFIER in modifierList
         if (!function.hasBody) {
             if (containingDeclaration.isInterface && !function.isCompanionBlockMember) {
                 if (Visibilities.isPrivate(function.visibility)) {
                     reporter.reportOn(source, FirErrors.PRIVATE_FUNCTION_WITH_NO_BODY, functionSymbol)
                 }
-                if (hasOpenModifier && shouldReportOpenInInterface(function.symbol, containingDeclaration)) {
+                if (source.hasExplicitModifier(KotlinSyntaxTokenIds.OPEN_MODIFIER) &&
+                    shouldReportOpenInInterface(function.symbol, containingDeclaration)
+                ) {
                     reporter.reportOn(source, FirErrors.REDUNDANT_OPEN_IN_INTERFACE)
                 }
             } else if (!isInsideExpectClass && !hasAbstractModifier && !function.isExternal && !isInsideExternal) {

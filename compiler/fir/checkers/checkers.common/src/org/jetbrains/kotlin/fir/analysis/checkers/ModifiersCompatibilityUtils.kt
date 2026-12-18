@@ -93,13 +93,13 @@ internal fun checkCompatibilityType(
 context(context: CheckerContext, reporter: DiagnosticReporter)
 fun checkModifiersCompatibility(typeArgument: FirTypeProjection) {
     val source = typeArgument.source?.takeIf { it.kind is KtRealSourceElementKind } ?: return
-    val modifierList = source.extractModifierList() ?: return
+    val modifiers = source.collectExplicitModifiers()
+    if (modifiers.size < 2) return
 
     // general strategy: report no more than one error and any number of warnings
     // therefore, a track of nodes with already reported errors should be kept
     val reportedNodes = hashSetOf<SourceModifier>()
 
-    val modifiers = modifierList.modifiers
     for ([secondIndex, secondModifier] in modifiers.withIndex()) {
         for (firstIndex in 0..<secondIndex) {
             checkCompatibilityType(modifiers[firstIndex], secondModifier, reportedNodes, typeArgument)

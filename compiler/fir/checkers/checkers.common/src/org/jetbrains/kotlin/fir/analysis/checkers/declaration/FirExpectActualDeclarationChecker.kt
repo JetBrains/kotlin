@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.containsErrorTypes
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifierMatching
 import org.jetbrains.kotlin.fir.analysis.checkers.hasModifier
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
@@ -73,9 +73,9 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
 
     context(context: CheckerContext)
     private fun containsExpectOrActualModifier(declaration: FirMemberDeclaration): Boolean {
-        return declaration.source.extractModifierList()?.let { modifiers ->
-            KotlinSyntaxTokenIds.EXPECT_MODIFIER in modifiers || KotlinSyntaxTokenIds.ACTUAL_MODIFIER in modifiers
-        } ?: false
+        return declaration.source.hasExplicitModifierMatching {
+            it == KotlinSyntaxTokenIds.EXPECT_MODIFIER || it == KotlinSyntaxTokenIds.ACTUAL_MODIFIER
+        }
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

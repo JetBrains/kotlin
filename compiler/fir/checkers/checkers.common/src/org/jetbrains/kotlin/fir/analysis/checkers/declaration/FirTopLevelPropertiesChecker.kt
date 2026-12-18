@@ -16,9 +16,7 @@ import org.jetbrains.kotlin.fir.analysis.cfa.PropertyInitializationCheckProcesso
 import org.jetbrains.kotlin.fir.analysis.cfa.requiresInitialization
 import org.jetbrains.kotlin.fir.analysis.cfa.util.PropertyInitializationInfoData
 import org.jetbrains.kotlin.fir.analysis.cfa.util.VariableInitializationInfo
-import org.jetbrains.kotlin.syntax.SourceModifierList
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.analysis.checkers.contains
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
@@ -123,12 +121,11 @@ context(reporter: DiagnosticReporter, context: CheckerContext)
 internal fun checkPropertyInitializer(
     containingClass: FirClass?,
     propertySymbol: FirPropertySymbol,
-    modifierList: SourceModifierList?,
+    hasAbstractModifier: Boolean,
     isDefinitelyAssigned: Boolean,
     reachable: Boolean = true,
 ) {
     val inInterfaceAndNonStatic = containingClass?.isInterface == true && !propertySymbol.isStatic
-    val hasAbstractModifier = KotlinSyntaxTokenIds.ABSTRACT_MODIFIER in modifierList
     val isAbstract = propertySymbol.isAbstract || hasAbstractModifier
     if (isAbstract) {
         val returnTypeRef = propertySymbol.resolvedReturnTypeRef

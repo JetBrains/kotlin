@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
-import org.jetbrains.kotlin.fir.analysis.checkers.tokenName
+import org.jetbrains.kotlin.fir.analysis.checkers.forEachExplicitModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.modifierName
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isOperator
@@ -94,10 +94,11 @@ object FirContextParametersDeclarationChecker : FirBasicDeclarationChecker(MppCh
 
         if (contextParametersEnabled) {
             for (parameter in contextParameters) {
-                parameter.source?.extractModifierList()?.modifiers?.forEach { modifier ->
-                    if (modifier.tokenId !in allowedInContextParameters) {
-                        reporter.reportOn(modifier.source, FirErrors.WRONG_MODIFIER_TARGET, modifier.tokenName, "context parameter")
+                parameter.source?.forEachExplicitModifier { tokenId, modifierSource ->
+                    if (tokenId !in allowedInContextParameters) {
+                        reporter.reportOn(modifierSource, FirErrors.WRONG_MODIFIER_TARGET, tokenId.modifierName, "context parameter")
                     }
+                    true
                 }
 
                 FirFunctionParameterChecker.checkValOrVar(parameter)

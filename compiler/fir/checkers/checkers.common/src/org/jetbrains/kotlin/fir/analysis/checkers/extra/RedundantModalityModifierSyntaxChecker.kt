@@ -14,7 +14,8 @@ import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirBasicDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.shouldReportOpenInInterface
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.hasExplicitModifierMatching
 import org.jetbrains.kotlin.fir.analysis.checkers.redundantModalities
 import org.jetbrains.kotlin.fir.analysis.checkers.resolvedStatus
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors.REDUNDANT_MODALITY_MODIFIER
@@ -43,19 +44,17 @@ object RedundantModalityModifierSyntaxChecker : FirBasicDeclarationChecker(MppCh
         val defaultModality = resolvedStatus.defaultModality
         val containingClass = context.containingDeclarations.last() as? FirClassSymbol
 
-        val modifiers = source.extractModifierList()?.modifiers
-
         val isReportedByRedundantOpenInInterface =
             // `open` in interfaces is already reported by REDUNDANT_OPEN_IN_INTERFACE
-            modifiers?.any { it.tokenId == KotlinSyntaxTokenIds.OPEN_MODIFIER } == true &&
-                    containingClass?.classKind == ClassKind.INTERFACE &&
+            containingClass?.classKind == ClassKind.INTERFACE &&
+                    source.hasExplicitModifier(KotlinSyntaxTokenIds.OPEN_MODIFIER) &&
                     declaration is FirCallableDeclaration && shouldReportOpenInInterface(declaration.symbol, containingClass)
         if (
             modality == defaultModality && containingClass?.classKind == ClassKind.INTERFACE ||
             isReportedByRedundantOpenInInterface
         ) return
 
-        if (modifiers?.none { it.tokenId in MODALITY_MODIFIERS } != false) return
+        if (!source.hasExplicitModifierMatching { it in MODALITY_MODIFIERS }) return
 
         val redundantModalities = declaration.redundantModalities(defaultModality)
         if (redundantModalities.contains(modality)) {

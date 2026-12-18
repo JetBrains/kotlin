@@ -307,7 +307,3 @@ object RedundantVisibilityModifierSyntaxChecker : FirBasicDeclarationChecker(Mpp
         }
     }
 }
-
-context(sessionHolder: SessionHolder)
-val KtSourceElement.explicitVisibility: Visibility?
-    get() = extractModifierList()?.visibility

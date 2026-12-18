@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.extractModifierList
-import org.jetbrains.kotlin.fir.analysis.checkers.tokenName
+import org.jetbrains.kotlin.fir.analysis.checkers.forEachExplicitModifier
+import org.jetbrains.kotlin.fir.analysis.checkers.modifierName
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.FirStarProjection
@@ -26,15 +26,14 @@ object FirStarProjectionModifierChecker : FirResolvedTypeRefChecker(MppCheckerKi
             for (typeArgument in part.typeArgumentList.typeArguments) {
                 if (typeArgument !is FirStarProjection) continue
                 val source = typeArgument.source?.takeIf { it.kind is KtRealSourceElementKind } ?: continue
-                val modifierList = source.extractModifierList() ?: continue
-
-                for (modifier in modifierList.modifiers) {
+                source.forEachExplicitModifier { tokenId, modifierSource ->
                     reporter.reportOn(
-                        modifier.source,
+                        modifierSource,
                         FirErrors.WRONG_MODIFIER_TARGET,
-                        modifier.tokenName,
+                        tokenId.modifierName,
                         KotlinTarget.STAR_PROJECTION.description
                     )
+                    true
                 }
             }
         }
