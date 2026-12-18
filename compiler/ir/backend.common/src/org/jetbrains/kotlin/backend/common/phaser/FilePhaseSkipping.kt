@@ -5,24 +5,37 @@
 
 package org.jetbrains.kotlin.backend.common.phaser
 
+import org.jetbrains.kotlin.backend.common.CompilationException
+import org.jetbrains.kotlin.backend.common.FileLoweringPass
+import org.jetbrains.kotlin.backend.common.wrapWithCompilationException
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrElementBase
 import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrMutableAnnotationContainer
+import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyDeclarationBase
 import org.jetbrains.kotlin.ir.util.DumpIrTreeOptions
 import org.jetbrains.kotlin.ir.util.dumpOrFail
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 import kotlin.reflect.KClass
 
 /**
  * A property of elements that the file summary keeps track of. It is computed by an [IrElementClassifier].
  */
-class IrElementFeature(val name: String) {
+class IrElementFeature(
+    val name: String,
+    /**
+     * False for a feature that depends on the children of an element. Lowerings replace children without reporting it, so such
+     * a feature is only good for the first file lowerings, and the staleness check of the verification mode leaves it out.
+     */
+    val checkedForStaleness: Boolean = true,
+) {
     val bit: Long = IrElementFeatures.register(this)
     internal var baseMask: Long = 0L
 }
@@ -34,7 +47,13 @@ class IrElementFeature(val name: String) {
  * constructed since. A lowering that changes the state [classify] reads on an existing element has to call
  * [IrElementKinds.recordChange] for it.
  */
-class IrElementClassifier<E : IrElement>(val base: KClass<E>, val features: List<IrElementFeature>, val classify: (E) -> Long) {
+class IrElementClassifier<E : IrElement>(
+    val base: KClass<E>,
+    val features: List<IrElementFeature>,
+    /** Classifiers of a generation above `kotlin.ir.lowering.skip.triggers` are not run. */
+    val generation: Int = 1,
+    val classify: (E) -> Long,
+) {
     val baseMask: Long = IrElementKinds.register(base.java)
     val featureBits: Long = features.fold(0L) { mask, feature -> mask or feature.bit }
 
@@ -55,17 +74,36 @@ object IrElementFeatures {
     @Volatile
     private var byClass = newByClass()
 
+    @Volatile
+    var activeGeneration: Int = Int.MAX_VALUE
+        private set
+
+    /** The features left out of the staleness check. */
+    @Volatile
+    var uncheckedForStaleness: Long = 0L
+        private set
+
+    @Synchronized
+    fun activateGeneration(generation: Int) {
+        if (generation == activeGeneration) return
+        activeGeneration = generation
+        baseUnion = classifiers.filter { it.generation <= generation }.fold(0L) { mask, it -> mask or it.baseMask }
+        byClass = newByClass()
+    }
+
     @Synchronized
     internal fun register(feature: IrElementFeature): Long {
         check(features.size < 64) { "Too many IR element features" }
         features.add(feature)
-        return 1L shl (features.size - 1)
+        val bit = 1L shl (features.size - 1)
+        if (!feature.checkedForStaleness) uncheckedForStaleness = uncheckedForStaleness or bit
+        return bit
     }
 
     @Synchronized
     internal fun register(classifier: IrElementClassifier<*>) {
         classifiers.add(classifier)
-        baseUnion = baseUnion or classifier.baseMask
+        if (classifier.generation <= activeGeneration) baseUnion = baseUnion or classifier.baseMask
         byClass = newByClass()
     }
 
@@ -90,14 +128,21 @@ object IrElementFeatures {
 
     @Synchronized
     private fun classifiersOf(type: Class<*>): Array<IrElementClassifier<*>> =
-        classifiers.filter { it.base.java.isAssignableFrom(type) }.toTypedArray()
+        classifiers.filter { it.generation <= activeGeneration && it.base.java.isAssignableFrom(type) }.toTypedArray()
 }
 
 /**
  * A necessary condition for a file lowering to change anything in a file: the file contains an element of one of [kinds]
  * or an element with one of [features].
  */
-class FilePhaseTrigger(kinds: List<KClass<out IrElement>>, features: List<IrElementFeature> = emptyList()) {
+class FilePhaseTrigger(
+    kinds: List<KClass<out IrElement>>,
+    features: List<IrElementFeature> = emptyList(),
+    /** Triggers of a generation above `kotlin.ir.lowering.skip.triggers` are ignored, so their lowerings always run. */
+    val generation: Int = 1,
+    /** If it returns false for the backend context, the lowering always runs. */
+    val applicable: (Any) -> Boolean = { true },
+) {
     constructor(vararg kinds: KClass<out IrElement>) : this(kinds.toList())
 
     private val kinds: Long = kinds.fold(0L) { mask, kind -> mask or IrElementKinds.register(kind.java) }
@@ -190,10 +235,121 @@ object FilePhaseSkipping {
 
     fun useFeatures(): Boolean = setting("kotlin.ir.lowering.skip.features") != "false"
 
+    fun triggerGeneration(): Int = setting("kotlin.ir.lowering.skip.triggers")?.toInt() ?: Int.MAX_VALUE
+
+    /** Scans every file of [module] and stores its summary in [tracker]. */
+    fun scanModule(tracker: IrElementKinds.Tracker, module: IrModuleFragment) {
+        val useFeatures = useFeatures()
+        IrElementFeatures.activateGeneration(triggerGeneration())
+        tracker.bufferedKinds = if (useFeatures) IrElementFeatures.baseUnion else 0L
+        LoweringProfiler.measure("<summary scan>") {
+            tracker.suspended {
+                for (file in module.files) {
+                    val scanner = IrFileSummaryScanner(useFeatures)
+                    file.acceptVoid(scanner)
+                    tracker.fileSummaries[file] = longArrayOf(scanner.kinds, scanner.features)
+                }
+            }
+        }
+    }
+
+    fun flushPending(tracker: IrElementKinds.Tracker) {
+        val pending = tracker.pending
+        if (pending.isEmpty()) return
+        LoweringProfiler.measure("<feature flush>") {
+            tracker.suspended {
+                var features = tracker.createdFeatures
+                for (i in pending.indices) features = IrElementFeatures.addFeaturesOf(pending[i], features)
+                tracker.createdFeatures = features
+                pending.clear()
+            }
+        }
+    }
+
+    /**
+     * Runs the file lowering [pass] of a module phase on the files of [module] whose stored summary has the [trigger].
+     * Returns false and does nothing if skipping is off or the files have no stored summaries.
+     */
+    fun lowerTriggeredFiles(name: String, pass: FileLoweringPass, trigger: FilePhaseTrigger, context: Any, module: IrModuleFragment): Boolean {
+        val mode = FilePhaseSkipMode.current()
+        if (mode == FilePhaseSkipMode.OFF || mode == FilePhaseSkipMode.TRACK_ONLY) return false
+        val tracker = IrElementKinds.currentTracker() ?: return false
+        if (trigger.generation > triggerGeneration() || !trigger.applicable(context)) return false
+        if (module.files.any { it !in tracker.fileSummaries }) return false
+        val useFeatures = useFeatures()
+        val verify = verify()
+        for (file in module.files) {
+            if (useFeatures && trigger.hasFeatures) flushPending(tracker)
+            val summary = tracker.fileSummaries.getValue(file)
+            val kinds = summary[0] or tracker.carriedKinds or tracker.created
+            val features = summary[1] or tracker.carriedFeatures or tracker.createdFeatures
+            if (trigger.isTriggered(kinds, features, useFeatures)) {
+                lowerFile(pass, file)
+                continue
+            }
+            LoweringProfiler.count("skipped|$name", 1)
+            if (verify) {
+                val before = tracker.suspended { fingerprint(file) }
+                val created = elementsCreatedBy(tracker) { lowerFile(pass, file) }
+                if (created.isNotEmpty() || before != tracker.suspended { fingerprint(file) }) {
+                    val message = "SKIP VIOLATION: module phase $name was skipped for ${file.fileEntry.name} but changes it " +
+                            "or creates elements (created: ${created.take(3).joinToString { it.render() }}); kinds: ${IrElementKinds.describe(kinds)}; " +
+                            "features: ${IrElementFeatures.describe(features)}"
+                    violations += message
+                    System.err.println(message)
+                    if (throwOnViolation()) error(message)
+                }
+            }
+        }
+        return true
+    }
+
+    private fun lowerFile(pass: FileLoweringPass, file: IrFile) {
+        try {
+            pass.lower(file)
+        } catch (e: CompilationException) {
+            e.initializeFileDetails(file)
+            throw e
+        } catch (e: KotlinExceptionWithAttachments) {
+            throw e
+        } catch (e: Throwable) {
+            throw e.wrapWithCompilationException("Internal error in file lowering", file, null)
+        }
+    }
+
     /** `true` records violations in [violations], `throw` also fails the compilation at the first one. */
     fun verify(): Boolean = setting("kotlin.ir.lowering.skip.verify").let { it == "true" || it == "throw" }
     fun throwOnViolation(): Boolean = setting("kotlin.ir.lowering.skip.verify") == "throw"
     fun oracle(): Boolean = setting("kotlin.ir.lowering.profile.oracle") == "true"
+
+    /**
+     * Runs [block] and returns the declarations it constructed, except lazy declarations and the declarations inside them.
+     * Expressions are left out as well: reading a declaration of a dependency makes it load its parts and annotations,
+     * and an expression that a lowering creates outside of a new declaration shows up in the fingerprint of the file.
+     */
+    inline fun elementsCreatedBy(tracker: IrElementKinds.Tracker, block: () -> Unit): List<IrElement> {
+        val log = ArrayList<IrElement>()
+        tracker.createdLog = log
+        try {
+            block()
+        } finally {
+            tracker.createdLog = null
+        }
+        return log.filter { it is IrDeclaration && !isPartOfLazyDeclaration(it) }
+    }
+
+    fun isPartOfLazyDeclaration(element: IrElement): Boolean {
+        var current: Any? = element
+        while (current is IrDeclaration) {
+            if (current is IrLazyDeclarationBase) return true
+            current = try {
+                current.parent
+            } catch (_: IllegalStateException) {
+                return false
+            }
+        }
+        return false
+    }
 
     /** Renders the first element of [irFile] that has one of [features], for violation messages. */
     fun describeFirstElementWith(irFile: IrFile, features: Long): String {

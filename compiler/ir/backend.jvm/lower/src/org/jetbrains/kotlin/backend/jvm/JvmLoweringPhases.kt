@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
 
 private val jvmModulePhases1 = createModulePhases(
+    jvmModulePhaseTriggers,
     ::JvmUpgradeCallableReferences,
     ::ExternalPackageParentPatcherLowering,
     ::FragmentSharedVariablesLowering,
@@ -143,6 +144,7 @@ private val jvmFilePhases = createFilePhases(
 )
 
 private val jvmModulePhases2 = createModulePhases(
+    jvmModulePhaseTriggers,
     ::GenerateMultifileFacades,
     ::ResolveInlineCalls,
     ::JvmIrValidationAfterLoweringPhase,

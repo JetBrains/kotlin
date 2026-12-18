@@ -152,7 +152,7 @@ class JvmIrCodegenFactory(
 
         val engine = PhaseEngine(state.configuration.phaseConfig ?: PhaseConfig(), PhaserState(), context)
         val trackCreatedElements = FilePhaseSkipMode.current() != FilePhaseSkipMode.OFF && IrElementKinds.currentTracker() == null
-        if (trackCreatedElements) IrElementKinds.startTracking()
+        if (trackCreatedElements) FilePhaseSkipping.scanModule(IrElementKinds.startTracking(), irModuleFragment)
         IrElementKinds.parentPatchingNanos = 0L
         try {
             for (phase in jvmLoweringPhases) {

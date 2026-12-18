@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.fileParent
 import org.jetbrains.kotlin.config.JvmAnalysisFlags
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.ir.IrElementKinds
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.*
@@ -310,6 +311,7 @@ private class UpdateFunctionCallSites(
         if (data == null || !data.isMultifileBridge()) {
             functionDelegates[expression.symbol.owner]?.let {
                 expression.symbol = it.symbol
+                IrElementKinds.recordChange(expression)
             }
         }
     }

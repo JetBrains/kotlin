@@ -27,9 +27,19 @@ fun <Context : LoweringContext> createFilePhases(
 
 fun <Context : LoweringContext> createModulePhases(
     vararg phases: ((Context) -> ModuleLoweringPass)?
+): List<NamedCompilerPhase<Context, IrModuleFragment, IrModuleFragment>> =
+    createModulePhases(emptyMap(), *phases)
+
+/**
+ * A phase whose lowering is a [FileLoweringPass] and whose name is in [triggers] skips the files that lack its trigger.
+ */
+fun <Context : LoweringContext> createModulePhases(
+    triggers: Map<String, FilePhaseTrigger>,
+    vararg phases: ((Context) -> ModuleLoweringPass)?
 ): List<NamedCompilerPhase<Context, IrModuleFragment, IrModuleFragment>> {
     return phases.filterNotNull().map { phase ->
-        ModuleLoweringPhase(phase.extractReturnTypeArgument(), phase)
+        val loweringClass = phase.extractReturnTypeArgument()
+        ModuleLoweringPhase(loweringClass, phase, triggers[loweringClass.simpleName])
     }
 }
 
@@ -63,9 +73,15 @@ private class FileLoweringPhase<Context : LoweringContext>(
 private class ModuleLoweringPhase<Context : LoweringContext>(
     loweringClass: Class<out ModuleLoweringPass>,
     createLoweringPass: (Context) -> ModuleLoweringPass,
+    private val trigger: FilePhaseTrigger?,
 ) : LoweringPhase<Context, IrModuleFragment, ModuleLoweringPass>(loweringClass, createLoweringPass) {
     override fun phaseBody(context: Context, input: IrModuleFragment): IrModuleFragment {
-        createLoweringPass(context).lower(input)
+        val pass = createLoweringPass(context)
+        if (trigger == null || pass !is FileLoweringPass ||
+            !FilePhaseSkipping.lowerTriggeredFiles(name, pass, trigger, context, input)
+        ) {
+            pass.lower(input)
+        }
         return input
     }
 }

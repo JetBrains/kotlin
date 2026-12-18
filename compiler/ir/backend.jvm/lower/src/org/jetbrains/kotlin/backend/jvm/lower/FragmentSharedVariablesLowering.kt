@@ -51,6 +51,8 @@ internal class FragmentSharedVariablesLowering(
     }
 
     override fun lower(irFile: IrFile) {
+        // The function of a code fragment exists only in a compilation for the evaluator.
+        if (context.evaluatorData == null && System.getProperty("kotlin.ir.lowering.fragment.check") != "false") return
         irFile.transformChildrenVoid(this)
     }
 

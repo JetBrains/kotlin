@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrExternalPackageFragment
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
@@ -41,8 +42,8 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         val tracker = if (startedTracking) IrElementKinds.startTracking() else IrElementKinds.currentTracker()
         if (tracker != null && skipMode != FilePhaseSkipMode.OFF) {
             // Whatever the module lowerings created may become part of any file.
+            IrElementFeatures.activateGeneration(FilePhaseSkipping.triggerGeneration())
             tracker.bufferedKinds = if (FilePhaseSkipping.useFeatures()) IrElementFeatures.baseUnion else 0L
-            tracker.createdFeatures = 0L
             flushPending(tracker)
             tracker.carriedKinds = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.created
             tracker.carriedFeatures = if (skipMode == FilePhaseSkipMode.SESSION) 0L else tracker.createdFeatures
@@ -57,18 +58,7 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         return input
     }
 
-    private fun flushPending(tracker: IrElementKinds.Tracker) {
-        val pending = tracker.pending
-        if (pending.isEmpty()) return
-        LoweringProfiler.measure("<feature flush>") {
-            tracker.suspended {
-                var features = tracker.createdFeatures
-                for (i in pending.indices) features = IrElementFeatures.addFeaturesOf(pending[i], features)
-                tracker.createdFeatures = features
-                pending.clear()
-            }
-        }
-    }
+    private fun flushPending(tracker: IrElementKinds.Tracker) = FilePhaseSkipping.flushPending(tracker)
 
     /**
      * Adds to the carried kinds and features those of the declarations created while [irFile] was lowered
@@ -134,19 +124,46 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         }
 
         val tracking = skipMode != FilePhaseSkipMode.OFF && tracker != null
+        val triggerGeneration = FilePhaseSkipping.triggerGeneration()
         if (tracking) {
-            scan("<summary scan>")
+            val stored = tracker.fileSummaries[irFile]
+            if (stored != null) {
+                scannedKinds = stored[0]
+                scannedFeatures = stored[1]
+            } else {
+                scan("<summary scan>")
+            }
             flushPending(tracker)
             tracker.created = 0L
             tracker.createdDeclarations.clear()
             tracker.createdFeatures = 0L
             scannedKinds = scannedKinds or tracker.carriedKinds
             scannedFeatures = scannedFeatures or tracker.carriedFeatures
+            if (verify && stored != null) {
+                // The summary stored before the module lowerings must still cover the file.
+                val fresh = IrFileSummaryScanner(useFeatures)
+                tracker.suspended { irFile.acceptVoid(fresh) }
+                val missingKinds = fresh.kinds and scannedKinds.inv()
+                val missingFeatures = fresh.features and scannedFeatures.inv()
+                if (missingKinds != 0L || missingFeatures != 0L) {
+                    reportViolation(
+                        tracker, "STALE SUMMARY before the file phases in ${irFile.fileEntry.name}: " +
+                                "missing kinds: ${IrElementKinds.describe(missingKinds)}; " +
+                                "missing features: ${IrElementFeatures.describe(missingFeatures)}" +
+                                FilePhaseSkipping.describeFirstElementWith(irFile, missingFeatures),
+                        scannedKinds, scannedFeatures
+                    )
+                    scannedKinds = scannedKinds or missingKinds
+                    scannedFeatures = scannedFeatures or missingFeatures
+                }
+            }
         }
         try {
             var fingerprint = if (oracle) FilePhaseSkipping.fingerprint(irFile) else null
             for (phase in lower) {
-                val trigger = if (tracking && skipMode != FilePhaseSkipMode.TRACK_ONLY) triggers[phase.name] else null
+                val trigger = if (tracking && skipMode != FilePhaseSkipMode.TRACK_ONLY) {
+                    triggers[phase.name]?.takeIf { it.generation <= triggerGeneration && it.applicable(context) }
+                } else null
                 var skip = false
                 if (trigger != null) {
                     if (useFeatures && trigger.hasFeatures) flushPending(tracker!!)
@@ -158,18 +175,18 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                     LoweringProfiler.count("skipped|" + phase.name, 1)
                     if (verify) {
                         val before = tracker!!.suspended { FilePhaseSkipping.fingerprint(irFile) }
-                        val createdBefore = tracker.createdCount
-                        phase.invoke(phaseConfig, phaserState, context, irFile)
-                        val created = tracker.createdCount - createdBefore
+                        val created = FilePhaseSkipping.elementsCreatedBy(tracker) {
+                            phase.invoke(phaseConfig, phaserState, context, irFile)
+                        }
                         val after = tracker.suspended { FilePhaseSkipping.fingerprint(irFile) }
-                        if (before != after || created != 0L) {
+                        if (before != after || created.isNotEmpty()) {
                             val difference = before.commonPrefixWith(after).length.let {
                                 if (before == after) "" else " first difference: '${before.drop(maxOf(0, it - 150)).take(300)}' -> " +
                                         "'${after.drop(maxOf(0, it - 150)).take(300)}'"
                             }
                             reportViolation(
                                 tracker, "SKIP VIOLATION: ${phase.name} was skipped for ${irFile.fileEntry.name} but changes it " +
-                                        "or creates elements (created: $created)$difference", scannedKinds, scannedFeatures
+                                        "or creates elements (created: ${created.take(3).joinToString { it.render() }})$difference", scannedKinds, scannedFeatures
                             )
                         }
                     }
@@ -199,7 +216,8 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                     tracker.suspended { irFile.acceptVoid(fresh) }
                     flushPending(tracker)
                     val missingKinds = fresh.kinds and (scannedKinds or tracker.created).inv()
-                    val missingFeatures = fresh.features and (scannedFeatures or tracker.createdFeatures).inv()
+                    val missingFeatures = fresh.features and (scannedFeatures or tracker.createdFeatures).inv() and
+                            IrElementFeatures.uncheckedForStaleness.inv()
                     if (missingKinds != 0L || missingFeatures != 0L) {
                         reportViolation(
                             tracker, "STALE SUMMARY after ${phase.name} in ${irFile.fileEntry.name}: " +
@@ -216,6 +234,8 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         } finally {
             if (tracking) {
                 flushPending(tracker)
+                tracker.fileSummaries[irFile] =
+                    longArrayOf(scannedKinds or tracker.created, scannedFeatures or tracker.createdFeatures)
                 when (skipMode) {
                     FilePhaseSkipMode.MONOTONE, FilePhaseSkipMode.TRACK_ONLY -> {
                         tracker.carriedKinds = tracker.carriedKinds or tracker.created

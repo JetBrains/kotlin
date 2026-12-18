@@ -39,6 +39,10 @@ object IrElementKinds {
         @JvmField
         val createdDeclarations: ArrayList<IrDeclaration> = ArrayList()
 
+        /** If set, every constructed element is added to it. For the verification mode. */
+        @JvmField
+        var createdLog: ArrayList<IrElement>? = null
+
         /** While set, constructed elements are not recorded. For scans, which make lazy declarations load their parts. */
         @JvmField
         var suspended: Boolean = false
@@ -52,6 +56,10 @@ object IrElementKinds {
 
         @JvmField
         var carriedFeatures: Long = 0L
+
+        /** Per file: the kinds and the features found in it. */
+        @JvmField
+        val fileSummaries: HashMap<Any, LongArray> = HashMap()
 
         inline fun <T> suspended(block: () -> T): T {
             val previous = suspended
@@ -134,6 +142,7 @@ object IrElementKinds {
     internal fun recordCreation(element: IrElementBase) {
         val tracker = trackers.get() ?: return
         if (tracker.suspended) return
+        tracker.createdLog?.add(element)
         val mask = masks.get(element.javaClass)
         tracker.created = tracker.created or mask
         if (mask and tracker.bufferedKinds != 0L) tracker.pending.add(element)
