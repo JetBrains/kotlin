@@ -53,6 +53,7 @@ fun KotlinCommonCompilerOptions.mainCompilationOptions() {
     freeCompilerArgs.add("-Xdont-warn-on-error-suppression")
     freeCompilerArgs.addAll(dogfoodedExperimentalFeatures)
     freeCompilerArgs.add("-Xreturn-value-checker=full")
+    freeCompilerArgs.add("-Xrich-errors")
     if (!kotlinBuildProperties.disableWerror) allWarningsAsErrors = true
 
     if (this is KotlinJvmCompilerOptions) {
@@ -93,6 +94,7 @@ kotlin {
         freeCompilerArgs.add("-Xreturn-value-checker=full")
         freeCompilerArgs.addAll(dogfoodedExperimentalFeatures)
         freeCompilerArgs.add("-Xallow-kotlin-package")
+        freeCompilerArgs.add("-Xrich-errors")
     }
 
     metadata {

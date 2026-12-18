@@ -73,6 +73,8 @@ kotlin {
                     compilerOptions {
                         freeCompilerArgs.empty() // avoid common options set from the root project
                         freeCompilerArgs.addAll("-Xdont-warn-on-error-suppression")
+                        // TODO: remove once the bootstrap compiler no longer marks -Xrich-errors stdlib binaries as pre-release
+                        freeCompilerArgs.add("-Xskip-prerelease-check")
                     }
                 }
             }

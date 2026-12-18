@@ -74,6 +74,27 @@ class Preconditions {
         printRequiredParamByUpperCase(params) // prints "NON-EMPTY-PARAM"
     }
 
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @Sample
+    fun failRequireNotErrorWithLazyMessage() {
+
+        val userIdsToLogins = mapOf(15 to "John", 23 to "Mary")
+        fun userLoginById(id: Int): String | UnknownUser {
+            val login = userIdsToLogins[id]
+            if (login != null) return login
+            return UnknownUser(id)
+        }
+
+        fun greetUser(id: Int) {
+            val userName = requireNotError<String, UnknownUser>/* TODO: remove explicit generic parameters */(userLoginById(id)) { "Can't greet an unknown user" }
+            assertPrints("Mary", userName)
+        }
+
+        assertFailsWith<IllegalArgumentException> { greetUser(-1) }
+
+        greetUser(23)
+    }
+
     @Sample
     fun failCheckWithLazyMessage() {
 
@@ -93,4 +114,27 @@ class Preconditions {
         someState = "non-empty-state"
         assertPrints(getStateValue(), "non-empty-state")
     }
+
+    @Suppress("ARGUMENT_TYPE_MISMATCH") // TODO: remove
+    @Sample
+    fun failCheckNotErrorWithLazyMessage() {
+
+        var connectedToNetwork = false
+        fun openPage(url: String): String | NetworkError =
+            if (connectedToNetwork) "<the body of $url>" else NetworkError
+        fun openExampleCom(): String {
+            val requestResult = openPage("https://example.com/")
+            val pageContents = checkNotError<String, NetworkError>/* TODO: remove explicit generic parameters */(requestResult) { "Check your connection" }
+            return pageContents
+        }
+
+        assertFailsWith<IllegalStateException> { openExampleCom() }
+
+        connectedToNetwork = true
+        assertPrints(openExampleCom(), "<the body of https://example.com/>")
+    }
+
+    // TODO: make into local classes to support running the samples on play.kotlinlang.org
+    private error class UnknownUser(val id: Int)
+    private error object NetworkError
 }

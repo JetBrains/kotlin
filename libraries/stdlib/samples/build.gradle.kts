@@ -24,7 +24,10 @@ tasks.compileTestKotlin {
         optIn.addAll(
                 "kotlin.ExperimentalStdlibApi",
                 "kotlin.ExperimentalUnsignedTypes",
+                // TODO: remove once `-Xrich-errors` starts implying this OptIn in the bootstrap compiler:
+                "kotlin.ExperimentalRichErrorApi",
                 "kotlin.time.ExperimentalTime",
         )
+        freeCompilerArgs.add("-Xrich-errors")
     }
 }

@@ -124,6 +124,8 @@ tasks.withType<KotlinJvmCompile>().configureEach {
                 "-opt-in=kotlin.ExperimentalContextParameters",
                 "-Xallow-kotlin-package",
                 "-Xno-new-java-annotation-targets",
+                // TODO: remove once the bootstrap compiler no longer marks -Xrich-errors stdlib binaries as pre-release
+                "-Xskip-prerelease-check",
                 "-Xdont-warn-on-error-suppression",
             )
         )
