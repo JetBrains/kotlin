@@ -65,6 +65,7 @@ import org.jetbrains.kotlin.lombok.generators.kotlin.promotedPropertiesByName
 import org.jetbrains.kotlin.lombok.java.*
 import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.name.Name.identifier
+import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
@@ -778,14 +779,16 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 if (builder.accessLevel.toVisibility(classSymbol) == null) continue
                 val builderClassShortName = builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: continue
                 add(identifier(builderClassShortName))
-                if (classSymbol.separateBuilderImplClassNeeded()) {
-                    add(identifier(builderClassShortName + "Impl"))
-                }
+                addIfNotNull(classSymbol.separateBuilderImplClassName(builderClassShortName)?.let { identifier(it) })
             }
         }
     }
 
-    protected abstract fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean
+    /**
+     * This function should return null if a separate builder implementation class is not needed at all;
+     * otherwise, it should return its name.
+     */
+    protected abstract fun FirClassSymbol<*>.separateBuilderImplClassName(builderClassName: String): String?
 
     protected fun FirClassSymbol<*>.existingNestedClassifierNames(): Collection<Name> {
         /**
@@ -834,8 +837,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 ).symbol
             }
 
-            if (!owner.separateBuilderImplClassNeeded()) continue
-            val builderNameImpl = identifier(builderNameString + "Impl")
+            val builderNameImpl = identifier(owner.separateBuilderImplClassName(builderNameString) ?: continue)
             if (builderNameImpl == name) {
                 return owner.createEmptyBuilderClass(
                     session,
