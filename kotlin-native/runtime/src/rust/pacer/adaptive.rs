@@ -7,54 +7,100 @@
 //! doubles as the timer. Manual and aggressive schedulers do not register
 //! an adaptive instance and can sleep indefinitely between requests.
 
-use super::{heap_pressure, reset_pacer, Pacer, NONE, PAUSE, UPDATING};
+use super::config::Config;
+use super::{assists, heap_pressure, reset_pacer, Pacer, NONE, PAUSE, UPDATING};
+use crate::logging::{enabled, log, DEBUG, GC, GC_SCHEDULER, INFO, PAUSE as PAUSE_TAG, WARNING};
+use crate::safepoint::{suspension, NATIVE};
+use crate::{gc, platform};
 use core::ptr;
-use core::sync::atomic::{AtomicI64, AtomicPtr, Ordering::*};
+use core::sync::atomic::{AtomicI32, AtomicI64, AtomicPtr, Ordering::*};
+
+extern "C" {
+    fn malloc(bytes: usize) -> *mut u8;
+    fn free(ptr: *mut u8);
+    fn abort() -> !;
+    #[cfg(not(test))]
+    fn Kotlin_rust_gc_legacyRequest(wait: bool);
+}
 
 const BUSY: i64 = -1;
-const MANUAL: usize = usize::MAX;
-const TIMER: usize = MANUAL - 1;
 
 #[repr(C)]
-struct Adaptive {
+enum Request {
+    Manual,
+    Timer,
+    Allocation { bytes: usize, generation: usize },
+}
+
+pub(crate) struct Adaptive {
     heap: Pacer,
     pending: AtomicI64,
     started_us: AtomicI64,
     deadline_us: AtomicI64,
-    // These callbacks are bound to the C++ scheduler instance. Production
-    // uses the runtime clock. Scheduler tests inject the manual clock.
-    context: *mut u8,
-    interval_us: *const AtomicI64,
-    now_us: extern "C" fn() -> i64,
-    in_background: extern "C" fn() -> bool,
-    assists_enabled: unsafe extern "C" fn(*mut u8) -> bool,
-    schedule: unsafe extern "C" fn(*mut u8, usize) -> i64,
-    assist: unsafe extern "C" fn(*mut u8, i64),
+    config: *const Config,
+    app_state: *const AtomicI32,
+    // Only isolated scheduler tests substitute a manual clock and tickets.
+    test_context: *mut u8,
+    test_clock: Option<extern "C" fn() -> i64>,
+    test_schedule: Option<unsafe extern "C" fn(*mut u8) -> i64>,
+    assists: assists::Assists,
 }
 
-const _: () = {
-    assert!(core::mem::size_of::<Adaptive>() == 104);
-    assert!(core::mem::offset_of!(Adaptive, context) == 48);
-    assert!(core::mem::align_of::<Adaptive>() == 8);
-};
+// Shared config and app state contain only atomics. The injected test
+// clock is thread-safe. Ticket callbacks run under the pending reservation.
+unsafe impl Sync for Adaptive {}
 
-static TIMER_OWNER: AtomicPtr<Adaptive> = AtomicPtr::new(ptr::null_mut());
+static GLOBAL: AtomicPtr<Adaptive> = AtomicPtr::new(ptr::null_mut());
 
-// Only the global scheduler installs itself. GlobalData is initialized
-// before the collector runs and lives until process exit.
+// The scheduler is pinned before the first POSIX primitive is initialized.
+// Its borrowed config, app status and optional test hooks outlive all users.
 #[no_mangle]
-extern "C" fn Kotlin_Rust_installTimer(owner: *mut Adaptive) {
-    TIMER_OWNER.store(owner, Release);
+unsafe extern "C" fn Kotlin_Rust_schedulerCreate(
+    config: *const Config,
+    app_state: *const AtomicI32,
+    test_context: *mut u8,
+    test_clock: Option<extern "C" fn() -> i64>,
+    test_schedule: Option<unsafe extern "C" fn(*mut u8) -> i64>,
+) -> *mut Adaptive {
+    let owner = malloc(size_of::<Adaptive>()).cast::<Adaptive>();
+    if owner.is_null() {
+        abort();
+    }
+    owner.write(Adaptive {
+        heap: Pacer::default(),
+        pending: AtomicI64::new(0),
+        started_us: AtomicI64::new(0),
+        deadline_us: AtomicI64::new(0),
+        config,
+        app_state,
+        test_context,
+        test_clock,
+        test_schedule,
+        assists: assists::Assists::new(),
+    });
+    let scheduler = &*owner;
+    scheduler.assists.init();
+    scheduler.reset(0, false);
+    scheduler.restart();
+    log!(INFO, [GC], "Adaptive GC scheduler initialized");
+    owner
 }
 
-pub(crate) fn next_timeout_us() -> Option<u64> {
-    let owner = TIMER_OWNER.load(Acquire);
-    unsafe { owner.as_ref().map(Adaptive::poll_timer) }
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_schedulerDestroy(owner: *mut Adaptive) {
+    (*owner).assists.destroy();
+    free(owner.cast());
 }
 
-#[cfg(not(test))]
-extern "C" {
-    fn Kotlin_Rust_yieldWhileScheduling();
+// Only the process-lifetime scheduler installs itself. The heap and
+// collector can each cache this pointer before their first operation.
+#[no_mangle]
+extern "C" fn Kotlin_Rust_schedulerInstall(owner: *mut Adaptive) {
+    GLOBAL.store(owner, Release);
+}
+
+pub(crate) fn current() -> Option<&'static Adaptive> {
+    unsafe { GLOBAL.load(Acquire).as_ref() }
 }
 
 // The low bits of the heap state already coalesce allocation reports.
@@ -69,12 +115,7 @@ fn reserve(pending: &AtomicI64) -> i64 {
                 core::hint::spin_loop();
                 spins -= 1;
             } else {
-                #[cfg(not(test))]
-                unsafe {
-                    Kotlin_Rust_yieldWhileScheduling();
-                }
-                #[cfg(test)]
-                std::thread::yield_now();
+                crate::runtime::yield_thread();
             }
             epoch = pending.load(Acquire);
         } else {
@@ -89,11 +130,11 @@ fn reserve(pending: &AtomicI64) -> i64 {
 impl Adaptive {
     // At most one automatic request while a collection is pending or
     // running. Explicit collections must always ask for a fresh snapshot.
-    fn request(&self, reason: usize, generation: Option<usize>) -> i64 {
+    extern "C" fn request(&self, reason: Request) -> i64 {
         let pending = reserve(&self.pending);
-        if let Some(old) = generation {
+        if let Request::Allocation { generation, .. } = reason {
             let state = self.heap.state.load(Relaxed);
-            if state & !UPDATING != old {
+            if state & !UPDATING != generation {
                 // A threshold reset overtook this allocation report.
                 self.pending.store(pending, Release);
                 return 0;
@@ -108,21 +149,75 @@ impl Adaptive {
             };
             self.heap.trigger.store(next, Relaxed);
         }
-        let epoch = if pending == 0 || (generation.is_none() && reason == MANUAL) {
-            unsafe { (self.schedule)(self.context, reason) }
-        } else {
-            pending
+        if pending != 0 && !matches!(reason, Request::Manual) {
+            self.pending.store(pending, Release);
+            return pending;
+        }
+        let epoch = match self.test_schedule {
+            Some(schedule) => unsafe { schedule(self.test_context) },
+            None => gc::cycle::schedule(),
         };
         self.pending.store(epoch, Release);
+        match reason {
+            Request::Manual => log!(INFO, [GC_SCHEDULER], "Scheduling GC manually"),
+            Request::Timer => log!(INFO, [GC_SCHEDULER], "Scheduling GC by timer"),
+            Request::Allocation { bytes, .. } => log!(
+                INFO,
+                [GC_SCHEDULER],
+                "Scheduling GC by allocation: total allocated %llu bytes",
+                bytes
+            ),
+        }
         epoch
     }
 
-    fn interval(&self) -> i64 {
-        unsafe { (*self.interval_us).load(Relaxed).max(0) }
+    fn config(&self) -> &Config {
+        unsafe { &*self.config }
     }
 
-    fn restart(&self) {
-        let start = (self.now_us)();
+    fn reset(&self, live: usize, tune: bool) {
+        let config = self.config();
+        let utilization = if tune {
+            f64::from_bits(config.utilization.load(Relaxed))
+        } else {
+            0.0
+        };
+        let next = reset_pacer(
+            &self.heap,
+            live,
+            config.target.load(Relaxed) as usize,
+            utilization,
+            config.min.load(Relaxed) as usize,
+            config.max.load(Relaxed) as usize,
+            f64::from_bits(config.trigger.load(Relaxed)),
+        );
+        if tune {
+            config.target.store(next as i64, SeqCst);
+        }
+    }
+
+    pub(crate) extern "C" fn finish(&self, epoch: i64, live: usize) {
+        self.skip_elapsed_ticks();
+        let pending = reserve(&self.pending);
+        self.reset(live, self.config().auto_tune.load(Relaxed));
+        self.pending
+            .store(if pending > epoch { pending } else { 0 }, Release);
+        assists::complete(&self.assists, epoch);
+    }
+
+    fn now_us(&self) -> i64 {
+        match self.test_clock {
+            Some(clock) => clock(),
+            None => platform::now_ns() / 1000,
+        }
+    }
+
+    fn interval(&self) -> i64 {
+        self.config().interval_us.load(Relaxed).max(0)
+    }
+
+    pub(crate) fn restart(&self) {
+        let start = self.now_us();
         self.started_us.store(start, Relaxed);
         self.deadline_us
             .store(start.saturating_add(self.interval()), Relaxed);
@@ -132,7 +227,7 @@ impl Adaptive {
         // A separate timer would have coalesced any tick during the
         // collection with the active epoch. Keep the next tick on cadence
         // instead of running back-to-back collections after a long sweep.
-        let now = (self.now_us)();
+        let now = self.now_us();
         let deadline = self.deadline_us.load(Relaxed);
         if now >= deadline {
             let period = deadline.saturating_sub(self.started_us.load(Relaxed));
@@ -143,8 +238,8 @@ impl Adaptive {
         }
     }
 
-    fn poll_timer(&self) -> u64 {
-        let now = (self.now_us)();
+    pub(crate) fn poll_timer(&self) -> u64 {
+        let now = self.now_us();
         let interval = self.interval();
         // Honor an interval increase while the collector was asleep. A
         // shortened interval takes effect no later than the previous tick.
@@ -157,10 +252,10 @@ impl Adaptive {
         // is allowed. Avoid a busy loop while an application is inactive.
         let retry = if interval == 0 { 1000 } else { interval };
         self.deadline_us.store(now.saturating_add(retry), Relaxed);
-        if (self.in_background)() {
+        if unsafe { (*self.app_state).load(Relaxed) } == 1 {
             return retry as u64;
         }
-        self.request(TIMER, None);
+        self.request(Request::Timer);
         0
     }
 }
@@ -176,61 +271,233 @@ extern "C" fn Kotlin_Rust_schedulerStart(scheduler: &Adaptive) {
 }
 
 #[no_mangle]
+extern "C" fn Kotlin_Rust_schedulerFinish(scheduler: &Adaptive, epoch: i64, live: usize) {
+    scheduler.finish(epoch, live);
+}
+
+#[no_mangle]
 extern "C" fn Kotlin_Rust_scheduleManually(scheduler: &Adaptive) -> i64 {
-    scheduler.request(MANUAL, None)
+    scheduler.request(Request::Manual)
+}
+
+#[cfg(not(test))]
+#[no_mangle]
+unsafe extern "C" fn Kotlin_native_internal_GC_schedule(_: crate::KRef) {
+    if let Some(scheduler) = current() {
+        scheduler.request(Request::Manual);
+    } else {
+        Kotlin_rust_gc_legacyRequest(false);
+    }
+}
+
+#[cfg(not(test))]
+#[no_mangle]
+unsafe extern "C" fn Kotlin_native_internal_GC_collect(_: crate::KRef) {
+    if let Some(scheduler) = current() {
+        if let Some(state) = crate::runtime::attached_state(ptr::null_mut()).as_ref() {
+            collect(scheduler, state, gc::cycle::wait_finalizers);
+            return;
+        }
+    }
+    Kotlin_rust_gc_legacyRequest(true);
+}
+
+unsafe fn collect(scheduler: &Adaptive, state: &AtomicI32, wait_finalizers: impl FnOnce(i64)) {
+    // Take the ticket before publishing native, just as a manual request
+    // through the shared scheduler does. A later pause may already be in
+    // progress when finalizers finish, so reenter through the normal poll.
+    let epoch = scheduler.request(Request::Manual);
+    let previous = state.swap(NATIVE, SeqCst);
+    wait_finalizers(epoch);
+    crate::safepoint::Kotlin_Rust_setThreadState(state, previous, ptr::null_mut());
 }
 
 #[no_mangle]
 extern "C" fn Kotlin_Rust_allocatedBytes(scheduler: &Adaptive, bytes: usize) {
-    // Most reports need a single load. Keep the scheduling callbacks and
-    // their stack frame off that path. Recheck both limits on the slow path
-    // in case a new epoch started after this optimistic read.
+    allocated_bytes(scheduler, bytes);
+}
+
+#[inline]
+pub(crate) fn allocated_bytes(scheduler: &Adaptive, bytes: usize) {
+    // Recheck both limits on the slow path in case a new epoch started
+    // after this optimistic read.
     if bytes >= scheduler.heap.trigger.load(Relaxed) {
         report_pressure(scheduler, bytes);
     }
 }
 
-// Match the caller's non-unwinding ABI so this compiles to a tail call.
 #[cold]
 #[inline(never)]
 extern "C" fn report_pressure(scheduler: &Adaptive, bytes: usize) {
-    let (pressure, generation) = heap_pressure(&scheduler.heap, bytes, || unsafe {
-        (scheduler.assists_enabled)(scheduler.context)
+    let (pressure, generation) = heap_pressure(&scheduler.heap, bytes, || {
+        scheduler.config().assists_enabled()
     });
     if pressure != NONE {
-        let epoch = scheduler.request(bytes, Some(generation));
+        let epoch = scheduler.request(Request::Allocation { bytes, generation });
         if pressure == PAUSE && epoch > 0 {
-            unsafe { (scheduler.assist)(scheduler.context, epoch) };
+            log!(
+                WARNING,
+                [GC, GC_SCHEDULER],
+                "Pausing the mutators until epoch %lld is done",
+                epoch
+            );
+            // The request only activates polling. No safepoint or wait for
+            // collection may run inside the short assists bookkeeping lock.
+            platform::without_checks(|| assists::request(&scheduler.assists, epoch));
         }
     }
 }
 
 #[no_mangle]
-extern "C" fn Kotlin_Rust_schedulerFinish(
-    scheduler: &Adaptive,
-    epoch: i64,
-    live: usize,
-    target: usize,
-    utilization: f64,
-    min: usize,
-    max: usize,
-    coefficient: f64,
-) -> usize {
+extern "C" fn Kotlin_Rust_assistsRequested(scheduler: &Adaptive) -> i64 {
+    assists::requested(&scheduler.assists)
+}
+
+#[export_name = "Kotlin_Rust_schedulerPoll"]
+pub(crate) extern "C" fn poll(scheduler: &Adaptive, state: &AtomicI32) {
+    let epoch = assists::pending(&scheduler.assists);
     if epoch != 0 {
-        scheduler.skip_elapsed_ticks();
+        wait_for_assists(&scheduler.assists, state, epoch);
     }
-    let pending = reserve(&scheduler.pending);
-    let next = reset_pacer(
-        &scheduler.heap,
-        live,
-        target,
-        utilization,
-        min,
-        max,
-        coefficient,
-    );
-    scheduler
-        .pending
-        .store(if pending > epoch { pending } else { 0 }, Release);
-    next
+}
+
+// Instrumented safepoints keep the C++ timing and signpost scopes. The
+// caller already has the thread, including when TLS is being torn down.
+#[no_mangle]
+extern "C" fn Kotlin_Rust_pollAdaptive(state: &AtomicI32) -> bool {
+    if let Some(scheduler) = current() {
+        poll(scheduler, state);
+        true
+    } else {
+        false
+    }
+}
+
+#[cold]
+fn wait_for_assists(owner: &assists::Assists, state: &AtomicI32, epoch: i64) {
+    let start = enabled(INFO, &[PAUSE_TAG]).then(|| platform::now_ns());
+    state.store(NATIVE, SeqCst);
+    log!(DEBUG, [PAUSE_TAG], "Suspending mutation (assisting GC)");
+    log!(DEBUG, [GC], "Thread is assisting for epoch %lld", epoch);
+    assists::wait(owner, epoch);
+    log!(DEBUG, [GC], "Thread has assisted for epoch %lld", epoch);
+    // Recheck the suspension request without recursively entering the poll.
+    suspension::resume_mutator(state);
+    if let Some(start) = start {
+        let elapsed = (platform::now_ns() - start) / 1000;
+        log!(
+            INFO,
+            [PAUSE_TAG],
+            "Resuming mutation after %llu microseconds of suspension (assisting GC)",
+            elapsed
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pacer::config::config;
+    use crate::safepoint::{tests::TEST_LOCK, RUNNABLE};
+    use std::thread;
+
+    unsafe extern "C" fn ticket(context: *mut u8) -> i64 {
+        (*context.cast::<AtomicI64>()).fetch_add(1, Relaxed) + 1
+    }
+
+    fn with_scheduler(config: &Config, run: impl FnOnce(&Adaptive, &AtomicI64)) {
+        let _guard = TEST_LOCK.lock().unwrap();
+        let requests = AtomicI64::new(0);
+        let background = AtomicI32::new(0);
+        unsafe {
+            let scheduler = Kotlin_Rust_schedulerCreate(
+                config,
+                &background,
+                ptr::from_ref(&requests).cast_mut().cast(),
+                None,
+                Some(ticket),
+            );
+            run(&*scheduler, &requests);
+            Kotlin_Rust_schedulerDestroy(scheduler);
+        }
+    }
+
+    #[test]
+    fn retuning_invalidates_stale_pressure_and_preserves_a_manual_request() {
+        let config = config();
+        config.max.store(500, Relaxed);
+        with_scheduler(&config, |scheduler, requests| {
+            let old = scheduler.heap.state.load(Acquire) & !UPDATING;
+            allocated_bytes(scheduler, 89);
+            assert_eq!(requests.load(Relaxed), 0);
+            allocated_bytes(scheduler, 90);
+            assert_eq!(scheduler.heap.trigger.load(Relaxed), 100);
+            allocated_bytes(scheduler, 100);
+            // A capped target suppresses default assists, but the explicit
+            // setting must be picked up before the next collection.
+            assert_eq!(assists::pending(&scheduler.assists), 0);
+            config.assists.store(1, Relaxed);
+            allocated_bytes(scheduler, 101);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            assert_eq!(scheduler.heap.trigger.load(Relaxed), usize::MAX);
+
+            assert_eq!(scheduler.request(Request::Manual), 2);
+            scheduler.finish(1, 80);
+            assert_eq!(config.target.load(Relaxed), 160);
+            assert_eq!(
+                scheduler.request(Request::Allocation {
+                    bytes: 200,
+                    generation: old
+                }),
+                0
+            );
+            assert_eq!(scheduler.heap.trigger.load(Relaxed), 144);
+            allocated_bytes(scheduler, 160);
+            assert_eq!(requests.load(Relaxed), 2);
+            assert_eq!(assists::pending(&scheduler.assists), 2);
+            config.auto_tune.store(false, Relaxed);
+            config.trigger.store(0.5f64.to_bits(), Relaxed);
+            scheduler.finish(2, 20);
+            assert_eq!(scheduler.heap.trigger.load(Relaxed), 80);
+        });
+    }
+
+    #[test]
+    fn explicit_collections_wait_in_native_and_restore_the_caller() {
+        with_scheduler(&config(), |scheduler, requests| {
+            for initial in [RUNNABLE, NATIVE] {
+                let state = AtomicI32::new(initial);
+                let expected = requests.load(Relaxed) + 1;
+                let mut waited = 0;
+                unsafe {
+                    collect(scheduler, &state, |epoch| {
+                        assert_eq!(state.load(SeqCst), NATIVE);
+                        waited = epoch;
+                    });
+                }
+                assert_eq!(waited, expected);
+                assert_eq!(state.load(SeqCst), initial);
+            }
+        });
+    }
+
+    #[test]
+    fn assisted_mutator_stays_native_through_a_second_suspension() {
+        with_scheduler(&config(), |scheduler, _| {
+            allocated_bytes(scheduler, 100);
+            assert_eq!(assists::pending(&scheduler.assists), 1);
+            let state = AtomicI32::new(RUNNABLE);
+            thread::scope(|scope| {
+                let mutator = scope.spawn(|| crate::pacer::poll(scheduler, &state));
+                suspension::wait_for_mutator(&state);
+                assert!(suspension::try_request(c"Memory dump"));
+                scheduler.finish(1, 10);
+                assert_eq!(state.load(SeqCst), NATIVE);
+                assert!(!mutator.is_finished());
+                unsafe { suspension::resume_threads() };
+                mutator.join().unwrap();
+            });
+            assert_eq!(state.load(SeqCst), RUNNABLE);
+        });
+    }
 }

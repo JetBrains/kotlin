@@ -9,26 +9,56 @@
 //! waiting for them here would deadlock an explicit GC on the main thread.
 
 use super::sweep;
+#[cfg(not(test))]
+use crate::gc::cycle::finalizers_done;
+#[cfg(all(target_vendor = "apple", not(test)))]
+use crate::platform::now_ns;
 use crate::sync::{Condvar, Mutex, Thread};
 use crate::KRef;
 use core::cell::UnsafeCell;
 use core::mem;
 use core::ptr;
 
+#[cfg(all(target_vendor = "apple", not(test)))]
+mod apple;
+
 #[cfg(not(test))]
-extern "C" {
-    fn Kotlin_initRuntimeIfNeeded();
-    fn Kotlin_system_getSteadyTimeNanos() -> i64;
-    fn Kotlin_RustFinalizers_EpochDone(epoch: i64);
-    fn Kotlin_RustFinalizers_Batch(queue: *mut Queue, limit: u64, main: bool);
-    fn Kotlin_RustFinalizers_RunLoop(platform: KRef);
-    fn Kotlin_RustFinalizers_Signal(platform: KRef, main: bool);
+use crate::runtime::Kotlin_initRuntimeIfNeeded;
+use core::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering::Relaxed};
+
+// Each Kotlin property has an independent getter and setter. Keep durations
+// in the API's microseconds and convert only when scheduling a main task.
+// Match RunLoopFinalizerProcessorConfig in the C++ runtime.
+static BUDGET_US: AtomicI64 = AtomicI64::new(300_000);
+static COOLDOWN_US: AtomicI64 = AtomicI64::new(1_000);
+static BATCH: AtomicU64 = AtomicU64::new(100);
+
+macro_rules! setting {
+    ($get:ident, $set:ident, $field:ident, $ty:ty) => {
+        #[export_name = concat!("Kotlin_native_runtime_GC_MainThreadFinalizerProcessor_", stringify!($get))]
+        extern "C" fn $get(_: KRef) -> $ty {
+            $field.load(Relaxed)
+        }
+
+        #[export_name = concat!("Kotlin_native_runtime_GC_MainThreadFinalizerProcessor_", stringify!($set))]
+        extern "C" fn $set(_: KRef, value: $ty) {
+            $field.store(value, Relaxed);
+        }
+    };
 }
+
+setting!(getMaxTimeInTask, setMaxTimeInTask, BUDGET_US, i64);
+setting!(
+    getMinTimeBetweenTasks,
+    setMinTimeBetweenTasks,
+    COOLDOWN_US,
+    i64
+);
+setting!(getBatchSize, setBatchSize, BATCH, u64);
 
 // Every queue has a single owner: the sweeper, the scheduler under its
 // mutex, or a worker draining a detached batch outside the mutex.
 #[derive(Default)]
-#[repr(C)]
 pub(super) struct Queue {
     pub(super) head: KRef,
     tail: KRef,
@@ -101,6 +131,7 @@ struct State {
     job: Option<Job>,
     main: Queue,
     main_busy: bool,
+    #[cfg(any(target_vendor = "apple", test))]
     last_main: Option<i64>,
 }
 
@@ -140,11 +171,18 @@ pub(crate) struct Finalizers {
     mutex: Mutex,
     wake: Condvar,
     state: UnsafeCell<State>,
-    platform: KRef,
+    available: AtomicBool,
+    #[cfg(all(target_vendor = "apple", not(test)))]
+    loops: apple::RunLoops,
     run_loop: bool,
 }
 
 impl Finalizers {
+    unsafe fn signal_source(&self, _main: bool) {
+        #[cfg(all(target_vendor = "apple", not(test)))]
+        self.loops.signal(_main);
+    }
+
     // Call while locked. The worker installs its run loop before publishing
     // readiness. A job submitted earlier is picked up on initialization.
     unsafe fn signal(&self, state: &State) {
@@ -152,7 +190,7 @@ impl Finalizers {
             return;
         }
         if self.run_loop {
-            Kotlin_RustFinalizers_Signal(self.platform, false);
+            self.signal_source(false);
         } else {
             self.wake.notify_all();
         }
@@ -210,9 +248,9 @@ impl Finalizers {
         };
         let mut queue = job.queue;
         if !queue.head.is_null() {
-            Kotlin_RustFinalizers_Batch(&mut queue, u64::MAX, false);
+            process_batch(&mut queue, u64::MAX, false);
         }
-        Kotlin_RustFinalizers_EpochDone(job.epoch);
+        finalizers_done(job.epoch);
         let _guard = self.mutex.lock();
         let state = &mut *self.state.get();
         state.worker_busy = false;
@@ -257,7 +295,8 @@ unsafe extern "C" fn worker(arg: KRef) {
     let owner = &*arg.cast::<Finalizers>();
     Kotlin_initRuntimeIfNeeded();
     if owner.run_loop {
-        Kotlin_RustFinalizers_RunLoop(owner.platform);
+        #[cfg(all(target_vendor = "apple", not(test)))]
+        owner.loops.run(owner);
     } else {
         owner.ready();
         while owner.work() {}
@@ -266,7 +305,7 @@ unsafe extern "C" fn worker(arg: KRef) {
 
 #[no_mangle]
 unsafe extern "C" fn Kotlin_RustFinalizers_Create(
-    platform: KRef,
+    _on_main: bool,
     run_loop: bool,
 ) -> *mut Finalizers {
     let result = super::zeroed(mem::size_of::<Finalizers>()).cast::<Finalizers>();
@@ -274,17 +313,23 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Create(
         mutex: Mutex::new(),
         wake: Condvar::new(),
         state: UnsafeCell::new(State::default()),
-        platform,
+        available: AtomicBool::new(false),
+        #[cfg(all(target_vendor = "apple", not(test)))]
+        loops: apple::RunLoops::new(result.cast(), _on_main, run_loop),
         run_loop,
     });
     (*result).mutex.init();
     (*result).wake.init();
+    #[cfg(all(target_vendor = "apple", not(test)))]
+    (*result).loops.attach_main();
     result
 }
 
 #[no_mangle]
 unsafe extern "C" fn Kotlin_RustFinalizers_Destroy(ctx: *mut Finalizers) {
     (*ctx).stop();
+    #[cfg(all(target_vendor = "apple", not(test)))]
+    (*ctx).loops.destroy();
     (*ctx).wake.destroy();
     (*ctx).mutex.destroy();
     ptr::drop_in_place(ctx);
@@ -330,7 +375,6 @@ pub(crate) unsafe fn schedule(
     owner: &Finalizers,
     queues: Queues,
     epoch: i64,
-    main_available: bool,
     complete: impl FnOnce(i64),
 ) {
     let (immediate, signal_main) = {
@@ -342,7 +386,8 @@ pub(crate) unsafe fn schedule(
         }
         let state = &mut *owner.state.get();
         let wake = state.job.is_none();
-        let actions = state.enqueue(queues, epoch, main_available);
+        let main = !queues.main.head.is_null() && Kotlin_RustFinalizers_Available(owner);
+        let actions = state.enqueue(queues, epoch, main);
         if state.job.is_some() {
             owner.start(state);
             if wake {
@@ -355,23 +400,24 @@ pub(crate) unsafe fn schedule(
         complete(epoch);
     }
     if signal_main {
-        Kotlin_RustFinalizers_Signal(owner.platform, true);
+        owner.signal_source(true);
     }
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustFinalizers_Ready(owner: &Finalizers) {
-    owner.ready();
+extern "C" fn Kotlin_RustFinalizers_Available(owner: &Finalizers) -> bool {
+    owner.available.load(core::sync::atomic::Ordering::Acquire)
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFinalizers_Work(owner: &Finalizers) -> bool {
-    owner.work()
+#[cfg(not(test))]
+unsafe fn process_batch(queue: &mut Queue, limit: u64, main: bool) {
+    if main {
+        Kotlin_initRuntimeIfNeeded();
+    }
+    crate::runtime::run_finalizers(|| drain(queue, limit, main));
 }
 
-// Called inside the platform's autorelease pool and Kotlin state guard.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFinalizers_Drain(queue: &mut Queue, limit: u64, main: bool) {
+unsafe fn drain(queue: &mut Queue, limit: u64, main: bool) {
     for index in 0..limit {
         let Some(cell) = queue.pop() else { break };
         sweep::finalize(cell);
@@ -386,14 +432,9 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Drain(queue: &mut Queue, limit: u64, 
 // Return -1 when idle, otherwise the delay until another run loop task.
 // The run loop can re-enter while disposing an Objective-C object, so only
 // one invocation owns the local queue at a time.
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustFinalizers_Main(
-    owner: &Finalizers,
-    budget: i64,
-    cooldown: i64,
-    batch: u64,
-) -> i64 {
-    let start = Kotlin_system_getSteadyTimeNanos();
+#[cfg(any(target_vendor = "apple", test))]
+unsafe fn main_task(owner: &Finalizers, budget: i64, cooldown: i64, batch: u64) -> i64 {
+    let start = now_ns();
     let deadline = start.saturating_add(budget.max(0));
     let mut queue = {
         let _guard = owner.mutex.lock();
@@ -411,8 +452,8 @@ unsafe extern "C" fn Kotlin_RustFinalizers_Main(
         mem::take(&mut state.main)
     };
     loop {
-        Kotlin_RustFinalizers_Batch(&mut queue, batch.max(1), true);
-        let now = Kotlin_system_getSteadyTimeNanos();
+        process_batch(&mut queue, batch.max(1), true);
+        let now = now_ns();
         if !queue.head.is_null() && now < deadline {
             continue;
         }
@@ -446,18 +487,14 @@ mod tests {
     static NOW: AtomicI64 = AtomicI64::new(0);
 
     pub(super) unsafe fn Kotlin_initRuntimeIfNeeded() {}
-    pub(super) unsafe fn Kotlin_RustFinalizers_EpochDone(epoch: i64) {
+    pub(super) unsafe fn finalizers_done(epoch: i64) {
         EPOCH.store(epoch, Release);
     }
-    pub(super) unsafe fn Kotlin_RustFinalizers_RunLoop(_: KRef) {
-        unreachable!();
-    }
-    pub(super) unsafe fn Kotlin_RustFinalizers_Signal(_: KRef, _: bool) {}
-    pub(super) unsafe fn Kotlin_system_getSteadyTimeNanos() -> i64 {
+    pub(super) unsafe fn now_ns() -> i64 {
         NOW.load(Relaxed)
     }
-    pub(super) unsafe fn Kotlin_RustFinalizers_Batch(queue: *mut Queue, limit: u64, main: bool) {
-        Kotlin_RustFinalizers_Drain(&mut *queue, limit, main);
+    pub(super) unsafe fn process_batch(queue: &mut Queue, limit: u64, main: bool) {
+        drain(queue, limit, main);
         if main {
             NOW.fetch_add(10, Relaxed);
         }
@@ -470,7 +507,7 @@ mod tests {
     fn empty_epochs_only_bypass_an_idle_worker() {
         let _lock = EPOCH_LOCK.lock().unwrap();
         unsafe {
-            let ptr = Kotlin_RustFinalizers_Create(ptr::null_mut(), false);
+            let ptr = Kotlin_RustFinalizers_Create(false, false);
             let owner = &*ptr;
             Kotlin_RustFinalizers_Start(owner);
             let guard = owner.mutex.lock();
@@ -492,10 +529,10 @@ mod tests {
     fn stop_drains_all_regular_epochs_and_main_fallback_before_joining() {
         let _lock = EPOCH_LOCK.lock().unwrap();
         unsafe {
-            let ptr = Kotlin_RustFinalizers_Create(ptr::null_mut(), false);
+            let ptr = Kotlin_RustFinalizers_Create(false, false);
             let owner = &*ptr;
-            let done = |epoch| Kotlin_RustFinalizers_EpochDone(epoch);
-            schedule(owner, Queues::default(), 0, false, done);
+            let done = |epoch| finalizers_done(epoch);
+            schedule(owner, Queues::default(), 0, done);
             assert_eq!(EPOCH.load(Acquire), 0);
             assert!(!Kotlin_RustFinalizers_Running(owner));
 
@@ -509,14 +546,14 @@ mod tests {
                 };
                 queue.push(cell.as_mut_ptr().cast());
                 assert_eq!(queues.count(), 1);
-                schedule(owner, queues, index as i64 + 1, false, done);
+                schedule(owner, queues, index as i64 + 1, done);
             }
             Kotlin_RustFinalizers_Stop(owner);
             assert_eq!(EPOCH.load(Acquire), 256);
             assert!(cells.iter().all(|cell| cell[2] != 0));
             Kotlin_RustFinalizers_Start(owner);
             assert!(Kotlin_RustFinalizers_Running(owner));
-            schedule(owner, Queues::default(), 257, false, done);
+            schedule(owner, Queues::default(), 257, done);
             Kotlin_RustFinalizers_Stop(owner);
             assert_eq!(EPOCH.load(Acquire), 257);
             Kotlin_RustFinalizers_Destroy(ptr);
@@ -527,7 +564,7 @@ mod tests {
     fn run_loop_defers_nested_work_and_honors_a_coalesced_stop_after_the_last_job() {
         let _lock = EPOCH_LOCK.lock().unwrap();
         unsafe {
-            let ptr = Kotlin_RustFinalizers_Create(ptr::null_mut(), true);
+            let ptr = Kotlin_RustFinalizers_Create(false, true);
             let owner = &*ptr;
             let state = &mut *owner.state.get();
             state.ready = true;
@@ -537,10 +574,10 @@ mod tests {
                 queue: Queue::default(),
                 epoch: 42,
             });
-            assert!(Kotlin_RustFinalizers_Work(owner));
+            assert!(owner.work());
             assert!((*owner.state.get()).job.is_some());
             (*owner.state.get()).worker_busy = false;
-            assert!(!Kotlin_RustFinalizers_Work(owner));
+            assert!(!owner.work());
             assert_eq!(EPOCH.load(Acquire), 42);
             assert!((*owner.state.get()).exiting);
             Kotlin_RustFinalizers_Clear(owner);
@@ -551,7 +588,7 @@ mod tests {
     #[test]
     fn main_thread_batches_keep_order_and_observe_the_cooldown_without_a_worker() {
         unsafe {
-            let ptr = Kotlin_RustFinalizers_Create(ptr::null_mut(), false);
+            let ptr = Kotlin_RustFinalizers_Create(false, false);
             let owner = &*ptr;
             let mut cells = [Cell::default(); 3];
             for (index, cell) in cells.iter_mut().enumerate() {
@@ -562,15 +599,15 @@ mod tests {
                 assert_eq!(signal, index == 0);
             }
             (*owner.state.get()).main_busy = true;
-            assert_eq!(Kotlin_RustFinalizers_Main(owner, 10, 5, 1), -1);
+            assert_eq!(main_task(owner, 10, 5, 1), -1);
             (*owner.state.get()).main_busy = false;
-            assert_eq!(Kotlin_RustFinalizers_Main(owner, 10, 5, 1), 5);
+            assert_eq!(main_task(owner, 10, 5, 1), 5);
             assert_ne!(cells[0][2], 0);
             assert_eq!(cells[1][2], 0);
             NOW.fetch_add(3, Relaxed);
-            assert_eq!(Kotlin_RustFinalizers_Main(owner, 10, 5, 1), 2);
+            assert_eq!(main_task(owner, 10, 5, 1), 2);
             NOW.fetch_add(2, Relaxed);
-            assert_eq!(Kotlin_RustFinalizers_Main(owner, 10, 5, 2), -1);
+            assert_eq!(main_task(owner, 10, 5, 2), -1);
             assert!(cells.iter().all(|cell| cell[2] != 0));
             Kotlin_RustFinalizers_Destroy(ptr);
         }

@@ -20,7 +20,11 @@ static _Atomic int workerCount;
     if (pthread_main_np()) {
         ++mainCount;
     } else {
-        ++workerCount;
+        // A library destructor can stop a worker's run loop. The next
+        // epoch must still reach a live source and complete.
+        if (++workerCount == 1) {
+            CFRunLoopStop(CFRunLoopGetCurrent());
+        }
     }
     [super dealloc];
 }

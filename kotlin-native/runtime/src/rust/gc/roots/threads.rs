@@ -4,12 +4,13 @@
  */
 
 //! One dense registry owns the lifetime of pinned runtime threads. The C++
-//! adapter constructs and destroys each node in place. A native thread joins
-//! before it can enter Kotlin. Detach must publish globals, external references
-//! and page handoffs before releasing the registry lock.
+//! adapter starts and ends the lifetime of the shared ABI shell outside
+//! the lock. Rust prepares the mutator, registers its roots and hands off
+//! pending work before a departing thread becomes invisible to the GC.
 
 use super::super::stats;
-use super::{globals, scan_thread, Frame, KRef, ThreadRootCounts, ThreadRoots};
+use super::{globals, scan_thread, Frame, ThreadRootCounts, ThreadRoots};
+use crate::tls::Storage;
 use crate::{external, heap, safepoint::suspension::wait_for_mutator, sync::StaticMutex};
 use core::cell::UnsafeCell;
 use core::ptr;
@@ -19,20 +20,13 @@ extern "C" {
     fn malloc(bytes: usize) -> *mut u8;
     fn free(ptr: *mut u8);
     fn abort() -> !;
-    fn Kotlin_Rust_constructThread(
-        storage: *mut u8,
-        id: usize,
-        mutator: *mut u8,
-        descriptor: *mut u8,
-    );
-    fn Kotlin_Rust_destroyThread(node: *mut u8);
 }
 
 #[repr(C)]
 #[derive(Default)]
-struct TlsRoots {
-    data: *const KRef,
-    len: usize,
+struct Seed {
+    mutator: *mut heap::Mutator,
+    id: usize,
 }
 
 // One allocation holds this prefix and the opaque C++ node. A table swap
@@ -55,13 +49,13 @@ struct Thread {
     thread: *mut u8,
     state: *const AtomicI32,
     frame: *const *const Frame,
-    tls: *const TlsRoots,
+    tls: *mut Storage,
     attachment: *mut Attachment,
     local_refs: *mut external::Chain,
     globals: *mut globals::Pending,
 }
 
-const _: () = assert!(size_of::<Thread>() == 56 && size_of::<TlsRoots>() == 16);
+const _: () = assert!(size_of::<Thread>() == 56 && size_of::<Seed>() == 16);
 const _: () = assert!(align_of::<Attachment>() == align_of::<usize>());
 
 impl Thread {
@@ -121,12 +115,13 @@ impl Table {
         self.len += 1;
     }
 
-    unsafe fn remove(&mut self, attachment: *mut Attachment) {
+    unsafe fn remove(&mut self, attachment: *mut Attachment) -> Thread {
         // Move at most one descriptor. The actual thread data stays pinned.
         let index = (*attachment).index;
         if index >= self.len || (*self.data.add(index)).attachment != attachment {
             abort();
         }
+        let removed = self.data.add(index).read();
         self.len -= 1;
         if self.len == 0 {
             free(self.data.cast());
@@ -136,6 +131,7 @@ impl Table {
             (*moved.attachment).index = index;
             self.data.add(index).write(moved);
         }
+        removed
     }
 
     unsafe fn wait(&self, current: *mut u8) {
@@ -170,63 +166,69 @@ impl Registry {
         action(unsafe { &mut *self.table.get() });
     }
 
-    unsafe fn attach(
-        &'static self,
-        bytes: usize,
-        id: usize,
-        heap: *const heap::Heap,
-        init: impl FnOnce(*mut u8, *mut heap::Mutator) -> Thread,
-    ) -> *mut u8 {
-        if bytes > isize::MAX as usize - size_of::<Attachment>() {
-            abort();
-        }
-        let attachment = malloc(size_of::<Attachment>() + bytes).cast::<Attachment>();
-        if attachment.is_null() {
-            abort();
-        }
-        let node = attachment.add(1).cast();
-        // Initialization creates an empty, native mutator. Keep its private
-        // allocations outside the lock and publish only the complete node.
-        let mutator = &raw mut (*attachment).mutator;
-        mutator.write(heap::Mutator::new(heap));
-        (*attachment).id = id;
-        let mut thread = init(node, mutator);
-        thread.attachment = attachment;
+    unsafe fn register(&'static self, node: *mut u8, mut thread: Thread) {
+        thread.attachment = node.cast::<Attachment>().sub(1);
+        #[cfg(not(test))]
+        crate::runtime::on_attach(thread.thread, thread.state, thread.tls);
         self.with(|table| table.register(thread));
-        node
     }
 
-    unsafe fn detach(&'static self, node: *mut u8, destroy: impl FnOnce(*mut u8)) {
-        // The caller can be a TLS destructor. Recover ownership exclusively
-        // from the supplied handle, without consulting the current thread.
+    unsafe fn detach(&'static self, node: *mut u8, all: &external::Chain) {
+        // A TLS destructor cannot rely on current-thread lookups. Recover the
+        // attachment from its node and finish publication before unlocking.
         let attachment = node.cast::<Attachment>().sub(1);
         self.with(|table| {
-            table.remove(attachment);
+            let removed = table.remove(attachment);
+            globals::Kotlin_Rust_publishGlobals(&mut *removed.globals);
+            external::Kotlin_Rust_rcPublish(all, &mut *removed.local_refs);
             heap::handoff_mutator(&(*attachment).mutator);
-            destroy(node);
         });
-        free(attachment.cast());
     }
 }
 
 static REGISTRY: Registry = Registry::new();
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_registerThread(
+unsafe extern "C" fn Kotlin_Rust_prepareThread(
     bytes: usize,
-    id: usize,
     heap: *const heap::Heap,
+    seed: *mut Seed,
 ) -> *mut u8 {
-    REGISTRY.attach(bytes, id, heap, |node, mutator| {
-        let mut descriptor = core::mem::MaybeUninit::<Thread>::uninit();
-        Kotlin_Rust_constructThread(node, id, mutator.cast(), descriptor.as_mut_ptr().cast());
-        descriptor.assume_init()
-    })
+    if bytes > isize::MAX as usize - size_of::<Attachment>() {
+        abort();
+    }
+    let attachment = malloc(size_of::<Attachment>() + bytes).cast::<Attachment>();
+    if attachment.is_null() {
+        abort();
+    }
+    let id = crate::platform::thread_id();
+    attachment.write(Attachment {
+        mutator: heap::Mutator::new(heap),
+        index: usize::MAX,
+        id,
+    });
+    seed.write(Seed {
+        mutator: &raw mut (*attachment).mutator,
+        id,
+    });
+    attachment.add(1).cast()
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_unregisterThread(node: *mut u8) {
-    REGISTRY.detach(node, |node| Kotlin_Rust_destroyThread(node));
+unsafe extern "C" fn Kotlin_Rust_registerThread(node: *mut u8, thread: &Thread) {
+    REGISTRY.register(node, *thread);
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_unregisterThread(node: *mut u8, all: &external::Chain) {
+    REGISTRY.detach(node, all);
+}
+
+#[no_mangle]
+unsafe extern "C" fn Kotlin_Rust_reclaimThread(node: *mut u8) {
+    // No registry reader can reach the allocation after detach. The owner
+    // releases it once the C++ scheduler and standalone members are gone.
+    free(node.cast::<Attachment>().sub(1).cast());
 }
 
 // The C++ iterator holds this lock for the entire borrow, including
@@ -260,8 +262,8 @@ pub(in super::super) unsafe extern "C" fn wait_for_threads(current: *mut u8) {
 }
 
 // Keep the table pinned from the suspension handshake through root capture.
-// Unlocking and reacquiring here would let a detaching thread run its entire
-// destructor on the critical path of an otherwise short pause.
+// A single acquisition keeps membership stable and avoids contending twice
+// with a concurrent publication or cache handoff.
 pub(in super::super) unsafe fn wait_and_capture(
     snapshot: &mut ThreadRoots,
     epoch: i64,
@@ -299,9 +301,10 @@ pub(in super::super) unsafe fn reset_mutators(wait: bool, before_reset: impl FnO
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{tls, KRef};
     use core::cell::Cell;
     use core::sync::atomic::{
-        AtomicBool, AtomicUsize,
+        AtomicUsize,
         Ordering::{Relaxed, Release},
     };
     use std::{
@@ -315,6 +318,46 @@ mod tests {
 
     extern "C" fn ignore(_: usize) {}
 
+    // A small pinned shell emulates the C++ node. Each registration has
+    // independent queues so detach always exercises publication.
+    #[repr(C)]
+    #[derive(Default)]
+    struct Node {
+        id: u8,
+        globals: globals::Pending,
+        local: external::Chain,
+    }
+
+    impl Registry {
+        unsafe fn attach(
+            &'static self,
+            heap: *const heap::Heap,
+            id: u8,
+            mut thread: Thread,
+        ) -> *mut u8 {
+            let mut seed = Seed::default();
+            let storage = Kotlin_Rust_prepareThread(size_of::<Node>(), heap, &mut seed);
+            let attachment = storage.cast::<Attachment>().sub(1);
+            assert_eq!(seed.id, crate::platform::thread_id());
+            assert_eq!(seed.mutator, &raw mut (*attachment).mutator);
+            let node = storage.cast::<Node>();
+            node.write(Node {
+                id,
+                ..Node::default()
+            });
+            thread.thread = storage;
+            thread.local_refs = &raw mut (*node).local;
+            thread.globals = &raw mut (*node).globals;
+            self.register(storage, thread);
+            storage
+        }
+
+        unsafe fn release(&'static self, node: *mut u8) {
+            self.detach(node, &external::Chain::default());
+            Kotlin_Rust_reclaimThread(node);
+        }
+    }
+
     #[test]
     fn registrations_grow_and_middle_removals_leave_dense_coverage() {
         let _guard = TEST_LOCK.lock().unwrap();
@@ -322,16 +365,11 @@ mod tests {
         unsafe {
             let heap = heap::create(ignore);
             for id in 0..91u8 {
-                nodes.push(REGISTRY.attach(1, 0, heap, |node, _| {
-                    node.write(id);
-                    Thread {
-                        thread: node,
-                        ..Thread::default()
-                    }
-                }));
+                nodes.push(REGISTRY.attach(heap, id, Thread::default()));
             }
             for (id, node) in nodes.iter_mut().enumerate().step_by(2) {
-                REGISTRY.detach(*node, |p| assert_eq!(p.read(), id as u8));
+                assert_eq!(node.read(), id as u8);
+                REGISTRY.release(*node);
                 *node = ptr::null_mut();
             }
             Kotlin_Rust_lockThreads();
@@ -342,16 +380,11 @@ mod tests {
             ids.sort_unstable();
             assert_eq!(ids, (1..91u8).step_by(2).collect::<Vec<_>>());
             for (id, node) in nodes.iter_mut().enumerate().step_by(2) {
-                *node = REGISTRY.attach(1, 0, heap, |p, _| {
-                    p.write(id as u8);
-                    Thread {
-                        thread: p,
-                        ..Thread::default()
-                    }
-                });
+                *node = REGISTRY.attach(heap, id as u8, Thread::default());
             }
             for (id, node) in nodes.into_iter().enumerate() {
-                REGISTRY.detach(node, |p| assert_eq!(p.read(), id as u8));
+                assert_eq!(node.read(), id as u8);
+                REGISTRY.release(node);
             }
             heap::destroy(heap);
         }
@@ -366,16 +399,22 @@ mod tests {
         let root = AtomicUsize::new(0);
         unsafe {
             let heap = heap::create(ignore);
-            let requester = REGISTRY.attach(1, 0, heap, |thread, _| Thread {
-                thread,
-                state: &requester_state,
-                ..Thread::default()
-            });
-            let mutator = REGISTRY.attach(1, 0, heap, |thread, _| Thread {
-                thread,
-                state: &state,
-                ..Thread::default()
-            });
+            let requester = REGISTRY.attach(
+                heap,
+                0,
+                Thread {
+                    state: &requester_state,
+                    ..Thread::default()
+                },
+            );
+            let mutator = REGISTRY.attach(
+                heap,
+                0,
+                Thread {
+                    state: &state,
+                    ..Thread::default()
+                },
+            );
             thread::scope(|scope| {
                 scope.spawn(|| {
                     root.store(42, Relaxed);
@@ -384,8 +423,8 @@ mod tests {
                 REGISTRY.with(|table| table.wait(requester));
                 assert_eq!(root.load(Relaxed), 42);
             });
-            REGISTRY.detach(requester, |_| {});
-            REGISTRY.detach(mutator, |_| {});
+            REGISTRY.release(requester);
+            REGISTRY.release(mutator);
             heap::destroy(heap);
         }
     }
@@ -395,16 +434,13 @@ mod tests {
         static REGISTRY: Registry = Registry::new();
         unsafe {
             let heap = heap::create(ignore);
-            let first = REGISTRY.attach(1, 0, heap, |_, _| Thread::default());
-            let mut cache = ptr::null_mut();
-            let second = REGISTRY.attach(1, 0, heap, |_, mutator| {
-                cache = mutator;
-                Thread::default()
-            });
+            let first = REGISTRY.attach(heap, 0, Thread::default());
+            let second = REGISTRY.attach(heap, 1, Thread::default());
+            let cache = &raw mut (*second.cast::<Attachment>().sub(1)).mutator;
             let start = heap::allocate(&mut *cache, 32, false);
-            REGISTRY.detach(first, |_| {});
+            REGISTRY.release(first);
             assert_eq!(heap::allocate(&mut *cache, 32, false), start.add(32));
-            REGISTRY.detach(second, |_| {});
+            REGISTRY.release(second);
             let standalone = heap::create_mutator(heap);
             assert_eq!(heap::allocate(&mut *standalone, 32, false), start.add(64));
             heap::destroy_mutator(standalone);
@@ -418,7 +454,6 @@ mod tests {
         struct TestFrame(Frame, KRef);
         let mut object = [ptr::null_mut::<u8>(); 2];
         let slot: KRef = object.as_mut_ptr().wrapping_add(1).cast();
-        let slots = [slot, ptr::null_mut()];
         let mut frame = TestFrame(
             Frame {
                 previous: ptr::null_mut(),
@@ -428,7 +463,7 @@ mod tests {
             slot,
         );
         let top = Cell::new(ptr::null());
-        let tls = Cell::new(TlsRoots::default());
+        let tls = Cell::new(Storage::default());
         let mut local = external::Chain::default();
         let all = external::Chain::default();
         let descriptor = Thread {
@@ -441,14 +476,17 @@ mod tests {
         unsafe {
             assert_eq!(descriptor.capture(&mut snapshot, &all).tls, 0);
             top.set(ptr::from_mut(&mut frame).cast());
-            tls.set(TlsRoots {
-                data: slots.as_ptr(),
-                len: slots.len(),
-            });
+            assert!(tls::Kotlin_RustTLS_Add(
+                &mut *tls.as_ptr(),
+                ptr::dangling_mut(),
+                2
+            ));
+            assert!(tls::commit(&mut *tls.as_ptr()));
+            (*tls.as_ptr()).data.write(slot);
             let counts = descriptor.capture(&mut snapshot, &all);
             assert_eq!((counts.stack, counts.tls), (1, 1));
             top.set(ptr::null());
-            tls.set(TlsRoots::default());
+            assert!(tls::clear(&mut *tls.as_ptr()));
             let counts = descriptor.capture(&mut snapshot, &all);
             assert_eq!((counts.stack, counts.tls), (0, 0));
             assert_eq!(snapshot.enqueue(), slot);
@@ -460,16 +498,12 @@ mod tests {
         let _guard = TEST_LOCK.lock().unwrap();
         let state = AtomicI32::new(0);
         let top = ptr::null();
-        let tls = Cell::new(TlsRoots::default());
-        let mut local = external::Chain::default();
+        let tls = Cell::new(Storage::default());
         let all = external::Chain::default();
-        let mut globals = globals::Pending::default();
         let descriptor = Thread {
             state: &state,
             frame: &top,
             tls: tls.as_ptr(),
-            local_refs: &mut local,
-            globals: &mut globals,
             ..Thread::default()
         };
         let mut object = [ptr::null_mut::<u8>(); 2];
@@ -477,21 +511,16 @@ mod tests {
         let mut snapshot = ThreadRoots::new();
         unsafe {
             let heap = heap::create(ignore);
-            let node = REGISTRY.attach(1, 0, heap, |thread, _| Thread {
-                thread,
-                ..descriptor
-            });
+            let node = REGISTRY.attach(heap, 0, descriptor);
             thread::scope(|scope| {
                 scope.spawn(|| state.store(1, Release));
                 wait_and_capture(&mut snapshot, 1, &all, || {
                     assert_eq!(state.load(Relaxed), 1);
-                    tls.set(TlsRoots {
-                        data: &slot,
-                        len: 1,
-                    });
+                    (*tls.as_ptr()).data = ptr::from_ref(&slot).cast_mut();
+                    (*tls.as_ptr()).len = 1;
                 });
             });
-            REGISTRY.detach(node, |_| {});
+            REGISTRY.release(node);
             heap::destroy(heap);
             assert_eq!(snapshot.counts.tls, 1);
             assert_eq!(snapshot.enqueue(), slot);
@@ -504,11 +533,14 @@ mod tests {
         let state = AtomicI32::new(0);
         unsafe {
             let heap = heap::create(ignore);
-            let node = REGISTRY.attach(1, 0, heap, |thread, _| Thread {
-                thread,
-                state: &state,
-                ..Thread::default()
-            });
+            let node = REGISTRY.attach(
+                heap,
+                0,
+                Thread {
+                    state: &state,
+                    ..Thread::default()
+                },
+            );
             thread::scope(|scope| {
                 scope.spawn(|| state.store(1, Release));
                 reset_mutators(true, || {
@@ -518,35 +550,29 @@ mod tests {
             });
             // A fallback that suspended during marking already owns the pause.
             reset_mutators(false, || assert!(REGISTRY.lock.try_lock().is_none()));
-            REGISTRY.detach(node, |_| {});
+            REGISTRY.release(node);
             heap::destroy(heap);
         }
     }
 
     #[test]
-    fn a_departing_thread_finishes_handing_off_pages_before_reset() {
+    fn departing_thread_can_destroy_its_shell_without_blocking_a_pause() {
         static REGISTRY: Registry = Registry::new();
-        let removing = Barrier::new(2);
-        let handed_off = AtomicBool::new(false);
+        let outside = Barrier::new(2);
         thread::scope(|scope| {
             scope.spawn(|| unsafe {
                 let heap = heap::create(ignore);
-                let node = REGISTRY.attach(1, 0, heap, |thread, _| Thread {
-                    thread,
-                    ..Thread::default()
-                });
-                REGISTRY.detach(node, |_| {
-                    removing.wait();
-                    thread::yield_now();
-                    handed_off.store(true, Relaxed);
-                });
+                let node = REGISTRY.attach(heap, 42, Thread::default());
+                REGISTRY.detach(node, &external::Chain::default());
+                outside.wait();
+                outside.wait();
+                assert_eq!(node.read(), 42);
+                Kotlin_Rust_reclaimThread(node);
                 heap::destroy(heap);
             });
-            removing.wait();
-            REGISTRY.with(|table| {
-                assert!(table.entries().is_empty());
-                assert!(handed_off.load(Relaxed));
-            });
+            outside.wait();
+            REGISTRY.with(|table| assert!(table.entries().is_empty()));
+            outside.wait();
         });
     }
 }

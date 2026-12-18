@@ -37,7 +37,9 @@ int32_t consoleReadUtf8(void* utf8, uint32_t maxSizeBytes);
 void consoleFlush();
 
 // Thread control.
+#ifndef KONAN_RUST_RUNTIME
 void onThreadExit(void (*destructor)(void*), void* destructorParameter);
+#endif
 bool isOnThreadExitNotSetOrAlreadyStarted();
 uintptr_t currentThreadId();
 

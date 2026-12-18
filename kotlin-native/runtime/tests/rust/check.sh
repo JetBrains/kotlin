@@ -85,6 +85,7 @@ fi
 
 run_pair ConcurrentGC concurrent
 run_pair GCServices services
+run_pair ThreadLifecycle lifecycle
 run_pair GCStatistics statistics
 run_pair RuntimeSmoke adaptive
 run_pair Intrinsics intrinsics
@@ -98,6 +99,10 @@ else
     "$compiler" "$tests/GCServices.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/services-debug"
     "$work/services-debug.kexe"
+    echo "lifecycle rust debug"
+    "$compiler" "$tests/ThreadLifecycle.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
+            -Xbinary=checkStateAtExternalCalls=true -o "$work/lifecycle-debug"
+    "$work/lifecycle-debug.kexe"
     echo "statistics rust debug"
     "$compiler" "$tests/GCStatistics.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -Xruntime-logs=gc=debug -o "$work/statistics-debug"

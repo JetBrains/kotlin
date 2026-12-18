@@ -27,6 +27,20 @@ public:
     }
 };
 
+#ifdef KONAN_RUST_RUNTIME
+// C++ owns va_list and its ABI-specific formatting. Rust supplies the same
+// tag names, timestamp origin and line framing to both runtime languages.
+static_assert(static_cast<int>(logging::Tag::kGC) == 2 && static_cast<int>(logging::Tag::kPause) == 5 &&
+              static_cast<int>(logging::Tag::kGCScheduler) == 10 && static_cast<int>(logging::Tag::kEnumSize) == 12);
+static_assert(static_cast<int>(logging::Level::kWarning) == 2 && static_cast<int>(logging::Level::kInfo) == 3 &&
+              static_cast<int>(logging::Level::kDebug) == 4);
+
+extern "C" void Kotlin_RustLog_init() noexcept;
+extern "C" void Kotlin_RustLog_message(
+        logging::Level level, const logging::Tag* tags, size_t count, const char* message, size_t size) noexcept;
+extern "C" size_t Kotlin_RustLog_prefix(
+        char* buffer, size_t capacity, logging::Level level, const logging::Tag* tags, size_t count, int threadId, int64_t nanos) noexcept;
+#else
 std_support::span<char> FormatLevel(std_support::span<char> buffer, logging::Level level) noexcept {
     return FormatToSpan(buffer, "[%s]", logging::internal::name(level));
 }
@@ -54,6 +68,7 @@ struct DefaultLogContext {
     StderrLogger logger;
     kotlin::steady_clock::time_point initialTimestamp = kotlin::steady_clock::now();
 };
+#endif
 
 } // namespace
 
@@ -69,12 +84,22 @@ std_support::span<char> logging::internal::FormatLogEntry(
         kotlin::nanoseconds timestamp,
         const char* format,
         std::va_list args) noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    if (buffer.size() < 2) {
+        if (!buffer.empty()) buffer.front() = '\0';
+        return buffer;
+    }
+    auto prefix = Kotlin_RustLog_prefix(
+            buffer.data(), buffer.size() - 2, level, tags.data(), tags.size(), threadId, timestamp.count().value);
+    auto subbuffer = buffer.subspan(prefix, buffer.size() - 1 - prefix);
+#else
     auto subbuffer = buffer.subspan(0, buffer.size() - 1);
     subbuffer = FormatLevel(subbuffer, level);
     subbuffer = FormatTags(subbuffer, tags);
     subbuffer = FormatThread(subbuffer, threadId);
     subbuffer = FormatTimestamp(subbuffer, timestamp);
     subbuffer = FormatToSpan(subbuffer, " ");
+#endif
     subbuffer = VFormatToSpan(subbuffer, format, args);
     buffer = buffer.subspan(subbuffer.data() - buffer.data());
     buffer = FormatToSpan(buffer, "\n");
@@ -97,6 +122,9 @@ void logging::internal::Log(
 }
 
 void logging::OnRuntimeInit() noexcept {
+#ifdef KONAN_RUST_RUNTIME
+    Kotlin_RustLog_init();
+#else
     if (internal::enabled(Level::kInfo, {Tag::kLogging})) {
         std::array<char, 1024> buf;
         std_support::span<char> span = buf;
@@ -115,6 +143,7 @@ void logging::OnRuntimeInit() noexcept {
         RuntimeAssert(printedFirstTag, "At least logging=info must be enabled and printed");
         Log(Level::kInfo, {logging::Tag::kLogging}, "Logging enabled for: %s", buf.data());
     }
+#endif
 }
 
 void logging::Log(Level level, std::initializer_list<logging::Tag> tags, const char* format, ...) noexcept {
@@ -126,11 +155,17 @@ void logging::Log(Level level, std::initializer_list<logging::Tag> tags, const c
 
 void logging::VLog(Level level, std::initializer_list<logging::Tag> tags, const char* format, std::va_list args) noexcept {
     CallsCheckerIgnoreGuard guard;
-
-    [[clang::no_destroy]] static DefaultLogContext ctx;
     RuntimeAssert(tags.size() > 0, "Cannot Log without tags");
     std_support::span<const logging::Tag> tagsSpan(std::data(tags), std::size(tags));
+#ifdef KONAN_RUST_RUNTIME
+    RuntimeAssert(internal::enabled(level, tagsSpan, compiler::runtimeLogs()), "Caller must ensure that the logging requested is enabled");
+    std::array<char, 1024> message;
+    auto rest = VFormatToSpan(message, format, args);
+    Kotlin_RustLog_message(level, tagsSpan.data(), tagsSpan.size(), message.data(), message.size() - rest.size());
+#else
+    [[clang::no_destroy]] static DefaultLogContext ctx;
     auto threadId = konan::currentThreadId();
     auto timestamp = kotlin::steady_clock::now();
     internal::Log(ctx.logger, level, tagsSpan, threadId, timestamp - ctx.initialTimestamp, format, args);
+#endif
 }

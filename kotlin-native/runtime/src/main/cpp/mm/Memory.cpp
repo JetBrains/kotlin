@@ -228,6 +228,18 @@ extern "C" RUNTIME_NOTHROW ObjHeader** LookupTLS(void** key, int index) {
     return threadData->tls().Lookup(key, index);
 }
 
+#ifdef KONAN_RUST_RUNTIME
+// The manual and aggressive schedulers and standalone thread registrations
+// without a Rust runtime still use the shared scheduler interface.
+extern "C" void Kotlin_rust_gc_legacyRequest(bool wait) noexcept {
+    auto& scheduler = mm::GlobalData::Instance().gcScheduler();
+    if (wait) {
+        scheduler.scheduleAndWaitFinalized();
+    } else {
+        scheduler.schedule();
+    }
+}
+#else
 extern "C" void Kotlin_native_internal_GC_collect(ObjHeader*) {
     mm::GlobalData::Instance().gcScheduler().scheduleAndWaitFinalized();
 }
@@ -235,6 +247,7 @@ extern "C" void Kotlin_native_internal_GC_collect(ObjHeader*) {
 extern "C" void Kotlin_native_internal_GC_schedule(ObjHeader*) {
     mm::GlobalData::Instance().gcScheduler().schedule();
 }
+#endif
 
 #ifdef KONAN_RUST_RUNTIME
 extern "C" bool Kotlin_rust_gc_dump(
@@ -265,6 +278,7 @@ extern "C" RUNTIME_NOTHROW bool Kotlin_native_runtime_Debugging_dumpMemoryWithOp
 #endif
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" void Kotlin_native_internal_GC_setTuneThreshold(ObjHeader*, KBoolean value) {
     mm::GlobalData::Instance().gcScheduler().config().autoTune = value;
 }
@@ -334,11 +348,13 @@ extern "C" KBoolean Kotlin_native_internal_GC_getPauseOnTargetHeapOverflow(ObjHe
 extern "C" void Kotlin_native_internal_GC_setPauseOnTargetHeapOverflow(ObjHeader*, KBoolean value) {
     mm::GlobalData::Instance().gcScheduler().config().setMutatorAssists(value);
 }
+#endif
 
 extern "C" KBoolean Kotlin_native_runtime_GC_MainThreadFinalizerProcessor_isAvailable(ObjHeader* gc) {
     return mm::GlobalData::Instance().allocator().mainThreadFinalizerProcessorAvailable();
 }
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" KLong Kotlin_native_runtime_GC_MainThreadFinalizerProcessor_getMaxTimeInTask(ObjHeader* gc) {
     KLong result;
     mm::GlobalData::Instance().allocator().configureMainThreadFinalizerProcessor([&](auto& config) noexcept -> void {
@@ -376,6 +392,8 @@ extern "C" void Kotlin_native_runtime_GC_MainThreadFinalizerProcessor_setBatchSi
     mm::GlobalData::Instance().allocator().configureMainThreadFinalizerProcessor(
             [=](auto& config) noexcept -> void { config.batchSize = value; });
 }
+
+#endif
 
 extern "C" RUNTIME_NOTHROW void PerformFullGC(MemoryState* memory) {
     mm::GlobalData::Instance().gcScheduler().scheduleAndWaitFinalized();

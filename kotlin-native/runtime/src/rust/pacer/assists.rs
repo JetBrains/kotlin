@@ -13,12 +13,10 @@ use crate::sync::{Condvar, Mutex};
 use core::sync::atomic::{AtomicI64, AtomicUsize, Ordering::*};
 
 extern "C" {
-    fn malloc(size: usize) -> *mut u8;
-    fn free(ptr: *mut u8);
     fn abort() -> !;
 }
 
-struct Assists {
+pub(super) struct Assists {
     requested: AtomicI64,
     completed: AtomicI64,
     lock: Mutex,
@@ -30,46 +28,42 @@ struct Assists {
     draining: AtomicUsize,
 }
 
-#[export_name = "Kotlin_RustAssists_Create"]
-unsafe extern "C" fn create() -> *mut Assists {
-    let owner = malloc(size_of::<Assists>()).cast::<Assists>();
-    if owner.is_null() {
-        abort();
+impl Assists {
+    pub(super) unsafe fn new() -> Self {
+        Self {
+            requested: AtomicI64::new(0),
+            completed: AtomicI64::new(0),
+            lock: Mutex::new(),
+            changed: Condvar::new(),
+            drained: Condvar::new(),
+            enrolled: AtomicUsize::new(0),
+            draining: AtomicUsize::new(0),
+        }
     }
-    owner.write(Assists {
-        requested: AtomicI64::new(0),
-        completed: AtomicI64::new(0),
-        lock: Mutex::new(),
-        changed: Condvar::new(),
-        drained: Condvar::new(),
-        enrolled: AtomicUsize::new(0),
-        draining: AtomicUsize::new(0),
-    });
-    (*owner).lock.init();
-    (*owner).changed.init();
-    (*owner).drained.init();
-    owner
+
+    // Initialize at the final address inside the pinned scheduler.
+    pub(super) unsafe fn init(&self) {
+        self.lock.init();
+        self.changed.init();
+        self.drained.init();
+    }
+
+    // The scheduler outlives all of its users, including the last collector.
+    pub(super) unsafe fn destroy(&self) {
+        if pending(self) != 0 {
+            Kotlin_Rust_deactivateSafePoints();
+        }
+        self.drained.destroy();
+        self.changed.destroy();
+        self.lock.destroy();
+    }
 }
 
-// The scheduler outlives all of its users, including the last collector.
-#[export_name = "Kotlin_RustAssists_Destroy"]
-unsafe extern "C" fn destroy(owner: *mut Assists) {
-    if pending(&*owner) != 0 {
-        Kotlin_Rust_deactivateSafePoints();
-    }
-    (*owner).drained.destroy();
-    (*owner).changed.destroy();
-    (*owner).lock.destroy();
-    free(owner.cast());
-}
-
-#[export_name = "Kotlin_RustAssists_Requested"]
-extern "C" fn requested(owner: &Assists) -> i64 {
+pub(super) fn requested(owner: &Assists) -> i64 {
     owner.requested.load(Acquire)
 }
 
-#[export_name = "Kotlin_RustAssists_Pending"]
-extern "C" fn pending(owner: &Assists) -> i64 {
+pub(super) fn pending(owner: &Assists) -> i64 {
     let epoch = requested(owner);
     if epoch > owner.completed.load(Acquire) {
         epoch
@@ -78,8 +72,7 @@ extern "C" fn pending(owner: &Assists) -> i64 {
     }
 }
 
-#[export_name = "Kotlin_RustAssists_Request"]
-extern "C" fn request(owner: &Assists, epoch: i64) {
+pub(super) fn request(owner: &Assists, epoch: i64) {
     let _guard = owner.lock.lock();
     let old = owner.requested.load(Relaxed);
     if epoch > old {
@@ -93,8 +86,7 @@ extern "C" fn request(owner: &Assists, epoch: i64) {
 
 // The caller has already entered native state. Completion may have won
 // before enrollment. In that case there is nothing to acknowledge.
-#[export_name = "Kotlin_RustAssists_Wait"]
-extern "C" fn wait(owner: &Assists, epoch: i64) {
+pub(super) fn wait(owner: &Assists, epoch: i64) {
     let guard = owner.lock.lock();
     let mut previous = owner.completed.load(Relaxed);
     while previous < epoch {
@@ -117,8 +109,7 @@ extern "C" fn wait(owner: &Assists, epoch: i64) {
 // The sole collector completes one epoch at a time. Wait for mutators to
 // acknowledge the release before the next collection may start. They do
 // not have to re-enter Kotlin first (an independent suspension may win).
-#[export_name = "Kotlin_RustAssists_Complete"]
-extern "C" fn complete(owner: &Assists, epoch: i64) {
+pub(super) fn complete(owner: &Assists, epoch: i64) {
     let guard = owner.lock.lock();
     let previous = owner.completed.load(Relaxed);
     if epoch <= previous {
@@ -145,6 +136,17 @@ mod tests {
     use super::*;
     use crate::safepoint::{tests::TEST_LOCK, Kotlin_Rust_safePointsActive};
     use std::{sync::Barrier, thread};
+
+    unsafe fn create() -> *mut Assists {
+        let state = std::boxed::Box::into_raw(std::boxed::Box::new(Assists::new()));
+        (*state).init();
+        state
+    }
+
+    unsafe fn destroy(state: *mut Assists) {
+        (*state).destroy();
+        drop(std::boxed::Box::from_raw(state));
+    }
 
     fn enrolled(owner: &Assists) -> usize {
         let _guard = owner.lock.lock();

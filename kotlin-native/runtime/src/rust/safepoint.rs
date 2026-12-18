@@ -9,6 +9,8 @@
 pub(crate) mod suspension;
 
 use core::ffi::c_void;
+#[cfg(not(test))]
+use core::sync::atomic::AtomicBool;
 use core::sync::atomic::{AtomicI32, AtomicUsize, Ordering::*};
 
 // Checked against ThreadState and its lock-free atomic storage in ThreadSuspension.cpp.
@@ -18,7 +20,18 @@ const _: () = assert!(size_of::<AtomicI32>() == 4 && align_of::<AtomicI32>() == 
 
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 
+#[cfg(not(test))]
+static CUSTOM_ACTION: AtomicBool = AtomicBool::new(false);
+
+#[cfg(not(test))]
+#[no_mangle]
+extern "C" fn Kotlin_Rust_customSafePoint(active: bool) {
+    CUSTOM_ACTION.store(active, SeqCst);
+}
+
 extern "C" {
+    #[cfg(not(test))]
+    static Kotlin_enableSafepointSignposts: i32;
     fn Kotlin_Rust_runSafePoint(thread: *mut c_void);
 }
 
@@ -39,26 +52,54 @@ pub(crate) extern "C" fn Kotlin_Rust_safePointsActive() -> bool {
 
 #[cold]
 #[inline(never)]
-unsafe extern "C" fn slow_path(thread: *mut c_void, sequential: bool) {
+unsafe extern "C" fn slow_path(thread: *mut c_void, _state: *const AtomicI32, sequential: bool) {
     // A native transition has already synchronized with the activating thread.
     // Only a relaxed loop poll needs the second load.
-    if sequential || Kotlin_Rust_safePointsActive() {
-        Kotlin_Rust_runSafePoint(thread);
+    if !sequential && !Kotlin_Rust_safePointsActive() {
+        return;
+    }
+
+    // Instrumentation and test actions own the entire interval, including
+    // scheduler assists. Keep the legacy handler for those cases and for
+    // standalone registrations without an attached Kotlin runtime.
+    #[cfg(not(test))]
+    if Kotlin_enableSafepointSignposts == 0
+        && !CUSTOM_ACTION.load(SeqCst)
+        && !crate::logging::enabled(crate::logging::INFO, &[crate::logging::PAUSE])
+    {
+        if let Some(scheduler) = crate::pacer::current() {
+            let state = if _state.is_null() {
+                crate::runtime::attached_state(thread)
+            } else {
+                _state
+            };
+            if let Some(state) = state.as_ref() {
+                crate::pacer::poll(scheduler, state);
+                suspension::suspend_if_requested(state);
+                return;
+            }
+        }
+    }
+    Kotlin_Rust_runSafePoint(thread);
+}
+
+#[inline(always)]
+unsafe fn poll(thread: *mut c_void, state: *const AtomicI32, sequential: bool) {
+    // Native -> runnable must observe any outstanding suspension request
+    // in the same total order as the thread state exchange. Ordinary loop
+    // polls can defer synchronization until they take the slow path.
+    if ACTIVE.load(if sequential { SeqCst } else { Relaxed }) != 0 {
+        slow_path(thread, state, sequential);
     }
 }
 
 #[no_mangle]
 pub(crate) unsafe extern "C" fn Kotlin_Rust_poll(thread: *mut c_void, sequential: bool) {
-    // Native -> runnable must observe any outstanding suspension request
-    // in the same total order as the thread state exchange. Ordinary loop
-    // polls can defer synchronization until they take the slow path.
-    if ACTIVE.load(if sequential { SeqCst } else { Relaxed }) != 0 {
-        slow_path(thread, sequential);
-    }
+    poll(thread, core::ptr::null(), sequential);
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_setThreadState(
+pub(crate) unsafe extern "C" fn Kotlin_Rust_setThreadState(
     state: *const AtomicI32,
     new_state: i32,
     thread: *mut c_void,
@@ -68,7 +109,7 @@ unsafe extern "C" fn Kotlin_Rust_setThreadState(
     // this poll sees its activation (or a subsequent release of the mutator).
     let old_state = (*state).swap(new_state, SeqCst);
     if old_state == NATIVE && new_state == RUNNABLE {
-        Kotlin_Rust_poll(thread, true);
+        poll(thread, state, true);
     }
     old_state
 }

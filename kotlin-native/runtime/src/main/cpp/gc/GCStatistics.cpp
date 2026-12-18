@@ -6,7 +6,6 @@
 #include "gc/GCStatistics.hpp"
 
 #include <cinttypes>
-#include <cstdarg>
 #include <limits>
 #include <optional>
 
@@ -429,17 +428,6 @@ void GCHandle::sweptExtraObjects(gc::SweepStats stats) noexcept {
 // Rust owns the live and completed records and the GCInfoBuilder entry point.
 // These adapters keep GCHandle usable by shared runtime code and native tests.
 // The Rust collector calls the same implementations directly.
-static_assert(static_cast<int>(logging::Tag::kGC) == 2 && static_cast<int>(logging::Tag::kEnumSize) == 12);
-static_assert(static_cast<int>(logging::Level::kWarning) == 2 && static_cast<int>(logging::Level::kInfo) == 3 &&
-              static_cast<int>(logging::Level::kDebug) == 4);
-
-extern "C" void Kotlin_RustStats_log(int32_t level, const char* format, ...) noexcept {
-    std::va_list args;
-    va_start(args, format);
-    logging::VLog(static_cast<logging::Level>(level), {kTagGC}, format, args);
-    va_end(args);
-}
-
 extern "C" void Kotlin_RustStats_check(const char* message, int64_t marked, int64_t kept) noexcept {
     RuntimeAssert(false, "%s (marked %" PRId64 ", kept %" PRId64 ")", message, marked, kept);
 }

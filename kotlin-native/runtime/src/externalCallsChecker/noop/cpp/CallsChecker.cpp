@@ -7,6 +7,10 @@
 
 using namespace kotlin;
 
+extern "C" ALWAYS_INLINE size_t* Kotlin_callsChecker_ignoreDepth() noexcept {
+    return nullptr;
+}
+
 CallsCheckerIgnoreGuard::CallsCheckerIgnoreGuard() noexcept = default;
 CallsCheckerIgnoreGuard::~CallsCheckerIgnoreGuard() = default;
 

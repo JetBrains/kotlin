@@ -27,36 +27,30 @@ struct RustThread {
     mm::ThreadData* thread;
     const std::atomic<ThreadState>* state;
     FrameOverlay* const* frame;
-    const mm::ThreadLocalStorage::Roots* tls;
+    mm::ThreadLocalStorage::Storage* tls;
     void* attachment;
     mm::ExternalRCRefRegistry::Chain* localRefs;
     mm::GlobalsRegistry::Pending* globals;
 };
 static_assert(sizeof(RustThread) == 7 * sizeof(void*));
-static_assert(sizeof(mm::ThreadLocalStorage::Roots) == 2 * sizeof(void*));
+
+struct RustThreadSeed {
+    alloc::Allocator::ThreadData::Mutator* mutator;
+    uintptr_t id;
+};
+static_assert(sizeof(RustThreadSeed) == 2 * sizeof(void*));
 // The pinned node follows the Rust allocation cache, dense table index and thread ID.
 static_assert(alignof(mm::ThreadRegistry::Node) <= alignof(size_t));
 
-extern "C" mm::ThreadRegistry::Node* Kotlin_Rust_registerThread(size_t nodeSize, uintptr_t threadId, void* heap) noexcept;
-extern "C" void Kotlin_Rust_unregisterThread(mm::ThreadRegistry::Node* node) noexcept;
+extern "C" void* Kotlin_Rust_prepareThread(size_t nodeSize, void* heap, RustThreadSeed* seed) noexcept;
+extern "C" void Kotlin_Rust_registerThread(mm::ThreadRegistry::Node* node, const RustThread* descriptor) noexcept;
+extern "C" void Kotlin_Rust_unregisterThread(
+        mm::ThreadRegistry::Node* node, const mm::ExternalRCRefRegistry::Chain* published) noexcept;
+extern "C" void Kotlin_Rust_reclaimThread(void* storage) noexcept;
 extern "C" void Kotlin_Rust_lockThreads() noexcept;
 extern "C" void Kotlin_Rust_unlockThreads() noexcept;
 extern "C" size_t Kotlin_Rust_threadCount() noexcept;
 extern "C" mm::ThreadData* Kotlin_Rust_threadAt(size_t index) noexcept;
-
-extern "C" void Kotlin_Rust_constructThread(
-        void* storage, uintptr_t threadId, alloc::Allocator::ThreadData::Mutator* mutator, RustThread* descriptor) noexcept {
-    auto* node = ::new (storage) mm::ThreadRegistry::Node(std::allocator<mm::ThreadData>{}, threadId, mutator);
-    auto* thread = node->Get();
-    *descriptor = {
-            thread, thread->suspensionData().stateAddress(), thread->shadowStack().currentFrameAddress(), thread->tls().roots(),
-            nullptr, thread->externalRCRefRegistry().localChain(), thread->globalsThreadQueue().pending()};
-}
-
-extern "C" void Kotlin_Rust_destroyThread(mm::ThreadRegistry::Node* node) noexcept {
-    node->Get()->allocator().detachMutator();
-    std::destroy_at(node);
-}
 
 void mm::ThreadRegistry::Mutex::lock() noexcept {
     if (registryBorrows++ == 0) Kotlin_Rust_lockThreads();
@@ -83,7 +77,16 @@ mm::ThreadRegistry& mm::ThreadRegistry::Instance() noexcept {
 mm::ThreadRegistry::Node* mm::ThreadRegistry::RegisterCurrentThread() noexcept {
 #ifdef KONAN_RUST_RUNTIME
     auto* heap = mm::GlobalData::Instance().allocator().rustHeap().heap;
-    auto* threadDataNode = Kotlin_Rust_registerThread(sizeof(Node), konan::currentThreadId(), heap);
+    RustThreadSeed seed;
+    auto* storage = Kotlin_Rust_prepareThread(sizeof(Node), heap, &seed);
+    // Shared modules (including the aggressive scheduler) require a real
+    // C++ Node and ThreadData. Start their lifetimes before publication.
+    auto* threadDataNode = ::new (storage) Node(std::allocator<ThreadData>{}, seed.id, seed.mutator);
+    auto* thread = threadDataNode->Get();
+    RustThread descriptor{
+            thread, thread->suspensionData().stateAddress(), thread->shadowStack().currentFrameAddress(), thread->tls().storage(),
+            nullptr, thread->externalRCRefRegistry().localChain(), thread->globalsThreadQueue().pending()};
+    Kotlin_Rust_registerThread(threadDataNode, &descriptor);
 #else
     auto lock = list_.LockForIter();
     auto* threadDataNode = list_.Emplace(konan::currentThreadId());
@@ -99,7 +102,13 @@ mm::ThreadRegistry::Node* mm::ThreadRegistry::RegisterCurrentThread() noexcept {
 void mm::ThreadRegistry::Unregister(Node* threadDataNode) noexcept {
     AssertThreadState(threadDataNode->Get(), ThreadState::kNative);
 #ifdef KONAN_RUST_RUNTIME
-    Kotlin_Rust_unregisterThread(threadDataNode);
+    auto* thread = threadDataNode->Get();
+    Kotlin_Rust_unregisterThread(threadDataNode, thread->externalRCRefRegistry().globalChain());
+    // Rust has handed off the embedded cache and emptied both queues. The
+    // remaining C++ destructors can run outside the registry critical section.
+    thread->allocator().detachMutator();
+    std::destroy_at(threadDataNode);
+    Kotlin_Rust_reclaimThread(threadDataNode);
 #else
     list_.Erase(threadDataNode);
 #endif

@@ -88,7 +88,8 @@ The collector waits once for each thread to become native. On reentry a
 mutator advertises runnable state and checks for a new request before it
 accesses Kotlin roots. Sleepers register and recheck the request so the
 collector can skip notification if no thread has parked. The spin budget
-trades some CPU time for lower wakeup latency on short pauses.
+trades some CPU time for lower wakeup latency on short pauses. Separate
+cache lines keep the activation count and the suspension flag independent.
 
 [Thread registration](gc/roots/threads.rs) allocates the mutator's page cache,
 its table index and the pinned runtime node together. A thread joins in native
@@ -96,8 +97,9 @@ state before it can enter Kotlin. The collector walks a dense table of 56-byte
 descriptors containing pointers to the state word, shadow stack, TLS span,
 cache and root queues. Detachment moves at most one descriptor and repairs
 the moved thread's index without touching its private cache. The registry
-lock covers page handoff and destruction, including the publication of pending
-roots. Detachment works from the supplied handle even after TLS teardown.
+lock covers page handoff and publication of pending roots. Destruction and
+deallocation run after unlocking. Detachment works from the supplied handle
+even after compiler TLS teardown.
 
 The collector holds this same lock from the first suspension handshake
 through root capture. In the usual concurrent path it also keeps the table
@@ -119,6 +121,31 @@ with a release compare-and-exchange. The marker and memory dumper acquire a
 head pointer and traverse immutable blocks. Slot contents can still change
 while marking, so the marker loads them atomically. No published block is
 freed before exclusive teardown.
+
+### Thread lifetime and platform services
+
+[Runtime startup](runtime.rs) installs one POSIX key with a destructor. The
+first thread initializes shared services. Each thread binds its runtime to
+the state word, thread descriptor and Kotlin TLS storage before registration.
+The destructor temporarily reinstalls a tagged pointer for reentry while
+preventing access to compiler TLS that may already have been destroyed.
+Explicit deinitialization clears the key and cancels that callback.
+
+[Thread-local storage](tls.rs) assigns offsets during the compiler's first
+initializer pass. Commit creates a single zeroed array of roots. A cached
+record and an open-addressed index resolve module keys. Teardown clears
+the roots before the thread enters native state and detaches.
+
+[Platform services](platform.rs) provide thread IDs, POSIX key management,
+logging output and clocks. Kotlin time marks, GC statistics and scheduler
+deadlines share a monotonic time base. Darwin uses `CLOCK_MONOTONIC_RAW`
+to match libc++ across sleep. Wall time uses `CLOCK_REALTIME`.
+
+[Logging](logging.rs) checks the compiler's tag levels before evaluating
+arguments or reading clocks. Enabled messages use a bounded stack buffer.
+GC and scheduler messages format integer fields directly. Existing C++
+callers format their variadic arguments locally and share the Rust prefix,
+timestamp and output code.
 
 ### Heap access and collection statistics
 
@@ -152,6 +179,15 @@ Under hard pressure, [mutator assists](pacer/assists.rs) park participating
 threads in native state. The collector waits only for enrolled threads to
 acknowledge completion. A waiter for a later epoch re-enrolls before unlocking.
 
+The adaptive scheduler reads the shared configuration and app state directly.
+The [Kotlin tuning API](pacer/config.rs) uses the same atomic fields in every
+scheduler mode. Only the process-wide collector registers their address.
+It issues tickets to the collector for allocation pressure, timer expiration,
+`GC.schedule()` and `GC.collect()`. A synchronous request enters native state
+while waiting for regular finalization, then polls on reentry. An inactive
+safepoint checks one atomic word. Active polls run assists and suspension in
+Rust unless instrumentation or a custom action needs the shared handler.
+
 The collector's idle wait doubles as the adaptive timer. The single global
 scheduler installs its timer before the collector starts polling and lives
 for the lifetime of the runtime. A long collection skips elapsed ticks.
@@ -168,6 +204,13 @@ batch, including its completion callback. Main-thread disposal uses the
 regular worker until the main run loop is available. After that, main work
 has its own budget, batch size and cooldown. A synchronous GC on the main
 thread never waits for its own run loop or for user cleaner jobs.
+
+On Apple platforms [run-loop callbacks](heap/finalizers/apple.rs) use Core
+Foundation directly. The first main source callback announces availability.
+A reusable timer enforces the cooldown between tasks. Nested callbacks enter
+native state before taking locks. Each batch runs in an autorelease pool
+that drains in native state. A worker whose loop is stopped by a destructor
+continues servicing requests until the scheduler commits to shutdown.
 
 ## Design
 
@@ -207,16 +250,16 @@ unresolved symbols to a final executable.
   memory operations.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
-and [gc/rust](../gc/rust) connect Rust to the shared runtime. C++ still maintains
-the current thread's TLS pointer and constructs and destroys the shared
-`ThreadData` members in place. It supplies the heap dump writer, clock,
-logging, compatibility handles for GC statistics and scheduler entry points.
-The collector borrows the heap and root registries once at startup and then
-runs marking, weak processing, sweeping and queue submission directly in Rust.
-C++ also provides Kotlin finalizer hooks, extra-cell destruction,
-Objective-C association release, autorelease pools, run-loop sources and timers.
-Other shared services include worker execution, exception handling, stack
-traces, Swift integration and some library functions.
+and [gc/rust](../gc/rust) connect Rust to the shared runtime. Shared modules
+still use a C++ current-thread pointer. The registry constructs and destroys
+the C++ `ThreadData` members in place to preserve their object lifetimes.
+The manual and aggressive schedulers and instrumented safepoints still use
+C++ adapters. The collector borrows the heap and root registries once at
+startup and runs marking, weak processing, sweeping and queue submission
+directly in Rust. Other shared services include crash handling, global memory
+initialization, the dump writer, GC statistics compatibility handles, Kotlin
+finalizer hooks, extra-cell destruction, Objective-C association release,
+worker execution, exception handling, stack traces and Swift integration.
 Keep the ABI assertions in [cpp/Memory.cpp](cpp/Memory.cpp) in sync with the Rust
 layouts and compiler-generated metadata.
 
@@ -255,6 +298,15 @@ runs it with debug assertions and external-call state checking. With
 at each of 1, 8 and 32 parked workers. `collect_p50_ns` measures wall time
 inside `GC.collect()`, including the wait for regular finalization.
 
+The [thread lifecycle test](../../tests/rust/ThreadLifecycle.kt) parks
+successive groups of workers with independent `@ThreadLocal` roots. Weak
+references verify survival across collections while parked and reclamation
+after termination. It runs in both optimized runtimes and checked Rust.
+With `--benchmark`, it also measures the time to start a worker, execute
+one job accessing a thread-local root and await the termination future.
+Each process discards 16 warmups and records 128 samples. The interval
+includes OS scheduling and can end before POSIX thread destruction.
+
 The [statistics test](../../tests/rust/GCStatistics.kt) runs four readers
 of `GC.lastGCInfo` during 64 collections. It checks epoch ordering, pause
 timestamps, mark and sweep counts, stable roots and cleanup. The default
@@ -270,8 +322,10 @@ Python 3 to enforce a timeout and count 32 dump headers in a temporary file.
 The [Apple finalizer probe](../../tests/rust/check-finalizers.sh) uses
 Xcode command line tools and cinterop on macOS. It checks Objective-C
 destruction before and after the main loop starts, with both settings of
-`objcDisposeWithRunLoop`. It sets the main-thread time budget to zero to
-check bounded progress, then pumps the loop until all objects are released.
+`objcDisposeWithRunLoop`, worker-only disposal and a checked debug build.
+A probe stops the worker loop during destruction to exercise recovery.
+The test also sets a zero time budget to check bounded progress and pumps
+the main loop until all objects are released.
 
 The [concurrent GC test](../../tests/rust/ConcurrentGC.kt) rotates cyclic
 objects through overlapping array copies and fields while three workers race

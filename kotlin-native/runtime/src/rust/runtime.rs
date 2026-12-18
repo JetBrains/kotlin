@@ -5,10 +5,11 @@
 
 //! Global and per-thread lifecycle, including the compiler's three initializer
 //! passes. Calls into the platform runtime are kept outside the atomic fast paths.
-use crate::{KRef, TypeInfo};
+use crate::safepoint::{self, NATIVE, RUNNABLE};
+use crate::{platform, tls, KRef, TypeInfo};
 use core::ffi::c_void;
 use core::ptr;
-use core::sync::atomic::{AtomicPtr, AtomicUsize, Ordering::*};
+use core::sync::atomic::{AtomicI32, AtomicPtr, AtomicUsize, Ordering::*};
 
 type Handle = *mut c_void;
 type Initializer = unsafe extern "C-unwind" fn();
@@ -23,6 +24,9 @@ struct InitNode {
 struct Runtime {
     memory: Handle,
     worker: Handle,
+    thread: Handle,
+    state: *const AtomicI32,
+    tls: *mut tls::Storage,
 }
 
 extern "C" {
@@ -31,18 +35,14 @@ extern "C" {
     fn abort() -> !;
     fn sched_yield() -> i32;
     fn SetKonanTerminateHandler();
-    fn Kotlin_Rust_runtimeSlot() -> *mut *mut Runtime;
-    fn Kotlin_Rust_onThreadExit(callback: unsafe extern "C" fn(*mut Runtime), arg: *mut Runtime);
-    fn Kotlin_Rust_initPlatform();
-    fn Kotlin_Rust_setRunnable(memory: Handle, runnable: bool, reentrant: bool);
+    fn Kotlin_Rust_initSharedRuntime();
+    #[cfg(target_vendor = "apple")]
+    fn Kotlin_ObjCExport_initialize();
     fn Kotlin_Rust_workerInit(memory: Handle) -> Handle;
     fn Kotlin_Rust_workerDeinit(worker: Handle) -> i32;
     fn Kotlin_Rust_workerCleanup(id: i32);
-    fn Kotlin_Rust_threadId() -> usize;
     fn InitMemory() -> Handle;
     fn DeinitMemory(memory: Handle);
-    fn CommitTLSStorage(memory: Handle);
-    fn ClearTLS(memory: Handle);
     fn Kotlin_mm_switchThreadStateNative();
     fn Kotlin_mm_switchThreadStateRunnable();
 }
@@ -88,69 +88,154 @@ unsafe extern "C" fn Kotlin_Rust_initGlobalRuntime() -> bool {
     {
         return false;
     }
-    Kotlin_Rust_initPlatform();
+    crate::logging::init();
+    Kotlin_Rust_initSharedRuntime();
+    #[cfg(target_vendor = "apple")]
+    Kotlin_ObjCExport_initialize();
     true
 }
 
+// During teardown the POSIX key has already been cleared. Reinstall a
+// tagged value for reentry while making the checker and DeinitMemory avoid
+// compiler TLS, which may have been destroyed before this callback ran.
+static CURRENT: platform::ThreadSlot = platform::ThreadSlot::new();
+const EXITING: usize = 1;
+
+#[inline]
+fn current() -> *mut Runtime {
+    CURRENT.get().map_addr(|a| a & !EXITING).cast()
+}
+
 #[no_mangle]
-unsafe extern "C" fn Kotlin_initRuntimeIfNeeded() {
-    let slot = Kotlin_Rust_runtimeSlot();
-    if (*slot).is_null() {
-        init_runtime(slot);
+extern "C" fn Kotlin_Rust_isThreadExiting() -> bool {
+    if !CURRENT.installed() {
+        return false;
+    }
+    let raw = CURRENT.get();
+    raw.is_null() || raw.addr() & EXITING != 0
+}
+
+// Called once before publishing the registry entry. Standalone registry
+// clients do not own a Runtime. The addresses stay pinned through DeinitMemory.
+#[cfg(not(test))]
+pub(crate) unsafe fn on_attach(thread: *mut u8, state: *const AtomicI32, tls: *mut tls::Storage) {
+    let runtime = current();
+    if !runtime.is_null() && (*runtime).memory.is_null() {
+        (*runtime).thread = thread.cast();
+        (*runtime).state = state;
+        (*runtime).tls = tls;
+    }
+}
+
+#[cfg(not(test))]
+#[inline]
+pub(crate) unsafe fn attached_state(thread: *mut c_void) -> *const AtomicI32 {
+    let runtime = current();
+    if runtime.is_null() || (!thread.is_null() && (*runtime).thread != thread) {
+        ptr::null()
+    } else {
+        (*runtime).state
+    }
+}
+
+#[inline]
+unsafe fn switch(runtime: *mut Runtime, state: i32) -> i32 {
+    safepoint::Kotlin_Rust_setThreadState((*runtime).state, state, (*runtime).thread)
+}
+
+// A nested run loop can deliver a callback while Kotlin is runnable. Enter
+// native state before locking, arming timers or pushing a pool. An unattached
+// main thread only needs a runtime when it actually drains Kotlin objects.
+#[cfg(all(target_vendor = "apple", not(test)))]
+pub(crate) unsafe fn run_loop_callback(action: impl FnOnce()) {
+    let runtime = current();
+    let runnable = !runtime.is_null()
+        && !(*runtime).state.is_null()
+        && (*(*runtime).state).load(Relaxed) == RUNNABLE;
+    if runnable {
+        switch(runtime, NATIVE);
+    }
+    action();
+    if runnable {
+        switch(runtime, RUNNABLE);
+    }
+}
+
+// Both the regular worker and run loop callbacks enter in native state.
+// Autorelease pool teardown can call back into Kotlin or spin a nested loop.
+#[cfg(not(test))]
+pub(crate) unsafe fn run_finalizers(action: impl FnOnce()) {
+    let runtime = current();
+    if runtime.is_null() {
+        abort();
+    }
+    platform::with_pool(|| {
+        switch(runtime, RUNNABLE);
+        action();
+        switch(runtime, NATIVE);
+    });
+}
+
+#[no_mangle]
+pub(crate) unsafe extern "C" fn Kotlin_initRuntimeIfNeeded() {
+    if CURRENT.get().is_null() {
+        init_runtime();
     }
 }
 
 #[cold]
 #[inline(never)]
-unsafe extern "C" fn init_runtime(slot: *mut *mut Runtime) {
+unsafe extern "C" fn init_runtime() {
     SetKonanTerminateHandler();
     let runtime = calloc(1, core::mem::size_of::<Runtime>()).cast::<Runtime>();
     if runtime.is_null() {
         abort();
     }
-    *slot = runtime;
+    CURRENT.set(runtime.cast(), thread_exit);
     let first = Kotlin_Rust_initGlobalRuntime();
     let memory = InitMemory();
     (*runtime).memory = memory;
-    Kotlin_Rust_setRunnable(memory, true, false);
+    if (*runtime).state.is_null() || switch(runtime, RUNNABLE) != NATIVE {
+        abort();
+    }
     (*runtime).worker = Kotlin_Rust_workerInit(memory);
 
     // Keep in sync with IrToBitcode.kt.
     run_initializers(0, memory);
-    CommitTLSStorage(memory);
+    if !tls::commit(&mut *(*runtime).tls) {
+        abort();
+    }
     if first {
         run_initializers(1, memory);
     }
     run_initializers(2, memory);
-    Kotlin_Rust_onThreadExit(thread_exit, runtime);
-    Kotlin_Rust_setRunnable(memory, false, false);
+    if switch(runtime, NATIVE) != RUNNABLE {
+        abort();
+    }
 }
 
 unsafe fn deinit(runtime: *mut Runtime) {
-    let memory = (*runtime).memory;
-    ClearTLS(memory);
-    Kotlin_Rust_setRunnable(memory, false, false);
+    if !tls::clear(&mut *(*runtime).tls) || switch(runtime, NATIVE) != RUNNABLE {
+        abort();
+    }
     let id = Kotlin_Rust_workerDeinit((*runtime).worker);
-    DeinitMemory(memory);
+    DeinitMemory((*runtime).memory);
     Kotlin_Rust_workerCleanup(id);
-    (*runtime).memory = ptr::null_mut();
-    *Kotlin_Rust_runtimeSlot() = ptr::null_mut();
+    // Explicit shutdown also removes the key, cancelling its destructor.
+    CURRENT.set(ptr::null_mut(), thread_exit);
+    free(runtime.cast());
 }
 
-unsafe extern "C" fn thread_exit(runtime: *mut Runtime) {
-    // Platform TLS can already have been reset. Use the callback argument
-    // and tolerate an explicit deinit from the launcher before thread exit.
-    if !(*runtime).memory.is_null() {
-        *Kotlin_Rust_runtimeSlot() = runtime;
-        Kotlin_Rust_setRunnable((*runtime).memory, true, true);
-        deinit(runtime);
-    }
-    free(runtime.cast());
+unsafe extern "C" fn thread_exit(raw: *mut u8) {
+    CURRENT.set(raw.map_addr(|a| a | EXITING), thread_exit);
+    let runtime = raw.cast::<Runtime>();
+    switch(runtime, RUNNABLE);
+    deinit(runtime);
 }
 
 #[no_mangle]
 unsafe extern "C" fn deinitRuntimeIfNeeded() {
-    let runtime = *Kotlin_Rust_runtimeSlot();
+    let runtime = current();
     if !runtime.is_null() {
         deinit(runtime);
     }
@@ -158,11 +243,13 @@ unsafe extern "C" fn deinitRuntimeIfNeeded() {
 
 #[no_mangle]
 unsafe extern "C" fn Kotlin_shutdownRuntime() {
-    let runtime = *Kotlin_Rust_runtimeSlot();
-    if runtime.is_null() || STATUS.swap(SHUTDOWN, AcqRel) != RUNNING {
+    let runtime = current();
+    if runtime.is_null()
+        || STATUS.swap(SHUTDOWN, AcqRel) != RUNNING
+        || switch(runtime, NATIVE) != RUNNABLE
+    {
         abort();
     }
-    Kotlin_Rust_setRunnable((*runtime).memory, false, false);
 }
 
 // File initialization state in generated code (RuntimePrivate.hpp). The high
@@ -173,8 +260,10 @@ const INITIALIZED: usize = 2;
 const FAILED: usize = 3;
 
 #[inline(never)]
-pub(crate) fn yield_thread() {
-    unsafe { sched_yield() };
+pub(crate) extern "C" fn yield_thread() {
+    // A contending scheduler may yield while runnable. Its ticket owner
+    // never waits for a collection while holding the reservation.
+    platform::without_checks(|| unsafe { sched_yield() });
 }
 
 #[cold]
@@ -210,7 +299,7 @@ unsafe extern "C-unwind" fn CallInitGlobalPossiblyLock(
     if current == INITIALIZED {
         return;
     }
-    let owner = (Kotlin_Rust_threadId() << 2) | INITIALIZING;
+    let owner = (platform::thread_id() << 2) | INITIALIZING;
     if current == UNINITIALIZED {
         match atomic.compare_exchange(UNINITIALIZED, owner, AcqRel, Acquire) {
             Ok(_) => {

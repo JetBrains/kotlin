@@ -8,40 +8,48 @@
 
 using namespace kotlin;
 
-#if KONAN_RUST_RUNTIME
-// Matches Index in rust/tls.rs. Rust owns and resizes the table.
-struct RustTLSIndex {
-    void* slots = nullptr;
-    size_t capacity = 0;
-    size_t len = 0;
-};
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_RustTLS_Add(mm::ThreadLocalStorage::Storage* storage, void* key, int size) noexcept;
+extern "C" bool Kotlin_RustTLS_Commit(mm::ThreadLocalStorage::Storage* storage) noexcept;
+extern "C" ObjHeader** Kotlin_RustTLS_Lookup(mm::ThreadLocalStorage::Storage* storage, void* key, int index) noexcept;
+extern "C" bool Kotlin_RustTLS_Clear(mm::ThreadLocalStorage::Storage* storage) noexcept;
+extern "C" void Kotlin_RustTLS_Release(mm::ThreadLocalStorage::Storage* storage) noexcept;
 
-extern "C" int Kotlin_RustTLS_Add(RustTLSIndex* index, void* key, int offset, int size) noexcept;
-extern "C" bool Kotlin_RustTLS_Lookup(const RustTLSIndex* index, void* key, int* offset, int* size) noexcept;
-extern "C" void Kotlin_RustTLS_Release(RustTLSIndex* index) noexcept;
-#endif
+mm::ThreadLocalStorage::ThreadLocalStorage() noexcept = default;
 
+mm::ThreadLocalStorage::~ThreadLocalStorage() noexcept {
+    // Normal thread exit has already cleared TLS in runnable state.
+    if (storage_.slots) Kotlin_RustTLS_Release(&storage_);
+}
+
+void mm::ThreadLocalStorage::AddRecord(Key key, int size) noexcept {
+    RuntimeLogDebug({kTagTLS}, "Add record key = %p, size = %d\n", key, size);
+    bool added = Kotlin_RustTLS_Add(&storage_, key, size);
+    RuntimeAssert(added, "Invalid TLS record, conflicting size or storage already committed");
+}
+
+void mm::ThreadLocalStorage::Commit() noexcept {
+    RuntimeLogDebug({kTagTLS}, "Committed");
+    bool committed = Kotlin_RustTLS_Commit(&storage_);
+    RuntimeAssert(committed, "Storage must be in the building state");
+}
+
+void mm::ThreadLocalStorage::Clear() noexcept {
+    RuntimeLogDebug({kTagTLS}, "Cleared");
+    bool cleared = Kotlin_RustTLS_Clear(&storage_);
+    RuntimeAssert(cleared, "Storage must be in the committed state");
+}
+
+ObjHeader** mm::ThreadLocalStorage::Lookup(Key key, int index) noexcept {
+    RuntimeLogDebug({kTagTLS}, "Lookup key = %p, index = %d", key, index);
+    auto* slot = Kotlin_RustTLS_Lookup(&storage_, key, index);
+    RuntimeAssert(slot, "Invalid TLS record, index or uncommitted storage");
+    return slot;
+}
+#else
 class mm::ThreadLocalStorage::Index {
 public:
     // Returns the previous size for a duplicate key, or -1 on insertion.
-#if KONAN_RUST_RUNTIME
-    int add(Key key, Entry entry) noexcept { return Kotlin_RustTLS_Add(&table_, key, entry.offset, entry.size); }
-
-    Entry lookup(Key key) const noexcept {
-        Entry entry{};
-        bool found = Kotlin_RustTLS_Lookup(&table_, key, &entry.offset, &entry.size);
-        RuntimeAssert(found, "Unknown TLS key");
-        return entry;
-    }
-
-    ~Index() noexcept { Kotlin_RustTLS_Release(&table_); }
-
-    // Use spare space in the original map so ThreadData keeps its shared ABI.
-    Roots roots_;
-
-private:
-    RustTLSIndex table_;
-#else
     int add(Key key, Entry entry) noexcept {
         auto [it, inserted] = map_.try_emplace(key, entry);
         return inserted ? -1 : it->second.size;
@@ -55,17 +63,10 @@ private:
 
 private:
     Map map_;
-#endif
 };
 
 mm::ThreadLocalStorage::ThreadLocalStorage() noexcept = default;
 mm::ThreadLocalStorage::~ThreadLocalStorage() noexcept = default;
-
-#if KONAN_RUST_RUNTIME
-const mm::ThreadLocalStorage::Roots* mm::ThreadLocalStorage::roots() const noexcept {
-    return &index_->roots_;
-}
-#endif
 
 void mm::ThreadLocalStorage::AddRecord(Key key, int size) noexcept {
     RuntimeAssert(state_ == State::kBuilding, "Storage must be in the building state");
@@ -83,9 +84,6 @@ void mm::ThreadLocalStorage::Commit() noexcept {
     RuntimeLogDebug({kTagTLS}, "Committed");
     RuntimeAssert(state_ == State::kBuilding, "Storage must be in the building state");
     storage_.resize(size_);
-#if KONAN_RUST_RUNTIME
-    index_->roots_ = {storage_.data(), storage_.size()};
-#endif
     state_ = State::kCommitted;
 }
 
@@ -93,9 +91,6 @@ void mm::ThreadLocalStorage::Clear() noexcept {
     RuntimeLogDebug({kTagTLS}, "Cleared");
     RuntimeAssert(state_ == State::kCommitted, "Storage must be in the committed state");
     // Just free the storage.
-#if KONAN_RUST_RUNTIME
-    index_->roots_ = {};
-#endif
     storage_.clear();
     state_ = State::kCleared;
 }
@@ -116,3 +111,4 @@ ObjHeader** mm::ThreadLocalStorage::Lookup(Entry entry, int index) noexcept {
     RuntimeAssert(index < entry.size, "Out of bounds TLS access");
     return &storage_[entry.offset + index];
 }
+#endif

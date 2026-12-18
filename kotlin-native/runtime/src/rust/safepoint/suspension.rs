@@ -21,6 +21,10 @@ const SPINS: usize = if cfg!(target_arch = "aarch64") {
     128
 };
 
+// Mutators spin on the reason while the collector is writing other GC
+// state. Give it a separate cache line, including on Apple Silicon, so a
+// registry update or polling-count change cannot invalidate those reads.
+#[repr(align(128))]
 struct Suspension {
     reason: AtomicPtr<u8>,
     sleepers: AtomicUsize,
@@ -137,9 +141,19 @@ pub(crate) fn wait_for_mutator(state: &AtomicI32) {
     }
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_Rust_resumeMutator(state: *const AtomicI32) {
-    SUSPENSION.reenter(&*state, park_for_suspension);
+#[export_name = "Kotlin_Rust_resumeMutator"]
+pub(crate) extern "C" fn resume_mutator(state: &AtomicI32) {
+    SUSPENSION.reenter(state, park_for_suspension);
+}
+
+// Rust collectors have no OnSuspendForGC work. Once the thread publishes
+// native state, its roots are stable until the full reentry handshake.
+#[inline]
+pub(crate) fn suspend_if_requested(state: &AtomicI32) {
+    if !SUSPENSION.reason.load(SeqCst).is_null() {
+        state.store(NATIVE, SeqCst);
+        resume_mutator(state);
+    }
 }
 
 #[cfg(test)]
@@ -174,6 +188,23 @@ mod tests {
         assert!(crate::safepoint::Kotlin_Rust_safePointsActive());
         Kotlin_Rust_deactivateSafePoints();
         assert!(!crate::safepoint::Kotlin_Rust_safePointsActive());
+    }
+
+    #[test]
+    fn adaptive_poll_publishes_native_until_the_pause_ends() {
+        let _guard = crate::safepoint::tests::TEST_LOCK.lock().unwrap();
+        let state = AtomicI32::new(RUNNABLE);
+        suspend_if_requested(&state);
+        assert_eq!(state.load(SeqCst), RUNNABLE);
+        assert!(try_request(c"Collection"));
+        thread::scope(|scope| {
+            let mutator = scope.spawn(|| suspend_if_requested(&state));
+            wait_for_mutator(&state);
+            assert!(!mutator.is_finished());
+            unsafe { resume_threads() };
+            mutator.join().unwrap();
+        });
+        assert_eq!(state.load(SeqCst), RUNNABLE);
     }
 
     #[test]

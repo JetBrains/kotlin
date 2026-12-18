@@ -17,6 +17,39 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+namespace kotlin::gcScheduler::internal {
+
+extern "C" uint64_t Kotlin_Rust_timerDelay(const RustPacerState*) noexcept;
+extern "C" int64_t Kotlin_Rust_assistsRequested(const RustPacerState*) noexcept;
+
+// The production scheduler uses the Rust clock and collector directly.
+// Only standalone scheduler tests need an injected clock and ticket source.
+template <typename Clock>
+class GCSchedulerDataAdaptive : public RustPacer {
+public:
+    GCSchedulerDataAdaptive(GCSchedulerConfig& config, std::function<int64_t()> schedule) noexcept :
+        RustPacer(config, this, nowUs, request), schedule_(std::move(schedule)) {}
+
+    uint64_t timerDelay() noexcept { return Kotlin_Rust_timerDelay(state()); }
+    GCSchedulerDataAdaptive& mutatorAssists() noexcept { return *this; }
+    int64_t assistsRequested(std::memory_order) noexcept { return Kotlin_Rust_assistsRequested(state()); }
+
+private:
+    static int64_t nowUs() noexcept {
+        return std::chrono::duration_cast<microseconds>(Clock::now().time_since_epoch()).count().value;
+    }
+
+    static int64_t request(void* context) noexcept {
+        return static_cast<GCSchedulerDataAdaptive*>(context)->schedule_();
+    }
+
+    std::function<int64_t()> schedule_;
+};
+
+} // namespace kotlin::gcScheduler::internal
+#endif
+
 namespace {
 
 class MutatorThread : private Pinned {

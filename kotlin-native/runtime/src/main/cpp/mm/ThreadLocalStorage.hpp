@@ -6,6 +6,7 @@
 #ifndef RUNTIME_MM_THREAD_LOCAL_STORAGE_H
 #define RUNTIME_MM_THREAD_LOCAL_STORAGE_H
 
+#include <cstddef>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -26,7 +27,12 @@ public:
 
     class Iterator {
     public:
-        explicit Iterator(std::vector<ObjHeader*>::iterator iterator) : iterator_(iterator) {}
+#ifdef KONAN_RUST_RUNTIME
+        using Cursor = ObjHeader**;
+#else
+        using Cursor = std::vector<ObjHeader*>::iterator;
+#endif
+        explicit Iterator(Cursor iterator) : iterator_(iterator) {}
 
         ObjHeader** operator*() noexcept { return &*iterator_; }
 
@@ -39,7 +45,7 @@ public:
         bool operator!=(const Iterator& rhs) const noexcept { return iterator_ != rhs.iterator_; }
 
     private:
-        std::vector<ObjHeader*>::iterator iterator_;
+        Cursor iterator_;
     };
 
     // Add TLS record. Can only be called before `Commit`.
@@ -51,15 +57,30 @@ public:
     // Lookup value in storage. Can only be called after `Commit`.
     ObjHeader** Lookup(Key key, int index) noexcept;
 
+#ifdef KONAN_RUST_RUNTIME
+    // Mirrors rust/tls.rs. The collector borrows the first two fields
+    // only while this thread is suspended. The owner mutates it via Rust.
+    struct Storage {
+        ObjHeader** data;
+        size_t len;
+        void* slots;
+        size_t capacity;
+        size_t records;
+        uintptr_t cachedKey;
+        int cachedOffset;
+        uint32_t cachedSizePlusOne;
+        int size;
+        uint32_t phase;
+    };
+    static_assert(sizeof(Storage) == 64 && alignof(Storage) == 8);
+    static_assert(offsetof(Storage, slots) == 16 && offsetof(Storage, cachedKey) == 40 && offsetof(Storage, phase) == 60);
+
+    Storage* storage() noexcept { return &storage_; }
+    Iterator begin() noexcept { return Iterator(storage_.data); }
+    Iterator end() noexcept { return Iterator(storage_.data + storage_.len); }
+#else
     Iterator begin() noexcept { return Iterator(storage_.begin()); }
     Iterator end() noexcept { return Iterator(storage_.end()); }
-#ifdef KONAN_RUST_RUNTIME
-    // The descriptor stays pinned even when Commit or Clear changes storage.
-    struct Roots {
-        ObjHeader** data = nullptr;
-        size_t size = 0;
-    };
-    const Roots* roots() const noexcept;
 #endif
 
 private:
@@ -74,17 +95,29 @@ private:
         int size;
     };
 
+    using Map = std::unordered_map<Key, Entry>;
+#ifdef KONAN_RUST_RUNTIME
+    // ThreadData offsets are shared with bitcode built for both runtimes.
+    struct LegacyLayout {
+        std::vector<ObjHeader*> storage;
+        Map index;
+        State state;
+        int size;
+        std::pair<Key, Entry> cache;
+    };
+    static_assert(sizeof(Storage) < sizeof(LegacyLayout) && alignof(Storage) == alignof(LegacyLayout));
+    Storage storage_{};
+    [[maybe_unused]] std::byte padding_[sizeof(LegacyLayout) - sizeof(Storage)];
+#else
     ObjHeader** Lookup(Entry entry, int index) noexcept;
 
     std::vector<ObjHeader*> storage_;
-    // ThreadData is also used by bitcode modules shared between runtimes.
-    // Keep the index in the original map's space regardless of implementation.
     class Index;
-    using Map = std::unordered_map<Key, Entry>;
     FlatPImpl<Index, sizeof(Map), alignof(Map)> index_;
     State state_ = State::kBuilding;
     int size_ = 0; // Only used in `State::kBuilding`
     std::pair<Key, Entry> lastKeyAndEntry_;
+#endif
 };
 
 } // namespace mm

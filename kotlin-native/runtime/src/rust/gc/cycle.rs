@@ -14,6 +14,7 @@ use super::{
 };
 use crate::external;
 use crate::heap::{self, finalizers, sweep};
+use crate::logging::{log, GC, INFO};
 use crate::runtime::yield_thread;
 use crate::safepoint::suspension;
 use crate::sync::{Condvar, Mutex, Thread};
@@ -23,6 +24,34 @@ use core::mem::MaybeUninit;
 use core::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicPtr, AtomicUsize, Ordering::*};
 
 const SHUTDOWN: i64 = -1;
+
+// Only GlobalData registers its collector. A mutator can schedule as soon
+// as GlobalData becomes visible, even before the worker starts running.
+static GLOBAL: AtomicPtr<Collector> = AtomicPtr::new(core::ptr::null_mut());
+
+#[no_mangle]
+extern "C" fn Kotlin_rust_gc_register(gc: *mut Collector) {
+    GLOBAL.store(gc, Release);
+}
+
+fn global() -> &'static Collector {
+    // GlobalData is never destroyed. Local collectors do not publish here.
+    unsafe { GLOBAL.load(Acquire).as_ref().unwrap_or_else(|| abort()) }
+}
+
+pub(crate) fn schedule() -> i64 {
+    Kotlin_rust_gc_schedule(global())
+}
+
+#[cfg(not(test))]
+pub(crate) fn wait_finalizers(epoch: i64) {
+    Kotlin_rust_gc_waitFinalized(global(), epoch);
+}
+
+#[cfg(not(test))]
+pub(crate) fn finalizers_done(epoch: i64) {
+    Kotlin_rust_gc_finalized(global(), epoch);
+}
 
 // A request belongs to the single collector. Completion has independent
 // waiters for sweep and finalization. Most automatic cycles have neither.
@@ -49,7 +78,6 @@ struct Collector {
 struct Runtime {
     heap: *const heap::Heap,
     finalizers: *const finalizers::Finalizers,
-    main_available: *const AtomicBool,
     globals: *const AtomicPtr<roots::Block>,
     head: *mut u8,
     tail: *mut u8,
@@ -59,8 +87,8 @@ struct Runtime {
 }
 
 const _: () = {
-    assert!(size_of::<Runtime>() == 72);
-    assert!(core::mem::offset_of!(Runtime, dispose_on_main) == 64);
+    assert!(size_of::<Runtime>() == 64);
+    assert!(core::mem::offset_of!(Runtime, dispose_on_main) == 56);
 };
 
 extern "C" {
@@ -68,8 +96,7 @@ extern "C" {
     fn free(ptr: *mut u8);
     fn abort() -> !;
     fn Kotlin_rust_gc_waitInitialized(allocator: *mut u8, context: *mut u8);
-    fn Kotlin_rust_gc_onStart(scheduler: *mut u8);
-    fn Kotlin_rust_gc_onFinish(scheduler: *mut u8, epoch: i64, kept_bytes: usize);
+    fn Kotlin_rust_gc_legacyFinish(scheduler: *mut u8, epoch: i64, kept_bytes: usize);
 }
 
 impl Event {
@@ -171,14 +198,26 @@ unsafe extern "C" fn run(context: *mut u8) {
     let mut runtime = MaybeUninit::<Runtime>::uninit();
     Kotlin_rust_gc_waitInitialized(gc.allocator, runtime.as_mut_ptr().cast());
     let runtime = runtime.assume_init();
+    if concurrent::concurrent() {
+        log!(INFO, [GC], "Initializing Rust concurrent GC.");
+    } else {
+        log!(INFO, [GC], "Initializing Rust stop-the-world GC.");
+    }
+    let adaptive = if core::ptr::eq(GLOBAL.load(Acquire), gc) {
+        crate::pacer::current()
+    } else {
+        None
+    };
     let mut next = 1;
     loop {
-        let request = gc.requests.wait(next, crate::pacer::next_timeout_us);
+        let request = gc
+            .requests
+            .wait(next, || adaptive.map(crate::pacer::Adaptive::poll_timer));
         if request == SHUTDOWN {
             return;
         }
         let epoch = (request >> 1) + 1;
-        collect(gc, &runtime, epoch);
+        collect(gc, &runtime, adaptive, epoch);
         next = epoch * 2 + 1;
     }
 }
@@ -212,7 +251,9 @@ unsafe extern "C" fn Kotlin_rust_gc_create(
 extern "C" fn Kotlin_rust_gc_schedule(gc: &Collector) -> i64 {
     let (epoch, notify) = request(&gc.requests.value);
     if notify {
-        gc.requests.notify(false);
+        // A runnable mutator may briefly take the event lock to wake
+        // the worker. The worker releases that lock before collecting.
+        crate::platform::without_checks(|| gc.requests.notify(false));
     }
     epoch
 }
@@ -325,7 +366,12 @@ unsafe fn resume(epoch: i64, pause: Pause) {
     pause.resumed(epoch);
 }
 
-unsafe fn collect(gc: &Collector, runtime: &Runtime, epoch: i64) {
+unsafe fn collect(
+    gc: &Collector,
+    runtime: &Runtime,
+    adaptive: Option<&crate::pacer::Adaptive>,
+    epoch: i64,
+) {
     // A memory dump uses the same guard. Hold it until the detached pages
     // are swept and the finalizer queues are owned by the scheduler.
     let _guard = super::lock::acquire();
@@ -335,7 +381,9 @@ unsafe fn collect(gc: &Collector, runtime: &Runtime, epoch: i64) {
     let mut snapshot = ThreadRoots::new();
     // Reset the collector's deadline while mutators are running. Commit the
     // epoch only after suspension so earlier requests still coalesce.
-    Kotlin_rust_gc_onStart(gc.scheduler);
+    if let Some(scheduler) = adaptive {
+        scheduler.restart();
+    }
     request_suspension(epoch, Pause::First, c"GC stop the world: mark");
     roots::wait_and_capture(&mut snapshot, epoch, &*runtime.storage, || {
         Pause::First.suspended(epoch);
@@ -410,7 +458,12 @@ unsafe fn collect(gc: &Collector, runtime: &Runtime, epoch: i64) {
     stats::swept(epoch, true, extra.kept, extra.bytes, extra.swept, 0);
     stage.sweep(epoch, true, extra.kept, extra.bytes, extra.swept);
     // The scheduler needs live bytes, whereas GCInfo reports reserved bytes.
-    Kotlin_rust_gc_onFinish(gc.scheduler, epoch, objects.bytes + extra.bytes);
+    let live = objects.bytes + extra.bytes;
+    if let Some(scheduler) = adaptive {
+        scheduler.finish(epoch, live);
+    } else {
+        Kotlin_rust_gc_legacyFinish(gc.scheduler, epoch, live);
+    }
     if !concurrent {
         resume(epoch, Pause::First);
     }
@@ -418,11 +471,7 @@ unsafe fn collect(gc: &Collector, runtime: &Runtime, epoch: i64) {
     gc.finished.advance(epoch);
     let queues = objects.into_queues();
     stats::finalizers_scheduled(epoch, queues.count());
-    let main = runtime
-        .main_available
-        .as_ref()
-        .is_some_and(|flag| flag.load(Acquire));
-    finalizers::schedule(&*runtime.finalizers, queues, epoch, main, |done| {
+    finalizers::schedule(&*runtime.finalizers, queues, epoch, |done| {
         Kotlin_rust_gc_finalized(gc, done);
     });
 }

@@ -72,7 +72,9 @@ public:
     void stopFinalizerThreadIfRunning() noexcept;
     bool finalizersThreadIsRunning() noexcept;
 
+#ifndef KONAN_RUST_RUNTIME
     void configureMainThreadFinalizerProcessor(std::function<void(alloc::RunLoopFinalizerProcessorConfig&)> f) noexcept;
+#endif
     bool mainThreadFinalizerProcessorAvailable() noexcept;
 
 #ifdef KONAN_RUST_RUNTIME
@@ -81,7 +83,6 @@ public:
     struct RustHeap {
         void* heap;
         void* finalizers;
-        const std::atomic<bool>* mainAvailable;
     };
     RustHeap rustHeap() noexcept;
 #else

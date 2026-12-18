@@ -179,6 +179,12 @@ extern "C" RUNTIME_NOTHROW RUNTIME_EXPORT void Kotlin_callsChecker_init(const vo
     knownFunctionChecker().insert({knownFunctions, static_cast<size_t>(knownFunctionsCount)});
 }
 
+// Rust shares the nesting depth of CallsCheckerIgnoreGuard. The address
+// is valid only on the current thread and is never retained past a scope.
+extern "C" ALWAYS_INLINE size_t* Kotlin_callsChecker_ignoreDepth() noexcept {
+    return &ignoreGuardsCount;
+}
+
 ALWAYS_INLINE CallsCheckerIgnoreGuard::CallsCheckerIgnoreGuard() noexcept {
     ++ignoreGuardsCount;
 }

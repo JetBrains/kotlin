@@ -8,10 +8,11 @@
 #include "AllocationSize.hpp"
 #include "ExtraObjectCell.hpp"
 #include "alloc/HeapObject.hpp"
-#include "alloc/RunLoopFinalizerProcessor.hpp"
 #include "mm/GlobalData.hpp"
 #include "mm/ThreadState.hpp"
-#include "objc_support/AutoreleasePool.hpp"
+#if KONAN_HAS_FOUNDATION_FRAMEWORK
+#include <CoreFoundation/CFRunLoop.h>
+#endif
 
 using namespace kotlin;
 
@@ -22,66 +23,21 @@ using Array = alloc::HeapArray<gc::GC::ObjectData>;
 using Extra = mm::ExtraObjectData;
 using ExtraCell = alloc::ExtraObjectCell;
 
-// The scheduler, queue links and thread belong to Rust. The platform supplies
-// the Kotlin execution context for a whole batch and Apple run loop handles.
+// Sources, timers and autorelease pools are managed by Rust. Check the
+// version-zero Core Foundation contexts against the target SDK.
+#if KONAN_HAS_FOUNDATION_FRAMEWORK
+static_assert(sizeof(CFRunLoopSourceContext) == 80 && offsetof(CFRunLoopSourceContext, perform) == 72);
+static_assert(sizeof(CFRunLoopTimerContext) == 40 && offsetof(CFRunLoopTimerContext, info) == 8);
+#endif
+
 struct Finalizers;
-struct FinalizerPlatform;
-struct Queue;
-extern "C" Finalizers* Kotlin_RustFinalizers_Create(FinalizerPlatform*, bool runLoop) noexcept;
+extern "C" Finalizers* Kotlin_RustFinalizers_Create(bool onMain, bool runLoop) noexcept;
 extern "C" void Kotlin_RustFinalizers_Destroy(Finalizers*) noexcept;
 extern "C" void Kotlin_RustFinalizers_Start(Finalizers*) noexcept;
 extern "C" void Kotlin_RustFinalizers_Stop(Finalizers*) noexcept;
 extern "C" void Kotlin_RustFinalizers_Clear(Finalizers*) noexcept;
 extern "C" bool Kotlin_RustFinalizers_Running(Finalizers*) noexcept;
-extern "C" void Kotlin_RustFinalizers_Drain(Queue*, uint64_t limit, bool main) noexcept;
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-extern "C" void Kotlin_RustFinalizers_Ready(Finalizers*) noexcept;
-extern "C" bool Kotlin_RustFinalizers_Work(Finalizers*) noexcept;
-extern "C" int64_t Kotlin_RustFinalizers_Main(Finalizers*, int64_t budget, int64_t cooldown, uint64_t batch) noexcept;
-#endif
-
-struct FinalizerPlatform : private Pinned {
-    FinalizerPlatform() noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-        if (compiler::objcDisposeOnMain()) {
-            // Like GlobalData, the main run loop subscription lasts until process exit.
-            CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopDefaultMode, ^{
-                [[clang::no_destroy]] static auto sourceSubscription = mainSource.attachToCurrentRunLoop();
-                [[clang::no_destroy]] static auto timerSubscription = timer.attachToCurrentRunLoop();
-                available.store(true, std::memory_order_release);
-            });
-        }
-#endif
-    }
-
-    ~FinalizerPlatform() { Kotlin_RustFinalizers_Destroy(ctx); }
-
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    Finalizers* const ctx = Kotlin_RustFinalizers_Create(this, compiler::objcDisposeWithRunLoop());
-    CFRunLoopRef workerLoop = nullptr;
-    objc_support::RunLoopSource workerSource{[this]() noexcept {
-        if (!Kotlin_RustFinalizers_Work(ctx)) CFRunLoopStop(workerLoop);
-    }};
-
-    std::atomic<bool> available = false;
-    std::mutex configMutex;
-    alloc::RunLoopFinalizerProcessorConfig config;
-    objc_support::RunLoopSource mainSource{[this]() noexcept {
-        auto settings = [this]() noexcept {
-            std::lock_guard guard(configMutex);
-            return config;
-        }();
-        auto delay = Kotlin_RustFinalizers_Main(
-                ctx, settings.maxTimeInTask.count(), settings.minTimeBetweenTasks.count(), settings.batchSize);
-        if (delay >= 0) timer.setNextFiring(std::chrono::nanoseconds(delay));
-    }};
-    static constexpr auto kDistantFuture = std::chrono::hours(100 * 365 * 24);
-    objc_support::RunLoopTimer timer{
-            [this]() noexcept { mainSource.signal(); }, kDistantFuture, objc_support::cf_clock::now() + kDistantFuture};
-#else
-    Finalizers* const ctx = Kotlin_RustFinalizers_Create(this, false);
-#endif
-};
+extern "C" bool Kotlin_RustFinalizers_Available(const Finalizers*) noexcept;
 
 // Opaque handles to the allocator in rust/heap.rs. The C++ side constructs
 // Kotlin objects and supplies the runtime callbacks.
@@ -120,49 +76,6 @@ extern "C" void Kotlin_Rust_releaseAssociated(Extra* extra) noexcept {
     extra->ReleaseAssociatedObject();
 }
 
-extern "C" void Kotlin_RustFinalizers_EpochDone(int64_t epoch) noexcept {
-    mm::GlobalData::Instance().gc().onEpochFinalized(epoch);
-}
-
-extern "C" void Kotlin_RustFinalizers_Batch(Queue* queue, uint64_t limit, bool main) noexcept {
-    objc_support::AutoreleasePool pool;
-    if (main) {
-        CalledFromNativeGuard guard;
-        Kotlin_RustFinalizers_Drain(queue, limit, true);
-    } else {
-        ThreadStateGuard guard(ThreadState::kRunnable);
-        Kotlin_RustFinalizers_Drain(queue, limit, false);
-    }
-}
-
-extern "C" void Kotlin_RustFinalizers_RunLoop(FinalizerPlatform* platform) noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    objc_support::AutoreleasePool pool;
-    auto subscription = platform->workerSource.attachToCurrentRunLoop();
-    // Published through the scheduler mutex and cleared after the last signal.
-    platform->workerLoop = CFRunLoopGetCurrent();
-    Kotlin_RustFinalizers_Ready(platform->ctx);
-    CFRunLoopRun();
-    platform->workerLoop = nullptr;
-#else
-    RuntimeAssert(false, "Run loop unavailable");
-#endif
-}
-
-extern "C" void Kotlin_RustFinalizers_Signal(FinalizerPlatform* platform, bool main) noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    if (main) {
-        platform->mainSource.signal();
-        CFRunLoopWakeUp(CFRunLoopGetMain());
-    } else {
-        platform->workerSource.signal();
-        CFRunLoopWakeUp(platform->workerLoop);
-    }
-#else
-    RuntimeAssert(false, "Run loop unavailable");
-#endif
-}
-
 class alloc::Allocator::Impl : private Pinned {
 public:
     Impl() noexcept {
@@ -172,7 +85,13 @@ public:
     // Keep storage alive until the finalizer processor has joined its thread.
     const std::unique_ptr<Heap, decltype(&Kotlin_RustHeap_Destroy)> heap{
             Kotlin_RustHeap_Create(OnMemoryAllocation), Kotlin_RustHeap_Destroy};
-    FinalizerPlatform finalizers;
+    const std::unique_ptr<Finalizers, decltype(&Kotlin_RustFinalizers_Destroy)> finalizers{
+#if KONAN_HAS_FOUNDATION_FRAMEWORK
+            Kotlin_RustFinalizers_Create(compiler::objcDisposeOnMain(), compiler::objcDisposeWithRunLoop()),
+#else
+            Kotlin_RustFinalizers_Create(false, false),
+#endif
+            Kotlin_RustFinalizers_Destroy};
 };
 
 static_assert(sizeof(alloc::Allocator::ThreadData) == sizeof(void*));
@@ -239,7 +158,7 @@ void alloc::Allocator::prepareForGC() noexcept {
 
 void alloc::Allocator::clearForTests() noexcept {
     stopFinalizerThreadIfRunning();
-    Kotlin_RustFinalizers_Clear(impl_->finalizers.ctx);
+    Kotlin_RustFinalizers_Clear(impl_->finalizers.get());
     Kotlin_RustHeap_Clear(impl_->heap.get());
 }
 
@@ -257,41 +176,24 @@ void alloc::Allocator::TraverseAllocatedExtraObjects(std::function<void(mm::Extr
 
 void alloc::Allocator::startFinalizerThreadIfNeeded() noexcept {
     NativeOrUnregisteredThreadGuard guard(true);
-    Kotlin_RustFinalizers_Start(impl_->finalizers.ctx);
+    Kotlin_RustFinalizers_Start(impl_->finalizers.get());
 }
 
 void alloc::Allocator::stopFinalizerThreadIfRunning() noexcept {
     NativeOrUnregisteredThreadGuard guard(true);
-    Kotlin_RustFinalizers_Stop(impl_->finalizers.ctx);
+    Kotlin_RustFinalizers_Stop(impl_->finalizers.get());
 }
 
 bool alloc::Allocator::finalizersThreadIsRunning() noexcept {
-    return Kotlin_RustFinalizers_Running(impl_->finalizers.ctx);
-}
-
-void alloc::Allocator::configureMainThreadFinalizerProcessor(std::function<void(alloc::RunLoopFinalizerProcessorConfig&)> f) noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    std::lock_guard guard(impl_->finalizers.configMutex);
-    f(impl_->finalizers.config);
-#else
-    RuntimeAssert(false, "Main thread finalizer processor unavailable");
-#endif
+    return Kotlin_RustFinalizers_Running(impl_->finalizers.get());
 }
 
 bool alloc::Allocator::mainThreadFinalizerProcessorAvailable() noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    return impl_->finalizers.available.load(std::memory_order_acquire);
-#else
-    return false;
-#endif
+    return Kotlin_RustFinalizers_Available(impl_->finalizers.get());
 }
 
 alloc::Allocator::RustHeap alloc::Allocator::rustHeap() noexcept {
-#if KONAN_HAS_FOUNDATION_FRAMEWORK
-    return {impl_->heap.get(), impl_->finalizers.ctx, &impl_->finalizers.available};
-#else
-    return {impl_->heap.get(), impl_->finalizers.ctx, nullptr};
-#endif
+    return {impl_->heap.get(), impl_->finalizers.get()};
 }
 
 void alloc::initObjectPool() noexcept {}

@@ -9,7 +9,7 @@
 //! Concurrent collectors share that same word with mutator deletion barriers.
 
 mod concurrent;
-mod cycle;
+pub(crate) mod cycle;
 mod lock;
 mod roots;
 pub(crate) mod stats;
@@ -296,6 +296,30 @@ mod tests {
         assert!(!shared.link.is_null());
         assert!(!stack_child.link.is_null());
         assert!(!tls_child.link.is_null());
+    }
+
+    #[test]
+    fn tagged_roots_are_traced_before_resumption_even_in_a_large_frame() {
+        let mut info = type_info(32, &[8]);
+        let ty = header(&mut info);
+        let mut child = Node::new(ty);
+        let mut heap = Node::new(ty);
+        let mut stack = Node::new(ty.map_addr(|addr| addr | 3));
+        stack.first = child.object();
+        let mut slots = [heap.object(); roots::CAPACITY + 2];
+        slots[1] = stack.object();
+        slots[roots::CAPACITY + 1] = stack.object();
+        let mut snapshot = ThreadRoots::new();
+        unsafe {
+            let counts = scan_thread(&mut snapshot, ptr::null(), slots.as_ptr(), slots.len());
+            assert_eq!(counts.tls, slots.len() as u64);
+            assert!(!child.link.is_null());
+            assert!(heap.link.is_null());
+            // Only the heap root may remain deferred across resumption.
+            stack.first = ptr::null_mut();
+            assert_eq!(MarkStack::new(snapshot.enqueue()).drain(), 2);
+            assert!(stack.link.is_null());
+        }
     }
 
     #[test]

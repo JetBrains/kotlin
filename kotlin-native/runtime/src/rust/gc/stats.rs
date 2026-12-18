@@ -9,6 +9,7 @@
 //! without taking a lock or changing thread state. Kotlin callbacks and logging
 //! always happen after the transaction, since both may reenter the runtime.
 
+use crate::logging::{self, DEBUG, GC, INFO, WARNING};
 use core::hint::spin_loop;
 use core::sync::atomic::{fence, AtomicI64, AtomicU64, Ordering::*};
 
@@ -17,45 +18,23 @@ use crate::KRef;
 #[cfg(not(test))]
 use core::ffi::c_char;
 
-const WARNING: i32 = 2;
-const INFO: i32 = 3;
-const DEBUG: i32 = 4;
 const ABSENT: i64 = -1;
 
 #[cfg(not(test))]
 extern "C" {
-    static Kotlin_runtimeLogsEnabled: i32;
-    static Kotlin_runtimeLogs: [i32; 12];
-    fn Kotlin_system_getSteadyTimeNanos() -> i64;
-    fn Kotlin_RustStats_log(level: i32, format: *const c_char, ...);
     fn Kotlin_RustStats_check(message: *const c_char, marked: i64, kept: i64);
 }
 
 #[inline]
-fn enabled(level: i32) -> bool {
-    #[cfg(not(test))]
-    unsafe {
-        // CompilerConstants and Logging.hpp. When logging is disabled the
-        // linker can discard the clock queries and all formatting code.
-        Kotlin_runtimeLogsEnabled != 0 && Kotlin_runtimeLogs[2] >= level
-    }
-    #[cfg(test)]
-    {
-        let _ = level;
-        false
-    }
-}
-
-#[inline]
 pub(crate) fn debug_enabled() -> bool {
-    enabled(DEBUG)
+    logging::enabled(DEBUG, &[GC])
 }
 
 #[inline]
 fn now() -> i64 {
     #[cfg(not(test))]
-    unsafe {
-        Kotlin_system_getSteadyTimeNanos()
+    {
+        crate::platform::now_ns()
     }
     #[cfg(test)]
     {
@@ -66,14 +45,7 @@ fn now() -> i64 {
 
 macro_rules! log {
     ($level:expr, $epoch:expr, $format:literal $(, $arg:expr)* $(,)?) => {
-        if enabled($level) {
-            #[cfg(not(test))]
-            unsafe {
-                Kotlin_RustStats_log($level, concat!("Epoch #%lld: ", $format, "\0").as_ptr().cast(), $epoch as i64 $(, $arg as i64)*);
-            }
-            #[cfg(test)]
-            let _ = ($epoch, $($arg,)*);
-        }
+        logging::log!($level, [GC], concat!("Epoch #%lld: ", $format), $epoch $(, $arg)*)
     };
 }
 
@@ -491,7 +463,7 @@ pub(crate) extern "C" fn finish(epoch: i64, heap_bytes: usize) {
         if record.marked != ABSENT && record.kept != ABSENT && record.marked != record.kept {
             invalid(c"Mismatch in statistics", record.marked, record.kept);
         }
-        if enabled(INFO) {
+        if logging::enabled(INFO, &[GC]) {
             record.report();
         }
     }

@@ -38,13 +38,25 @@ private fun checkCounts(main: Int, worker: Int) {
     }
 }
 
-fun main() {
+fun main(args: Array<String>) {
     // Before the main loop starts, even objects created on main need a
     // working fallback. A synchronous collection must complete here.
     check(!GC.MainThreadFinalizerProcessor.available)
-    createObjects(32)
-    repeat(4) { GC.collect() }
-    checkCounts(main = 0, worker = 32)
+    repeat(2) { batch ->
+        createObjects(16)
+        repeat(4) { GC.collect() }
+        checkCounts(main = 0, worker = (batch + 1) * 16)
+    }
+
+    if ("--worker-only" in args) {
+        repeat(8) { pumpMainLoop() }
+        check(!GC.MainThreadFinalizerProcessor.available)
+        createObjects(64)
+        repeat(4) { GC.collect() }
+        checkCounts(main = 0, worker = 96)
+        println("OK")
+        return
+    }
 
     val start = TimeSource.Monotonic.markNow()
     while (!GC.MainThreadFinalizerProcessor.available) {
@@ -54,6 +66,9 @@ fun main() {
     GC.MainThreadFinalizerProcessor.maxTimeInTask = Duration.ZERO
     GC.MainThreadFinalizerProcessor.minTimeBetweenTasks = 100.microseconds
     GC.MainThreadFinalizerProcessor.batchSize = 3uL
+    check(GC.MainThreadFinalizerProcessor.maxTimeInTask == Duration.ZERO)
+    check(GC.MainThreadFinalizerProcessor.minTimeBetweenTasks == 100.microseconds)
+    check(GC.MainThreadFinalizerProcessor.batchSize == 3uL)
 
     // Main-thread work can accumulate across epochs without blocking GC.
     repeat(32) {

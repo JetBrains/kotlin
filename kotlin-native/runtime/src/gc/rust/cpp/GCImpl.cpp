@@ -9,7 +9,6 @@
 #include <pthread.h>
 #include <time.h>
 
-#include "CallsChecker.hpp"
 #include "alloc/Allocator.hpp"
 #include "gc/GCStatistics.hpp"
 #include "mm/GlobalData.hpp"
@@ -30,8 +29,29 @@ static_assert(ETIMEDOUT == 110 && CLOCK_MONOTONIC == 1);
 static_assert(sizeof(pthread_condattr_t) <= 8 && alignof(pthread_condattr_t) <= 8);
 #endif
 
+using gcScheduler::GCSchedulerConfig;
+// The Kotlin API and all schedulers share these fields via pacer/config.rs.
+static_assert(sizeof(GCSchedulerConfig) == 64 && alignof(GCSchedulerConfig) == 8);
+static_assert(offsetof(GCSchedulerConfig, autoTune) == 0);
+static_assert(offsetof(GCSchedulerConfig, regularGcIntervalMicroseconds) == 8);
+static_assert(offsetof(GCSchedulerConfig, targetHeapBytes) == 16);
+static_assert(offsetof(GCSchedulerConfig, targetHeapUtilization) == 24);
+static_assert(offsetof(GCSchedulerConfig, minHeapBytes) == 32);
+static_assert(offsetof(GCSchedulerConfig, maxHeapBytes) == 40);
+static_assert(offsetof(GCSchedulerConfig, heapTriggerCoefficient) == 48);
+static_assert(offsetof(GCSchedulerConfig, mutatorAssistsImpl) == 56);
+static_assert(std::atomic<bool>::is_always_lock_free && sizeof(std::atomic<bool>) == 1);
+static_assert(std::atomic<int64_t>::is_always_lock_free && sizeof(std::atomic<int64_t>) == 8);
+static_assert(std::atomic<double>::is_always_lock_free && sizeof(std::atomic<double>) == 8);
+static_assert(sizeof(decltype(GCSchedulerConfig::mutatorAssistsImpl)) == 4);
+static_assert(static_cast<int>(GCSchedulerConfig::MutatorAssists::kDefault) == 0);
+static_assert(static_cast<int>(GCSchedulerConfig::MutatorAssists::kEnable) == 1);
+static_assert(static_cast<int>(GCSchedulerConfig::MutatorAssists::kDisable) == 2);
+
+extern "C" void Kotlin_Rust_installSchedulerConfig(GCSchedulerConfig*) noexcept;
 extern "C" gc::RustCollector* Kotlin_rust_gc_create(alloc::Allocator* allocator, gcScheduler::GCScheduler* scheduler) noexcept;
 extern "C" void Kotlin_rust_gc_destroy(gc::RustCollector* collector) noexcept;
+extern "C" void Kotlin_rust_gc_register(gc::RustCollector* collector) noexcept;
 extern "C" int64_t Kotlin_rust_gc_schedule(const gc::RustCollector* collector) noexcept;
 extern "C" void Kotlin_rust_gc_waitFinished(const gc::RustCollector* collector, int64_t epoch) noexcept;
 extern "C" void Kotlin_rust_gc_waitFinalized(const gc::RustCollector* collector, int64_t epoch) noexcept;
@@ -63,7 +83,7 @@ struct RustGCContext {
     std::atomic<bool>* consumer;
     bool disposeOnMain;
 };
-static_assert(sizeof(RustGCContext) == 72 && offsetof(RustGCContext, disposeOnMain) == 64);
+static_assert(sizeof(RustGCContext) == 64 && offsetof(RustGCContext, disposeOnMain) == 56);
 
 extern "C" void Kotlin_rust_gc_waitInitialized(alloc::Allocator* allocator, RustGCContext* context) noexcept {
     mm::waitGlobalDataInitialized();
@@ -71,19 +91,20 @@ extern "C" void Kotlin_rust_gc_waitInitialized(alloc::Allocator* allocator, Rust
     *context = {
             allocator->rustHeap(), mm::GlobalsRegistry::Instance().publishedBlocks(), refs.rootsHead(), refs.rootsTail(),
             refs.storage(), refs.consumerLock(), compiler::objcDisposeOnMain()};
-    RuntimeLogInfo({kTagGC}, "Initializing Rust %s GC.", Kotlin_Rust_concurrentMark ? "concurrent" : "stop-the-world");
 }
 
-extern "C" void Kotlin_rust_gc_onStart(gcScheduler::GCScheduler* scheduler) noexcept {
-    scheduler->onGCStart();
-}
-
-extern "C" void Kotlin_rust_gc_onFinish(gcScheduler::GCScheduler* scheduler, int64_t epoch, size_t keptBytes) noexcept {
+// The shared manual and aggressive schedulers do nothing on GC start.
+extern "C" void Kotlin_rust_gc_legacyFinish(gcScheduler::GCScheduler* scheduler, int64_t epoch, size_t keptBytes) noexcept {
     scheduler->onGCFinish(epoch, keptBytes);
 }
 
 gc::GC::GC(alloc::Allocator& allocator, gcScheduler::GCScheduler& scheduler) noexcept :
-    impl_(std::make_unique<Impl>(allocator, scheduler)) {}
+    impl_(std::make_unique<Impl>(allocator, scheduler)) {
+    if (this == &mm::GlobalData::Instance().gc()) {
+        Kotlin_Rust_installSchedulerConfig(&scheduler.config());
+        Kotlin_rust_gc_register(impl_->collector);
+    }
+}
 
 gc::GC::~GC() {
     Kotlin_rust_gc_destroy(impl_->collector);
@@ -94,7 +115,6 @@ void gc::GC::ClearForTests() noexcept {
 }
 
 int64_t gc::GC::Schedule() noexcept {
-    CallsCheckerIgnoreGuard callsCheckerIgnoreGuard;
     return Kotlin_rust_gc_schedule(impl_->collector);
 }
 

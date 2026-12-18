@@ -23,6 +23,9 @@ public:
     ~AppStateTracking();
 
     State state() const noexcept { return state_; }
+#ifdef KONAN_RUST_RUNTIME
+    const std::atomic<State>* stateAddress() const noexcept { return &state_; }
+#endif
 
 private:
     friend class AppStateTrackingTestSupport;

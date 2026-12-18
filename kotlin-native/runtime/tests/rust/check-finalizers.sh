@@ -20,9 +20,21 @@ trap 'rm -rf "$work"' EXIT
 xcrun clang -O2 -c "$tests/FinalizerProbe.m" -o "$work/probe.o"
 "$interop" -header "$tests/FinalizerProbe.h" -pkg probe -o "$work/probe"
 
+compile() {
+    "$compiler" "$tests/FinalizerProbe.kt" -library "$work/probe.klib" -linker-option "$work/probe.o" \
+        -Xbinary=rustRuntime=true -Xbinary=gc=cms -o "$work/probe" "$@"
+}
+
 for runLoop in true false; do
     echo "objcDisposeWithRunLoop=$runLoop"
-    "$compiler" "$tests/FinalizerProbe.kt" -opt -library "$work/probe.klib" -linker-option "$work/probe.o" \
-        -Xbinary=rustRuntime=true -Xbinary=gc=cms "-Xbinary=objcDisposeWithRunLoop=$runLoop" -o "$work/probe-$runLoop"
-    "$work/probe-$runLoop.kexe"
+    compile -opt "-Xbinary=objcDisposeWithRunLoop=$runLoop" -Xbinary=objcDisposeOnMain=true
+    "$work/probe.kexe"
 done
+
+echo "worker-only disposal"
+compile -opt -Xbinary=objcDisposeOnMain=false
+"$work/probe.kexe" --worker-only
+
+echo "checked disposal"
+compile -g -Xbinary=runtimeAssertionsMode=panic -Xbinary=checkStateAtExternalCalls=true -Xbinary=objcDisposeOnMain=true
+"$work/probe.kexe"

@@ -20,9 +20,9 @@ type Handle = *mut u8;
 type Handle = usize;
 
 #[repr(C)]
-struct Timespec {
-    seconds: i64,
-    nanos: i64,
+pub(crate) struct Timespec {
+    pub(crate) seconds: i64,
+    pub(crate) nanos: i64,
 }
 
 extern "C" {

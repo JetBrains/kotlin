@@ -7,8 +7,9 @@
 //! The collector can update both thresholds while mutators run.
 mod adaptive;
 mod assists;
+mod config;
 
-pub(crate) use adaptive::next_timeout_us;
+pub(crate) use adaptive::{allocated_bytes, current, poll, Adaptive};
 use core::sync::atomic::{AtomicUsize, Ordering::*};
 
 #[repr(C)]
@@ -56,7 +57,7 @@ fn reset_pacer(
 fn heap_pressure(pacer: &Pacer, bytes: usize, assists: impl FnOnce() -> bool) -> (u8, usize) {
     let mut state = pacer.state.load(Acquire);
     let target = pacer.target.load(Relaxed);
-    // Never call into the runtime below the hard limit or after requesting a pause.
+    // Read the assists policy only at the hard limit, before requesting a pause.
     let pressure = if bytes >= target && (state & UPDATING) < PAUSE as usize && assists() {
         PAUSE
     } else if bytes >= target || bytes >= pacer.trigger.load(Relaxed) {

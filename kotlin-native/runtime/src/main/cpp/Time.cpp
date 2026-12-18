@@ -20,6 +20,7 @@
 
 using namespace kotlin;
 
+#ifndef KONAN_RUST_RUNTIME
 extern "C" {
 
 KLong Kotlin_system_getSteadyTimeMillis() {
@@ -47,3 +48,4 @@ KLong Kotlin_system_getSystemTimeNanos() {
 }
 
 }  // extern "C"
+#endif

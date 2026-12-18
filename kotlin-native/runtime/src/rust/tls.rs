@@ -3,11 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-//! Per-thread TLS index. Records are added during initialization, then only
-//! queried. Keys are compiler-generated addresses. Values are offsets into
-//! the ordered root storage owned by ThreadLocalStorage.cpp.
+//! Per-thread Kotlin root storage. Registration assigns contiguous offsets,
+//! then commit allocates the zeroed span once. The owner mutates this state
+//! only while runnable. A collector can read the pinned span while suspended.
 
-use core::mem::size_of;
+use crate::KRef;
+use core::ptr;
 
 extern "C" {
     fn calloc(count: usize, size: usize) -> *mut u8;
@@ -15,20 +16,39 @@ extern "C" {
     fn abort() -> !;
 }
 
+const BUILDING: u32 = 0;
+const COMMITTED: u32 = 1;
+const CLEARED: u32 = 2;
+
 #[repr(C)]
+#[derive(Default)]
 struct Index {
     slots: *mut Slot,
     capacity: usize,
     len: usize,
 }
 
-#[derive(Clone, Copy)]
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
 struct Slot {
     key: usize,
     offset: i32,
     // Zero denotes an unused slot. A TLS record with size zero is valid.
     size_plus_one: u32,
 }
+
+#[repr(C)]
+#[derive(Default)]
+pub(crate) struct Storage {
+    pub(crate) data: *mut KRef,
+    pub(crate) len: usize,
+    index: Index,
+    cached: Slot,
+    size: i32,
+    phase: u32,
+}
+
+const _: () = assert!(size_of::<Storage>() == 64 && align_of::<Storage>() == 8);
 
 impl Index {
     // At most 3/4 full. No tombstones are necessary because records are
@@ -67,100 +87,183 @@ impl Index {
     }
 }
 
-// ThreadLocalStorage owns one zero-initialized Index per thread. Its owner
-// serializes all operations and releases the table once at thread teardown.
+// The C++ shell supplies zero-initialized storage, including for standalone
+// threads that do not join the collector's registry.
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustTLS_Add(
-    index: &mut Index,
+pub(crate) unsafe extern "C" fn Kotlin_RustTLS_Add(
+    storage: &mut Storage,
     key: *mut u8,
-    offset: i32,
     size: i32,
-) -> i32 {
+) -> bool {
+    if storage.phase != BUILDING || size < 0 {
+        return false;
+    }
+    let index = &mut storage.index;
     if index.len >= index.capacity - index.capacity / 4 {
         index.grow();
     }
     let slot = index.probe(key.addr());
+    let size_plus_one = size as u32 + 1;
     if (*slot).size_plus_one != 0 {
-        return ((*slot).size_plus_one - 1) as i32;
+        return (*slot).size_plus_one == size_plus_one;
     }
+    let Some(total) = storage.size.checked_add(size) else {
+        return false;
+    };
     slot.write(Slot {
         key: key.addr(),
-        offset,
-        size_plus_one: size as u32 + 1,
+        offset: storage.size,
+        size_plus_one,
     });
+    storage.size = total;
     index.len += 1;
-    -1
+    true
 }
 
-#[no_mangle]
-unsafe extern "C" fn Kotlin_RustTLS_Lookup(
-    index: &Index,
-    key: *mut u8,
-    offset: &mut i32,
-    size: &mut i32,
-) -> bool {
-    if index.capacity == 0 {
+#[export_name = "Kotlin_RustTLS_Commit"]
+pub(crate) unsafe extern "C" fn commit(storage: &mut Storage) -> bool {
+    if storage.phase != BUILDING {
         return false;
     }
-    let slot = &*index.probe(key.addr());
-    if slot.size_plus_one == 0 {
-        return false;
+    if storage.size != 0 {
+        let len = storage.size as usize;
+        let data = calloc(len, size_of::<KRef>()).cast::<KRef>();
+        if data.is_null() {
+            abort();
+        }
+        storage.data = data;
+        storage.len = len;
     }
-    *offset = slot.offset;
-    *size = (slot.size_plus_one - 1) as i32;
+    storage.phase = COMMITTED;
     true
 }
 
 #[no_mangle]
-unsafe extern "C" fn Kotlin_RustTLS_Release(index: &mut Index) {
-    free(index.slots.cast());
+unsafe extern "C" fn Kotlin_RustTLS_Lookup(
+    storage: &mut Storage,
+    key: *mut u8,
+    index: i32,
+) -> *mut KRef {
+    let mut slot = storage.cached;
+    if slot.key != key.addr() || slot.size_plus_one == 0 {
+        if storage.phase != COMMITTED || storage.index.capacity == 0 {
+            return ptr::null_mut();
+        }
+        slot = storage.index.probe(key.addr()).read();
+        if slot.size_plus_one == 0 {
+            return ptr::null_mut();
+        }
+        storage.cached = slot;
+    }
+    // A cached record is only installed after commit and invalidated by clear.
+    // The unsigned comparison also rejects negative indices.
+    if index as u32 >= slot.size_plus_one - 1 {
+        return ptr::null_mut();
+    }
+    storage.data.add((slot.offset + index) as usize)
+}
+
+#[export_name = "Kotlin_RustTLS_Clear"]
+pub(crate) unsafe extern "C" fn clear(storage: &mut Storage) -> bool {
+    if storage.phase != COMMITTED {
+        return false;
+    }
+    Kotlin_RustTLS_Release(storage);
+    true
+}
+
+// Also covers teardown before commit and standalone ThreadLocalStorage.
+#[no_mangle]
+unsafe extern "C" fn Kotlin_RustTLS_Release(storage: &mut Storage) {
+    let old = core::mem::take(storage);
+    storage.phase = CLEARED;
+    free(old.data.cast());
+    free(old.index.slots.cast());
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::ptr;
 
     #[test]
     fn growth_collisions_and_duplicates_preserve_offsets() {
-        let mut index = Index {
-            slots: ptr::null_mut(),
-            capacity: 0,
-            len: 0,
-        };
+        let mut storage = Storage::default();
         let key = |n: usize| ptr::without_provenance_mut((n + 1) * 4096);
-        let mut offset = 0;
-        let mut size = 0;
         unsafe {
-            assert!(!Kotlin_RustTLS_Lookup(
-                &index,
-                key(0),
-                &mut offset,
-                &mut size
-            ));
+            let mut total = 0;
             for n in 0..1024 {
-                let start = (n * 7) as i32;
                 let len = (n % 7) as i32;
-                assert_eq!(Kotlin_RustTLS_Add(&mut index, key(n), start, len), -1);
-                assert_eq!(Kotlin_RustTLS_Add(&mut index, key(n), -1, 42), len);
+                assert!(Kotlin_RustTLS_Add(&mut storage, key(n), len));
+                assert!(Kotlin_RustTLS_Add(&mut storage, key(n), len));
+                assert!(!Kotlin_RustTLS_Add(&mut storage, key(n), len + 1));
+                total += len as usize;
             }
-            assert_eq!(index.len, 1024);
+            assert_eq!(storage.index.len, 1024);
+            assert!(storage.data.is_null());
+            assert!(commit(&mut storage));
+            assert_eq!(storage.len, total);
             for n in (0..1024).rev() {
-                assert!(Kotlin_RustTLS_Lookup(
-                    &index,
-                    key(n),
-                    &mut offset,
-                    &mut size
-                ));
-                assert_eq!((offset, size), ((n * 7) as i32, (n % 7) as i32));
+                let len = (n % 7) as i32;
+                total -= len as usize;
+                for i in 0..len {
+                    let slot = Kotlin_RustTLS_Lookup(&mut storage, key(n), i);
+                    assert_eq!(slot, storage.data.add(total + i as usize));
+                    assert!(slot.read().is_null());
+                    slot.write(key(n));
+                    assert_eq!(
+                        Kotlin_RustTLS_Lookup(&mut storage, key(n), i).read(),
+                        key(n)
+                    );
+                }
+                assert!(Kotlin_RustTLS_Lookup(&mut storage, key(n), len).is_null());
+                assert!(Kotlin_RustTLS_Lookup(&mut storage, key(n), -1).is_null());
             }
-            assert!(!Kotlin_RustTLS_Lookup(
-                &index,
-                key(2048),
-                &mut offset,
-                &mut size
+            assert_eq!(total, 0);
+            assert!(Kotlin_RustTLS_Lookup(&mut storage, key(2048), 0).is_null());
+            assert!(clear(&mut storage));
+            assert!(storage.data.is_null());
+            assert!(storage.index.slots.is_null());
+            assert_eq!(storage.len, 0);
+        }
+    }
+
+    #[test]
+    fn lifecycle_invalidates_cache_and_rejects_invalid_transitions() {
+        let mut storage = Storage::default();
+        let key = ptr::null_mut();
+        unsafe {
+            assert!(!clear(&mut storage));
+            assert!(!Kotlin_RustTLS_Add(&mut storage, key, -1));
+            assert!(Kotlin_RustTLS_Add(&mut storage, key, 1));
+            assert!(!Kotlin_RustTLS_Add(
+                &mut storage,
+                ptr::dangling_mut(),
+                i32::MAX
             ));
-            Kotlin_RustTLS_Release(&mut index);
+            assert!(Kotlin_RustTLS_Lookup(&mut storage, key, 0).is_null());
+            assert!(commit(&mut storage));
+            assert!(!commit(&mut storage));
+            assert!(!Kotlin_RustTLS_Add(&mut storage, key, 1));
+            assert_eq!(Kotlin_RustTLS_Lookup(&mut storage, key, 0), storage.data);
+            assert!(clear(&mut storage));
+            assert!(!clear(&mut storage));
+            assert!(!commit(&mut storage));
+            assert!(Kotlin_RustTLS_Lookup(&mut storage, key, 0).is_null());
+        }
+    }
+
+    #[test]
+    fn empty_commit_and_unfinished_teardown_have_no_live_slots() {
+        let mut storage = Storage::default();
+        let mut unfinished = Storage::default();
+        unsafe {
+            assert!(commit(&mut storage));
+            assert!(storage.data.is_null());
+            assert!(clear(&mut storage));
+            assert!(Kotlin_RustTLS_Add(&mut unfinished, ptr::dangling_mut(), 1));
+            Kotlin_RustTLS_Release(&mut unfinished);
+            assert!(unfinished.index.slots.is_null());
+            assert!(unfinished.data.is_null());
         }
     }
 }

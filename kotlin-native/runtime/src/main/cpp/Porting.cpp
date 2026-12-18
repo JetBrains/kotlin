@@ -171,6 +171,23 @@ void consoleFlush() {
   ::fflush(stderr);
 }
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_Rust_isThreadExiting() noexcept;
+extern "C" uintptr_t Kotlin_Rust_threadId() noexcept;
+extern "C" int64_t Kotlin_system_getSteadyTimeNanos();
+extern "C" int64_t Kotlin_system_getSteadyTimeMicros();
+extern "C" int64_t Kotlin_system_getSteadyTimeMillis();
+extern "C" int64_t Kotlin_system_getSystemTimeNanos();
+
+// Preserve the shared C++ API while using one clock and one thread ID
+// for Kotlin time marks, suspension statistics and platform logging.
+bool isOnThreadExitNotSetOrAlreadyStarted() { return Kotlin_Rust_isThreadExiting(); }
+uintptr_t currentThreadId() { return Kotlin_Rust_threadId(); }
+uint64_t getTimeNanos() { return Kotlin_system_getSteadyTimeNanos(); }
+uint64_t getTimeMicros() { return Kotlin_system_getSteadyTimeMicros(); }
+uint64_t getTimeMillis() { return Kotlin_system_getSteadyTimeMillis(); }
+uint64_t getSystemTimeNanos() { return Kotlin_system_getSystemTimeNanos(); }
+#else
 pthread_key_t terminationKey;
 pthread_once_t terminationKeyOnceControl = PTHREAD_ONCE_INIT;
 
@@ -278,6 +295,8 @@ uint64_t getTimeMicros() {
 uint64_t getSystemTimeNanos() {
   return duration_cast<nanoseconds>(system_clock::now().time_since_epoch()).count();
 }
+
+#endif
 
 bool isLittleEndian() {
   return __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__;

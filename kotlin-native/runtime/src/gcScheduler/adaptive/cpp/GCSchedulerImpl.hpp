@@ -25,31 +25,35 @@
 
 namespace kotlin::gcScheduler {
 
+#ifdef KONAN_RUST_RUNTIME
+class GCScheduler::ThreadData::Impl : private Pinned {
+public:
+    Impl(GCScheduler& scheduler, mm::ThreadData& thread) noexcept;
+    void safePoint() noexcept { internal::Kotlin_Rust_schedulerPoll(scheduler_, thread_.suspensionData().stateAddress()); }
+
+private:
+    internal::RustPacerState* const scheduler_;
+    mm::ThreadData& thread_;
+};
+#else
 namespace internal {
 template <typename Clock>
 class GCSchedulerDataAdaptive;
 }
 
 class GCScheduler::ThreadData::Impl : private Pinned {
-#ifdef KONAN_RUST_RUNTIME
-    using Assists = internal::RustAssists;
-#else
-    using Assists = internal::MutatorAssists;
-#endif
-
 public:
     Impl(GCScheduler& scheduler, mm::ThreadData& thread) noexcept;
 
     internal::GCSchedulerDataAdaptive<steady_clock>& scheduler() noexcept { return scheduler_; }
 
-    Assists::ThreadData& mutatorAssists() noexcept { return mutatorAssists_; }
+    internal::MutatorAssists::ThreadData& mutatorAssists() noexcept { return mutatorAssists_; }
 
 private:
     internal::GCSchedulerDataAdaptive<steady_clock>& scheduler_;
-    Assists::ThreadData mutatorAssists_;
+    internal::MutatorAssists::ThreadData mutatorAssists_;
 };
 
-#ifndef KONAN_RUST_RUNTIME
 namespace internal {
 
 template <typename Clock>
@@ -123,13 +127,19 @@ private:
 #endif
 
 class GCScheduler::Impl : private Pinned {
+#ifdef KONAN_RUST_RUNTIME
+    using Scheduler = internal::RustPacer;
+#else
+    using Scheduler = internal::GCSchedulerDataAdaptive<steady_clock>;
+#endif
+
 public:
     explicit Impl(GCSchedulerConfig& config) noexcept;
 
-    internal::GCSchedulerDataAdaptive<steady_clock>& impl() noexcept { return impl_; }
+    Scheduler& impl() noexcept { return impl_; }
 
 private:
-    internal::GCSchedulerDataAdaptive<steady_clock> impl_;
+    Scheduler impl_;
 };
 
 } // namespace kotlin::gcScheduler

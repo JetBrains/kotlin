@@ -25,6 +25,10 @@
 
 using namespace kotlin;
 
+#ifdef KONAN_RUST_RUNTIME
+extern "C" bool Kotlin_Rust_pollAdaptive(const std::atomic<ThreadState>* state) noexcept;
+#endif
+
 namespace {
 
 #ifndef KONAN_RUST_RUNTIME
@@ -71,7 +75,13 @@ void safePointActionImpl(mm::ThreadData& threadData) noexcept {
     if (compiler::enableSafepointSignposts()) {
         signpost.emplace(threadData);
     }
+#ifdef KONAN_RUST_RUNTIME
+    if (!Kotlin_Rust_pollAdaptive(threadData.suspensionData().stateAddress())) {
+        threadData.gcScheduler().safePoint();
+    }
+#else
     threadData.gcScheduler().safePoint();
+#endif
     threadData.gc().safePoint();
     threadData.suspensionData().suspendIfRequested();
 }
@@ -122,6 +132,7 @@ void decrementActiveCount() noexcept {
 extern "C" void Kotlin_Rust_activateSafePoints() noexcept;
 extern "C" void Kotlin_Rust_deactivateSafePoints() noexcept;
 extern "C" bool Kotlin_Rust_safePointsActive() noexcept;
+extern "C" void Kotlin_Rust_customSafePoint(bool active) noexcept;
 extern "C" void Kotlin_Rust_poll(mm::ThreadData* thread, bool sequential) noexcept;
 
 extern "C" void Kotlin_Rust_runSafePoint(mm::ThreadData* thread) noexcept {
@@ -157,6 +168,7 @@ bool mm::test_support::safePointsAreActive() noexcept {
 
 void mm::test_support::setSafePointAction(void (*action)(mm::ThreadData&)) noexcept {
     auto* previous = safePointAction.exchange(action);
+    Kotlin_Rust_customSafePoint(action != nullptr);
     if (action && !previous) Kotlin_Rust_activateSafePoints();
     if (!action && previous) Kotlin_Rust_deactivateSafePoints();
 }
