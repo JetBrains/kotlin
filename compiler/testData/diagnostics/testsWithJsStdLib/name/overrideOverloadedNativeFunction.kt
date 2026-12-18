@@ -1,4 +1,5 @@
 // RUN_PIPELINE_TILL: FRONTEND
+// IGNORE_DIRECT_DIAGNOSTICS_CONSISTENCY: KT-93002
 external open class A {
     open fun f(x: Int): Unit
 

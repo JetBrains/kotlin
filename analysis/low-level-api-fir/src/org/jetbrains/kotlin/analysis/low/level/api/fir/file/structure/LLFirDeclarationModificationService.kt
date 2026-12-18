@@ -27,7 +27,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.resolveToFirSymbol
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisDeclaration
+import org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve.elementCanBeLazilyResolved
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirResolvableModuleSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.llFirResolvableSession
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.codeFragment
@@ -43,6 +43,7 @@ import org.jetbrains.kotlin.idea.KotlinLanguage
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.isAncestor
 import org.jetbrains.kotlin.psi.psiUtil.isContractDescriptionCallPsiCheck
+import org.jetbrains.kotlin.psi.psiUtil.parentsWithSelf
 
 /**
  * This service is responsible for processing incoming [PsiElement] changes to reflect them on FIR tree.
@@ -76,6 +77,18 @@ class LLFirDeclarationModificationService(val project: Project) : Disposable {
     }
 
     private var modificationQueue: MutableSet<LLModificationLocality.Deferrable>? = null
+
+    /**
+     * The number of in-block modifications, including those which are not processed because the affected declaration has no FIR body.
+     *
+     * An in-block modification may move PSI to another declaration (e.g., an existing node added to another body), so caches of the PSI
+     * structure which outlive in-block modifications check it.
+     *
+     * @see org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache
+     */
+    @Volatile
+    internal var inBlockModificationCount: Long = 0
+        private set
 
     private fun addModificationToQueue(modification: LLModificationLocality.Deferrable) {
         // There is no sense to add elements into the queue with an unresolved body.
@@ -200,7 +213,14 @@ class LLFirDeclarationModificationService(val project: Project) : Disposable {
 
         when (modificationLocality) {
             is LLModificationLocality.Invisible -> {}
-            is LLModificationLocality.Deferrable -> addModificationToQueue(modificationLocality)
+            is LLModificationLocality.Deferrable -> {
+                if (modificationLocality is LLModificationLocality.InBlock) {
+                    inBlockModificationCount++
+                }
+
+                addModificationToQueue(modificationLocality)
+            }
+
             is LLModificationLocality.OutOfBlock -> handleOutOfBlockModification(element)
         }
     }
@@ -475,7 +495,7 @@ private val hasFirBodyKey = Key.create<Boolean?>("HAS_FIR_BODY")
  * @return The declaration in which a change of the passed receiver parameter can be treated as in-block modification
  */
 internal fun PsiElement.getNonLocalReanalyzableContainingDeclaration(): KtDeclaration? {
-    return when (val declaration = getNonLocalContainingOrThisDeclaration()) {
+    return when (val declaration = findNonLocalContainingOrThisDeclarationWithoutCache()) {
         is KtNamedFunction -> declaration.takeIf { function ->
             function.isReanalyzableContainer() && isElementInsideBody(
                 declaration = function,
@@ -602,4 +622,22 @@ private fun KtProperty.isReanalyzableContainer(): Boolean = typeReference != nul
 fun LLFirDeclarationModificationService.handleElementModification(element: PsiElement, modificationType: KaElementModificationType) {
     val modificationLocality = detectLocality(element, modificationType)
     handleInvalidation(element, modificationLocality)
+}
+
+/**
+ * Returns the closest non-local declaration among this element and its parents up to the file, without the
+ * [cache][org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache] of the module session.
+ *
+ * The locality of a modification is detected right after the PSI has changed and before the session is invalidated, which is the only
+ * time when the cache may be outdated. The detection also runs on every modification, and a session it would take the cache from may not
+ * exist yet.
+ */
+private fun PsiElement.findNonLocalContainingOrThisDeclarationWithoutCache(): KtDeclaration? {
+    for (parent in parentsWithSelf) {
+        if (parent is KtElement && elementCanBeLazilyResolved(parent)) {
+            return parent as? KtDeclaration
+        }
+    }
+
+    return null
 }

@@ -9,7 +9,7 @@ import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.impl.source.tree.LeafPsiElement
-import org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.getNonLocalContainingOrThisElement
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getResolutionFacade
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.LLSourceLikeTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
@@ -24,9 +24,10 @@ import org.jetbrains.kotlin.test.services.assertions
 
 abstract class AbstractNonLocalDeclarationAnchorTest : AbstractAnalysisApiBasedTest() {
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
+        val resolutionFacade = mainModule.ktModule.getResolutionFacade(mainFile.project)
         val anchors = hashSetOf<KtElement>()
-        mainFile.forEachDescendantOfType<PsiElement> {
-            it.getNonLocalContainingOrThisElement()?.let(anchors::add)
+        mainFile.forEachDescendantOfType<PsiElement> { element ->
+            resolutionFacade.getNonLocalContainingOrThisElement(element) { true }?.let(anchors::add)
         }
 
         val text = buildString {

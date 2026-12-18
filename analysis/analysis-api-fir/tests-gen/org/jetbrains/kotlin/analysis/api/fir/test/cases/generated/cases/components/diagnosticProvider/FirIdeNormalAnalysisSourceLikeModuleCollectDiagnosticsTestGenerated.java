@@ -69,6 +69,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleCollectDiagnosticsTestGenerated
   }
 
   @Test
+  @TestMetadata("classHeaderOwnedByConstructors.kt")
+  public void testClassHeaderOwnedByConstructors() {
+    run("classHeaderOwnedByConstructors.kt");
+  }
+
+  @Test
   @TestMetadata("cloneableJsJvm.kt")
   public void testCloneableJsJvm() {
     run("cloneableJsJvm.kt");
@@ -204,6 +210,24 @@ public class FirIdeNormalAnalysisSourceLikeModuleCollectDiagnosticsTestGenerated
   @TestMetadata("destructuringEntriesFromSeveralDependencies.kt")
   public void testDestructuringEntriesFromSeveralDependencies() {
     run("destructuringEntriesFromSeveralDependencies.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringEntryCheckedByClass.kt")
+  public void testDestructuringEntryCheckedByClass() {
+    run("destructuringEntryCheckedByClass.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringInitializerOwnedByEntries.kt")
+  public void testDestructuringInitializerOwnedByEntries() {
+    run("destructuringInitializerOwnedByEntries.kt");
+  }
+
+  @Test
+  @TestMetadata("destructuringInitializerOwnedByEntriesScript.kts")
+  public void testDestructuringInitializerOwnedByEntriesScript() {
+    run("destructuringInitializerOwnedByEntriesScript.kts");
   }
 
   @Test
@@ -390,6 +414,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleCollectDiagnosticsTestGenerated
   @TestMetadata("javaNestedClassFromLibrary.kt")
   public void testJavaNestedClassFromLibrary() {
     run("javaNestedClassFromLibrary.kt");
+  }
+
+  @Test
+  @TestMetadata("leafDiagnostics.kt")
+  public void testLeafDiagnostics() {
+    run("leafDiagnostics.kt");
   }
 
   @Test

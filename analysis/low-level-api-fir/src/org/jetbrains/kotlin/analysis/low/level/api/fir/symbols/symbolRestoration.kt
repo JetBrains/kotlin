@@ -83,7 +83,7 @@ private fun LLFirSession.restoreDeclarationSymbol(declaration: KtDeclaration): F
         return findCompiledFirSymbol(declaration)
     }
 
-    if (declaration.nonLocalContainerForFirLookup == declaration) {
+    if (declaration.nonLocalContainerForFirLookup(moduleComponents.nonLocalContainerCache) == declaration) {
         return findSourceNonLocalFirSymbol(declaration)
     }
 

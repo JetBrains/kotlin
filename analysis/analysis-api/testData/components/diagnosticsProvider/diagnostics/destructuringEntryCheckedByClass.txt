@@ -1,0 +1,7 @@
+Diagnostics from file:
+  for PSI element of type KtDestructuringDeclaration at (7,5-42)
+    NON_LOCAL_DESTRUCTURING_DECLARATION      text ranges: [(173,187)]
+      PSI: KtDestructuringDeclaration at (7,5-42)
+  for PSI element of type KtTypeReference at (7,16-17)
+    TYPE_VARIANCE_CONFLICT_ERROR      text ranges: [(180,181)]
+      PSI: KtTypeReference at (7,16-17)

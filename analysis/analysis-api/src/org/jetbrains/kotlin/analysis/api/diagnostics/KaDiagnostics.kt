@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.analysis.api.diagnostics
 
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
-import org.jetbrains.kotlin.psi.KtElement
 
 /**
  * A description of a diagnostic query, which yields the requested [diagnostics][KaDiagnosticWithPsi] on iteration.
@@ -92,7 +91,7 @@ public interface KaDiagnostics : KaLifetimeOwner, Sequence<KaDiagnosticWithPsi<*
     public fun includingSuppressed(include: Boolean): KaDiagnostics
 
     /**
-     * Returns a [KaDiagnostics] which yields only the diagnostics reported on the [KtElement] itself if [direct] is `true`, or the
+     * Returns a [KaDiagnostics] which yields only the diagnostics reported on the element itself if [direct] is `true`, or the
      * diagnostics reported on the element and on all its descendants if [direct] is `false`.
      *
      * A direct-only result is not the complete set of diagnostics which concern the element: a diagnostic about the element might be

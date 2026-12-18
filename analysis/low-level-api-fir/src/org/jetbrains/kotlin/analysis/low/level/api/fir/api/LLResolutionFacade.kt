@@ -118,15 +118,26 @@ class LLResolutionFacade internal constructor(
         return moduleComponents.firFileBuilder.buildRawFirFileWithCaching(ktFile)
     }
 
-    private fun getModuleComponentsForElement(element: KtElement): LLFirModuleResolveComponents {
+    private fun getModuleComponentsForElement(element: PsiElement): LLFirModuleResolveComponents {
         val module = getModule(element)
         return sessionProvider.getResolvableSession(module).moduleComponents
     }
 
     /**
+     * Returns the closest non-local element among [element] and its parents which matches [predicate], looked up in the cache of the
+     * module of [element].
+     *
+     * @see org.jetbrains.kotlin.analysis.low.level.api.fir.element.builder.LLNonLocalContainerCache
+     */
+    internal fun getNonLocalContainingOrThisElement(element: PsiElement, predicate: (KtElement) -> Boolean): KtElement? {
+        val moduleComponents = getModuleComponentsForElement(element)
+        return moduleComponents.nonLocalContainerCache.getNonLocalContainingOrThisElement(element, predicate)
+    }
+
+    /**
      * @see LLDiagnosticProvider.diagnostics
      */
-    internal fun diagnostics(element: KtElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
+    internal fun diagnostics(element: PsiElement, filter: DiagnosticCheckerFilter, isRecursive: Boolean): Sequence<LLDiagnostic> {
         return diagnosticProvider.diagnostics(element, filter, isRecursive)
     }
 
@@ -151,14 +162,15 @@ class LLResolutionFacade internal constructor(
             "Declaration should be resolvable module, instead it had ${targetModule::class}"
         }
 
-        val nonLocalContainer = ktDeclaration.nonLocalContainerForFirLookup
+        val session = sessionProvider.getResolvableSession(targetModule)
+        val nonLocalContainer = ktDeclaration.nonLocalContainerForFirLookup(session.moduleComponents.nonLocalContainerCache)
             ?: errorWithAttachment("Declaration should have non-local container") {
                 withPsiEntry("ktDeclaration", ktDeclaration, ::getModule)
                 withEntry("module", targetModule) { it.moduleDescription }
             }
 
         return if (nonLocalContainer == ktDeclaration) {
-            sessionProvider.getResolvableSession(targetModule).findSourceNonLocalFirSymbol(ktDeclaration)
+            session.findSourceNonLocalFirSymbol(ktDeclaration)
         } else {
             findSourceFirDeclarationViaResolve(ktDeclaration).symbol
         }

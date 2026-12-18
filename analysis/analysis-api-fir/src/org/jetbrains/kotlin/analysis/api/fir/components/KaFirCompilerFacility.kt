@@ -168,7 +168,7 @@ internal class KaFirCompilerFacility(
         val contextDeclarationCache = if (codeFragmentMappings != null) {
             // A code fragment may be moved to a different dangling file module, so here we cannot use the 'mainFile'
             val effectiveCodeFragment = chunks.values.last().mainFile as KtCodeFragment
-            val contextDeclaration = effectiveCodeFragment.context?.getNonLocalContainingOrThisDeclarationWithIrMetadata()
+            val contextDeclaration = effectiveCodeFragment.context?.getNonLocalContainingOrThisDeclarationWithIrMetadata(resolutionFacade)
             if (contextDeclaration != null) {
                 CodeFragmentContextDeclarationCache(
                     contextDeclaration,

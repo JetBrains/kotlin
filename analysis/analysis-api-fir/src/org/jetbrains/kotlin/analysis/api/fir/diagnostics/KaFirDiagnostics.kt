@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.diagnostics
 
+import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticCheckerKind
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnosticWithPsi
 import org.jetbrains.kotlin.analysis.api.diagnostics.KaDiagnostics
@@ -15,13 +16,12 @@ import org.jetbrains.kotlin.analysis.api.fir.components.resolutionFacade
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilter
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.diagnostics
-import org.jetbrains.kotlin.psi.KtElement
 
 /**
  * A [KaDiagnostics] query. The query is immutable: every modifier returns a new instance, so it can be safely reused and adjusted.
  */
 internal class KaFirDiagnostics(
-    private val element: KtElement,
+    private val element: PsiElement,
     private val directOnly: Boolean,
     private val checkerKinds: Set<KaDiagnosticCheckerKind>,
     private val includingSuppressed: Boolean,
@@ -68,18 +68,14 @@ internal class KaFirDiagnostics(
     override fun iterator(): Iterator<KaDiagnosticWithPsi<*>> = entryPointImplementation {
         // There is nothing to compute if no checkers were requested
         if (checkerKinds.isEmpty()) {
-            emptyList<KaDiagnosticWithPsi<*>>().iterator()
-        } else {
-            compute().iterator()
+            return emptyList<KaDiagnosticWithPsi<*>>().iterator()
         }
-    }
 
-    private fun compute(): Sequence<KaDiagnosticWithPsi<*>> = entryPointImplementation(element) {
-        val filter = checkerKinds.asLLFilter()
-
-        element.diagnostics(resolutionFacade = resolutionFacade, filter = filter, isRecursive = !directOnly)
+        // The element has been checked when the query was created, and the query is bound to the same session
+        element.diagnostics(resolutionFacade = resolutionFacade, filter = checkerKinds.asLLFilter(), isRecursive = !directOnly)
             .filter { includingSuppressed || !it.isSuppressed }
             .map { it.asKaDiagnostic() }
+            .iterator()
     }
 
     private fun Set<KaDiagnosticCheckerKind>.asLLFilter() = DiagnosticCheckerFilter(
