@@ -102,6 +102,8 @@ else
     "$work/services-debug.kexe"
     "$work/services-debug.kexe" --nested-collection
     "$work/services-rust.kexe" --nested-collection
+    "$work/services-debug.kexe" --graceful-stop
+    "$work/services-rust.kexe" --graceful-stop
     echo "lifecycle rust debug"
     "$compiler" "$tests/ThreadLifecycle.kt" -g -Xbinary=rustRuntime=true -Xbinary=runtimeAssertionsMode=panic \
             -Xbinary=checkStateAtExternalCalls=true -o "$work/lifecycle-debug"

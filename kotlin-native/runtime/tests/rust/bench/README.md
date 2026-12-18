@@ -1,5 +1,10 @@
 # Fast host feedback for the iPhone feed
 
+The [worker and string benchmarks](APPLICATIONS.md) compare the current
+Rust build with its predecessor and C++ on iPhone and Mac. They include
+the catalog and tile workloads, the search cutoff experiment and a replay
+of both measurement rounds.
+
 See the [iPhone and Mac results](RESULTS.md) for the comparison with C++,
 the original Rust build and the revised Rust build. The report includes
 offline replay instructions and the memory outliers found under stress.
@@ -77,3 +82,42 @@ Read `p999` as the 99.9th percentile of batch time and MiB/s as payload
 allocated per second. Peak RSS is the high-water mark of the entire macOS
 child process, including startup and warmup, from `wait4`. Measure app
 memory separately on the phone.
+
+## Application workloads on macOS
+
+Use the same [Applications.kt](Applications.kt) for both builds. A single
+pair of `app-cpp.kexe` and `app-rust.kexe` binaries runs either scenario.
+Each process runs only one so its peak RSS belongs to that workload.
+
+```sh
+bench=kotlin-native/runtime/tests/rust/bench/run.py
+out=$(mktemp -d)
+python3 "$bench" "$out/base" --konanc /path/to/old/bin/konanc --app tiles --rounds 2
+prior="$out/base/app-rust.kexe"
+python3 "$bench" "$out/new" --app tiles --reference "$prior" --rounds 12 --csv "$out/tiles.csv"
+python3 "$bench" "$out/new" --app catalog --reference "$prior" --reuse --rounds 12 --csv "$out/catalog.csv"
+```
+
+Both scenarios generate input in memory before timing, warm up for 32 pages
+and measure 256 pages without file or network access. The driver validates
+per-seed checksums and page counts. Read `p50` through `max` as latency per
+page in microseconds and `active ms` as the sum of those latencies in
+milliseconds. The CSV stores all timings in nanoseconds. Epochs include
+automatic collections completed during idle intervals. RSS covers the full
+process, including fixture construction.
+
+- `tiles` sends each 344 KiB packet to one background Kotlin worker. It
+  unpacks 32 separate 2–32 KiB byte arrays and hands them back to the
+  caller, which replaces one page of a 32-page cache (10.75 MiB). Each
+  sample includes the round trip, copying and cache replacement. The
+  caller requests 8 ms of idle time before each eight-page burst outside
+  the timed samples. The checksum covers sizes and three sampled bytes
+  per evicted and retained tile. This models in-memory unpacking and
+  lifetime across worker handoffs. It omits image codecs and GPU uploads.
+- `catalog` processes 512 incoming records per page drawn from 4,096
+  shuffled guides. It decodes UTF-8 identifiers and uses a fresh hash set
+  to discard 128 duplicates. For the other 384 it decodes paths and titles,
+  then looks up saved paths and featured titles. The corpus mixes ASCII,
+  accented Latin, Arabic, East Asian text and emoji. The checksum combines
+  identifier hashes and both lookup results. This measures decoding and
+  hash-table work together.

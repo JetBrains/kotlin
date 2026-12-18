@@ -2,7 +2,7 @@
 #  Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
 #  Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
 
-"""Compile and compare the host feedback loops. Console timings are in microseconds."""
+"""Compile and compare the host feedback loops. Console latency percentiles are in microseconds."""
 
 import argparse
 import csv
@@ -23,12 +23,12 @@ HERE = Path(__file__).resolve().parent
 CASES = ("feed_pair", "feed_other", "latin_pair", "wide_pair", "wide_varied", "dense", "burst")
 
 
-def run(binary, seed, item_bytes, retained_mib):
-    if item_bytes:
+def run(binary, seed, cases, arguments):
+    if arguments:
         # Darwin reports ru_maxrss in bytes. Wait for this specific child
         # so the compiler and earlier launches do not contribute to peak RSS.
         with tempfile.TemporaryFile(mode="w+") as output:
-            argv = [str(binary), str(seed), str(item_bytes), str(retained_mib)]
+            argv = [str(binary), str(seed)] + arguments
             redirect = [(os.POSIX_SPAWN_DUP2, output.fileno(), 1)]
             pid = os.posix_spawn(argv[0], argv, os.environ, file_actions=redirect)
             _, status, usage = os.wait4(pid, 0)
@@ -42,12 +42,12 @@ def run(binary, seed, item_bytes, retained_mib):
     for line in lines:
         fields = line.split()
         data[fields[0]] = {key: int(value) for key, value in (pair.split("=") for pair in fields[1:])}
-    if tuple(data) != (("stress",) if item_bytes else CASES):
+    if tuple(data) != cases:
         raise RuntimeError("Unexpected benchmark output from " + str(binary))
-    if item_bytes:
-        if data["stress"].get("retained", 16) != retained_mib:
+    if arguments:
+        if "stress" in data and data["stress"].get("retained", 16) != int(arguments[1]):
             raise RuntimeError("Retained size mismatch. Rebuild " + str(binary))
-        data["stress"]["rss"] = usage.ru_maxrss / (1024 * 1024)
+        data[cases[0]]["rss"] = usage.ru_maxrss / (1024 * 1024)
     return data
 
 
@@ -57,7 +57,9 @@ def main():
     parser.add_argument("--konanc", default=os.environ.get("KONANC", HERE.parents[3] / "dist/bin/konanc"))
     parser.add_argument("--reuse", action="store_true", help="skip compilation and use existing executables")
     parser.add_argument("--reference", type=Path, help="also run a previous Rust executable built from the same sources")
-    parser.add_argument("--stress", action="store_true", help="run sustained allocation in separate macOS executables")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--stress", action="store_true", help="run sustained allocation in separate macOS executables")
+    mode.add_argument("--app", choices=("tiles", "catalog"), help="run one macOS application workload per launch")
     parser.add_argument("--item-bytes", type=int, choices=(128, 512, 8192), help="stress payload size (default 512)")
     parser.add_argument("--retained-mib", type=int, choices=(1, 6, 16), help="stress ring size in MiB (default 16)")
     parser.add_argument("--rounds", type=int, default=6)
@@ -68,14 +70,21 @@ def main():
     if args.csv and args.csv.exists():
         parser.error("--csv must name a new file")
 
-    if args.stress and sys.platform != "darwin":
-        parser.error("--stress uses macOS peak RSS units")
+    if (args.stress or args.app) and sys.platform != "darwin":
+        parser.error("--stress and --app use macOS peak RSS units")
     if (args.item_bytes or args.retained_mib) and not args.stress:
         parser.error("--item-bytes and --retained-mib require --stress")
-    item_bytes = (args.item_bytes or 512) if args.stress else None
-    retained_mib = args.retained_mib or 16
-    prefix = "stress-" if args.stress else ""
-    sources = [HERE / "Stress.kt"] if args.stress else [HERE / "Feedback.kt", HERE.parent / "ios/Feed.kt"]
+    if args.app:
+        prefix, sources, cases = "app-", [HERE / "Applications.kt"], (args.app,)
+        arguments = [args.app]
+        columns = ["active_ns", "rss_mib"]
+    elif args.stress:
+        prefix, sources, cases = "stress-", [HERE / "Stress.kt"], ("stress",)
+        arguments = [str(args.item_bytes or 512), str(args.retained_mib or 16)]
+        columns = ["item_bytes", "retained_mib", "mib_per_s", "rss_mib"]
+    else:
+        prefix, sources, cases = "", [HERE / "Feedback.kt", HERE.parent / "ios/Feed.kt"], CASES
+        arguments, columns = [], []
     binaries = {name: args.out.resolve() / (prefix + name + ".kexe") for name in ("cpp", "rust")}
     if args.reference and args.reference.resolve() in binaries.values():
         parser.error("Use a reference executable outside the output pair")
@@ -94,11 +103,10 @@ def main():
 
     orders = list(permutations(binaries))
     runs = {name: [] for name in binaries}
-    cases = ("stress",) if args.stress else CASES
     for i in range(args.rounds):
         seed = 2026 + i
         for name in orders[i % len(orders)]:
-            runs[name].append(run(binaries[name], seed, item_bytes, retained_mib))
+            runs[name].append(run(binaries[name], seed, cases, arguments))
         for case in cases:
             checks = {(series[-1][case]["samples"], series[-1][case]["checksum"]) for series in runs.values()}
             if len(checks) != 1:
@@ -112,27 +120,38 @@ def main():
         with args.csv.open("x", newline="") as output:
             writer = csv.writer(output)
             writer.writerow(["seed", "position", "runtime", "case", "samples", "checksum", "epochs"] +
-                            [key + "_ns" for key in metrics] +
-                            (["item_bytes", "retained_mib", "mib_per_s", "rss_mib"] if args.stress else []))
+                            [key + "_ns" for key in metrics] + columns)
             for i in range(args.rounds):
                 for position, name in enumerate(orders[i % len(orders)], 1):
                     for case, row in runs[name][i].items():
+                        extra = []
+                        if args.app:
+                            extra = [row["active"], row["rss"]]
+                        elif args.stress:
+                            extra = arguments + [row["mibps"], row["rss"]]
                         writer.writerow([2026 + i, position, name, case, row["samples"], row["checksum"], row["epochs"]] +
-                                        [row[key] for key in metrics] +
-                                        ([item_bytes, retained_mib, row["mibps"], row["rss"]] if args.stress else []))
+                                        [row[key] for key in metrics] + extra)
     if args.stress:
-        print("Payload {} bytes, 256 KiB batches, 512 MiB measured, {} MiB retained.".format(item_bytes, retained_mib))
+        print("Payload {} bytes, 256 KiB batches, 512 MiB measured, {} MiB retained.".format(*arguments))
+    extra_header = ""
+    if args.app:
+        extra_header = " active ms   RSS MiB"
+    elif args.stress:
+        extra_header = "     MiB/s   RSS MiB"
     print("case          runtime   samples" + "".join("{:>10}".format(key) for key in metrics) +
-          "   epochs" + ("     MiB/s   RSS MiB" if args.stress else ""))
+          "   epochs" + extra_header)
     for case in cases:
         for name, series in runs.items():
             samples = [data[case] for data in series]
             durations = [median(row[key] for row in samples) / 1000 for key in metrics]
-            epochs = median(row["epochs"] for row in samples) if case in ("burst", "stress") else "-"
+            epochs = median(row["epochs"] for row in samples) if args.app or case in ("burst", "stress") else "-"
             extra = ""
-            if args.stress:
-                extra = "{:10.1f}{:10.1f}".format(median(row["mibps"] for row in samples),
-                                                   median(row["rss"] for row in samples))
+            if args.app or args.stress:
+                if args.app:
+                    extra = "{:10.2f}".format(median(row["active"] for row in samples) / 1e6)
+                else:
+                    extra = "{:10.1f}".format(median(row["mibps"] for row in samples))
+                extra += "{:10.1f}".format(median(row["rss"] for row in samples))
             print("{:13} {:8} {:8}".format(case, name, samples[0]["samples"]) +
                   "".join("{:10.2f}".format(us) for us in durations) + "{:>9}".format(epochs) + extra)
 

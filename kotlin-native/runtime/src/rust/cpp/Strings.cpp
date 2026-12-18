@@ -10,7 +10,6 @@
 #include "CompilerConstants.hpp"
 #include "KAssert.h"
 #include "KString.h"
-#include "polyhash/PolyHash.h"
 
 // The layout used by arrays.rs and strings.rs is part of the compiler ABI.
 static_assert(sizeof(ArrayHeader) == 16 && offsetof(ArrayHeader, count_) == 8);
@@ -21,10 +20,6 @@ static_assert(OBJECT_TAG_PERMANENT == 1);
 
 extern "C" bool Kotlin_Rust_latin1Strings() noexcept {
     return kotlin::compiler::latin1Strings();
-}
-
-extern "C" int32_t Kotlin_Rust_polyHash(const uint8_t* data, int32_t length, bool latin) noexcept {
-    return latin ? polyHash(length, data) : polyHash(length, reinterpret_cast<const KChar*>(data));
 }
 
 extern "C" size_t Kotlin_Rust_encodeUtf8(KConstRef string, size_t start, size_t length, bool checked, char* destination);

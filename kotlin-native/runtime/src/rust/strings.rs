@@ -11,6 +11,7 @@
 
 mod encoding;
 mod format;
+mod polyhash;
 
 use crate::{
     arrays::{count, data, return_ref, ThrowArrayIndexOutOfBoundsException},
@@ -30,7 +31,6 @@ const LATIN1: u16 = 1 << 12;
 extern "C" {
     static theStringTypeInfo: *const u8;
     fn Kotlin_Rust_latin1Strings() -> bool;
-    fn Kotlin_Rust_polyHash(data: *const u8, len: i32, latin: bool) -> i32;
     fn calloc(count: usize, size: usize) -> *mut u8;
     fn memchr(s: *const u8, value: i32, size: usize) -> *const u8;
     fn memcmp(a: *const u8, b: *const u8, size: usize) -> i32;
@@ -193,35 +193,66 @@ impl View {
         }
     }
 
-    // Each lane represents a complete pair. A frequent first or last unit
-    // alone never causes a candidate check or a restart of the scan.
+    // A lane is a candidate only if both endpoints match. The two-unit
+    // specialization needs no verification and no interior loads.
     #[cfg(all(
         target_arch = "aarch64",
         target_feature = "neon",
         target_endian = "little"
     ))]
     #[inline]
-    unsafe fn find_pair(self, first: u16, last: u16, mut i: usize) -> i32 {
+    unsafe fn find_short<const PAIR: bool>(
+        self,
+        pattern: Self,
+        first: u16,
+        last: u16,
+        mut i: usize,
+    ) -> i32 {
         use core::arch::aarch64::*;
 
-        let end = self.len - 1;
+        let offset = if PAIR { 1 } else { pattern.len - 1 };
+        let end = self.len - offset;
         if i >= end || (self.latin && (first | last) > 255) {
             return -1;
         }
 
-        // 'end' excludes the final code unit, so the offset load also fits.
+        let matches = |at: usize| PAIR || (1..offset).all(|j| self.get(at + j) == pattern.get(j));
+
+        // For a pair the first matching lane is the result. Otherwise keep
+        // one bit per lane and verify each interior in address order.
+        let check = |start: usize, mask: u64, bits: u32| {
+            if PAIR {
+                return (mask != 0).then(|| start + (mask.trailing_zeros() / bits) as usize);
+            }
+            let lanes = if bits == 4 {
+                0x1111_1111_1111_1111
+            } else {
+                0x0101_0101_0101_0101
+            };
+            let mut candidates = mask & lanes;
+            while candidates != 0 {
+                let at = start + (candidates.trailing_zeros() / bits) as usize;
+                if matches(at) {
+                    return Some(at);
+                }
+                candidates &= candidates - 1;
+            }
+            None
+        };
+
+        // 'end' excludes the final offset units, so both vector loads fit.
         if self.latin {
             let a = vdupq_n_u8(first as u8);
             let b = vdupq_n_u8(last as u8);
             while i + 16 <= end {
                 let p = self.bytes.add(i);
                 let left = vceqq_u8(vld1q_u8(p), a);
-                let right = vceqq_u8(vld1q_u8(p.add(1)), b);
+                let right = vceqq_u8(vld1q_u8(p.add(offset)), b);
                 // Keep four bits per byte, in increasing address order.
                 let pairs = vreinterpretq_u16_u8(vandq_u8(left, right));
                 let mask = vget_lane_u64::<0>(vreinterpret_u64_u8(vshrn_n_u16::<4>(pairs)));
-                if mask != 0 {
-                    return (i + mask.trailing_zeros() as usize / 4) as i32;
+                if let Some(at) = check(i, mask, 4) {
+                    return at as i32;
                 }
                 i += 16;
             }
@@ -231,18 +262,18 @@ impl View {
             while i + 8 <= end {
                 let p = self.bytes.cast::<u16>().add(i);
                 let left = vceqq_u16(vld1q_u16(p), a);
-                let right = vceqq_u16(vld1q_u16(p.add(1)), b);
+                let right = vceqq_u16(vld1q_u16(p.add(offset)), b);
                 let matched = vreinterpret_u64_u8(vmovn_u16(vandq_u16(left, right)));
                 let mask = vget_lane_u64::<0>(matched);
-                if mask != 0 {
-                    return (i + mask.trailing_zeros() as usize / 8) as i32;
+                if let Some(at) = check(i, mask, 8) {
+                    return at as i32;
                 }
                 i += 8;
             }
         }
 
         while i < end {
-            if self.get(i) == first && self.get(i + 1) == last {
+            if self.get(i) == first && self.get(i + offset) == last && matches(i) {
                 return i as i32;
             }
             i += 1;
@@ -268,8 +299,14 @@ impl View {
             target_feature = "neon",
             target_endian = "little"
         ))]
-        if pattern.len == 2 {
-            return self.find_pair(first, last, start);
+        // Bound scalar verification when many candidates share both ends.
+        // Beyond eight units the general search wins on near-matches.
+        if pattern.len <= 8 {
+            return if pattern.len == 2 {
+                self.find_short::<true>(pattern, first, last, start)
+            } else {
+                self.find_short::<false>(pattern, first, last, start)
+            };
         }
         // For a leading run ("aaaaab"), anchor on the different suffix
         // instead of repeatedly verifying the same partial match.
@@ -548,9 +585,9 @@ pub unsafe extern "C" fn Kotlin_String_hashCode(string: KRef) -> i32 {
     if view.len == 0 {
         return 0;
     }
-    // Reuse the target-specific SIMD polynomial hash. The two cache entries are
-    // mutually exclusive and never need to be observed together.
-    let result = Kotlin_Rust_polyHash(view.bytes, view.len as i32, view.latin);
+    // The two cache entries are mutually exclusive and never need to be
+    // observed together. Concurrent writers compute the same value.
+    let result = polyhash::compute(view);
     if result == 0 {
         flags(string).fetch_or(HASH_IS_ZERO, Relaxed);
     } else {
@@ -731,6 +768,39 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn short_search_verifies_interiors_in_candidate_order() {
+        // Every position but one is a plausible endpoint. Include starts
+        // inside old matches and the transition to the general search.
+        for len in 3..=17 {
+            let mut pattern = vec![b'a'; len];
+            pattern[len / 2] = 0xff;
+            let words: Vec<_> = pattern.iter().copied().map(u16::from).collect();
+            for at in 0..=33 {
+                let mut bytes = vec![b'a'; at + len + at % 3];
+                bytes[at + len / 2] = 0xff;
+                let units: Vec<_> = bytes.iter().copied().map(u16::from).collect();
+                for start in [0, at / 2, at, at + 1, bytes.len() + 1] {
+                    let expected = if start <= at { at as i32 } else { -1 };
+                    for text in [latin(&bytes), wide(&units)] {
+                        for query in [latin(&pattern), wide(&words)] {
+                            let got = unsafe { text.find_string(query, start) };
+                            assert_eq!(got, expected, "{len} {at} {start}");
+                        }
+                    }
+                }
+            }
+        }
+        let mut units = [0xffu16; 64];
+        units[32] = 0xd8ff;
+        let needle = [0xff, 0xd8ff, 0xff];
+        unsafe {
+            assert_eq!(wide(&units).find_string(wide(&needle), 0), 31);
+            assert_eq!(latin(&[0xff; 64]).find_string(wide(&needle), 0), -1);
+            assert_eq!(wide(&units).find_string(latin(&[0xff; 3]), 30), 33);
         }
     }
 

@@ -365,18 +365,33 @@ after changing compiler versions or adding destructors.
   and [tls.rs](tls.rs) implement reference updates, thread state transitions,
   safepoint polling, initialization and TLS indexing.
   Bulk reference copies check whether marking is active once per operation.
-* [worker.rs](worker.rs) uses a ring buffer for ready jobs and a stable min-heap
-  for delayed jobs. [monitor.rs](monitor.rs) uses an atomic state word so that
-  uncontended locks avoid switching to native state. The C++ adapter handles
-  blocking waits and wakeups.
-* The other Rust modules implement arrays, strings and encodings, integer formatting,
-  boxing, math, Unicode regex lookups, type checks, interface dispatch and native
-  memory operations.
-  For a two-code-unit substring, [string search](strings.rs) compares both
-  positions together on little-endian ARM64 with NEON. Each iteration checks
-  16 Latin-1 or eight UTF-16 candidate positions, followed by a scalar tail.
-  The second vector load stays within the string even on the last block.
-  Other targets search from the first unit for two-unit patterns.
+* [worker.rs](worker.rs) owns a mutex and condition variable in each worker,
+  a ready ring and a stable min-heap of delayed jobs. The owner releases
+  the lock before reentering Kotlin. A finite park preserves its deadline
+  across notifications, and an earlier timer wakes a waiting owner.
+  Graceful termination requests wait outside the ready ring until the last
+  timer becomes ready. Otherwise multiple requests can prevent the loop from
+  reaching the timer check. Immediate termination drains pending requests
+  for cancellation. The C++ worker still owns startup, job dispatch, futures
+  and the worker registry.
+* [monitor.rs](monitor.rs) uses an atomic state word so that uncontended
+  locks avoid switching to native state.
+* [String hashing](strings/polyhash.rs) evaluates the Kotlin polynomial on
+  zero-extended code units, with wrapping 32-bit arithmetic. It uses NEON on
+  little-endian ARM64 and selects SSE4.1 or AVX2 on capable x64 hosts. Other
+  targets use a scalar loop. Only the logical length participates, including
+  for odd-length Latin-1 strings. The cached hash and zero flag are unchanged.
+* For patterns of 2–8 code units, [substring search](strings.rs) compares
+  both endpoints together on little-endian ARM64 with NEON. Each iteration
+  checks 16 Latin-1 or eight UTF-16 candidate positions, followed by a scalar
+  tail. Both loads stay inside the string. Two-unit hits are complete matches.
+  Longer candidates require checking the interior in ascending position
+  order. Limiting verification to six interior units bounds the cost of
+  repeated false matches. Longer patterns and other targets use the general
+  search.
+* The other Rust modules implement arrays, encodings, integer formatting,
+  boxing, math, Unicode regex lookups, type checks, interface dispatch and
+  native memory operations.
 
 This is a partial port. The C++ adapters in [cpp](cpp), [alloc/rust](../alloc/rust)
 and [gc/rust](../gc/rust) connect Rust to the shared runtime. Shared modules

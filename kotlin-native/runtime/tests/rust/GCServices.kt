@@ -13,6 +13,7 @@
 
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
+import kotlin.native.concurrent.FutureState
 import kotlin.native.concurrent.TransferMode
 import kotlin.native.concurrent.Worker
 import kotlin.native.ref.WeakReference
@@ -28,6 +29,26 @@ private fun await(description: String, condition: () -> Boolean) {
         check(start.elapsedNow() < 15.seconds) { "Timed out waiting for $description" }
         Worker.current.park(1000)
     }
+}
+
+private fun gracefulShutdown() {
+    val worker = Worker.start()
+    val release = AtomicBoolean(false)
+    val fired = AtomicBoolean(false)
+    // Both stops must already be waiting when the worker dispatches again.
+    // Keeping them both ready would starve the timer indefinitely.
+    worker.executeAfter { while (!release.load()) Worker.current.park(1000) }
+    worker.executeAfter(100) { fired.store(true) }
+    val first = worker.requestTermination(processScheduledJobs = true)
+    val second = worker.requestTermination(processScheduledJobs = true)
+    GC.collect()
+    release.store(true)
+    await("first graceful stop") { first.state != FutureState.SCHEDULED }
+    first.result
+    check(fired.load())
+    await("second graceful stop") { second.state != FutureState.SCHEDULED }
+    check(second.state == FutureState.CANCELLED)
+    check(runCatching { second.result }.exceptionOrNull() is IllegalStateException)
 }
 
 private fun idleTimer() {
@@ -137,6 +158,11 @@ private fun parkedRoots(count: Int, benchmark: Boolean) {
 }
 
 fun main(args: Array<String>) {
+    if ("--graceful-stop" in args) {
+        gracefulShutdown()
+        println("OK")
+        return
+    }
     if ("--nested-collection" in args) {
         reentrantCollection()
         println("OK")

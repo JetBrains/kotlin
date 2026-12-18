@@ -118,12 +118,19 @@ struct Job {
 static_assert(std::is_trivially_copyable_v<Job> && sizeof(Job) == 32 && alignof(Job) == 8);
 static_assert(offsetof(Job, executeAfter.whenExecute) == 16);
 
-struct WorkerJobs;
+// Inline storage for the pinned Rust mutex, condition variable and queue.
+// Worker initializes it in native state and drains it after unregistration.
+struct alignas(8) WorkerJobs {
+    unsigned char storage[216];
+};
+static_assert(sizeof(WorkerJobs) == 216 && alignof(WorkerJobs) == 8);
+extern "C" void Kotlin_RustWorker_Init(WorkerJobs*) noexcept;
 extern "C" void Kotlin_RustWorker_Push(WorkerJobs*, const Job*, bool front) noexcept;
 extern "C" void Kotlin_RustWorker_Schedule(WorkerJobs*, const Job*) noexcept;
-extern "C" KLong Kotlin_RustWorker_CheckDelayed(WorkerJobs*, uint64_t now) noexcept;
-extern "C" void Kotlin_RustWorker_Pop(WorkerJobs*, Job*) noexcept;
-extern "C" void Kotlin_RustWorker_Release(WorkerJobs*) noexcept;
+extern "C" bool Kotlin_RustWorker_Next(WorkerJobs*, KLong timeout, bool readyOnly, Job* result) noexcept;
+extern "C" bool Kotlin_RustWorker_DeferTermination(WorkerJobs*, const Job*) noexcept;
+extern "C" bool Kotlin_RustWorker_Drain(WorkerJobs*, Job*) noexcept;
+extern "C" void Kotlin_RustWorker_Destroy(WorkerJobs*) noexcept;
 extern "C" bool Kotlin_RustWorker_Run(void (*launch)(void*), void* context, void (*report)(KRef));
 
 // Keep the autorelease pool inside the catch boundary so it drains on
@@ -137,38 +144,6 @@ bool runWorkerJob(Launch launch, void (*report)(KRef)) {
             },
             &launch, report);
 }
-
-struct WorkerJobs {
-    WorkerJobs() = default;
-    WorkerJobs(const WorkerJobs&) = delete;
-    WorkerJobs& operator=(const WorkerJobs&) = delete;
-    ~WorkerJobs() { Kotlin_RustWorker_Release(this); }
-
-    bool hasReady() const noexcept { return readyCount != 0; }
-    bool hasDelayed() const noexcept { return timerCount != 0; }
-    void push(const Job& job, bool front) noexcept { Kotlin_RustWorker_Push(this, &job, front); }
-    void schedule(const Job& job) noexcept {
-        RuntimeAssert(job.kind == JOB_EXECUTE_AFTER, "Must be a delayed job");
-        Kotlin_RustWorker_Schedule(this, &job);
-    }
-    KLong checkDelayed(uint64_t now) noexcept { return Kotlin_RustWorker_CheckDelayed(this, now); }
-    Job pop() noexcept {
-        Job result;
-        Kotlin_RustWorker_Pop(this, &result);
-        return result;
-    }
-
-    Job* ready = nullptr;
-    size_t capacity = 0;
-    size_t readyCount = 0;
-    size_t head = 0;
-    void* timers = nullptr;
-    size_t timerCapacity = 0;
-    size_t timerCount = 0;
-    uint64_t sequence = 0;
-};
-static_assert(sizeof(WorkerJobs) == 64 && alignof(WorkerJobs) == 8);
-static_assert(offsetof(WorkerJobs, readyCount) == 16 && offsetof(WorkerJobs, timerCount) == 48);
 
 #else
 
@@ -227,8 +202,12 @@ class Worker {
         name_(std::move(name)),
         exceptionHandling_(exceptionHandling) {
     kotlin::ThreadStateGuard guard(ThreadState::kNative);
+#if KONAN_RUST_RUNTIME
+    Kotlin_RustWorker_Init(&jobs_);
+#else
     pthread_mutex_init(&lock_, nullptr);
     pthread_cond_init(&cond_, nullptr);
+#endif
   }
 
   ~Worker();
@@ -238,6 +217,9 @@ class Worker {
   void putJob(Job job, bool toFront);
   void putDelayedJob(Job job);
 
+#if KONAN_RUST_RUNTIME
+  RUNTIME_NODEBUG JobKind dispatch(Job job);
+#else
   bool waitDelayed(bool blocking);
 
   Job getJob(bool blocking);
@@ -245,6 +227,7 @@ class Worker {
   KLong checkDelayedLocked();
 
   bool waitForQueueLocked(KLong timeoutMicroseconds, KLong* remaining);
+#endif
 
   RUNTIME_NODEBUG JobKind processQueueElement(bool blocking);
 
@@ -284,9 +267,11 @@ class Worker {
   WorkerKind kind_;
   WorkerJobs jobs_;
   mm::OwningExternalRCRef name_;
+#if !KONAN_RUST_RUNTIME
   // Lock and condition for waiting on the queue.
   pthread_mutex_t lock_;
   pthread_cond_t cond_;
+#endif
   WorkerExceptionHandling exceptionHandling_;
   bool terminated_ = false;
   pthread_t thread_ = 0;
@@ -833,8 +818,13 @@ Worker::~Worker() {
   RuntimeAssert(pthread_equal(thread(), pthread_self()),
                 "Worker destruction must be executed by the worker thread.");
   // Cleanup jobs in the queue.
+#if KONAN_RUST_RUNTIME
+  Job job;
+  while (Kotlin_RustWorker_Drain(&jobs_, &job)) {
+#else
   while (jobs_.hasReady() || jobs_.hasDelayed()) {
       auto job = jobs_.pop();
+#endif
       switch (job.kind) {
           case JOB_REGULAR:
               mm::releaseExternalRCRef(job.regularJob.argument);
@@ -862,8 +852,12 @@ Worker::~Worker() {
   name_.reset();
 
   kotlin::AssertThreadState(memoryState_, ThreadState::kNative);
+#if KONAN_RUST_RUNTIME
+  Kotlin_RustWorker_Destroy(&jobs_);
+#else
   pthread_mutex_destroy(&lock_);
   pthread_cond_destroy(&cond_);
+#endif
 }
 
 namespace {
@@ -895,6 +889,28 @@ void Worker::startEventLoop() {
   pthread_create(&thread_, nullptr, workerRoutine, this);
 }
 
+#if KONAN_RUST_RUNTIME
+void Worker::putJob(Job job, bool toFront) {
+  kotlin::ThreadStateGuard guard(ThreadState::kNative);
+  Kotlin_RustWorker_Push(&jobs_, &job, toFront);
+}
+
+void Worker::putDelayedJob(Job job) {
+  kotlin::ThreadStateGuard guard(ThreadState::kNative);
+  Kotlin_RustWorker_Schedule(&jobs_, &job);
+}
+
+bool Worker::park(KLong timeoutMicroseconds, bool process) {
+  if (terminated_) return false;
+  Job job;
+  {
+    kotlin::ThreadStateGuard guard(ThreadState::kNative);
+    if (!Kotlin_RustWorker_Next(&jobs_, timeoutMicroseconds, false, process ? &job : nullptr)) return false;
+  }
+  return !process || dispatch(job) >= JOB_REGULAR;
+}
+
+#else
 void Worker::putJob(Job job, bool toFront) {
   kotlin::ThreadStateGuard guard(ThreadState::kNative);
   Locker locker(&lock_);
@@ -982,19 +998,38 @@ bool Worker::park(KLong timeoutMicroseconds, bool process) {
   return processQueueElement(false) >= JOB_REGULAR;
 }
 
+#endif
+
 JobKind Worker::processQueueElement(bool blocking) {
   if (terminated_) return JOB_TERMINATE;
+#if KONAN_RUST_RUNTIME
+  Job job;
+  {
+    kotlin::ThreadStateGuard guard(ThreadState::kNative);
+    if (!Kotlin_RustWorker_Next(&jobs_, blocking ? -1 : 0, !blocking, &job)) return JOB_NONE;
+  }
+  return dispatch(job);
+}
+
+JobKind Worker::dispatch(Job job) {
+#else
   Job job = getJob(blocking);
+#endif
   switch (job.kind) {
     case JOB_NONE: {
       break;
     }
     case JOB_TERMINATE: {
       if (job.terminationRequest.waitDelayed) {
+#if KONAN_RUST_RUNTIME
+        kotlin::ThreadStateGuard guard(ThreadState::kNative);
+        if (Kotlin_RustWorker_DeferTermination(&jobs_, &job)) return JOB_NONE;
+#else
         if (waitDelayed(blocking)) {
           putJob(job, false);
           return JOB_NONE;
         }
+#endif
       }
       terminated_ = true;
       // Termination request, remove the worker and notify the future.
