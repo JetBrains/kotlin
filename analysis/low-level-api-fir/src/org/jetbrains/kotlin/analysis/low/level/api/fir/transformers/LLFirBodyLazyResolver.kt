@@ -239,7 +239,14 @@ private class FirPartialBodyExpressionResolveTransformer(
 
             context.forBlock(session) {
                 dataFlowAnalyzer.enterBlock(block)
-                if (transformStatementsPartially(request, block, data, startIndex = 0, performedAnalysesCount = 0)) {
+                val isAnalyzedEntirely = transformStatementsPartially(
+                    request, block, data,
+                    startIndex = 0,
+                    performedAnalysesCount = 0,
+                    analyzedControlFlowGraphOwners = emptyList()
+                )
+
+                if (isAnalyzedEntirely) {
                     dataFlowAnalyzer.exitBlock(block)
                 }
             }
@@ -276,16 +283,16 @@ private class FirPartialBodyExpressionResolveTransformer(
             val originalContext = resolveSnapshot.dataFlowAnalyzerContext
             val contextSnapshot = originalContext.createSnapshot(firMapper)
 
-            val analyzedElements = buildList {
+            val analyzedControlFlowGraphOwners = buildList {
                 if (declaration is FirFunction) {
-                    addAll(declaration.valueParameters)
+                    addAll(collectControlFlowGraphOwners(declaration.valueParameters))
                 }
 
-                addAll(block.statements.subList(0, state.analyzedFirStatementCount))
+                addAll(resolveSnapshot.controlFlowGraphOwners)
             }
 
             val graphMapping = contextSnapshot.graphMapping
-            patchControlFlowGraphReferences(analyzedElements, graphMapping)
+            patchControlFlowGraphReferences(analyzedControlFlowGraphOwners, graphMapping)
 
             try {
                 context.dataFlowAnalyzerContext.resetFrom(contextSnapshot.context)
@@ -295,7 +302,8 @@ private class FirPartialBodyExpressionResolveTransformer(
                 val isAnalyzedEntirely = transformStatementsPartially(
                     request, block, data,
                     startIndex = state.analyzedFirStatementCount,
-                    performedAnalysesCount = state.performedAnalysesCount
+                    performedAnalysesCount = state.performedAnalysesCount,
+                    analyzedControlFlowGraphOwners = resolveSnapshot.controlFlowGraphOwners
                 )
 
                 if (isAnalyzedEntirely) {
@@ -308,7 +316,7 @@ private class FirPartialBodyExpressionResolveTransformer(
                  */
                 if (e !is PartialBodyAnalysisSuspendedException) {
                     val inverseGraphMapping = graphMapping.entries.associate { [graph, copy] -> copy to graph }
-                    patchControlFlowGraphReferences(analyzedElements, inverseGraphMapping)
+                    patchControlFlowGraphReferences(analyzedControlFlowGraphOwners, inverseGraphMapping)
                 }
 
                 throw e
@@ -394,38 +402,54 @@ private class FirPartialBodyExpressionResolveTransformer(
     }
 
     /**
-     * Replaces references to [ControlFlowGraph]s in the already analyzed [FirElement]s according to the [graphMapping].
+     * Replaces references to [ControlFlowGraph]s in the already analyzed [owners] according to the [graphMapping].
      * Patching does not require explicit locking as clients must only access the [ControlFlowGraph] nodes through
      * the [LLPartialBodyAnalysisSnapshot].
      */
-    private fun patchControlFlowGraphReferences(elements: Collection<FirElement>, graphMapping: Map<ControlFlowGraph, ControlFlowGraph>) {
+    private fun patchControlFlowGraphReferences(
+        owners: Collection<FirControlFlowGraphOwner>,
+        graphMapping: Map<ControlFlowGraph, ControlFlowGraph>,
+    ) {
+        for (owner in owners) {
+            val reference = owner.controlFlowGraphReference ?: continue
+            val existingGraph = reference.controlFlowGraph ?: continue
+            val newGraph = graphMapping[existingGraph] ?: continue
+            owner.replaceControlFlowGraphReference(FirControlFlowGraphReferenceImpl(newGraph))
+        }
+    }
+
+    /**
+     * Collects all [FirControlFlowGraphOwner]s inside the [elements], including the [elements] themselves.
+     */
+    private fun collectControlFlowGraphOwners(elements: Collection<FirElement>): List<FirControlFlowGraphOwner> {
+        val result = ArrayList<FirControlFlowGraphOwner>()
+
         val visitor = object : FirVisitorVoid() {
             override fun visitElement(element: FirElement) {
                 if (element is FirControlFlowGraphOwner) {
-                    patchReference(element)
+                    result.add(element)
                 }
                 element.acceptChildren(this)
-            }
-
-            private fun patchReference(owner: FirControlFlowGraphOwner) {
-                val reference = owner.controlFlowGraphReference ?: return
-                val existingGraph = reference.controlFlowGraph ?: return
-                val newGraph = graphMapping[existingGraph] ?: return
-                owner.replaceControlFlowGraphReference(FirControlFlowGraphReferenceImpl(newGraph))
             }
         }
 
         for (element in elements) {
             element.accept(visitor)
         }
+
+        return result
     }
 
+    /**
+     * @param analyzedControlFlowGraphOwners Control flow graph owners inside the statements analyzed before [startIndex].
+     */
     private fun transformStatementsPartially(
         request: LLPartialBodyResolveRequest,
         block: FirBlock,
         data: ResolutionMode,
         startIndex: Int,
         performedAnalysesCount: Int,
+        analyzedControlFlowGraphOwners: List<FirControlFlowGraphOwner>,
     ): Boolean {
         val declaration = request.target
 
@@ -444,18 +468,22 @@ private class FirPartialBodyExpressionResolveTransformer(
                     // Here we reached a stop element.
                     // It means all statements up to the target one are now analyzed.
                     // So now we save the current context and suspend further analysis.
+                    val analyzedStatements = block.statements.take(index)
+
                     publishPartialAnalysisState(
                         request = request,
                         statementRange = startIndex..<index,
                         performedAnalysesCount = performedAnalysesCount,
                         analysisStateSnapshot = LLPartialBodyAnalysisSnapshot(
                             result = LLPartialBodyAnalysisResult(
-                                statements = block.statements.take(index),
+                                statements = analyzedStatements,
                                 delegatedConstructorCall = (declaration as? FirConstructor)?.delegatedConstructor,
                                 defaultParameterValues = collectDefaultParameterValues(declaration)
                             ),
                             towerDataContext = context.towerDataContext.createSnapshot(keepMutable = true),
-                            dataFlowAnalyzerContext = context.dataFlowAnalyzerContext
+                            dataFlowAnalyzerContext = context.dataFlowAnalyzerContext,
+                            controlFlowGraphOwners = analyzedControlFlowGraphOwners +
+                                    collectControlFlowGraphOwners(analyzedStatements.subList(startIndex, index))
                         )
                     )
 
