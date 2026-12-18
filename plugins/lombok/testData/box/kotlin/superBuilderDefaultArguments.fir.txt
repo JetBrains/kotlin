@@ -1,0 +1,177 @@
+FILE: superBuilderDefaultArguments.kt
+    private final var counter: R|kotlin/Int| = Int(0)
+        private get(): R|kotlin/Int|
+        private set(value: R|kotlin/Int|): R|kotlin/Unit|
+    @R|lombok/experimental/SuperBuilder|() public open class Settings : R|kotlin/Any| {
+        public constructor(timeout: R|kotlin/Int| = Int(30), name: R|kotlin/String| = String(default), required: R|kotlin/String|): R|Settings| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val timeout: R|kotlin/Int| = R|<local>/timeout|
+            public get(): R|kotlin/Int|
+
+        public final val name: R|kotlin/String| = R|<local>/name|
+            public get(): R|kotlin/String|
+
+        public final val required: R|kotlin/String| = R|<local>/required|
+            public get(): R|kotlin/String|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Settings.SettingsBuilder<*, *>|
+
+            private constructor(): R|Settings.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class SettingsBuilder<C : R|Settings|, B : R|Settings.SettingsBuilder<C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun timeout(timeout: R|kotlin/Int|): R|B|
+
+            protected open var timeout: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            protected open var timeout$set: R|kotlin/Boolean|
+                protected get(): R|kotlin/Boolean|
+                protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
+
+            public open fun name(name: R|kotlin/String|): R|B|
+
+            protected open var name: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            protected open var name$set: R|kotlin/Boolean|
+                protected get(): R|kotlin/Boolean|
+                protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
+
+            public open fun required(required: R|kotlin/String|): R|B|
+
+            protected open var required: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            public constructor<C : R|Settings|, B : R|Settings.SettingsBuilder<C, B>|>(): R|Settings.SettingsBuilder<C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        private final class SettingsBuilderImpl : R|Settings.SettingsBuilder<Settings, Settings.SettingsBuilderImpl>| {
+            protected final override fun self(): R|Settings.SettingsBuilderImpl|
+
+            public final override fun build(): R|Settings|
+
+            public constructor(): R|Settings.SettingsBuilderImpl| {
+                super<R|Settings.SettingsBuilder<Settings, Settings.SettingsBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|() public final class ExtendedSettings : R|Settings| {
+        public constructor(timeout: R|kotlin/Int|, name: R|kotlin/String|, required: R|kotlin/String|, retries: R|kotlin/Int| = Int(3), tags: R|kotlin/collections/List<kotlin/String>| = R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(b))), serial: R|kotlin/Int| =  {
+            R|/counter| = R|/counter|.R|kotlin/Int.inc|()
+            R|/counter|
+        }
+        ): R|ExtendedSettings| {
+            super<R|Settings|>(R|<local>/timeout|, R|<local>/name|, R|<local>/required|)
+        }
+
+        public final val retries: R|kotlin/Int| = R|<local>/retries|
+            public get(): R|kotlin/Int|
+
+        public final val tags: R|kotlin/collections/List<kotlin/String>| = R|<local>/tags|
+            public get(): R|kotlin/collections/List<kotlin/String>|
+
+        public final val serial: R|kotlin/Int| = R|<local>/serial|
+            public get(): R|kotlin/Int|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|ExtendedSettings.ExtendedSettingsBuilder<*, *>|
+
+            private constructor(): R|ExtendedSettings.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class ExtendedSettingsBuilder<C : R|ExtendedSettings|, B : R|ExtendedSettings.ExtendedSettingsBuilder<C, B>|> : R|Settings.SettingsBuilder<C, B>| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun retries(retries: R|kotlin/Int|): R|B|
+
+            protected open var retries: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            protected open var retries$set: R|kotlin/Boolean|
+                protected get(): R|kotlin/Boolean|
+                protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
+
+            public open fun tags(tags: R|kotlin/collections/List<kotlin/String>|): R|B|
+
+            protected open var tags: R|kotlin/collections/List<kotlin/String>|
+                protected get(): R|kotlin/collections/List<kotlin/String>|
+                protected set(value: R|kotlin/collections/List<kotlin/String>|): R|kotlin/Unit|
+
+            protected open var tags$set: R|kotlin/Boolean|
+                protected get(): R|kotlin/Boolean|
+                protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
+
+            public open fun serial(serial: R|kotlin/Int|): R|B|
+
+            protected open var serial: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            protected open var serial$set: R|kotlin/Boolean|
+                protected get(): R|kotlin/Boolean|
+                protected set(value: R|kotlin/Boolean|): R|kotlin/Unit|
+
+            public constructor<C : R|ExtendedSettings|, B : R|ExtendedSettings.ExtendedSettingsBuilder<C, B>|>(): R|ExtendedSettings.ExtendedSettingsBuilder<C, B>| {
+                super<R|Settings.SettingsBuilder<C, B>|>()
+            }
+
+        }
+
+        private final class ExtendedSettingsBuilderImpl : R|ExtendedSettings.ExtendedSettingsBuilder<ExtendedSettings, ExtendedSettings.ExtendedSettingsBuilderImpl>| {
+            protected final override fun self(): R|ExtendedSettings.ExtendedSettingsBuilderImpl|
+
+            public final override fun build(): R|ExtendedSettings|
+
+            public constructor(): R|ExtendedSettings.ExtendedSettingsBuilderImpl| {
+                super<R|ExtendedSettings.ExtendedSettingsBuilder<ExtendedSettings, ExtendedSettings.ExtendedSettingsBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    public final fun box(): R|kotlin/String| {
+        lval defaults: R|ExtendedSettings| = Q|ExtendedSettings(.<companion>)|.R|/ExtendedSettings.Companion.builder|().R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.required: R|CapturedType(*)|>|(String(r)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(30), R|<local>/defaults|.R|/Settings.timeout|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(default), R|<local>/defaults|.R|/Settings.name|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(r), R|<local>/defaults|.R|/Settings.required|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(3), R|<local>/defaults|.R|/ExtendedSettings.retries|)
+        R|kotlin/test/assertEquals|<R|kotlin/collections/List<kotlin/String>|>(R|kotlin/collections/listOf|<R|kotlin/String|>(vararg(String(a), String(b))), R|<local>/defaults|.R|/ExtendedSettings.tags|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(1), R|<local>/defaults|.R|/ExtendedSettings.serial|)
+        lval custom: R|ExtendedSettings| = Q|ExtendedSettings(.<companion>)|.R|/ExtendedSettings.Companion.builder|().R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.timeout: R|CapturedType(*)|>|(Int(10)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.name: R|CapturedType(*)|>|(String(custom)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.required: R|CapturedType(*)|>|(String(q)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.retries: R|CapturedType(*)|>|(Int(0)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.tags: R|CapturedType(*)|>|(R|kotlin/collections/emptyList|<R|kotlin/String|>()).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.serial: R|CapturedType(*)|>|(Int(100)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(10), R|<local>/custom|.R|/Settings.timeout|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(custom), R|<local>/custom|.R|/Settings.name|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(q), R|<local>/custom|.R|/Settings.required|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(0), R|<local>/custom|.R|/ExtendedSettings.retries|)
+        R|kotlin/test/assertEquals|<R|kotlin/collections/List<kotlin/String>|>(R|kotlin/collections/emptyList|<R|kotlin/String|>(), R|<local>/custom|.R|/ExtendedSettings.tags|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(100), R|<local>/custom|.R|/ExtendedSettings.serial|)
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(2), Q|ExtendedSettings(.<companion>)|.R|/ExtendedSettings.Companion.builder|().R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.required: R|CapturedType(*)|>|(String(r)).R|SubstitutionOverride</ExtendedSettings.ExtendedSettingsBuilder.build: R|CapturedType(*)|>|().R|/ExtendedSettings.serial|)
+        lval parent: R|Settings| = Q|Settings(.<companion>)|.R|/Settings.Companion.builder|().R|SubstitutionOverride</Settings.SettingsBuilder.required: R|CapturedType(*)|>|(String(p)).R|SubstitutionOverride</Settings.SettingsBuilder.name: R|CapturedType(*)|>|(String(n)).R|SubstitutionOverride</Settings.SettingsBuilder.build: R|CapturedType(*)|>|()
+        R|kotlin/test/assertEquals|<R|kotlin/Int|>(Int(30), R|<local>/parent|.R|/Settings.timeout|)
+        R|kotlin/test/assertEquals|<R|kotlin/String|>(String(n), R|<local>/parent|.R|/Settings.name|)
+        ^box String(OK)
+    }

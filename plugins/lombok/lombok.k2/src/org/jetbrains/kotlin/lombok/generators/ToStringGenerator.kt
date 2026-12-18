@@ -122,14 +122,12 @@ class ToStringGenerator(session: FirSession) : FirDeclarationGenerationExtension
         }
         if (functionWithoutParametersAlreadyExists) return null
 
-        return createJavaOrKotlinMemberFunction(
-            owner = classSymbol,
+        return classSymbol.createJavaOrKotlinMemberFunction(
             name = TO_STRING_NAME,
             valueParameters = emptyList(),
             returnTypeRef = session.builtinTypes.stringType,
             visibility = Visibilities.Public,
             modality = Modality.OPEN,
-            isOverride = true,
             key = ToStringGeneratorKey(
                 className = classSymbol.classId.shortClassName.asString(),
                 propertyInfos = this.computePropertiesToInclude(toStringConfig, declaredScope),
@@ -138,7 +136,8 @@ class ToStringGenerator(session: FirSession) : FirDeclarationGenerationExtension
                     classSymbol,
                     session,
                 ),
-            )
+            ),
+            isOverride = true
         )
     }
 

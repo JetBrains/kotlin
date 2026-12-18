@@ -48,7 +48,7 @@ FILE: metaSerializable.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Project1.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Project1>|>()
             }
 
         }
@@ -85,7 +85,7 @@ FILE: metaSerializable.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Project2.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Project2>|>()
             }
 
         }
@@ -119,7 +119,7 @@ FILE: metaSerializable.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Wrapper.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Wrapper>|>()
             }
 
         }
@@ -156,7 +156,7 @@ FILE: metaSerializable.kt
             public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
             private constructor(): R|Project3.$serializer| {
-                super<R|kotlin/Any|>()
+                super<R|kotlinx/serialization/internal/GeneratedSerializer<Project3>|>()
             }
 
         }
@@ -216,7 +216,7 @@ FILE: metaSerializable.kt
                 public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
                 private constructor(): R|TestSealed.A.$serializer| {
-                    super<R|kotlin/Any|>()
+                    super<R|kotlinx/serialization/internal/GeneratedSerializer<TestSealed.A>|>()
                 }
 
             }
@@ -251,7 +251,7 @@ FILE: metaSerializable.kt
                 public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
                 private constructor(): R|TestSealed.B.$serializer| {
-                    super<R|kotlin/Any|>()
+                    super<R|kotlinx/serialization/internal/GeneratedSerializer<TestSealed.B>|>()
                 }
 
             }
@@ -301,7 +301,7 @@ FILE: metaSerializable.kt
                 public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
                 private constructor(): R|TestAbstract.A.$serializer| {
-                    super<R|kotlin/Any|>()
+                    super<R|kotlinx/serialization/internal/GeneratedSerializer<TestAbstract.A>|>()
                 }
 
             }
@@ -336,7 +336,7 @@ FILE: metaSerializable.kt
                 public final override fun childSerializers(): R|kotlin/Array<kotlinx/serialization/KSerializer<*>>|
 
                 private constructor(): R|TestAbstract.B.$serializer| {
-                    super<R|kotlin/Any|>()
+                    super<R|kotlinx/serialization/internal/GeneratedSerializer<TestAbstract.B>|>()
                 }
 
             }

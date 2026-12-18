@@ -5,13 +5,13 @@
 import lombok.*
 import lombok.experimental.SuperBuilder
 
-<!ANNOTATION_IS_NOT_SUPPORTED!>@SuperBuilder<!> // Not yet supported
+@SuperBuilder
 <!ANNOTATION_IS_NOT_SUPPORTED!>@RequiredArgsConstructor<!> // Isn't going to be supported
 class KotlinClass {
     companion object
 }
 
-<!ANNOTATION_IS_NOT_SUPPORTED!>@lombok.SuperBuilder<!> // Not yet supported, the same as `lombok.experimental.SuperBuilder`
+@lombok.SuperBuilder
 class KotlinClassWithSuperBuilderFromMainPackage {
     companion object
 }
