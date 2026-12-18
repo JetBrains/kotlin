@@ -841,7 +841,7 @@ kotlin {
 
 val generateKgpBuildConstants = registerGenerateKgpBuildConstantsTask {
     defaultYarnVersion = libs.versions.yarn
-    defaultNodeJsVersion = nodejsLtsVersion
+    defaultNodeJsVersion = nodejsVersion
 }
 
 kotlin.sourceSets.common {
