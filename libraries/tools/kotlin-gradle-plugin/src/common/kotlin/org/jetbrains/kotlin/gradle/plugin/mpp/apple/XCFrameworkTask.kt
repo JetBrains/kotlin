@@ -19,11 +19,8 @@ import org.gradle.work.NormalizeLineEndings
 import org.jetbrains.kotlin.gradle.dsl.KotlinGradlePluginPublicDsl
 import org.jetbrains.kotlin.gradle.plugin.KotlinPluginLifecycle
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ImmediateDiagnosticReporting
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticRenderingOptions
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnosticImmediately
 import org.jetbrains.kotlin.gradle.plugin.launchInStage
 import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
@@ -201,16 +198,10 @@ private fun Project.emitSwiftPMDependenciesWithXCFramework(
         }
     }
     xcframeworkTask.dependsOn(xcframeworkPackageGeneration)
-    val renderingOptions = ToolingDiagnosticRenderingOptions.forProject(this)
     xcframeworkTask.configure {
-        it.doLast {
+        it.doLast { task ->
             if (hasDirectOrTransitiveSwiftPMDependencies.get()) {
-                @OptIn(ImmediateDiagnosticReporting::class)
-                reportDiagnosticImmediately(
-                    it.logger,
-                    renderingOptions,
-                    KotlinToolingDiagnostics.XCFrameworkWithSwiftPMDependencies()
-                )
+                (task as XCFrameworkTask).reportDiagnostic(KotlinToolingDiagnostics.XCFrameworkWithSwiftPMDependencies())
             }
         }
     }
