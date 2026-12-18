@@ -12,14 +12,6 @@ dependencies {
     testImplementation(libs.kotlinx.benchmark.runtime)
 }
 
-jvmToolchains {
-    configureForSourceSet("test") {
-        jdkVersion = JdkMajorVersion.JDK_17_0
-        targetBytecodeVersion = JdkMajorVersion.JDK_1_8
-        jdkApiVersion = jdkVersion
-    }
-}
-
 sourceSets {
     "main" { none() }
     "test" { projectDefault() }
