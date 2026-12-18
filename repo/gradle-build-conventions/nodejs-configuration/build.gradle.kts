@@ -24,6 +24,17 @@ dependencies {
     implementation(kotlinBuildHelpers())
 
     compileOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:${project.bootstrapKotlinVersion}")
+
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(kotlin("test-junit5"))
+    testImplementation(gradleTestKit())
+    testImplementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${project.bootstrapKotlinVersion}")
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 listOf(
