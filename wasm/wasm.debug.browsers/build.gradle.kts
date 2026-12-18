@@ -60,7 +60,6 @@ val npmBuild = tasks.register("npmBuild", NpxTask::class) {
     command.set("rollup")
     workingDir.set(projectDir)
     args.set(listOf("-c", rollupConfigMjsFile.name, "--silent"))
-    environment.set(mapOf("NODE_OPTIONS" to "--disable-warning=ExperimentalWarning"))
 
     outputs.file("build/out/custom-formatters.js")
 }
