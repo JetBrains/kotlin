@@ -10,9 +10,15 @@ import org.gradle.kotlin.dsl.kotlin
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.targets.js.dsl.Distribution
+import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinJsBinaryMode
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrLink
 import org.jetbrains.kotlin.gradle.targets.js.ir.Library
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 import org.jetbrains.kotlin.gradle.testbase.*
+import org.jetbrains.kotlin.gradle.util.assertProcessRunResult
 import org.jetbrains.kotlin.gradle.util.replaceText
+import org.jetbrains.kotlin.gradle.util.runProcess
 import org.jetbrains.kotlin.test.TestMetadata
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInGradle
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInJs
@@ -739,8 +745,20 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
         }
     }
 
-    private fun testRunWebpackBundlePerFile(gradleVersion: GradleVersion, target: String, execTaskName: String) {
+    private fun testRunWebpackBundlePerFile(
+        gradleVersion: GradleVersion,
+        target: String,
+        mode: KotlinJsBinaryMode,
+    ) {
+        val (webpackTaskName, linkTaskName) = when (mode) {
+            KotlinJsBinaryMode.DEVELOPMENT -> "jsBrowserDevelopmentWebpack" to "compileDevelopmentExecutableKotlinJs"
+            KotlinJsBinaryMode.PRODUCTION -> "jsBrowserProductionWebpack" to "compileProductionExecutableKotlinJs"
+        }
         project("js-per-file", gradleVersion) {
+            val isDevelopment = mode == KotlinJsBinaryMode.DEVELOPMENT
+            if (isDevelopment) {
+                gradleProperties.appendText("\nkotlin.incremental.js.ir=true\n")
+            }
             buildScriptInjection {
                 kotlinMultiplatform.js {
                     compilerOptions {
@@ -748,18 +766,55 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
                     }
                 }
             }
-            build(execTaskName) {
-                assertOutputContains("Hello, world!")
+            val (nodeExecutable, bundlePath, cachePath) = buildScriptReturn {
+                listOf(
+                    project.extensions.getByType(NodeJsEnvSpec::class.java).executable.get(),
+                    project.tasks.named(webpackTaskName, KotlinWebpack::class.java)
+                        .get().mainOutputFile.get().asFile.absolutePath,
+                    project.tasks.named(linkTaskName, KotlinJsIrLink::class.java)
+                        .get().rootCacheDirectory.get().asFile.absolutePath,
+                )
+            }.buildAndReturn(webpackTaskName, "kotlinNodeJsSetup", buildAssertions = {
+                assertTasksExecuted(":$linkTaskName", ":$webpackTaskName")
+            })
+            val runtimeCommand = listOf(nodeExecutable, bundlePath)
+
+            fun assertRuntimeOutput(expectedLine: String) {
+                runProcess(
+                    runtimeCommand,
+                    projectPath.toFile(),
+                    environmentVariables.environmentalVariables,
+                    redirectErrorStream = false,
+                ).assertProcessRunResult {
+                    assertEquals(0, exitCode, "Per-file $target bundle failed: $webpackTaskName")
+                    assertEquals(listOf(expectedLine), output.lineSequence().filter { it.isNotBlank() }.toList())
+                }
+            }
+
+            assertRuntimeOutput("Hello, world!")
+            if (isDevelopment) {
+                val cacheDirectory = projectPath.resolve(cachePath)
+                assertDirectoryExists(cacheDirectory)
+                assertFalse(cacheDirectory.listDirectoryEntries().isEmpty(), "Cold development link did not populate its IR cache")
+                // A populated directory establishes the setup; it does not prove which cache entries the compiler reuses.
+                projectPath.resolve("src/jsMain/kotlin/Main.kt").replaceText("Hello, world!", "Hello, world! Updated.")
+
+                build(webpackTaskName) {
+                    assertTasksExecuted(":$linkTaskName", ":$webpackTaskName")
+                }
+                assertDirectoryExists(cacheDirectory)
+                assertFalse(cacheDirectory.listDirectoryEntries().isEmpty(), "Rebuilt development bundle has no populated IR cache")
+                assertRuntimeOutput("Hello, world! Updated.")
             }
         }
     }
 
     @MustRunOnChangesInJs
-    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2015)")
+    @DisplayName("Development webpack per-file bundle executes before and after rebuild with an existing IR cache (ES2015)")
     @GradleTest
     @TestMetadata("js-per-file")
     fun testDevelopmentWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
-        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runDevelopmentBundle")
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", mode = KotlinJsBinaryMode.DEVELOPMENT)
     }
 
     @MustRunOnChangesInJs
@@ -767,15 +822,15 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @GradleTest
     @TestMetadata("js-per-file")
     fun testProductionWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
-        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runProductionBundle")
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", mode = KotlinJsBinaryMode.PRODUCTION)
     }
 
     @MustRunOnChangesInJs
-    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2020)")
+    @DisplayName("Development webpack per-file bundle executes before and after rebuild with an existing IR cache (ES2020)")
     @GradleTest
     @TestMetadata("js-per-file")
     fun testDevelopmentWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
-        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runDevelopmentBundle")
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", mode = KotlinJsBinaryMode.DEVELOPMENT)
     }
 
     @MustRunOnChangesInJs
@@ -783,6 +838,6 @@ class Kotlin2JsIrBundlingIT : KGPBaseTest() {
     @GradleTest
     @TestMetadata("js-per-file")
     fun testProductionWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
-        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runProductionBundle")
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", mode = KotlinJsBinaryMode.PRODUCTION)
     }
 }
