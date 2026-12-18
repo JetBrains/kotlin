@@ -82,6 +82,13 @@ class WasmBackendContext(
         val jsToKotlinClosures = mutableMapOf<String, IrSimpleFunction>()
         val jsModuleAndQualifierReferences = mutableSetOf<JsModuleAndQualifierReference>()
 
+        // Out-of-line failure paths of checked casts to interfaces and external classes, per target type, for
+        // non-nullable and nullable target types respectively. They materialize the target's KClass with a
+        // TypeInfoData (including name strings), which would otherwise be repeated at every cast site.
+        // Binaryen merges identical helpers across files.
+        val cceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+        val nullableCceHelpers = mutableMapOf<IrClassSymbol, IrSimpleFunction>()
+
         // Map<Class, List<Pair<AnnotationClass, AnnotationObject>>>
         val classAssociatedObjects: MutableMap<IrClass, MutableList<Pair<IrClass, IrClass>>> = mutableMapOf()
 
