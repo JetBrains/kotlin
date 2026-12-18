@@ -22,30 +22,43 @@ import org.jetbrains.kotlin.fir.FirElement
  */
 @CfgInternals
 internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit>(), ControlFlowNodeMapper {
-    private val cachedGraphs = HashMap<ControlFlowGraph, ControlFlowGraph>()
-    private val cachedNodes = HashMap<CFGNode<*>, CFGNode<*>>()
+    /**
+     * The copy of an [original] graph together with the copies of its nodes, indexed by [CFGNode.id].
+     * Node ids are dense in each graph, so an array is much cheaper than hashing every node.
+     */
+    private class GraphCopy(val original: ControlFlowGraph) {
+        val copy: ControlFlowGraph = ControlFlowGraph(original.declaration, original.name, original.kind)
 
-    private val unprocessedGraphs = ArrayDeque<ControlFlowGraph>()
+        // Source graphs are not modified during copying, so node ids stay below the current node count
+        val nodeCopies: Array<CFGNode<*>?> = arrayOfNulls(original.nodeCount)
+    }
+
+    private val graphCopies = HashMap<ControlFlowGraph, GraphCopy>()
+
+    /**
+     * The last requested [GraphCopy].
+     * Most lookups are for nodes of the same graph, and they would otherwise hash the graph each time.
+     */
+    private var lastGraphCopy: GraphCopy? = null
+
+    private val unprocessedGraphs = ArrayDeque<GraphCopy>()
     private val unprocessedNodes = ArrayDeque<CFGNode<*>>()
     private var isFinished = false
 
     /**
      * Mapping between the original graphs and their copies.
      */
-    val graphMapping: Map<ControlFlowGraph, ControlFlowGraph>
-        get() {
-            check(isFinished) { "Call 'finish()' first" }
-            return cachedGraphs
-        }
+    val graphMapping: Map<ControlFlowGraph, ControlFlowGraph> by lazy(LazyThreadSafetyMode.NONE) {
+        check(isFinished) { "Call 'finish()' first" }
+        graphCopies.mapValuesTo(HashMap()) { it.value.copy }
+    }
 
     /**
      * Copies the [graph].
      * Both [graph] and the resulting graph cannot be used until [finish] is called.
      */
     override operator fun get(graph: ControlFlowGraph): ControlFlowGraph {
-        return getCached(graph, cachedGraphs, unprocessedGraphs) {
-            ControlFlowGraph(it.declaration, it.name, it.kind)
-        }
+        return getGraphCopy(graph).copy
     }
 
     /**
@@ -53,31 +66,36 @@ internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit
      * Both [node] and the resulting node cannot be used until [finish] is called.
      */
     override operator fun <E : FirElement, N : CFGNode<E>> get(node: N): N {
-        return getCached(node, cachedNodes, unprocessedNodes) {
-            it.accept(this, Unit)
-        }
-    }
+        val nodeCopies = getGraphCopy(node.owner).nodeCopies
 
-    /**
-     * Returns the existing entity of type [E] if it is already in the cache.
-     * Otherwise, creates a copy of [entity] using the [copier], and puts the copy both to the [entityCache] and to the [entityQueue].
-     */
-    private inline fun <I, E : I> getCached(entity: E, entityCache: HashMap<I, I>, entityQueue: ArrayDeque<I>, copier: (I) -> I): E {
-        // Avoiding 'ConcurrentModificationException' with manual get/set
-        val cachedNode = entityCache[entity]
+        val cachedNode = nodeCopies[node.id]
         if (cachedNode != null) {
             @Suppress("UNCHECKED_CAST")
-            return cachedNode as E
+            return cachedNode as N
         }
 
-        val newEntity = copier(entity)
-        require(newEntity != entity)
+        val newNode = node.accept(this, Unit)
+        require(newNode != node)
 
-        entityCache[entity] = newEntity
-        entityQueue.addLast(entity)
+        nodeCopies[node.id] = newNode
+        unprocessedNodes.addLast(node)
 
         @Suppress("UNCHECKED_CAST")
-        return newEntity as E
+        return newNode as N
+    }
+
+    private fun getGraphCopy(graph: ControlFlowGraph): GraphCopy {
+        val lastGraphCopy = lastGraphCopy
+        if (lastGraphCopy != null && lastGraphCopy.original === graph) {
+            return lastGraphCopy
+        }
+
+        val graphCopy = graphCopies.getOrPut(graph) {
+            GraphCopy(graph).also { unprocessedGraphs.addLast(it) }
+        }
+
+        this.lastGraphCopy = graphCopy
+        return graphCopy
     }
 
     /**
@@ -96,20 +114,16 @@ internal class ControlFlowGraphCopier : ControlFlowGraphVisitor<CFGNode<*>, Unit
 
         // Newly processed graphs may submit more nodes to the queue and vise versa
         while (unprocessedGraphs.isNotEmpty() || unprocessedNodes.isNotEmpty()) {
-            postProcess(cachedGraphs, unprocessedGraphs, ControlFlowGraph::copyData)
-            postProcess(cachedNodes, unprocessedNodes, CFGNode<*>::copyData)
-        }
-    }
+            while (unprocessedGraphs.isNotEmpty()) {
+                val graphCopy = unprocessedGraphs.removeFirst()
+                graphCopy.copy.copyData(graphCopy.original, this)
+            }
 
-    private fun <I> postProcess(
-        entityCache: HashMap<I, I>,
-        entityQueue: ArrayDeque<I>,
-        processor: (newEntity: I, oldEntity: I, mapper: ControlFlowNodeMapper) -> Unit,
-    ) {
-        while (entityQueue.isNotEmpty()) {
-            val oldEntity = entityQueue.removeFirst()
-            val newEntity = entityCache[oldEntity] ?: error("Unprocessed entity must be cached")
-            processor(newEntity, oldEntity, this)
+            while (unprocessedNodes.isNotEmpty()) {
+                val oldNode = unprocessedNodes.removeFirst()
+                val newNode = getGraphCopy(oldNode.owner).nodeCopies[oldNode.id] ?: error("Unprocessed node must be cached")
+                newNode.copyData(oldNode, this)
+            }
         }
     }
 
