@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
 import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.KotlinSourceFileExtensionsProvider
+import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
 import org.jetbrains.kotlin.idea.KotlinFileType
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.CliScriptDefinitionProvider
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.isSnippetDefinition
@@ -37,10 +38,17 @@ import kotlin.script.experimental.jvm.util.KotlinJars
 class ScriptingCompilerConfigurationExtension(
     val baseHostConfiguration: ScriptingHostConfiguration,
     val scriptDefinitionProvider: ScriptDefinitionProvider?
-) : CompilerConfigurationExtension {
+) : ProjectIndependentCompilerConfigurationExtension {
     override fun updateConfiguration(project: Project, configuration: CompilerConfiguration) {
         val scriptDefinitionProvider = configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()
         scriptDefinitionProvider.updateScriptingConfiguration(project, configuration, baseHostConfiguration, this::class.java.classLoader)
+    }
+
+    override fun updateConfiguration(configuration: CompilerConfiguration) {
+        val scriptDefinitionProvider = configuration.getCompilerExtensions(ScriptDefinitionProvider).firstOrNull()
+        scriptDefinitionProvider.updateScriptingConfiguration(
+            projectRoot = null, configuration, baseHostConfiguration, this::class.java.classLoader
+        )
     }
 
     override fun updateFileRegistry(project: Project) {
@@ -72,9 +80,18 @@ fun ScriptDefinitionProvider?.updateScriptingConfiguration(
     baseHostConfiguration: ScriptingHostConfiguration,
     classLoader: ClassLoader,
 ) {
+    @Suppress("DEPRECATION")
+    val projectRoot = project.run { basePath ?: baseDir?.canonicalPath }?.let(::File)
+    updateScriptingConfiguration(projectRoot, configuration, baseHostConfiguration, classLoader)
+}
+
+fun ScriptDefinitionProvider?.updateScriptingConfiguration(
+    projectRoot: File?,
+    configuration: CompilerConfiguration,
+    baseHostConfiguration: ScriptingHostConfiguration,
+    classLoader: ClassLoader,
+) {
     if (!configuration.getBoolean(ScriptingConfigurationKeys.DISABLE_SCRIPTING_PLUGIN_OPTION)) {
-        @Suppress("DEPRECATION")
-        val projectRoot = project.run { basePath ?: baseDir?.canonicalPath }?.let(::File)
         if (projectRoot != null) {
             configuration.put(
                 ScriptingConfigurationKeys.SCRIPT_REFINEMENT_ENVIRONMENT,

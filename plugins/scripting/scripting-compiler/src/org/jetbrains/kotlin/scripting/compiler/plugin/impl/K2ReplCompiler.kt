@@ -119,11 +119,11 @@ class K2ReplCompiler(
                 messageCollector,
                 rootDisposable,
                 { add(CompilerPluginRegistrar.COMPILER_PLUGIN_REGISTRARS, ReplCompilerPluginRegistrar(effectiveHostConfig)) },
-            ) { _, compilerConfiguration, projectEnvironment, ignoredOptionsReportingState ->
+            ) { _, compilerConfiguration, environment, ignoredOptionsReportingState ->
                 ReplCompilerState(
                     scriptCompilationConfiguration,
                     compilerConfiguration,
-                    projectEnvironment,
+                    environment,
                     ignoredOptionsReportingState,
                     messageCollector,
                     effectiveHostConfig,
@@ -141,14 +141,13 @@ private fun compileImpl(
     convertToFir: SourceCode.(FirSession, BaseDiagnosticsCollector) -> FirFile,
 ): ResultWithDiagnostics<CompiledSnippet> {
     val initialScriptCompilationConfiguration = scriptCompilationConfiguration.with { repl.currentSnippetNo(state.nextSnippetNo) }
-    val project = state.projectEnvironment.project
     val messageCollector = state.messageCollector
     val compilerConfiguration = state.compilerConfiguration.copy().apply {
         jvmTarget = selectJvmTarget(scriptCompilationConfiguration, messageCollector)
     }
     val diagnosticsReporter = DiagnosticsCollectorImpl()
     val renderDiagnosticName = compilerConfiguration.renderDiagnosticInternalName
-    val compilerEnvironment = ModuleCompilerEnvironment(state.projectEnvironment, diagnosticsReporter)
+    val compilerEnvironment = ModuleCompilerEnvironment(state.environment.classpathEnvironment, diagnosticsReporter)
     val targetId = TargetId(snippet.name!!, "java-production")
 
     fun ScriptCompilationConfiguration.refineAll(source: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration> =
@@ -192,7 +191,7 @@ private fun compileImpl(
     val [libModuleData, newClassPath] = state.moduleDataProvider.addNewLibraryModuleDataIfNeeded(classpath.map(File::toPath))
 
     if (newClassPath.isNotEmpty()) {
-        state.projectEnvironment.updateClasspath(newClassPath.map { it.toFile() })
+        state.environment.updateClasspath(newClassPath.map { it.toFile() })
     }
 
     val extensionRegistrars = compilerConfiguration.getCompilerExtensions(FirExtensionRegistrar)
@@ -205,7 +204,7 @@ private fun compileImpl(
             extensionRegistrars,
             compilerConfiguration,
         )
-        KotlinJavaPsiFacade.getInstance(project).clearPackageCaches()
+        state.environment.projectEnvironmentIfCreated?.let { KotlinJavaPsiFacade.getInstance(it.project).clearPackageCaches() }
     }
 
     val moduleData = state.moduleDataProvider.addNewSnippetModuleData(Name.special("<REPL-snippet-${snippet.name!!}>"))

@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.VfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
@@ -29,14 +28,14 @@ import kotlin.script.experimental.jvm.util.toClassPathOrEmpty
 class ScriptCompilerState internal constructor(
     baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
     compilerConfiguration: CompilerConfiguration,
-    projectEnvironment: VfsBasedProjectEnvironment,
+    environment: ScriptingCompilerEnvironment,
     ignoredOptionsReportingState: IgnoredOptionsReportingState,
     messageCollector: ScriptDiagnosticsMessageCollector,
     hostConfiguration: ScriptingHostConfiguration,
 ) : AbstractScriptingCompilerState<ScriptingModuleDataProvider>(
     baseScriptCompilationConfiguration,
     compilerConfiguration,
-    projectEnvironment,
+    environment,
     ignoredOptionsReportingState,
     messageCollector,
     hostConfiguration,
@@ -119,11 +118,11 @@ fun createIsolatedCompilerState(
 ): ScriptCompilerState =
     createIsolatedScriptingState(
         baseScriptCompilationConfiguration, hostConfiguration, messageCollector, rootDisposable, configureCompiler
-    ) { initialConfiguration, compilerConfiguration, projectEnvironment, ignoredOptionsReportingState ->
+    ) { initialConfiguration, compilerConfiguration, environment, ignoredOptionsReportingState ->
         ScriptCompilerState(
             initialConfiguration,
             compilerConfiguration,
-            projectEnvironment,
+            environment,
             ignoredOptionsReportingState,
             messageCollector,
             hostConfiguration,
@@ -146,7 +145,7 @@ fun createCompilerStateFromEnvironment(
     return ScriptCompilerState(
         initialConfiguration,
         environment.configuration,
-        environment.toVfsBasedProjectEnvironment(),
+        environment.toVfsBasedProjectEnvironment().toScriptingCompilerEnvironment(),
         ignoredOptionsReportingState,
         messageCollector,
         hostConfiguration,

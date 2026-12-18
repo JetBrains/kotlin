@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
+import org.jetbrains.kotlin.compiler.plugin.TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
@@ -32,8 +33,10 @@ import org.jetbrains.kotlin.scripting.test.compileAndExecuteScript
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerFromEnvironment
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerImpl
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerIsolated
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptDiagnosticsMessageCollector
+import org.jetbrains.kotlin.scripting.compiler.plugin.impl.convertScriptToFir
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createIsolatedCompilerState
 import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.ConfigurationKind
@@ -118,6 +121,27 @@ class ScriptHostCompilationTest {
                 compilerConfiguration.getList(ScriptingConfigurationKeys.SCRIPT_DEFINITIONS)
                     .count { it.compilationConfiguration == state.baseScriptCompilationConfiguration },
             )
+        } finally {
+            ApplicationManager.getApplication().runWriteAction { Disposer.dispose(disposable) }
+        }
+    }
+
+    @Test
+    fun testIsolatedStateCompilationCreatesNoProjectEnvironment() {
+        val disposable = Disposer.newDisposable("isolated state compilation without project test")
+        try {
+            var projectCreated = false
+            val state = createIsolatedCompilerState(
+                ScriptDiagnosticsMessageCollector(null), disposable, ScriptCompilationConfiguration {}, defaultJvmScriptingHostConfiguration
+            ) {
+                put(TEST_ONLY_PROJECT_CONFIGURATION_CALLBACK) { projectCreated = true }
+            }
+
+            ScriptJvmK2CompilerImpl(state, SourceCode::convertScriptToFir)
+                .compile("val x = 1".toScriptSource())
+                .valueOrThrow()
+
+            assertFalse(projectCreated)
         } finally {
             ApplicationManager.getApplication().runWriteAction { Disposer.dispose(disposable) }
         }

@@ -217,7 +217,9 @@ private fun doCompileWithK2(
     val diagnosticsReporter = DiagnosticsCollectorImpl()
 
     val projectEnvironment = context.environment.toVfsBasedProjectEnvironment()
-    val compilerEnvironment = ModuleCompilerEnvironment(projectEnvironment, diagnosticsReporter)
+    val compilerEnvironment = ModuleCompilerEnvironment(
+        checkNotNull(projectEnvironment.classpathEnvironment) { "The project environment has no JvmClasspathEnvironment" }, diagnosticsReporter
+    )
 
     val [librariesClasspath, incrementalCompilationContext] =
         prepareIncrementalCompilationContextAndLibrariesClasspath(configuration, projectEnvironment)

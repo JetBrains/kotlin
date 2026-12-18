@@ -21,3 +21,8 @@ interface CompilerConfigurationExtension {
 
     fun updateFileRegistry(project: Project) {}
 }
+
+@K1Deprecation
+interface ProjectIndependentCompilerConfigurationExtension : CompilerConfigurationExtension {
+    fun updateConfiguration(configuration: CompilerConfiguration)
+}

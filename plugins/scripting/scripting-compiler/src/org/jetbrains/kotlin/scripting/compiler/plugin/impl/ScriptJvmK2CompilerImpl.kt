@@ -189,7 +189,7 @@ class ScriptJvmK2CompilerImpl(
 
         configureLibrarySessionIfNeeded(state, compilerConfiguration, classpath)
 
-        val compilerEnvironment = ModuleCompilerEnvironment(state.projectEnvironment, reportingCtx.diagnosticsCollector)
+        val compilerEnvironment = ModuleCompilerEnvironment(state.environment.classpathEnvironment, reportingCtx.diagnosticsCollector)
         val renderDiagnosticName = compilerConfiguration.getBoolean(CLIConfigurationKeys.RENDER_DIAGNOSTIC_INTERNAL_NAME)
         val targetId = TargetId(script.name ?: "main", "java-production")
 
