@@ -10,7 +10,6 @@ ExposedResult.class:
   // Implementation of methods is not available
 
   public final class ExposedResult public constructor() {
-      @kotlin.jvm.JvmExposeBoxed(jvmName = "")
       public final fun consume(result: kotlin.Result<kotlin.String>?): kotlin.String { /* compiled code */ }
 
       @Anno
