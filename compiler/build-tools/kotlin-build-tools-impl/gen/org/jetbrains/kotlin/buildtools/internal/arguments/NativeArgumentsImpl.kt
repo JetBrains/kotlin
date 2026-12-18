@@ -161,6 +161,9 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
   internal var incrementalCacheDir: Path? =
       defaultArguments.incrementalCacheDir?.let { kotlin.io.path.Path(it) }
 
+  @SerialName("X_IN_PROCESS_OBJ_EMISSION")
+  internal var inProcessObjEmission: Boolean = defaultArguments.inProcessObjEmission
+
   @SerialName("X_INCLUDE")
   internal var includes: List<Path> =
       defaultArguments.includes.mapOrEmpty { kotlin.io.path.Path(it) }
@@ -383,6 +386,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     "X_GC" -> gc
     "X_HEADER_KLIB_PATH" -> headerKlibPath
     "X_IC_CACHE_DIR" -> incrementalCacheDir
+    "X_IN_PROCESS_OBJ_EMISSION" -> inProcessObjEmission
     "X_INCLUDE" -> includes
     "X_IR_PROPERTY_LAZY_INITIALIZATION" -> propertyLazyInitialization
     "X_KONAN_DATA_DIR" -> konanDataDir
@@ -476,6 +480,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
       "X_GC" -> gc = NativeArgumentValueAdapter.toImpl(value)
       "X_HEADER_KLIB_PATH" -> headerKlibPath = NativeArgumentValueAdapter.toImpl(value)
       "X_IC_CACHE_DIR" -> incrementalCacheDir = NativeArgumentValueAdapter.toImpl(value)
+      "X_IN_PROCESS_OBJ_EMISSION" -> inProcessObjEmission = NativeArgumentValueAdapter.toImpl(value)
       "X_INCLUDE" -> includes = NativeArgumentValueAdapter.toImpl(value)
       "X_IR_PROPERTY_LAZY_INITIALIZATION" -> propertyLazyInitialization = NativeArgumentValueAdapter.toImpl(value)
       "X_KONAN_DATA_DIR" -> konanDataDir = NativeArgumentValueAdapter.toImpl(value)
@@ -565,6 +570,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     "X_GC" -> gc
     "X_HEADER_KLIB_PATH" -> headerKlibPath
     "X_IC_CACHE_DIR" -> incrementalCacheDir
+    "X_IN_PROCESS_OBJ_EMISSION" -> inProcessObjEmission
     "X_INCLUDE" -> includes
     "X_IR_PROPERTY_LAZY_INITIALIZATION" -> propertyLazyInitialization
     "X_KONAN_DATA_DIR" -> konanDataDir
@@ -658,6 +664,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
       "X_GC" -> gc = NativeArgumentValueAdapter.toImpl(value)
       "X_HEADER_KLIB_PATH" -> headerKlibPath = NativeArgumentValueAdapter.toImpl(value)
       "X_IC_CACHE_DIR" -> incrementalCacheDir = NativeArgumentValueAdapter.toImpl(value)
+      "X_IN_PROCESS_OBJ_EMISSION" -> inProcessObjEmission = NativeArgumentValueAdapter.toImpl(value)
       "X_INCLUDE" -> includes = NativeArgumentValueAdapter.toImpl(value)
       "X_IR_PROPERTY_LAZY_INITIALIZATION" -> propertyLazyInitialization = NativeArgumentValueAdapter.toImpl(value)
       "X_KONAN_DATA_DIR" -> konanDataDir = NativeArgumentValueAdapter.toImpl(value)
@@ -756,6 +763,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     arguments.gc = gc?.stringValue
     arguments.headerKlibPath = headerKlibPath?.absolutePathStringOrThrow()
     arguments.incrementalCacheDir = incrementalCacheDir?.absolutePathStringOrThrow()
+    arguments.inProcessObjEmission = inProcessObjEmission
     arguments.includes = includes.map { it.absolutePathStringOrThrow() }.also { list -> list.checkNoneContains(",") }.toTypedArray()
     arguments.propertyLazyInitialization = propertyLazyInitialization?.stringValue
     arguments.konanDataDir = konanDataDir?.absolutePathStringOrThrow()
@@ -844,6 +852,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     try { gc = arguments.gc?.let { NativeGcMode.values().firstOrNull { entry -> entry.stringValue.equals(it, true) }?.also { entry -> checkCaseMatches(_restrictedArgViolations, arguments::gc, entry.stringValue, it) } ?: throw CompilerArgumentsParseException("Unknown -Xgc value: $it") } } catch (ex: CompilerArgumentsParseException) { _argumentValidationErrors.add(ex.message ?: "Error parsing compiler arguments") }
     headerKlibPath = arguments.headerKlibPath?.let { kotlin.io.path.Path(it) }
     incrementalCacheDir = arguments.incrementalCacheDir?.let { kotlin.io.path.Path(it) }
+    inProcessObjEmission = arguments.inProcessObjEmission
     includes = arguments.includes.mapOrEmpty { kotlin.io.path.Path(it) }
     try { propertyLazyInitialization = arguments.propertyLazyInitialization?.let { EnableDisableMode.values().firstOrNull { entry -> entry.stringValue.equals(it, true) }?.also { entry -> checkCaseMatches(_restrictedArgViolations, arguments::propertyLazyInitialization, entry.stringValue, it) } ?: throw CompilerArgumentsParseException("Unknown -Xir-property-lazy-initialization value: $it") } } catch (ex: CompilerArgumentsParseException) { _argumentValidationErrors.add(ex.message ?: "Error parsing compiler arguments") }
     konanDataDir = arguments.konanDataDir?.let { kotlin.io.path.Path(it) }
@@ -929,6 +938,7 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
     arguments.gc = gc?.stringValue
     arguments.headerKlibPath = headerKlibPath?.absolutePathStringOrThrow()
     arguments.incrementalCacheDir = incrementalCacheDir?.absolutePathStringOrThrow()
+    arguments.inProcessObjEmission = inProcessObjEmission
     arguments.includes = includes.map { it.absolutePathStringOrThrow() }.also { list -> list.checkNoneContains(",") }.toTypedArray()
     arguments.propertyLazyInitialization = propertyLazyInitialization?.stringValue
     arguments.konanDataDir = konanDataDir?.absolutePathStringOrThrow()
@@ -1029,6 +1039,6 @@ internal class NativeArgumentsImpl() : CommonKlibBasedArgumentsImpl(), NativeCom
 
   public companion object {
     private val knownOptionIds: List<String> =
-        listOf("X_ADD_CACHE","X_ADD_LIGHT_DEBUG","X_ALLOCATOR","X_AUTO_CACHE_DIR","X_AUTO_CACHE_FROM","X_BACKEND_THREADS","X_BINARY","X_CACHE_DIRECTORY","X_CACHED_LIBRARY","X_CHECK_DEPENDENCIES","X_CHECK_STATE_AT_EXTERNAL_CALLS","X_COMPILE_FROM_BITCODE","X_DEBUG_INFO_VERSION","X_DEBUG_PREFIX_MAP","X_DUMP_BUILT_CACHES_TO","X_DUMP_TESTS_TO","X_EMIT_LAZY_OBJC_HEADER","X_EXPORT_KDOC","X_EXPORT_LIBRARY","X_EXTERNAL_DEPENDENCIES","X_FILE_TO_CACHE","X_FRAMEWORK_IMPORT_HEADER","X_G_GENERATE_DEBUG_TRAMPOLINE","X_GC","X_HEADER_KLIB_PATH","X_IC_CACHE_DIR","X_INCLUDE","X_IR_PROPERTY_LAZY_INITIALIZATION","X_KONAN_DATA_DIR","X_LLVM_ISEL","X_LLVM_LTO_PASSES","X_LLVM_MODULE_PASSES","X_LLVM_VARIANT","X_MAKE_PER_FILE_CACHE","X_MANIFEST_NATIVE_TARGETS","X_NO_OBJC_GENERICS","X_OMIT_FRAMEWORK_BINARY","X_OVERRIDE_CLANG_OPTIONS","X_OVERRIDE_KONAN_PROPERTIES","X_PRE_LINK_CACHES","X_PRINT_BITCODE","X_PRINT_FILES","X_PRINT_IR","X_READ_DEPENDENCIES_FROM","X_REFINES_PATHS","X_RUNTIME","X_RUNTIME_LOGS","X_SAVE_LLVM_IR_AFTER","X_SAVE_LLVM_IR_DIRECTORY","X_SHORT_MODULE_NAME","X_STATIC_FRAMEWORK","X_TEMPORARY_FILES_DIR","X_VERIFY_BITCODE","X_VERIFY_COMPILER","X_WRITE_DEPENDENCIES_OF_PRODUCED_KLIB_TO","X_WRITE_DEPENDENCIES_TO","ENABLE_ASSERTIONS","ENTRY","FRIEND_MODULES","G","GENERATE_NO_EXIT_TEST_RUNNER","GENERATE_TEST_RUNNER","GENERATE_WORKER_TEST_RUNNER","INCLUDE_BINARY","LIBRARY","LINKER_OPTION","LINKER_OPTIONS","LIST_TARGETS","MANIFEST","MEMORY_MODEL","MODULE_NAME","NATIVE_LIBRARY","NO_DEFAULT_LIBS","NOMAIN","NOPACK","NOSTDLIB","OPT","OUTPUT","PRODUCE","TARGET",)
+        listOf("X_ADD_CACHE","X_ADD_LIGHT_DEBUG","X_ALLOCATOR","X_AUTO_CACHE_DIR","X_AUTO_CACHE_FROM","X_BACKEND_THREADS","X_BINARY","X_CACHE_DIRECTORY","X_CACHED_LIBRARY","X_CHECK_DEPENDENCIES","X_CHECK_STATE_AT_EXTERNAL_CALLS","X_COMPILE_FROM_BITCODE","X_DEBUG_INFO_VERSION","X_DEBUG_PREFIX_MAP","X_DUMP_BUILT_CACHES_TO","X_DUMP_TESTS_TO","X_EMIT_LAZY_OBJC_HEADER","X_EXPORT_KDOC","X_EXPORT_LIBRARY","X_EXTERNAL_DEPENDENCIES","X_FILE_TO_CACHE","X_FRAMEWORK_IMPORT_HEADER","X_G_GENERATE_DEBUG_TRAMPOLINE","X_GC","X_HEADER_KLIB_PATH","X_IC_CACHE_DIR","X_IN_PROCESS_OBJ_EMISSION","X_INCLUDE","X_IR_PROPERTY_LAZY_INITIALIZATION","X_KONAN_DATA_DIR","X_LLVM_ISEL","X_LLVM_LTO_PASSES","X_LLVM_MODULE_PASSES","X_LLVM_VARIANT","X_MAKE_PER_FILE_CACHE","X_MANIFEST_NATIVE_TARGETS","X_NO_OBJC_GENERICS","X_OMIT_FRAMEWORK_BINARY","X_OVERRIDE_CLANG_OPTIONS","X_OVERRIDE_KONAN_PROPERTIES","X_PRE_LINK_CACHES","X_PRINT_BITCODE","X_PRINT_FILES","X_PRINT_IR","X_READ_DEPENDENCIES_FROM","X_REFINES_PATHS","X_RUNTIME","X_RUNTIME_LOGS","X_SAVE_LLVM_IR_AFTER","X_SAVE_LLVM_IR_DIRECTORY","X_SHORT_MODULE_NAME","X_STATIC_FRAMEWORK","X_TEMPORARY_FILES_DIR","X_VERIFY_BITCODE","X_VERIFY_COMPILER","X_WRITE_DEPENDENCIES_OF_PRODUCED_KLIB_TO","X_WRITE_DEPENDENCIES_TO","ENABLE_ASSERTIONS","ENTRY","FRIEND_MODULES","G","GENERATE_NO_EXIT_TEST_RUNNER","GENERATE_TEST_RUNNER","GENERATE_WORKER_TEST_RUNNER","INCLUDE_BINARY","LIBRARY","LINKER_OPTION","LINKER_OPTIONS","LIST_TARGETS","MANIFEST","MEMORY_MODEL","MODULE_NAME","NATIVE_LIBRARY","NO_DEFAULT_LIBS","NOMAIN","NOPACK","NOSTDLIB","OPT","OUTPUT","PRODUCE","TARGET",)
   }
 }
