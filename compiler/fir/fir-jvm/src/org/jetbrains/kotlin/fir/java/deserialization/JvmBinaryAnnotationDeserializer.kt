@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.load.kotlin.KotlinClassFinder
 import org.jetbrains.kotlin.load.kotlin.KotlinJvmBinaryClass
 import org.jetbrains.kotlin.load.kotlin.MemberSignature
+import org.jetbrains.kotlin.load.kotlin.getPropertyFieldSignature
 import org.jetbrains.kotlin.load.kotlin.getPropertySignature
 import org.jetbrains.kotlin.metadata.ProtoBuf
 import org.jetbrains.kotlin.metadata.deserialization.*
@@ -168,19 +169,18 @@ class JvmBinaryAnnotationDeserializer(
         }
     }
 
-    private val MemberSignature.isDelegated: Boolean
-        get() = JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX in this.signature
-
     override fun loadPropertyBackingFieldAnnotations(
         containerSource: DeserializedContainerSource?,
         propertyProto: ProtoBuf.Property,
         nameResolver: NameResolver,
         typeTable: TypeTable
     ): List<FirAnnotation> {
-        val signature = getPropertySignature(propertyProto, nameResolver, typeTable, field = true) ?: return emptyList()
-        if (signature.isDelegated) {
-            return emptyList()
-        }
+        val signature = getPropertyFieldSignature(
+            proto = propertyProto,
+            nameResolver = nameResolver,
+            typeTable = typeTable,
+            delegateField = false,
+        ) ?: return emptyList()
 
         loadAnnotationsFromMetadataGuarded(
             session,
@@ -207,10 +207,12 @@ class JvmBinaryAnnotationDeserializer(
         nameResolver: NameResolver,
         typeTable: TypeTable
     ): List<FirAnnotation> {
-        val signature = getPropertySignature(propertyProto, nameResolver, typeTable, field = true) ?: return emptyList()
-        if (!signature.isDelegated) {
-            return emptyList()
-        }
+        val signature = getPropertyFieldSignature(
+            proto = propertyProto,
+            nameResolver = nameResolver,
+            typeTable = typeTable,
+            delegateField = true,
+        ) ?: return emptyList()
 
         loadAnnotationsFromMetadataGuarded(
             session,
