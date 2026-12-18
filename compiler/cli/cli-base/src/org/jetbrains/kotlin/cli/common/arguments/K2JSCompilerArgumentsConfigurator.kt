@@ -36,7 +36,7 @@ class K2JSCompilerArgumentsConfigurator : CommonKlibBasedCompilerArgumentsConfig
             if (wasm && wasmKClassFqn) {
                 reporter.report(
                     CliDiagnostics.WEB_ARGUMENT_ERROR,
-                    "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
+                    "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead of using this option to compile to WebAssembly."
                 )
             }
         }
@@ -57,7 +57,7 @@ class K2JSCompilerArgumentsConfigurator : CommonKlibBasedCompilerArgumentsConfig
         if (wasm) {
             reporter.report(
                 CliDiagnostics.WEB_ARGUMENT_ERROR,
-                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
+                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead of using this option to compile to WebAssembly."
             )
         }
         return result

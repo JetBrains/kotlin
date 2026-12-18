@@ -42,9 +42,9 @@ class K2JSCompiler : KotlinWebCompilerBase<K2JSCompilerArguments>() {
         return if (arguments.wasm) {
             basicMessageCollector.report(
                 CompilerMessageSeverity.ERROR,
-                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly."
+                "`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead of using this option to compile to WebAssembly."
             )
-            error("`-Xwasm` flag is deprecated. Use kotlinc-wasm or the KotlinWasmCompiler class instead to compile to WebAssembly.")
+            ExitCode.COMPILATION_ERROR
         } else {
             JsCliPipeline(defaultPerformanceManager).execute(arguments, services, basicMessageCollector)
         }
