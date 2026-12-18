@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.api.targets
 
+import org.jetbrains.kotlin.fir.declarations.FirControlFlowGraphOwner
 import org.jetbrains.kotlin.fir.declarations.FirTowerDataContext
 import org.jetbrains.kotlin.fir.expressions.FirDelegatedConstructorCall
 import org.jetbrains.kotlin.fir.expressions.FirExpression
@@ -80,7 +81,12 @@ internal data class LLPartialBodyAnalysisState(
 internal class LLPartialBodyAnalysisSnapshot(
     val result: LLPartialBodyAnalysisResult,
     val towerDataContext: FirTowerDataContext,
-    val dataFlowAnalyzerContext: DataFlowAnalyzerContext
+    val dataFlowAnalyzerContext: DataFlowAnalyzerContext,
+    /**
+     * All [FirControlFlowGraphOwner]s inside [LLPartialBodyAnalysisResult.statements].
+     * Their graph references are replaced when the analysis is resumed from a copy of the [dataFlowAnalyzerContext].
+     */
+    val controlFlowGraphOwners: List<FirControlFlowGraphOwner>,
 ) {
     @OptIn(CfgInternals::class)
     val controlFlowGraphNodes: List<CFGNode<*>> by lazy(LazyThreadSafetyMode.PUBLICATION) {
