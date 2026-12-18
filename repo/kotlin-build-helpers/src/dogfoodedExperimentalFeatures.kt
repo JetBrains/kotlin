@@ -4,8 +4,8 @@
  */
 
 /**
- * Features that must be enabled in the whole repo, including stdlib which deliberately overrides
- * settings from the `common-configuration`.
+ * Features and compiler switches that must be enabled in the whole repo, including stdlib which
+ * deliberately overrides settings from the `common-configuration`.
  *
  * Arguments here must be synchronized with `DogfoodedExperimentalFeatures` in `StdlibTest.kt`.
  */
@@ -21,6 +21,9 @@ val dogfoodedExperimentalFeatures = listOf(
     "-Xcontext-sensitive-resolution",
     "-Xexplicit-context-arguments",
     "-Xcompanion-blocks",
+
+    // Not a language feature: parses the sources with the KMP parser instead of the light tree one (KT-91322).
+    "-Xuse-kmp-parser",
 )
 
 /**
