@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.fir.analysis.diagnostics.js
 
 import org.jetbrains.kotlin.config.LanguageFeature.ErrorAboutDataClassCopyVisibilityChange
 import org.jetbrains.kotlin.config.LanguageFeature.JsExposedNotExportedSuperInterfaceApiByExportedOne
+import org.jetbrains.kotlin.config.LanguageFeature.ProhibitNativeAnnotationsOnNonMemberExtensions
 import org.jetbrains.kotlin.diagnostics.*
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory0
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
@@ -36,6 +37,7 @@ object FirJsErrors : KtDiagnosticsContainer() {
     val CALL_TO_JS_MODULE_WITHOUT_MODULE_SYSTEM: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("CALL_TO_JS_MODULE_WITHOUT_MODULE_SYSTEM", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val CALL_TO_JS_NON_MODULE_WITH_MODULE_SYSTEM: KtDiagnosticFactory1<FirBasedSymbol<*>> = KtDiagnosticFactory1("CALL_TO_JS_NON_MODULE_WITH_MODULE_SYSTEM", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val RUNTIME_ANNOTATION_ON_EXTERNAL_DECLARATION: KtDiagnosticFactory0 = KtDiagnosticFactory0("RUNTIME_ANNOTATION_ON_EXTERNAL_DECLARATION", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
+    val NATIVE_ANNOTATION_ON_EXTENSION_FUN: KtDiagnosticFactoryForDeprecation1<ConeKotlinType> = KtDiagnosticFactoryForDeprecation1("NATIVE_ANNOTATION_ON_EXTENSION_FUN", ProhibitNativeAnnotationsOnNonMemberExtensions, PositioningStrategyKinds.DEFAULT, getRendererFactory())
     val NATIVE_INDEXER_KEY_SHOULD_BE_STRING_OR_NUMBER: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("NATIVE_INDEXER_KEY_SHOULD_BE_STRING_OR_NUMBER", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val NATIVE_INDEXER_WRONG_PARAMETER_COUNT: KtDiagnosticFactory2<Int, String> = KtDiagnosticFactory2("NATIVE_INDEXER_WRONG_PARAMETER_COUNT", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())
     val NATIVE_INDEXER_CAN_NOT_HAVE_DEFAULT_ARGUMENTS: KtDiagnosticFactory1<String> = KtDiagnosticFactory1("NATIVE_INDEXER_CAN_NOT_HAVE_DEFAULT_ARGUMENTS", ERROR, PositioningStrategyKinds.DECLARATION_SIGNATURE_OR_DEFAULT, getRendererFactory())

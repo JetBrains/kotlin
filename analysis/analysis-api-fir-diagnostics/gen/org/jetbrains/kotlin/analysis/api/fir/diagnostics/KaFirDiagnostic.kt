@@ -1954,6 +1954,24 @@ public interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
 
     @KaUnstableDiagnosticApi
     @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NativeAnnotationOnExtensionFunError : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NativeAnnotationOnExtensionFunError>
+            get() = NativeAnnotationOnExtensionFunError::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
+    public interface NativeAnnotationOnExtensionFunWarning : KaFirDiagnostic<KtElement> {
+        override val diagnosticClass: KClass<NativeAnnotationOnExtensionFunWarning>
+            get() = NativeAnnotationOnExtensionFunWarning::class
+
+        public val type: KaType
+    }
+
+    @KaUnstableDiagnosticApi
+    @SubclassOptInRequired(KaImplementationDetail::class)
     public interface NativeIndexerKeyShouldBeStringOrNumber : KaFirDiagnostic<KtElement> {
         override val diagnosticClass: KClass<NativeIndexerKeyShouldBeStringOrNumber>
             get() = NativeIndexerKeyShouldBeStringOrNumber::class
