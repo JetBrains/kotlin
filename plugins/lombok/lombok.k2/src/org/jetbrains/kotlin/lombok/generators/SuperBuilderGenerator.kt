@@ -57,6 +57,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         const val BUILDER_TYPE_PARAMETER_INDEX_FROM_END = 1
         private val startProjectionsList = listOf(ConeStarProjection, ConeStarProjection)
         private val SELF = Name.identifier("self")
+        private const val IMPL_SUFFIX = "Impl"
 
         private val PREDICATE = DeclarationPredicate.create {
             annotated(
@@ -78,8 +79,9 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         val entitySymbol = getContainingClassSymbol() as? FirClassSymbol<*> ?: return emptyList()
         val builderClassName = name.asString()
         return builderDescriptionsCache.getValue(entitySymbol).orEmpty().filter { (builder, ownerDeclarationSymbol) ->
-            val shortName = builder.getBuilderClassShortName(ownerDeclarationSymbol)
-            shortName == builderClassName || "${shortName}Impl" == builderClassName
+            val shortName = builder.getBuilderClassShortName(ownerDeclarationSymbol) ?: return@filter false
+            val implName = entitySymbol.separateBuilderImplClassName(shortName)
+            shortName == builderClassName || implName == builderClassName
         }
     }
 
@@ -155,8 +157,9 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
             superTypeRef.toRegularClassSymbol(session)?.takeIf { it.isClass && it.classId != StandardClassIds.Any }
         }
 
-    override fun FirClassSymbol<*>.separateBuilderImplClassNeeded(): Boolean {
-        return !hasJavaOrigin && instantiatable
+    override fun FirClassSymbol<*>.separateBuilderImplClassName(builderClassName: String): String? {
+        if (!hasJavaOrigin && instantiatable) return builderClassName + IMPL_SUFFIX
+        return null
     }
 
     override val builderItemFieldVisibility: Visibility
@@ -229,7 +232,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         val builderTypeArguments = typeParameters.map { it.toConeType() as ConeTypeProjection }.toTypedArray()
         if (isImplementation) {
             // `ThisClassBuilderImpl` always extends `ThisClassBuilder` of the same entity
-            val builderName = Name.identifier(builderSymbol.name.asString().removeSuffix("Impl"))
+            val builderName = Name.identifier(builderSymbol.name.asString().removeSuffix(IMPL_SUFFIX))
             val builderClassSymbol = classSymbol.existingBuilder(builderName)
                 ?: builderClassesCache.getValue(BuilderKey(classSymbol, builderName), context)
             superTypeRefs += builderClassSymbol?.constructType(
