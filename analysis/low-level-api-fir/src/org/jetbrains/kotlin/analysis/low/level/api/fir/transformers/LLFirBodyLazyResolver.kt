@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.targets.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.throwUnexpectedFirElementError
 import org.jetbrains.kotlin.analysis.low.level.api.fir.compile.codeFragmentScopeProvider
 import org.jetbrains.kotlin.analysis.low.level.api.fir.file.structure.LLFirDeclarationModificationService
+import org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve.FirLazyBodiesCalculator
 import org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve.LLFirPhaseUpdater
 import org.jetbrains.kotlin.analysis.low.level.api.fir.projectStructure.llFirModuleData
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.*
@@ -613,6 +614,21 @@ private class FirPartialBodyExpressionResolveTransformer(
  */
 private class LLFirBodyTargetResolver(target: LLFirResolveTarget) : LLFirAbstractBodyTargetResolver(target, FirResolvePhase.BODY_RESOLVE) {
     override val transformer = BodyTransformerDispatcher()
+
+    override fun calculateLazyBodies(designation: FirDesignation) {
+        val state = (designation.target as? FirDeclaration)?.partialBodyAnalysisState
+        val snapshot = state?.analysisStateSnapshot
+        if (state != null && state.analyzedPsiStatementCount > 0 && snapshot != null) {
+            // Only the statements that are not yet analyzed are built again, see 'preservePartialBodyResolveResult'
+            FirLazyBodiesCalculator.calculatePartiallyAnalyzedBody(
+                designation = designation,
+                analyzedPsiStatementCount = state.analyzedPsiStatementCount,
+                analyzedStatements = snapshot.result.statements,
+            )
+        } else {
+            super.calculateLazyBodies(designation)
+        }
+    }
 
     inner class BodyTransformerDispatcher : FirAbstractBodyResolveTransformerDispatcher(
         resolveTargetSession,

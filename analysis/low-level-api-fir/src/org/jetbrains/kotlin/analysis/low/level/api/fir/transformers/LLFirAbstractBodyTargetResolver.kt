@@ -61,9 +61,13 @@ internal sealed class LLFirAbstractBodyTargetResolver(
 
     protected fun <T : FirElementWithResolveState> resolve(target: T, keeper: StateKeeper<T, FirDesignation>) {
         val firDesignation = FirDesignation(containingDeclarations, target)
-        resolveWithKeeper(target, firDesignation, keeper, { FirLazyBodiesCalculator.calculateBodies(firDesignation) }) {
+        resolveWithKeeper(target, firDesignation, keeper, { calculateLazyBodies(firDesignation) }) {
             rawResolve(target)
         }
+    }
+
+    protected open fun calculateLazyBodies(designation: FirDesignation) {
+        FirLazyBodiesCalculator.calculateBodies(designation)
     }
 
     protected open fun rawResolve(target: FirElementWithResolveState) {
