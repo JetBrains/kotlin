@@ -106,7 +106,7 @@ class DiagnosticsReportingFunctionalTest {
 
         // using same diagnostic with same ID as in "per-project". They should be deduplicated properly.
         root.reportDiagnosticOncePerBuild(
-            ToolingDiagnostic(
+            ConfigurationTimeDiagnostic(
                 ID("TEST_DIAGNOSTIC_ONE_PER_PROJECT", "Test Diagnostic", DiagnosticGroup.KotlinDiagnosticGroup),
                 "This is a test diagnostics that should be reported once per project\n\nIt has multiple lines of text",
                 WARNING,
@@ -147,7 +147,7 @@ class DiagnosticsReportingFunctionalTest {
         val project = buildProject()
 
         project.applyKotlinJvmPlugin()
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ConfigurationTimeDiagnostic(
             ID("DIAGNOSTIC_ID", "Sample", DiagnosticGroup.KotlinDiagnosticGroup),
             "Sample diagnostic",
             WARNING,
@@ -166,7 +166,7 @@ class DiagnosticsReportingFunctionalTest {
 
         project.applyKotlinJvmPlugin()
         val parameters = project.createExecutionPhaseDiagnosticsParameters()
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ExecutionTimeDiagnostic(
             ID("EXECUTION_PHASE_DIAGNOSTIC", "Execution", DiagnosticGroup.KotlinDiagnosticGroup),
             "Execution phase diagnostic",
             WARNING,
@@ -185,7 +185,7 @@ class DiagnosticsReportingFunctionalTest {
 
         project.applyKotlinJvmPlugin()
         val parameters = project.createExecutionPhaseDiagnosticsParameters()
-        val diagnostic = ToolingDiagnostic(
+        val diagnostic = ExecutionTimeDiagnostic(
             ID("EXECUTION_PHASE_FATAL_DIAGNOSTIC", "Execution fatal", DiagnosticGroup.KotlinDiagnosticGroup),
             "Execution phase fatal diagnostic",
             FATAL,
@@ -234,7 +234,7 @@ class DiagnosticsReportingFunctionalTest {
     @Test
     fun `verify all diagnostic factories have unique ids`() {
         val diagnosticFactories = KotlinToolingDiagnostics::class.nestedClasses
-            .mapNotNull { it.objectInstance as? ToolingDiagnosticFactory }
+            .mapNotNull { it.objectInstance as? ToolingDiagnosticFactory<*> }
 
         val factoryIds = diagnosticFactories.map { it.id }
         val uniqueFactoryIds = factoryIds.toSet()
@@ -251,7 +251,7 @@ class DiagnosticsReportingFunctionalTest {
     @Test
     fun `verify all diagnostic factories have valid ids`() {
         val diagnosticFactories = KotlinToolingDiagnostics::class.nestedClasses
-            .mapNotNull { it.objectInstance as? ToolingDiagnosticFactory }
+            .mapNotNull { it.objectInstance as? ToolingDiagnosticFactory<*> }
 
         // Ensure all factories have non-empty, non-blank IDs
         val invalidIdFactories = diagnosticFactories.filter { it.id.isBlank() }
@@ -298,7 +298,7 @@ private fun Project.createExecutionPhaseDiagnosticsParameters(): UsesKotlinTooli
 private fun Project.reportTestDiagnostic(severity: KotlinToolingDiagnosticsSeverity = WARNING) {
     kotlinToolingDiagnosticsCollector.report(
         toolingDiagnosticsContext,
-        ToolingDiagnostic(
+        ConfigurationTimeDiagnostic(
             ID("TEST_DIAGNOSTIC", "Test", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostic\n\nIt has multiple lines of text",
             severity,
@@ -310,7 +310,7 @@ private fun Project.reportTestDiagnostic(severity: KotlinToolingDiagnosticsSever
 private fun Project.reportOnePerProjectTestDiagnostic(severity: KotlinToolingDiagnosticsSeverity = WARNING) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleProject(
         toolingDiagnosticsContext,
-        ToolingDiagnostic(
+        ConfigurationTimeDiagnostic(
             ID("TEST_DIAGNOSTIC_ONE_PER_PROJECT", "Test Diagnostic", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostics that should be reported once per project\n\nIt has multiple lines of text",
             severity,
@@ -322,7 +322,7 @@ private fun Project.reportOnePerProjectTestDiagnostic(severity: KotlinToolingDia
 private fun Project.reportOnePerBuildTestDiagnostic(severity: KotlinToolingDiagnosticsSeverity = WARNING) {
     kotlinToolingDiagnosticsCollector.reportOncePerGradleBuild(
         toolingDiagnosticsContext,
-        ToolingDiagnostic(
+        ConfigurationTimeDiagnostic(
             ID("TEST_DIAGNOSTIC_ONE_PER_BUILD", "Test Diagnostic", DiagnosticGroup.KotlinDiagnosticGroup),
             "This is a test diagnostics that should be reported once per build\n\nIt has multiple lines of text",
             severity,

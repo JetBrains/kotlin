@@ -7,10 +7,24 @@ package org.jetbrains.kotlin.gradle.plugin.diagnostics
 
 import java.net.URI
 
-internal abstract class ToolingDiagnosticFactory(
+internal typealias ToolingDiagnosticConstructor<D> = (
+    identifier: ToolingDiagnostic.ID,
+    messageBuilder: () -> String,
+    severity: KotlinToolingDiagnosticsSeverity,
+    solutions: List<String>,
+    documentation: ToolingDiagnostic.Documentation?,
+    throwable: Throwable?,
+) -> D
+
+/**
+ * Base class for diagnostic factories. Extend [ConfigurationTimeDiagnosticFactory] or [ExecutionTimeDiagnosticFactory],
+ * depending on the Gradle phase in which the diagnostic is reported.
+ */
+internal abstract class ToolingDiagnosticFactory<out D : ToolingDiagnostic>(
     private val predefinedSeverity: KotlinToolingDiagnosticsSeverity,
     private val predefinedGroup: DiagnosticGroup,
-    private val predefinedProblemGroup: PredefinedProblemGroup = predefinedGroup.defaultPredefinedProblemGroup,
+    private val predefinedProblemGroup: PredefinedProblemGroup,
+    private val createDiagnostic: ToolingDiagnosticConstructor<D>,
 ) {
     open val id: String = this::class.simpleName!!
 
@@ -34,12 +48,13 @@ internal abstract class ToolingDiagnosticFactory(
         group: DiagnosticGroup? = null,
         throwable: Throwable? = null,
         builder: ToolingDiagnostics.TitleStep.() -> ToolingDiagnostics.NoOpStep,
-    ) = ToolingDiagnostics.diagnostic(
+    ): D = ToolingDiagnostics.diagnostic(
         id = if (idSuffix.isNotBlank()) "${id}_$idSuffix" else id,
         group = group ?: predefinedGroup,
         severity = severity ?: predefinedSeverity,
         problemGroup = predefinedProblemGroup,
         throwable = throwable,
+        createDiagnostic = createDiagnostic,
         builder = builder
     )
 
@@ -67,7 +82,7 @@ internal abstract class ToolingDiagnosticFactory(
         severity: KotlinToolingDiagnosticsSeverity? = null,
         group: DiagnosticGroup? = null,
         throwable: Throwable? = null,
-    ) = build(idSuffix, severity, group, throwable) {
+    ): D = build(idSuffix, severity, group, throwable) {
         title(title)
             .description(description)
             .solutions { solutions }
@@ -100,7 +115,7 @@ internal abstract class ToolingDiagnosticFactory(
         severity: KotlinToolingDiagnosticsSeverity? = null,
         group: DiagnosticGroup? = null,
         throwable: Throwable? = null,
-    ) = buildDiagnostic(
+    ): D = buildDiagnostic(
         idSuffix,
         title,
         description,
@@ -112,6 +127,34 @@ internal abstract class ToolingDiagnosticFactory(
         throwable
     )
 }
+
+/**
+ * Base class for factories of diagnostics reported during the configuration phase.
+ */
+internal abstract class ConfigurationTimeDiagnosticFactory(
+    predefinedSeverity: KotlinToolingDiagnosticsSeverity,
+    predefinedGroup: DiagnosticGroup,
+    predefinedProblemGroup: PredefinedProblemGroup = predefinedGroup.defaultPredefinedProblemGroup,
+) : ToolingDiagnosticFactory<ConfigurationTimeDiagnostic>(
+    predefinedSeverity,
+    predefinedGroup,
+    predefinedProblemGroup,
+    ::ConfigurationTimeDiagnostic,
+)
+
+/**
+ * Base class for factories of diagnostics reported during the execution phase.
+ */
+internal abstract class ExecutionTimeDiagnosticFactory(
+    predefinedSeverity: KotlinToolingDiagnosticsSeverity,
+    predefinedGroup: DiagnosticGroup,
+    predefinedProblemGroup: PredefinedProblemGroup = predefinedGroup.defaultPredefinedProblemGroup,
+) : ToolingDiagnosticFactory<ExecutionTimeDiagnostic>(
+    predefinedSeverity,
+    predefinedGroup,
+    predefinedProblemGroup,
+    ::ExecutionTimeDiagnostic,
+)
 
 /**
  * Interface for building tooling diagnostics in the Kotlin Gradle Plugin.
@@ -163,12 +206,13 @@ internal object ToolingDiagnostics {
         }
     }
 
-    private class BuilderImpl(
+    private class BuilderImpl<D : ToolingDiagnostic>(
         id: String,
         group: DiagnosticGroup,
         severity: KotlinToolingDiagnosticsSeverity,
         problemGroup: PredefinedProblemGroup,
-        throwable: Throwable? = null,
+        throwable: Throwable?,
+        private val createDiagnostic: ToolingDiagnosticConstructor<D>,
     ) : TitleStep, DescriptionStep, SolutionStep, OptionalStep, NoOpStep {
         private var state = BuilderState(
             id = id,
@@ -215,18 +259,18 @@ internal object ToolingDiagnostics {
             )
         }
 
-        fun build() = ToolingDiagnostic(
-            identifier = ToolingDiagnostic.ID(
+        fun build(): D = createDiagnostic(
+            ToolingDiagnostic.ID(
                 state.id,
                 checkNotNull(state.title) { "Title is required for diagnostic with ID ${state.id}" },
                 state.group,
                 state.problemGroup,
             ),
-            messageBuilder = checkNotNull(state.descriptionBuilder) { "Description is required for diagnostic with ID ${state.id}" },
-            severity = checkNotNull(state.severity) { "Severity is required for diagnostic with ID ${state.id}" },
-            solutions = state.solutions,
-            documentation = state.documentation,
-            throwable = state.throwable
+            checkNotNull(state.descriptionBuilder) { "Description is required for diagnostic with ID ${state.id}" },
+            checkNotNull(state.severity) { "Severity is required for diagnostic with ID ${state.id}" },
+            state.solutions,
+            state.documentation,
+            state.throwable,
         )
 
         override fun toString(): String = buildString {
@@ -240,12 +284,13 @@ internal object ToolingDiagnostics {
         }
     }
 
-    internal fun diagnostic(
+    internal fun <D : ToolingDiagnostic> diagnostic(
         id: String,
         group: DiagnosticGroup,
         severity: KotlinToolingDiagnosticsSeverity,
         problemGroup: PredefinedProblemGroup = group.defaultPredefinedProblemGroup,
         throwable: Throwable? = null,
+        createDiagnostic: ToolingDiagnosticConstructor<D>,
         builder: TitleStep.() -> NoOpStep,
-    ) = BuilderImpl(id, group, severity, problemGroup, throwable).apply { builder() }.build()
+    ): D = BuilderImpl(id, group, severity, problemGroup, throwable, createDiagnostic).apply { builder() }.build()
 }

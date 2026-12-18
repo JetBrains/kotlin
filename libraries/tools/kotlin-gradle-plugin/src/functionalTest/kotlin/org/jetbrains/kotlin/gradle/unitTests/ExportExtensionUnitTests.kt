@@ -17,11 +17,9 @@ import org.jetbrains.kotlin.gradle.dependencyResolutionTests.configureRepositori
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.ExecutionTimeDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnosticsSeverity.FATAL
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.ToolingDiagnosticFactory
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.EmbedSwiftExportForXcodeTask
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModule
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.SwiftExportedModuleMode
@@ -98,16 +96,16 @@ class ExportExtensionUnitTests {
         val similarModuleNames = reservedModuleNames.map { "${it}Extra" } + "Shared"
 
         (reservedModuleNames + reservedModuleNames.map { it.lowercase() }).forEach { moduleName ->
-            val diagnostics = mutableListOf<ToolingDiagnostic>()
+            val diagnostics = mutableListOf<ExecutionTimeDiagnostic>()
             validateSwiftExportModuleNameAtTaskTime(moduleName, "test module", reportDiagnostic = diagnostics::add)
             assertEquals(
-                listOf(KotlinToolingDiagnostics.SwiftExportReservedModuleName(moduleName, "test module", severity = FATAL)),
+                listOf(KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution(moduleName, "test module")),
                 diagnostics,
             )
         }
 
         similarModuleNames.forEach { moduleName ->
-            val diagnostics = mutableListOf<ToolingDiagnostic>()
+            val diagnostics = mutableListOf<ExecutionTimeDiagnostic>()
             validateSwiftExportModuleNameAtTaskTime(moduleName, "test module", reportDiagnostic = diagnostics::add)
             assertEquals(emptyList(), diagnostics)
         }
@@ -120,16 +118,16 @@ class ExportExtensionUnitTests {
         val validModuleNames = listOf("Shared", "_Private", "Shared2", "KotlinRuntime")
 
         invalidModuleNames.forEach { moduleName ->
-            val diagnostics = mutableListOf<ToolingDiagnostic>()
+            val diagnostics = mutableListOf<ExecutionTimeDiagnostic>()
             validateSwiftExportModuleIdentifierAtTaskTime(moduleName, "test module", reportDiagnostic = diagnostics::add)
             assertEquals(
-                listOf(KotlinToolingDiagnostics.SwiftExportInvalidModuleName(moduleName, "test module", severity = FATAL)),
+                listOf(KotlinToolingDiagnostics.SwiftExportInvalidModuleNameAtExecution(moduleName, "test module")),
                 diagnostics,
             )
         }
 
         validModuleNames.forEach { moduleName ->
-            val diagnostics = mutableListOf<ToolingDiagnostic>()
+            val diagnostics = mutableListOf<ExecutionTimeDiagnostic>()
             validateSwiftExportModuleIdentifierAtTaskTime(moduleName, "test module", reportDiagnostic = diagnostics::add)
             assertEquals(emptyList(), diagnostics)
         }
@@ -980,11 +978,10 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.assertRealizingSwiftModulesFailsWith(
-            KotlinToolingDiagnostics.SwiftExportReservedModuleName(
+            KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution(
                 reservedModuleName = "KotlinRuntime",
                 module = "the module being exported",
                 integrationDsl = "xcodeIntegration",
-                severity = FATAL,
             )
         )
     }
@@ -1681,10 +1678,9 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.assertRealizingSwiftModulesFailsWith(
-            KotlinToolingDiagnostics.SwiftExportInvalidModuleName(
+            KotlinToolingDiagnostics.SwiftExportInvalidModuleNameAtExecution(
                 moduleName = "not-a-valid-swift-module",
                 module = "org.jetbrains.kotlinx:kotlinx-io-bytestring-iossimulatorarm64:0.7.0",
-                severity = FATAL,
             )
         )
     }
@@ -1710,11 +1706,10 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.assertRealizingSwiftModulesFailsWith(
-            KotlinToolingDiagnostics.SwiftExportReservedModuleName(
+            KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution(
                 reservedModuleName = "KotlinRuntime",
                 module = "kotlinx-io-bytestring-iosSimulatorArm64Main-0.7.0.klib",
                 integrationDsl = "xcodeIntegration",
-                severity = FATAL,
             )
         )
     }
@@ -1747,6 +1742,7 @@ class ExportExtensionSwiftExportTests {
 
         assertEquals("SafeRuntime", project.realizeSwiftModules().single().moduleName)
         project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportReservedModuleName)
+        executionTimeDiagnostics.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution)
     }
 
     @Test
@@ -1768,7 +1764,7 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.realizeSwiftModules()
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+        executionTimeDiagnostics.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     // KT-90135
@@ -1810,7 +1806,7 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.realizeSwiftModules()
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+        executionTimeDiagnostics.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     @Test
@@ -1834,7 +1830,7 @@ class ExportExtensionSwiftExportTests {
         val actualModules = project.realizeSwiftModules()
 
         assertEquals(listOf("ByteString"), actualModules.map { it.moduleName })
-        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+        executionTimeDiagnostics.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     @Test
@@ -1862,7 +1858,7 @@ class ExportExtensionSwiftExportTests {
         val actualModules = project.realizeSwiftModules()
 
         assertEquals(listOf("ByteString"), actualModules.map { it.moduleName })
-        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+        executionTimeDiagnostics.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     @Test
@@ -1964,7 +1960,7 @@ class ExportExtensionSwiftExportTests {
         val actualModules = project.realizeSwiftModules()
 
         assertEquals(listOf("ByteString"), actualModules.map { it.moduleName })
-        project.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportDuplicateModuleNames)
+        executionTimeDiagnostics.assertNoDiagnostics(KotlinToolingDiagnostics.SwiftExportDuplicateModuleNames)
     }
 
     @Test
@@ -2147,7 +2143,7 @@ class ExportExtensionSwiftExportTests {
         project.evaluate()
 
         project.realizeSwiftModules()
-        project.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
+        executionTimeDiagnostics.assertContainsDiagnostic(KotlinToolingDiagnostics.SwiftExportModuleResolutionError)
     }
 
     @Test
@@ -2326,21 +2322,25 @@ class ExportExtensionSwiftExportTests {
         )
     }
 
+    /** The export graph diagnostics reported while the Swift Export task runs. */
+    private val executionTimeDiagnostics = mutableListOf<ExecutionTimeDiagnostic>()
+
     /** The export graph diagnostics are reported when the `swiftModules` provider is realized, not during configuration. */
     private fun Project.realizeSwiftModules(): List<SwiftExportedModule> =
-        tasks.withType(SwiftExportTask::class.java).single().resolveSwiftExportedModules(project::reportDiagnostic)
+        tasks.withType(SwiftExportTask::class.java).single()
+            .resolveSwiftExportedModules(recordingExecutionTimeDiagnosticReporter(executionTimeDiagnostics))
 
     /**
-     * Outside a real build the diagnostics collector turns a FATAL diagnostic into an exception right away, and
-     * Gradle wraps it in a `PropertyQueryException`, hence the walk along the cause chain.
+     * A FATAL diagnostic is turned into an exception right away, and Gradle may wrap it in a `PropertyQueryException`,
+     * hence the walk along the cause chain.
      */
-    private fun Project.assertRealizingSwiftModulesFailsWith(diagnostic: ToolingDiagnosticFactory) =
-        assertRealizingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+    private fun Project.assertRealizingSwiftModulesFailsWith(diagnostic: ToolingDiagnosticFactory<*>) =
+        assertRealizingSwiftModulesFails { executionTimeDiagnostics.assertContainsDiagnostic(diagnostic) }
 
-    private fun Project.assertRealizingSwiftModulesFailsWith(diagnostic: ToolingDiagnostic) =
-        assertRealizingSwiftModulesFails { assertContainsDiagnostic(diagnostic) }
+    private fun Project.assertRealizingSwiftModulesFailsWith(diagnostic: ExecutionTimeDiagnostic) =
+        assertRealizingSwiftModulesFails { executionTimeDiagnostics.assertContainsDiagnostic(diagnostic) }
 
-    private fun Project.assertRealizingSwiftModulesFails(assertDiagnostic: Project.() -> Unit) {
+    private fun Project.assertRealizingSwiftModulesFails(assertDiagnostic: () -> Unit) {
         val thrown = assertFails { realizeSwiftModules() }
         if (thrown.allCauses.none { it is InvalidUserCodeException }) {
             fail("Expected an InvalidUserCodeException in the cause chain, but got:\n${thrown.stackTraceToString()}")
@@ -2930,9 +2930,9 @@ class ExportExtensionSwiftPackageIntegrationTests {
             }
         }
 
-        project.swiftPackageExportRun().resolveSwiftExportedModules(project::reportDiagnostic)
+        project.resolveSwiftPackageExportModules()
 
-        project.assertContainsDiagnostic(
+        executionTimeDiagnostics.assertContainsDiagnostic(
             KotlinToolingDiagnostics.SwiftExportModuleResolutionError(
                 listOf("org.example:not-in-the-graph"),
                 "export { swift { swiftPackageIntegration { configure() } } }",
@@ -2959,10 +2959,10 @@ class ExportExtensionSwiftPackageIntegrationTests {
             }
         }
 
-        // The diagnostic is FATAL, so the collector throws right after recording it.
-        assertFails { project.swiftPackageExportRun().resolveSwiftExportedModules(project::reportDiagnostic) }
+        // The diagnostic is FATAL, so the reporter throws right after recording it.
+        assertFails { project.resolveSwiftPackageExportModules() }
 
-        project.assertContainsDiagnostic(
+        executionTimeDiagnostics.assertContainsDiagnostic(
             KotlinToolingDiagnostics.SwiftExportDuplicateModuleNames(
                 mapOf("Shared" to listOf("the module being exported", "org.jetbrains.kotlinx:kotlinx-io-bytestring-iossimulatorarm64:0.7.0")),
                 "swiftPackageIntegration",
@@ -2988,18 +2988,23 @@ class ExportExtensionSwiftPackageIntegrationTests {
             }
         }
 
-        // The diagnostic is FATAL, so the collector throws right after recording it.
-        assertFails { project.swiftPackageExportRun().resolveSwiftExportedModules(project::reportDiagnostic) }
+        // The diagnostic is FATAL, so the reporter throws right after recording it.
+        assertFails { project.resolveSwiftPackageExportModules() }
 
-        project.assertContainsDiagnostic(
-            KotlinToolingDiagnostics.SwiftExportReservedModuleName(
+        executionTimeDiagnostics.assertContainsDiagnostic(
+            KotlinToolingDiagnostics.SwiftExportReservedModuleNameAtExecution(
                 reservedModuleName = "KotlinRuntime",
                 module = "kotlinx-io-bytestring-iosSimulatorArm64Main-0.7.0.klib",
                 integrationDsl = "swiftPackageIntegration",
-                severity = FATAL,
             )
         )
     }
+
+    /** The export graph diagnostics reported while the Swift Export task runs. */
+    private val executionTimeDiagnostics = mutableListOf<ExecutionTimeDiagnostic>()
+
+    private fun Project.resolveSwiftPackageExportModules() =
+        swiftPackageExportRun().resolveSwiftExportedModules(recordingExecutionTimeDiagnosticReporter(executionTimeDiagnostics))
 
     private fun Project.swiftPackageExportRun(): SwiftExportTask =
         assertIs<SwiftExportTask>(tasks.findByName("iosSimulatorArm64SwiftPackageExport"))
