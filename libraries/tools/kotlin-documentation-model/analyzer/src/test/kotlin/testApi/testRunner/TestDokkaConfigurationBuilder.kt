@@ -8,10 +8,6 @@ import org.jetbrains.dokka.*
 import org.jetbrains.dokka.links.DRI
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.analysis.kotlin.symbols.kdoc.KdParsedDocumentation
-import org.jetbrains.dokka.model.doc.CustomDocTag
-import org.jetbrains.dokka.model.doc.Description
-import org.jetbrains.dokka.model.doc.DocumentationNode
-import org.jetbrains.dokka.model.doc.Text
 import org.jetbrains.dokka.model.properties.PropertyContainer
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.KdAnalyzerFilters
@@ -205,9 +201,3 @@ internal fun dPackage(
     sourceSets = sourceSets,
     extra = extra
 )
-
-internal fun documentationNode(vararg texts: String): DocumentationNode {
-    return DocumentationNode(
-        texts.toList()
-            .map { Description(CustomDocTag(listOf(Text(it)), name = "MARKDOWN_FILE")) })
-}

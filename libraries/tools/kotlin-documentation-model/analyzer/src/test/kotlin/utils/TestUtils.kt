@@ -6,8 +6,6 @@ package utils
 
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.*
-import org.jetbrains.dokka.model.doc.*
-import org.jetbrains.dokka.model.doc.P
 import org.jetbrains.kotlin.documentation.KdDocumentationNode
 import org.jetbrains.kotlin.documentation.KdVisibility
 import kotlin.collections.orEmpty
@@ -77,18 +75,6 @@ internal fun assertContains(
 inline fun <reified T : Any> Any?.assertIsInstance(name: String? = ""): T {
     contract { returns() implies (this@assertIsInstance is T) }
     return this.let { it as? T } ?: throw AssertionError("$name should not be null")
-}
-
-internal fun TagWrapper.text(): String = when (val t = this) {
-    is NamedTagWrapper -> "${t.name}: [${t.root.text()}]"
-    else -> t.root.text()
-}
-
-internal fun DocTag.text(): String = when (val t = this) {
-    is Text -> t.body
-    is Code -> t.children.joinToString("\n") { it.text() }
-    is P -> t.children.joinToString("") { it.text() } + "\n"
-    else -> t.children.joinToString("") { it.text() }
 }
 
 internal fun KdDocumentationNode.text(): String = when (this) {
