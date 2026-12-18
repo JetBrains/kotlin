@@ -60,7 +60,6 @@ import org.jetbrains.kotlin.fir.scopes.FirKotlinScopeProvider
 import org.jetbrains.kotlin.fir.session.*
 import org.jetbrains.kotlin.fir.symbols.FirLazyDeclarationResolver
 import org.jetbrains.kotlin.platform.TargetPlatform
-import org.jetbrains.kotlin.platform.jvm.JvmPlatforms
 import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.psi.KtCodeFragment
 import org.jetbrains.kotlin.psi.KtFile
@@ -419,9 +418,9 @@ internal class LLFirSessionFactory(
     }
 
     fun createNotUnderContentRootResolvableSession(module: KaNotUnderContentRootModule): LLFirNotUnderContentRootResolvableModuleSession {
-        val builtinsSession = LLFirBuiltinsSessionFactory.getInstance(project).getBuiltinsSession(JvmPlatforms.unspecifiedJvmPlatform)
+        val builtinsSession = LLFirBuiltinsSessionFactory.getInstance(project).getBuiltinsSession(module.targetPlatform)
         val languageVersionSettings = KotlinProjectStructureProvider.getInstance(project).globalLanguageVersionSettings
-        val scopeProvider = FirKotlinScopeProvider(::wrapScopeWithJvmMapped)
+        val scopeProvider = platformConfiguration.createSourceScopeProvider()
         val components = LLFirModuleResolveComponents(module, globalResolveComponents, scopeProvider)
 
         val session = LLFirNotUnderContentRootResolvableModuleSession(module, components, builtinsSession.builtinTypes)
@@ -438,8 +437,6 @@ internal class LLFirSessionFactory(
             registerSourceLikeComponents()
 
             registerCommonComponentsAfterExtensionsAreConfigured()
-            registerJavaComponents(JavaModuleResolver.getInstance(project))
-
 
             val ktFile = module.file as? KtFile
 
@@ -474,8 +471,10 @@ internal class LLFirSessionFactory(
 
             register(FirPredicateBasedProvider::class, FirEmptyPredicateBasedProvider)
             register(DEPENDENCIES_SYMBOL_PROVIDER_QUALIFIED_KEY, dependencyProvider)
-            register(FirJvmTypeMapper::class, FirJvmTypeMapper(this))
             register(FirRegisteredPluginAnnotations::class, FirRegisteredPluginAnnotations.Empty)
+
+            // The session has no platform-specific symbol providers.
+            registerPlatformSpecificComponents(platformSpecificSymbolProviders = emptyList()) {}
 
             LLFirSessionConfigurator.configure(this)
         }

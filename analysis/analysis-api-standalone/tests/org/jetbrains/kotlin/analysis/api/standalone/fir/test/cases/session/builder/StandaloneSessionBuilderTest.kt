@@ -904,14 +904,12 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
     /**
      * The session of a not-under-content-root module should be created for the module's platform. `kotlin.Cloneable` is provided only by
      * the JVM (and metadata) built-ins, so a file outside the content roots shouldn't see it on JS.
-     *
-     * The session is currently always created for the JVM, so `kotlin.Cloneable` is visible on JS as well.
      */
     @Test
     fun testNotUnderContentRootSessionPlatform_js() {
         val outsideFile = buildSessionAndFindFileOutsideContentRoots(JsPlatforms.defaultJsPlatform)
         analyze(outsideFile) {
-            Assertions.assertNotNull(findClass(StandardClassIds.Cloneable))
+            Assertions.assertNull(findClass(StandardClassIds.Cloneable))
         }
     }
 
