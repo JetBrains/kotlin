@@ -9,12 +9,10 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.buildtools.api.abi.KlibTargetType
-import org.jetbrains.kotlin.gradle.ExperimentalNodeJsToolchainDsl
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.KotlinBrowserBundler
 import org.jetbrains.kotlin.gradle.dsl.KotlinSourceSetConvention.isAccessedByKotlinSourceSetConventionAt
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-import org.jetbrains.kotlin.gradle.dsl.toolchain.nodejs.NodeJsVersion
 import org.jetbrains.kotlin.gradle.internal.properties.NativeProperties
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
@@ -34,7 +32,6 @@ import org.jetbrains.kotlin.gradle.plugin.diagnostics.checkers.UnresolvedKmpDepe
 import org.jetbrains.kotlin.gradle.plugin.internal.KOTLIN_ECOSYSTEM_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.targets.jvm.JAVA_TEST_FIXTURES_PLUGIN_ID
 import org.jetbrains.kotlin.gradle.targets.wasm.WasmCompilationMode
-import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.normalized
 import org.jetbrains.kotlin.gradle.utils.appendLine
 import org.jetbrains.kotlin.gradle.utils.prettyName
 import org.jetbrains.kotlin.konan.target.Family
@@ -2913,47 +2910,6 @@ internal object KotlinToolingDiagnostics {
                             "'apply false' to the plugin line. As a last resort, set the " +
                             "kotlin.pluginLoadedInMultipleProjects.ignore=true property to suppress the error. " +
                             "See: https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl"
-                }
-        }
-    }
-
-    internal object PreInstalledNodeJsVersionMismatch : ToolingDiagnosticFactory(
-        predefinedSeverity = WARNING,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS,
-    ) {
-        @OptIn(ExperimentalNodeJsToolchainDsl::class)
-        operator fun invoke(
-            installedVersion: NodeJsVersion,
-            requestedVersion: NodeJsVersion,
-            command: String = "node",
-        ) = build {
-            title("Pre-installed Node.js version mismatch")
-                .description {
-                    "Node.js $installedVersion found by '$command' does not match the requested " +
-                            "version $requestedVersion. The requested version cannot be provisioned, because " +
-                            "the Node.js toolchain is configured to use a pre-installed Node.js."
-                }
-                .solution {
-                    "Please update the pre-installed Node.js or configure the Kotlin Gradle Plugin to download Node.js by setting kotlin.js.node.toolchain=DOWNLOAD."
-                }
-        }
-    }
-
-    internal object NodeJsVersionIsNotSupported : ToolingDiagnosticFactory(
-        predefinedSeverity = WARNING,
-        predefinedGroup = DiagnosticGroup.Kgp.Misconfiguration,
-        predefinedProblemGroup = PredefinedProblemGroup.PROVISIONING_TOOLS_AND_TOOLCHAINS,
-    ) {
-        @OptIn(ExperimentalNodeJsToolchainDsl::class)
-        operator fun invoke(version: NodeJsVersion, minimalSupportedMajorVersion: Int) = build {
-            title("Node.js version is not supported")
-                .description {
-                    "Node.js ${version.normalized} is not supported by the Kotlin Gradle Plugin. " +
-                            "The minimal supported version is $minimalSupportedMajorVersion."
-                }
-                .solution {
-                    "Please use Node.js $minimalSupportedMajorVersion or a newer version."
                 }
         }
     }
