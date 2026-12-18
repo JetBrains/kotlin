@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClass
+import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.builtins.functions.BuiltInFunctionArity
 import org.jetbrains.kotlin.config.phaser.NamedCompilerPhase
@@ -152,14 +153,14 @@ internal enum class LoweringTrigger(vararg val loweringClasses: Class<out FileLo
     RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java, UniqueLoopLabelsLowering::class.java),
     LOCAL_DECLARATIONS(JvmLocalDeclarationsLowering::class.java),
     ALL_DEFAULT_PRIMARY_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
-    INTERFACE_OR_ANNOTATION_CLASS(
+    JVM_INTERFACE(
         // FunctionReferenceLowering records the members of fun interfaces and suspend function interfaces.
         FunctionReferenceLowering::class.java,
         JvmInterfacePrivateFieldsLowering::class.java,
         InterfaceLowering::class.java,
         AdditionalClassAnnotationLowering::class.java,
-        AnnotationLowering::class.java,
     ),
+    ANNOTATION_CLASS(AnnotationLowering::class.java),
     INTERFACE_SUPER_CALL(InterfaceSuperCallsLowering::class.java),
     INNER_CLASS(
         JvmInnerClassesLowering::class.java,
@@ -203,14 +204,12 @@ private class LoweringTriggerCollector(irBuiltIns: IrBuiltIns, irFile: IrFile) :
     }
 
     override fun visitClass(declaration: IrClass) {
+        if (declaration.isJvmInterface) triggers += LoweringTrigger.JVM_INTERFACE
+        if (declaration.isInterface) triggers += LoweringTrigger.INTERFACE_SUPER_CALL
         when (declaration.kind) {
-            ClassKind.INTERFACE -> {
-                triggers += LoweringTrigger.INTERFACE_OR_ANNOTATION_CLASS
-                triggers += LoweringTrigger.INTERFACE_SUPER_CALL
-            }
-            ClassKind.ANNOTATION_CLASS -> triggers += LoweringTrigger.INTERFACE_OR_ANNOTATION_CLASS
             ClassKind.OBJECT -> triggers += LoweringTrigger.OBJECT_DECLARATION
             ClassKind.ENUM_CLASS -> triggers += LoweringTrigger.ENUM_CLASS
+            ClassKind.ANNOTATION_CLASS -> triggers += LoweringTrigger.ANNOTATION_CLASS
             else -> {}
         }
         if (declaration.parent !is IrFile) triggers += LoweringTrigger.NESTED_CLASS
