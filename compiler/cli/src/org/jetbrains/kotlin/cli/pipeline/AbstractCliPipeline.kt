@@ -209,14 +209,13 @@ fun disableURLConnectionCaches() {
     }.defaultUseCaches = false
 }
 
-fun <A : CommonCompilerArguments> wrapInFilterCollectorIfNeeded(
-    arguments: A,
+fun wrapInFilterCollectorIfNeeded(
+    arguments: CommonCompilerArguments,
     messageCollector: MessageCollector,
 ): MessageCollector {
-    val fixedMessageCollector = if (arguments.suppressWarnings && !arguments.allWarningsAsErrors) {
+    return if (arguments.suppressWarnings && !arguments.allWarningsAsErrors) {
         FilteringMessageCollector(messageCollector, Predicate.isEqual(WARNING))
     } else {
         messageCollector
     }
-    return fixedMessageCollector
 }
