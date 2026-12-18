@@ -77,6 +77,10 @@ class RedundantCheckCastEliminationMethodTransformer : MethodTransformer() {
         insns: Array<AbstractInsnNode>,
         methodNode: MethodNode
     ): Map<AbstractInsnNode, Type> {
+        // Without exception handlers, only `ALOAD` instructions in dead code would be adjusted,
+        // and the data flow analyzer doesn't see dead code anyway.
+        if (methodNode.tryCatchBlocks.isEmpty()) return emptyMap()
+
         val isNonHandler = InstructionLivenessAnalyzer(methodNode, visitExceptionHandlers = false).analyze()
 
         val result = HashMap<AbstractInsnNode, Type>()
