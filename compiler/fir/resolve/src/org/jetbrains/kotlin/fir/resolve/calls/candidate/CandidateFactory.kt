@@ -47,11 +47,18 @@ class CandidateFactory private constructor(
             callInfo.containingCandidateForCollectionLiteral?.let {
                 return buildBaseSystemForContainingCallAwareCases(context, it, callInfo)
             }
-            val system = context.inferenceComponents.createConstraintSystem()
-            callInfo.argumentAtoms.forEach {
-                system.addSubsystemFromAtom(it)
+            val logger = context.session.inferenceLogger
+            var system = if (logger != null) context.inferenceComponents.createConstraintSystem() else null
+            for (atom in callInfo.argumentAtoms) {
+                val storage = atom.constraintStorageOrNull() ?: continue
+                if (storage.usesOuterCs) continue
+
+                if (system == null) system = context.inferenceComponents.createConstraintSystem()
+                system.addOtherSystem(storage)
             }
-            context.session.inferenceLogger?.logStage("CandidateFactory.buildBaseSystem()", system)
+            if (system == null) return ConstraintStorage.Empty
+
+            logger?.logStage("CandidateFactory.buildBaseSystem()", system)
             return system.asReadOnlyStorage()
         }
 
@@ -313,30 +320,17 @@ class CandidateFactory private constructor(
     }
 }
 
-private fun processConstraintStorageFromAtom(
-    atom: ConeResolutionAtom,
-    processor: (ConstraintStorage) -> Unit,
-): Boolean {
-    return when (atom) {
-        is ConeAtomWithCandidate -> {
-            processor(atom.candidate.system.asReadOnlyStorage())
-            true
-        }
-        is ConeResolutionAtomWithSingleChild -> {
-            processConstraintStorageFromAtom(atom.subAtom ?: return false, processor)
-        }
-        else -> false
-    }
+private tailrec fun ConeResolutionAtom.constraintStorageOrNull(): ConstraintStorage? = when (this) {
+    is ConeAtomWithCandidate -> candidate.system.asReadOnlyStorage()
+    is ConeResolutionAtomWithSingleChild -> subAtom?.constraintStorageOrNull()
+    else -> null
 }
 
 fun PostponedArgumentsAnalyzerContext.addSubsystemFromAtom(atom: ConeResolutionAtom): Boolean {
-    return processConstraintStorageFromAtom(atom) {
-        // If a call inside a lambda uses outer CS,
-        // it's already integrated into inference session via FirPCLAInferenceSession.processPartiallyResolvedCall
-        if (!it.usesOuterCs) {
-            addOtherSystem(it)
-        }
-    }
+    val storage = atom.constraintStorageOrNull() ?: return false
+    /* FirPCLAInferenceSession.processPartiallyResolvedCall already integrates calls using the outer CS. */
+    if (!storage.usesOuterCs) addOtherSystem(storage)
+    return true
 }
 
 internal fun FirResolvable.candidate(): Candidate? {

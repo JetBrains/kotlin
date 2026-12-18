@@ -91,7 +91,9 @@ abstract class AbstractLightTreeRawFirBuilder(
         }
 
     override val LighterASTNode.indexExpressions: List<LighterASTNode>?
-        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.getChildrenAsArray()?.filterNotNull()?.filter { it.isExpression() }
+        get() = getChildNodeByTokenId(KotlinSyntaxNodeTypeIds.INDICES)?.getChildrenAsArray()?.mapNotNull { child ->
+            child?.takeIf { it.isExpression() }
+        }
 
     override fun LighterASTNode.getParent(): LighterASTNode? {
         return tree.getParent(this)

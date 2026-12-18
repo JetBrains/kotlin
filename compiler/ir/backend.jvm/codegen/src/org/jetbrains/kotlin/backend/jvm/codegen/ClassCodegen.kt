@@ -71,8 +71,7 @@ class ClassCodegen private constructor(
     private val parentFunction: IrFunction?,
     val intrinsicExtensions: List<JvmIrIntrinsicExtension>,
 ) {
-    // We need to avoid recursive calls to getOrCreate() from within the constructor to prevent lockups
-    // in ConcurrentHashMap context.classCodegens.
+    // Don't acquire another class's lock while constructing this codegen.
     private val parentClassCodegen by lazy {
         (parentFunction?.parentClassOrNull ?: irClass.parent as? IrClass)?.let { getOrCreate(it, context, intrinsicExtensions) }
     }
@@ -628,15 +627,18 @@ class ClassCodegen private constructor(
             parentFunction: IrFunction? = (irClass.parent as? IrFunction)?.takeIf {
                 it.origin == JvmLoweredDeclarationOrigin.CLASS_STATIC_INITIALIZER
             },
-        ): ClassCodegen =
-            irClass.classCodegen ?: ClassCodegen(irClass, context, parentFunction, intrinsicExtensions).also {
-                assert(parentFunction == null || it.parentFunction == parentFunction) {
-                    "inconsistent parent function for ${irClass.render()}:\n" +
-                            "New: ${parentFunction!!.render()}\n" +
-                            "Old: ${it.parentFunction?.render()}"
-                }
+        ): ClassCodegen = synchronized(irClass) {
+            /* Inlining can request the same class concurrently. Each constructor registers a new output visitor. */
+            val codegen = irClass.classCodegen ?: ClassCodegen(irClass, context, parentFunction, intrinsicExtensions).also {
                 irClass.classCodegen = it
             }
+            assert(parentFunction == null || codegen.parentFunction == parentFunction) {
+                "inconsistent parent function for ${irClass.render()}:\n" +
+                        "New: ${parentFunction!!.render()}\n" +
+                        "Old: ${codegen.parentFunction?.render()}"
+            }
+            codegen
+        }
 
         private fun JvmClassSignature.hasInvalidName() =
             name.splitToSequence('/').any { identifier -> identifier.any { it in JvmConstants.INVALID_CHARS } }

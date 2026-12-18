@@ -65,7 +65,11 @@ abstract class FirCallableSymbol<out D : FirCallableDeclaration>(
         get() = fir.receiverParameter?.symbol
 
     val contextParameterSymbols: List<FirValueParameterSymbol>
-        get() = fir.contextParameters.map { it.symbol }
+        get() {
+            val parameters = fir.contextParameters
+            if (parameters.isEmpty()) return emptyList()
+            return parameters.map { it.symbol }
+        }
 
     val resolvedStatus: FirResolvedCallableDeclarationStatus
         get() = fir.resolvedStatus()
@@ -77,7 +81,11 @@ abstract class FirCallableSymbol<out D : FirCallableDeclaration>(
         get() = fir.isLocal
 
     val typeParameterSymbols: List<FirTypeParameterSymbol>
-        get() = fir.typeParameters.map { it.symbol }
+        get() {
+            val parameters = fir.typeParameters
+            if (parameters.isEmpty()) return emptyList()
+            return parameters.map { it.symbol }
+        }
 
     val ownTypeParameterSymbols: List<FirTypeParameterSymbol>
         get() = fir.typeParameters.mapNotNull { (it as? FirTypeParameter)?.symbol }

@@ -6,11 +6,13 @@
 package org.jetbrains.kotlin.fir.resolve.calls.candidate
 
 import org.jetbrains.kotlin.fir.resolve.calls.*
+import org.jetbrains.kotlin.utils.SmartSet
 
 fun ConeResolutionAtom.processCandidatesAndPostponedAtoms(
     candidateProcessor: (Candidate) -> Unit,
     postponedAtomsProcessor: (ConePostponedResolvedAtom) -> Unit
 ) {
+    if (this is ConeSimpleLeafResolutionAtom) return
     val context = Context(candidateProcessor, postponedAtomsProcessor)
     context.processCandidatesAndPostponedAtoms(this)
 }
@@ -23,12 +25,12 @@ private class Context(
     val candidateProcessor: (Candidate) -> Unit,
     val postponedAtomsProcessor: (ConePostponedResolvedAtom) -> Unit
 ) {
-    val visited: MutableSet<ConeResolutionAtom> = mutableSetOf()
+    val visited = SmartSet.create<ConeResolutionAtom>()
 }
 
 private fun Context.processCandidatesAndPostponedAtoms(atom: ConeResolutionAtom?) {
     if (atom == null) return
-    if (!visited.add(atom)) return
+    if (atom !is ConeSimpleLeafResolutionAtom && !visited.add(atom)) return
     when (atom) {
         is ConeSimpleLeafResolutionAtom -> {}
 

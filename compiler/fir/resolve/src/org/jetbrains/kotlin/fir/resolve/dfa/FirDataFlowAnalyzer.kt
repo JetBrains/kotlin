@@ -1877,6 +1877,12 @@ abstract class FirDataFlowAnalyzer(
     private fun CFGNode<*>.buildDefaultFlow(
         builder: (FlowPath, MutableFlow) -> Unit,
     ): MutableFlow {
+        val predecessor = previousNodes.singleOrNull()
+        if (predecessor != null && predecessor !is FinallyBlockExitNode && usedInDfa(edgeFrom(predecessor))) {
+            val previous = predecessor.flow
+            return finishDefaultFlow(previous.fork(), previous, builder)
+        }
+
         val previousFlows = mutableListOf<PersistentFlow>()
         val statementFlows = mutableListOf<PersistentFlow>()
 
@@ -1898,9 +1904,16 @@ abstract class FirDataFlowAnalyzer(
         }
 
         val result = logicSystem.joinFlow(previousFlows, statementFlows, isUnion)
+        return finishDefaultFlow(result, previousFlows.singleOrNull(), builder)
+    }
 
+    private fun CFGNode<*>.finishDefaultFlow(
+        result: MutableFlow,
+        singlePreviousFlow: PersistentFlow?,
+        builder: (FlowPath, MutableFlow) -> Unit,
+    ): MutableFlow {
         if (graphBuilder.lastNodeOrNull == this) {
-            if (currentSmartCastPosition == null || currentSmartCastPosition != previousFlows.singleOrNull()) {
+            if (currentSmartCastPosition == null || currentSmartCastPosition != singlePreviousFlow) {
                 // Force-update the receiver stack as merging multiple flows might have changed receivers' type statements.
                 resetSmartCastPositionTo(result)
             } else {
@@ -1967,7 +1980,7 @@ abstract class FirDataFlowAnalyzer(
     private fun CFGNode<*>.propagateAlternateFlows(
         builder: (FlowPath, MutableFlow) -> Unit,
     ) {
-        val propagatedPaths = mutableSetOf<FlowPath>()
+        var propagatedPaths: MutableSet<FlowPath>? = null
         for (node in previousNodes) {
             if (node.alternateFlowPaths.isEmpty()) continue
 
@@ -1979,6 +1992,7 @@ abstract class FirDataFlowAnalyzer(
                 // If the source node is the end of alternate flows, do not propagate the alternate flows which have ended.
                 if (path !is FlowPath.CfgEdge || !graphBuilder.withinFinallyBlock(path.fir)) continue
 
+                if (propagatedPaths == null) propagatedPaths = mutableSetOf()
                 if (propagatedPaths.add(path)) {
                     addAlternateFlow(path, buildAlternateFlow(path, builder).freeze())
                 }

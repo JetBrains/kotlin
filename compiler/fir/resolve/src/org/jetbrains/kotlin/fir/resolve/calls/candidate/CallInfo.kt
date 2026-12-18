@@ -78,7 +78,9 @@ open class CallInfo(
      */
     val arguments: List<FirExpression>
         get() = (argumentList as? FirResolvedArgumentList)?.originalArgumentList?.arguments ?: argumentList.arguments
-    val argumentAtoms: List<ConeResolutionAtom> = arguments.map { createRawAtom(it) }
+    val argumentAtoms: List<ConeResolutionAtom> = arguments.let { expressions ->
+        if (expressions.isEmpty()) emptyList() else expressions.map { createRawAtom(it) }
+    }
 
     fun asImplicitInvokeReceiver(): CallInfo =
         copy(

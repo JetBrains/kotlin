@@ -385,6 +385,8 @@ inline fun KotlinTypeMarker.isProperTypeForFixation(
 
 context(c: TypeSystemInferenceExtensionContext)
 fun KotlinTypeMarker.extractProjectionsForAllCapturedTypes(): Set<KotlinTypeMarker> {
+    if (!isFlexible() && argumentsCount() == 0 && asRigidType()?.asCapturedTypeUnwrappingDnn() == null) return emptySet()
+
     return buildSet {
         extractProjectionsForAllCapturedTypesInternal(this)
     }

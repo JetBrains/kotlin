@@ -15,6 +15,8 @@ import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.scopes.DelicateScopeAPI
 import org.jetbrains.kotlin.fir.scopes.FirScope
 import org.jetbrains.kotlin.fir.scopes.FirTypeScope
+import org.jetbrains.kotlin.fir.scopes.getFunctions
+import org.jetbrains.kotlin.fir.scopes.getProperties
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.name.Name
@@ -54,24 +56,26 @@ class FirActualizingScope(
     }
 
     override fun processFunctionsByName(name: Name, processor: (FirNamedFunctionSymbol) -> Unit) {
-        processCallableSymbolsByName(name, FirScope::processFunctionsByName, processor)
+        processCallableSymbols(delegate.getFunctions(name), processor)
     }
 
     override fun processPropertiesByName(name: Name, processor: (FirVariableSymbol<*>) -> Unit) {
-        processCallableSymbolsByName(name, FirScope::processPropertiesByName, processor)
+        processCallableSymbols(delegate.getProperties(name), processor)
     }
 
-    private fun <S : FirCallableSymbol<*>> processCallableSymbolsByName(
-        name: Name,
-        processingFactory: FirScope.(Name, (S) -> Unit) -> Unit,
-        processor: (S) -> Unit,
-    ) {
+    private fun <S : FirCallableSymbol<*>> processCallableSymbols(symbols: List<S>, processor: (S) -> Unit) {
+        /* Only multiple results can contain a matching expect/actual pair or duplicates. */
+        when (symbols.size) {
+            0 -> return
+            1 -> return processor(symbols.first())
+        }
+
         val expectSymbols = mutableSetOf<S>()
         val notExpectSymbols = mutableSetOf<S>()
         // All matched `expect` callables should be preserved to make it possible to filter them out later if corresponding actuals are found
         val ignoredExpectSymbols = mutableSetOf<FirBasedSymbol<*>>()
 
-        delegate.processingFactory(name) { symbol ->
+        for (symbol in symbols) {
             if (symbol.isActual) {
                 val matchedExpectSymbol = symbol.getSingleMatchedExpectForActualOrNull()
                 if (matchedExpectSymbol != null) {
@@ -80,7 +84,7 @@ class FirActualizingScope(
                 }
             } else if (symbol.isExpect && symbol in ignoredExpectSymbols) {
                 // Skip the found `expect` because there is already a matched actual
-                return@processingFactory
+                continue
             }
 
             val resultSet = if (symbol.isExpect) expectSymbols else notExpectSymbols
@@ -92,7 +96,7 @@ class FirActualizingScope(
         // Filter out expect declarations from binary dependencies by manually matching them against non-expect ones
         // from binary dependencies.
         // It's important not to touch expect declarations from sources because they could match declarations from dependencies on accident.
-        // See compiler/fir/analysis-tests/testData/resolve/multiplatform/redeclarationOfExpectActualFromDependency.kt
+        // See compiler/testData/diagnostics/tests/multiplatform/redeclarationOfExpectActualFromDependency.kt
         expectSymbols.removeIf { expectSymbol ->
             expectSymbol.isFromLibrary() && expectSymbol.hasEquivalentNotActualFromLibrary(notExpectSymbols)
         }

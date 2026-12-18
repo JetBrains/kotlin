@@ -136,7 +136,7 @@ class NewConstraintSystemImpl(
     override fun asReadOnlyStorage(): ConstraintStorage {
         checkState(State.BUILDING, State.FREEZED)
 
-        if (languageVersionSettings.supportsFeature(LanguageFeature.ConsiderForkPointsWhenCheckingContradictions) && areThereContradictionsInForks()) {
+        if (hasContradictionInEnabledForks()) {
             // If there are contradictions already, we might apply all the forks because CS is anyway already failed
             resolveForkPointsConstraints()
         }
@@ -264,7 +264,8 @@ class NewConstraintSystemImpl(
         }
 
         override fun rollbackTransaction() {
-            for (addedTypeVariable in typeVariablesTransaction.subList(beforeTypeVariablesTransactionSize, typeVariablesTransaction.size)) {
+            for (index in beforeTypeVariablesTransactionSize until typeVariablesTransaction.size) {
+                val addedTypeVariable = typeVariablesTransaction[index]
                 storage.allTypeVariables.remove(addedTypeVariable.freshTypeConstructor())
                 storage.notFixedTypeVariables.remove(addedTypeVariable.freshTypeConstructor())
             }
@@ -272,20 +273,11 @@ class NewConstraintSystemImpl(
             storage.errors.trimToSize(beforeErrorsCount)
             storage.constraintsFromAllForkPoints.trimToSize(beforeConstraintsFromAllForks)
 
-            val addedInitialConstraints = storage.initialConstraints.subList(
-                beforeInitialConstraintCount,
-                storage.initialConstraints.size
-            )
-
-            for (variableWithConstraint in storage.notFixedTypeVariables.values) {
-                val sinceIndexToRemoveConstraints =
-                    beforeConstraintCountByVariables[variableWithConstraint.typeVariable.freshTypeConstructor()]
-                if (sinceIndexToRemoveConstraints != null) {
-                    variableWithConstraint.removeLastConstraints(sinceIndexToRemoveConstraints)
-                }
+            for ([variable, count] in beforeConstraintCountByVariables) {
+                storage.notFixedTypeVariables[variable]?.removeLastConstraints(count)
             }
 
-            addedInitialConstraints.clear() // remove constraint from storage.initialConstraints
+            storage.initialConstraints.trimToSize(beforeInitialConstraintCount)
 
             hasContradictionInForkPointsCache = beforeHasContradictionInForkPointsCache
             beforeInferenceLoggerState?.rollback()
@@ -302,7 +294,9 @@ class NewConstraintSystemImpl(
             beforeErrorsCount = storage.errors.size,
             beforeMaxTypeDepthFromInitialConstraints = storage.maxTypeDepthFromInitialConstraints,
             beforeTypeVariablesTransactionSize = typeVariablesTransaction.size,
-            beforeConstraintCountByVariables = storage.notFixedTypeVariables.mapValues { it.value.rawConstraintsCount },
+            beforeConstraintCountByVariables = if (storage.notFixedTypeVariables.isEmpty()) emptyMap() else {
+                storage.notFixedTypeVariables.mapValues { it.value.rawConstraintsCount }
+            },
             beforeConstraintsFromAllForks = storage.constraintsFromAllForkPoints.size,
             beforeHasContradictionInForkPointsCache = hasContradictionInForkPointsCache,
             beforeInferenceLoggerState = inferenceLogger?.getSnapshot(),
@@ -321,13 +315,13 @@ class NewConstraintSystemImpl(
                 State.TRANSACTION
             )
 
-            if (storage.hasContradiction) return true
-
-            if (!languageVersionSettings.supportsFeature(LanguageFeature.ConsiderForkPointsWhenCheckingContradictions)) return false
-
-            // Since 2.2 at each hasContradiction check, we make sure that all forks might be successfully resolved, too
-            return areThereContradictionsInForks()
+            return storage.hasContradiction || hasContradictionInEnabledForks()
         }
+
+    private fun hasContradictionInEnabledForks(): Boolean =
+        storage.constraintsFromAllForkPoints.isNotEmpty() &&
+                languageVersionSettings.supportsFeature(LanguageFeature.ConsiderForkPointsWhenCheckingContradictions) &&
+                areThereContradictionsInForks()
 
     fun addOuterSystem(outerSystem: ConstraintStorage) {
         require(!storage.usesOuterCs)

@@ -25,26 +25,17 @@ class TowerResolveManager private constructor(private val shouldStopAtTheLevel: 
         queue.clear()
     }
 
-    private suspend fun suspendResolverTask(group: TowerGroup): Unit =
-        suspendCoroutineUninterceptedOrReturn<Unit> {
-            queue += SuspendedResolverTask(it, group)
-            COROUTINE_SUSPENDED
-        }
+    suspend fun requestGroup(requested: TowerGroup): Unit = suspendCoroutineUninterceptedOrReturn { continuation ->
+        /* A stopped task must never be queued for resumption. */
+        if (shouldStopAtTheLevel(requested)) return@suspendCoroutineUninterceptedOrReturn COROUTINE_SUSPENDED
 
-    suspend fun requestGroup(requested: TowerGroup) {
-        if (shouldStopAtTheLevel(requested)) {
-            stopResolverTask()
-        }
         val peeked = queue.peek()
+        if (peeked == null || peeked.group > requested) return@suspendCoroutineUninterceptedOrReturn Unit
 
-        // Task ordering should be FIFO
-        // Here, if peeked have equal group it means that it came first to this function, so should be processed before us
-        if (peeked != null && peeked.group <= requested) {
-            suspendResolverTask(requested)
-        }
+        /* A queued task with the same priority arrived first. */
+        queue += SuspendedResolverTask(continuation, requested)
+        COROUTINE_SUSPENDED
     }
-
-    private suspend fun stopResolverTask(): Nothing = suspendCoroutineUninterceptedOrReturn { COROUTINE_SUSPENDED }
 
     private data class SuspendedResolverTask(
         val continuation: Continuation<Unit>,
@@ -55,19 +46,16 @@ class TowerResolveManager private constructor(private val shouldStopAtTheLevel: 
         }
     }
 
+    private object Completion : Continuation<Unit> {
+        override val context: CoroutineContext get() = EmptyCoroutineContext
+
+        override fun resumeWith(result: Result<Unit>) {
+            result.getOrThrow()
+        }
+    }
+
     fun enqueueResolverTask(group: TowerGroup = TowerGroup.Start, task: suspend () -> Unit) {
-        val continuation = task.createCoroutineUnintercepted(
-            object : Continuation<Unit> {
-                override val context: CoroutineContext
-                    get() = EmptyCoroutineContext
-
-                override fun resumeWith(result: Result<Unit>) {
-                    result.getOrThrow()
-                }
-            }
-        )
-
-        queue += SuspendedResolverTask(continuation, group)
+        queue += SuspendedResolverTask(task.createCoroutineUnintercepted(Completion), group)
     }
 
     private fun resumeTask(task: SuspendedResolverTask) {

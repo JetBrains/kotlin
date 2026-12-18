@@ -42,7 +42,6 @@ import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerial
 import org.jetbrains.kotlin.types.KotlinType
 import org.jetbrains.kotlin.util.PerformanceManagerImpl
 import org.jetbrains.kotlin.util.PhaseType
-import org.jetbrains.kotlin.util.UnitStats
 import org.jetbrains.kotlin.util.tryMeasurePhaseTime
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
@@ -162,55 +161,53 @@ class JvmIrCodegenFactory(
         val executor = if (nThreads > 1 && module.files.size > 1) Executors.newFixedThreadPool(nThreads) else null
 
         val perfManager = configuration.perfManager
-
-        // Generate multifile facades first, to compute and store JVM signatures of const properties which are later used
-        // when serializing metadata in the multifile parts.
-        // TODO: consider dividing codegen itself into separate phases (bytecode generation, metadata serialization) to avoid this
-        for (generateMultifileFacades in listOf(true, false)) {
-            if (executor != null) {
-                val tasks = mutableListOf<CompletableFuture<UnitStats?>>()
-
-                for (irFile in module.files) {
-                    tasks.add(
+        try {
+            // Generate multifile facades first, to compute and store JVM signatures of const properties which are later used
+            // when serializing metadata in the multifile parts.
+            // TODO: consider dividing codegen itself into separate phases (bytecode generation, metadata serialization) to avoid this
+            for (generateMultifileFacades in listOf(true, false)) {
+                if (executor == null) {
+                    perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
+                        for (irFile in module.files) {
+                            generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
+                        }
+                    }
+                } else {
+                    val tasks = module.files.map { irFile ->
                         CompletableFuture.supplyAsync(
                             {
-                                val childPerfManager = PerformanceManagerImpl.createChildIfNeeded(perfManager, start = false)
-                                childPerfManager.tryMeasurePhaseTime(PhaseType.Backend) {
+                                val child = PerformanceManagerImpl.createChildIfNeeded(perfManager, start = false)
+                                child.tryMeasurePhaseTime(PhaseType.Backend) {
                                     generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
                                 }
-                                childPerfManager?.unitStats
+                                child?.unitStats
                             },
                             executor
                         )
-                    )
-                }
-                CompletableFuture.allOf(*tasks.toTypedArray()).get()
-
-                if (perfManager != null) {
-                    tasks.mapNotNull { it.get() }.forEach { perfManager.addOtherUnitStats(it) }
-                }
-            } else {
-                perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
-                    for (irFile in module.files) {
-                        generateFile(context, irFile, intrinsicExtensions, generateMultifileFacades)
                     }
+                    CompletableFuture.allOf(*tasks.toTypedArray()).get()
+                    for (task in tasks) perfManager?.addOtherUnitStats(task.get())
                 }
             }
+        } finally {
+            executor?.shutdown()
+            executor?.awaitTermination(1, TimeUnit.DAYS) // Wait long enough
         }
-        executor?.shutdown()
-        executor?.awaitTermination(1, TimeUnit.DAYS) // Wait long enough
 
         context.enumEntriesIntrinsicMappingsCache.generateMappingsClasses()
 
         if (hasErrors()) return createOutput()
 
-        generateModuleMetadata(input.context)
-        if (state.config.languageVersionSettings.getFlag(JvmAnalysisFlags.outputBuiltinsMetadata)) {
-            serializeBuiltinsMetadata(allBuiltins, context)
-        }
+        /* Worker measurements contribute time but don't advance the main manager to the backend phase. */
+        perfManager.tryMeasurePhaseTime(PhaseType.Backend) {
+            generateModuleMetadata(input.context)
+            if (state.config.languageVersionSettings.getFlag(JvmAnalysisFlags.outputBuiltinsMetadata)) {
+                serializeBuiltinsMetadata(allBuiltins, context)
+            }
 
-        ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
-        state.factory.done()
+            ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
+            state.factory.done()
+        }
 
         return createOutput()
     }

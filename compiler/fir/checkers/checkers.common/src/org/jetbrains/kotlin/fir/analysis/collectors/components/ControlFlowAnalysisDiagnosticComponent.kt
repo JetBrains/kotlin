@@ -42,6 +42,9 @@ class ControlFlowAnalysisDiagnosticComponent(
     private val cfaCheckers = declarationCheckers.controlFlowAnalyserCheckers
     private val variableAssignmentCheckers = declarationCheckers.variableAssignmentCfaBasedCheckers
 
+    internal val hasCheckers: Boolean
+        get() = cfaCheckers.isNotEmpty() || variableAssignmentCheckers.isNotEmpty()
+
     private fun analyze(declaration: FirControlFlowGraphOwner, context: CheckerContext) {
         analyze(declaration, declaration.controlFlowGraphReference?.controlFlowGraph, kind = null, context)
     }
@@ -60,6 +63,7 @@ class ControlFlowAnalysisDiagnosticComponent(
         context(context, reporter) {
             cfaCheckers.forEach { it.analyze(graph) }
 
+            if (variableAssignmentCheckers.isEmpty()) return
             val collector = LocalPropertyCollector().apply { declaration.acceptChildren(this, graph) }
             val properties = collector.properties
             if (properties.isNotEmpty()) {

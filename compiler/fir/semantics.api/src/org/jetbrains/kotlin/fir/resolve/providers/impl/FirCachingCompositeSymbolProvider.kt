@@ -106,16 +106,24 @@ class FirCachingCompositeSymbolProvider(
         destination += getTopLevelCallableSymbols(packageFqName, name)
     }
 
+    override fun getTopLevelFunctionSymbols(packageFqName: FqName, name: Name): List<FirNamedFunctionSymbol> {
+        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return emptyList()
+        return topLevelFunctionCache.getValue(CallableId(packageFqName, name))
+    }
+
     @FirSymbolProviderInternals
     override fun getTopLevelFunctionSymbolsTo(destination: MutableList<FirNamedFunctionSymbol>, packageFqName: FqName, name: Name) {
-        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return
-        destination += topLevelFunctionCache.getValue(CallableId(packageFqName, name))
+        destination += getTopLevelFunctionSymbols(packageFqName, name)
+    }
+
+    override fun getTopLevelPropertySymbols(packageFqName: FqName, name: Name): List<FirPropertySymbol> {
+        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return emptyList()
+        return topLevelPropertyCache.getValue(CallableId(packageFqName, name))
     }
 
     @FirSymbolProviderInternals
     override fun getTopLevelPropertySymbolsTo(destination: MutableList<FirPropertySymbol>, packageFqName: FqName, name: Name) {
-        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return
-        destination += topLevelPropertyCache.getValue(CallableId(packageFqName, name))
+        destination += getTopLevelPropertySymbols(packageFqName, name)
     }
 
     override fun hasPackage(fqName: FqName): Boolean {

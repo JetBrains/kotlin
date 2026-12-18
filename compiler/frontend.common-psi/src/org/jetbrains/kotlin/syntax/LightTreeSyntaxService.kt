@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.diagnostics.findChildrenByType
 import org.jetbrains.kotlin.diagnostics.getAssignmentLhsIfUnwrappable
 import org.jetbrains.kotlin.diagnostics.getChildrenArray
 import org.jetbrains.kotlin.diagnostics.isExpression
+import org.jetbrains.kotlin.diagnostics.modifierList
 import org.jetbrains.kotlin.diagnostics.nameIdentifier
 import org.jetbrains.kotlin.diagnostics.selector
 import org.jetbrains.kotlin.diagnostics.userType
@@ -68,13 +69,15 @@ object LightTreeSyntaxService : SyntaxService<KtLightSourceElement>() {
     override fun KtSourceElement.extractModifierList(): SourceModifierList? {
         val source = unwrap()
         val tree = source.treeStructure
-        val modifierListNode = source.lighterASTNode.getChildren(tree).find { it.tokenType == KtNodeTypes.MODIFIER_LIST }
-            ?: return null
+        val modifierListNode = tree.modifierList(source.lighterASTNode) ?: return null
         // Keeps the 'padding' of the source element (if its offsets differ from the node's ones) in the modifier sources
         val offsetDelta = source.startOffset - source.lighterASTNode.startOffset
         val modifiers = mutableListOf<SourceModifier>()
         val annotationSources = mutableListOf<KtSourceElement>()
-        for (node in modifierListNode.getChildren(tree)) {
+        val children = Ref<Array<LighterASTNode?>>()
+        val count = tree.getChildren(modifierListNode, children)
+        for (index in 0 until count) {
+            val node = children.get()[index] ?: continue
             when (val tokenType = node.tokenType) {
                 is KtModifierKeywordToken -> modifiers += SourceModifier(
                     tokenType.tokenId,
@@ -349,12 +352,17 @@ object LightTreeSyntaxService : SyntaxService<KtLightSourceElement>() {
     }
 
     override fun KtSourceElement.getStartOffsetSkippingComments(): Int {
-        val unwrap = unwrap()
-        val children = unwrap.lighterASTNode.getChildren(unwrap.treeStructure)
-        // The solution to find first non comment children will not work here. `treeStructure` can have different root
-        // than original program. Because of that `startOffset` is relative and not in absolute value.
-        val comments = children.takeWhile { it.tokenType in KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET }
-        return unwrap.startOffset + comments.sumOf { it.textLength }
+        val source = unwrap()
+        val children = Ref<Array<LighterASTNode?>>()
+        val count = source.treeStructure.getChildren(source.lighterASTNode, children)
+        /* Child offsets can be relative to a different root. */
+        var offset = source.startOffset
+        for (index in 0 until count) {
+            val child = children.get()[index] ?: break
+            if (child.tokenType !in KtTokens.WHITE_SPACE_OR_COMMENT_BIT_SET) break
+            offset += child.textLength
+        }
+        return offset
     }
 
     override fun KtSourceElement.findUnderscoreTypeArgumentAnnotationSources(typeArgument: KtSourceElement): List<KtLightSourceElement> {

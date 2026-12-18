@@ -126,7 +126,7 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
         return getChildren().first().toTokenId()
     }
 
-    fun Node.getFirstChild(): Node? = getChildren().firstOrNull()
+    fun Node.getFirstChild(): Node? = getChildrenAsArray().firstOrNull()
 
     fun Node.getFirstChildExpressionUnwrapped(): Node? {
         val expression = getFirstChildExpression() ?: return null
@@ -138,7 +138,11 @@ abstract class AbstractTreeRawFirBuilder<Node : Any, Type : Any>(
     }
 
     fun Node.getFirstChildExpression(): Node? {
-        return getChildren().firstOrNull { it.toTokenId().isExpression() }
+        for (child in getChildrenAsArray()) {
+            if (child == null) break
+            if (child.toTokenId().isExpression()) return child
+        }
+        return null
     }
 
     fun Node.getLastChildExpression(): Node? {

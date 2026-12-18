@@ -315,8 +315,9 @@ class MutableVariableWithConstraints private constructor(
 internal class MutableConstraintStorage : ConstraintStorage {
     override val allTypeVariables: MutableMap<TypeConstructorMarker, TypeVariableMarker> = LinkedHashMap()
     override val notFixedTypeVariables: MutableMap<TypeConstructorMarker, MutableVariableWithConstraints> = LinkedHashMap()
-    override val typeVariableDependencies: MutableMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>> =
-        LinkedHashMap()
+    override val typeVariableDependencies by lazy(LazyThreadSafetyMode.NONE) {
+        LinkedHashMap<TypeConstructorMarker, MutableSet<TypeConstructorMarker>>()
+    }
     override val initialConstraints: MutableList<InitialConstraint> = SmartList()
     override var maxTypeDepthFromInitialConstraints: Int = 1
     override val errors: MutableList<ConstraintSystemError> = SmartList()
@@ -326,10 +327,12 @@ internal class MutableConstraintStorage : ConstraintStorage {
 
     override val fixedTypeVariables: MutableMap<TypeConstructorMarker, KotlinTypeMarker> = LinkedHashMap()
     override val postponedTypeVariables: MutableList<TypeVariableMarker> = SmartList()
-    override val builtFunctionalTypesForPostponedArgumentsByTopLevelTypeVariables: MutableMap<Pair<TypeConstructorMarker, List<Pair<TypeConstructorMarker, Int>>>, KotlinTypeMarker> =
-        LinkedHashMap()
-    override val builtFunctionalTypesForPostponedArgumentsByExpectedTypeVariables: MutableMap<TypeConstructorMarker, KotlinTypeMarker> =
-        LinkedHashMap()
+    override val builtFunctionalTypesForPostponedArgumentsByTopLevelTypeVariables by lazy(LazyThreadSafetyMode.NONE) {
+        LinkedHashMap<Pair<TypeConstructorMarker, List<Pair<TypeConstructorMarker, Int>>>, KotlinTypeMarker>()
+    }
+    override val builtFunctionalTypesForPostponedArgumentsByExpectedTypeVariables by lazy(LazyThreadSafetyMode.NONE) {
+        LinkedHashMap<TypeConstructorMarker, KotlinTypeMarker>()
+    }
 
     override val constraintsFromAllForkPoints: MutableList<Pair<IncorporationConstraintPosition, ForkPointData>> = SmartList()
 

@@ -51,31 +51,34 @@ class FirSingleLevelDefaultStarImportingScope(
     }
 
     override fun processFunctionsByName(name: Name, processor: (FirNamedFunctionSymbol) -> Unit) {
-        if (name.isSpecial || name.identifier.isNotEmpty()) {
-            for (import in starImports) {
-                if (isExcluded(import, name)) {
-                    continue
-                }
-
-                for (symbol in provider.getTopLevelFunctionSymbols(import.packageFqName, name)) {
-                    processor(symbol)
-                }
-            }
-        }
+        processFunctionsIfPresent(name, processor)
     }
 
     override fun processPropertiesByName(name: Name, processor: (FirVariableSymbol<*>) -> Unit) {
-        if (name.isSpecial || name.identifier.isNotEmpty()) {
-            for (import in starImports) {
-                if (isExcluded(import, name)) {
-                    continue
-                }
+        processPropertiesIfPresent(name, processor)
+    }
 
-                for (symbol in provider.getTopLevelPropertySymbols(import.packageFqName, name)) {
-                    processor(symbol)
-                }
+    internal fun processFunctionsIfPresent(name: Name, processor: (FirNamedFunctionSymbol) -> Unit): Boolean =
+        processCallables(name, processor) { packageName -> provider.getTopLevelFunctionSymbols(packageName, name) }
+
+    internal fun processPropertiesIfPresent(name: Name, processor: (FirVariableSymbol<*>) -> Unit): Boolean =
+        processCallables(name, processor) { packageName -> provider.getTopLevelPropertySymbols(packageName, name) }
+
+    private inline fun <S> processCallables(name: Name, processor: (S) -> Unit, symbolsInPackage: (FqName) -> List<S>): Boolean {
+        if (!name.isSpecial && name.identifier.isEmpty()) return false
+
+        var foundAny = false
+        for (import in starImports) {
+            if (isExcluded(import, name)) continue
+            val symbols = symbolsInPackage(import.packageFqName)
+            if (symbols.isEmpty()) continue
+
+            foundAny = true
+            for (symbol in symbols) {
+                processor(symbol)
             }
         }
+        return foundAny
     }
 
     @FirImplementationDetail

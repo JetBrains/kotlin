@@ -12,6 +12,20 @@ import kotlin.test.fail
 
 class LanguageFeaturesConformanceTests {
     @Test
+    fun testFeatureDefaultsAndOverrides() {
+        for (languageVersion in LanguageVersion.entries) {
+            val overrides = mutableMapOf<LanguageFeature, LanguageFeature.State>()
+            val settings = LanguageVersionSettingsImpl(languageVersion, ApiVersion.KOTLIN_2_0, specificFeatures = overrides)
+            for (feature in LanguageFeature.entries) {
+                val enabled = settings.isEnabledByDefault(feature)
+                Assertions.assertEquals(enabled, settings.supportsFeature(feature), feature.name)
+                overrides[feature] = if (enabled) LanguageFeature.State.DISABLED else LanguageFeature.State.ENABLED
+                Assertions.assertEquals(!enabled, settings.supportsFeature(feature), feature.name)
+            }
+        }
+    }
+
+    @Test
     fun testLanguageFeatureOrder() {
         val comparator = compareBy(nullsLast(), LanguageFeature::sinceVersion)
 

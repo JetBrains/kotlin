@@ -44,7 +44,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirVariableSymbol
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.types.SmartcastStability
-import java.util.*
 
 sealed class DataFlowVariable {
     abstract val originalType: ConeKotlinType
@@ -144,8 +143,12 @@ class RealVariable(
         other is RealVariable && symbol == other.symbol && isImplicit == other.isImplicit &&
                 dispatchReceiver == other.dispatchReceiver && extensionReceiver == other.extensionReceiver
 
-    override fun hashCode(): Int =
-        Objects.hash(symbol, isImplicit, dispatchReceiver, extensionReceiver)
+    override fun hashCode(): Int {
+        var result = 31 + symbol.hashCode()
+        result = 31 * result + isImplicit.hashCode()
+        result = 31 * result + dispatchReceiver.hashCode()
+        return 31 * result + extensionReceiver.hashCode()
+    }
 
     override fun toString(): String = buildString {
         if (isImplicit) {

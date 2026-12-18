@@ -28,10 +28,10 @@ val ConeKotlinType.isBoolean: Boolean get() = isBuiltinType(StandardClassIds.Boo
 val ConeKotlinType.isNullableBoolean: Boolean get() = isBuiltinType(StandardClassIds.Boolean, isNullable = true)
 val ConeKotlinType.isBooleanOrNullableBoolean: Boolean get() = isBuiltinType(StandardClassIds.Boolean, isNullable = null)
 
-val ConeKotlinType.isThrowableOrNullableThrowable: Boolean get() = isAnyOfBuiltinType(setOf(StandardClassIds.Throwable))
+val ConeKotlinType.isThrowableOrNullableThrowable: Boolean get() = isBuiltinType(StandardClassIds.Throwable, isNullable = null)
 
 val ConeKotlinType.isChar: Boolean get() = isBuiltinType(StandardClassIds.Char, isNullable = false)
-val ConeKotlinType.isCharOrNullableChar: Boolean get() = isAnyOfBuiltinType(setOf(StandardClassIds.Char))
+val ConeKotlinType.isCharOrNullableChar: Boolean get() = isBuiltinType(StandardClassIds.Char, isNullable = null)
 val ConeKotlinType.isString: Boolean get() = isBuiltinType(StandardClassIds.String, isNullable = false)
 val ConeKotlinType.isNullableString: Boolean get() = isBuiltinType(StandardClassIds.String, isNullable = true)
 
@@ -63,10 +63,10 @@ val ConeKotlinType.isNonPrimitiveArray: Boolean
     get() = classLikeLookupTagIfAny?.classId == StandardClassIds.Array
 
 val ConeKotlinType.isPrimitiveArray: Boolean
-    get() = classLikeLookupTagIfAny?.classId in StandardClassIds.primitiveArrayTypeByElementType.values
+    get() = classLikeLookupTagIfAny?.classId in StandardClassIds.elementTypeByPrimitiveArrayType
 
 val ConeKotlinType.isUnsignedArray: Boolean
-    get() = classLikeLookupTagIfAny?.classId in StandardClassIds.unsignedArrayTypeByElementType.values
+    get() = classLikeLookupTagIfAny?.classId in StandardClassIds.elementTypeByUnsignedArrayType
 
 val ConeKotlinType.isPrimitiveOrUnsignedArray: Boolean
     get() = isPrimitiveArray || isUnsignedArray
@@ -85,7 +85,9 @@ private fun ConeKotlinType.isAnyOfBuiltinType(classIds: Set<ClassId>): Boolean {
 }
 
 private fun ConeKotlinType.isArrayType(isNullable: Boolean?): Boolean {
-    return isBuiltinType(StandardClassIds.Array, isNullable) ||
-            StandardClassIds.primitiveArrayTypeByElementType.values.any { isBuiltinType(it, isNullable) } ||
-            StandardClassIds.unsignedArrayTypeByElementType.values.any { isBuiltinType(it, isNullable) }
+    if (this !is ConeClassLikeType || isNullable != null && isMarkedNullable != isNullable) return false
+    val classId = lookupTag.classId
+    return classId == StandardClassIds.Array ||
+            classId in StandardClassIds.elementTypeByPrimitiveArrayType ||
+            classId in StandardClassIds.elementTypeByUnsignedArrayType
 }

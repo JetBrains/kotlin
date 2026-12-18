@@ -735,16 +735,32 @@ internal object MapArguments : ResolutionStage() {
         // and then try to re-initialize it second time inside 'preprocessLambdaArgument' -> 'createResolvedLambdaAtom' for a functional one
         //
         // So the pattern is "lambda at use-site with two different candidates"
-        val arguments = buildList {
-            candidate.getExpectedContextParameterTypesForInvoke(function)?.let { expectedContextTypes ->
+        val callArguments = candidate.callInfo.arguments
+        val contextTypes = candidate.getExpectedContextParameterTypesForInvoke(function)
+        val arguments = if (contextTypes == null) {
+            if (callArguments.isEmpty()) emptyList() else callArguments.map { ConeResolutionAtom.createRawAtom(it) }
+        } else {
+            candidate.expectedContextParameterCountForInvoke = contextTypes.size
+            buildList(contextTypes.size + callArguments.size) {
                 // Those stubs shall be replaced at CheckContextArguments.replaceArgumentPrefixForInvokeWithImplicitlyMappedContextValues
-                expectedContextTypes.mapTo(this) {
+                contextTypes.mapTo(this) {
                     @OptIn(UnsafeExpressionUtility::class) // It's a temporary atom anyway
                     ConeResolutionAtom.createRawAtomForPotentiallyUnresolvedExpression(buildExpressionStub())
                 }
-                candidate.expectedContextParameterCountForInvoke = expectedContextTypes.size
+                callArguments.mapTo(this) { ConeResolutionAtom.createRawAtom(it) }
             }
-            candidate.callInfo.arguments.mapTo(this) { ConeResolutionAtom.createRawAtom(it) }
+        }
+
+        val parameters = function.valueParameters
+        if (contextTypes == null && canMapByPosition(arguments, parameters)) {
+            /* Build the final map directly instead of wrapping each argument and reversing a parameter map. */
+            val mapping = LinkedHashMap<ConeResolutionAtom, FirValueParameter>(arguments.size + 1)
+            for (index in arguments.indices) {
+                mapping[arguments[index]] = parameters[index]
+            }
+            candidate.initializeArgumentMapping(arguments, mapping)
+            candidate.numDefaults = 0
+            return sink.yieldIfNeed()
         }
 
         val mapping = context.bodyResolveComponents.mapArguments(
@@ -761,6 +777,17 @@ internal object MapArguments : ResolutionStage() {
         candidate.numDefaults = mapping.numDefaults()
         mapping.diagnostics.forEach(sink::reportDiagnostic)
         sink.yieldIfNeed()
+    }
+
+    private fun canMapByPosition(arguments: List<ConeResolutionAtom>, parameters: List<FirValueParameter>): Boolean {
+        if (arguments.size != parameters.size) return false
+        for (index in arguments.indices) {
+            val expression = arguments[index].expression
+            if (expression is FirWrappedArgumentExpression || expression is FirAnonymousFunctionExpression || parameters[index].isVararg) {
+                return false
+            }
+        }
+        return true
     }
 
     private fun List<ConeResolutionAtom>.unwrapNamedArgumentsForDynamicCall(function: FirFunction): List<ConeResolutionAtom> {

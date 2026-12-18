@@ -48,28 +48,12 @@ class FirDefaultStarImportingScope(
         }
     }
 
-    private fun <S : FirCallableSymbol<*>> processSymbolsByName(
-        name: Name,
-        processingFactory: FirScope.(Name, (S) -> Unit) -> Unit,
-        processor: (S) -> Unit,
-    ) {
-        var wasFoundAny = false
-        first.processingFactory(name) {
-            wasFoundAny = true
-            processor(it)
-        }
-
-        if (!wasFoundAny) {
-            second.processingFactory(name, processor)
-        }
-    }
-
     override fun processFunctionsByName(name: Name, processor: (FirNamedFunctionSymbol) -> Unit) {
-        processSymbolsByName(name, FirScope::processFunctionsByName, processor)
+        if (!first.processFunctionsIfPresent(name, processor)) second.processFunctionsByName(name, processor)
     }
 
     override fun processPropertiesByName(name: Name, processor: (FirVariableSymbol<*>) -> Unit) {
-        processSymbolsByName(name, FirScope::processPropertiesByName, processor)
+        if (!first.processPropertiesIfPresent(name, processor)) second.processPropertiesByName(name, processor)
     }
 
     override fun processDeclaredConstructors(processor: (FirConstructorSymbol) -> Unit) {

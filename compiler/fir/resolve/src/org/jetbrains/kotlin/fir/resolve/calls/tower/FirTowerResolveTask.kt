@@ -29,6 +29,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.calls.tasks.ExplicitReceiverKind
 import org.jetbrains.kotlin.resolve.descriptorUtil.HIDES_MEMBERS_NAME_LIST
+import org.jetbrains.kotlin.utils.SmartSet
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 
@@ -182,7 +183,7 @@ internal abstract class FirBaseTowerResolveTask(
     /**
      * @return true if level is empty
      */
-    private suspend fun processLevel(
+    private suspend inline fun processLevel(
         towerLevel: TowerLevel,
         callInfo: CallInfo,
         group: TowerGroup,
@@ -190,8 +191,15 @@ internal abstract class FirBaseTowerResolveTask(
     ): Boolean {
         val finalGroup = interceptTowerGroup(group)
         manager.requestGroup(finalGroup)
+        return processRequestedLevel(towerLevel, callInfo, finalGroup, explicitReceiverKind)
+    }
 
-
+    private fun processRequestedLevel(
+        towerLevel: TowerLevel,
+        callInfo: CallInfo,
+        finalGroup: TowerGroup,
+        explicitReceiverKind: ExplicitReceiverKind,
+    ): Boolean {
         val result = handler.handleLevel(
             collector,
             candidateFactory,
@@ -406,9 +414,9 @@ internal open class FirTowerResolveTask(
         info: CallInfo,
         skipSynthetics: Boolean = false,
     ) {
-        val emptyScopes = mutableSetOf<FirScope>()
-        val scopesWithoutCompanionExtensions = mutableSetOf<FirScope>()
-        val implicitReceiverValuesWithEmptyScopes = mutableSetOf<ImplicitReceiverValue<*>>()
+        val emptyScopes = hashSetOf<FirScope>()
+        val scopesWithoutCompanionExtensions = if (companionExtensionsEnabled) SmartSet.create<FirScope>() else null
+        val implicitReceiverValuesWithEmptyScopes = SmartSet.create<ImplicitReceiverValue<*>>()
 
         enumerateTowerLevels(
             onScope = { scope, staticScopeOwnerSymbol, group ->
@@ -421,14 +429,14 @@ internal open class FirTowerResolveTask(
                         ),
                         info, group,
                         onEmptyLevel = { emptyScopes += scope },
-                        onNoCompanionExtensions = { scopesWithoutCompanionExtensions += scope }
+                        onNoCompanionExtensions = { scopesWithoutCompanionExtensions?.add(scope) }
                     )
                 }
             },
             onImplicitCompanionExtensionReceiver = { staticScopeOwnerSymbol, group ->
                 // Searching for companion extensions triggers a bunch of resolution tasks.
                 // We skip them for performance reasons when the LF is disabled.
-                if (companionExtensionsEnabled) {
+                if (scopesWithoutCompanionExtensions != null) {
                     enumerateTowerLevelsForCompanionExtensionsForImplicitReceiver(
                         info,
                         staticScopeOwnerSymbol,
@@ -509,7 +517,7 @@ internal open class FirTowerResolveTask(
         parentGroup: TowerGroup,
         implicitReceiverValuesWithEmptyScopes: MutableSet<ImplicitReceiverValue<*>>,
         emptyScopes: MutableSet<FirScope>,
-        scopesWithoutCompanionExtensions: MutableSet<FirScope>,
+        scopesWithoutCompanionExtensions: MutableSet<FirScope>?,
         skipSynthetics: Boolean,
     ) {
         processExtensionsThatHideMembers(
@@ -533,7 +541,7 @@ internal open class FirTowerResolveTask(
                     scope.toScopeBasedTowerLevel(extensionReceiver = receiver),
                     info, group,
                     onEmptyLevel = { emptyScopes += scope },
-                    onNoCompanionExtensions = { scopesWithoutCompanionExtensions += scope }
+                    onNoCompanionExtensions = { scopesWithoutCompanionExtensions?.add(scope) }
                 )
             },
             onImplicitReceiver = l@{ implicitReceiverValue, group ->

@@ -25,7 +25,8 @@ object DiagnosticComponentsFactory {
             add(DeclarationCheckersDiagnosticComponent(session, reporter, mppKind))
             add(ExpressionCheckersDiagnosticComponent(session, reporter, mppKind))
             add(TypeCheckersDiagnosticComponent(session, reporter, mppKind))
-            add(ControlFlowAnalysisDiagnosticComponent(session, reporter, mppKind))
+            val controlFlow = ControlFlowAnalysisDiagnosticComponent(session, reporter, mppKind)
+            if (controlFlow.hasCheckers) add(controlFlow)
             if (mppKind == MppCheckerKind.Common) {
                 add(ErrorNodeDiagnosticCollectorComponent(session, reporter))
                 add(LanguageVersionSettingsDiagnosticComponent(session, reporter))

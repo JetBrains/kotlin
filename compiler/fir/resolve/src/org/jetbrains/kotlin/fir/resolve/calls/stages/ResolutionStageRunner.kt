@@ -13,10 +13,19 @@ import org.jetbrains.kotlin.resolve.calls.tower.CandidateApplicability
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.intrinsics.createCoroutineUnintercepted
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 import kotlin.coroutines.resume
 
 class ResolutionStageRunner {
+    private object Completion : Continuation<Unit> {
+        override val context: CoroutineContext get() = EmptyCoroutineContext
+
+        override fun resumeWith(result: Result<Unit>) {
+            result.getOrThrow()
+        }
+    }
+
     fun processCandidate(
         candidate: Candidate,
         context: ResolutionContext,
@@ -26,9 +35,8 @@ class ResolutionStageRunner {
         val sink = CheckerSinkImpl(candidate, stopOnFirstError = stopOnFirstError)
         val inferenceLogger = candidate.callInfo.session.inferenceLogger
         inferenceLogger?.logCandidate(candidate)
-        var finished = false
 
-        sink.continuation = suspend {
+        val result = suspend {
             // Multiple runs on the same candidate are possible,
             // that's why we have to skip already processed stages on the next run.
             // Neither regular `for` loop nor iterating by index don't work here,
@@ -42,21 +50,14 @@ class ResolutionStageRunner {
                 inferenceLogger?.logStage("Resolution Stages > ${nextStage::class.simpleName}", candidate.system)
                 nextStage.check(candidate, sink = sink, context = context)
             }
-        }.createCoroutineUnintercepted(completion = object : Continuation<Unit> {
-            override val context: CoroutineContext
-                get() = EmptyCoroutineContext
+        }.startCoroutineUninterceptedOrReturn(Completion)
+        if (result !== COROUTINE_SUSPENDED) return candidate.lowestApplicability
 
-            override fun resumeWith(result: Result<Unit>) {
-                result.exceptionOrNull()?.let { throw it }
-                finished = true
-            }
-        })
-
-        while (!finished) {
-            sink.continuation!!.resume(Unit)
-            if (!candidate.isSuccessful) {
-                break
-            }
+        /* Only a yielding stage installs a continuation. Most candidates finish synchronously. */
+        while (candidate.isSuccessful) {
+            val continuation = sink.continuation ?: break
+            sink.continuation = null
+            continuation.resume(Unit)
         }
         return candidate.lowestApplicability
     }

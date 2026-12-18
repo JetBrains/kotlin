@@ -305,13 +305,14 @@ public class MavenComparableVersion
                     return 1; // 1-1 > 1-sp
 
                 case LIST_ITEM:
-                    Iterator<Item> left = iterator();
-                    Iterator<Item> right = ( (ListItem) item ).iterator();
+                    ListItem right = (ListItem) item;
+                    int leftSize = size();
+                    int rightSize = right.size();
 
-                    while ( left.hasNext() || right.hasNext() )
+                    for ( int i = 0; i < leftSize || i < rightSize; i++ )
                     {
-                        Item l = left.hasNext() ? left.next() : null;
-                        Item r = right.hasNext() ? right.next() : null;
+                        Item l = i < leftSize ? get( i ) : null;
+                        Item r = i < rightSize ? right.get( i ) : null;
 
                         // if this is shorter, then invert the compare and mul with -1
                         int result = l == null ? ( r == null ? 0 : -1 * r.compareTo( l ) ) : l.compareTo( r );

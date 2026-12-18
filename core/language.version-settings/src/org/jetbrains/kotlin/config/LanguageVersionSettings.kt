@@ -905,6 +905,9 @@ class LanguageVersionSettingsImpl @JvmOverloads constructor(
 ) : LanguageVersionSettings {
     private val analysisFlags: Map<AnalysisFlag<*>, *> = Collections.unmodifiableMap(analysisFlags)
     private val specificFeatures: Map<LanguageFeature, LanguageFeature.State> = Collections.unmodifiableMap(specificFeatures)
+    private val enabledByDefault = BooleanArray(LanguageFeature.entries.size) { index ->
+        isEnabledByDefault(LanguageFeature.entries[index])
+    }
 
     @Suppress("UNCHECKED_CAST")
     override fun <T> getFlag(flag: AnalysisFlag<T>): T = analysisFlags[flag] as T? ?: flag.defaultValue
@@ -912,7 +915,7 @@ class LanguageVersionSettingsImpl @JvmOverloads constructor(
     override fun getFeatureSupport(feature: LanguageFeature): LanguageFeature.State {
         specificFeatures[feature]?.let { return it }
 
-        return if (isEnabledByDefault(feature)) {
+        return if (enabledByDefault[feature.ordinal]) {
             LanguageFeature.State.ENABLED
         } else {
             LanguageFeature.State.DISABLED

@@ -78,8 +78,8 @@ class Candidate(
             }
         if (baseCSFromInferenceSession != null) {
             system.setBaseSystem(baseCSFromInferenceSession)
-            system.addOtherSystem(baseSystem)
-        } else {
+            if (baseSystem !== ConstraintStorage.Empty) system.addOtherSystem(baseSystem)
+        } else if (baseSystem !== ConstraintStorage.Empty) {
             system.setBaseSystem(baseSystem)
         }
 

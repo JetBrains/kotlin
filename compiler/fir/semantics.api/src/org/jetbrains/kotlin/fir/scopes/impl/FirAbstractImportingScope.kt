@@ -54,7 +54,7 @@ abstract class FirAbstractImportingScope(
             val importedName = name ?: import.importedName ?: continue
             if (isExcluded(import, importedName)) continue
             val classId = import.resolvedParentClassId?.createNestedClassId(importedName)
-                ?: ClassId.topLevel(import.packageFqName.child(importedName))
+                ?: ClassId(import.packageFqName, importedName)
             val symbol = provider.getClassLikeSymbolByClassId(classId) ?: continue
             processor(symbol)
         }

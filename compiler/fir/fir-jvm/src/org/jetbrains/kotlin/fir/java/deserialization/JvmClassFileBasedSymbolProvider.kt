@@ -62,12 +62,19 @@ open class JvmClassFileBasedSymbolProvider(
         !getFlag(AnalysisFlags.skipPrereleaseCheck) && !isPreRelease() && !KotlinCompilerVersion.isPreRelease()
     }
 
-    override fun computePackagePartsInfos(packageFqName: FqName): List<PackagePartsCacheData> =
-        packagePartProvider.findPackageParts(packageFqName.asString()).mapNotNull { partName ->
-            computePackagePartInfo(packageFqName, partName)
+    override fun computePackagePartsInfos(packageFqName: FqName): List<PackagePartsCacheData> {
+        /* The parts of a multifile class share the same binary facade for constant lookup. */
+        val facades = hashMapOf<String, KotlinJvmBinaryClass>()
+        return packagePartProvider.findPackageParts(packageFqName.asString()).mapNotNull { partName ->
+            computePackagePartInfo(packageFqName, partName, facades)
         }
+    }
 
-    private fun computePackagePartInfo(packageFqName: FqName, partName: String): PackagePartsCacheData? {
+    private fun computePackagePartInfo(
+        packageFqName: FqName,
+        partName: String,
+        facades: MutableMap<String, KotlinJvmBinaryClass>,
+    ): PackagePartsCacheData? {
         val classId = ClassId.topLevel(JvmClassName.byInternalName(partName).fqNameForTopLevelClassMaybeWithDollars)
         if (!javaFacade.hasTopLevelClassOf(classId)) return null
         val [kotlinClass, byteContent] =
@@ -87,10 +94,11 @@ open class JvmClassFileBasedSymbolProvider(
         val data = header.data ?: header.incompatibleData ?: return null
         val strings = header.strings ?: return null
 
-        val facadeName = header.multifileClassName?.takeIf { it.isNotEmpty() }
-        val facadeFqName = facadeName?.let { JvmClassName.byInternalName(it).fqNameForTopLevelClassMaybeWithDollars }
-        val facadeBinaryClass = facadeFqName?.let {
-            kotlinClassFinder.findKotlinClass(ClassId.topLevel(it), ownMetadataVersion)
+        val facadeBinaryClass = header.multifileClassName?.takeIf { it.isNotEmpty() }?.let { facadeName ->
+            facades[facadeName] ?: run {
+                val fqName = JvmClassName.byInternalName(facadeName).fqNameForTopLevelClassMaybeWithDollars
+                kotlinClassFinder.findKotlinClass(ClassId.topLevel(fqName), ownMetadataVersion)?.also { facades[facadeName] = it }
+            }
         }
 
         val moduleData = moduleDataProvider.getModuleData(kotlinClass.containingLibraryPath?.asNioPath()) ?: return null

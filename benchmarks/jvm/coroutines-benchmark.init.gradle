@@ -1,3 +1,29 @@
+def compilerRepository = gradle.startParameter.projectProperties.get("benchmarkCompilerRepository")
+if (compilerRepository != null) {
+    gradle.beforeProject { project ->
+        if (project.path != ":kotlinx-coroutines-core") return
+
+        project.repositories.exclusiveContent {
+            forRepository {
+                project.repositories.maven {
+                    name = "benchmarkCompiler"
+                    url = project.uri(compilerRepository)
+                }
+            }
+            filter { includeVersion("org.jetbrains.kotlin", "kotlin-compiler-embeddable", "2.5.255-SNAPSHOT") }
+        }
+        project.configurations.configureEach { configuration ->
+            configuration.incoming.afterResolve { dependencies ->
+                dependencies.resolutionResult.allComponents.each { component ->
+                    if (component.repositoryName == "benchmarkCompiler") {
+                        println("Coroutines benchmark compiler: ${component.id} from ${compilerRepository}")
+                    }
+                }
+            }
+        }
+    }
+}
+
 gradle.projectsEvaluated {
     def coreProject = gradle.rootProject.findProject(":kotlinx-coroutines-core")
     if (coreProject != null) {
@@ -5,15 +31,19 @@ gradle.projectsEvaluated {
             if (task.name == "compileKotlinJvm") {
                 def backendThreads = gradle.startParameter.projectProperties.getOrDefault("benchmarkBackendThreads", "0")
                 def perfFile = gradle.startParameter.projectProperties.get("benchmarkPerfPath")
+                def profileCommand = gradle.startParameter.projectProperties.get("benchmarkProfileCommand")
                 def compilerArgs = task.compilerOptions.freeCompilerArgs.get().findAll {
-                    !it.startsWith("-Xbackend-threads") && !it.startsWith("-Xdump-perf") && it != "-Xreport-perf"
+                    !it.startsWith("-Xbackend-threads") && !it.startsWith("-Xdump-perf") && !it.startsWith("-Xprofile=") && it != "-Xreport-perf"
                 }
                 compilerArgs.add("-Xbackend-threads=${backendThreads}")
                 if (perfFile != null) {
                     compilerArgs.add("-Xdump-perf=${perfFile}")
                 }
+                if (profileCommand != null) {
+                    compilerArgs.add("-Xprofile=${profileCommand}")
+                }
                 task.compilerOptions.freeCompilerArgs.set(compilerArgs)
-                println("Coroutines benchmark compiler args: ${task.compilerOptions.freeCompilerArgs.get().findAll { it.startsWith('-Xbackend-threads') || it.startsWith('-Xdump-perf') }}")
+                println("Coroutines benchmark compiler args: ${task.compilerOptions.freeCompilerArgs.get().findAll { it.startsWith('-Xbackend-threads') || it.startsWith('-Xdump-perf') || it.startsWith('-Xprofile=') }}")
                 task.doFirst {
                     task.ext.coroutinesBenchmarkStartedAt = System.nanoTime()
                 }

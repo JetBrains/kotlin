@@ -161,10 +161,12 @@ abstract class AbstractFirDeserializedSymbolProvider(
 
         override fun computePackageNamesWithTopLevelCallables(): Set<String>? = packageNamesForNonClassDeclarations
 
-        override fun computeTopLevelCallableNames(packageFqName: FqName): Set<Name> =
-            getPackageParts(packageFqName).flatMapTo(mutableSetOf()) {
-                it.topLevelFunctionNameIndex.keys + it.topLevelPropertyNameIndex.keys
+        override fun computeTopLevelCallableNames(packageFqName: FqName): Set<Name> = buildSet {
+            for (part in getPackageParts(packageFqName)) {
+                addAll(part.topLevelFunctionNameIndex.keys)
+                addAll(part.topLevelPropertyNameIndex.keys)
             }
+        }
     }
 
     private val typeAliasesNamesByPackage: FirCache<FqName, Set<Name>, Nothing?> =
@@ -318,35 +320,32 @@ abstract class AbstractFirDeserializedSymbolProvider(
         }
     }
 
-    private fun loadFunctionsByCallableId(callableId: CallableId): List<FirNamedFunctionSymbol> {
-        return getPackageParts(callableId.packageName).flatMap { part ->
-            val functionIds = part.topLevelFunctionNameIndex[callableId.callableName] ?: return@flatMap emptyList()
-            functionIds.map {
-                val proto = part.proto.getFunction(it)
-                val fir = part.context.memberDeserializer.loadFunction(
-                    part.proto.getFunction(it),
-                    deserializationOrigin = defaultDeserializationOrigin
-                )
+    private fun loadFunctionsByCallableId(callableId: CallableId): List<FirNamedFunctionSymbol> = buildList {
+        for (part in getPackageParts(callableId.packageName)) {
+            val functionIds = part.topLevelFunctionNameIndex[callableId.callableName] ?: continue
+            for (index in functionIds) {
+                val proto = part.proto.getFunction(index)
+                val fir = part.context.memberDeserializer.loadFunction(proto, deserializationOrigin = defaultDeserializationOrigin)
                 loadFunctionExtensions(part, proto, fir)
                 if (part.fileAnnotations.isNotEmpty()) {
                     fir.klibFileAnnotations = part.fileAnnotations
                 }
-                fir.symbol
+                add(fir.symbol)
             }
         }
     }
 
-    private fun loadPropertiesByCallableId(callableId: CallableId): List<FirPropertySymbol> {
-        return getPackageParts(callableId.packageName).flatMap { part ->
-            val propertyIds = part.topLevelPropertyNameIndex[callableId.callableName] ?: return@flatMap emptyList()
-            propertyIds.map {
-                val proto = part.proto.getProperty(it)
+    private fun loadPropertiesByCallableId(callableId: CallableId): List<FirPropertySymbol> = buildList {
+        for (part in getPackageParts(callableId.packageName)) {
+            val propertyIds = part.topLevelPropertyNameIndex[callableId.callableName] ?: continue
+            for (index in propertyIds) {
+                val proto = part.proto.getProperty(index)
                 val fir = part.context.memberDeserializer.loadProperty(proto, deserializationOrigin = defaultDeserializationOrigin)
                 loadPropertyExtensions(part, proto, fir)
                 if (part.fileAnnotations.isNotEmpty()) {
                     fir.klibFileAnnotations = part.fileAnnotations
                 }
-                fir.symbol
+                add(fir.symbol)
             }
         }
     }
@@ -425,26 +424,22 @@ abstract class AbstractFirDeserializedSymbolProvider(
 
     @FirSymbolProviderInternals
     override fun getTopLevelCallableSymbolsTo(destination: MutableList<FirCallableSymbol<*>>, packageFqName: FqName, name: Name) {
+        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return
         val callableId = CallableId(packageFqName, name)
-        destination += functionCache.getCallables(callableId)
-        destination += propertyCache.getCallables(callableId)
-    }
-
-    private fun <C : FirCallableSymbol<*>> FirCache<CallableId, List<C>, Nothing?>.getCallables(id: CallableId): List<C> {
-        // Don't actually query FirCache when we're sure there are no relevant value
-        // It helps to decrease the size of a cache thus leading to better query time
-        if (!symbolNamesProvider.mayHaveTopLevelCallable(id.packageName, id.callableName)) return emptyList()
-        return getValue(id)
+        destination += functionCache.getValue(callableId)
+        destination += propertyCache.getValue(callableId)
     }
 
     @FirSymbolProviderInternals
     override fun getTopLevelFunctionSymbolsTo(destination: MutableList<FirNamedFunctionSymbol>, packageFqName: FqName, name: Name) {
-        destination += functionCache.getCallables(CallableId(packageFqName, name))
+        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return
+        destination += functionCache.getValue(CallableId(packageFqName, name))
     }
 
     @FirSymbolProviderInternals
     override fun getTopLevelPropertySymbolsTo(destination: MutableList<FirPropertySymbol>, packageFqName: FqName, name: Name) {
-        destination += propertyCache.getCallables(CallableId(packageFqName, name))
+        if (!symbolNamesProvider.mayHaveTopLevelCallable(packageFqName, name)) return
+        destination += propertyCache.getValue(CallableId(packageFqName, name))
     }
 
     override fun getClassLikeSymbolByClassId(classId: ClassId): FirClassLikeSymbol<*>? {

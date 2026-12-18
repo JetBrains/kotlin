@@ -53,11 +53,13 @@ sealed class Flow(protected val previousFlow: PersistentFlow?) {
      * To merge flows or update the existing information, use [getTypeStatement].
      */
     fun getTypeStatementWithOneWayData(variable: DataFlowVariable): TypeStatement? {
+        if (oneWayAliasMap.isEmpty()) return getTypeStatement(variable)
         return combineTypeStatements(variable, approvedTypeStatements, oneWayAliasMap)
     }
 
     fun getTypeStatement(variable: DataFlowVariable): TypeStatement? {
-        return approvedTypeStatements[unwrapVariable(variable)]?.copy(variable = variable)
+        val statement = approvedTypeStatements[unwrapVariable(variable)] ?: return null
+        return if (statement.variable === variable) statement else statement.copy(variable = variable)
     }
 
     fun getImplications(variable: DataFlowVariable): Collection<Implication>? {
@@ -157,52 +159,49 @@ class PersistentFlow internal constructor(
         return left
     }
 
-    fun fork(): MutableFlow = MutableFlow(
-        this,
-        approvedTypeStatements.builder(),
-        implications.builder(),
-        assignmentIndex.builder(),
-        directAliasMap.builder(),
-        backwardsAliasMap.builder(),
-        oneWayAliasMap.builder(),
-        realVariables.builder(),
-        memberVariables.builder(),
-    )
+    fun fork(): MutableFlow = MutableFlow(this)
 }
 
-class MutableFlow internal constructor(
-    previousFlow: PersistentFlow?,
-    override val approvedTypeStatements: PersistentMap.Builder<DataFlowVariable, PersistentTypeStatement>,
-    override val implications: PersistentMap.Builder<DataFlowVariable, PersistentList<Implication>>,
-    override val assignmentIndex: PersistentMap.Builder<RealVariable, Int>,
-    override val directAliasMap: PersistentMap.Builder<RealVariable, RealVariable>,
-    override val backwardsAliasMap: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>,
-    override val oneWayAliasMap: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>,
-    override val realVariables: PersistentMap.Builder<RealVariable, RealVariable>,
-    override val memberVariables: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>,
-) : Flow(previousFlow) {
-    constructor() : this(
-        null,
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-        emptyPersistentHashMapBuilder(),
-    )
+class MutableFlow internal constructor(previousFlow: PersistentFlow?) : Flow(previousFlow) {
+    constructor() : this(null)
+
+    /* Most CFG nodes touch only a few maps. Keep the others immutable across fork/freeze. */
+    private var statementsBuilder: PersistentMap.Builder<DataFlowVariable, PersistentTypeStatement>? = null
+    private var implicationsBuilder: PersistentMap.Builder<DataFlowVariable, PersistentList<Implication>>? = null
+    private var assignmentsBuilder: PersistentMap.Builder<RealVariable, Int>? = null
+    private var directAliasesBuilder: PersistentMap.Builder<RealVariable, RealVariable>? = null
+    private var backwardsAliasesBuilder: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>? = null
+    private var oneWayAliasesBuilder: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>? = null
+    private var variablesBuilder: PersistentMap.Builder<RealVariable, RealVariable>? = null
+    private var membersBuilder: PersistentMap.Builder<RealVariable, PersistentSet<RealVariable>>? = null
+
+    override val approvedTypeStatements
+        get() = statementsBuilder ?: previousFlow?.approvedTypeStatements.orEmptyMap().builder().also { statementsBuilder = it }
+    override val implications
+        get() = implicationsBuilder ?: previousFlow?.implications.orEmptyMap().builder().also { implicationsBuilder = it }
+    override val assignmentIndex
+        get() = assignmentsBuilder ?: previousFlow?.assignmentIndex.orEmptyMap().builder().also { assignmentsBuilder = it }
+    override val directAliasMap
+        get() = directAliasesBuilder ?: previousFlow?.directAliasMap.orEmptyMap().builder().also { directAliasesBuilder = it }
+    override val backwardsAliasMap
+        get() = backwardsAliasesBuilder ?: previousFlow?.backwardsAliasMap.orEmptyMap().builder().also { backwardsAliasesBuilder = it }
+    override val oneWayAliasMap
+        get() = oneWayAliasesBuilder ?: previousFlow?.oneWayAliasMap.orEmptyMap().builder().also { oneWayAliasesBuilder = it }
+    override val realVariables
+        get() = variablesBuilder ?: previousFlow?.realVariables.orEmptyMap().builder().also { variablesBuilder = it }
+    override val memberVariables
+        get() = membersBuilder ?: previousFlow?.memberVariables.orEmptyMap().builder().also { membersBuilder = it }
 
     fun freeze(): PersistentFlow = PersistentFlow(
         previousFlow,
-        approvedTypeStatements.build(),
-        implications.build(),
-        assignmentIndex.build(),
-        directAliasMap.build(),
-        backwardsAliasMap.build(),
-        oneWayAliasMap.build(),
-        realVariables.build(),
-        memberVariables.build(),
+        statementsBuilder?.build() ?: previousFlow?.approvedTypeStatements.orEmptyMap(),
+        implicationsBuilder?.build() ?: previousFlow?.implications.orEmptyMap(),
+        assignmentsBuilder?.build() ?: previousFlow?.assignmentIndex.orEmptyMap(),
+        directAliasesBuilder?.build() ?: previousFlow?.directAliasMap.orEmptyMap(),
+        backwardsAliasesBuilder?.build() ?: previousFlow?.backwardsAliasMap.orEmptyMap(),
+        oneWayAliasesBuilder?.build() ?: previousFlow?.oneWayAliasMap.orEmptyMap(),
+        variablesBuilder?.build() ?: previousFlow?.realVariables.orEmptyMap(),
+        membersBuilder?.build() ?: previousFlow?.memberVariables.orEmptyMap(),
     )
 
     // =====================
@@ -305,8 +304,7 @@ private fun Flow.combineTypeStatements(
     return PersistentTypeStatement(variable, combinedUpper.build(), combinedLower.build())
 }
 
-private fun <K, V> emptyPersistentHashMapBuilder(): PersistentMap.Builder<K, V> =
-    persistentHashMapOf<K, V>().builder()
+private fun <K, V> PersistentMap<K, V>?.orEmptyMap(): PersistentMap<K, V> = this ?: persistentHashMapOf()
 
 private fun <T> emptyPersistentHashSetBuilder(): PersistentSet.Builder<T> =
     persistentHashSetOf<T>().builder()
