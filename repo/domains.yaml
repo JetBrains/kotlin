@@ -231,6 +231,7 @@ Gradle:
   team: "Kotlin Build Tools"
   include:
     - "build-common"
+    - "build-tools/gradle"
     - "libraries/tools/*gradle*"
     - "libraries/tools/kotlin-import-models"
     - "compiler/build-tools/kotlin-build-statistics"
