@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir.lazy.resolve
 
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.targets.partialBodyAnalysisState
 import org.jetbrains.kotlin.analysis.low.level.api.fir.transformers.unwrapSymbolToPostpone
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.body
 import org.jetbrains.kotlin.fir.FirElement
@@ -37,8 +38,18 @@ internal object LLFirPhaseUpdater {
                     target.backingField?.initializer?.accept(LocalElementPhaseUpdatingTransformer)
                 }
 
-                is FirFunction -> updateFunctionBody(target)
-                is FirAnonymousInitializer -> target.body?.accept(LocalElementPhaseUpdatingTransformer)
+                is FirFunction -> {
+                    if (!target.isBodyUpdatedByPartialAnalysis) {
+                        updateFunctionBody(target)
+                    }
+                }
+
+                is FirAnonymousInitializer -> {
+                    if (!target.isBodyUpdatedByPartialAnalysis) {
+                        target.body?.accept(LocalElementPhaseUpdatingTransformer)
+                    }
+                }
+
                 is FirCodeFragment -> target.block.accept(LocalElementPhaseUpdatingTransformer)
                 is FirDanglingModifierList -> target.acceptChildren(LocalElementPhaseUpdatingTransformer)
             }
@@ -61,6 +72,13 @@ internal object LLFirPhaseUpdater {
             statementsToUpdate.forEach { it.accept(LocalElementPhaseUpdatingTransformer) }
         }
     }
+
+    /**
+     * Whether the body was completed by partial body analysis.
+     * Then all its content is already updated by [updatePartiallyAnalyzedDeclarationContent], step by step.
+     */
+    private val FirDeclaration.isBodyUpdatedByPartialAnalysis: Boolean
+        get() = partialBodyAnalysisState?.isFullyAnalyzed == true
 
     private fun updateDeclarationSignatureBody(target: FirElementWithResolveState) {
         when (target) {
