@@ -10,6 +10,7 @@ import com.intellij.psi.ContributedReferenceHost;
 import com.intellij.psi.LiteralTextEscaper;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiLanguageInjectionHost;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.TokenSet;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -30,7 +31,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtStringTemplateExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<KtStringTemplateExpression>>
+public class KtStringTemplateExpression extends KtExpressionImplStub<StubElement<KtStringTemplateExpression>>
         implements PsiLanguageInjectionHost, ContributedReferenceHost {
     private static final TokenSet CLOSE_QUOTE_TOKEN_SET = TokenSet.create(KtTokens.CLOSING_QUOTE);
 

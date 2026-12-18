@@ -10,6 +10,7 @@ import com.intellij.psi.PsiElement;
 import com.intellij.psi.impl.ResolveScopeManager;
 import com.intellij.psi.search.LocalSearchScope;
 import com.intellij.psi.search.SearchScope;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.util.IncorrectOperationException;
 import kotlin.DeprecationLevel;
@@ -37,7 +38,7 @@ import static org.jetbrains.kotlin.lexer.KtTokens.EQ;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<KotlinDestructuringDeclarationEntryStub>
+public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<NamedStub<KtDestructuringDeclarationEntry>>
         implements KtVariableDeclaration, KtResolvableCall {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtDestructuringDeclarationEntry[] EMPTY_ARRAY = new KtDestructuringDeclarationEntry[0];
@@ -50,6 +51,13 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
     @KtImplementationDetail
     public KtDestructuringDeclarationEntry(@NotNull KotlinDestructuringDeclarationEntryStub stub) {
         super(stub, KtNodeTypes.DESTRUCTURING_DECLARATION_ENTRY);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinDestructuringDeclarationEntryStub getKotlinGreenStub() {
+        return (KotlinDestructuringDeclarationEntryStub) getGreenStub();
     }
 
     /**
@@ -152,7 +160,7 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
 
     @Override
     public boolean isVar() {
-        KotlinDestructuringDeclarationEntryStub stub = getGreenStub();
+        KotlinDestructuringDeclarationEntryStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isVar();
         }
@@ -199,7 +207,7 @@ public class KtDestructuringDeclarationEntry extends KtNamedDeclarationStub<Kotl
      */
     @NotNull
     public KtDestructuringDeclaration getDestructuringDeclaration() {
-        KotlinDestructuringDeclarationEntryStub stub = getGreenStub();
+        KotlinDestructuringDeclarationEntryStub stub = getKotlinGreenStub();
         PsiElement parent = stub != null ? stub.getParentStub().getPsi() : getParent();
         if (!(parent instanceof KtDestructuringDeclaration)) {
             String parentClass = parent != null ? parent.getClass().getName() : null;

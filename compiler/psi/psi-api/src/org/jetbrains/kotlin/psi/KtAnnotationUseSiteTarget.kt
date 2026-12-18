@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -23,13 +24,16 @@ import org.jetbrains.kotlin.psi.stubs.KotlinAnnotationUseSiteTargetStub
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtAnnotationUseSiteTarget : KtElementImplStub<KotlinAnnotationUseSiteTargetStub> {
+class KtAnnotationUseSiteTarget : KtElementImplStub<StubElement<KtAnnotationUseSiteTarget>> {
 
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinAnnotationUseSiteTargetStub) : super(stub, KtNodeTypes.ANNOTATION_TARGET)
+
+    @KtImplementationDetail
+    protected override fun getKotlinStub(): KotlinAnnotationUseSiteTargetStub? = stub as KotlinAnnotationUseSiteTargetStub?
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D) = visitor.visitAnnotationUseSiteTarget(this, data)
 
@@ -39,7 +43,7 @@ class KtAnnotationUseSiteTarget : KtElementImplStub<KotlinAnnotationUseSiteTarge
      * @throws IllegalStateException if the target keyword is not recognized
      */
     fun getAnnotationUseSiteTarget(): AnnotationUseSiteTarget {
-        val targetString = stub?.useSiteTarget
+        val targetString = kotlinStub?.useSiteTarget
         if (targetString != null) {
             try {
                 return AnnotationUseSiteTarget.valueOf(targetString)

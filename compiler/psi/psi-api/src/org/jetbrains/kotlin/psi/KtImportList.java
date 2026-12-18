@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.KtNodeTypes;
@@ -25,7 +26,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtImportList extends KtElementImplStub<KotlinPlaceHolderStub<KtImportList>> {
+public class KtImportList extends KtElementImplStub<StubElement<KtImportList>> {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtImportList[] EMPTY_ARRAY = new KtImportList[0];
 

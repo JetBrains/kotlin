@@ -38,7 +38,7 @@ class KtSecondaryConstructor : KtConstructor<KtSecondaryConstructor> {
     override fun getContainingClassOrObject(): KtClassOrObject = containingClassOrObject!!
 
     override fun getBodyExpression(): KtBlockExpression? {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             if (!it.hasBody) return null
         }
 

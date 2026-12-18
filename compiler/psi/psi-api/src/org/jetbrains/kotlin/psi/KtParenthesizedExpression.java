@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +23,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtParenthesizedExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<KtParenthesizedExpression>> {
+public class KtParenthesizedExpression extends KtExpressionImplStub<StubElement<KtParenthesizedExpression>> {
     @KtImplementationDetail
     public KtParenthesizedExpression(@NotNull ASTNode node) {
         super(node);

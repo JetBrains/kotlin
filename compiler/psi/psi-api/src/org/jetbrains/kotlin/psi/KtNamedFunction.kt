@@ -10,6 +10,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.navigation.ItemPresentation
 import com.intellij.navigation.ItemPresentationProviders
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.NamedStub
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.psiUtil.containingScript
@@ -35,12 +36,15 @@ import org.jetbrains.kotlin.psi.typeRefHelpers.getTypeReference
  * Note: this class is not intended to be extended and is marked `open` solely for backward compatibility.
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, KtFunction, KtDeclarationWithInitializer {
+open class KtNamedFunction : KtTypeParameterListOwnerStub<NamedStub<KtNamedFunction>>, KtFunction, KtDeclarationWithInitializer {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinFunctionStub) : super(stub, /* nodeType = */ KtNodeTypes.FUN)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinFunctionStub? = greenStub as KotlinFunctionStub?
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D): R =
         visitor.visitNamedFunction(this, data)
@@ -50,7 +54,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
      * parameters written after the name.
      */
     open fun hasTypeParameterListBeforeFunctionName(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasTypeParameterListBeforeFunctionName
         }
 
@@ -60,7 +64,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
     }
 
     override fun hasBlockBody(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasNoExpressionBody
         }
         return equalsToken == null
@@ -94,7 +98,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
         valueParameterList?.parameters.orEmpty()
 
     override fun getBodyExpression(): KtExpression? {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             if (!stub.hasBody) {
                 return null
@@ -107,7 +111,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
     }
 
     override fun getBodyBlockExpression(): KtBlockExpression? {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             if (!(stub.hasNoExpressionBody && stub.hasBody)) {
                 return null
@@ -118,7 +122,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
     }
 
     override fun hasBody(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasBody
         }
         return bodyExpression != null
@@ -128,7 +132,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
         typeReference != null
 
     override fun getReceiverTypeReference(): KtTypeReference? {
-        val stub = greenStub ?: return receiverTypeRefByTree
+        val stub = kotlinGreenStub ?: return receiverTypeRefByTree
         if (!stub.isExtension) {
             return null
         }
@@ -151,7 +155,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
         }
 
     override fun getTypeReference(): KtTypeReference? {
-        val stub = greenStub ?: return getTypeReference(declaration = this)
+        val stub = kotlinGreenStub ?: return getTypeReference(declaration = this)
 
         val typeReferences = typeReferences()
         val returnTypeIndex = if (stub.isExtension) 1 else 0
@@ -200,7 +204,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
      */
     open val isTopLevel: Boolean
         get() {
-            greenStub?.let {
+            kotlinGreenStub?.let {
                 return it.isTopLevel
             }
             return isKtFile(parent)
@@ -221,7 +225,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
 
     @OptIn(KtImplementationDetail::class)
     override fun mayHaveContract(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.mayHaveContract
         }
         return isLegacyContractPresentPsiCheck()
@@ -232,7 +236,7 @@ open class KtNamedFunction : KtTypeParameterListOwnerStub<KotlinFunctionStub>, K
      * [isAllowedOnMembers]. As with [mayHaveContract], `false` is definitive but `true` is not a guarantee.
      */
     open fun mayHaveContract(isAllowedOnMembers: Boolean): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.mayHaveContract
         }
         return isContractPresentPsiCheck(isAllowedOnMembers)

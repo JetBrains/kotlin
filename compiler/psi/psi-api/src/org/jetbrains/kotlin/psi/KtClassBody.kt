@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.TokenSet
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.KtNodeTypes
@@ -29,7 +30,7 @@ import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtClassBody : KtElementImplStub<KotlinPlaceHolderStub<KtClassBody>>, KtDeclarationContainer {
+class KtClassBody : KtElementImplStub<StubElement<KtClassBody>>, KtDeclarationContainer {
     private val lBraceTokenSet = TokenSet.create(KtTokens.LBRACE)
     private val rBraceTokenSet = TokenSet.create(KtTokens.RBRACE)
 

@@ -9,9 +9,9 @@ import com.intellij.lang.ASTNode;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.kotlin.KtNodeTypes;
 import org.jetbrains.kotlin.psi.stubs.KotlinBlockStringTemplateEntryStub;
-import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderWithTextStub;
 
 import java.util.List;
 
@@ -37,6 +37,13 @@ public class KtBlockStringTemplateEntry extends KtStringTemplateEntryWithExpress
     }
 
     @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinBlockStringTemplateEntryStub getKotlinStub() {
+        return (KotlinBlockStringTemplateEntryStub) getStub();
+    }
+
+    @Override
     public <R, D> R accept(@NotNull KtVisitor<R, D> visitor, D data) {
         return visitor.visitBlockStringTemplateEntry(this, data);
     }
@@ -46,11 +53,11 @@ public class KtBlockStringTemplateEntry extends KtStringTemplateEntryWithExpress
     public List<KtExpression> getExpressions() {
         // not green stub is used on purpose as it should be more performant
         // to search directly via ast
-        KotlinPlaceHolderWithTextStub<? extends KtStringTemplateEntry> stub = getStub();
+        KotlinBlockStringTemplateEntryStub stub = getKotlinStub();
 
         // We may potentially search expressions via stubs only if it is the correct code (only one expression)
         // otherwise ast has to be loaded
-        if (stub != null && !((KotlinBlockStringTemplateEntryStub)stub).getHasMultipleExpressions()) {
+        if (stub != null && !stub.getHasMultipleExpressions()) {
             return super.getExpressions();
         }
 

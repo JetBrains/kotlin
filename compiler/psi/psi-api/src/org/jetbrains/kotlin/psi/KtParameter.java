@@ -11,6 +11,7 @@ import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.search.LocalSearchScope;
 import com.intellij.psi.search.SearchScope;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.tree.TokenSet;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.DeprecationLevel;
@@ -76,7 +77,7 @@ import java.util.List;
  * @see #hasValOrVar()
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> implements KtCallableDeclaration, KtValVarKeywordOwner {
+public class KtParameter extends KtNamedDeclarationStub<NamedStub<KtParameter>> implements KtCallableDeclaration, KtValVarKeywordOwner {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtParameter[] EMPTY_ARRAY = new KtParameter[0];
 
@@ -88,6 +89,20 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
     @KtImplementationDetail
     public KtParameter(@NotNull KotlinParameterStub stub) {
         super(stub, KtNodeTypes.VALUE_PARAMETER);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinParameterStub getKotlinStub() {
+        return (KotlinParameterStub) getStub();
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinParameterStub getKotlinGreenStub() {
+        return (KotlinParameterStub) getGreenStub();
     }
 
     @Override
@@ -134,7 +149,7 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
 
     /** Returns {@code true} if this parameter declares a default value. */
     public boolean hasDefaultValue() {
-        KotlinParameterStub stub = getGreenStub();
+        KotlinParameterStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasDefaultValue();
         }
@@ -144,7 +159,7 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
     /** Returns the default value expression, or {@code null} if this parameter has no default value. */
     @Nullable
     public KtExpression getDefaultValue() {
-        KotlinParameterStub stub = getGreenStub();
+        KotlinParameterStub stub = getKotlinGreenStub();
         if (stub != null) {
             if (!stub.getHasDefaultValue()) {
                 return null;
@@ -162,7 +177,7 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
 
     /** Returns {@code true} if this parameter is a mutable {@code var} property parameter (only valid in a primary constructor). */
     public boolean isMutable() {
-        KotlinParameterStub stub = getGreenStub();
+        KotlinParameterStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isMutable();
         }
@@ -181,7 +196,7 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
      * property parameter).
      */
     public boolean hasValOrVar() {
-        KotlinParameterStub stub = getGreenStub();
+        KotlinParameterStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasValOrVar();
         }
@@ -191,7 +206,7 @@ public class KtParameter extends KtNamedDeclarationStub<KotlinParameterStub> imp
     @Override
     @Nullable
     public PsiElement getValOrVarKeyword() {
-        KotlinParameterStub stub = getStub();
+        KotlinParameterStub stub = getKotlinStub();
         if (stub != null && !stub.getHasValOrVar()) {
             return null;
         }

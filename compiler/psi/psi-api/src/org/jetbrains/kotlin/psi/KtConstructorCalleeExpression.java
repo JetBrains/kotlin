@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +25,7 @@ import org.jetbrains.kotlin.resolution.KtResolvableCall;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtConstructorCalleeExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<KtConstructorCalleeExpression>> implements KtResolvableCall {
+public class KtConstructorCalleeExpression extends KtExpressionImplStub<StubElement<KtConstructorCalleeExpression>> implements KtResolvableCall {
     @KtImplementationDetail
     public KtConstructorCalleeExpression(@NotNull ASTNode node) {
         super(node);

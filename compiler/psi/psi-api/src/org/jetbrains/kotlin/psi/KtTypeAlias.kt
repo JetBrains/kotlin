@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi
 import com.intellij.lang.ASTNode
 import com.intellij.navigation.ItemPresentationProviders
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.NamedStub
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.name.ClassId
@@ -26,12 +27,15 @@ import org.jetbrains.kotlin.psi.stubs.KotlinTypeAliasStub
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtTypeAlias : KtTypeParameterListOwnerStub<KotlinTypeAliasStub>, KtNamedDeclaration, KtClassLikeDeclaration {
+class KtTypeAlias : KtTypeParameterListOwnerStub<NamedStub<KtTypeAlias>>, KtNamedDeclaration, KtClassLikeDeclaration {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinTypeAliasStub) : super(stub, KtNodeTypes.TYPEALIAS)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinTypeAliasStub? = greenStub as KotlinTypeAliasStub?
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D): R =
         visitor.visitTypeAlias(this, data)
@@ -39,7 +43,7 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<KotlinTypeAliasStub>, KtNamedDe
     /**
      * Returns `true` if this type alias is declared directly at the top level of a file.
      */
-    fun isTopLevel(): Boolean = greenStub?.isTopLevel ?: isKtFile(parent)
+    fun isTopLevel(): Boolean = kotlinGreenStub?.isTopLevel ?: isKtFile(parent)
 
     /**
      * Returns the `typealias` keyword, or `null` if it is absent in incomplete code.
@@ -57,7 +61,7 @@ class KtTypeAlias : KtTypeParameterListOwnerStub<KotlinTypeAliasStub>, KtNamedDe
         getStubOrPsiChild(KtNodeTypes.TYPE_REFERENCE, KtTypeReference::class.java)
 
     override fun getClassId(): ClassId? {
-        greenStub?.let { return it.classId }
+        kotlinGreenStub?.let { return it.classId }
         return ClassIdCalculator.calculateClassId(this)
     }
 

@@ -5,6 +5,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
 
@@ -23,7 +24,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
  * Note: this class is not intended to be extended and is marked `open` solely for backward compatibility.
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-open class KtCallExpression : KtExpressionImplStub<KotlinPlaceHolderStub<KtCallExpression>>, KtCallElement, KtReferenceExpression {
+open class KtCallExpression : KtExpressionImplStub<StubElement<KtCallExpression>>, KtCallElement, KtReferenceExpression {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

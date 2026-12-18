@@ -11,6 +11,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.navigation.ItemPresentationProviders
 import com.intellij.psi.PsiElement
 import com.intellij.psi.search.SearchScope
+import com.intellij.psi.stubs.NamedStub
 import com.intellij.psi.tree.IElementType
 import com.intellij.util.IncorrectOperationException
 import org.jetbrains.kotlin.KtNodeTypes
@@ -39,7 +40,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinConstructorStub
  * @param T the concrete constructor node type, used by the stub machinery
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinConstructorStub<T>>, KtFunction {
+abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<NamedStub<T>>, KtFunction {
     @KtImplementationDetail
     protected constructor(node: ASTNode) : super(node)
 
@@ -48,6 +49,9 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
         stub: KotlinConstructorStub<T>,
         nodeType: IElementType,
     ) : super(stub, nodeType)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinConstructorStub<T>? = greenStub as KotlinConstructorStub<T>?
 
     /**
      * Returns the class or object that this constructor belongs to.
@@ -90,7 +94,7 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
      * constructor. For a primary constructor this is always `false`.
      */
     fun isDelegatedCallToThis(): Boolean {
-        greenStub?.let { return it.isDelegatedCallToThis }
+        kotlinGreenStub?.let { return it.isDelegatedCallToThis }
         return when (this) {
             is KtPrimaryConstructor -> false
             is KtSecondaryConstructor -> getDelegationCallOrNull()?.isCallToThis() ?: true
@@ -103,7 +107,7 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
      * primary constructor this is always `false`.
      */
     fun isExplicitDelegationCall(): Boolean {
-        greenStub?.let { return it.isExplicitDelegationCall }
+        kotlinGreenStub?.let { return it.isExplicitDelegationCall }
         return when (this) {
             is KtPrimaryConstructor -> false
             is KtSecondaryConstructor -> getDelegationCallOrNull()?.isImplicit == false
@@ -112,7 +116,7 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
     }
 
     override fun hasBody(): Boolean {
-        greenStub?.let { return it.hasBody }
+        kotlinGreenStub?.let { return it.hasBody }
         return bodyExpression != null
     }
 
@@ -164,7 +168,7 @@ abstract class KtConstructor<T : KtConstructor<T>> : KtDeclarationStub<KotlinCon
     fun hasConstructorKeyword(): Boolean = stub != null || getConstructorKeyword() != null
 
     override fun mayHaveContract(): Boolean {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return stub.mayHaveContract
         }

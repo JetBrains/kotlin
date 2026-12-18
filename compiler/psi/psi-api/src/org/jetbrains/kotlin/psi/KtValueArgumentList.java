@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.DeprecationLevel;
 import kotlin.ReplaceWith;
 import kotlin.SubclassOptInRequired;
@@ -30,7 +31,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtValueArgumentList extends KtElementImplStub<KotlinPlaceHolderStub<KtValueArgumentList>> {
+public class KtValueArgumentList extends KtElementImplStub<StubElement<KtValueArgumentList>> {
     @KtImplementationDetail
     public KtValueArgumentList(@NotNull ASTNode node) {
         super(node);

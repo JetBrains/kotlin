@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
 
@@ -31,7 +32,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
  * [KEEP-367](https://github.com/Kotlin/KEEP/blob/main/proposals/KEEP-0367-context-parameters.md)
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-abstract class KtContextParameterList : KtElementImplStub<KotlinPlaceHolderStub<KtContextParameterList>> {
+abstract class KtContextParameterList : KtElementImplStub<StubElement<KtContextParameterList>> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

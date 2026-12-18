@@ -12,7 +12,6 @@ import com.intellij.psi.tree.IElementType;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub;
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderWithTextStub;
 
 import java.util.List;
@@ -32,7 +31,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public abstract class KtStringTemplateEntry extends KtElementImplStub<KotlinPlaceHolderWithTextStub<? extends KtStringTemplateEntry>> {
+public abstract class KtStringTemplateEntry extends KtElementImplStub<StubElement<? extends KtStringTemplateEntry>> {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtStringTemplateEntry[] EMPTY_ARRAY = new KtStringTemplateEntry[0];
 
@@ -49,6 +48,13 @@ public abstract class KtStringTemplateEntry extends KtElementImplStub<KotlinPlac
         super(stub, elementType);
     }
 
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinPlaceHolderWithTextStub<?> getKotlinGreenStub() {
+        return (KotlinPlaceHolderWithTextStub<?>) getGreenStub();
+    }
+
     /**
      * Retrieves the child expression if available.
      *
@@ -58,7 +64,7 @@ public abstract class KtStringTemplateEntry extends KtElementImplStub<KotlinPlac
     public KtExpression getExpression() {
         // not green stub is used on purpose as it should be more performant
         // to search directly via ast if possible
-        KotlinPlaceHolderStub<?> stub = getStub();
+        StubElement<? extends KtStringTemplateEntry> stub = getStub();
         if (stub != null) {
             List<StubElement<?>> childrenStubs = stub.getChildrenStubs();
             for (StubElement<?> element : childrenStubs) {
@@ -74,7 +80,7 @@ public abstract class KtStringTemplateEntry extends KtElementImplStub<KotlinPlac
 
     @Override
     public String getText() {
-        KotlinPlaceHolderWithTextStub<?> stub = getGreenStub();
+        KotlinPlaceHolderWithTextStub<?> stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getText();
         }

@@ -9,6 +9,7 @@ import com.intellij.lang.ASTNode;
 import com.intellij.navigation.ItemPresentation;
 import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.StubElement;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,7 +32,7 @@ import java.util.List;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtAnnotationEntry extends KtElementImplStub<KotlinAnnotationEntryStub> implements KtCallElement {
+public class KtAnnotationEntry extends KtElementImplStub<StubElement<KtAnnotationEntry>> implements KtCallElement {
     /** A shared empty array, which can be reused to avoid unnecessary allocations. */
     public static final KtAnnotationEntry[] EMPTY_ARRAY = new KtAnnotationEntry[0];
 
@@ -43,6 +44,20 @@ public class KtAnnotationEntry extends KtElementImplStub<KotlinAnnotationEntrySt
     @KtImplementationDetail
     public KtAnnotationEntry(@NotNull KotlinAnnotationEntryStub stub) {
         super(stub, KtNodeTypes.ANNOTATION_ENTRY);
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinAnnotationEntryStub getKotlinStub() {
+        return (KotlinAnnotationEntryStub) getStub();
+    }
+
+    @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinAnnotationEntryStub getKotlinGreenStub() {
+        return (KotlinAnnotationEntryStub) getGreenStub();
     }
 
     @Override
@@ -75,7 +90,7 @@ public class KtAnnotationEntry extends KtElementImplStub<KotlinAnnotationEntrySt
     @NotNull
     @Override
     public List<? extends ValueArgument> getValueArguments() {
-        KotlinAnnotationEntryStub stub = getStub();
+        KotlinAnnotationEntryStub stub = getKotlinStub();
         if (stub != null && !stub.getHasValueArguments()) {
             return Collections.<KtValueArgument>emptyList();
         }
@@ -146,7 +161,7 @@ public class KtAnnotationEntry extends KtElementImplStub<KotlinAnnotationEntrySt
     /** Returns the short (unqualified) name of the annotation class, or {@code null} if it cannot be determined. */
     @Nullable
     public Name getShortName() {
-        KotlinAnnotationEntryStub stub = getGreenStub();
+        KotlinAnnotationEntryStub stub = getKotlinGreenStub();
         if (stub != null) {
             String shortName = stub.getShortName();
             if (shortName != null) {

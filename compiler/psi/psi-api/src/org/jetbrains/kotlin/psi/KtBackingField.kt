@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -27,13 +28,16 @@ import org.jetbrains.kotlin.psi.stubs.KotlinBackingFieldStub
  * Note: this class is not intended to be extended and is marked `open` solely for backward compatibility.
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-open class KtBackingField : KtDeclarationStub<KotlinBackingFieldStub>, KtModifierListOwner, KtDeclarationWithInitializer,
+open class KtBackingField : KtDeclarationStub<StubElement<KtBackingField>>, KtModifierListOwner, KtDeclarationWithInitializer,
     KtDeclarationWithReturnType {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinBackingFieldStub) : super(stub, KtNodeTypes.BACKING_FIELD)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinBackingFieldStub? = greenStub as KotlinBackingFieldStub?
 
     override fun <R, D> accept(visitor: KtVisitor<R, D>, data: D): R =
         visitor.visitBackingField(this, data)
@@ -54,7 +58,7 @@ open class KtBackingField : KtDeclarationStub<KotlinBackingFieldStub>, KtModifie
         get() = fieldKeyword ?: node.psi
 
     override fun getInitializer(): KtExpression? {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null && !stub.hasInitializer) {
             return null
         }
@@ -63,7 +67,7 @@ open class KtBackingField : KtDeclarationStub<KotlinBackingFieldStub>, KtModifie
     }
 
     override fun hasInitializer(): Boolean {
-        greenStub?.let {
+        kotlinGreenStub?.let {
             return it.hasInitializer
         }
 

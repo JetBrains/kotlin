@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.psi
 import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import com.intellij.psi.impl.source.tree.TreeElement
+import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.TokenSet
 import org.jetbrains.kotlin.KtNodeTypes
@@ -76,7 +77,7 @@ import org.jetbrains.kotlin.resolution.KtResolvableCall
  */
 @OptIn(KtImplementationDetail::class)
 class KtOperationReferenceExpression :
-    KtExpressionImplStub<KotlinOperationReferenceExpressionStub>,
+    KtExpressionImplStub<StubElement<KtOperationReferenceExpression>>,
     KtSimpleNameExpression,
     KtResolvableCall {
     @KtImplementationDetail
@@ -84,6 +85,9 @@ class KtOperationReferenceExpression :
 
     @KtImplementationDetail
     constructor(stub: KotlinOperationReferenceExpressionStub) : super(stub, KtNodeTypes.OPERATION_REFERENCE)
+
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinOperationReferenceExpressionStub? = greenStub as KotlinOperationReferenceExpressionStub?
 
     private companion object {
         private val OPERATION_TOKENS: TokenSet = TokenSet.create(*buildList {
@@ -100,7 +104,7 @@ class KtOperationReferenceExpression :
     }
 
     override fun getReferencedName(): String {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return stub.referencedName
         }
@@ -113,7 +117,7 @@ class KtOperationReferenceExpression :
     }
 
     override fun getReferencedNameElementType(): IElementType {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return stub.operationToken
         }
@@ -180,7 +184,7 @@ class KtOperationReferenceExpression :
      */
     val operationSignTokenType: KtSingleValueToken?
         get() {
-            val stub = greenStub
+            val stub = kotlinGreenStub
             if (stub != null) {
                 return stub.operationToken as? KtSingleValueToken
             }

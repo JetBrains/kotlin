@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
 import com.intellij.openapi.diagnostic.Logger
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
 import org.jetbrains.kotlin.utils.exceptions.logErrorWithAttachment
@@ -23,7 +24,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtDotQualifiedExpression : KtExpressionImplStub<KotlinPlaceHolderStub<KtDotQualifiedExpression>>, KtQualifiedExpression {
+class KtDotQualifiedExpression : KtExpressionImplStub<StubElement<KtDotQualifiedExpression>>, KtQualifiedExpression {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
@@ -60,7 +61,7 @@ class KtDotQualifiedExpression : KtExpressionImplStub<KotlinPlaceHolderStub<KtDo
         return null
     }
 
-    private fun getChildExpressionsByStub(stub: KotlinPlaceHolderStub<KtDotQualifiedExpression>): List<KtExpression>? {
+    private fun getChildExpressionsByStub(stub: StubElement<KtDotQualifiedExpression>): List<KtExpression>? {
         val expressions = stub.childrenStubs.mapNotNull { it.psi as? KtExpression }
         if (expressions.size !in 1..2) {
             LOG.logErrorWithAttachment("Invalid stub structure. DOT_QUALIFIED_EXPRESSION must have one or two children. Was: ${expressions.size}") {

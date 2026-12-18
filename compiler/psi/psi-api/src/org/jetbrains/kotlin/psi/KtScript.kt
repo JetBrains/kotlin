@@ -7,6 +7,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.NamedStub
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.name.FqName
@@ -28,15 +29,18 @@ import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
  * Note: this class is not intended to be extended and is marked `open` solely for backward compatibility.
  */
 @SubclassOptInRequired(KtImplementationDetail::class)
-open class KtScript : KtNamedDeclarationStub<KotlinScriptStub>, KtDeclarationContainer {
+open class KtScript : KtNamedDeclarationStub<NamedStub<KtScript>>, KtDeclarationContainer {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 
     @KtImplementationDetail
     constructor(stub: KotlinScriptStub) : super(stub, KtNodeTypes.SCRIPT)
 
+    @KtImplementationDetail
+    protected override fun getKotlinGreenStub(): KotlinScriptStub? = greenStub as KotlinScriptStub?
+
     override fun getFqName(): FqName {
-        val stub = greenStub
+        val stub = kotlinGreenStub
         if (stub != null) {
             return stub.fqName
         }

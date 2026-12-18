@@ -6,9 +6,9 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.psi.stubs.KotlinContextReceiverStub
 import org.jetbrains.kotlin.utils.exceptions.requireWithAttachment
 import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 )
 @Suppress("DEPRECATION")
 @OptIn(KtImplementationDetail::class)
-class KtContextReceiver : KtElementImplStub<KotlinContextReceiverStub> {
+class KtContextReceiver : KtElementImplStub<StubElement<KtContextReceiver>> {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

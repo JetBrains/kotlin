@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.stubs.StubElement
 import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.psi.psiUtil.getParentOfType
 import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
@@ -22,7 +23,7 @@ import org.jetbrains.kotlin.psi.stubs.KotlinPlaceHolderStub
  * ```
  */
 @OptIn(KtImplementationDetail::class)
-class KtScriptInitializer : KtDeclarationStub<KotlinPlaceHolderStub<KtScriptInitializer>>, KtAnonymousInitializer {
+class KtScriptInitializer : KtDeclarationStub<StubElement<KtScriptInitializer>>, KtAnonymousInitializer {
     @KtImplementationDetail
     constructor(node: ASTNode) : super(node)
 

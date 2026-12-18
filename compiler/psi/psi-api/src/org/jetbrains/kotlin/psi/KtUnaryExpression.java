@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.psi;
 
 import com.intellij.lang.ASTNode;
+import com.intellij.psi.stubs.StubElement;
 import com.intellij.psi.tree.IElementType;
 import kotlin.SubclassOptInRequired;
 import org.jetbrains.annotations.NotNull;
@@ -35,7 +36,7 @@ import java.util.Objects;
  * @see KtPostfixExpression
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public abstract class KtUnaryExpression extends KtExpressionImplStub<KotlinPlaceHolderStub<? extends KtUnaryExpression>>
+public abstract class KtUnaryExpression extends KtExpressionImplStub<StubElement<? extends KtUnaryExpression>>
         implements KtOperationExpression, KtResolvableCall {
     @KtImplementationDetail
     public KtUnaryExpression(@NotNull ASTNode node) {

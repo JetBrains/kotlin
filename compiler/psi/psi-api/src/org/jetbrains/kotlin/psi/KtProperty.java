@@ -10,6 +10,7 @@ import com.intellij.navigation.ItemPresentation;
 import com.intellij.navigation.ItemPresentationProviders;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.psi.PsiElement;
+import com.intellij.psi.stubs.NamedStub;
 import com.intellij.psi.tree.IElementType;
 import com.intellij.psi.util.PsiTreeUtil;
 import kotlin.DeprecationLevel;
@@ -42,7 +43,7 @@ import static org.jetbrains.kotlin.psi.psiUtil.KtPsiUtilKt.isKtFile;
  * }</pre>
  */
 @SubclassOptInRequired(markerClass = KtImplementationDetail.class)
-public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
+public class KtProperty extends KtTypeParameterListOwnerStub<NamedStub<KtProperty>>
         implements KtVariableDeclaration {
 
     private static final Logger LOG = Logger.getInstance(KtProperty.class);
@@ -61,13 +62,20 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     }
 
     @Override
+    @KtImplementationDetail
+    @Nullable
+    protected KotlinPropertyStub getKotlinGreenStub() {
+        return (KotlinPropertyStub) getGreenStub();
+    }
+
+    @Override
     public <R, D> R accept(@NotNull KtVisitor<R, D> visitor, D data) {
         return visitor.visitProperty(this, data);
     }
 
     @Override
     public boolean isVar() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isVar();
         }
@@ -94,7 +102,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
 
     /** Returns {@code true} if this property is declared directly at the top level of a file. */
     public boolean isTopLevel() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.isTopLevel();
         }
@@ -119,7 +127,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     @Override
     @Nullable
     public KtTypeReference getReceiverTypeReference() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             if (!stub.isExtension()) {
                 return null;
@@ -150,7 +158,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     @Override
     @Nullable
     public KtTypeReference getTypeReference() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             if (!stub.getHasReturnTypeRef()) {
                 return null;
@@ -234,7 +242,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
 
     /** Returns {@code true} if this property is delegated (declared with {@code by}). */
     public boolean hasDelegate() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasDelegate();
         }
@@ -245,7 +253,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     /** Returns the property delegate ({@code by ...}), or {@code null} if this property is not delegated. */
     @Nullable
     public KtPropertyDelegate getDelegate() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null && !stub.getHasDelegate()) {
             return null;
         }
@@ -255,7 +263,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
 
     /** Returns {@code true} if this property is delegated and the delegate expression is present. */
     public boolean hasDelegateExpression() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasDelegateExpression();
         }
@@ -266,7 +274,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     /** Returns the delegate expression (the part after {@code by}), or {@code null} if this property is not delegated. */
     @Nullable
     public KtExpression getDelegateExpression() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null && !stub.getHasDelegateExpression()) {
             return null;
         }
@@ -281,7 +289,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
 
     @Override
     public boolean hasInitializer() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             return stub.getHasInitializer();
         }
@@ -292,7 +300,7 @@ public class KtProperty extends KtTypeParameterListOwnerStub<KotlinPropertyStub>
     @Override
     @Nullable
     public KtExpression getInitializer() {
-        KotlinPropertyStub stub = getGreenStub();
+        KotlinPropertyStub stub = getKotlinGreenStub();
         if (stub != null) {
             if (!stub.getHasInitializer()) {
                 return null;
