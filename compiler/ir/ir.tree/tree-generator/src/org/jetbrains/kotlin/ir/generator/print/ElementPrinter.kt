@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.ir.generator.model.MapField
 import org.jetbrains.kotlin.ir.generator.model.SimpleField
 import org.jetbrains.kotlin.generators.tree.ElementRef as GenericElementRef
 
+private val acceptAll = ArbitraryImportable("$BASE_PACKAGE.util", "acceptAll")
 private val transformIfNeeded = ArbitraryImportable("$BASE_PACKAGE.util", "transformIfNeeded")
 private val transformInPlace = ArbitraryImportable("$BASE_PACKAGE.util", "transformInPlace")
 
@@ -73,11 +74,9 @@ internal class ElementPrinter(printer: ImportCollectingPrinter) : AbstractElemen
                         when (child) {
                             is SimpleField -> println("accept(visitor, data)")
                             is ListField -> {
-                                print("forEach { it")
-                                if (child.baseType.nullable) {
-                                    print("?")
-                                }
-                                println(".accept(visitor, data) }")
+                                // `acceptAll` doesn't allocate an iterator and doesn't use `invokeinterface`.
+                                addImport(acceptAll)
+                                println("acceptAll(visitor, data)")
                             }
                             is MapField -> {
                                 println("forEach { [key, value] -> ")

@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.org.objectweb.asm.Label
 import org.jetbrains.org.objectweb.asm.MethodVisitor
 import org.jetbrains.org.objectweb.asm.Opcodes
+import org.jetbrains.org.objectweb.asm.tree.LineNumberNode
 import org.jetbrains.org.objectweb.asm.tree.MethodNode
 import java.util.*
 import kotlin.math.max
@@ -78,6 +79,25 @@ class SourceMapCopier(val parent: SourceMapper, private val smap: SMAP, val call
 
         visitedLines.put(lineNumber, newLineNumber)
         return newLineNumber
+    }
+}
+
+/**
+ * Does the same as copying of [node] with [SourceMapCopyingMethodVisitor], but in place.
+ */
+fun SourceMapCopier.remapInPlace(node: MethodNode) {
+    // The order is the same as in `MethodNode.accept` (instructions, then local variables): it affects the resulting line numbers.
+    var insn = node.instructions.first
+    while (insn != null) {
+        if (insn is LineNumberNode) {
+            insn.line = mapLineNumber(insn.line)
+        }
+        insn = insn.next
+    }
+    for (variable in node.localVariables.orEmpty()) {
+        if (JvmAbi.isFakeLocalVariableForInline(variable.name)) {
+            variable.name = updateCallSiteLineNumber(variable.name, this::mapLineNumber)
+        }
     }
 }
 

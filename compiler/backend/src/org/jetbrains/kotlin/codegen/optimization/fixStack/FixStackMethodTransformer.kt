@@ -41,9 +41,14 @@ class FixStackMethodTransformer : MethodTransformer() {
         }
 
         if (context.isAnalysisRequired()) {
-            analyzeAndTransformBreakContinueGotos(context, internalClassName, methodNode)
+            // The first analysis is needed only to fix the stack before break/continue jumps and to update `maxStack`.
+            // If there are no such jumps, it has nothing to transform, and `maxStack` can be updated by the second analysis.
+            val hasBreakContinueGotos = context.breakContinueGotoNodes.isNotEmpty()
+            if (hasBreakContinueGotos) {
+                analyzeAndTransformBreakContinueGotos(context, internalClassName, methodNode)
+            }
             removeAlwaysFalseIfeqMarkers(context, methodNode)
-            analyzeAndTransformSaveRestoreStack(context, internalClassName, methodNode)
+            analyzeAndTransformSaveRestoreStack(context, internalClassName, methodNode, updateMaxStack = !hasBreakContinueGotos)
         }
 
         removeAlwaysTrueIfeqMarkers(context, methodNode)
@@ -63,9 +68,18 @@ class FixStackMethodTransformer : MethodTransformer() {
         actions.forEach { it() }
     }
 
-    private fun analyzeAndTransformSaveRestoreStack(context: FixStackContext, internalClassName: String, methodNode: MethodNode) {
+    private fun analyzeAndTransformSaveRestoreStack(
+        context: FixStackContext,
+        internalClassName: String,
+        methodNode: MethodNode,
+        updateMaxStack: Boolean
+    ) {
         val analyzer = FixStackAnalyzer(internalClassName, methodNode, context, skipBreakContinueGotoEdges = false)
         analyzer.analyze()
+
+        if (updateMaxStack) {
+            methodNode.maxStack = methodNode.maxStack + analyzer.maxExtraStackSize
+        }
 
         val actions = arrayListOf<() -> Unit>()
 

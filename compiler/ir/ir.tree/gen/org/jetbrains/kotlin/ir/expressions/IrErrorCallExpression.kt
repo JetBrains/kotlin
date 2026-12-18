@@ -8,6 +8,7 @@
 
 package org.jetbrains.kotlin.ir.expressions
 
+import org.jetbrains.kotlin.ir.util.acceptAll
 import org.jetbrains.kotlin.ir.util.transformInPlace
 import org.jetbrains.kotlin.ir.visitors.IrTransformer
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
@@ -25,7 +26,7 @@ abstract class IrErrorCallExpression : IrErrorExpression() {
 
     override fun <D> acceptChildren(visitor: IrVisitor<Unit, D>, data: D) {
         explicitReceiver?.accept(visitor, data)
-        arguments.forEach { it.accept(visitor, data) }
+        arguments.acceptAll(visitor, data)
     }
 
     override fun <D> transformChildren(transformer: IrTransformer<D>, data: D) {
