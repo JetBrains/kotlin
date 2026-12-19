@@ -7,6 +7,7 @@ uptime > "$3.load"
 "$here/run-bench.sh" "$1" "$2" "$3" \
     - \
     kotlin.bir.lowering=true \
+    kotlin.bir.lowering=true,kotlin.bir.islands=false \
     kotlin.bir.lowering=true,kotlin.bir.index=false \
     kotlin.bir.lowering=true,kotlin.bir.backrefs=false \
     kotlin.bir.lowering=true,kotlin.bir.index=false,kotlin.bir.backrefs=false \

@@ -3,7 +3,8 @@
 
 Usage: bir-table.py <file.tsv> <warmup-iterations> [name...]
 Prints the median ms, the coefficient of variation and the median allocation in MB of every entry in every mode.
-The entry RUN is the sum over the run of file lowerings that have an implementation on BIR and the conversions.
+The entry RUN is the sum over the run of file lowerings at the end of the phase list that have an implementation on BIR
+and the conversions. The entry ISLAND is the same for the lowering that is converted to BIR on its own.
 """
 import statistics
 import sys
@@ -18,8 +19,10 @@ RUN = [
     "FakeLocalVariablesForBytecodeInlinerLowering", "SpecialAccessLowering", "TypeSwitchLowering",
 ]
 CONVERSIONS = ["<bir convert in>", "<bir index build>", "<bir convert out>"]
+ISLAND = ["JvmDefaultArgumentStubGenerator"]
+ISLAND_CONVERSIONS = ["<bir island convert in>", "<bir island index build>", "<bir island convert out>"]
 DEFAULT = ["<total compilation>", "<codegen>", "<all lowerings>", "[module] PerformByIrFilePhase", "RUN"] + CONVERSIONS + RUN + \
-          ["<summary scan>", "<carry scan>"]
+          ["ISLAND"] + ISLAND_CONVERSIONS + ISLAND + ["<summary scan>", "<carry scan>"]
 
 
 def main():
@@ -44,6 +47,8 @@ def main():
         for _, entries in sorted(data[mode].items()):
             if name == "RUN":
                 result.append(sum(entries.get(n, (0, 0))[k] for n in RUN + CONVERSIONS))
+            elif name == "ISLAND":
+                result.append(sum(entries.get(n, (0, 0))[k] for n in ISLAND + ISLAND_CONVERSIONS))
             else:
                 result.append(entries.get(name, (0, 0))[k])
         return result
