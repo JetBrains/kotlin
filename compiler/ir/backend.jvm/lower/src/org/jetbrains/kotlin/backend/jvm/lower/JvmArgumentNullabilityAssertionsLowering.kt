@@ -32,8 +32,13 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
 internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendContext) : FileLoweringPass,
     IrTransformer<AssertionScope>() {
 
-    enum class AssertionScope {
-        Enabled, Disabled
+    fun interface AssertionScope {
+        fun isDisabled(): Boolean
+
+        companion object {
+            val Enabled = AssertionScope { false }
+            val Disabled = AssertionScope { true }
+        }
     }
 
     private val isWithUnifiedNullChecks = context.config.unifiedNullChecks
@@ -51,7 +56,7 @@ internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendConte
         super.visitDeclaration(declaration, AssertionScope.Enabled)
 
     override fun visitTypeOperator(expression: IrTypeOperatorCall, data: AssertionScope): IrExpression =
-        if (expression.operator == IrTypeOperator.IMPLICIT_NOTNULL && (data == AssertionScope.Disabled || isCallAssertionsDisabled))
+        if (expression.operator == IrTypeOperator.IMPLICIT_NOTNULL && (isCallAssertionsDisabled || data.isDisabled()))
             expression.argument.transform(this, data)
         else
             super.visitTypeOperator(expression, data)
@@ -69,8 +74,8 @@ internal class JvmArgumentNullabilityAssertionsLowering(context: JvmBackendConte
             !isWithUnifiedNullChecks && expression.origin.isOperatorWithNoNullabilityAssertionsOnExtensionReceiver
         ) AssertionScope.Disabled else AssertionScope.Enabled
 
-        val parameterAssertionScope =
-            if (isCallToMethodWithTypeCheckBarrier(expression)) AssertionScope.Disabled else AssertionScope.Enabled
+        // The check is expensive, and most calls have no nullability assertions in their arguments.
+        val parameterAssertionScope = AssertionScope { isCallToMethodWithTypeCheckBarrier(expression) }
 
         val contextAssertionScope = AssertionScope.Enabled
 
