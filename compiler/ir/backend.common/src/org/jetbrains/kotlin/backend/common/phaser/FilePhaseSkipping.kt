@@ -235,13 +235,19 @@ object FilePhaseSkipping {
                     }
                     result.append('p').append(System.identityHashCode(parent)).append('\n')
                 }
-                for ([key, value] in (element as IrElementBase).attributes) {
-                    result.append(if (comparableAcrossRuns) key.toString().replace(identityHashRegex, "") else key.toString())
-                    if (!comparableAcrossRuns) {
+                val attributes = (element as IrElementBase).attributes
+                if (comparableAcrossRuns) {
+                    // The order of the attributes of an element depends on identity hash codes after `copyAttributes`.
+                    for (name in attributes.keys.map { it.toString().replace(identityHashRegex, "") }.sorted()) {
+                        result.append(name).append('\n')
+                    }
+                } else {
+                    for ([key, value] in attributes) {
+                        result.append(key.toString())
                         result.append('=').append(System.identityHashCode(value)).append(' ')
                         if (value !is IrElement) result.append(value)
+                        result.append('\n')
                     }
-                    result.append('\n')
                 }
                 element.acceptChildrenVoid(this)
             }
