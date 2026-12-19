@@ -17,9 +17,21 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
+/**
+ * An alternative implementation of a contiguous run of file phases, which is run instead of them when it accepts the file.
+ */
+interface FilePhaseRunReplacement<in Context : LoweringContext> {
+    /** The names of the replaced phases, in the order of the phase list. */
+    val phaseNames: Set<String>
+
+    /** Runs the replacement of all the phases on [irFile]. Returns false, changing nothing, if the phases have to be run instead. */
+    fun lower(context: Context, irFile: IrFile): Boolean
+}
+
 class PerformByIrFilePhase<Context : LoweringContext>(
     private val lower: List<NamedCompilerPhase<Context, IrFile, IrFile>>,
     private val triggers: Map<String, FilePhaseTrigger> = emptyMap(),
+    private val replacement: FilePhaseRunReplacement<Context>? = null,
 ) : NamedCompilerPhase<Context, IrModuleFragment, IrModuleFragment>(name = "PerformByIrFilePhase") {
     override fun outputIfNotEnabled(
         phaseConfig: PhaseConfig, phaserState: PhaserState, context: Context, input: IrModuleFragment,
@@ -101,7 +113,12 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                 if (instrumented) {
                     runInstrumented(skipMode, tracker, phaseConfig, phaserState, context, irFile)
                 } else {
+                    var replaced = false
                     for (phase in lower) {
+                        if (replacement != null && phase.name in replacement.phaseNames) {
+                            if (phase.name == replacement.phaseNames.first()) replaced = replacement.lower(context, irFile)
+                            if (replaced) continue
+                        }
                         phase.invoke(phaseConfig, phaserState, context, irFile)
                     }
                 }
@@ -145,7 +162,12 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         }
         try {
             var fingerprint = if (oracle) FilePhaseSkipping.fingerprint(irFile) else null
+            var replaced = false
             for (phase in lower) {
+                if (replacement != null && phase.name in replacement.phaseNames) {
+                    if (phase.name == replacement.phaseNames.first()) replaced = replacement.lower(context, irFile)
+                    if (replaced) continue
+                }
                 val trigger = if (tracking && skipMode != FilePhaseSkipMode.TRACK_ONLY) triggers[phase.name] else null
                 var skip = false
                 if (trigger != null) {

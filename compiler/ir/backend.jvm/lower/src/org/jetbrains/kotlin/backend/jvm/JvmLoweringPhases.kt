@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 import org.jetbrains.kotlin.backend.common.phaser.PerformByIrFilePhase
 import org.jetbrains.kotlin.backend.common.phaser.createFilePhases
 import org.jetbrains.kotlin.backend.common.phaser.createModulePhases
+import org.jetbrains.kotlin.backend.jvm.bir.BirJvmFilePhaseRun
 import org.jetbrains.kotlin.backend.jvm.lower.*
 import org.jetbrains.kotlin.config.phaser.AnyNamedPhase
 
@@ -148,7 +149,8 @@ private val jvmModulePhases2 = createModulePhases(
     ::JvmIrValidationAfterLoweringPhase,
 )
 
-val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases, jvmFilePhaseTriggers) + jvmModulePhases2
+val jvmLoweringPhases =
+    jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases, jvmFilePhaseTriggers, BirJvmFilePhaseRun) + jvmModulePhases2
 
 @TestOnly
 internal fun getJvmLoweringPhaseListsForTests(): List<List<AnyNamedPhase>> =

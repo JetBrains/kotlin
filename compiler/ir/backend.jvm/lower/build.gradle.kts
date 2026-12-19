@@ -9,6 +9,7 @@ dependencies {
     api(project(":compiler:ir.tree"))
     api(project(":compiler:ir.backend.common"))
     api(project(":compiler:backend.jvm"))
+    implementation(project(":compiler:ir.bir"))
     implementation(project(":compiler:backend.common.jvm"))
     implementation(project(":compiler:psi:psi-frontend-utils"))
     implementation(project(":core:descriptors"))

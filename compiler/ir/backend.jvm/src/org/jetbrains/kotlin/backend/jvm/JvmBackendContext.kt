@@ -55,6 +55,11 @@ class JvmBackendContext(
 
     val config: JvmBackendConfig = state.config
 
+    /**
+     * The state of the lowerings that run on BIR, owned by the lowering module.
+     */
+    var birLoweringState: Any? = null
+
     override val irFactory: IrFactory = IrFactoryImpl
 
     val specialAnnotationsProvider: JvmIrSpecialAnnotationSymbolProvider =
