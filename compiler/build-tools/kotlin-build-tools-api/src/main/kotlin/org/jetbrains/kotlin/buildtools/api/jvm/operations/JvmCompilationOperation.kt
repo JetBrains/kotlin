@@ -199,7 +199,8 @@ public interface JvmCompilationOperation : BaseCompilationOperation, Cancellable
             ReplaceWith(
                 "BaseCompilationOperation.LOOKUP_TRACKER",
                 "org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation"
-            )
+            ),
+            level = DeprecationLevel.ERROR
         )
         @JvmField
         public val LOOKUP_TRACKER: Option<CompilerLookupTracker?> = Option("LOOKUP_TRACKER", KotlinReleaseVersion(2, 3, 0))
@@ -222,7 +223,8 @@ public interface JvmCompilationOperation : BaseCompilationOperation, Cancellable
             ReplaceWith(
                 "BaseCompilationOperation.COMPILER_ARGUMENTS_LOG_LEVEL",
                 "org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation"
-            )
+            ),
+            level = DeprecationLevel.ERROR
         )
         @JvmField
         public val COMPILER_ARGUMENTS_LOG_LEVEL: Option<CompilerArgumentsLogLevel> =
@@ -234,11 +236,12 @@ public interface JvmCompilationOperation : BaseCompilationOperation, Cancellable
          * @since 2.3.20
          */
         @Deprecated(
-            "Use `BaseCompilationOperation.GENERATE_COMPILER_REF_INDEX` instead",
+            "Use `BaseCompilationOperation.COMPILER_REF_INDEX` configured via `compilerRefIndexConfiguration(...)` instead",
             ReplaceWith(
-                "BaseCompilationOperation.GENERATE_COMPILER_REF_INDEX",
+                "BaseCompilationOperation.COMPILER_REF_INDEX",
                 "org.jetbrains.kotlin.buildtools.api.BaseCompilationOperation"
-            )
+            ),
+            level = DeprecationLevel.ERROR
         )
         @JvmField
         public val GENERATE_COMPILER_REF_INDEX: Option<Boolean> = Option("GENERATE_COMPILER_REF_INDEX", KotlinReleaseVersion(2, 3, 20))
