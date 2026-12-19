@@ -25,7 +25,7 @@ class IrSymbolDeserializer(
     irInterner: IrInterningService,
     private val deserializedSymbolPostProcessor: (IrSymbol, IdSignature, IrFileSymbol) -> IrSymbol = { s, _, _ -> s },
     fileSignature: IdSignature.FileSignature = IdSignature.FileSignature(fileSymbol),
-    private val deserializePublicSymbolWithOwnerInUnknownFile: (IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol
+    private val deserializePublicSymbolWithOwnerInUnknownFile: (SignatureAndKind) -> IrSymbol
 ) {
     /** The deserialized symbols of declarations belonging only to the current file, [libraryFile]. */
     val deserializedSymbolsWithOwnersInCurrentFile: Map<SignatureAndKind, IrSymbol>
@@ -35,8 +35,7 @@ class IrSymbolDeserializer(
         field = HashMap<BinarySymbolData, IrSymbol>()
 
     /** Deserializes a symbol known to belong to the current file, [libraryFile]. */
-    fun deserializeSymbolWithOwnerInCurrentFile(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol {
-        val signatureAndKind = signature and symbolKind
+    fun deserializeSymbolWithOwnerInCurrentFile(signatureAndKind: SignatureAndKind): IrSymbol {
         return deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
             referenceDeserializedSymbol(signatureAndKind)
         }
@@ -49,7 +48,7 @@ class IrSymbolDeserializer(
     fun deserializeSymbolToDeclareInCurrentFile(code: Long): Pair<IrSymbol, IdSignature> {
         val symbolData = parseSymbolData(code)
         val signature = deserializeIdSignature(symbolData.signatureId)
-        val symbol = deserializeSymbolWithOwnerInCurrentFile(signature, symbolData.kind)
+        val symbol = deserializeSymbolWithOwnerInCurrentFile(signature and symbolData.kind)
 
         symbolCache[symbolData] = symbol
 
@@ -64,14 +63,13 @@ class IrSymbolDeserializer(
         val symbolData = parseSymbolData(code)
         return symbolCache.getOrPut(symbolData) {
             val signature = deserializeIdSignature(symbolData.signatureId)
-            deserializeSymbolWithOwnerMaybeInOtherFile(signature, symbolData.kind)
+            deserializeSymbolWithOwnerMaybeInOtherFile(signature and symbolData.kind)
         }
     }
 
-    private fun deserializeSymbolWithOwnerMaybeInOtherFile(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol {
-        val signatureAndKind = signature and symbolKind
-        return if (signature.canBeReferencedFromOtherFiles) {
-            deserializePublicSymbolWithOwnerInUnknownFile(signature, symbolKind)
+    private fun deserializeSymbolWithOwnerMaybeInOtherFile(signatureAndKind: SignatureAndKind): IrSymbol {
+        return if (signatureAndKind.signature.canBeReferencedFromOtherFiles) {
+            deserializePublicSymbolWithOwnerInUnknownFile(signatureAndKind)
         } else {
             deserializedSymbolsWithOwnersInCurrentFile.getOrPut(signatureAndKind) {
                 referenceDeserializedSymbol(signatureAndKind)
@@ -98,30 +96,24 @@ fun referenceDeserializedSymbol(
     symbolTable: ReferenceSymbolTable,
     signatureAndKind: SignatureAndKind,
     fileSymbol: IrFileSymbol? = null,
-): IrSymbol = referenceDeserializedSymbol(symbolTable, fileSymbol, signatureAndKind.kind, signatureAndKind.signature)
-
-fun referenceDeserializedSymbol(
-    symbolTable: ReferenceSymbolTable,
-    fileSymbol: IrFileSymbol?,
-    symbolKind: BinarySymbolData.SymbolKind,
-    idSig: IdSignature
-): IrSymbol = symbolTable.run {
-    when (symbolKind) {
-        BinarySymbolData.SymbolKind.ANONYMOUS_INIT_SYMBOL -> IrAnonymousInitializerSymbolImpl()
-        BinarySymbolData.SymbolKind.CLASS_SYMBOL -> referenceClass(idSig)
-        BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> referenceConstructor(idSig)
-        BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL -> referenceTypeParameter(idSig)
-        BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL -> referenceEnumEntry(idSig)
-        BinarySymbolData.SymbolKind.STANDALONE_FIELD_SYMBOL -> referenceField(idSig)
-        BinarySymbolData.SymbolKind.FIELD_SYMBOL -> referenceField(idSig)
-        BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> referenceSimpleFunction(idSig)
-        BinarySymbolData.SymbolKind.TYPEALIAS_SYMBOL -> referenceTypeAlias(idSig)
-        BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> referenceProperty(idSig)
-        BinarySymbolData.SymbolKind.VARIABLE_SYMBOL -> IrVariableSymbolImpl()
-        BinarySymbolData.SymbolKind.VALUE_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
-        BinarySymbolData.SymbolKind.RECEIVER_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
-        BinarySymbolData.SymbolKind.LOCAL_DELEGATED_PROPERTY_SYMBOL -> IrLocalDelegatedPropertySymbolImpl()
-        BinarySymbolData.SymbolKind.RETURNABLE_BLOCK_SYMBOL -> IrReturnableBlockSymbolImpl()
-        BinarySymbolData.SymbolKind.FILE_SYMBOL -> fileSymbol ?: error("File symbol is not provided")
+): IrSymbol = with(symbolTable) {
+    when (signatureAndKind.kind) {
+        ANONYMOUS_INIT_SYMBOL -> IrAnonymousInitializerSymbolImpl()
+        CLASS_SYMBOL -> referenceClass(signatureAndKind.signature)
+        CONSTRUCTOR_SYMBOL -> referenceConstructor(signatureAndKind.signature)
+        TYPE_PARAMETER_SYMBOL -> referenceTypeParameter(signatureAndKind.signature)
+        ENUM_ENTRY_SYMBOL -> referenceEnumEntry(signatureAndKind.signature)
+        STANDALONE_FIELD_SYMBOL -> referenceField(signatureAndKind.signature)
+        FIELD_SYMBOL -> referenceField(signatureAndKind.signature)
+        FUNCTION_SYMBOL -> referenceSimpleFunction(signatureAndKind.signature)
+        TYPEALIAS_SYMBOL -> referenceTypeAlias(signatureAndKind.signature)
+        PROPERTY_SYMBOL -> referenceProperty(signatureAndKind.signature)
+        VARIABLE_SYMBOL -> IrVariableSymbolImpl()
+        VALUE_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
+        RECEIVER_PARAMETER_SYMBOL -> IrValueParameterSymbolImpl()
+        LOCAL_DELEGATED_PROPERTY_SYMBOL -> IrLocalDelegatedPropertySymbolImpl()
+        RETURNABLE_BLOCK_SYMBOL -> IrReturnableBlockSymbolImpl()
+        FILE_SYMBOL -> fileSymbol ?: error("File symbol is not provided")
     }
 }
+

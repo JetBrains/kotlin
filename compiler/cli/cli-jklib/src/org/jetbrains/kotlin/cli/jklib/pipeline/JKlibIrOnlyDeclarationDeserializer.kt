@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.common.serialization.IrInterningService
 import org.jetbrains.kotlin.backend.common.serialization.IrKlibBytesSource
 import org.jetbrains.kotlin.backend.common.serialization.IrLibraryFileFromBytes
 import org.jetbrains.kotlin.backend.common.serialization.IrSymbolDeserializer
+import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.codedInputStream
 import org.jetbrains.kotlin.backend.common.serialization.createFile
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
@@ -51,7 +52,7 @@ import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFi
 internal class JKlibIrOnlyDeclarationDeserializer(
     private val irBuiltIns: IrBuiltIns,
     private val libraries: List<KotlinLibrary>,
-    private val resolvePublicSymbol: (IdSignature, BinarySymbolData.SymbolKind) -> IrSymbol?,
+    private val resolvePublicSymbol: (SignatureAndKind) -> IrSymbol?,
 ) {
     private val irInterner = IrInterningService()
     private val fileEntryDeserializer = FileEntryDeserializer(irInterner)
@@ -144,8 +145,8 @@ internal class JKlibIrOnlyDeclarationDeserializer(
             reader,
             irFile.symbol,
             irInterner,
-            deserializePublicSymbolWithOwnerInUnknownFile = { signature, symbolKind ->
-                resolvePublicSymbol(signature, symbolKind) ?: referenceUnbound(signature, symbolKind)
+            deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
+                resolvePublicSymbol(signatureAndKind) ?: referenceUnbound(signatureAndKind)
             },
         )
 
@@ -207,13 +208,13 @@ internal class JKlibIrOnlyDeclarationDeserializer(
         }
     }
 
-    private fun referenceUnbound(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol =
-        when (symbolKind) {
-            BinarySymbolData.SymbolKind.CLASS_SYMBOL -> symbolTable.referenceClass(signature)
-            BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> symbolTable.referenceConstructor(signature)
-            BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> symbolTable.referenceSimpleFunction(signature)
-            BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> symbolTable.referenceProperty(signature)
-            BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL -> symbolTable.referenceTypeParameter(signature)
-            else -> error("Unexpected reference to $symbolKind $signature")
+    private fun referenceUnbound(signatureAndKind: SignatureAndKind): IrSymbol =
+        when (signatureAndKind.kind) {
+            BinarySymbolData.SymbolKind.CLASS_SYMBOL -> symbolTable.referenceClass(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> symbolTable.referenceConstructor(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> symbolTable.referenceSimpleFunction(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> symbolTable.referenceProperty(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.TYPE_PARAMETER_SYMBOL -> symbolTable.referenceTypeParameter(signatureAndKind.signature)
+            else -> error("Unexpected reference to $signatureAndKind")
         }
 }

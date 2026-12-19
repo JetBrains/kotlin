@@ -6,6 +6,7 @@
 
 package org.jetbrains.kotlin.cli.jklib.pipeline
 
+import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.backend.common.serialization.mangle.MangleConstant
 import org.jetbrains.kotlin.backend.common.serialization.signature.PublicIdSignatureComputer
@@ -46,7 +47,7 @@ internal class JKlibInlineFunctionSymbolResolver(context: JKlibPreSerializationL
     private val irBuiltIns = context.irBuiltIns
     private val symbolFinder = irBuiltIns.symbolFinder
     private val signatureComputer = PublicIdSignatureComputer(context.irMangler)
-    private val cache = HashMap<IdSignature, IrSymbol?>()
+    private val cache = HashMap<SignatureAndKind, IrSymbol?>()
     private val irOnlyDeclarationDeserializer = JKlibIrOnlyDeclarationDeserializer(irBuiltIns, context.resolvedLibraries, ::resolve)
 
     /**
@@ -57,21 +58,21 @@ internal class JKlibInlineFunctionSymbolResolver(context: JKlibPreSerializationL
         irBuiltIns.operatorsPackageFragment.declarations.filterIsInstance<IrSimpleFunction>()
     }
 
-    fun resolve(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol? {
-        val cached = cache[signature]
-        if (cached != null || cache.containsKey(signature)) return cached
-        return resolveUncached(signature, symbolKind).also { cache[signature] = it }
+    fun resolve(signatureAndKind: SignatureAndKind): IrSymbol? {
+        val cached = cache[signatureAndKind]
+        if (cached != null || cache.containsKey(signatureAndKind)) return cached
+        return resolveUncached(signatureAndKind).also { cache[signatureAndKind] = it }
     }
 
-    private fun resolveUncached(signature: IdSignature, symbolKind: BinarySymbolData.SymbolKind): IrSymbol? =
-        when (symbolKind) {
-            BinarySymbolData.SymbolKind.CLASS_SYMBOL -> findClass(signature)
-            BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> findConstructor(signature)
-            BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL -> findEnumEntry(signature)
-            BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> findFunction(signature)
-            BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> findProperty(signature)
+    private fun resolveUncached(signatureAndKind: SignatureAndKind): IrSymbol? =
+        when (signatureAndKind.kind) {
+            BinarySymbolData.SymbolKind.CLASS_SYMBOL -> findClass(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.CONSTRUCTOR_SYMBOL -> findConstructor(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.ENUM_ENTRY_SYMBOL -> findEnumEntry(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.FUNCTION_SYMBOL -> findFunction(signatureAndKind.signature)
+            BinarySymbolData.SymbolKind.PROPERTY_SYMBOL -> findProperty(signatureAndKind.signature)
             BinarySymbolData.SymbolKind.FIELD_SYMBOL,
-            BinarySymbolData.SymbolKind.STANDALONE_FIELD_SYMBOL -> findField(signature)
+            BinarySymbolData.SymbolKind.STANDALONE_FIELD_SYMBOL -> findField(signatureAndKind.signature)
             else -> null
         }
 

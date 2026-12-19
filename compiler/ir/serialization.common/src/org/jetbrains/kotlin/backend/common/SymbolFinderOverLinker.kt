@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.backend.common
 
 import org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker
+import org.jetbrains.kotlin.backend.common.serialization.and
 import org.jetbrains.kotlin.backend.common.serialization.encodings.BinarySymbolData
 import org.jetbrains.kotlin.ir.InternalSymbolFinderAPI
 import org.jetbrains.kotlin.ir.SymbolFinder
@@ -20,22 +21,22 @@ import org.jetbrains.kotlin.name.ClassId
 class SymbolFinderOverLinker(private val linker: KotlinIrLinker) : SymbolFinder() {
     override fun findClass(classId: ClassId): IrClassSymbol? {
         val signature = classId.toIdSignature()
-        return linker.getSymbolAndPutIntoQueue(signature, kind = BinarySymbolData.SymbolKind.CLASS_SYMBOL) as? IrClassSymbol
+        return linker.getSymbolAndPutIntoQueue(signature and CLASS_SYMBOL) as? IrClassSymbol
     }
 
     override fun findFunctions(callableId: CallableId): Iterable<IrSimpleFunctionSymbol> {
         check(callableId.classId == null) { "Function $callableId must be a top level one" }
-        val signatures = linker.getAllMatchingSignatures(callableId, BinarySymbolData.SymbolKind.FUNCTION_SYMBOL)
-        return signatures.mapNotNull {
-            linker.getSymbolAndPutIntoQueue(it, kind = BinarySymbolData.SymbolKind.FUNCTION_SYMBOL) as? IrSimpleFunctionSymbol
+        val signatures = linker.getAllMatchingSignatures(callableId, FUNCTION_SYMBOL)
+        return signatures.mapNotNull { signature ->
+            linker.getSymbolAndPutIntoQueue(signature and FUNCTION_SYMBOL) as? IrSimpleFunctionSymbol
         }
     }
 
     override fun findProperties(callableId: CallableId): Iterable<IrPropertySymbol> {
         check(callableId.classId == null) { "Property $callableId must be a top level one" }
-        val signatures = linker.getAllMatchingSignatures(callableId, BinarySymbolData.SymbolKind.PROPERTY_SYMBOL)
-        return signatures.mapNotNull {
-            linker.getSymbolAndPutIntoQueue(it, kind = BinarySymbolData.SymbolKind.PROPERTY_SYMBOL) as? IrPropertySymbol
+        val signatures = linker.getAllMatchingSignatures(callableId, PROPERTY_SYMBOL)
+        return signatures.mapNotNull { signature ->
+            linker.getSymbolAndPutIntoQueue(signature and PROPERTY_SYMBOL) as? IrPropertySymbol
         }
     }
 }

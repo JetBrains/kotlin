@@ -58,7 +58,7 @@ abstract class BasicIrModuleDeserializer(
 
     protected val fileDeserializationStates: List<FileDeserializationState>
 
-    protected val moduleReversedFileIndex: Map<IdSignature, FileDeserializationState>
+    protected val moduleReversedFileIndex: Map<SignatureAndKind, FileDeserializationState>
         field = hashMapOf()
 
     protected val ir: KlibIrComponent get() = klib.irOrFail
@@ -106,10 +106,10 @@ abstract class BasicIrModuleDeserializer(
     override fun findAndEnqueueSymbolOrNull(signatureAndKind: SignatureAndKind): IrSymbol? {
         val topLevel = signatureAndKind.topLevelOrNull() ?: return null
 
-        val fileLocalDeserializationState = moduleReversedFileIndex[topLevel.signature] ?: return null
+        val fileLocalDeserializationState = moduleReversedFileIndex[topLevel] ?: return null
         fileLocalDeserializationState.deserializationQueue.enqueue(topLevel)
 
-        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind.signature, signatureAndKind.kind)
+        return fileLocalDeserializationState.fileDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
     }
 
     private fun deserializeIrFile(
@@ -142,8 +142,8 @@ abstract class BasicIrModuleDeserializer(
         fileDeserializers[file] = fileDeserializationState.fileDeserializer
         fileDeserializersByPackage.putToMultiMap(file.packageFqName, fileDeserializationState.fileDeserializer)
 
-        for ([signature, _] in fileDeserializationState.fileDeserializer.topLevelDeclarationIndex.keys) {
-            moduleReversedFileIndex[signature] = fileDeserializationState
+        for (signatureAndKind in fileDeserializationState.fileDeserializer.topLevelDeclarationIndex.keys) {
+            moduleReversedFileIndex[signatureAndKind] = fileDeserializationState
         }
 
         return fileDeserializationState

@@ -101,7 +101,7 @@ internal class InlineFunctionSerializer(private val deserializer: KonanPartialMo
     }
 
     private fun loadDeclaration(signatureAndKind: SignatureAndKind): Pair<ProtoDeclaration, FileDeserializationState> {
-        val fileDeserializationState: FileDeserializationState = deserializer.getFileDeserializationState(signatureAndKind.signature)
+        val fileDeserializationState: FileDeserializationState = deserializer.getFileDeserializationState(signatureAndKind)
         val declarationIndex = fileDeserializationState.fileDeserializer.topLevelDeclarationIndex[signatureAndKind]
                 ?: error("No declaration for $signatureAndKind")
 
@@ -191,7 +191,7 @@ internal fun buildSerializedClassInfo(
 ): SerializedClassInfo {
     val signature = irClass.symbol.signature
             ?: error("No signature for ${irClass.render()}")
-    val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature())
+    val fileDeserializationState = deserializer.getFileDeserializationState(signature.topLevelSignature() and CLASS_SYMBOL)
 
     val outerClasses = irClass.getOuterClasses(takeOnlyInner = false)
     require(outerClasses.first().parent is IrFile) { "Local classes are not supported: ${irClass.render()}" }
@@ -244,8 +244,8 @@ internal class ClassInfoDeserializer(
         }
 
         fun getByClassId(classId: ClassId): IrClassSymbol {
-            val classIdSig = getPublicSignature(classId.packageFqName, classId.relativeClassName.asString())
-            return deserializer.linker.getSymbolAndPutIntoQueue(classIdSig, BinarySymbolData.SymbolKind.CLASS_SYMBOL) as IrClassSymbol?
+            val signature = getPublicSignature(classId.packageFqName, classId.relativeClassName.asString())
+            return deserializer.linker.getSymbolAndPutIntoQueue(signature and CLASS_SYMBOL) as IrClassSymbol?
                     ?: error("Failed to deserialize class: $classId")
         }
 

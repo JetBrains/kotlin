@@ -6,7 +6,9 @@
 package org.jetbrains.kotlin.backend.konan
 
 import org.jetbrains.kotlin.DeprecatedCompilerApi
+import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
+import org.jetbrains.kotlin.backend.common.serialization.signatureAndKindOrNull
 import org.jetbrains.kotlin.backend.konan.serialization.IrDependencies
 import org.jetbrains.kotlin.backend.konan.serialization.KonanIrLinker
 import org.jetbrains.kotlin.ir.IrBasedFunctionFactory.Companion.isFunctionInterfaceFile
@@ -16,7 +18,6 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.path
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.*
-import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.IrTreeSymbolsVisitor
 import org.jetbrains.kotlin.ir.util.getPackageFragment
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -54,7 +55,7 @@ private class IrDependenciesCollector(linker: KonanIrLinker) {
         moduleDeserializer.moduleFragment.kotlinLibrary?.let { linker.findKonanModuleDeserializer(it) }
     }
     private val fileReferences = hashMapOf<IrFile, IrDependencies.FileReference?>()
-    private val declaringFiles = hashMapOf<IdSignature, IrDependencies.FileReference?>()
+    private val declaringFiles = hashMapOf<SignatureAndKind, IrDependencies.FileReference?>()
 
     fun collect(irFile: IrFile): IrDependencies {
         val visitor = Visitor(irFile)
@@ -80,13 +81,13 @@ private class IrDependenciesCollector(linker: KonanIrLinker) {
      *
      * There is no such file if the declaration is missing, or if whoever declares it is not tracked, see [toReference].
      */
-    private fun findDeclaringFile(topLevelSignature: IdSignature): IrDependencies.FileReference? {
-        if (topLevelSignature in declaringFiles)
-            return declaringFiles[topLevelSignature]
+    private fun findDeclaringFile(topLevelSignatureAndKind: SignatureAndKind): IrDependencies.FileReference? {
+        if (topLevelSignatureAndKind in declaringFiles)
+            return declaringFiles[topLevelSignatureAndKind]
 
-        val irFile = moduleDeserializers.firstNotNullOfOrNull { it.findFileDeclaring(topLevelSignature) }
+        val irFile = moduleDeserializers.firstNotNullOfOrNull { it.findFileDeclaring(topLevelSignatureAndKind) }
 
-        return irFile?.toReference().also { declaringFiles[topLevelSignature] = it }
+        return irFile?.toReference().also { declaringFiles[topLevelSignatureAndKind] = it }
     }
 
     private inner class Visitor(irFile: IrFile) : IrTreeSymbolsVisitor() {
@@ -130,9 +131,9 @@ private class IrDependenciesCollector(linker: KonanIrLinker) {
                 // it is, the file to depend on is the one declaring its top-level declaration, if there is any.
 
                 // A private declaration can't come from another file.
-                val signature = symbol.signature?.takeIf { it.isPubliclyVisible } ?: return
-                val topLevelSignature = signature.topLevelSignature() as? IdSignature.CommonSignature ?: return
-                findDeclaringFile(topLevelSignature)
+                val signatureAndKind = symbol.signatureAndKindOrNull?.takeIf { it.signature.isPubliclyVisible } ?: return
+                val topLevel = signatureAndKind.topLevelOrNull() ?: return
+                findDeclaringFile(topLevel)
             }
 
             if (reference != null && reference != referenceOnSelf) // Skip loops.

@@ -88,21 +88,20 @@ abstract class KotlinIrLinker(
 
     protected val fileLocalSymbolProvider = object : FileLocalSymbolProvider {
         override fun referenceSimpleFunction(file: IrFile, signature: IdSignature.FileLocalSignature): IrSimpleFunctionSymbol =
-            referenceCallable(file, signature, BinarySymbolData.SymbolKind.FUNCTION_SYMBOL) as IrSimpleFunctionSymbol
+            referenceCallable(file, signature and FUNCTION_SYMBOL) as IrSimpleFunctionSymbol
 
         override fun referenceProperty(file: IrFile, signature: IdSignature.FileLocalSignature): IrPropertySymbol =
-            referenceCallable(file, signature, BinarySymbolData.SymbolKind.PROPERTY_SYMBOL) as IrPropertySymbol
+            referenceCallable(file, signature and PROPERTY_SYMBOL) as IrPropertySymbol
 
         private fun referenceCallable(
             file: IrFile,
-            signature: IdSignature.FileLocalSignature,
-            symbolKind: BinarySymbolData.SymbolKind,
+            signatureAndKind: SignatureAndKind,
         ): IrSymbol {
             val moduleDeserializer = firstNotNullOfModuleDeserializersOrNull(file.packageFqName) { moduleDeserializer ->
                 moduleDeserializer.fileDeserializers[file]
             } ?: error("No file deserializer found for file: ${file.render()}")
 
-            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signature, symbolKind)
+            return moduleDeserializer.symbolDeserializer.deserializeSymbolWithOwnerInCurrentFile(signatureAndKind)
         }
     }
 
@@ -197,10 +196,10 @@ abstract class KotlinIrLinker(
     }
 
     /**
-     * Looks up the symbol with the given [signature] and [kind] in the modules known to this linker
+     * Looks up the symbol with the given [SignatureAndKind.signature] and [SignatureAndKind.kind] in the modules known to this linker
      * and schedules the corresponding declaration for deserialization.
      *
-     * The symbol is taken from the first module that contains [signature].
+     * The symbol is taken from the first module that contains [SignatureAndKind].
      * Whether the declaration is already deserialized when this function returns depends on the linkage phase:
      * - Before [finalizeIrLinkage]: the declaration is only put into the deserialization queue, so the returned symbol
      *   may be unbound. It becomes bound when the queue is processed [drainDeserializationQueue].
@@ -208,10 +207,10 @@ abstract class KotlinIrLinker(
      *
      * @return The symbol, or `null` if none of the modules contains a declaration with the given [signature].
      */
-    fun getSymbolAndPutIntoQueue(signature: IdSignature, kind: BinarySymbolData.SymbolKind): IrSymbol? {
+    fun getSymbolAndPutIntoQueue(signatureAndKind: SignatureAndKind): IrSymbol? {
         state.checkInitializationCompleted()
 
-        val symbol = findAndEnqueueSymbolOrNull(signature and kind)
+        val symbol = findAndEnqueueSymbolOrNull(signatureAndKind)
         if (symbol != null && state.isFinalized) deserializationQueue.drain()
 
         return symbol

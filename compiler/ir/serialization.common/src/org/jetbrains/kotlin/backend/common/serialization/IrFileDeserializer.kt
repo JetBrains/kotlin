@@ -175,10 +175,10 @@ class FileDeserializationState(
         fileSymbol = file.symbol,
         deserializedSymbolPostProcessor = linker.deserializedSymbolPostProcessor,
         irInterner = linker.irInterner,
-        deserializePublicSymbolWithOwnerInUnknownFile = { idSignature, symbolKind ->
+        deserializePublicSymbolWithOwnerInUnknownFile = { signatureAndKind ->
             // Dispatch it through IR linker to find the concrete file deserializer, and then deserialize the symbol
             // with the associated symbol deserialized.
-            linker.findAndEnqueueSymbolOrUnbound(idSignature and symbolKind)
+            linker.findAndEnqueueSymbolOrUnbound(signatureAndKind)
         })
 
     val declarationDeserializer = IrDeclarationDeserializer(
@@ -198,13 +198,13 @@ class FileDeserializationState(
             !linker.fakeOverrideBuilder.platformSpecificClassFilter.needToConstructFakeOverrides(clazz)
         },
         specialProcessingForMismatchedSymbolKind = { deserializedSymbol, fallbackSymbolKind ->
-            referenceDeserializedSymbol(
-                symbolTable = linker.symbolTable,
-                fileSymbol = null,
-                symbolKind = fallbackSymbolKind ?: error("No fallback symbol kind specified for symbol $deserializedSymbol"),
-                idSig = deserializedSymbol.signature?.takeIf { it.isPubliclyVisible }
-                    ?: error("No public signature for symbol $deserializedSymbol")
-            )
+            val signature = deserializedSymbol.signature?.takeIf { it.isPubliclyVisible }
+                ?: error("No public signature for symbol $deserializedSymbol")
+
+            val symbolKind = fallbackSymbolKind
+                ?: error("No fallback symbol kind specified for symbol $deserializedSymbol")
+
+            referenceDeserializedSymbol(linker.symbolTable, signature and symbolKind)
         },
         irInterner = linker.irInterner,
         fileEntryDeserializer = linker.fileEntryDeserializer,
