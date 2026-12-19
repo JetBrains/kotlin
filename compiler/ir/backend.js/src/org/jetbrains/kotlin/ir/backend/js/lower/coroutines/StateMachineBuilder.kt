@@ -235,7 +235,7 @@ class StateMachineBuilder(
 
     }
 
-    private fun transformLoop(loop: IrLoop, isDoWhileLoop: Boolean, transformer: (IrLoop, LoopStates) -> Unit) {
+    private fun transformLoop(loop: IrLoop, transformer: (IrLoop, LoopStates) -> Unit) {
 
         if (loop !in suspendableNodes) return addStatement(loop)
 
@@ -243,7 +243,7 @@ class StateMachineBuilder(
 
         val loopHeadState = currentState
         val loopExitState = SuspendState(unit)
-        val loopContinueState = if (isDoWhileLoop) SuspendState(unit) else loopHeadState
+        val loopContinueState = if (loop is IrDoWhileLoop) SuspendState(unit) else loopHeadState
 
         val loopStates = LoopStates(loopHeadState, loopExitState, loopContinueState)
         loopMap[loop] = loopStates
@@ -259,7 +259,7 @@ class StateMachineBuilder(
         updateState(loopExitState)
     }
 
-    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop, isDoWhileLoop = false) { l, states ->
+    override fun visitWhileLoop(loop: IrWhileLoop) = transformLoop(loop) { l, states ->
         l.condition.acceptVoid(this)
 
         transformLastExpression {
@@ -273,7 +273,7 @@ class StateMachineBuilder(
         doDispatch(states.headState)
     }
 
-    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop, isDoWhileLoop = true) { l, states ->
+    override fun visitDoWhileLoop(loop: IrDoWhileLoop) = transformLoop(loop) { l, states ->
         l.body?.acceptVoid(this)
 
         if (l in continueTargets) {
