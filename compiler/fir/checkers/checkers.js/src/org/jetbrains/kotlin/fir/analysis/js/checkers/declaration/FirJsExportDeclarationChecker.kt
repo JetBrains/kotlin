@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.isDisabled
 import org.jetbrains.kotlin.fir.isEnabled
 import org.jetbrains.kotlin.fir.isEnumEntries
+import org.jetbrains.kotlin.fir.isMetadataCompilation
 import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
@@ -36,6 +37,9 @@ import org.jetbrains.kotlin.name.StandardClassIds.Annotations.jsExportIgnore
 import org.jetbrains.kotlin.types.Variance
 
 object FirJsExportDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind.Platform) {
+    override val platformSpecificCheckerEnabledInMetadataCompilation: Boolean
+        get() = true
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirDeclaration) {
         if (!declaration.symbol.isExportedToJs() || declaration !is FirMemberDeclaration) {
@@ -322,6 +326,15 @@ object FirJsExportDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind
         val isExportableFunctionType = expandedType.isBasicFunctionType(session)
                 || (LanguageFeature.JsExportingSuspendLambdas.isEnabled() && expandedType.isBasicSuspendFunctionType(session))
 
+        val symbol = expandedType.toSymbol()
+
+        // We treat `expect` classes as exportable during metadata compilation because they could be actualized as `external` classes.
+        // If they are not actualized as `external`, then the platform compilation reports a dedicated diagnostic.
+        if (session.isMetadataCompilation && symbol is FirClassLikeSymbol && symbol.isExpect) {
+            currentlyProcessed.remove(this)
+            return true
+        }
+
         val isExportableArgs = expandedType.isExportableTypeArguments(session, currentlyProcessed)
         currentlyProcessed.remove(this)
 
@@ -332,8 +345,6 @@ object FirJsExportDeclarationChecker : FirBasicDeclarationChecker(MppCheckerKind
         val nonNullable = expandedType.withNullability(nullable = false, session.typeContext)
         val isPrimitiveExportableType = nonNullable.isAny || nonNullable.isNullableAny
                 || nonNullable is ConeDynamicType || nonNullable.isPrimitiveExportableConeKotlinType
-
-        val symbol = expandedType.toSymbol()
 
         return when {
             isPrimitiveExportableType -> true
