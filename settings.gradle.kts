@@ -212,6 +212,7 @@ include(
     ":compiler:ir.serialization.jklib",
     ":compiler:ir.inline",
     ":compiler:ir.validation",
+    ":compiler:ir.bir",
     ":compiler:backend.js",
     ":compiler:backend.wasm",
     ":compiler:backend.jvm",
@@ -856,6 +857,7 @@ project(":compiler:ir.backend.native").projectDir = File("$rootDir/compiler/ir/b
 project(":compiler:ir.actualization").projectDir = File("$rootDir/compiler/ir/ir.actualization")
 project(":compiler:ir.inline").projectDir = File("$rootDir/compiler/ir/ir.inline")
 project(":compiler:ir.validation").projectDir = File("$rootDir/compiler/ir/ir.validation")
+project(":compiler:ir.bir").projectDir = File("$rootDir/compiler/ir/bir")
 project(":compiler:backend.js").projectDir = File("$rootDir/compiler/ir/backend.js")
 project(":compiler:backend.wasm").projectDir = File("$rootDir/compiler/ir/backend.wasm")
 project(":compiler:backend.jvm").projectDir = File("$rootDir/compiler/ir/backend.jvm")

@@ -136,6 +136,7 @@ object CompilerModules {
         ":compiler:ir.actualization",
         ":compiler:ir.inline",
         ":compiler:ir.validation",
+        ":compiler:ir.bir",
     )
 
     /**
@@ -196,6 +197,7 @@ object CompilerModules {
         ":compiler:ir.actualization",
         ":compiler:ir.inline",
         ":compiler:ir.validation",
+        ":compiler:ir.bir",
     )
 
     val analysisApiSyntaxSurfaceDependencies = listOf(
