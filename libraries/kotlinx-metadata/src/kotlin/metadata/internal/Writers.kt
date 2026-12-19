@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.metadata.deserialization.VersionRequirement
 import org.jetbrains.kotlin.metadata.serialization.MutableVersionRequirementTable
 import org.jetbrains.kotlin.metadata.serialization.StringTable
 import kotlin.contracts.ExperimentalContracts
-import kotlin.experimental.ExperimentalRichErrors
 import kotlin.metadata.*
 import kotlin.metadata.internal.common.KmModuleFragment
 import kotlin.metadata.internal.extensions.MetadataExtensions
@@ -75,7 +74,7 @@ private fun WriteContext.writeTypeProjection(argument: KmTypeProjection): ProtoB
     return t
 }
 
-@OptIn(ExperimentalRichErrors::class)
+@OptIn(ExperimentalRichErrorApi::class)
 private fun WriteContext.writeType(kmType: KmType): ProtoBuf.Type.Builder {
     val t = ProtoBuf.Type.newBuilder()
     when (val cls = kmType.classifier) {
