@@ -13,12 +13,14 @@ import org.jetbrains.kotlin.bir.BirSession
 import org.jetbrains.kotlin.bir.BirUnsupportedElementException
 import org.jetbrains.kotlin.config.JvmWhenGenerationScheme
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import java.io.File
 
 /**
  * The file lowerings that have an implementation on BIR, in the order of the phase list.
  * They replace a contiguous run of IR file lowerings, so a file is converted to BIR once and back once.
  */
 private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = listOf(
+    ::BirJvmOptimizationLowering,
     ::BirAdditionalClassAnnotationLowering,
     ::BirRecordEnclosingMethodsLowering,
     ::BirTypeOperatorLowering,
@@ -43,6 +45,10 @@ private val inactiveIrPhases = listOf("SpecialAccessLowering", "TypeSwitchLoweri
  * `kotlin.bir.index=false` and `kotlin.bir.backrefs=false` switch off the element index and the back references;
  * queries then walk the tree. `kotlin.bir.reuse=false` makes the conversion back write every element
  * instead of only the changed ones.
+ *
+ * The environment variable `KOTLIN_BIR_LOWERING` is used when the property is not set, which is how the mode reaches
+ * the JVMs of tests; `KOTLIN_BIR_LOWERING=fail` makes every compilation fail, to check that it does reach them.
+ * `KOTLIN_BIR_LOWERING_LOG` names a file that gets a line for every compilation and for every file that is not lowered on BIR.
  */
 object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
     private val probeNames: List<String> = birPhaseNames()
@@ -50,6 +56,7 @@ object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
     override val phaseNames: Set<String> = LinkedHashSet(probeNames + inactiveIrPhases)
 
     private fun birPhaseNames(): List<String> = listOf(
+        "JvmOptimizationLowering",
         "AdditionalClassAnnotationLowering",
         "RecordEnclosingMethodsLowering",
         "TypeOperatorLowering",
@@ -69,7 +76,8 @@ object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
 }
 
 private class BirJvmFilePhases(irContext: JvmBackendContext) {
-    private val mode: String? = System.getProperty("kotlin.bir.lowering")
+    private val mode: String? = System.getProperty("kotlin.bir.lowering") ?: System.getenv("KOTLIN_BIR_LOWERING")
+    private val log: File? = System.getenv("KOTLIN_BIR_LOWERING_LOG")?.let(::File)
     private val isSupportedConfiguration =
         irContext.evaluatorData == null && irContext.config.whenGenerationScheme != JvmWhenGenerationScheme.INDY
     private val isRoundTrip = mode == "roundtrip"
@@ -87,23 +95,37 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     }
 
     init {
+        check(mode != "fail") { "BIR lowering is set to fail" }
+        log?.appendText("compilation enabled=$isEnabled supported=$isSupportedConfiguration\n")
         check(!isEnabled || isRoundTrip || phases.map { it.replaces } == BirJvmFilePhaseRun.phaseNames.toList().dropLast(inactiveIrPhases.size)) {
             "The BIR lowerings do not match the replaced run of IR lowerings"
         }
     }
+
+    private var maxBytesAllocatedByConversion = 0L
 
     fun lower(irFile: IrFile): Boolean {
         if (!isEnabled) return false
         val previous = BirSession.current
         BirSession.current = session
         try {
+            val allocatedBefore = if (LoweringProfiler.enabled) LoweringProfiler.allocatedBytes() else 0L
             val file = try {
                 LoweringProfiler.measure("<bir convert in>") { session.convert(irFile) }
             } catch (e: BirUnsupportedElementException) {
                 session.dispose()
                 LoweringProfiler.count("bir unsupported files", 1)
                 LoweringProfiler.count("bir unsupported: " + e.message, 1)
+                log?.appendText("fallback ${e.message}\n")
                 return false
+            }
+            if (LoweringProfiler.enabled) {
+                // An upper bound of the size of the BIR tree of the largest file; the counter is the maximum over the files.
+                val allocated = LoweringProfiler.allocatedBytes() - allocatedBefore
+                if (allocated > maxBytesAllocatedByConversion) {
+                    LoweringProfiler.count("bir max bytes allocated converting one file", allocated - maxBytesAllocatedByConversion)
+                    maxBytesAllocatedByConversion = allocated
+                }
             }
             LoweringProfiler.measure("<bir index build>") { session.buildIndex() }
             for (phase in phases) {

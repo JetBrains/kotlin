@@ -390,23 +390,44 @@ class BirChildList<E : BirElement?>(private val owner: BirElementBase) : Abstrac
  * A list of values that are not elements, such as type arguments. It tells its owner about every change.
  */
 class BirDataList<T>(private val owner: BirElementBase) : AbstractMutableList<T>() {
-    private val values = ArrayList<T>(0)
+    private var values: Array<Any?> = EMPTY
+    private var count = 0
 
-    override val size: Int get() = values.size
-    override fun get(index: Int): T = values[index]
+    override val size: Int get() = count
+
+    @Suppress("UNCHECKED_CAST")
+    override fun get(index: Int): T {
+        if (index >= count) throw IndexOutOfBoundsException("Index $index, size $count")
+        return values[index] as T
+    }
 
     override fun set(index: Int, element: T): T {
+        val old = get(index)
+        values[index] = element
         owner.changed()
-        return values.set(index, element)
+        return old
     }
 
     override fun add(index: Int, element: T) {
+        if (index > count) throw IndexOutOfBoundsException("Index $index, size $count")
+        if (count == values.size) values = values.copyOf(if (count == 0) 2 else count * 2)
+        System.arraycopy(values, index, values, index + 1, count - index)
+        values[index] = element
+        count++
+        modCount++
         owner.changed()
-        values.add(index, element)
     }
 
     override fun removeAt(index: Int): T {
+        val old = get(index)
+        System.arraycopy(values, index + 1, values, index, count - index - 1)
+        values[--count] = null
+        modCount++
         owner.changed()
-        return values.removeAt(index)
+        return old
+    }
+
+    companion object {
+        private val EMPTY = arrayOfNulls<Any>(0)
     }
 }

@@ -157,6 +157,54 @@ class BirSession(
         root = null
     }
 
+    /**
+     * Visits the elements that match [key] at the moment of the call in the order of the tree: [enter] is called for an element
+     * before the matching elements inside it, [exit] after them. If [enter] returns false, the elements inside are not visited
+     * and [exit] is not called. Elements that are no longer in the tree when their turn comes are not visited.
+     * The callbacks may change the tree as long as the visited elements stay inside the elements entered before them.
+     */
+    fun <E : BirElement> traverseInTreeOrder(key: BirIndexKey<E>, enter: (E) -> Boolean, exit: (E) -> Unit) {
+        val all = snapshotInTreeOrder(key)
+        val root = root as BirElementBase
+        val stack = ArrayList<BirElementBase>()
+        val skipped = ArrayList<BirElementBase>()
+        val marks = BirElementBase.QUERY_TARGET or BirElementBase.QUERY_ANCESTOR
+        for (element in all) {
+            element as BirElementBase
+            // The nearest element that is being visited or was skipped, if any.
+            var ancestor = element.treeParent
+            var top: BirElementBase = element
+            while (ancestor != null && ancestor.flags and marks == 0) {
+                top = ancestor
+                ancestor = ancestor.treeParent
+            }
+            if (ancestor == null && top !== root) continue
+            if (ancestor != null && ancestor.flags and BirElementBase.QUERY_ANCESTOR != 0) continue
+            while (stack.isNotEmpty() && stack.last() !== ancestor) {
+                val finished = stack.removeLast()
+                finished.flags = finished.flags and BirElementBase.QUERY_TARGET.inv()
+                @Suppress("UNCHECKED_CAST")
+                exit(finished as E)
+            }
+            if (enter(element)) {
+                element.flags = element.flags or BirElementBase.QUERY_TARGET
+                stack.add(element)
+            } else {
+                element.flags = element.flags or BirElementBase.QUERY_ANCESTOR
+                skipped.add(element)
+            }
+        }
+        while (stack.isNotEmpty()) {
+            val finished = stack.removeLast()
+            finished.flags = finished.flags and BirElementBase.QUERY_TARGET.inv()
+            @Suppress("UNCHECKED_CAST")
+            exit(finished as E)
+        }
+        for (element in skipped) {
+            element.flags = element.flags and BirElementBase.QUERY_ANCESTOR.inv()
+        }
+    }
+
     internal fun register(element: BirElementBase) {
         registrar.visitElement(element)
     }
@@ -316,10 +364,13 @@ class BirSession(
     fun irOf(element: BirElement): IrElement = bir2Ir.irView(element as BirElementBase)
 
     companion object {
+        private val currentSession = ThreadLocal<BirSession?>()
+
         /**
-         * The session of the file being lowered. Lowering on BIR is single-threaded.
+         * The session of the file being lowered by the current thread.
          */
-        @JvmField
-        var current: BirSession? = null
+        var current: BirSession?
+            get() = currentSession.get()
+            set(value) = currentSession.set(value)
     }
 }
