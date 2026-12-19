@@ -26,7 +26,8 @@ value class Feet(override val amount: Int) : Measured {
     constructor(a: Int, b: Int) : this(a + b) {
         if (a == 0) return
         val local = { amount + b }
-        check(local() >= b)
+        fun inConstructor(n: Name, f: Feet?): Int = n.text.length + a + (f?.amount ?: 0)
+        check(local() >= b && inConstructor(Name("c"), null) >= 0)
     }
 
     init {
@@ -36,7 +37,8 @@ value class Feet(override val amount: Int) : Measured {
     init {
         val doubled = amount * 2
         fun check(v: Int): Boolean = v >= amount * 2
-        require(check(doubled))
+        fun inInit(n: Name, m: Maybe): Int = n.text.length + amount + (m.text?.length ?: 0)
+        require(check(doubled) && inInit(Name("i"), Maybe(null)) >= 0)
     }
 
     val inches: Int get() = amount * 12
@@ -218,6 +220,17 @@ value class ExposedValue(val value: Int) {
 fun exposedTopLevel(a: Feet, b: Name = Name("x")): Feet = Feet(a.amount + b.text.length)
 
 @JvmExposeBoxed
+fun exposedWithDeclarations(
+    a: Feet,
+    transform: (Feet) -> Feet = { it.scaled(2) },
+    other: Any = object {
+        val kept = Name("kept")
+        override fun toString(): String = kept.text + listOf(a).map { it.amount }
+    },
+    c: Feet = transform(a),
+): Feet = transform(a).plus(c, factor = other.toString().length)
+
+@JvmExposeBoxed
 fun exposedUnsigned(vararg values: UInt): UInt = values.sum()
 
 fun topLevelValues(f: Feet, n: Name?, b: Boxed<Int>, o: Outer): String = "$f$n$b$o"
@@ -307,7 +320,7 @@ fun useValueClasses(plain: Plain): String {
             Plain.create() + Plain.static(feet) + FeetTaker().take(feet) + FeetTaker().takeFeet(feet) + FeetTaker().give() +
             FeetTaker().giveAny() + Sized.LARGE.grown(feet) + Sized.SMALL.label + Registry.register(Name("n")) +
             Exposed(feet).exposedMember(feet) + Exposed(feet).exposedRenamed(Name("e")) + Exposed.exposedStatic(feet) +
-            ExposedValue("ev").add(ExposedValue.make()).doubled + exposedTopLevel(feet) + exposedUnsigned(1u, 2u) +
+            ExposedValue("ev").add(ExposedValue.make()).doubled + exposedTopLevel(feet) + exposedWithDeclarations(feet) + exposedUnsigned(1u, 2u) +
             topLevelValues(feet, null, Boxed(1), Outer(feet)) + feet.doubled + globalFeet + equalities(feet, feet, null, feet, feet, Name("n"), null, Boxed("x"), Outer(feet), 1u, null) +
             lambdasAndReferences(feet, listOf(feet)) + generics(feet, feet, Boxed(feet), ListBox(listOf("a"))) + whenAndTry(feet, Name("")) +
             feet.inlined<String>("s") { it.toString() } + plain.inlineTake(feet) { it.scaled(3) } + Identifier(1u).mix(2u, 3u) +
