@@ -35,14 +35,23 @@ private class BirRunDefinition(
 )
 
 /**
- * A lowering in the middle of the phase list that is converted to BIR and back on its own.
+ * The lowerings in the middle of the phase list each of which is converted to BIR and back on its own, in the order of the phase list.
  */
-private val defaultArgumentStubsRun = BirRunDefinition(
-    listOf(::BirDefaultArgumentStubGenerator),
-    listOf("JvmDefaultArgumentStubGenerator"),
-    emptyList(),
-    "<bir island ",
-    usesBackReferences = false,
+private val islandRuns = listOf(
+    BirRunDefinition(
+        listOf(::BirLocalDeclarationsLowering),
+        listOf("JvmLocalDeclarationsLowering"),
+        emptyList(),
+        "<bir island JvmLocalDeclarationsLowering ",
+        usesBackReferences = false,
+    ),
+    BirRunDefinition(
+        listOf(::BirDefaultArgumentStubGenerator),
+        listOf("JvmDefaultArgumentStubGenerator"),
+        emptyList(),
+        "<bir island ",
+        usesBackReferences = false,
+    ),
 )
 
 /**
@@ -95,7 +104,8 @@ private val tailRun = BirRunDefinition(
  * `kotlin.bir.index=false` and `kotlin.bir.backrefs=false` switch off the element index and the back references;
  * queries then walk the tree. `kotlin.bir.reuse=false` makes the conversion back write every element
  * instead of only the changed ones. `kotlin.bir.islands=false` leaves the lowerings that are converted on their own to IR,
- * and `kotlin.bir.from=N` leaves the first N lowerings of the run at the end of the phase list to IR.
+ * and `kotlin.bir.islands=A+B` leaves all of them but the lowerings `A` and `B` to IR.
+ * `kotlin.bir.from=N` leaves the first N lowerings of the run at the end of the phase list to IR, and `kotlin.bir.tail=false` all of them.
  *
  * The environment variable `KOTLIN_BIR_LOWERING` is used when the property is not set, which is how the mode reaches
  * the JVMs of tests; `KOTLIN_BIR_LOWERING=fail` makes every compilation fail, to check that it does reach them.
@@ -119,12 +129,17 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     private val isEnabled = (mode == "true" || isRoundTrip) && isSupportedConfiguration
 
     val runs: List<BirRun> = buildList {
-        if (System.getProperty("kotlin.bir.islands") != "false") {
-            add(BirRun(irContext, defaultArgumentStubsRun, firstPhase = 0, isEnabled, isRoundTrip, measuresHeap = false, log))
+        val islands = System.getProperty("kotlin.bir.islands")
+        for (island in islandRuns) {
+            if (islands == null || island.names.single() in islands.split('+')) {
+                add(BirRun(irContext, island, firstPhase = 0, isEnabled, isRoundTrip, measuresHeap = false, log))
+            }
         }
-        // The number of lowerings at the start of the run that are left to IR, to measure shorter runs.
-        val firstPhase = System.getProperty("kotlin.bir.from")?.toInt() ?: 0
-        add(BirRun(irContext, tailRun, firstPhase, isEnabled, isRoundTrip, System.getProperty("kotlin.bir.heap") == "true", log))
+        if (System.getProperty("kotlin.bir.tail") != "false") {
+            // The number of lowerings at the start of the run that are left to IR, to measure shorter runs.
+            val firstPhase = System.getProperty("kotlin.bir.from")?.toInt() ?: 0
+            add(BirRun(irContext, tailRun, firstPhase, isEnabled, isRoundTrip, System.getProperty("kotlin.bir.heap") == "true", log))
+        }
     }
 
     val phaseNames: List<Set<String>> = runs.map { it.phaseNames }
