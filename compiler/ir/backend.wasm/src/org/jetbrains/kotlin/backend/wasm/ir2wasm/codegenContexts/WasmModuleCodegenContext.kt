@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.isNullableNothing
 import org.jetbrains.kotlin.wasm.ir.WasmType
 
 class WasmModuleMetadataCache(private val backendContext: WasmBackendContext) {
@@ -62,6 +63,15 @@ class WasmModuleTypeTransformer(
 
     fun transformResultType(irType: IrType): WasmType? {
         return with(typeTransformer) { irType.toWasmResultType() }
+    }
+
+    // Whether a result of this type is a `ref null` to the struct of its runtime class.
+    fun isRuntimeClassRefResultType(irType: IrType): Boolean = with(typeTransformer) {
+        irType.hasWasmResultType() &&
+                !irType.isNullableNothing() &&
+                !isExternalType(irType) &&
+                !isBuiltInWasmRefType(irType) &&
+                backendContext.inlineClassesUtils.getInlinedClass(irType) == null // also excludes primitives
     }
 
     fun transformBlockResultType(irType: IrType): WasmType? {
