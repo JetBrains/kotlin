@@ -2,6 +2,18 @@
 
 A Java Agent for instrumenting tests, mainly used for undeclared inputs checking (see `test-inputs-check`).
 
+## Test inputs check
+
+You can disable test inputs check in your `local.properties`:
+```
+test.instrumenter.inputs.check.enabled=false
+```
+
+or by passing a project property:
+```
+./gradlew test -Ptest.instrumenter.inputs.check.enabled=false
+```
+
 ## Debugging
 
 If you want to see debug logs and stack traces from the JVM, add this line to your `local.properties`:
