@@ -318,7 +318,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     private val IrValueParameter.isUnsignedVararg: Boolean
         get() = varargElementType != null && type.isUnsignedArray()
 
-    private val IrFunction.hasUnsignedVararg: Boolean
+    internal val IrFunction.hasUnsignedVararg: Boolean
         get() = parameters.any { it.isUnsignedVararg }
 
     // Should be called right after the exposed declaration copied its signature from the original one.
@@ -380,7 +380,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         }
 
     // The other - of ordinary classes
-    private fun createOrdinaryClassExposedConstructor(constructor: IrConstructor, boxedVararg: Boolean): IrConstructor =
+    internal fun createOrdinaryClassExposedConstructor(constructor: IrConstructor, boxedVararg: Boolean): IrConstructor =
         constructor.parentAsClass.factory.buildConstructor {
             updateFrom(constructor)
             isPrimary = false
@@ -540,7 +540,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             return leftOperandClass.canUseSpecializedEqMethod
         }
 
-    private val IrClass.canUseSpecializedEqMethod: Boolean
+    internal val IrClass.canUseSpecializedEqMethod: Boolean
         get() {
             if (!isInlineClass) return false
             // Before version 1.4, we cannot rely on the Result.equals-impl0 method
@@ -721,7 +721,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         }
     }
 
-    private fun IrStatementsBuilder<*>.irUnderlyingValueFromConstructorImpl(
+    internal fun IrStatementsBuilder<*>.irUnderlyingValueFromConstructorImpl(
         constructorImpl: IrSimpleFunction,
         primaryConstructor: IrConstructor,
         configureCall: IrFunctionAccessExpression.() -> Unit,
@@ -749,24 +749,26 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             }
 
         for ([constructor, replacement] in exposedSecondaryConstructors) {
-            addExposedForJavaSecondaryConstructor(constructor, primaryConstructor, replacement)
+            declarations += buildExposedForJavaSecondaryConstructor(constructor, primaryConstructor, replacement, boxedVararg = false)
             if (constructor.hasUnsignedVararg) {
-                addExposedForJavaSecondaryConstructor(constructor, primaryConstructor, replacement, boxedVararg = true)
+                declarations += buildExposedForJavaSecondaryConstructor(constructor, primaryConstructor, replacement, boxedVararg = true)
             }
         }
     }
 
-    private fun IrClass.addExposedForJavaSecondaryConstructor(
+    internal fun IrClass.buildExposedForJavaSecondaryConstructor(
         constructor: IrConstructor,
         primaryConstructor: IrConstructor,
         constructorImpl: IrSimpleFunction,
-        boxedVararg: Boolean = false,
-    ) {
-        addConstructor {
+        boxedVararg: Boolean,
+    ): IrConstructor {
+        val valueClass = this
+        return factory.buildConstructor {
             updateFrom(constructor)
             isPrimary = false
             origin = JvmLoweredDeclarationOrigin.EXPOSED_INLINE_CLASS_CONSTRUCTOR
         }.apply {
+            parent = valueClass
             copyFunctionSignatureFrom(constructor)
             adjustUnsignedVarargParameter(boxedVararg)
             // Don't create a default argument stub for the exposed constructor
@@ -796,7 +798,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             }
         }
 
-    private val IrClass.hasNonExposedPrimaryConstructorWithMarker: Boolean
+    internal val IrClass.hasNonExposedPrimaryConstructorWithMarker: Boolean
         get() = primaryConstructor?.parameters?.lastOrNull()?.origin == INLINE_CLASS_CONSTRUCTOR_SYNTHETIC_PARAMETER
 
     private fun buildBoxFunction(valueClass: IrClass) {
@@ -831,12 +833,18 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         val function = context.inlineClassReplacements.getSpecializedEqualsMethod(valueClass, context.irBuiltIns)
         // Return if we have already built specialized equals as static replacement of typed equals
         if (function.body != null) return
+        function.body = buildSpecializedEqualsBody(valueClass, function)
+
+        valueClass.declarations += function
+    }
+
+    internal fun buildSpecializedEqualsBody(valueClass: IrClass, function: IrSimpleFunction): IrExpressionBody {
         val [left, right] = function.parameters
         val type = left.type.unboxInlineClass()
 
         val untypedEquals = valueClass.functions.single { it.isEquals() }
 
-        function.body = context.createIrBuilder(valueClass.symbol).run {
+        return context.createIrBuilder(valueClass.symbol).run {
             val context = this@JvmInlineClassLowering.context
             val underlyingType = getInlineClassUnderlyingType(valueClass)
             irExprBody(
@@ -865,8 +873,6 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                 }
             )
         }
-
-        valueClass.declarations += function
     }
 
     // The strict fields of a Valhalla value class are assigned before super(), where no branch may follow an assignment, since ASM doesn't
@@ -993,7 +999,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     }
 
     // Returns true if not just an annotation exists, but if it is also applicable to the constructor
-    private fun IrConstructor.shouldBeExposed(): Boolean =
+    internal fun IrConstructor.shouldBeExposed(): Boolean =
         shouldBeExposedByAnnotationOrFlag(context) &&
                 parameters.any { it.type.isInlineClassType() } &&
                 !constructedClass.isInlineClass
@@ -1009,7 +1015,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         return listOf(replacement)
     }
 
-    private fun IrFunction.hashSuffix(): String? = InlineClassAbi.hashSuffix(
+    internal fun IrFunction.hashSuffix(): String? = InlineClassAbi.hashSuffix(
         this,
         mangleReturnTypes = true,
         useOldMangleRules = context.config.useOldManglingSchemeForFunctionsWithInlineClassesInSignatures
@@ -1059,7 +1065,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     // One accepts `java/lang/Object`, while the other - `kotlin/Result`.
     //
     // However, when Result is nullable, they both accept `kotlin/Result`, leading to a clash.
-    private fun IrSimpleFunction.acceptsNullableResultWithoutRenaming(): Boolean {
+    internal fun IrSimpleFunction.acceptsNullableResultWithoutRenaming(): Boolean {
         if (parameters.none { it.type.isKotlinResult(nullable = true) }) return false
         // Not-null `Result` does not lead to clash - see comment above.
         if (hasMangledParameters() || parameters.any { it.type.isKotlinResult(nullable = false) }) return false
@@ -1107,7 +1113,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         else
             super.visitAnonymousInitializerNew(declaration)
 
-    private fun createBridgeFunction(function: IrSimpleFunction, replacement: IrSimpleFunction, boxedVararg: Boolean): IrSimpleFunction {
+    internal fun createBridgeFunction(function: IrSimpleFunction, replacement: IrSimpleFunction, boxedVararg: Boolean): IrSimpleFunction {
         val mangledName = when {
             function.isValueClassTypedEquals -> InlineClassAbi.mangledNameFor(
                 function,
