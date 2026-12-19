@@ -35,6 +35,10 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
     @JvmField
     protected var shellOnly = false
 
+    /** Whether the body of a function and the default values of its parameters are left out, see [convertSignature]. */
+    @JvmField
+    protected var signatureOnly = false
+
     private var persistentStub = false
     private var currentFile: IrFile? = null
     private val pendingShells = ArrayList<IrElement>()
@@ -113,6 +117,28 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
         } finally {
             stubMode = savedStubMode
             shellOnly = savedShellOnly
+        }
+    }
+
+    /**
+     * The BIR function for an IR function that code which builds IR created for this file, without its body and without the default
+     * values of its parameters: they may be the IR elements of another function, which the caller moves on BIR.
+     * A function that has a BIR element already, or that is not in this file, is treated as by [elementRef].
+     */
+    fun convertSignature(ir: IrFunction): BirElementBase {
+        twinOf(ir)?.let { return it }
+        if (ownership(ir) != Ownership.OWNED) return elementRef(ir)
+        val savedStubMode = stubMode
+        val savedShellOnly = shellOnly
+        stubMode = false
+        shellOnly = false
+        signatureOnly = true
+        try {
+            return ir.accept(this, null)
+        } finally {
+            stubMode = savedStubMode
+            shellOnly = savedShellOnly
+            signatureOnly = false
         }
     }
 
@@ -195,15 +221,18 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
         val savedStubMode = stubMode
         val savedShellOnly = shellOnly
         val savedPersistent = persistentStub
+        val savedSignatureOnly = signatureOnly
         stubMode = true
         shellOnly = false
         persistentStub = persistent
+        signatureOnly = false
         try {
             return ir.accept(this, null)
         } finally {
             stubMode = savedStubMode
             shellOnly = savedShellOnly
             persistentStub = savedPersistent
+            signatureOnly = savedSignatureOnly
         }
     }
 
@@ -217,7 +246,9 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
         val savedPersistent = persistentStub
         stubMode = true
         shellOnly = false
+        val savedSignatureOnly = signatureOnly
         persistentStub = owner.flags and BirElementBase.PERSISTENT != 0
+        signatureOnly = false
         try {
             for (declaration in (source as IrDeclarationContainer).declarations) {
                 list.addRaw(declaration.accept(this, null))
@@ -226,6 +257,7 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
             stubMode = savedStubMode
             shellOnly = savedShellOnly
             persistentStub = savedPersistent
+            signatureOnly = savedSignatureOnly
         }
     }
 

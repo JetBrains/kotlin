@@ -268,19 +268,44 @@ class BirSession(
      * The callbacks may change the tree as long as the visited elements stay inside the elements entered before them.
      */
     fun <E : BirElement> traverseInTreeOrder(key: BirIndexKey<E>, enter: (E) -> Boolean, exit: (E) -> Unit) {
-        val all = snapshotInTreeOrder(key)
-        val root = root as BirElementBase
+        traverseInTreeOrder(snapshotInTreeOrder(key), root as BirElementBase, enter, exit)
+    }
+
+    /**
+     * Visits the elements of the subtree of [subtreeRoot] that match [key] the way [traverseInTreeOrder] visits those of the tree.
+     * The subtree need not be in the tree, and it may be inside an element that another such visit is in or has skipped.
+     */
+    fun <E : BirElement> traverseSubtreeInTreeOrder(key: BirIndexKey<E>, subtreeRoot: BirElement, enter: (E) -> Boolean, exit: (E) -> Unit) {
+        @Suppress("UNCHECKED_CAST")
+        val predicate = key.predicate as ((BirElementBase) -> Boolean)?
+        val all = ArrayList<E>()
+        val collector = object : BirVisitor() {
+            override fun visitElement(element: BirElementBase) {
+                @Suppress("UNCHECKED_CAST")
+                if (key.matchesClass(element) && (predicate == null || predicate(element))) all.add(element as E)
+                element.acceptChildren(this)
+            }
+        }
+        collector.visitElement(subtreeRoot as BirElementBase)
+        traverseInTreeOrder(all, subtreeRoot, enter, exit)
+    }
+
+    private fun <E : BirElement> traverseInTreeOrder(all: List<E>, root: BirElementBase, enter: (E) -> Boolean, exit: (E) -> Unit) {
         val stack = ArrayList<BirElementBase>()
         val skipped = ArrayList<BirElementBase>()
         val marks = BirElementBase.QUERY_TARGET or BirElementBase.QUERY_ANCESTOR
         for (element in all) {
             element as BirElementBase
-            // The nearest element that is being visited or was skipped, if any.
-            var ancestor = element.treeParent
+            // The nearest element inside the root that is being visited or was skipped, if any.
+            var ancestor: BirElementBase? = null
             var top: BirElementBase = element
-            while (ancestor != null && ancestor.flags and marks == 0) {
-                top = ancestor
-                ancestor = ancestor.treeParent
+            while (top !== root) {
+                val parent = top.treeParent ?: break
+                if (parent.flags and marks != 0) {
+                    ancestor = parent
+                    break
+                }
+                top = parent
             }
             if (ancestor == null && top !== root) continue
             if (ancestor != null && ancestor.flags and BirElementBase.QUERY_ANCESTOR != 0) continue
@@ -487,6 +512,11 @@ class BirSession(
      * The BIR subtree for an IR subtree that is not in the IR tree, see [Ir2BirConverterBase.convertFragment].
      */
     fun importIr(ir: IrElement): BirElementBase = ir2Bir.convertFragment(ir)
+
+    /**
+     * The BIR function for an IR function created for this file by code that builds IR, see [Ir2BirConverterBase.convertSignature].
+     */
+    fun importSignature(ir: org.jetbrains.kotlin.ir.declarations.IrFunction): BirElementBase = ir2Bir.convertSignature(ir)
 
     companion object {
         private val currentSession = ThreadLocal<BirSession?>()

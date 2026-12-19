@@ -30,7 +30,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.isCrossinline = ir.isCrossinline
         b.isNoinline = ir.isNoinline
         b.isHidden = ir.isHidden
-        b._defaultValue = ir.defaultValue?.let { b.adopt(it.accept(this, null)) } as BirExpressionBody?
+        if (!signatureOnly) b._defaultValue = ir.defaultValue?.let { b.adopt(it.accept(this, null)) } as BirExpressionBody?
         finish(b)
         return b
     }
@@ -126,7 +126,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.returnType = ir.returnType
         if (ir.parameters.isNotEmpty()) { b._parameters.reserve(ir.parameters.size); for (c in ir.parameters) b._parameters.addRaw(c.accept(this, null)) }
         b.isPrimary = ir.isPrimary
-        if (!stubMode) b._body = ir.body?.let { b.adopt(it.accept(this, null)) } as BirBody?
+        if (!stubMode && !signatureOnly) b._body = ir.body?.let { b.adopt(it.accept(this, null)) } as BirBody?
         finish(b)
         return b
     }
@@ -251,7 +251,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.isInfix = ir.isInfix
         b.correspondingPropertySymbol = ir.correspondingPropertySymbol?.let { ref(it) } as BirPropertySymbol?
         b.companionExtensionClass = ir.companionExtensionClass?.let { ref(it) } as BirClassSymbol?
-        if (!stubMode) b._body = ir.body?.let { b.adopt(it.accept(this, null)) } as BirBody?
+        if (!stubMode && !signatureOnly) b._body = ir.body?.let { b.adopt(it.accept(this, null)) } as BirBody?
         finish(b)
         return b
     }

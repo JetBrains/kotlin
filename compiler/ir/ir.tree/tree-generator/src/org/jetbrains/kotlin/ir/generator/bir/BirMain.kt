@@ -296,8 +296,12 @@ private class BirGenerator(private val model: Model<Element>) {
             }
             val children = fields.filter { it.kind(element) == FieldKind.Child || it.kind(element) == FieldKind.ChildList }
             if (children.isNotEmpty()) {
+                // The children are visited in the order of the IR element, which is not the order of the fields for every element.
+                // The IR function visits its children in an order of its own, which is the order of the fields here.
+                val visitOrder = element.walkableChildren.map { it.name }
+                val visited = if (element.isFunction()) children else children.sortedBy { visitOrder.indexOf(it.name) }
                 appendLine("    override fun acceptChildren(visitor: BirVisitor) {")
-                for (field in children) {
+                for (field in visited) {
                     if (field.kind(element) == FieldKind.Child) {
                         appendLine("        _${field.name}?.let { visitor.visitElement(it as BirElementBase) }")
                     } else {
@@ -376,6 +380,10 @@ private class BirGenerator(private val model: Model<Element>) {
                                 (name == "initializer" && element == IrTree.field) ||
                                 (name == "initializerExpression" && element == IrTree.enumEntry)
                         when {
+                            name == "body" && element.isFunction() ->
+                                appendLine("        if (!stubMode && !signatureOnly) b._$name = $convert")
+                            name == "defaultValue" && element == IrTree.valueParameter ->
+                                appendLine("        if (!signatureOnly) b._$name = $convert")
                             isSkippedInStub -> appendLine("        if (!stubMode) b._$name = $convert")
                             name == "body" && element == IrTree.anonymousInitializer ->
                                 appendLine("        b._$name = if (stubMode) b.adopt(BirBlockBodyImpl()) as $bare else $convert")

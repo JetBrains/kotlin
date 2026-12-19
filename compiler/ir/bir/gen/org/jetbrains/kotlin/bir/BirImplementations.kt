@@ -1540,8 +1540,8 @@ class BirDoWhileLoopImpl : BirDoWhileLoop() {
         get() = _body
         set(value) { val old = _body; _body = value; childReplaced(old, value) }
     override fun acceptChildren(visitor: BirVisitor) {
-        _condition?.let { visitor.visitElement(it as BirElementBase) }
         _body?.let { visitor.visitElement(it as BirElementBase) }
+        _condition?.let { visitor.visitElement(it as BirElementBase) }
     }
     override fun replaceChild(old: BirElementBase, new: BirElementBase?): Boolean {
         if (_condition === old) { condition = new as BirExpression; return true }
