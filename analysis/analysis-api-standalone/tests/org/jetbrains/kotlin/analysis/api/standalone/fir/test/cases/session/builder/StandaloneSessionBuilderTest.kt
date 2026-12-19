@@ -901,6 +901,54 @@ class StandaloneSessionBuilderTest : AbstractStandaloneTest() {
         assertEquals(CommonPlatforms.defaultCommonPlatform, contextModule.targetPlatform)
     }
 
+    /**
+     * The session of a not-under-content-root module should be created for the module's platform. `kotlin.Cloneable` is provided only by
+     * the JVM (and metadata) built-ins, so a file outside the content roots shouldn't see it on JS.
+     */
+    @Test
+    fun testNotUnderContentRootSessionPlatform_js() {
+        val outsideFile = buildSessionAndFindFileOutsideContentRoots(JsPlatforms.defaultJsPlatform)
+        analyze(outsideFile) {
+            Assertions.assertNull(findClass(StandardClassIds.Cloneable))
+        }
+    }
+
+    @Test
+    fun testNotUnderContentRootSessionPlatform_jvm() {
+        val outsideFile = buildSessionAndFindFileOutsideContentRoots(JvmPlatforms.defaultJvmPlatform)
+        analyze(outsideFile) {
+            Assertions.assertNotNull(findClass(StandardClassIds.Cloneable))
+        }
+    }
+
+    private fun buildSessionAndFindFileOutsideContentRoots(platform: TargetPlatform): KtFile {
+        val root = "notUnderContentRoot"
+
+        val session = buildStandaloneAnalysisAPISession(disposable) {
+            buildKtModuleProvider {
+                this.platform = platform
+                addModule(
+                    buildKtSourceModule {
+                        addSourceRoot(testDataPath(root).resolve("src"))
+                        this.platform = platform
+                        moduleName = "main"
+                    }
+                )
+            }
+        }
+
+        val outsidePath = testDataPath(root).resolve("outside").resolve("outside.kt").toAbsolutePath()
+        val outsideVirtualFile = session.coreApplicationEnvironment.localFileSystem.findFileByPath(outsidePath.toString())
+            ?: error("Cannot find a virtual file for $outsidePath")
+        val outsideFile = PsiManager.getInstance(session.project).findFile(outsideVirtualFile) as KtFile
+
+        val outsideModule = KotlinProjectStructureProvider.getModule(session.project, outsideFile, useSiteModule = null)
+        requireIsInstance<KaNotUnderContentRootModule>(outsideModule)
+        assertEquals(platform, outsideModule.targetPlatform)
+
+        return outsideFile
+    }
+
     @Test
     fun testConflictYetSpecificSourceRoot_java() {
         val root = "conflict"
