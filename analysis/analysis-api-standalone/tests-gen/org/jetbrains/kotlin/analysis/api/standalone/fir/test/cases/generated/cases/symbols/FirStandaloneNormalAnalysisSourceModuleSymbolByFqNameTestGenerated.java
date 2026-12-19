@@ -98,6 +98,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSymbolByFqNameTestGenerated 
   }
 
   @Test
+  @TestMetadata("delegatedPropertyFromJsLibrary.kt")
+  public void testDelegatedPropertyFromJsLibrary() {
+    run("delegatedPropertyFromJsLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("enumEntry.kt")
   public void testEnumEntry() {
     run("enumEntry.kt");
