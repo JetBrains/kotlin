@@ -65,7 +65,7 @@ open class LowLevelFirAnalyzerFacade(
 
 class AnalysisApiFirDiagnosticCollectorService(testServices: TestServices) : FirDiagnosticCollectorService(testServices) {
     override fun computeDiagnostics(info: FirOutputArtifact): DiagnosticsMap {
-        val result = listMultiMapOf<FirFile, DiagnosticWithKmpCompilationMode>()
+        val result = listMultiMapOf<FirFile?, DiagnosticWithKmpCompilationMode>()
         for (part in info.partsForDependsOnModules) {
             val facade = part.firAnalyzerFacade
             require(facade is LowLevelFirAnalyzerFacade)

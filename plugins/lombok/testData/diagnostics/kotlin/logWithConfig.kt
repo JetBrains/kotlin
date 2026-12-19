@@ -23,7 +23,7 @@ class LogWhenNonConflictingExtensionAndContextualProperty {
     val LogWhenNonConflictingExtensionAndContextualProperty.<!EXTENSION_SHADOWED_BY_MEMBER!>log<!>: Int get() = 1
 
     context(p: LogWhenNonConflictingExtensionAndContextualProperty)
-    val log: LogWhenNonConflictingExtensionAndContextualProperty get() = p
+    <!CONTEXTUAL_OVERLOAD_SHADOWED!>val log: LogWhenNonConflictingExtensionAndContextualProperty<!> get() = p
 }
 
 // A companion object is not a target whatever `lombok.log.fieldIsStatic` says. With `false` the annotation used to
