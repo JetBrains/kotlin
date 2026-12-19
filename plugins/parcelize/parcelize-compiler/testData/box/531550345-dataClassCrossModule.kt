@@ -21,16 +21,16 @@ import android.os.Parcel
 import android.os.Parcelable
 
 @Parcelize
-class DataWrapper @OptIn(Experimental::class) constructor(val data: @DataClass Data) : Parcelable
+class DataWrapper(val data: @DataClass Data) : Parcelable
 
 @Parcelize
-class NullableWrapper @OptIn(Experimental::class) constructor(val data: @DataClass NullableData) : Parcelable
+class NullableWrapper(val data: @DataClass NullableData) : Parcelable
 
 @Parcelize
-class DefaultWrapper @OptIn(Experimental::class) constructor(val data: @DataClass DefaultData) : Parcelable
+class DefaultWrapper(val data: @DataClass DefaultData) : Parcelable
 
 @Parcelize
-class NestedWrapper @OptIn(Experimental::class) constructor(val data: @DataClass NestedData) : Parcelable
+class NestedWrapper(val data: @DataClass NestedData) : Parcelable
 
 fun box() = parcelTest { parcel ->
     val vData = DataWrapper(Data(42, ""))

@@ -1,7 +1,6 @@
 // RUN_PIPELINE_TILL: CODEGEN
 // WITH_STDLIB
 // https://issuetracker.google.com/590731116
-@file:OptIn(kotlinx.parcelize.Experimental::class)
 @file:Suppress("PARCELABLE_TYPE_NOT_SUPPORTED", "PARCELABLE_TYPE_CONTAINS_NOT_SUPPORTED")
 
 package test
