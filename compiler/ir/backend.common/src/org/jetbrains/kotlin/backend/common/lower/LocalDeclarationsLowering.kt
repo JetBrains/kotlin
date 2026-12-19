@@ -129,6 +129,13 @@ open class LocalDeclarationsLowering(
         runOnFilePostfix(irFile)
     }
 
+    /**
+     * An experiment: with the system property `kotlin.ir.lowering.localDeclarations.skipBodies` set to `true`, a body without
+     * local declarations is left alone even if a declaration of another body was transformed before.
+     */
+    private val skipsBodiesWithoutLocalDeclarations: Boolean =
+        System.getProperty("kotlin.ir.lowering.localDeclarations.skipBodies") == "true"
+
     companion object {
         val DECLARATION_ORIGIN_FIELD_FOR_CAPTURED_VALUE =
             IrDeclarationOriginImpl("FIELD_FOR_CAPTURED_VALUE", isSynthetic = true)
@@ -161,18 +168,93 @@ open class LocalDeclarationsLowering(
         ).lowerLocalDeclarations()
     }
 
+    /**
+     * The name that the local function [declaration] gets when it is lifted.
+     */
+    fun nameOfLiftedFunction(declaration: IrSimpleFunction): Name = declaration.inventedNameForLocalFunction ?: declaration.name
+
     open fun getReplacementSymbolForCaptured(container: IrDeclaration, symbol: IrValueSymbol): IrValueSymbol = symbol
 
-    protected open fun processLocalClass(declaration: IrClass, inPublicInlineScope: Boolean) {}
+    open fun processLocalClass(declaration: IrClass, inPublicInlineScope: Boolean) {}
 
     /**
      * The name that a captured [declaration] is based on, in the field of a local class
      * or in the parameter of a lifted local function. [container] is the local class or the local function before the lifting.
      */
-    protected open fun capturedValueBaseName(declaration: IrValueDeclaration, container: IrDeclaration): Name = declaration.name
+    open fun capturedValueBaseName(declaration: IrValueDeclaration, container: IrDeclaration): Name = declaration.name
 
     protected open fun IrClass.getConstructorsThatCouldCaptureParamsWithoutFieldCreating(): Iterable<IrConstructor> =
         listOfNotNull(primaryConstructor)
+
+    /**
+     * The name of the field or of the parameter for the captured [declaration] that is not in [usedNames], which it is added to.
+     */
+    fun suggestNameForCapturedValue(
+        declaration: IrValueDeclaration,
+        usedNames: MutableSet<String>,
+        isExplicitLocalFunction: Boolean = false,
+        baseName: Name = declaration.name,
+    ): Name {
+        if (declaration is IrValueParameter) {
+            if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.DispatchReceiver) {
+                return findFirstUnusedName("this\$0", usedNames) {
+                    "this\$$it"
+                }
+            } else if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.ExtensionReceiver) {
+                val parentNameSuffix = declaration.parentNameSuffixForExtensionReceiver
+                return findFirstUnusedName("\$this_$parentNameSuffix", usedNames) {
+                    "\$this_$parentNameSuffix\$$it"
+                }
+            } else if (declaration.isCapturedReceiver()) {
+                val baseName = declaration.name.asString().removePrefix(CAPTURED_RECEIVER_PREFIX)
+                return findFirstUnusedName("\$this_$baseName", usedNames) {
+                    "\$this_$baseName\$$it"
+                }
+            }
+        }
+
+        val base = if (baseName.isSpecial) {
+            baseName.asStringStripSpecialMarkers()
+        } else {
+            baseName.asString()
+        }
+
+        return if (isExplicitLocalFunction && declaration is IrVariable) {
+            findFirstUnusedName(base, usedNames) {
+                "$base$$it"
+            }
+        } else {
+            findFirstUnusedName(base.synthesizedString, usedNames) {
+                "$base$$it".synthesizedString
+            }
+        }
+    }
+
+    private inline fun findFirstUnusedName(initialName: String, usedNames: MutableSet<String>, nextName: (Int) -> String): Name {
+        var chosen = initialName
+        var suffix = 0
+        while (!usedNames.add(chosen))
+            chosen = nextName(++suffix)
+        return Name.identifier(chosen)
+    }
+
+    private val CAPTURED_RECEIVER_PREFIX = "\$this\$"
+
+    private fun IrValueParameter.isCapturedReceiver(): Boolean =
+        name.asString().startsWith(CAPTURED_RECEIVER_PREFIX)
+
+    private val IrValueParameter.parentNameSuffixForExtensionReceiver: String
+        get() {
+            val parentFun = parent as? IrSimpleFunction
+                ?: throw AssertionError("Extension receiver parent is not a simple function: ${parent.render()}")
+            val correspondingProperty = parentFun.correspondingPropertySymbol?.owner
+            return when {
+                correspondingProperty != null ->
+                    correspondingProperty.name.asStringStripSpecialMarkers()
+                else ->
+                    parentFun.name.asStringStripSpecialMarkers()
+            }
+        }
 
     abstract class LocalContext {
         val capturedTypeParameterToTypeParameter: MutableMap<IrTypeParameter, IrTypeParameter> = mutableMapOf()
@@ -320,7 +402,7 @@ open class LocalDeclarationsLowering(
 
         fun lowerLocalDeclarations() {
             collectLocalDeclarations()
-            if (localFunctions.isEmpty() && localClasses.isEmpty() && transformedDeclarations.isEmpty()) return
+            if (localFunctions.isEmpty() && localClasses.isEmpty() && (skipsBodiesWithoutLocalDeclarations || transformedDeclarations.isEmpty())) return
 
             collectClosureForLocalDeclarations()
 
@@ -817,7 +899,7 @@ open class LocalDeclarationsLowering(
 
             val newDeclaration = context.irFactory.buildFun {
                 updateFrom(oldDeclaration)
-                name = oldDeclaration.inventedNameForLocalFunction ?: oldDeclaration.name
+                name = nameOfLiftedFunction(oldDeclaration)
                 visibility = visibilityPolicy.forSimpleFunction(oldDeclaration)
                 modality = Modality.FINAL
             }
@@ -1026,73 +1108,6 @@ open class LocalDeclarationsLowering(
                 error("$current != $value")
             }
         }
-
-        private fun suggestNameForCapturedValue(
-            declaration: IrValueDeclaration,
-            usedNames: MutableSet<String>,
-            isExplicitLocalFunction: Boolean = false,
-            baseName: Name = declaration.name,
-        ): Name {
-            if (declaration is IrValueParameter) {
-                if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.DispatchReceiver) {
-                    return findFirstUnusedName("this\$0", usedNames) {
-                        "this\$$it"
-                    }
-                } else if (declaration.name.asString() == "<this>" && declaration.kind == IrParameterKind.ExtensionReceiver) {
-                    val parentNameSuffix = declaration.parentNameSuffixForExtensionReceiver
-                    return findFirstUnusedName("\$this_$parentNameSuffix", usedNames) {
-                        "\$this_$parentNameSuffix\$$it"
-                    }
-                } else if (declaration.isCapturedReceiver()) {
-                    val baseName = declaration.name.asString().removePrefix(CAPTURED_RECEIVER_PREFIX)
-                    return findFirstUnusedName("\$this_$baseName", usedNames) {
-                        "\$this_$baseName\$$it"
-                    }
-                }
-            }
-
-            val base = if (baseName.isSpecial) {
-                baseName.asStringStripSpecialMarkers()
-            } else {
-                baseName.asString()
-            }
-
-            return if (isExplicitLocalFunction && declaration is IrVariable) {
-                findFirstUnusedName(base, usedNames) {
-                    "$base$$it"
-                }
-            } else {
-                findFirstUnusedName(base.synthesizedString, usedNames) {
-                    "$base$$it".synthesizedString
-                }
-            }
-        }
-
-        private inline fun findFirstUnusedName(initialName: String, usedNames: MutableSet<String>, nextName: (Int) -> String): Name {
-            var chosen = initialName
-            var suffix = 0
-            while (!usedNames.add(chosen))
-                chosen = nextName(++suffix)
-            return Name.identifier(chosen)
-        }
-
-        private val CAPTURED_RECEIVER_PREFIX = "\$this\$"
-
-        private fun IrValueParameter.isCapturedReceiver(): Boolean =
-            name.asString().startsWith(CAPTURED_RECEIVER_PREFIX)
-
-        private val IrValueParameter.parentNameSuffixForExtensionReceiver: String
-            get() {
-                val parentFun = parent as? IrSimpleFunction
-                    ?: throw AssertionError("Extension receiver parent is not a simple function: ${parent.render()}")
-                val correspondingProperty = parentFun.correspondingPropertySymbol?.owner
-                return when {
-                    correspondingProperty != null ->
-                        correspondingProperty.name.asStringStripSpecialMarkers()
-                    else ->
-                        parentFun.name.asStringStripSpecialMarkers()
-                }
-            }
 
         private inline fun setClosures(block: (IrDeclaration) -> Closure) {
             localFunctions.forEach { [declaration, context] ->
