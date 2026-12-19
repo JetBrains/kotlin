@@ -25,14 +25,20 @@ public final class Foo /* test.Foo*/ extends kotlin.RichError {
 }
 
 public final class UnionConstructor /* test.UnionConstructor*/ {
-  public  UnionConstructor(@org.jetbrains.annotations.NotNull() java.lang.Object);//  .ctor(java.lang.Object)
+  private  UnionConstructor(java.lang.Object);//  .ctor(java.lang.Object)
 
   public  UnionConstructor(int);//  .ctor(int)
 }
 
 public final class UnionTypes /* test.UnionTypes*/ {
   @org.jetbrains.annotations.NotNull()
-  public final java.lang.Object returnType();//  returnType()
+  public final java.lang.Object returnType-Ihqns2Q();//  returnType-Ihqns2Q()
+
+  private final void bound-impl(java.lang.Object);//  bound-impl(java.lang.Object)
+
+  private final void boundWithInterface-impl(java.lang.Object);//  boundWithInterface-impl(java.lang.Object)
+
+  private final void classAndUnionBound-impl(java.lang.Object);//  classAndUnionBound-impl(java.lang.Object)
 
   public  UnionTypes();//  .ctor()
 
@@ -42,19 +48,13 @@ public final class UnionTypes /* test.UnionTypes*/ {
 
   public final <T extends java.lang.Comparable<? super T>> void classAndUnionBound(@org.jetbrains.annotations.NotNull() T);// <T extends java.lang.Comparable<? super T>>  classAndUnionBound(T)
 
-  public final <T> void bound(@org.jetbrains.annotations.NotNull() T);// <T>  bound(T)
-
-  public final <T> void boundWithInterface(@org.jetbrains.annotations.NotNull() T);// <T>  boundWithInterface(T)
-
-  public final <T> void classAndUnionBound(@org.jetbrains.annotations.NotNull() T);// <T>  classAndUnionBound(T)
-
-  public final void aliasParameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  aliasParameter(java.lang.Object)
-
   public final void aliasParameter(int);//  aliasParameter(int)
 
-  public final void parameter(@org.jetbrains.annotations.NotNull() java.lang.Object);//  parameter(java.lang.Object)
+  public final void aliasParameter-FjYo42Q(@org.jetbrains.annotations.NotNull() java.lang.Object);//  aliasParameter-FjYo42Q(java.lang.Object)
 
   public final void parameter(int);//  parameter(int)
+
+  public final void parameter-CRrTtCE(@org.jetbrains.annotations.NotNull() java.lang.Object);//  parameter-CRrTtCE(java.lang.Object)
 }
 
 public final class UnionTypesKt /* test.UnionTypesKt*/ {

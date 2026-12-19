@@ -25,5 +25,5 @@ public final class UnionTypesAmbiguousOverloads /* test.UnionTypesAmbiguousOverl
 
   public  UnionTypesAmbiguousOverloads();//  .ctor()
 
-  public final int returnType(@org.jetbrains.annotations.NotNull() java.lang.Object);//  returnType(java.lang.Object)
+  public final int returnType-CRrTtCE(@org.jetbrains.annotations.NotNull() java.lang.Object);//  returnType-CRrTtCE(java.lang.Object)
 }
