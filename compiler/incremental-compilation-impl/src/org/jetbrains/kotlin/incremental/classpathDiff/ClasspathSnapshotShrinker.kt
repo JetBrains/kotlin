@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.incremental.ClasspathChanges
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.IncrementalRun.NoChanges
 import org.jetbrains.kotlin.incremental.ClasspathChanges.ClasspathSnapshotEnabled.IncrementalRun.ToBeComputedByIncrementalCompiler
 import org.jetbrains.kotlin.incremental.LookupStorage
-import org.jetbrains.kotlin.incremental.LookupSymbol
 import org.jetbrains.kotlin.incremental.classpathDiff.BreadthFirstSearch.findReachableNodes
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathSnapshotShrinker.shrinkClasses
 import org.jetbrains.kotlin.incremental.snapshots.LazyClasspathSnapshot
@@ -20,7 +19,6 @@ import org.jetbrains.kotlin.incremental.storage.ListExternalizer
 import org.jetbrains.kotlin.incremental.storage.LookupSymbolKey
 import org.jetbrains.kotlin.incremental.storage.saveToFile
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 
 internal object ClasspathSnapshotShrinker {
@@ -48,13 +46,14 @@ internal object ClasspathSnapshotShrinker {
     fun shrinkClasses(
         allClasses: List<AccessibleClassSnapshot>,
         lookupSymbols: Collection<LookupSymbolKey>,
-        metrics: MetricsReporter = MetricsReporter()
+        metrics: MetricsReporter = MetricsReporter(),
     ): List<AccessibleClassSnapshot> {
-        val referencedClasses = metrics.findReferencedClasses {
-            findReferencedClasses(allClasses, lookupSymbols)
+        val [allClassesIndex, referencedClassIds] = metrics.findReferencedClasses {
+            val allClassesIndex = ClasspathShrinkIndex(allClasses)
+            allClassesIndex to findReferencedClasses(allClassesIndex, lookupSymbols)
         }
         return metrics.findTransitivelyReferencedClasses {
-            findTransitivelyReferencedClasses(allClasses, referencedClasses)
+            findTransitivelyReferencedClasses(allClassesIndex, referencedClassIds)
         }
     }
 
@@ -64,61 +63,82 @@ internal object ClasspathSnapshotShrinker {
      * Note: It's okay to over-approximate the result.
      */
     private fun findReferencedClasses(
-        allClasses: List<AccessibleClassSnapshot>,
-        lookupSymbolKeys: Collection<LookupSymbolKey>
-    ): List<AccessibleClassSnapshot> {
-        // Use LookupSymbolSet for efficiency
-        val lookupSymbols =
-            LookupSymbolSet(lookupSymbolKeys.asSequence().map { LookupSymbol(name = it.name, scope = it.scope) }.asIterable())
+        allClasses: ClasspathShrinkIndex,
+        lookupSymbols: Collection<LookupSymbolKey>
+    ): Set<ClassId> {
+        // kotlin.collections -> [listOf, mapOf]
+        // org.gradle.api.prodivider -> [Provider, Property]
+        // org.gradle.api.prodivider.Provider -> [map]
+        val scopeToLookupNames = HashMap<String, MutableSet<String>>()
+        lookupSymbols.forEach {
+            scopeToLookupNames.getOrPut(it.scope) { HashSet() }.add(it.name)
+        }
 
-        val referencedClasses = allClasses.filter { clazz ->
-            when (clazz) {
-                is RegularKotlinClassSnapshot, is JavaClassSnapshot -> {
-                    ClassSymbol(clazz.classId).toLookupSymbol() in lookupSymbols
-                            || lookupSymbols.getLookupNamesInScope(clazz.classId.asSingleFqName()).isNotEmpty()
-                }
-                is PackageFacadeKotlinClassSnapshot, is MultifileClassKotlinClassSnapshot -> {
-                    val lookupNamesInScope = lookupSymbols.getLookupNamesInScope(clazz.classId.packageFqName)
-                    if (lookupNamesInScope.isEmpty()) return@filter false
-                    val packageMemberNames = when (clazz) {
-                        is PackageFacadeKotlinClassSnapshot -> clazz.packageMemberNames
-                        else -> (clazz as MultifileClassKotlinClassSnapshot).constantNames
-                    }
-                    packageMemberNames.any { it in lookupNamesInScope }
-                }
-                is PackageInfoClassSnapshot -> {
-                    // Anything looked up in the package may be affected by its package-level annotations.
-                    // Additionally, PackageInfoImpact retains it transitively whenever a class of the package is retained.
-                    lookupSymbols.getLookupNamesInScope(clazz.classId.packageFqName).isNotEmpty()
-                }
-                is ModuleInfoClassSnapshot -> {
-                    // Anything looked up in a package of the module may be affected by its descriptor (e.g., a dropped `exports`).
-                    // Additionally, ModuleInfoImpact retains it transitively whenever a class of the module is retained.
-                    clazz.packages.any { lookupSymbols.getLookupNamesInScope(it).isNotEmpty() }
+        val referencedClassIds = mutableSetOf<ClassId>()
+        for ([scope, lookupNamesInScope] in scopeToLookupNames) {
+            // A class is referenced if one of its members was looked up
+            allClasses.forEachCandidate(scope) { clazz ->
+                if (clazz.isLookedUpByName() && clazz.classId.asSingleFqName().asString() == scope) {
+                    referencedClassIds.add(clazz.classId)
                 }
             }
+            // ... or if the class itself was looked up
+            for (lookupName in lookupNamesInScope) {
+                allClasses.forEachCandidate(if (scope.isEmpty()) lookupName else "$scope.$lookupName") { clazz ->
+                    if (clazz.isLookedUpByName()) {
+                        val fqName = clazz.classId.asSingleFqName()
+                        if (fqName.shortName().asString() == lookupName && fqName.parent().asString() == scope) {
+                            referencedClassIds.add(clazz.classId)
+                        }
+                    }
+                }
+            }
+            allClasses.forEachPackageLevelClass(scope) { clazz ->
+                val isReferenced = when (clazz) {
+                    is PackageFacadeKotlinClassSnapshot -> clazz.packageMemberNames.any { it in lookupNamesInScope }
+                    is MultifileClassKotlinClassSnapshot -> clazz.constantNames.any { it in lookupNamesInScope }
+                    is PackageInfoClassSnapshot -> {
+                        // Anything looked up in the package may be affected by its package-level annotations.
+                        // Additionally, PackageInfoImpact retains it transitively whenever a class of the package is retained.
+                        true
+                    }
+                    is RegularKotlinClassSnapshot, is JavaClassSnapshot, is ModuleInfoClassSnapshot -> {
+                        error("Unexpected class at the package level: ${clazz.classId}")
+                    }
+                }
+                if (isReferenced) {
+                    referencedClassIds.add(clazz.classId)
+                }
+            }
+            // Anything looked up in a package of the module may be affected by its descriptor (e.g., a dropped `exports`).
+            // Additionally, ModuleInfoImpact retains it transitively whenever a class of the module is retained.
+            allClasses.forEachModuleInfoOfPackage(scope) { moduleInfo ->
+                referencedClassIds.add(moduleInfo.classId)
+            }
         }
-        return referencedClasses
+        return referencedClassIds
     }
+
+    private fun AccessibleClassSnapshot.isLookedUpByName(): Boolean = this is RegularKotlinClassSnapshot || this is JavaClassSnapshot
 
     /**
      * Finds classes that are *transitively* referenced from the given classes. For example, if a subclass is referenced, its supertypes
      * will be transitively referenced.
      *
-     * The returned list is *inclusive* (it contains the given list + the transitively referenced ones).
+     * The returned list is *inclusive* (it contains the given classes + the transitively referenced ones), and it has the same order as
+     * the classes in [allClasses].
      */
     private fun findTransitivelyReferencedClasses(
-        allClasses: List<AccessibleClassSnapshot>,
-        referencedClasses: List<AccessibleClassSnapshot>
+        allClasses: ClasspathShrinkIndex,
+        referencedClassIds: Set<ClassId>
     ): List<AccessibleClassSnapshot> {
-        if (referencedClasses.isEmpty()) return emptyList()
+        if (referencedClassIds.isEmpty()) return emptyList()
 
-        val referencedClassIds = referencedClasses.map { it.classId }
         val impactingClassesResolver = AllImpacts.getReverseResolver(allClasses)
-        val transitivelyReferencedClassIds: Set<ClassId> = /* Must be a Set for the presence check below */
+        val transitivelyReferencedClassIds: Set<ClassId> =
             findReachableNodes(referencedClassIds, impactingClassesResolver::getImpactingClasses)
 
-        return allClasses.filter { it.classId in transitivelyReferencedClassIds }
+        return allClasses.getClassesWithIds(transitivelyReferencedClassIds)
     }
 
     /**
@@ -194,7 +214,6 @@ private sealed class ShrinkMode {
 
     class ChangedLookupsChangedClasspath(
         override val addedLookupSymbols: Set<LookupSymbolKey>,
-        val currentClasspathSnapshot: List<AccessibleClassSnapshot>,
         val shrunkCurrentClasspathAgainstPreviousLookups: List<AccessibleClassSnapshot>
     ) : ChangedLookups()
 
@@ -226,7 +245,7 @@ private fun chooseShrinkMode(
                 ShrinkMode.UnchangedLookupsChangedClasspath(currentSnapshot, shrunkSnapshotAgainstPreviousLookups)
             } else {
                 ShrinkMode.ChangedLookupsChangedClasspath(
-                    addedLookupSymbols, currentSnapshot, shrunkSnapshotAgainstPreviousLookups
+                    addedLookupSymbols, shrunkSnapshotAgainstPreviousLookups
                 )
             }
         }
