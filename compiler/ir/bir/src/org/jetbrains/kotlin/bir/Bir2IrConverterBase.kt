@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.copyAttributes
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrSymbolOwner
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
@@ -322,6 +323,21 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
             is BirFunctionReferenceImpl ->
                 IrFunctionReferenceImpl(start, end, b.type, symbolOf(b.symbol), 0, b.reflectionTarget?.let { symbolOf(it) }, b.origin)
             is BirInstanceInitializerCallImpl -> IrInstanceInitializerCallImpl(start, end, symbolOf(b.classSymbol), b.type)
+            is BirRichFunctionReferenceImpl -> IrRichFunctionReferenceImpl(
+                start, end, b.type, b.reflectionTargetSymbol?.let { symbolOf(it) }, symbolOf(b.overriddenFunctionSymbol),
+                writeElement(b._invokeFunction as BirElementBase) as IrSimpleFunction, b.origin,
+            )
+            is BirRichPropertyReferenceImpl -> IrRichPropertyReferenceImpl(
+                start, end, b.type, b.reflectionTargetSymbol?.let { symbolOf(it) },
+                writeElement(b._getterFunction as BirElementBase) as IrSimpleFunction,
+                b._setterFunction?.let { writeElement(it as BirElementBase) as IrSimpleFunction }, b.origin,
+            )
+            is BirFunctionExpressionImpl ->
+                IrFunctionExpressionImpl(start, end, b.type, writeElement(b._function as BirElementBase) as IrSimpleFunction, b.origin)
+            is BirPropertyReferenceImpl -> IrPropertyReferenceImpl(
+                start, end, b.type, symbolOf(b.symbol), 0, b.field?.let { symbolOf(it) }, b.getter?.let { symbolOf(it) },
+                b.setter?.let { symbolOf(it) }, b.origin,
+            )
             is BirErrorExpressionImpl -> IrErrorExpressionImpl(start, end, b.type, b.description)
             else -> error("Creating an IR element for ${b::class.java.simpleName} is not supported")
         }

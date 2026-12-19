@@ -40,10 +40,42 @@ abstract class BirDeepCopierBase(private val session: BirSession) {
     private val collector = object : BirVisitor() {
         override fun visitElement(element: BirElementBase) {
             if (element is BirSymbolOwner || element is BirLoop) {
-                copies[element] = newInstance(element)
-                if (element is BirClassifierSymbol) hasClassifierCopies = true
+                val copy = newInstance(element)
+                copies[element] = copy
+                if (element is BirClassifierSymbol) {
+                    hasClassifierCopies = true
+                    prefillClassifier(element, copy)
+                }
             }
             element.acceptChildren(this)
+        }
+    }
+
+    /**
+     * Gives the copy of a class or of a type parameter the properties that its IR element is created from: a type that refers
+     * to it may be copied before it, and such a type refers to the IR element.
+     */
+    private fun prefillClassifier(original: BirElementBase, copy: BirElementBase) {
+        copy.initOffsets(original.startOffset, original.endOffset)
+        when (original) {
+            is BirClassImpl -> {
+                copy as BirClassImpl
+                copy.origin = original.origin
+                copy.name = original.name
+                copy.visibility = original.visibility
+                copy.kind = original.kind
+                copy.modality = original.modality
+                copy.source = original.source
+            }
+            is BirTypeParameterImpl -> {
+                copy as BirTypeParameterImpl
+                copy.origin = original.origin
+                copy.name = original.name
+                copy.variance = original.variance
+                copy.index = original.index
+                copy.isReified = original.isReified
+            }
+            else -> {}
         }
     }
 
