@@ -118,11 +118,11 @@ import org.jetbrains.org.objectweb.asm.commons.Method
  * the JVM backend in a few corner cases.
  */
 @PhasePrerequisites(JvmInlineClassLowering::class, InheritedDefaultMethodsOnClassesLowering::class)
-internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPass {
-    private val useEnhancedBridges = context.config.languageVersionSettings.supportsFeature(LanguageFeature.JvmEnhancedBridges)
+internal open class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPass {
+    protected val useEnhancedBridges = context.config.languageVersionSettings.supportsFeature(LanguageFeature.JvmEnhancedBridges)
 
     // Represents a synthetic bridge to `overridden` with a precomputed signature
-    private class Bridge(
+    protected class Bridge(
         val overridden: IrSimpleFunction,
         val signature: Method,
         val isErroneous: Boolean,
@@ -156,10 +156,20 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             }
             if (remove != null) {
                 remove.parameters.last().let {
-                    it.type = it.type.makeNullable()
+                    it.changeType(it.type.makeNullable())
                 }
             }
         }
+    }
+
+    // The changes of the declarations are separate functions, so that they can be made on another tree.
+
+    protected open fun IrValueParameter.changeType(newType: IrType) {
+        type = newType
+    }
+
+    protected open fun IrClass.removeFunction(function: IrSimpleFunction) {
+        declarations.remove(function)
     }
 
     private class BridgeTarget(val function: IrSimpleFunction, val specialBridgeOrNull: SpecialBridge?)
@@ -260,7 +270,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
                         irFunction.isJvmAbstract(context.config.jvmDefaultMode) -> {
                             // If the method is abstract, then we simply generate a concrete abstract method
                             // to avoid generating a call to a method which does not exist in the current class.
-                            irClass.declarations.remove(irFunction)
+                            irClass.removeFunction(irFunction)
                             irClass.addAbstractMethodStub(irFunction)
                         }
 
@@ -285,7 +295,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
                                 // bridge is not needed.
                                 irFunction
                             } else {
-                                irClass.declarations.remove(irFunction)
+                                irClass.removeFunction(irFunction)
                                 irClass.addSpecialBridge(superBridge, targetFunction)
                             }
                         }
@@ -447,7 +457,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             .map { it.copy(isFinal = false, isSynthetic = true, methodInfo = null) }
     }
 
-    private fun IrClass.addAbstractMethodStub(irFunction: IrSimpleFunction) =
+    protected open fun IrClass.addAbstractMethodStub(irFunction: IrSimpleFunction): IrSimpleFunction =
         addFunction {
             updateFrom(irFunction)
             modality = Modality.ABSTRACT
@@ -465,7 +475,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             overriddenSymbols = irFunction.overriddenSymbols.toList()
         }
 
-    private fun IrClass.addBridge(bridge: Bridge, target: IrSimpleFunction): IrSimpleFunction =
+    protected open fun IrClass.addBridge(bridge: Bridge, target: IrSimpleFunction): IrSimpleFunction =
         addFunction {
             startOffset = this@addBridge.startOffset
             endOffset = this@addBridge.startOffset
@@ -518,7 +528,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             }
         }
 
-    private fun IrSimpleFunction.isThrowingStub(): Boolean {
+    protected open fun IrSimpleFunction.isThrowingStub(): Boolean {
         if (this.origin != IrDeclarationOrigin.IR_BUILTINS_STUB &&
             this.origin != IrDeclarationOrigin.BRIDGE &&
             this.origin != IrDeclarationOrigin.BRIDGE_SPECIAL
@@ -531,10 +541,10 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
         return irCall.symbol == context.symbols.throwUnsupportedOperationException
     }
 
-    private fun IrType.isTypeParameterWithPrimitiveUpperBound(): Boolean =
+    protected fun IrType.isTypeParameterWithPrimitiveUpperBound(): Boolean =
         isTypeParameter() && eraseTypeParameters().isPrimitiveType()
 
-    private fun IrClass.addSpecialBridge(specialBridge: SpecialBridge, target: IrSimpleFunction): IrSimpleFunction =
+    protected open fun IrClass.addSpecialBridge(specialBridge: SpecialBridge, target: IrSimpleFunction): IrSimpleFunction =
         addFunction {
             startOffset = this@addSpecialBridge.startOffset
             endOffset = this@addSpecialBridge.startOffset
@@ -569,7 +579,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
             }
         }
 
-    private fun IrSimpleFunction.rewriteSpecialMethodBody(
+    protected open fun IrSimpleFunction.rewriteSpecialMethodBody(
         ourSignature: Method,
         specialOverrideSignature: Method,
         specialOverrideInfo: SpecialMethodWithDefaultInfo
@@ -619,7 +629,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
         }
     }
 
-    private fun IrBuilderWithScope.parameterTypeCheck(parameter: IrValueParameter, type: IrType, defaultValue: IrExpression) =
+    protected fun IrBuilderWithScope.parameterTypeCheck(parameter: IrValueParameter, type: IrType, defaultValue: IrExpression) =
         irIfThen(context.irBuiltIns.unitType, irNot(irIs(irGet(parameter), type)), irReturn(defaultValue))
 
 
@@ -702,7 +712,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
         }
     }
 
-    private fun IrType.withFilteredAnnotationsFrom(source: IrType): IrType =
+    protected fun IrType.withFilteredAnnotationsFrom(source: IrType): IrType =
         removeAnnotations { !it.isKotlinSpecialTypeAnnotation() }
             .addAnnotations(
                 source.copyAnnotations { !it.isKotlinSpecialTypeAnnotation() && userIgnoredAnnotationsFilter(it) })
@@ -742,7 +752,7 @@ internal class BridgeLowering(val context: JvmBackendContext) : ClassLoweringPas
         defaultValue = if (defaultValue != null) createStubDefaultValue() else null,
     )
 
-    private fun IrBuilderWithScope.delegatingCall(
+    protected fun IrBuilderWithScope.delegatingCall(
         bridge: IrSimpleFunction,
         target: IrSimpleFunction,
         superQualifierSymbol: IrClassSymbol? = null

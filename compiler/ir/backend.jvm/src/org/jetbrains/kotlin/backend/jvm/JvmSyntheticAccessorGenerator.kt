@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.org.objectweb.asm.Opcodes
 
-class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
+open class JvmSyntheticAccessorGenerator(context: JvmBackendContext) :
     SyntheticAccessorGenerator<JvmBackendContext, List<ScopeWithIr>>(context) {
 
     companion object {

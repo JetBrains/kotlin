@@ -63,6 +63,21 @@ internal class SyntheticAccessorLowering(val context: JvmBackendContext) : FileL
             inlineScopeResolver: IrInlineScopeResolver,
             withSuper: Boolean, thisObjReference: IrClassSymbol?,
             fromOtherClassLoader: Boolean = false
+        ): Boolean =
+            isAccessible(context, withSuper, thisObjReference, fromOtherClassLoader) {
+                inlineScopeResolver.findContainer(currentScope!!.irElement)
+            }
+
+        /**
+         * [isAccessible] with the scope given by [findScopeClassOrPackage], which returns the class or the package fragment
+         * the access is done from after bytecode generation, or null if it is not known. It is called only if the answer
+         * depends on the scope.
+         */
+        inline fun IrSymbol.isAccessible(
+            context: JvmBackendContext,
+            withSuper: Boolean, thisObjReference: IrClassSymbol?,
+            fromOtherClassLoader: Boolean,
+            findScopeClassOrPackage: () -> IrDeclarationContainer?,
         ): Boolean {
             /// We assume that IR code that reaches us has been checked for correctness at the frontend.
             /// This function needs to single out those cases where Java accessibility rules differ from Kotlin's.
@@ -95,7 +110,7 @@ internal class SyntheticAccessorLowering(val context: JvmBackendContext) : FileL
             }
 
             val ownerClass = declaration.parent as? IrClass ?: return true // locals are always accessible
-            val scopeClassOrPackage = inlineScopeResolver.findContainer(currentScope!!.irElement) ?: return false
+            val scopeClassOrPackage = findScopeClassOrPackage() ?: return false
             val samePackage = ownerClass.getPackageFragment().packageFqName == scopeClassOrPackage.getPackageFragment()?.packageFqName
             return when {
                 // Prevent direct access to interface's PrivateFields from places other than PrivateFields or the interface itself
@@ -304,7 +319,7 @@ private class SyntheticAccessorTransformer(
     }
 }
 
-private fun IrField.resolveFieldFakeOverride(): IrField {
+internal fun IrField.resolveFieldFakeOverride(): IrField {
     val correspondingProperty = correspondingPropertySymbol?.owner
     if (correspondingProperty == null || !correspondingProperty.isFakeOverride)
         return this

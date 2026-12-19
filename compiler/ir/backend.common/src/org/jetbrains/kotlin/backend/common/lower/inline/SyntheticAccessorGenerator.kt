@@ -59,6 +59,47 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
         private var IrFunction.syntheticAccessors: MutableMap<AccessorKey, IrFunction>? by irAttribute(copyByDefault = false)
         private var IrField.getterSyntheticAccessors: MutableMap<AccessorKey, IrSimpleFunction>? by irAttribute(copyByDefault = false)
         private var IrField.setterSyntheticAccessors: MutableMap<AccessorKey, IrSimpleFunction>? by irAttribute(copyByDefault = false)
+
+        /**
+         * The accessor of [function] in [parent] kept by the generators of all files, created by [create] if there is none.
+         */
+        fun getOrPutFunctionAccessor(
+            function: IrFunction,
+            parent: IrDeclarationParent,
+            superQualifierSymbol: IrClassSymbol?,
+            create: () -> IrFunction,
+        ): IrFunction {
+            val functionMap = function.syntheticAccessors ?: hashMapOf<AccessorKey, IrFunction>().also { function.syntheticAccessors = it }
+            return functionMap.getOrPut(AccessorKey(parent, superQualifierSymbol), create)
+        }
+
+        /**
+         * The getter accessor of [field] in [parent] kept by the generators of all files, created by [create] if there is none.
+         */
+        fun getOrPutGetterAccessor(
+            field: IrField,
+            parent: IrDeclarationParent,
+            superQualifierSymbol: IrClassSymbol?,
+            create: () -> IrSimpleFunction,
+        ): IrSimpleFunction {
+            val getterMap =
+                field.getterSyntheticAccessors ?: hashMapOf<AccessorKey, IrSimpleFunction>().also { field.getterSyntheticAccessors = it }
+            return getterMap.getOrPut(AccessorKey(parent, superQualifierSymbol), create)
+        }
+
+        /**
+         * The setter accessor of [field] in [parent] kept by the generators of all files, created by [create] if there is none.
+         */
+        fun getOrPutSetterAccessor(
+            field: IrField,
+            parent: IrDeclarationParent,
+            superQualifierSymbol: IrClassSymbol?,
+            create: () -> IrSimpleFunction,
+        ): IrSimpleFunction {
+            val setterMap =
+                field.setterSyntheticAccessors ?: hashMapOf<AccessorKey, IrSimpleFunction>().also { field.setterSyntheticAccessors = it }
+            return setterMap.getOrPut(AccessorKey(parent, superQualifierSymbol), create)
+        }
     }
 
     fun getSyntheticFunctionAccessor(expression: IrFunctionAccessExpression, scopeInfo: ScopeInfo): IrFunction {

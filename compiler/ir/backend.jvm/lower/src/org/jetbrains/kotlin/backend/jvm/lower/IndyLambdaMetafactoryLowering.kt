@@ -494,7 +494,7 @@ class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : Fil
         /**
          * @see java.lang.invoke.LambdaMetafactory.metafactory
          */
-        private val jdkMetafactoryHandle =
+        internal val jdkMetafactoryHandle =
             Handle(
                 Opcodes.H_INVOKESTATIC,
                 "java/lang/invoke/LambdaMetafactory",
@@ -513,7 +513,7 @@ class IndyLambdaMetafactoryLowering(val backendContext: JvmBackendContext) : Fil
         /**
          * @see java.lang.invoke.LambdaMetafactory.altMetafactory
          */
-        private val jdkAltMetafactoryHandle =
+        internal val jdkAltMetafactoryHandle =
             Handle(
                 Opcodes.H_INVOKESTATIC,
                 "java/lang/invoke/LambdaMetafactory",
