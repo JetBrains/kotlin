@@ -59,11 +59,12 @@ object LoopbackNetworkInterface {
     }
 
     // base socket factories by default don't implement equals properly (see e.g. http://stackoverflow.com/questions/21555710/rmi-and-jmx-socket-factories)
-    // so implementing it in derived classes using the fact that they are singletons
+    // so implementing it in derived classes by class: the factories have no state, and a deserialized copy, such as the one in a stub
+    // received from the other process, must be equal to the local instance for RMI to reuse the endpoint (KT-92698)
 
     class ServerLoopbackSocketFactory : RMIServerSocketFactory, Serializable {
-        override fun equals(other: Any?): Boolean = other === this || super.equals(other)
-        override fun hashCode(): Int = super.hashCode()
+        override fun equals(other: Any?): Boolean = other != null && other.javaClass == javaClass
+        override fun hashCode(): Int = javaClass.hashCode()
 
         @Throws(IOException::class)
         override fun createServerSocket(port: Int): ServerSocket =
@@ -71,8 +72,8 @@ object LoopbackNetworkInterface {
     }
 
     abstract class AbstractClientLoopbackSocketFactory<SocketType> : Serializable {
-        override fun equals(other: Any?): Boolean = other === this || super.equals(other)
-        override fun hashCode(): Int = super.hashCode()
+        override fun equals(other: Any?): Boolean = other != null && other.javaClass == javaClass
+        override fun hashCode(): Int = javaClass.hashCode()
 
         abstract protected fun socketCreate(host: String, port: Int): SocketType
 
