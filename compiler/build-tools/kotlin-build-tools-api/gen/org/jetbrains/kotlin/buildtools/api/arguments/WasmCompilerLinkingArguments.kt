@@ -157,7 +157,7 @@ public interface WasmCompilerLinkingArguments : WasmCompilerArguments,
     @JvmField
     @ExperimentalCompilerArgument
     public val X_WASM_ENABLE_TAIL_CALLS: WasmCompilerLinkingArgument<Boolean> =
-        WasmCompilerLinkingArgument("X_WASM_ENABLE_TAIL_CALLS", KotlinReleaseVersion(2, 4, 20))
+        WasmCompilerLinkingArgument("X_WASM_ENABLE_TAIL_CALLS", KotlinReleaseVersion(2, 5, 0))
 
     /**
      * Compile modules in multi-module closed-world mode using module passed in `-include` argument as main module

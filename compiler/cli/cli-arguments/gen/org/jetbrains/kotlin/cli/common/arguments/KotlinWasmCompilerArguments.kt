@@ -5,7 +5,7 @@
 package org.jetbrains.kotlin.cli.common.arguments
 
 // This file was generated automatically. See generator in :compiler:cli:cli-arguments-generator
-// Please declare arguments in compiler/arguments/src/org/jetbrains/kotlin/arguments/description/KotlinWasmCompilerArguments.kt
+// Please declare arguments in compiler/arguments/src/org/jetbrains/kotlin/arguments/description/WasmCompilerArguments.kt
 // DO NOT MODIFY IT MANUALLY.
 
 class KotlinWasmCompilerArguments : CommonJsAndWasmCompilerArguments() {
