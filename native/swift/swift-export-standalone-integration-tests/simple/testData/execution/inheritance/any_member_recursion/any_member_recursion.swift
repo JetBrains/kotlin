@@ -17,8 +17,9 @@ func swiftSubclassInheritsAnyMembersFromKotlin() throws {
     #expect(!rendered.isEmpty)
     #expect(rendered == String(describing: value))
 
-    // kotlin.Any.hashCode() is the identity hash, and `-hash` bridges the same slot.
-    #expect(Swift.Int(callHashCode(value: value)) == value.hash)
+    // kotlin.Any.hashCode() is the identity hash, and `-hash` bridges the same slot. The 32-bit Int is
+    // zero-extended to the NSUInteger-wide `-hash`, like every Kotlin hash code exported to Obj-C.
+    #expect(Swift.Int(Swift.UInt32(bitPattern: callHashCode(value: value))) == value.hash)
 
     // kotlin.Any.equals() is reference equality. Distinct receivers are the interesting case:
     // -[KotlinBase isEqual:] short-circuits on identity before reaching Kotlin.
@@ -39,7 +40,7 @@ func swiftSubclassOverridingKotlinMemberKeepsAnyMembers() throws {
     let value = SwiftGreeter()
     #expect(callGreet(greeter: value) == "swift-greeting")
     #expect(callToString(value: value) == String(describing: value))
-    #expect(Swift.Int(callHashCode(value: value)) == value.hash)
+    #expect(Swift.Int(Swift.UInt32(bitPattern: callHashCode(value: value))) == value.hash)
     #expect(!callEquals(lhs: value, rhs: SwiftGreeter()))
 }
 
@@ -53,7 +54,7 @@ func twoLevelSwiftHierarchyInheritsAnyMembers() throws {
 
     let value = SecondLevel()
     #expect(callToString(value: value) == String(describing: value))
-    #expect(Swift.Int(callHashCode(value: value)) == value.hash)
+    #expect(Swift.Int(Swift.UInt32(bitPattern: callHashCode(value: value))) == value.hash)
     #expect(!callEquals(lhs: value, rhs: FirstLevel()))
 }
 
@@ -100,7 +101,7 @@ func swiftSubclassCallingSuperOfNativeAnyMembers() throws {
 
     // kotlin.Any.toString() calls hashCode() virtually, so the rendering above also went through
     // `super.hash`.
-    #expect(Swift.Int(callHashCode(value: value)) == value.hash)
+    #expect(Swift.Int(Swift.UInt32(bitPattern: callHashCode(value: value))) == value.hash)
 
     // `super.isEqual:` reaches kotlin.Any's reference equality.
     #expect(value.isEqual(value))
@@ -139,4 +140,34 @@ func wideSwiftHashIsFoldedIntoKotlinInt() throws {
 
     #expect(value.hash == (1 << 32) | 7)
     #expect(callHashCode(value: value) == 7 ^ 1)
+}
+
+// kotlin.Any's identity hash is negative only when bit 31 of the object address is set, so the checks above see a
+// negative hash code in some runs and not in others. A fixed negative hashCode() pins down both directions: Kotlin
+// zero-extends its Int to the NSUInteger-wide `-hash`, and the value folds back into the same Int.
+@Test
+func negativeKotlinHashCodeRoundTrips() throws {
+    class Inheriting: NegativeHash {}
+    class CallingSuper: NegativeHash {
+        override var hash: Swift.Int { super.hash }
+    }
+
+    let zeroExtended = Swift.Int(Swift.UInt32(bitPattern: -11))
+    #expect(NegativeHash().hash == zeroExtended)
+    #expect(Inheriting().hash == zeroExtended)
+    #expect(CallingSuper().hash == zeroExtended)
+
+    #expect(callHashCode(value: NegativeHash()) == -11)
+    #expect(callHashCode(value: Inheriting()) == -11)
+    #expect(callHashCode(value: CallingSuper()) == -11)
+}
+
+// A `-hash` authored in Swift comes back to Kotlin as the same Int only if it is zero-extended the way Kotlin does it.
+@Test
+func zeroExtendedSwiftHashRoundTrips() throws {
+    class ZeroExtended: Some {
+        override var hash: Swift.Int { Swift.Int(Swift.UInt32(bitPattern: -11)) }
+    }
+
+    #expect(callHashCode(value: ZeroExtended()) == -11)
 }

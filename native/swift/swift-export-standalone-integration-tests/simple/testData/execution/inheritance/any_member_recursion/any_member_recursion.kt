@@ -20,3 +20,8 @@ fun callToString(value: Any): String = value.toString()
 fun callHashCode(value: Any): Int = value.hashCode()
 fun callEquals(lhs: Any, rhs: Any): Boolean = lhs == rhs
 fun callGreet(greeter: Greeter): String = greeter.greet()
+
+// A negative hash code makes the conversion between the 32-bit Int and the NSUInteger-wide `-hash` observable.
+open class NegativeHash {
+    override fun hashCode(): Int = -11
+}
