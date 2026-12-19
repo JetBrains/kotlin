@@ -13,6 +13,7 @@ package kotlin.time
 import kotlin.internal.ReadObjectParameterType
 import kotlin.internal.throwReadObjectNotSupported
 import kotlin.math.absoluteValue
+import kotlin.native.ObjCExportIgnoreNameCollision
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -316,6 +317,7 @@ public class Instant internal constructor(
          * @sample samples.time.Instants.fromEpochSeconds
          * @sample samples.time.Instants.fromEpochSecondsProperties
          */
+        @ObjCExportIgnoreNameCollision
         public fun fromEpochSeconds(epochSeconds: Long, nanosecondAdjustment: Long = 0): Instant {
             val seconds = safeAddOrElse(epochSeconds, nanosecondAdjustment.floorDiv(NANOS_PER_SECOND.toLong())) {
                 return if (epochSeconds > 0) MAX else MIN
@@ -352,6 +354,7 @@ public class Instant internal constructor(
          * @sample samples.time.Instants.fromEpochSeconds
          * @sample samples.time.Instants.fromEpochSecondsProperties
          */
+        @ObjCExportIgnoreNameCollision
         public fun fromEpochSeconds(epochSeconds: Long, nanosecondAdjustment: Int): Instant =
             fromEpochSeconds(epochSeconds, nanosecondAdjustment.toLong())
 
