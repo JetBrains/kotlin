@@ -168,12 +168,30 @@ static inline id alloc(id (^block)()) {
     return nil;
 }
 
+@protocol ObjCReferenceDepth
+@property(atomic) int estimatedDepth;
+@end
+
+// Limit recursive ARC destruction. This estimate can become stale when descendants change.
+static bool tryStoreStrong(id<ObjCReferenceDepth> owner, id value) {
+    if (![value respondsToSelector:@selector(estimatedDepth)]) return true;
+    int childDepth = ((id<ObjCReferenceDepth>)value).estimatedDepth;
+    if (childDepth >= 256) return false;
+    // Concurrent updates may lose a larger estimate, which is acceptable for this heuristic.
+    if (owner.estimatedDepth <= childDepth) owner.estimatedDepth = childDepth + 1;
+    return true;
+}
+
+@interface Class3 () <ObjCReferenceDepth>
+@end
+
 @implementation Class3
+@synthesize estimatedDepth;
 
 - (instancetype)initWithF0:(id)f0 f1:(id)f1 {
     self = [super init];
     if (self) {
-        self.f0 = f0;
+        if (tryStoreStrong(self, f0)) self.f0 = f0;
         self.f1 = f1;
     }
     return self;
@@ -189,8 +207,8 @@ static inline id alloc(id (^block)()) {
 
 - (void)storeObjCField:(int32_t)index value:(id)value {
     switch(index % 2) {
-        case 0: self.f0 = value;
-        case 1: self.f1 = value;
+        case 0: if (tryStoreStrong(self, value)) self.f0 = value; return;
+        case 1: self.f1 = value; return;
     }
 }
 
