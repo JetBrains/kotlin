@@ -47,6 +47,12 @@ public class ContextCollectorSourceTestGenerated extends AbstractContextCollecto
   }
 
   @Test
+  @TestMetadata("catchParameterDefaultValue.kt")
+  public void testCatchParameterDefaultValue() {
+    run("catchParameterDefaultValue.kt");
+  }
+
+  @Test
   @TestMetadata("catchParameterInCatchBlock.kt")
   public void testCatchParameterInCatchBlock() {
     run("catchParameterInCatchBlock.kt");

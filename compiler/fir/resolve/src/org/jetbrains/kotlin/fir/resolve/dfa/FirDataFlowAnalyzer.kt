@@ -1547,6 +1547,8 @@ abstract class FirDataFlowAnalyzer(
             // Create and remember local variable even if it isn't initialized yet.
             val variable = flow.getLocal(property.symbol, create = true) ?: return@mergeIncomingFlow
             val initializer = property.initializer ?: return@mergeIncomingFlow
+            // The caught exception supplies the parameter's value even when an invalid default is present.
+            if (property.isCatchParameter == true) return@mergeIncomingFlow
             exitVariableInitialization(flow, initializer, property, variable, hadExplicitType, isAssignment = false)
         }
     }
