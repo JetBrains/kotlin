@@ -406,3 +406,23 @@ object SAVE_CLASSPATH_ENTRY_SNAPSHOT : GradleBuildTimeMetric(
 object GRADLE_CONFIGURATION_TIME: GradleBuildTimeMetric(parent = null, "Gradle configuration time", name = "GRADLE_CONFIGURATION_TIME") {
     private fun readResolve(): Any = GRADLE_CONFIGURATION_TIME
 }
+
+object SWIFT_EXPORT_TRANSLATION :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Swift Export translation", name = "SWIFT_EXPORT_TRANSLATION") {
+    private fun readResolve(): Any = SWIFT_EXPORT_TRANSLATION
+}
+
+object SWIFT_EXPORT_PACKAGE_BUILD :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Build Swift Export package with xcodebuild", name = "SWIFT_EXPORT_PACKAGE_BUILD") {
+    private fun readResolve(): Any = SWIFT_EXPORT_PACKAGE_BUILD
+}
+
+object SWIFT_EXPORT_MERGE_LIBRARIES :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Merge Swift Export static libraries", name = "SWIFT_EXPORT_MERGE_LIBRARIES") {
+    private fun readResolve(): Any = SWIFT_EXPORT_MERGE_LIBRARIES
+}
+
+object SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY :
+    GradleBuildTimeMetric(GRADLE_TASK_ACTION, "Assemble Swift package XCFramework", name = "SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY") {
+    private fun readResolve(): Any = SWIFT_EXPORT_XCFRAMEWORK_ASSEMBLY
+}

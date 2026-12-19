@@ -29,7 +29,9 @@ import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.GradleS
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.SwiftPackagePlatform
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.swiftPackagePlatformNames
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.swiftModulesFile
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.registerBuildMetricsReporter
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
 import org.jetbrains.kotlin.gradle.utils.CommaSeparatedEntriesBuilder
 import org.jetbrains.kotlin.gradle.utils.StringBlockBuilder
 import org.jetbrains.kotlin.gradle.utils.buildStringBlock
@@ -79,7 +81,7 @@ internal fun ObjectFactory.SwiftExportTargetOutput(
 internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
     objectFactory: ObjectFactory,
     private val fileSystem: FileSystemOperations,
-) : DefaultTask() {
+) : DefaultTask(), UsesBuildMetricsService {
     init {
         onlyIf(SwiftExportConstants.MACOS_HOST_REQUIRED) { HostManager.hostIsMac }
         collectIncludes.convention(false)
@@ -199,6 +201,8 @@ internal abstract class GenerateSPMPackageFromSwiftExport @Inject constructor(
 
     @TaskAction
     fun generate() {
+        // Puts the task into the build report with its total time.
+        registerBuildMetricsReporter()
         val targetModules = deserializeTargetModules()
         val packageModules = if (targetModules.isEmpty()) {
             deserializeSwiftModules().map { SwiftPackageModule(it, variants = emptyMap(), dependencyPlatforms = emptyMap()) }
