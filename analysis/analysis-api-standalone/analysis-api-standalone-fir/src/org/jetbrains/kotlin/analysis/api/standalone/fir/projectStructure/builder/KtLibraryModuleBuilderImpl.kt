@@ -36,10 +36,10 @@ internal class KtLibraryModuleBuilderImpl(
         libraryScopeConstructionMode,
         platform,
         libraryName,
-        librarySources,
         isSdk = false,
         coreApplicationEnvironment,
         project,
+        librarySourcesProvider = { librarySources },
     )
 }
 
@@ -54,10 +54,10 @@ internal fun buildLibraryModule(
     libraryScopeConstructionMode: StandaloneLibraryScopeConstructionMode,
     platform: TargetPlatform,
     libraryName: String,
-    librarySources: KaLibrarySourceModule?,
     isSdk: Boolean,
     coreApplicationEnvironment: CoreApplicationEnvironment,
     project: Project,
+    librarySourcesProvider: (KaLibraryModule) -> KaLibrarySourceModule?,
 ): KaLibraryModule {
     val scope = contentScope
         ?: StandaloneProjectFactory.createLibraryModuleSearchScope(
@@ -78,7 +78,7 @@ internal fun buildLibraryModule(
         binaryRoots,
         binaryVirtualFiles,
         libraryName,
-        librarySources,
         isSdk,
+        librarySourcesProvider,
     )
 }

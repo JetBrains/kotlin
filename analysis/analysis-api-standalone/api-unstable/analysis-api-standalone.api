@@ -1,3 +1,25 @@
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/KaEnvironment : java/lang/AutoCloseable {
+	public abstract fun close ()V
+	public abstract fun getAllModules ()Ljava/util/List;
+	public abstract fun getProject ()Lcom/intellij/openapi/project/Project;
+	public abstract fun getSourceModulesWithFiles ()Ljava/util/Map;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/KaEnvironmentBuilder {
+	public abstract fun enableCacheCleaner ()V
+	public abstract fun extensions (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun getProject ()Lcom/intellij/openapi/project/Project;
+	public abstract fun projectStructure (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface annotation class org/jetbrains/kotlin/analysis/api/standalone/KaEnvironmentDsl : java/lang/annotation/Annotation {
+}
+
+public final class org/jetbrains/kotlin/analysis/api/standalone/KaEnvironmentKt {
+	public static final fun buildAnalysisEnvironment (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/KaEnvironment;
+	public static synthetic fun buildAnalysisEnvironment$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/KaEnvironment;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/StandaloneAnalysisAPISession {
 	public abstract fun getAllModules ()Ljava/util/List;
 	public abstract fun getApplication ()Lcom/intellij/openapi/application/Application;
@@ -25,6 +47,109 @@ public final class org/jetbrains/kotlin/analysis/api/standalone/StandaloneAnalys
 }
 
 public abstract interface annotation class org/jetbrains/kotlin/analysis/api/standalone/StandaloneWorkaroundApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder {
+	public abstract fun contentScopeRefiner (Lorg/jetbrains/kotlin/analysis/api/platform/projectStructure/KotlinContentScopeRefiner;)V
+	public abstract fun globalSearchScopeMergeStrategy (Lkotlin/reflect/KClass;Lorg/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$GlobalSearchScopeMergeStrategy;)V
+	public abstract fun resolveExtensionProvider (Lorg/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$ResolveExtensionProvider;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$GlobalSearchScopeMergeStrategy : org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+	public abstract fun uniteScopes (Ljava/util/List;Lcom/intellij/openapi/project/Project;)Ljava/util/List;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/extensions/KaExtensionsBuilder$ResolveExtensionProvider : org/jetbrains/kotlin/analysis/api/standalone/extensions/KaAnalysisApiExtension {
+	public abstract fun provideExtensionsFor (Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;)Ljava/util/List;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaLanguageVersionBuilder {
+	public abstract fun disable (Lorg/jetbrains/kotlin/config/AnalysisFlag;)V
+	public abstract fun disable (Lorg/jetbrains/kotlin/config/LanguageFeature;)V
+	public abstract fun enable (Lorg/jetbrains/kotlin/config/AnalysisFlag;)V
+	public abstract fun enable (Lorg/jetbrains/kotlin/config/LanguageFeature;)V
+	public abstract fun getApiVersion ()Lorg/jetbrains/kotlin/config/ApiVersion;
+	public abstract fun getVersion ()Lorg/jetbrains/kotlin/config/LanguageVersion;
+	public abstract fun setApiVersion (Lorg/jetbrains/kotlin/config/ApiVersion;)V
+	public abstract fun setVersion (Lorg/jetbrains/kotlin/config/LanguageVersion;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaLibraryModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
+	public abstract fun binaryRoot (Ljava/nio/file/Path;)V
+	public abstract fun binaryRoots (Ljava/util/Collection;)V
+	public abstract fun binaryVirtualFile (Lcom/intellij/openapi/vfs/VirtualFile;)V
+	public abstract fun binaryVirtualFiles (Ljava/util/Collection;)V
+	public abstract fun getBinaryRoots ()Ljava/util/List;
+	public abstract fun getLibraryScopeConstructionMode ()Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode;
+	public abstract fun isSdk ()Z
+	public abstract fun jdkRoot (Ljava/nio/file/Path;)V
+	public abstract fun setLibraryScopeConstructionMode (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode;)V
+	public abstract fun setSdk (Z)V
+	public abstract fun sourceRoot (Ljava/nio/file/Path;)V
+	public abstract fun sourceRoots (Ljava/util/Collection;)V
+	public abstract fun sourceVirtualFile (Lcom/intellij/openapi/vfs/VirtualFile;)V
+	public abstract fun sourceVirtualFiles (Ljava/util/Collection;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
+	public abstract fun dependsOnDependency (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun dependsOnDependency (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;)V
+	public abstract fun friendDependency (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun friendDependency (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;)V
+	public abstract fun getTargetPlatform ()Lorg/jetbrains/kotlin/platform/TargetPlatform;
+	public abstract fun regularDependency (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun regularDependency (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;)V
+	public abstract fun setTargetPlatform (Lorg/jetbrains/kotlin/platform/TargetPlatform;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle {
+	public static final field Companion Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle$Companion;
+	public abstract fun getModule ()Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;
+	public abstract fun isDeclared ()Z
+}
+
+public final class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle$Companion {
+	public final fun new ()Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder {
+	public abstract fun defaultLanguageVersion (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun getDefaultLibraryScopeConstructionMode ()Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode;
+	public abstract fun getDefaultTargetPlatform ()Lorg/jetbrains/kotlin/platform/TargetPlatform;
+	public abstract fun libraryModule (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun libraryModule (Ljava/lang/String;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun libraryModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun libraryModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/lang/String;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun scriptModule (Lcom/intellij/openapi/vfs/VirtualFile;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun scriptModule (Lcom/intellij/openapi/vfs/VirtualFile;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun scriptModule (Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun scriptModule (Ljava/nio/file/Path;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun scriptModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Lcom/intellij/openapi/vfs/VirtualFile;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun scriptModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Lcom/intellij/openapi/vfs/VirtualFile;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun scriptModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/nio/file/Path;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun scriptModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/nio/file/Path;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun setDefaultLibraryScopeConstructionMode (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode;)V
+	public abstract fun setDefaultTargetPlatform (Lorg/jetbrains/kotlin/platform/TargetPlatform;)V
+	public abstract fun sourceModule (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public abstract fun sourceModule (Ljava/lang/String;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun sourceModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+	public static synthetic fun sourceModule$default (Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaProjectStructureBuilder;Ljava/lang/String;Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lorg/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleHandle;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaScriptModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
+	public abstract fun languageVersion (Lkotlin/jvm/functions/Function1;)V
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaSourceModuleBuilder : org/jetbrains/kotlin/analysis/api/standalone/projectStructure/KaModuleBuilder {
+	public abstract fun getSourceRoots ()Ljava/util/List;
+	public abstract fun languageVersion (Lkotlin/jvm/functions/Function1;)V
+	public abstract fun sourceRoot (Ljava/nio/file/Path;)V
+	public abstract fun sourceRoots (Ljava/util/Collection;)V
+	public abstract fun sourceVirtualFile (Lcom/intellij/openapi/vfs/VirtualFile;)V
+	public abstract fun sourceVirtualFiles (Ljava/util/Collection;)V
 }
 
 public abstract class org/jetbrains/kotlin/analysis/api/standalone/projectStructure/StandaloneLibraryScopeConstructionMode {

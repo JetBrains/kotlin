@@ -10,7 +10,11 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
+import org.jetbrains.kotlin.analysis.api.standalone.KaEnvironment
+import org.jetbrains.kotlin.analysis.api.standalone.KaEnvironmentBuilder
 import org.jetbrains.kotlin.analysis.api.standalone.StandaloneAnalysisAPISessionBuilder
+import org.jetbrains.kotlin.analysis.api.standalone.projectStructure.KaModuleHandle
 import org.jetbrains.kotlin.analysis.project.structure.builder.*
 
 /**
@@ -36,6 +40,12 @@ public interface KaInternalsProvider {
 
     public fun getStandaloneSessionBuilder(projectDisposable: Disposable, unitTestMode: Boolean): StandaloneAnalysisAPISessionBuilder
 
+    @OptIn(KaExperimentalApi::class)
+    public fun buildEnvironment(init: KaEnvironmentBuilder.() -> Unit): KaEnvironment
+
+    @OptIn(KaExperimentalApi::class)
+    public fun <T : KaModule> createModuleHandle(): KaModuleHandle<T>
+
     public fun getSourceModuleBuilder(
         coreApplicationEnvironment: CoreApplicationEnvironment,
         project: Project,
@@ -60,4 +70,3 @@ public interface KaInternalsProvider {
         project: Project,
     ): KtScriptModuleBuilder
 }
-
