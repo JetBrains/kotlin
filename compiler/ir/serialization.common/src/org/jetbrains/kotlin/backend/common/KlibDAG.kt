@@ -3,29 +3,21 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.backend.konan.library
+package org.jetbrains.kotlin.backend.common
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor
 import org.jetbrains.kotlin.backend.common.IdSignaturesExtractor.ExtractedSignatures
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromKlibWithIndices
-import org.jetbrains.kotlin.backend.common.IdSignaturesExtractorFromRegularKlib
-import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
-import org.jetbrains.kotlin.backend.konan.serialization.IdSignaturesExtractorFromCInteropKlib
 import org.jetbrains.kotlin.ir.util.IdSignature
 import org.jetbrains.kotlin.ir.util.render
-import org.jetbrains.kotlin.konan.library.SerializedKlibDAG
 import org.jetbrains.kotlin.library.KLIB_PROPERTY_PACKAGE
 import org.jetbrains.kotlin.library.KotlinLibrary
-import org.jetbrains.kotlin.library.components.ir
-import org.jetbrains.kotlin.library.isNativeStdlib
+import org.jetbrains.kotlin.library.isAnyPlatformStdlib
 import org.jetbrains.kotlin.library.metadata.isCInteropLibrary
 import org.jetbrains.kotlin.library.packageFqName
 import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 import org.jetbrains.kotlin.utils.newHashSetWithExpectedSize
 import org.jetbrains.kotlin.utils.softRefCached
 import java.nio.file.Path
@@ -57,14 +49,6 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
                 }
             }
         }
-    }
-
-    private val serializedDag: SerializedKlibDAG by lazy {
-        SerializedKlibDAG(
-            dag.values.associate { node ->
-                node.library.canonicalPath to node.directDependencies.mapToSetOrEmpty { it.canonicalPath }
-            }
-        )
     }
 
     /**
@@ -102,11 +86,6 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
 
     fun getDirectDependencies(library: KotlinLibrary): Set<KotlinLibrary> = this[library].directDependencies
     fun getAllDependencies(library: KotlinLibrary): Set<KotlinLibrary> = this[library].allDependencies
-
-    /**
-     * Serialize this DAG to [SerializedKlibDAG].
-     */
-    fun serialize(): SerializedKlibDAG = serializedDag
 
     companion object {
         /**
@@ -203,15 +182,17 @@ class KlibDAG internal constructor(private val dag: Map<KotlinLibrary, KlibDAGNo
 }
 
 /**
- * Deserialize [SerializedKlibDAG] to [KlibDAG]:
- * - [this] is used as the source of information about dependencies (via paths).
- * - [librariesUsedInCurrentCompilation] is the list of [KotlinLibrary]s used in the current compilation.
+ * Restore a [KlibDAG] for [librariesUsedInCurrentCompilation] from the serialized (library path -> paths of its direct dependencies) mapping.
  *
- * Note: The returned [KlibDAG] must include all libraries from [librariesUsedInCurrentCompilation].
- * Which means that all libraries from [librariesUsedInCurrentCompilation] should be represented in
- * the deserialized [SerializedKlibDAG].
+ * Important: This is an internal implementation detail. Do not call it directly, use the `deserialize` extension of `SerializedKlibDAG` instead.
  */
-fun SerializedKlibDAG.deserialize(librariesUsedInCurrentCompilation: List<KotlinLibrary>, onError: (String) -> Nothing): KlibDAG {
+@InternalKlibDAGApi
+fun deserializeFrom(
+    dag: Map<Path, Set<Path>>,
+    librariesUsedInCurrentCompilation:
+    List<KotlinLibrary>,
+    onError: (String) -> Nothing,
+): KlibDAG {
     val pathToLibrary: Map<Path, KotlinLibrary> = librariesUsedInCurrentCompilation.associateByCanonicalPathPreventingDuplicates()
 
     val librariesMissingInSerializedDag = pathToLibrary.keys - dag.keys
@@ -253,6 +234,7 @@ interface KlibDAGNode {
     val allDependencies: Set<KotlinLibrary>
 }
 
+
 @RequiresOptIn("Direct access to the internal Klib DAG API is discouraged.")
 annotation class InternalKlibDAGApi
 
@@ -269,6 +251,7 @@ class KlibDAGBuilder(parameters: Parameters) {
         val libraries: List<KotlinLibrary>,
         val onWarning: (String) -> Unit,
         val onError: (String) -> Nothing,
+        val createSignaturesExtractor: (KotlinLibrary) -> IdSignaturesExtractor,
         val isRoot: (KotlinLibrary) -> Boolean,
     ) {
         @InternalKlibDAGApi
@@ -295,7 +278,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
         for (library in parameters.libraries) {
             // Put the library to the appropriate group.
             when {
-                library.isNativeStdlib -> stdlib = library
+                library.isAnyPlatformStdlib -> stdlib = library
                 parameters.isRoot(library) -> rootsButStdlib += library
                 else -> others += library
             }
@@ -488,11 +471,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
         getSignatureExtractor().extractOnlyTopLevelPublicSignatures()
 
     private fun KotlinLibrary.getSignatureExtractor(): IdSignaturesExtractor {
-        val extractor = when {
-            isCInteropLibrary() -> IdSignaturesExtractorFromCInteropKlib(this)
-            ir != null -> IdSignaturesExtractorFromRegularKlib(this)
-            else -> error("This library does not have IR and is not a C-interop library: $path")
-        }
+        val extractor = parameters.createSignaturesExtractor(this)
         @OptIn(InternalKlibDAGApi::class)
         return if (parameters.useSignatureIndices) IdSignaturesExtractorFromKlibWithIndices(this, extractor) else extractor
     }

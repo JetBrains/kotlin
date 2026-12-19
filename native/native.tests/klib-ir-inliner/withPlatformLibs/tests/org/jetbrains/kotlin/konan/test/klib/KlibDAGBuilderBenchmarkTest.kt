@@ -5,10 +5,11 @@
 
 package org.jetbrains.kotlin.konan.test.klib
 
-import org.jetbrains.kotlin.backend.konan.library.InternalKlibDAGApi
-import org.jetbrains.kotlin.backend.konan.library.KlibDAG
-import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder
-import org.jetbrains.kotlin.backend.konan.library.KlibDAGBuilder.Parameters
+import org.jetbrains.kotlin.backend.common.InternalKlibDAGApi
+import org.jetbrains.kotlin.backend.common.KlibDAG
+import org.jetbrains.kotlin.backend.common.KlibDAGBuilder
+import org.jetbrains.kotlin.backend.common.KlibDAGBuilder.Parameters
+import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.konan.library.KlibNativeDistributionLibraryProvider
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.jetbrains.kotlin.konan.test.blackbox.AbstractNativeSimpleTest
@@ -20,16 +21,9 @@ import org.jetbrains.kotlin.library.loader.KlibLoader
 import org.jetbrains.kotlin.library.loader.reportLoadingProblemsIfAny
 import org.jetbrains.kotlin.library.uniqueName
 import org.jetbrains.kotlin.utils.mapToSetOrEmpty
-import org.junit.jupiter.api.AfterAll
+import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.BeforeAll
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
-import org.junit.jupiter.api.Tag
-import org.junit.jupiter.api.TestInfo
-import org.junit.jupiter.api.TestInstance
-import org.junit.jupiter.api.fail
 import org.junit.jupiter.api.io.CleanupMode
 import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.api.parallel.Execution
@@ -41,14 +35,8 @@ import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.MethodSource
 import java.io.PrintWriter
 import java.nio.file.Path
-import java.util.EnumMap
-import kotlin.io.path.absolute
-import kotlin.io.path.bufferedWriter
-import kotlin.io.path.createDirectories
-import kotlin.io.path.exists
-import kotlin.io.path.name
-import kotlin.io.path.pathString
-import kotlin.io.path.relativeTo
+import java.util.*
+import kotlin.io.path.*
 import kotlin.math.max
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -395,6 +383,7 @@ class KlibDAGBuilderBenchmarkTest : AbstractNativeSimpleTest() {
                     libraries = allLibraries,
                     onWarning = ::fail,
                     onError = ::fail,
+                    createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
                 ) { it in roots }.apply {
                     @OptIn(InternalKlibDAGApi::class)
                     useSignatureIndices = mode.dagMode.useSignatureIndices

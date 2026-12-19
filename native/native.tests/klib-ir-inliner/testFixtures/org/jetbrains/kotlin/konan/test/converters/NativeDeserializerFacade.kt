@@ -8,10 +8,15 @@ package org.jetbrains.kotlin.konan.test.converters
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.IrModuleInfo
+import org.jetbrains.kotlin.backend.common.KlibDAG
+import org.jetbrains.kotlin.backend.common.KlibDAGBuilder
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
+import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageDiagnostics
+import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.common.serialization.signature.IdSignatureDescriptor
+import org.jetbrains.kotlin.backend.konan.library.createSignatureExtractorForKotlinNative
 import org.jetbrains.kotlin.backend.konan.serialization.CInteropModuleDeserializerFactory
 import org.jetbrains.kotlin.backend.konan.serialization.KonanIrLinker
 import org.jetbrains.kotlin.backend.konan.serialization.KonanManglerDesc
@@ -20,6 +25,7 @@ import org.jetbrains.kotlin.builtins.DefaultBuiltIns
 import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.parseTreeKind
+import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ModuleDescriptor
@@ -161,7 +167,18 @@ class NativeDeserializerFacade(
         irLinker.drainDeserializationQueue()
         irLinker.finalizeIrLinkage(irBuiltIns)
 
-        val sortedModuleDependencies = irLinker.moduleDependencyTracker.reverseTopoOrder(moduleDependencies)
+        val klibDag: KlibDAG = KlibDAGBuilder(
+            KlibDAGBuilder.Parameters(
+                libraries = loadedKlibs.all,
+                onWarning = { message -> configuration.report(PartialLinkageDiagnostics.IR_LINKER_WARNING, message) },
+                onError = { message -> error(message) },
+                createSignaturesExtractor = ::createSignatureExtractorForKotlinNative,
+                // Every loaded library has been scheduled for deserialization above. So no library can be left out of the DAG.
+                isRoot = { true },
+            )
+        ).build()
+
+        val sortedModuleDependencies = moduleDependencies.reverseTopoSortUsingKlibDAG(klibDag)
 
         return IrModuleInfo(
             module = sortedModuleDependencies.allDependencies.single { it.kotlinLibrary == mainLibrary },

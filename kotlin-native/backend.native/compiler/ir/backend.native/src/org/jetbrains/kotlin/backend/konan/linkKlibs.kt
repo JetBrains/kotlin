@@ -5,11 +5,11 @@ import org.jetbrains.kotlin.backend.common.IrModuleDependencies
 import org.jetbrains.kotlin.backend.common.LoadedNativeKlibs
 import org.jetbrains.kotlin.backend.common.linkage.issues.checkNoUnboundSymbols
 import org.jetbrains.kotlin.backend.common.phaser.KotlinBackendIrHolder
+import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
-import org.jetbrains.kotlin.backend.konan.library.KlibDAG
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.backend.konan.util.sortDeclarationsInFunctionInterfaceFile
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
@@ -36,7 +36,6 @@ import org.jetbrains.kotlin.library.metadata.*
 import org.jetbrains.kotlin.resolve.CommonCompilerDeserializationConfiguration
 import org.jetbrains.kotlin.serialization.deserialization.DeserializationConfiguration
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
-import org.jetbrains.kotlin.utils.newHashMapWithExpectedSize
 
 internal interface LinkKlibsContext : NativeBackendPhaseContext {
     val symbolTable: SymbolTable?
@@ -268,30 +267,6 @@ private fun IrModuleDependencies.filterOutUnusedPlatformLibraryModules(linker: K
             .toSet()
 
     return copy(allDependencies = allDependencies - omittedModuleFragments)
-}
-
-/**
- * In general, the IR linker is capable to track the dependencies between modules through the deserialized IR. But for a cached library
- * only the header is deserialized, so some of the dependencies might be missed, and the order computed by the IR linker might be wrong.
- * To be safe and consistent, we have to sort the modules according to [KlibDAG], which is computed without the involvement of IR linker.
- */
-private fun IrModuleDependencies.reverseTopoSortUsingKlibDAG(klibDag: KlibDAG): IrModuleDependencies {
-    val libraryToModule = newHashMapWithExpectedSize<KotlinLibrary, IrModuleFragment>(allDependencies.size)
-    val modulesWithoutLibraryInCliOrder = ArrayList<IrModuleFragment>(2)
-
-    for (module in allDependencies) {
-        when (val library = module.kotlinLibrary) {
-            null -> modulesWithoutLibraryInCliOrder += module
-            else -> libraryToModule[library] = module
-        }
-    }
-
-    val sortedModules = ArrayList<IrModuleFragment>(allDependencies.size)
-
-    klibDag.librariesReverseTopoSorted.mapNotNullTo(sortedModules, libraryToModule::get)
-    sortedModules += modulesWithoutLibraryInCliOrder
-
-    return copy(allDependencies = sortedModules)
 }
 
 private fun IrModuleDependencies.sortFilesAndDeclarationsToKeepPipelineDeterministic() {

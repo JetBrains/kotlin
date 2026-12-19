@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.library.KotlinLibrary
 import java.nio.file.Path
 
 /**
- * The representation of a serialized [org.jetbrains.kotlin.backend.konan.library.KlibDAG],
+ * The representation of a serialized [org.jetbrains.kotlin.backend.common.KlibDAG],
  * where canonical library paths are stored instead of concrete [KotlinLibrary] instances.
  *
  * It is intended to be used for passing the DAG information from the main binary compilation

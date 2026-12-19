@@ -19,11 +19,10 @@ object WasmIrLoweringPipelinePhase : PipelinePhase<WasmLinkedIrPipelineArtifact,
     postActions = setOf(PerformanceNotifications.IrLoweringFinished),
 ) {
     override fun executePhase(input: WasmLinkedIrPipelineArtifact): WasmLoweredIrPipelineArtifact {
-        (val allModules, val context = backendContext, val isWasmStdlib, val irLinker, val configuration) = input
+        (val allModules, val context = backendContext, val isWasmStdlib, val configuration) = input
         configuration.wasmDisableCrossFileOptimisations = configuration.wasmCompilationMode() != WasmCompilationMode.REGULAR
         val loweredIr = compileToLoweredIr(
             configuration = configuration,
-            irLinker = irLinker,
             allModules = allModules,
             context = context,
         )

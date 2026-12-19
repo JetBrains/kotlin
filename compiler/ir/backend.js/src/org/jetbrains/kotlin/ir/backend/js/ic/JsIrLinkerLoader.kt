@@ -7,6 +7,9 @@ package org.jetbrains.kotlin.ir.backend.js.ic
 
 import org.jetbrains.kotlin.backend.common.IrBuiltInsForLinker
 import org.jetbrains.kotlin.backend.common.IrModuleDependencies
+import org.jetbrains.kotlin.backend.common.KlibDAG
+import org.jetbrains.kotlin.backend.common.buildKlibDAG
+import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.backend.common.serialization.DeserializationStrategy
 import org.jetbrains.kotlin.backend.common.serialization.IrLinkerInternalApi
 import org.jetbrains.kotlin.backend.common.serialization.SignatureAndKind
@@ -40,19 +43,30 @@ internal class LoadedJsIr(
     loadedFragments: Map<KotlinLibraryFile, IrModuleFragment>,
     val irBuiltIns: IrBuiltIns,
     private val linker: JsIrLinker,
+    klibDag: KlibDAG,
+    mainLibraryFile: KotlinLibraryFile,
 ) {
-    // This property is supposed to be accessed after all symbols have been deserialized.
-    // This way the linked would be able to track all cross-module dependencies, and make the proper module sorting.
+    // The module fragments in the reverse topological order. The order is computed using the DAG of KLIB dependencies.
+    // So, it does not depend on which symbols have been deserialized by the moment when this property is accessed.
+    //
+    // The only exception is the main module fragment, which always goes the last: the consumers of module artifacts
+    // (e.g. `JsExecutableProducer`, `compileIncrementallySingleModule()`) treat the last artifact as the main one.
+    // Normally, no library depends on the main library, so the main module is the last one in the reverse topological
+    // order anyway. But in the Wasm single-module mode any library, even stdlib, can be compiled as the main one
+    // while the libraries that depend on it are also among the loaded libraries.
     val orderedFragments: Map<KotlinLibraryFile, IrModuleFragment> by lazy {
         val unorderedModuleFragments: List<IrModuleFragment> = loadedFragments.values.toList()
+        val mainModuleFragment: IrModuleFragment? = loadedFragments[mainLibraryFile]
 
-        val orderedAndIndexedModuleFragments: Map<IrModuleFragment, Int> = linker.moduleDependencyTracker.reverseTopoOrder(
-            IrModuleDependencies(unorderedModuleFragments)
-        ).allDependencies.mapIndexed { index, moduleFragment -> moduleFragment to index }.toMap()
+        val orderedAndIndexedModuleFragments: Map<IrModuleFragment, Int> = IrModuleDependencies(unorderedModuleFragments)
+            .reverseTopoSortUsingKlibDAG(klibDag)
+            .allDependencies.mapIndexed { index, moduleFragment -> moduleFragment to index }.toMap()
 
         val orderedLoadedFragments: Map<KotlinLibraryFile, IrModuleFragment> = loadedFragments.entries
             .map { [libraryFile, moduleFragment] -> libraryFile to moduleFragment }
-            .sortedBy { [_, moduleFragment] -> orderedAndIndexedModuleFragments.getValue(moduleFragment) }
+            .sortedBy { [_, moduleFragment] ->
+                if (moduleFragment === mainModuleFragment) Int.MAX_VALUE else orderedAndIndexedModuleFragments.getValue(moduleFragment)
+            }
             .toMap()
 
         orderedLoadedFragments
@@ -123,6 +137,9 @@ internal class JsIrLinkerLoader(
     private val loadBodiesOnlyForMainModule: Boolean,
     private val mainLibrary: KotlinLibrary,
 ) {
+    // The DAG depends only on the libraries. So, it is computed just once and is shared between all [loadIr] invocations.
+    internal val klibDag: KlibDAG by lazy { compilerConfiguration.buildKlibDAG(orderedLibraries) }
+
     private fun createLinker(): JsIrLinker {
         val symbolTable = SymbolTable(signaturer = null, icContext.createIrFactory())
         val irDiagnosticReporter = KtDiagnosticReporterWithImplicitIrBasedContext(
@@ -222,12 +239,12 @@ internal class JsIrLinkerLoader(
             }
         }
 
-        val loadedIr = LoadedJsIr(irModules, irBuiltIns, linker)
+        val mainLibraryFile = KotlinLibraryFile(mainLibrary)
+        val loadedIr = LoadedJsIr(irModules, irBuiltIns, linker, klibDag, mainLibraryFile)
 
         // This should be done because referenced declaration from the compiler should be loaded as well
-        val mainLibraryFile = KotlinLibraryFile(mainLibrary)
         val mainModuleFragment = loadedIr.orderedFragments[mainLibraryFile] ?: notFoundIcError("main module fragment", mainLibraryFile)
-        icContext.createBackendContext(mainModuleFragment, loadedIr.irBuiltIns, loadedIr.symbolTable, compilerConfiguration)
+        icContext.createBackendContext(mainModuleFragment, loadedIr.irBuiltIns, loadedIr.symbolTable, compilerConfiguration, klibDag)
 
         loadedIr.loadUnboundSymbols()
         return loadedIr

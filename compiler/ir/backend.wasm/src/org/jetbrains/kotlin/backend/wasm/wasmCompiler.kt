@@ -5,8 +5,6 @@
 
 package org.jetbrains.kotlin.backend.wasm
 
-import org.jetbrains.kotlin.backend.common.serialization.IrModuleDependencyTrackerImpl
-import org.jetbrains.kotlin.backend.common.serialization.KotlinIrLinker
 import org.jetbrains.kotlin.backend.common.serialization.kotlinLibrary
 import org.jetbrains.kotlin.backend.wasm.WasmBackendErrors.WASM_BACKEND_MISSING_CUSTOM_FORMATTERS
 import org.jetbrains.kotlin.backend.wasm.export.ExportModelGenerator
@@ -17,6 +15,7 @@ import org.jetbrains.kotlin.cli.report
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.phaser.PhaserState
 import org.jetbrains.kotlin.ir.backend.js.WholeWorldStageController
+import org.jetbrains.kotlin.ir.backend.js.moduleName
 import org.jetbrains.kotlin.ir.backend.js.tsexport.ExportModelToTsDeclarations
 import org.jetbrains.kotlin.ir.backend.js.tsexport.TypeScriptFragment
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -25,9 +24,10 @@ import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.js.common.isValidES5Identifier
 import org.jetbrains.kotlin.js.config.ModuleKind
 import org.jetbrains.kotlin.js.config.generateDts
-import org.jetbrains.kotlin.library.isWasmStdlib
+import org.jetbrains.kotlin.library.KotlinLibrary
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
+import org.jetbrains.kotlin.utils.mapToSetOrEmpty
 import org.jetbrains.kotlin.wasm.WasmSpecialExportNames
 import org.jetbrains.kotlin.wasm.config.wasmTestBoxFunctionToExport
 import org.jetbrains.kotlin.wasm.ir.WasmBinaryData
@@ -69,12 +69,11 @@ data class LoweredIrWithExtraArtifacts(
     val loweredIr: List<IrModuleFragment>,
     val backendContext: WasmBackendContext,
     val typeScriptFragment: TypeScriptFragment?,
-    val moduleDependencies: (IrModuleFragment) -> Set<IrModuleFragment>,
+    val moduleDependencies: (IrModuleFragment) -> List<IrModuleFragment>,
 )
 
 fun compileToLoweredIr(
     configuration: CompilerConfiguration,
-    irLinker: KotlinIrLinker,
     allModules: List<IrModuleFragment>,
     context: WasmBackendContext,
 ): LoweredIrWithExtraArtifacts {
@@ -109,19 +108,22 @@ fun compileToLoweredIr(
 
     overrideBuiltInsSignatures(context)
 
-    val dependencyTracker = irLinker.moduleDependencyTracker as IrModuleDependencyTrackerImpl
-    val stdlibFragment = allModules.first { it.kotlinLibrary?.isWasmStdlib == true }
-    allModules.forEach { module ->
-        dependencyTracker.trackDependency(module, stdlibFragment)
-    }
+    val libraryToModule: Map<KotlinLibrary, IrModuleFragment> = allModules.associateBy(IrModuleFragment::klib)
 
     return LoweredIrWithExtraArtifacts(
         loweredIr = allModules,
         backendContext = context,
         typeScriptFragment = typeScriptFragment,
-        moduleDependencies = dependencyTracker::getAllDependencies
+        moduleDependencies = { module ->
+            context.klibDag.getAllDependencies(module.klib)
+                .sortedBy(context.klibDag.libraryReverseTopoRank::getValue)
+                .map(libraryToModule::getValue)
+        }
     )
 }
+
+private val IrModuleFragment.klib: KotlinLibrary
+    get() = kotlinLibrary ?: error("IR module without a Klib: $this")
 
 fun lowerPreservingTags(
     modules: Iterable<IrModuleFragment>,

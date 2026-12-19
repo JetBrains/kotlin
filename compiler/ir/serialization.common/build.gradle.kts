@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":compiler:incremental-compilation-klib:api"))
     compileOnly(commonDependency("org.jetbrains.kotlin:kotlin-reflect")) { isTransitive = false }
     compileOnly(libs.intellij.fastutil)
+    compileOnly(libs.kotlinx.coroutines.core.jvm)
 
     compileOnly(intellijCore())
     compileOnly(project(":compiler:cli-base"))

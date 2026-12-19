@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.cli.pipeline.web.js
 
 import org.jetbrains.kotlin.backend.common.CompilationException
+import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.cli.common.reportCompilationException
 import org.jetbrains.kotlin.cli.js.resolve
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
@@ -46,6 +47,7 @@ object JsIrLoweringPipelinePhase : PipelinePhase<WebLoadedIrPipelineArtifact, Js
             irBuiltIns = irBuiltIns,
             symbolTable = symbolTable,
             configuration = configuration,
+            klibDag = input.moduleStructure.klibDag,
             dceRuntimeDiagnostic = RuntimeDiagnostic.resolve(configuration.dceRuntimeDiagnostic, configuration),
             safeExternalBoolean = configuration.safeExternalBoolean,
             safeExternalBooleanDiagnostic = RuntimeDiagnostic.resolve(configuration.safeExternalBooleanDiagnostic, configuration),
@@ -56,8 +58,8 @@ object JsIrLoweringPipelinePhase : PipelinePhase<WebLoadedIrPipelineArtifact, Js
         deserializer.finalizeIrLinkage(irBuiltIns)
         deserializer.clearInternedData()
 
-        // Sort dependencies after IR linkage.
-        val sortedModuleDependencies = deserializer.moduleDependencyTracker.reverseTopoOrder(moduleDependencies = moduleDependencies)
+        // Sort dependencies in the reverse topological order.
+        val sortedModuleDependencies = moduleDependencies.reverseTopoSortUsingKlibDAG(input.moduleStructure.klibDag)
         val allModules = sortedModuleDependencies.allDependencies
         allModules.forEach { module ->
             if (shouldGeneratePolyfills) {

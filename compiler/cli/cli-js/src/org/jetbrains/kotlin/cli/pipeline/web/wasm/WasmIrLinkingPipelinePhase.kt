@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.cli.pipeline.web.wasm
 
+import org.jetbrains.kotlin.backend.common.reverseTopoSortUsingKlibDAG
 import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
 import org.jetbrains.kotlin.cli.pipeline.PerformanceNotifications
 import org.jetbrains.kotlin.cli.pipeline.PipelinePhase
@@ -26,11 +27,12 @@ object WasmIrLinkingPipelinePhase : PipelinePhase<WebLoadedIrPipelineArtifact, W
             symbolTable = symbolTable,
             irModuleFragment = moduleFragment,
             configuration = configuration,
+            klibDag = input.moduleStructure.klibDag,
         )
         // Create stubs
         irLinker.drainDeserializationQueue()
-        // Sort dependencies after IR linkage.
-        val sortedModuleDependencies = irLinker.moduleDependencyTracker.reverseTopoOrder(moduleDependencies)
+        // Sort dependencies in the reverse topological order.
+        val sortedModuleDependencies = moduleDependencies.reverseTopoSortUsingKlibDAG(modulesStructure.klibDag)
         val allModules = sortedModuleDependencies.allDependencies
         allModules.forEach { it.patchDeclarationParents() }
         irLinker.finalizeIrLinkage(irBuiltIns)

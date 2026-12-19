@@ -5,7 +5,9 @@
 
 package org.jetbrains.kotlin.ir.backend.js
 
+import org.jetbrains.kotlin.backend.common.KlibDAG
 import org.jetbrains.kotlin.backend.common.LoadedKlibs
+import org.jetbrains.kotlin.backend.common.buildKlibDAG
 import org.jetbrains.kotlin.builtins.KotlinBuiltIns
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.LanguageVersionSettings
@@ -28,6 +30,12 @@ class ModulesStructure(
     val klibs: LoadedKlibs,
 ) {
     private val languageVersionSettings: LanguageVersionSettings = compilerConfiguration.languageVersionSettings
+
+    /**
+     * The DAG of dependencies between [klibs]. It is computed without the involvement of IR linker,
+     * and is supposed to be used for sorting IR modules in the reverse topological order.
+     */
+    val klibDag: KlibDAG by lazy { compilerConfiguration.buildKlibDAG(klibs.all) }
 
     private val storageManager: LockBasedStorageManager = LockBasedStorageManager("ModulesStructure")
     private var runtimeModule: ModuleDescriptorImpl? = null

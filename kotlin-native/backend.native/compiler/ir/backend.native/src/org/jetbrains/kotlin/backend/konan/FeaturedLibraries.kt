@@ -18,7 +18,7 @@ internal fun Map<KotlinLibrary, ModuleDescriptor>.getExportedDependencies(
  * that depend on it, whatever order the libraries were passed in.
  *
  * * In what sense this is canonical
- * [org.jetbrains.kotlin.backend.konan.library.KlibDAG.librariesReverseTopoSorted] is a total order computed
+ * [org.jetbrains.kotlin.backend.common.KlibDAG.librariesReverseTopoSorted] is a total order computed
  * from exactly two inputs: the dependency graph, and `LoadedNativeKlibs.all` (the order the libraries were
  * loaded in, which decides everything the edges leave unconstrained). Both inputs are explainable and
  * reproducible, and nothing else can reach the result. Note the load order is not merely preserved among

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.ir.backend.js
 
+import org.jetbrains.kotlin.backend.common.KlibDAG
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
 import org.jetbrains.kotlin.config.phaser.PhaserState
@@ -44,12 +45,14 @@ class JsICContext(private val granularity: JsGenerationGranularity) :
         irBuiltIns: IrBuiltIns,
         symbolTable: SymbolTable,
         configuration: CompilerConfiguration,
+        klibDag: KlibDAG,
     ): JsIrBackendContext {
         return JsIrBackendContext(
             mainModule,
             irBuiltIns,
             symbolTable,
             configuration = configuration,
+            klibDag = klibDag,
             incrementalCacheEnabled = true,
         )
     }
