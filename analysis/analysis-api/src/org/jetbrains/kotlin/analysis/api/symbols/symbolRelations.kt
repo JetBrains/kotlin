@@ -15,10 +15,11 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.platform.TargetPlatform
 
 /**
- * The [KaSymbol] which contains this symbol, or `null` if there is no containing declaration:
+ * The [KaSymbol] which contains this symbol, or `null` if there is no containing symbol:
  *
  *  - For top-level declarations, a [KaFileSymbol], or a [KaScriptSymbol] if the file is a script file.
  *  - For [KaScriptSymbol]s, a [KaFileSymbol].
+ *  - For [KaFileSymbol]s, the [KaPackageSymbol] of the file's package, or of the root package if the file has no package directive.
  *  - For class members, the containing class symbol.
  *  - For local declarations, the symbol of the containing declaration.
  */

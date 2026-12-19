@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.analysis.api.fir.rendering
 
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
+import org.jetbrains.kotlin.analysis.api.fir.packages.KaFirPackage
 import org.jetbrains.kotlin.analysis.api.rendering.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
@@ -35,11 +37,12 @@ internal fun KaRendererBuilder.pushSymbolRenderers() {
 }
 
 private object SymbolRenderer : KaPieceRenderer<KaSymbol>(KaPiece.Symbol) {
+    @Suppress("DEPRECATION")
     context(session: KaSession, context: KaRenderingContext, output: KaRenderingOutput)
     override fun render(value: KaSymbol, next: () -> Unit): Boolean {
         when (value) {
             is KaDeclarationSymbol -> render(value, KaPiece.Declaration)
-            is KaPackageSymbol -> render(value, KaPiece.Package)
+            is KaPackageSymbol -> render(KaFirPackage(value.fqName, session as KaFirSession), KaPiece.Package)
             is KaFileSymbol -> render(value, KaPiece.File)
             else -> renderFallbackSymbol(value)
         }

@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.FirScript
+import org.jetbrains.kotlin.fir.packageFqName
 import org.jetbrains.kotlin.fir.resolve.calls.FirSimpleSyntheticPropertySymbol
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
 import org.jetbrains.kotlin.fir.resolve.toSymbol
@@ -42,15 +43,19 @@ import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirDanglingModifierSymbol
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirSymbolEntry
-import org.jetbrains.kotlin.ir.util.kotlinPackageFqn
 import org.jetbrains.kotlin.psi.*
 import org.jetbrains.kotlin.psi.psiUtil.containingClassOrObject
 import org.jetbrains.kotlin.utils.exceptions.errorWithAttachment
 
+@Suppress("DEPRECATION")
 context(relationProvider: KaFirSymbolRelationProvider, analysisSession: KaFirSession)
 internal fun computeContainingSymbol(symbol: KaSymbol): KaSymbol? = when (symbol) {
     is KaPackageSymbol -> null
-    is KaFileSymbol -> analysisSession.firSymbolBuilder.createPackageSymbol(kotlinPackageFqn)
+    is KaFileSymbol -> {
+        val fileSymbol = symbol as KaFirFileSymbol
+        val packageFqName = fileSymbol.backingPsi?.packageFqName ?: fileSymbol.firSymbol.packageFqName
+        analysisSession.firSymbolBuilder.createPackageSymbol(packageFqName)
+    }
     else -> relationProvider.containingDeclaration(symbol) ?: relationProvider.containingFile(symbol)
 }
 
@@ -214,6 +219,7 @@ private fun getContainingDeclarationForDependentDeclaration(symbol: KaSymbol): K
     else -> null
 }
 
+@Suppress("DEPRECATION")
 context(analysisSession: KaFirSession)
 internal fun computeContainingFile(symbol: KaSymbol): KaFileSymbol? {
     if (symbol is KaFileSymbol || symbol is KaPackageSymbol) {
@@ -236,6 +242,7 @@ internal fun computeContainingFile(symbol: KaSymbol): KaFileSymbol? {
     return firSymbolBuilder.buildFileSymbol(firFileSymbol)
 }
 
+@Suppress("DEPRECATION")
 context(analysisSession: KaFirSession)
 internal fun computeContainingModule(symbol: KaSymbol): KaModule = when (symbol) {
     is KaFirSymbol<*> -> symbol.firSymbol.getContainingKtModule(resolutionFacade)

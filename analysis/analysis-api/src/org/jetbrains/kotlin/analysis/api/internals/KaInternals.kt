@@ -49,6 +49,8 @@ public interface KaInternals {
 
     public val legacyTypeCreator: KaInternalsTypeCreator
 
+    public val packageProvider: KaInternalsPackageProvider
+
     public val referenceShortener: KaInternalsReferenceShortener
 
     public val renderer: KaInternalsRenderer

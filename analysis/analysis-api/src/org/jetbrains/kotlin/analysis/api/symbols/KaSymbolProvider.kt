@@ -371,11 +371,11 @@ public interface KaSymbolProvider : KaLifetimeOwner {
      * `null` otherwise.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.findPackage' from the context-parameter API instead.",
+        message = "Package symbols are deprecated. Use 'org.jetbrains.kotlin.analysis.api.packages.findPackage' instead.",
         replaceWith = ReplaceWith(
             expression = "findPackage(fqName)",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.symbols.findPackage",
+                "org.jetbrains.kotlin.analysis.api.packages.findPackage",
             ]
         ),
         level = DeprecationLevel.WARNING,
@@ -449,11 +449,11 @@ public interface KaSymbolProvider : KaLifetimeOwner {
      * A [KaPackageSymbol] for the *root package*, which is the special package with an empty fully-qualified name.
      */
     @Deprecated(
-        message = "Use 'org.jetbrains.kotlin.analysis.api.symbols.rootPackageSymbol' from the context-parameter API instead.",
+        message = "Package symbols are deprecated. Use 'org.jetbrains.kotlin.analysis.api.packages.rootPackage' instead.",
         replaceWith = ReplaceWith(
-            expression = "rootPackageSymbol",
+            expression = "rootPackage",
             imports = [
-                "org.jetbrains.kotlin.analysis.api.symbols.rootPackageSymbol",
+                "org.jetbrains.kotlin.analysis.api.packages.rootPackage",
             ]
         ),
         level = DeprecationLevel.WARNING,

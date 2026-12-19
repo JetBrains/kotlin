@@ -96,6 +96,7 @@ internal object FirReferenceResolveHelper {
         return classLikeDeclaration?.buildSymbol()
     }
 
+    @Suppress("DEPRECATION")
     context(analysisSession: KaFirSession)
     private fun getPackageSymbolFor(
         expression: KtSimpleNameExpression,

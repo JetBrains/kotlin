@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.analysis.api.fir.scopes
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeToken
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.name.Name
@@ -94,9 +95,9 @@ internal class KaFirCompositeScope private constructor(
             }
         }
 
-    override fun getPackageSymbols(nameFilter: (Name) -> Boolean): Sequence<KaPackageSymbol> = withValidityAssertion {
+    override fun packages(nameFilter: (Name) -> Boolean): Sequence<KaPackage> = withValidityAssertion {
         sequence {
-            subScopes.forEach { yieldAll(it.getPackageSymbols(nameFilter)) }
+            subScopes.forEach { yieldAll(it.packages(nameFilter)) }
         }
     }
 

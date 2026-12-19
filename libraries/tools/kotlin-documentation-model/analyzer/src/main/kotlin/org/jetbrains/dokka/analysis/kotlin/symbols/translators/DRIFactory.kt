@@ -101,8 +101,8 @@ internal fun getDRIFromFunction(symbol: KaFunctionSymbol): DRI {
 internal fun getDRIFromClassLike(symbol: KaClassLikeSymbol): DRI =
     symbol.classId?.createDRI() ?: throw IllegalStateException("Can not get class Id due to it is local")
 
-internal fun getDRIFromPackage(symbol: KaPackageSymbol): DRI =
-    DRI(packageName = symbol.fqName.asString())
+internal fun getDRIFromPackage(fqName: FqName): DRI =
+    DRI(packageName = fqName.asString())
 
 context(_: KaSession)
 internal fun getDRIFromValueParameter(symbol: KaValueParameterSymbol): DRI {
@@ -149,6 +149,7 @@ private fun getDRIFromReceiverType(type: KaType): DRI {
     }
 }
 
+@Suppress("DEPRECATION")
 context(_: KaSession)
 internal fun getDRIFromSymbol(symbol: KaSymbol): DRI =
     when (symbol) {
@@ -176,7 +177,7 @@ internal fun getDRIFromSymbol(symbol: KaSymbol): DRI =
             is KaDestructuringDeclarationSymbol -> throw NotImplementedError()
             is KaScriptSymbol -> throw NotImplementedError()
         }
-        is KaPackageSymbol -> getDRIFromPackage(symbol)
+        is KaPackageSymbol -> getDRIFromPackage(symbol.fqName)
         else -> throw IllegalStateException("Unknown symbol while creating DRI $symbol")
     }
 
@@ -217,4 +218,3 @@ internal fun getClassIdFromDRI(dri: DRI) = ClassId(
     FqName(dri.classNames ?: throw IllegalStateException("DRI must have `classNames` to get ClassID")),
     false
 )
-

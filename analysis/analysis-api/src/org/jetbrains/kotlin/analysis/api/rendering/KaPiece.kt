@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotated
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotation
 import org.jetbrains.kotlin.analysis.api.annotations.KaAnnotationValue
 import org.jetbrains.kotlin.analysis.api.base.KaConstantValue
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaNamedSymbol
 import org.jetbrains.kotlin.analysis.api.types.*
@@ -434,13 +435,13 @@ public class KaPiece<T> private constructor() {
         public val File: KaPiece<KaFileSymbol> = create()
 
         /** A package, e.g. `package kotlin.collections`. */
-        public val Package: KaPiece<KaPackageSymbol> = create()
+        public val Package: KaPiece<KaPackage> = create()
 
         /**
          * The fully-qualified name of a package, rendered segment by segment, e.g. `org.example`.
          *
-         * Each segment is linked to the [KaPackageSymbol] of the package it forms, when [KaRenderingOption.LinkSymbols] is enabled and
-         * that package can be resolved.
+         * Each segment is linked to the [KaPackage] it forms via [KaTextAttribute.Package],
+         * when [KaRenderingOption.LinkSymbols] is enabled and that package can be resolved.
          *
          * The piece renders the segments alone. A dot which separates the package name from what follows, such as the dot in a fully
          * qualified class name, is rendered by the piece that requested it.

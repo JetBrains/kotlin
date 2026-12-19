@@ -10,9 +10,11 @@ import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSessionBoundOwner
 import org.jetbrains.kotlin.analysis.api.fir.entryPointImplementation
+import org.jetbrains.kotlin.analysis.api.fir.packages.KaFirPackage
 import org.jetbrains.kotlin.analysis.api.fir.scopes.KaFirEmptyScope
 import org.jetbrains.kotlin.analysis.api.fir.scopes.KaFirScope
 import org.jetbrains.kotlin.analysis.api.internals.KaInternalsResolveExtensionInfoProvider
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.low.level.api.fir.resolve.extensions.LLFirResolveExtensionTool
@@ -92,15 +94,15 @@ private class KaFirResolveExtensionScope(
     override val constructors: Sequence<KaConstructorSymbol>
         get() = entryPointImplementation { emptySequence() }
 
-    override fun getPackageSymbols(nameFilter: (Name) -> Boolean): Sequence<KaPackageSymbol> = entryPointImplementation {
+    override fun packages(nameFilter: (Name) -> Boolean): Sequence<KaPackage> = entryPointImplementation {
         sequence {
-            // Only emit package symbols for top-level packages (subpackages of root). This matches the behavior
-            // of the root-level KtFirPackageScope.
+            // Only emit top-level packages (subpackages of root).
+            // This matches the behavior of the root-level KaFirPackageScope.
             val seenTopLevelPackages = mutableSetOf<Name>()
             for (tool in tools) {
                 for (packageName in tool.packageFilter.getAllSubPackages(FqName.ROOT)) {
                     if (seenTopLevelPackages.add(packageName) && nameFilter(packageName)) {
-                        yield(analysisSession.firSymbolBuilder.createPackageSymbol(FqName.ROOT.child(packageName)))
+                        yield(KaFirPackage(FqName.ROOT.child(packageName), analysisSession))
                     }
                 }
             }

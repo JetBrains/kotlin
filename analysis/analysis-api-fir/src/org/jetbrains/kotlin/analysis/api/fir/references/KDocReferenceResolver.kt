@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.ge
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getLongestExistingPackageScope
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getNestedScopePossiblyContainingShortName
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getTypeQualifiedExtensions
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
 import org.jetbrains.kotlin.analysis.api.scopes.*
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
@@ -32,6 +33,7 @@ import org.jetbrains.kotlin.utils.addIfNotNull
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import org.jetbrains.kotlin.utils.addToStdlib.ifNotEmpty
 import org.jetbrains.kotlin.utils.yieldIfNotNull
+import org.jetbrains.kotlin.analysis.api.symbols.findPackage as findPackageSymbol
 
 internal object KDocReferenceResolver {
     context(session: KaSession)
@@ -136,6 +138,7 @@ internal object KDocReferenceResolver {
      * @param selectedFqName The fully qualified name of the selected package.
      * @return The [goBackSteps]-th parent [KaSymbol]
      */
+    @Suppress("DEPRECATION")
     context(_: KaSession)
     private fun findParentSymbol(symbol: KaSymbol, goBackSteps: Int, selectedFqName: FqName): KaSymbol? {
         if (symbol !is KaDeclarationSymbol && symbol !is KaPackageSymbol) return null
@@ -144,7 +147,7 @@ internal object KDocReferenceResolver {
             goToNthParent(symbol, goBackSteps)?.let { return it }
         }
 
-        return findPackage(selectedFqName)
+        return findPackageSymbol(selectedFqName)
     }
 
     /**
@@ -454,6 +457,7 @@ internal object KDocReferenceResolver {
         return localScopeContextScopes + outerClassScopes + globalScopeContextScopes
     }
 
+    @Suppress("DEPRECATION")
     context(_: KaSession)
     private fun findSymbolsInScopes(
         fqName: FqName,
@@ -505,7 +509,7 @@ internal object KDocReferenceResolver {
         ).ifNotEmpty { return this }
 
         // Search for package
-        findPackage(fqName)?.let {
+        findPackageSymbol(fqName)?.let {
             return listOf(it.toResolveResult())
         }
 

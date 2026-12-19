@@ -9,6 +9,8 @@ package org.jetbrains.kotlin.buildtools.tests.restricted
 
 import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.analysis.api.KaSession
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
+import org.jetbrains.kotlin.analysis.api.packages.findPackage
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaSourceModule
 import org.jetbrains.kotlin.analysis.api.scopes.combinedDeclaredMemberScope
 import org.jetbrains.kotlin.analysis.api.scopes.declaredMemberScope
@@ -17,10 +19,8 @@ import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.standalone.buildStandaloneAnalysisAPISession
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaNamedFunctionSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.KaPackageSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolVisibility
 import org.jetbrains.kotlin.analysis.api.symbols.findClass
-import org.jetbrains.kotlin.analysis.api.symbols.findPackage
 import org.jetbrains.kotlin.analysis.api.symbols.isSubClassOf
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtLibraryModule
 import org.jetbrains.kotlin.analysis.project.structure.builder.buildKtSdkModule
@@ -188,8 +188,8 @@ class AutoCloseablesTest : BaseCompilationTest() {
     }
 
     context(session: KaSession)
-    private fun KaPackageSymbol.withAllChildPackages(): Sequence<KaPackageSymbol> {
-        return packageScope.getPackageSymbols().flatMap { pkg ->
+    private fun KaPackage.withAllChildPackages(): Sequence<KaPackage> {
+        return packageScope.packages().flatMap { pkg ->
             pkg.withAllChildPackages()
         } + this
     }

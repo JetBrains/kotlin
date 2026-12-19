@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.analysis.api.KaExperimentalApi
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.components.KaScopeContext
 import org.jetbrains.kotlin.analysis.api.components.KaScopeKind
+import org.jetbrains.kotlin.analysis.api.packages.KaPackage
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.scopes.KaTypeScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaFileSymbol
@@ -37,7 +38,10 @@ public interface KaInternalsScopeProvider {
 
     public fun fileScope(symbol: KaFileSymbol): KaScope
 
+    @Suppress("DEPRECATION")
     public fun packageScope(symbol: KaPackageSymbol): KaScope
+
+    public fun packageScope(kaPackage: KaPackage): KaScope
 
     public fun asCompositeScope(scopes: List<KaScope>): KaScope
 
