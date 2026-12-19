@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.bir
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
+import org.jetbrains.kotlin.ir.declarations.copyAttributes
 import org.jetbrains.kotlin.ir.declarations.IrSymbolOwner
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
@@ -27,7 +28,9 @@ import org.jetbrains.kotlin.ir.util.patchDeclarationParents
 abstract class Bir2IrConverterBase(val session: BirSession) {
     private var currentParent: IrDeclarationParent? = null
     private var movedContext = false
-    private var headerOnly = false
+    /** Whether only the signature of a declaration is written, see [writeHeader]. */
+    @JvmField
+    protected var headerOnly = false
 
     /** Whether unchanged subtrees are reused without a visit. */
     @JvmField
@@ -38,7 +41,8 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
 
     protected abstract fun fill(b: BirElementBase, ir: IrElement)
 
-    fun writeRoot(root: BirElementBase) {
+    fun writeRoot(root: BirElementBase, changedExternals: List<BirDeclarationSupport>) {
+        session.syncHeaders()
         val ir = root.sourceIr!!
         currentParent = ir as IrDeclarationParent
         movedContext = false
@@ -55,6 +59,17 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         while (i < session.linkedIr.size) {
             val b = session.ir2Bir.twinOf(session.linkedIr[i++]) ?: continue
             if (b.flags and (BirElementBase.EXTERNAL or BirElementBase.SUBTREE_MODIFIED) == BirElementBase.SUBTREE_MODIFIED) writeDetached(b)
+        }
+        // Declarations added to a class outside the file.
+        for (declaration in changedExternals) {
+            if (declaration is BirClassImpl && declaration._declarations.lazySource == null) {
+                currentParent = declaration.sourceIr as IrDeclarationParent
+                movedContext = false
+                for (index in 0 until declaration._declarations.rawSize) {
+                    val member = declaration._declarations.rawAt(index)!!
+                    if (member.flags and BirElementBase.EXTERNAL == 0 && member.treeParent === declaration) writeElement(member)
+                }
+            }
         }
         currentParent = null
     }
@@ -76,12 +91,35 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         child as BirElementBase
         // The slot is stale: the child has been moved to another parent.
         if (child.treeParent !== parent) return null
-        if (headerOnly && child !is BirValueParameter && child !is BirTypeParameter) return child.sourceIr
+        return writeElement(child)
+    }
+
+    /**
+     * Writes a child that is a declaration another declaration refers to, such as the accessor of a property:
+     * the child may be held by its class as well, which is its parent then.
+     */
+    protected fun writeHeld(parent: BirElementBase, child: BirElement?): IrElement? {
+        if (child == null) return null
+        child as BirElementBase
+        if (headerOnly || child.treeParent !== parent) return irFor(child)
         return writeElement(child)
     }
 
     protected fun writeList(parent: BirElementBase, children: BirChildList<*>, target: MutableList<IrElement?>) {
-        if (headerOnly) return
+        if (headerOnly) {
+            // The members of a class are only listed: each of them gets its own signature written when it changes.
+            if (parent !is BirClass || children.lazySource != null) return
+            target.clear()
+            for (i in 0 until children.rawSize) {
+                val child = children.rawAt(i)!!
+                if (child.treeParent === parent) {
+                    val ir = irFor(child)
+                    if (child.flags and BirElementBase.EXTERNAL == 0) (ir as IrDeclaration).parent = parent.sourceIr as IrDeclarationParent
+                    target.add(ir)
+                }
+            }
+            return
+        }
         target.clear()
         for (i in 0 until children.rawSize) {
             val child = children.rawAt(i)
@@ -116,34 +154,34 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         b.sourceIr?.let { return it }
         val ir = instantiate(b)
         b.sourceIr = ir
+        session.attributeSources?.get(b)?.let { source -> ir.copyAttributes(source) }
         session.ir2Bir.linkCreated(ir, b)
         session.earlyInstantiated.add(b)
+        b.flags = b.flags or BirElementBase.HAS_EARLY_IR
+        if (b is BirDeclarationSupport) session.declarationChanged(b)
         return ir
     }
 
     /**
-     * The IR element of [b] with the signature of [b] written into it: its own properties and its parameters.
+     * Writes the signature of [b] into its IR element: its own properties, its parameters and the list of its members.
      */
-    fun irView(b: BirElementBase): IrElement {
-        if (b.flags and BirElementBase.EXTERNAL != 0) return b.sourceIr!!
-        val parent = if (b is BirDeclarationSupport) irView(b.parent as BirElementBase) as IrDeclarationParent else null
-        val existing = b.sourceIr
-        if (existing != null && b.flags and (BirElementBase.TRACKED or BirElementBase.SELF_MODIFIED) == BirElementBase.TRACKED) {
-            return existing
-        }
+    internal fun writeHeader(b: BirDeclarationSupport) {
         val ir = irFor(b)
+        b.flags = b.flags and BirElementBase.HEADER_STALE.inv()
         val savedParent = currentParent
         val savedHeaderOnly = headerOnly
         headerOnly = true
         try {
-            if (parent != null && ir is IrDeclaration) ir.parent = parent
+            if (b.flags and BirElementBase.EXTERNAL == 0 && ir is IrDeclaration) {
+                val parent = if (b.treeParent != null || b.flags and BirElementBase.TRACKED == 0) b.parentOrNull else null
+                if (parent != null) ir.parent = irFor(parent as BirElementBase) as IrDeclarationParent
+            }
             if (ir is IrDeclarationParent) currentParent = ir
             fill(b, ir)
         } finally {
             currentParent = savedParent
             headerOnly = savedHeaderOnly
         }
-        return ir
     }
 
     private fun writeElement(b: BirElementBase): IrElement {
@@ -152,6 +190,7 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         if (flags and BirElementBase.WRITTEN != 0) return existing!!
         if (headerOnly) {
             val ir = existing ?: irFor(b)
+            b.flags = b.flags and BirElementBase.HEADER_STALE.inv()
             if (ir is IrDeclaration) currentParent?.let { ir.parent = it }
             fill(b, ir)
             return ir
@@ -172,6 +211,7 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         val ir = existing ?: instantiate(b).also {
             b.sourceIr = it
             if (it is IrSymbolOwner || it is IrLoop) session.ir2Bir.linkCreated(it, b)
+            session.attributeSources?.get(b)?.let { source -> it.copyAttributes(source) }
         }
         b.flags = b.flags or BirElementBase.WRITTEN
         if (ir is IrDeclaration) ir.parent = currentParent!!

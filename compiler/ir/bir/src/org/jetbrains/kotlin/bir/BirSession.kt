@@ -7,28 +7,45 @@ package org.jetbrains.kotlin.bir
 
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.copyAttributes
 
 /**
- * A query registered by a lowering: the elements of [elementClass] that satisfy [predicate].
+ * A query registered by a lowering: the elements of [elementClasses] that satisfy [predicate].
  * The predicate may read the element itself and the properties of the declarations it references that no lowering changes.
+ * With [readsReferencedDeclarations], it may also read the properties that lowerings change of the declarations
+ * the element references directly: a change of such a declaration classifies the elements that reference it again.
  */
-class BirIndexKey<E : BirElement>(val name: String, val elementClasses: List<Class<*>>, val predicate: ((E) -> Boolean)?) {
+class BirIndexKey<E : BirElement>(
+    val name: String,
+    val elementClasses: List<Class<*>>,
+    val readsReferencedDeclarations: Boolean = false,
+    val predicate: ((E) -> Boolean)?,
+) {
     internal var id: Int = -1
 
     internal fun matchesClass(element: BirElementBase): Boolean = elementClasses.any { it.isInstance(element) }
 }
 
-inline fun <reified E : BirElement> birIndexKey(name: String, noinline predicate: ((E) -> Boolean)? = null): BirIndexKey<E> =
-    BirIndexKey(name, listOf(E::class.java), predicate)
+inline fun <reified E : BirElement> birIndexKey(
+    name: String,
+    readsReferencedDeclarations: Boolean = false,
+    noinline predicate: ((E) -> Boolean)? = null,
+): BirIndexKey<E> =
+    BirIndexKey(name, listOf(E::class.java), readsReferencedDeclarations, predicate)
 
 /**
  * The set of keys of one lowering pipeline with the precomputed mapping from element kinds to the keys that can match them.
+ *
+ * The mask of an element has a bit for every key of its kind, numbered by the position of the key in [keysByKind],
+ * so the number of keys is limited to 64 for one element kind and not limited in total.
  */
 class BirIndexSchema(val keys: List<BirIndexKey<*>>) {
     internal val keysByKind: Array<Array<BirIndexKey<BirElement>>?>
 
+    /** The kinds that have a key with [BirIndexKey.readsReferencedDeclarations]. */
+    internal val kindsReadingReferences: BooleanArray
+
     init {
-        require(keys.size <= 64) { "At most 64 index keys are supported, got ${keys.size}" }
         for ([id, key] in keys.withIndex()) {
             key.id = id
         }
@@ -36,6 +53,14 @@ class BirIndexSchema(val keys: List<BirIndexKey<*>>) {
             @Suppress("UNCHECKED_CAST")
             (keys.filter { key -> key.elementClasses.any { it.isAssignableFrom(birKindClasses[kind]) } } as List<BirIndexKey<BirElement>>)
                 .takeIf { it.isNotEmpty() }?.toTypedArray()
+        }
+        for ([kind, keysOfKind] in keysByKind.withIndex()) {
+            require(keysOfKind == null || keysOfKind.size <= 64) {
+                "At most 64 index keys are supported for one element kind, got ${keysOfKind!!.size} for ${birKindClasses[kind].simpleName}"
+            }
+        }
+        kindsReadingReferences = BooleanArray(birKindClasses.size) { kind ->
+            keysByKind[kind]?.any { it.readsReferencedDeclarations } == true
         }
     }
 }
@@ -66,6 +91,15 @@ class BirSession(
 
     /** Elements created in this session that got an IR element before the conversion back. */
     internal val earlyInstantiated = ArrayList<BirElementBase>()
+
+    /** Declarations that have an IR element and were changed after their signature was written to it. */
+    private val staleHeaders = ArrayList<BirDeclarationSupport>()
+
+    /** Declarations outside the file that were changed in this session. */
+    private val changedExternals = ArrayList<BirDeclarationSupport>()
+
+    /** For elements created in this session, the IR elements whose attributes their IR elements get when they are created. */
+    internal var attributeSources: java.util.IdentityHashMap<BirElementBase, IrElement>? = null
 
     private val registrar = object : BirVisitor() {
         override fun visitElement(element: BirElementBase) {
@@ -140,8 +174,69 @@ class BirSession(
      * Writes the tree back to the IR elements it was converted from and forgets it.
      */
     fun convertBack() {
-        bir2Ir.writeRoot(root as BirElementBase)
+        bir2Ir.writeRoot(root as BirElementBase, changedExternals)
         dispose()
+    }
+
+    /**
+     * Records that a declaration that has an IR element was changed.
+     *
+     * The IR element of a class or a type parameter gets the new signature at once: types refer to the IR elements,
+     * and the code that works with types reads them at any moment.
+     */
+    internal fun declarationChanged(declaration: BirDeclarationSupport) {
+        val flags = declaration.flags
+        if (declaration.sourceIr != null) {
+            if (flags and BirElementBase.EXTERNAL != 0 && flags and BirElementBase.CHANGED_EXTERNAL == 0) {
+                declaration.flags = flags or BirElementBase.CHANGED_EXTERNAL
+                changedExternals.add(declaration)
+            }
+            if (declaration is BirClass || declaration is BirTypeParameter) {
+                bir2Ir.writeHeader(declaration)
+            } else if (flags and BirElementBase.HEADER_STALE == 0) {
+                declaration.flags = declaration.flags or BirElementBase.HEADER_STALE
+                staleHeaders.add(declaration)
+            }
+        }
+        if (flags and BirElementBase.REGISTERED != 0 && indexEnabled) {
+            // The keys that read this declaration may match the elements that reference it now.
+            val references = declaration.backReferences ?: return
+            for (i in references.indices) {
+                val element = references[i]
+                if (schema.kindsReadingReferences[element.kindId] && element.flags and BirElementBase.DIRTY == 0) markDirty(element)
+            }
+        }
+    }
+
+    /**
+     * Writes the signatures of the declarations changed since the last call to their IR elements, so that the code
+     * that reads IR declarations sees the current state: the own properties of a declaration, its parameters,
+     * and for a class the list of its members. Bodies and initializers are not written.
+     */
+    fun syncHeaders() {
+        if (staleHeaders.isEmpty()) return
+        var i = 0
+        while (i < staleHeaders.size) {
+            val declaration = staleHeaders[i++]
+            if (declaration.flags and BirElementBase.HEADER_STALE != 0) bir2Ir.writeHeader(declaration)
+        }
+        staleHeaders.clear()
+    }
+
+    /**
+     * Makes the IR element of [target] get the attributes of the IR element of [source], as `copyAttributes` does.
+     */
+    fun copyAttributes(target: BirElement, source: BirElement) {
+        target as BirElementBase
+        source as BirElementBase
+        val sourceIr = source.sourceIr ?: attributeSources?.get(source) ?: return
+        val targetIr = target.sourceIr
+        if (targetIr != null) {
+            targetIr.copyAttributes(sourceIr)
+        } else {
+            val sources = attributeSources ?: java.util.IdentityHashMap<BirElementBase, IrElement>().also { attributeSources = it }
+            sources[target] = sourceIr
+        }
     }
 
     fun dispose() {
@@ -152,6 +247,15 @@ class BirSession(
         }
         referencedExternals.clear()
         earlyInstantiated.clear()
+        for (declaration in staleHeaders) {
+            declaration.flags = declaration.flags and BirElementBase.HEADER_STALE.inv()
+        }
+        staleHeaders.clear()
+        for (declaration in changedExternals) {
+            declaration.flags = declaration.flags and BirElementBase.CHANGED_EXTERNAL.inv()
+        }
+        changedExternals.clear()
+        attributeSources = null
         for (list in lists) list.clear()
         dirty.clear()
         root = null
@@ -220,11 +324,13 @@ class BirSession(
 
     private fun classify(element: BirElementBase, keys: Array<BirIndexKey<BirElement>>) {
         var mask = element.indexMask
-        for (key in keys) {
-            val bit = 1L shl key.id
+        for (i in keys.indices) {
+            val bit = 1L shl i
             if (mask and bit == 0L) {
+                val key = keys[i]
                 val predicate = key.predicate
-                if (predicate == null || predicate(element)) {
+                // Without back references a change of a referenced declaration is not seen, so such a key takes every element.
+                if (predicate == null || key.readsReferencedDeclarations && !backReferencesEnabled || predicate(element)) {
                     lists[key.id].add(element)
                     mask = mask or bit
                 }
@@ -359,9 +465,28 @@ class BirSession(
     fun birOf(ir: IrElement): BirElementBase = ir2Bir.elementRef(ir)
 
     /**
-     * The IR element of [element]. For a declaration it shows the current signature of [element]; bodies are not updated.
+     * The IR element of [element]. The IR declarations show the current signatures of all declarations at this moment,
+     * see [syncHeaders].
      */
-    fun irOf(element: BirElement): IrElement = bir2Ir.irView(element as BirElementBase)
+    fun irOf(element: BirElement): IrElement {
+        val ir = bir2Ir.irFor(element as BirElementBase)
+        if (element is BirDeclarationSupport && element.flags and BirElementBase.OBSERVED == BirElementBase.HAS_EARLY_IR) {
+            // Not in the tree yet, so the changes of its children are not recorded.
+            bir2Ir.writeHeader(element)
+        }
+        syncHeaders()
+        return ir
+    }
+
+    /**
+     * The IR element of [element] as the owner of IR attributes and the key of caches; its properties may be out of date.
+     */
+    fun irIdentityOf(element: BirElement): IrElement = bir2Ir.irFor(element as BirElementBase)
+
+    /**
+     * The BIR subtree for an IR subtree that is not in the IR tree, see [Ir2BirConverterBase.convertFragment].
+     */
+    fun importIr(ir: IrElement): BirElementBase = ir2Bir.convertFragment(ir)
 
     companion object {
         private val currentSession = ThreadLocal<BirSession?>()

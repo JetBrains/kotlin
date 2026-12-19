@@ -61,6 +61,7 @@ fun main(args: Array<String>) {
         file("BirImplementations", suppressions, generator.implementations())
         file("Ir2BirConverter", suppressions, generator.ir2Bir())
         file("Bir2IrFiller", suppressions, generator.bir2Ir())
+        file("BirDeepCopier", suppressions, generator.deepCopier())
     }
 }
 
@@ -439,10 +440,15 @@ private class BirGenerator(private val model: Model<Element>) {
                     FieldKind.Skip, FieldKind.Offset, FieldKind.DeclaredSymbol -> {}
                     FieldKind.Child -> if (field.isMutable) {
                         val type = ir((field.typeRef).copy(nullable = false))
+                        val childElement = (field.typeRef as ElementOrRef<*>).element
+                        // The signature of a declaration consists of its own properties and its parameters.
+                        val write = if (element == IrTree.property) "writeHeld" else "write"
+                        val isInHeader = childElement == IrTree.valueParameter || childElement == IrTree.typeParameter || element == IrTree.property
+                        val guard = if (isInHeader) "" else "if (!headerOnly) "
                         if (nullable) {
-                            appendLine("        ir.$name = write(b, b._$name) as $type?")
+                            appendLine("        ${guard}ir.$name = $write(b, b._$name) as $type?")
                         } else {
-                            appendLine("        write(b, b._$name)?.let { ir.$name = it as $type }")
+                            appendLine("        ${guard}$write(b, b._$name)?.let { ir.$name = it as $type }")
                         }
                     }
                     FieldKind.ChildList -> {
@@ -468,6 +474,69 @@ private class BirGenerator(private val model: Model<Element>) {
                     FieldKind.ScalarMutableList -> {
                         appendLine("        ir.$name.clear()")
                         appendLine("        b._$name?.let { ir.$name.addAll(it) }")
+                    }
+                }
+            }
+            appendLine("    }")
+            appendLine()
+        }
+        appendLine("}")
+    }
+
+    private val irTypeName = "org.jetbrains.kotlin.ir.types.IrType"
+
+    fun deepCopier(): String = buildString {
+        appendLine("class BirDeepCopier(session: BirSession) : BirDeepCopierBase(session) {")
+        appendLine("    override fun newInstance(element: BirElementBase): BirElementBase = when (element.kindId) {")
+        for ([kindId, implementation] in implementations.withIndex()) {
+            appendLine("        $kindId -> ${implementation.birName}()")
+        }
+        appendLine("        else -> error(\"Unknown element kind\")")
+        appendLine("    }")
+        appendLine()
+        appendLine("    override fun copyFields(from: BirElementBase, to: BirElementBase) {")
+        appendLine("        when (from.kindId) {")
+        for ([kindId, implementation] in implementations.withIndex()) {
+            appendLine("            $kindId -> copy${implementation.birName}(from as ${implementation.birName}, to as ${implementation.birName})")
+        }
+        appendLine("        }")
+        appendLine("    }")
+        appendLine()
+        for (implementation in implementations) {
+            val element = implementation.element
+            val impl = implementation.birName
+            appendLine("    private fun copy$impl(from: $impl, to: $impl) {")
+            appendLine("        to.initOffsets(from.startOffset, from.endOffset)")
+            for (field in implementation.birFields()) {
+                val name = field.name
+                val nullable = field.nullable
+                when (field.kind(element)) {
+                    FieldKind.Skip, FieldKind.Offset, FieldKind.DeclaredSymbol -> {}
+                    FieldKind.Child -> {
+                        val bare = bir((field.typeRef).copy(nullable = false))
+                        appendLine("        from._$name?.let { to.$name = copyChild(it as BirElementBase) as $bare }")
+                    }
+                    FieldKind.ChildList -> {
+                        val type = field.birElementType()
+                        appendLine("        for (i in 0 until from._$name.rawSize) to._$name.add(copyChild(from._$name.rawAt(i)) as $type)")
+                    }
+                    FieldKind.Reference -> appendLine("        from._$name?.let { to.$name = ref(it) }")
+                    FieldKind.ReferenceList -> appendLine("        to.$name = refList(from.$name)")
+                    FieldKind.ElementReference -> appendLine("        to.$name = ref(from.$name)")
+                    FieldKind.Scalar -> when {
+                        field.birType() == irTypeName -> appendLine("        to.$name = remapType(from.$name)")
+                        field.birType() == "$irTypeName?" -> appendLine("        to.$name = from.$name?.let { remapType(it) }")
+                        else -> appendLine("        to.$name = from.$name")
+                    }
+                    FieldKind.ScalarVarList -> when {
+                        field.birElementType() == irTypeName && !nullable -> appendLine("        to.$name = remapTypes(from.$name)")
+                        name == "annotations" -> appendLine("        to.$name = copyAnnotations(from.$name)")
+                        else -> appendLine("        to.$name = from.$name")
+                    }
+                    FieldKind.ScalarMutableList -> when (field.birElementType()) {
+                        irTypeName -> appendLine("        from._$name?.let { for (value in it) to.$name.add(remapType(value)) }")
+                        "$irTypeName?" -> appendLine("        from._$name?.let { for (value in it) to.$name.add(value?.let { type -> remapType(type) }) }")
+                        else -> appendLine("        from._$name?.let { to.$name.addAll(it) }")
                     }
                 }
             }

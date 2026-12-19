@@ -138,3 +138,85 @@ fun BirReturnImpl(
     this.returnTargetSymbol = returnTargetSymbol
     this.value = value
 }
+
+fun BirDelegatingConstructorCallImpl(
+    startOffset: Int,
+    endOffset: Int,
+    type: IrType,
+    symbol: BirConstructorSymbol,
+    typeArgumentsCount: Int,
+): BirDelegatingConstructorCallImpl = BirDelegatingConstructorCallImpl().apply {
+    initOffsets(startOffset, endOffset)
+    this.type = type
+    this.symbol = symbol
+    repeat(typeArgumentsCount) { typeArguments.add(null) }
+    repeat(symbol.owner.parameters.size) { arguments.add(null) }
+}
+
+fun BirConstructorCallImpl(
+    startOffset: Int,
+    endOffset: Int,
+    type: IrType,
+    symbol: BirConstructorSymbol,
+    typeArgumentsCount: Int,
+    constructorTypeArgumentsCount: Int,
+    origin: IrStatementOrigin? = null,
+): BirConstructorCallImpl = BirConstructorCallImpl().apply {
+    initOffsets(startOffset, endOffset)
+    this.type = type
+    this.symbol = symbol
+    this.origin = origin
+    this.constructorTypeArgumentsCount = constructorTypeArgumentsCount
+    this.source = org.jetbrains.kotlin.descriptors.SourceElement.NO_SOURCE
+    repeat(typeArgumentsCount) { typeArguments.add(null) }
+    repeat(symbol.owner.parameters.size) { arguments.add(null) }
+}
+
+fun BirGetFieldImpl(
+    startOffset: Int,
+    endOffset: Int,
+    symbol: BirFieldSymbol,
+    type: IrType,
+    receiver: BirExpression? = null,
+    origin: IrStatementOrigin? = null,
+    superQualifierSymbol: BirClassSymbol? = null,
+): BirGetFieldImpl = BirGetFieldImpl().apply {
+    initOffsets(startOffset, endOffset)
+    this.symbol = symbol
+    this.type = type
+    this.receiver = receiver
+    this.origin = origin
+    this.superQualifierSymbol = superQualifierSymbol
+}
+
+fun BirSetFieldImpl(
+    startOffset: Int,
+    endOffset: Int,
+    symbol: BirFieldSymbol,
+    receiver: BirExpression?,
+    value: BirExpression,
+    type: IrType,
+    origin: IrStatementOrigin? = null,
+    superQualifierSymbol: BirClassSymbol? = null,
+): BirSetFieldImpl = BirSetFieldImpl().apply {
+    initOffsets(startOffset, endOffset)
+    this.symbol = symbol
+    this.type = type
+    this.receiver = receiver
+    this.value = value
+    this.origin = origin
+    this.superQualifierSymbol = superQualifierSymbol
+}
+
+fun BirExpressionBodyImpl(startOffset: Int, endOffset: Int, expression: BirExpression): BirExpressionBodyImpl =
+    BirExpressionBodyImpl().apply {
+        initOffsets(startOffset, endOffset)
+        this.expression = expression
+    }
+
+fun BirErrorExpressionImpl(startOffset: Int, endOffset: Int, type: IrType, description: String): BirErrorExpressionImpl =
+    BirErrorExpressionImpl().apply {
+        initOffsets(startOffset, endOffset)
+        this.type = type
+        this.description = description
+    }

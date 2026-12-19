@@ -99,6 +99,23 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
         pendingShells.clear()
     }
 
+    /**
+     * Converts an IR subtree that a lowering got from code that builds IR, to put it into the tree. The elements keep
+     * their IR elements. Declarations inside the subtree are not supported.
+     */
+    fun convertFragment(ir: IrElement): BirElementBase {
+        val savedStubMode = stubMode
+        val savedShellOnly = shellOnly
+        stubMode = false
+        shellOnly = false
+        try {
+            return ir.accept(this, null)
+        } finally {
+            stubMode = savedStubMode
+            shellOnly = savedShellOnly
+        }
+    }
+
     fun ref(symbol: IrSymbol): BirElementBase {
         val owner = symbol.owner as IrElement
         return twinOf(owner) ?: resolveMissing(owner)

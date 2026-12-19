@@ -49,7 +49,7 @@ abstract class BirLoweringPhase(val context: BirJvmContext) {
     protected val session: BirSession get() = context.session
 
     protected inline fun <reified E : BirElement> key(noinline predicate: ((E) -> Boolean)? = null): BirIndexKey<E> =
-        birIndexKey(replaces, predicate).also { context.keys += it }
+        birIndexKey(replaces, predicate = predicate).also { context.keys += it }
 }
 
 val BirFunction.dispatchReceiverParameter: BirValueParameter?

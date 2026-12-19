@@ -93,15 +93,16 @@ abstract class BirElementBase : BirElement {
      */
     fun changed() {
         val f = flags
-        if (f and (TRACKED or REGISTERED) != 0) changedSlow(f)
+        if (f and OBSERVED != 0) changedSlow(f)
     }
 
     private fun changedSlow(f: Int) {
-        if (f and SELF_MODIFIED == 0) {
+        if (f and EXTERNAL == 0 && f and SELF_MODIFIED == 0) {
             flags = f or SELF_MODIFIED
             markSubtreeModified()
         }
         if (f and (REGISTERED or DIRTY) == REGISTERED) BirSession.current?.markDirty(this)
+        if (this is BirDeclarationSupport) BirSession.current?.declarationChanged(this)
     }
 
     internal fun markSubtreeModified() {
@@ -125,10 +126,14 @@ abstract class BirElementBase : BirElement {
     internal fun attachChild(child: BirElementBase) {
         val oldParent = child.treeParent
         // The old parent keeps a stale slot until the caller overwrites it; it has to be written back in any case.
-        if (oldParent != null && oldParent !== this) oldParent.changed()
+        if (oldParent != null && oldParent !== this) {
+            // A property only refers to an accessor or a field that its class holds.
+            if (this is BirProperty) return
+            oldParent.changed()
+        }
         child.treeParent = this
         child.flags = child.flags or MOVED
-        if (flags and REGISTERED != 0) BirSession.current?.childAttached(child)
+        if (flags and (REGISTERED or TRACKED) != 0) BirSession.current?.childAttached(child)
     }
 
     /**
@@ -147,7 +152,7 @@ abstract class BirElementBase : BirElement {
 
     fun referenceChanged(old: BirSymbol?, new: BirSymbol?) {
         val f = flags
-        if (f and (TRACKED or REGISTERED) != 0) {
+        if (f and OBSERVED != 0) {
             changedSlow(f)
             if (f and REGISTERED != 0 && new != null && new !== old) BirSession.current?.recordBackReference(this, new)
         }
@@ -194,6 +199,18 @@ abstract class BirElementBase : BirElement {
         /** Temporary marks of a tree order query. */
         internal const val QUERY_TARGET = 1024
         internal const val QUERY_ANCESTOR = 2048
+
+        /** A declaration whose IR element does not show its current signature. */
+        internal const val HEADER_STALE = 4096
+
+        /** Created in this session and already has an IR element, which has to follow the changes of the element. */
+        internal const val HAS_EARLY_IR = 8192
+
+        /** A declaration outside the file that was changed in this session. */
+        internal const val CHANGED_EXTERNAL = 16384
+
+        /** The elements whose changes are recorded. */
+        internal const val OBSERVED = TRACKED or REGISTERED or EXTERNAL or HAS_EARLY_IR
     }
 }
 
@@ -245,6 +262,19 @@ abstract class BirDeclarationSupport : BirElementBase() {
         }
         set(value) {
             parentHint = value
+        }
+
+    /**
+     * The [parent], or null if this declaration is not in a tree and has no parent assigned.
+     */
+    val parentOrNull: BirDeclarationParent?
+        get() {
+            if (treeParent == null && parentHint == null && sourceIr == null) return null
+            return try {
+                parent
+            } catch (_: IllegalStateException) {
+                null
+            }
         }
 }
 

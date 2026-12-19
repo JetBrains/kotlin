@@ -97,7 +97,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.isCrossinline = b.isCrossinline
         ir.isNoinline = b.isNoinline
         ir.isHidden = b.isHidden
-        ir.defaultValue = write(b, b._defaultValue) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
+        if (!headerOnly) ir.defaultValue = write(b, b._defaultValue) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
     }
 
     private fun fillBirClassImpl(b: BirClassImpl, ir: org.jetbrains.kotlin.ir.declarations.IrClass) {
@@ -133,7 +133,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.annotations = b.annotations
         ir.origin = b.origin
         ir.isStatic = b.isStatic
-        write(b, b._body)?.let { ir.body = it as org.jetbrains.kotlin.ir.expressions.IrBlockBody }
+        if (!headerOnly) write(b, b._body)?.let { ir.body = it as org.jetbrains.kotlin.ir.expressions.IrBlockBody }
     }
 
     private fun fillBirTypeParameterImpl(b: BirTypeParameterImpl, ir: org.jetbrains.kotlin.ir.declarations.IrTypeParameter) {
@@ -163,7 +163,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.returnType = b.returnType
         ir.parameters = writeNewList(b, b._parameters) as List<org.jetbrains.kotlin.ir.declarations.IrValueParameter>
         ir.isPrimary = b.isPrimary
-        ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrBody?
+        if (!headerOnly) ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrBody?
     }
 
     private fun fillBirEnumEntryImpl(b: BirEnumEntryImpl, ir: org.jetbrains.kotlin.ir.declarations.IrEnumEntry) {
@@ -172,8 +172,8 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.annotations = b.annotations
         ir.origin = b.origin
         ir.name = b.name
-        ir.initializerExpression = write(b, b._initializerExpression) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
-        ir.correspondingClass = write(b, b._correspondingClass) as org.jetbrains.kotlin.ir.declarations.IrClass?
+        if (!headerOnly) ir.initializerExpression = write(b, b._initializerExpression) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
+        if (!headerOnly) ir.correspondingClass = write(b, b._correspondingClass) as org.jetbrains.kotlin.ir.declarations.IrClass?
     }
 
     private fun fillBirFieldImpl(b: BirFieldImpl, ir: org.jetbrains.kotlin.ir.declarations.IrField) {
@@ -188,7 +188,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.type = b.type
         ir.isFinal = b.isFinal
         ir.isStatic = b.isStatic
-        ir.initializer = write(b, b._initializer) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
+        if (!headerOnly) ir.initializer = write(b, b._initializer) as org.jetbrains.kotlin.ir.expressions.IrExpressionBody?
         ir.correspondingPropertySymbol = b.correspondingPropertySymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrPropertySymbol?
     }
 
@@ -201,9 +201,9 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.metadata = b.metadata
         ir.type = b.type
         ir.isVar = b.isVar
-        ir.delegate = write(b, b._delegate) as org.jetbrains.kotlin.ir.declarations.IrVariable?
-        write(b, b._getter)?.let { ir.getter = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
-        ir.setter = write(b, b._setter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
+        if (!headerOnly) ir.delegate = write(b, b._delegate) as org.jetbrains.kotlin.ir.declarations.IrVariable?
+        if (!headerOnly) write(b, b._getter)?.let { ir.getter = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
+        if (!headerOnly) ir.setter = write(b, b._setter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
     }
 
     private fun fillBirPropertyImpl(b: BirPropertyImpl, ir: org.jetbrains.kotlin.ir.declarations.IrProperty) {
@@ -223,9 +223,9 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.isLateinit = b.isLateinit
         ir.isDelegated = b.isDelegated
         ir.isExpect = b.isExpect
-        ir.backingField = write(b, b._backingField) as org.jetbrains.kotlin.ir.declarations.IrField?
-        ir.getter = write(b, b._getter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
-        ir.setter = write(b, b._setter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
+        ir.backingField = writeHeld(b, b._backingField) as org.jetbrains.kotlin.ir.declarations.IrField?
+        ir.getter = writeHeld(b, b._getter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
+        ir.setter = writeHeld(b, b._setter) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
     }
 
     private fun fillBirFunctionImpl(b: BirFunctionImpl, ir: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction) {
@@ -251,7 +251,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.isInfix = b.isInfix
         ir.correspondingPropertySymbol = b.correspondingPropertySymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrPropertySymbol?
         ir.companionExtensionClass = b.companionExtensionClass?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrClassSymbol?
-        ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrBody?
+        if (!headerOnly) ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrBody?
     }
 
     private fun fillBirTypeAliasImpl(b: BirTypeAliasImpl, ir: org.jetbrains.kotlin.ir.declarations.IrTypeAlias) {
@@ -277,7 +277,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.isVar = b.isVar
         ir.isConst = b.isConst
         ir.isLateinit = b.isLateinit
-        ir.initializer = write(b, b._initializer) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.initializer = write(b, b._initializer) as org.jetbrains.kotlin.ir.expressions.IrExpression?
     }
 
     private fun fillBirExternalPackageFragmentImpl(b: BirExternalPackageFragmentImpl, ir: org.jetbrains.kotlin.ir.declarations.IrExternalPackageFragment) {
@@ -296,7 +296,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
     private fun fillBirExpressionBodyImpl(b: BirExpressionBodyImpl, ir: org.jetbrains.kotlin.ir.expressions.IrExpressionBody) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
-        write(b, b._expression)?.let { ir.expression = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._expression)?.let { ir.expression = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirBlockBodyImpl(b: BirBlockBodyImpl, ir: org.jetbrains.kotlin.ir.expressions.IrBlockBody) {
@@ -470,7 +470,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         writeList(b, b._boundValues, ir.boundValues as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.origin = b.origin
         ir.overriddenFunctionSymbol = symbol(b.overriddenFunctionSymbol) as org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
-        write(b, b._invokeFunction)?.let { ir.invokeFunction = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
+        if (!headerOnly) write(b, b._invokeFunction)?.let { ir.invokeFunction = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
         ir.hasUnitConversion = b.hasUnitConversion
         ir.hasSuspendConversion = b.hasSuspendConversion
         ir.hasVarargConversion = b.hasVarargConversion
@@ -484,8 +484,8 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.reflectionTargetSymbol = b.reflectionTargetSymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrDeclarationWithAccessorsSymbol?
         writeList(b, b._boundValues, ir.boundValues as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.origin = b.origin
-        write(b, b._getterFunction)?.let { ir.getterFunction = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
-        ir.setterFunction = write(b, b._setterFunction) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
+        if (!headerOnly) write(b, b._getterFunction)?.let { ir.getterFunction = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
+        if (!headerOnly) ir.setterFunction = write(b, b._setterFunction) as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction?
     }
 
     private fun fillBirClassReferenceImpl(b: BirClassReferenceImpl, ir: org.jetbrains.kotlin.ir.expressions.IrClassReference) {
@@ -506,7 +506,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrConst }
+        if (!headerOnly) write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrConst }
     }
 
     private fun fillBirConstantObjectImpl(b: BirConstantObjectImpl, ir: org.jetbrains.kotlin.ir.expressions.IrConstantObject) {
@@ -542,7 +542,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.operator = b.operator
-        write(b, b._receiver)?.let { ir.receiver = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._receiver)?.let { ir.receiver = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
     }
 
@@ -551,7 +551,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.memberName = b.memberName
-        write(b, b._receiver)?.let { ir.receiver = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._receiver)?.let { ir.receiver = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirEnumConstructorCallImpl(b: BirEnumConstructorCallImpl, ir: org.jetbrains.kotlin.ir.expressions.IrEnumConstructorCall) {
@@ -577,7 +577,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.description = b.description
-        ir.explicitReceiver = write(b, b._explicitReceiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.explicitReceiver = write(b, b._explicitReceiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
     }
 
@@ -587,7 +587,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.type = b.type
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrFieldSymbol
         ir.superQualifierSymbol = b.superQualifierSymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrClassSymbol?
-        ir.receiver = write(b, b._receiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.receiver = write(b, b._receiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
         ir.origin = b.origin
     }
 
@@ -597,9 +597,9 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.type = b.type
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrFieldSymbol
         ir.superQualifierSymbol = b.superQualifierSymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrClassSymbol?
-        ir.receiver = write(b, b._receiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.receiver = write(b, b._receiver) as org.jetbrains.kotlin.ir.expressions.IrExpression?
         ir.origin = b.origin
-        write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirFunctionExpressionImpl(b: BirFunctionExpressionImpl, ir: org.jetbrains.kotlin.ir.expressions.IrFunctionExpression) {
@@ -607,14 +607,14 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.origin = b.origin
-        write(b, b._function)?.let { ir.function = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
+        if (!headerOnly) write(b, b._function)?.let { ir.function = it as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction }
     }
 
     private fun fillBirGetClassImpl(b: BirGetClassImpl, ir: org.jetbrains.kotlin.ir.expressions.IrGetClass) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._argument)?.let { ir.argument = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._argument)?.let { ir.argument = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirInstanceInitializerCallImpl(b: BirInstanceInitializerCallImpl, ir: org.jetbrains.kotlin.ir.expressions.IrInstanceInitializerCall) {
@@ -629,9 +629,9 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.origin = b.origin
-        write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         ir.label = b.label
-        ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrExpression?
     }
 
     private fun fillBirDoWhileLoopImpl(b: BirDoWhileLoopImpl, ir: org.jetbrains.kotlin.ir.expressions.IrDoWhileLoop) {
@@ -639,16 +639,16 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.origin = b.origin
-        write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         ir.label = b.label
-        ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.body = write(b, b._body) as org.jetbrains.kotlin.ir.expressions.IrExpression?
     }
 
     private fun fillBirReturnImpl(b: BirReturnImpl, ir: org.jetbrains.kotlin.ir.expressions.IrReturn) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         ir.returnTargetSymbol = symbol(b.returnTargetSymbol) as org.jetbrains.kotlin.ir.symbols.IrReturnTargetSymbol
     }
 
@@ -663,40 +663,40 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._suspensionPointIdParameter)?.let { ir.suspensionPointIdParameter = it as org.jetbrains.kotlin.ir.declarations.IrVariable }
-        write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
-        write(b, b._resumeResult)?.let { ir.resumeResult = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._suspensionPointIdParameter)?.let { ir.suspensionPointIdParameter = it as org.jetbrains.kotlin.ir.declarations.IrVariable }
+        if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._resumeResult)?.let { ir.resumeResult = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirSuspendableExpressionImpl(b: BirSuspendableExpressionImpl, ir: org.jetbrains.kotlin.ir.expressions.IrSuspendableExpression) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._suspensionPointId)?.let { ir.suspensionPointId = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
-        write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._suspensionPointId)?.let { ir.suspensionPointId = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirThrowImpl(b: BirThrowImpl, ir: org.jetbrains.kotlin.ir.expressions.IrThrow) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirTryImpl(b: BirTryImpl, ir: org.jetbrains.kotlin.ir.expressions.IrTry) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
         ir.type = b.type
-        write(b, b._tryResult)?.let { ir.tryResult = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._tryResult)?.let { ir.tryResult = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         writeList(b, b._catches, ir.catches as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
-        ir.finallyExpression = write(b, b._finallyExpression) as org.jetbrains.kotlin.ir.expressions.IrExpression?
+        if (!headerOnly) ir.finallyExpression = write(b, b._finallyExpression) as org.jetbrains.kotlin.ir.expressions.IrExpression?
     }
 
     private fun fillBirCatchImpl(b: BirCatchImpl, ir: org.jetbrains.kotlin.ir.expressions.IrCatch) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
-        write(b, b._catchParameter)?.let { ir.catchParameter = it as org.jetbrains.kotlin.ir.declarations.IrVariable }
-        write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._catchParameter)?.let { ir.catchParameter = it as org.jetbrains.kotlin.ir.declarations.IrVariable }
+        if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         ir.origin = b.origin
     }
 
@@ -705,7 +705,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.endOffset = b.endOffset
         ir.type = b.type
         ir.operator = b.operator
-        write(b, b._argument)?.let { ir.argument = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._argument)?.let { ir.argument = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
         ir.typeOperand = b.typeOperand
     }
 
@@ -723,7 +723,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.type = b.type
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrValueSymbol
         ir.origin = b.origin
-        write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._value)?.let { ir.value = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirVarargImpl(b: BirVarargImpl, ir: org.jetbrains.kotlin.ir.expressions.IrVararg) {
@@ -737,7 +737,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
     private fun fillBirSpreadElementImpl(b: BirSpreadElementImpl, ir: org.jetbrains.kotlin.ir.expressions.IrSpreadElement) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
-        write(b, b._expression)?.let { ir.expression = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._expression)?.let { ir.expression = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirWhenImpl(b: BirWhenImpl, ir: org.jetbrains.kotlin.ir.expressions.IrWhen) {
@@ -751,15 +751,15 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
     private fun fillBirBranchImpl(b: BirBranchImpl, ir: org.jetbrains.kotlin.ir.expressions.IrBranch) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
-        write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
-        write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
     private fun fillBirElseBranchImpl(b: BirElseBranchImpl, ir: org.jetbrains.kotlin.ir.expressions.IrElseBranch) {
         ir.startOffset = b.startOffset
         ir.endOffset = b.endOffset
-        write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
-        write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._condition)?.let { ir.condition = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
+        if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
 }
