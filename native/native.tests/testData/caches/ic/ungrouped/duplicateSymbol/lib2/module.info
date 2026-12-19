@@ -6,4 +6,4 @@ STEP 0:
 
 STEP 1:
     dependencies: core
-    unchanged cache: file1.kt
+    modified cache: file1.kt

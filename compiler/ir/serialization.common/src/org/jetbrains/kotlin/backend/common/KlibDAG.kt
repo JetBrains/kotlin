@@ -241,6 +241,13 @@ annotation class InternalKlibDAGApi
 /**
  * The component constructs [KlibDAG] by reading [KotlinLibrary] raw data. It works without involvement of IR linker.
  *
+ * Every library depends on stdlib. Apart from that, there are two reasons for a library to have a direct dependency on another library:
+ * - The library uses declarations from the other library.
+ * - Both libraries declare a top-level declaration with the same signature, and the other library goes earlier in
+ *   [Parameters.libraries]. This guarantees that the library whose declarations take precedence is always sorted before
+ *   the libraries with the duplicates. Note: If the earlier library itself depends on the later one, this makes a cycle,
+ *   which is reported via [Parameters.onError].
+ *
  * Note: The primary purpose of this class is to be used in the Kotlin/Native static caches machinery,
  * where we need to have the correct information about library dependencies even before the first launch
  * of IR linker. This class may not be needed in the future if we decide to move the caches orchestration
@@ -310,8 +317,9 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
     /**
      * Signatures that are declared in more than one library, mapped to the libraries that declare them.
      *
-     * Note 1: Each list holds at least two libraries. The libraries appear in the same order as in
-     * [KlibDAGBuilder.Parameters.libraries].
+     * Note 1: Each list holds at least two libraries. The libraries appear in the order in which they were indexed.
+     * It may differ from the order in [KlibDAGBuilder.Parameters.libraries]: The roots are indexed before all other
+     * libraries, and C-interop libraries that are not roots are indexed on demand.
      *
      * Note 2: This map does not take stdlib into account, so clashes between stdlib and other libraries go
      * undetected. This is a side effect of an optimization: we don't extract signatures from stdlib, as it is
@@ -421,6 +429,7 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
             usedNodes[node] = State.ALREADY_PROCESSED
         }
 
+        recordDependenciesBetweenLibrariesWithDuplicatedSignatures(usedNodes.keys)
         warnAboutDuplicatedSignatures()
 
         /**
@@ -493,6 +502,32 @@ private class KlibDAGBuilderImpl(private val parameters: KlibDAGBuilder.Paramete
         }
 
         nodeToImportedSignatures[node] = extractedSignatures.importedSignatures
+    }
+
+    /**
+     * For each pair of libraries that declare the same signature, make the library that goes later in
+     * [KlibDAGBuilder.Parameters.libraries] depend on the library that goes earlier.
+     *
+     * Note: Only [usedNodes] are taken into account. A library that is not used by anyone should not get to the resulting DAG
+     * only because it has a duplicated declaration.
+     */
+    private fun recordDependenciesBetweenLibrariesWithDuplicatedSignatures(usedNodes: Set<KlibDAGNodeImpl>) {
+        if (duplicatedSignatures.isEmpty()) return
+
+        val libraryToLoadOrderIndex: Map<KotlinLibrary, Int> =
+            parameters.libraries.withIndex().associate { [index, library] -> library to index }
+
+        // Typically, the same libraries share a lot of signatures. So, process each distinct list of libraries only once.
+        for (libraries in duplicatedSignatures.values.toSet()) {
+            val nodesInLoadOrder = libraries
+                .sortedBy(libraryToLoadOrderIndex::getValue)
+                .map(dagUnderConstruction::getValue)
+                .filter { it in usedNodes }
+
+            nodesInLoadOrder.forEachIndexed { index, node ->
+                node.nodes += nodesInLoadOrder.subList(0, index)
+            }
+        }
     }
 
     private fun warnAboutDuplicatedSignatures() {

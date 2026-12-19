@@ -1,8 +1,11 @@
 // KT-75928: ld.lld "duplicate symbol" at link when two sibling libraries each
 // declare the SAME internal extension on a type from a shared module, with
-// per-file static caches. Both mangled symbols reach the final link and clash.
-// STEP 1 touches lib1 (recompile + incremental relink) so the clash is also
-// exercised on the IC relink path.
+// per-file static caches. Both mangled symbols used to reach the final link and clash.
+// Now lib2 depends on lib1, which goes earlier in the CLI order, and uses its copy of
+// the extension (KT-91417).
+// STEP 1 touches lib1 (recompile + incremental relink), so the clash is also
+// exercised on the IC relink path. The cache of lib2 is rebuilt too, because
+// it depends on the changed file of lib1.
 
 // DISABLE_NATIVE: targetFamily=MINGW
 // DISABLE_NATIVE: targetFamily=LINUX
