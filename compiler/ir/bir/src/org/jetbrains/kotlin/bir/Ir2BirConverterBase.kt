@@ -124,6 +124,9 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
      * The BIR function for an IR function that code which builds IR created for this file, without its body and without the default
      * values of its parameters: they may be the IR elements of another function, which the caller moves on BIR.
      * A function that has a BIR element already, or that is not in this file, is treated as by [elementRef].
+     *
+     * The property of such a function is not a part of the tree and is kept up to date in IR by the code that created it.
+     * So its BIR element is not the parent of its accessors: a change of an accessor does not make it written back.
      */
     fun convertSignature(ir: IrFunction): BirElementBase {
         twinOf(ir)?.let { return it }
@@ -134,7 +137,14 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
         shellOnly = false
         signatureOnly = true
         try {
-            return ir.accept(this, null)
+            val result = ir.accept(this, null)
+            val property = (ir as? IrSimpleFunction)?.correspondingPropertySymbol?.owner?.let(::twinOf) as? BirProperty
+            if (property != null) {
+                for (accessor in listOf(property.getter, property.setter)) {
+                    if (accessor != null && accessor.treeParent === property) (accessor as BirElementBase).treeParent = null
+                }
+            }
+            return result
         } finally {
             stubMode = savedStubMode
             shellOnly = savedShellOnly

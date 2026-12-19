@@ -662,7 +662,7 @@ internal class BirInlineClassLowering(context: BirJvmContext) : BirLoweringPhase
             val overridden = replacements.replaceOverriddenSymbols(irFunction as IrSimpleFunction)
             val current = function.overriddenSymbols
             if (overridden.size != current.size || overridden.indices.any { current[it].owner.irIdentity<IrSimpleFunction>().symbol != overridden[it] }) {
-                function.overriddenSymbols = overridden.map { session.birOf(it.owner) as BirSimpleFunction }
+                function.overriddenSymbols = overridden.map { bir(it.owner) }
             }
         }
         encodeInlineClassIntoParameterNames(function, irFunction)
