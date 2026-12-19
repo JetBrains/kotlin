@@ -5,12 +5,10 @@
 
 package org.jetbrains.kotlin.metadata.jvm.serialization
 
-import org.jetbrains.kotlin.metadata.deserialization.NameResolver
 import org.jetbrains.kotlin.metadata.jvm.JvmProtoBuf
 import org.jetbrains.kotlin.metadata.jvm.JvmProtoBuf.StringTableTypes.Record
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmNameResolver
 import org.jetbrains.kotlin.metadata.jvm.deserialization.JvmNameResolverBase
-import org.jetbrains.kotlin.metadata.jvm.deserialization.toExpandedRecordsList
 import org.jetbrains.kotlin.metadata.serialization.StringTable
 import java.io.OutputStream
 
@@ -105,11 +103,4 @@ open class JvmStringTable(nameResolver: JvmNameResolver? = null) : StringTable {
             build().writeDelimitedTo(output)
         }
     }
-
-    fun toNameResolver(): NameResolver =
-        JvmNameResolverBase(
-            strings.toTypedArray(),
-            localNames,
-            records.map { it.build() }.toExpandedRecordsList()
-        )
 }
