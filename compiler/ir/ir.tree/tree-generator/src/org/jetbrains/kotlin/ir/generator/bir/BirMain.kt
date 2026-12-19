@@ -268,7 +268,9 @@ private class BirGenerator(private val model: Model<Element>) {
                         appendLine("        set(value) { field = value; changed() }")
                     }
                     FieldKind.ScalarMutableList -> {
-                        appendLine("    override val $name: $type = BirDataList(this)")
+                        val elementType = field.birElementType()
+                        appendLine("    @JvmField var _$name: BirDataList<$elementType>? = null")
+                        appendLine("    override val $name: $type get() = _$name ?: BirDataList<$elementType>(this).also { _$name = it }")
                     }
                     FieldKind.ElementReference, FieldKind.Scalar -> {
                         val default = field.primitiveDefault()
@@ -386,7 +388,7 @@ private class BirGenerator(private val model: Model<Element>) {
                         if (name == "declarations") {
                             appendLine("        if (stubMode) lazyDeclarations(b._$name, ir) else $loop")
                         } else {
-                            appendLine("        $loop")
+                            appendLine("        if (ir.$name.isNotEmpty()) { b._$name.reserve(ir.$name.size); $loop }")
                         }
                     }
                     FieldKind.Reference -> {
@@ -400,7 +402,7 @@ private class BirGenerator(private val model: Model<Element>) {
                         appendLine("        b.$name = elementRef(ir.$name) as ${bir(field.typeRef)}")
                     }
                     FieldKind.Scalar, FieldKind.ScalarVarList -> appendLine("        b.$name = ir.$name")
-                    FieldKind.ScalarMutableList -> appendLine("        b.$name.addAll(ir.$name)")
+                    FieldKind.ScalarMutableList -> appendLine("        if (ir.$name.isNotEmpty()) b.$name.addAll(ir.$name)")
                 }
             }
             appendLine("        finish(b)")
@@ -465,7 +467,7 @@ private class BirGenerator(private val model: Model<Element>) {
                     FieldKind.Scalar, FieldKind.ScalarVarList -> if (field.isMutable) appendLine("        ir.$name = b.$name")
                     FieldKind.ScalarMutableList -> {
                         appendLine("        ir.$name.clear()")
-                        appendLine("        ir.$name.addAll(b.$name)")
+                        appendLine("        b._$name?.let { ir.$name.addAll(it) }")
                     }
                 }
             }

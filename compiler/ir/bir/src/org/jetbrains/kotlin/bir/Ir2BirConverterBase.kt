@@ -14,8 +14,8 @@ import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.visitors.IrVisitor
 
 /**
- * The BIR element of an IR declaration: the converted one while the file of the declaration is being lowered on BIR,
- * or a read-only view of a declaration of a dependency.
+ * The BIR element of an IR element that is referenced but is not a declaration, such as a loop or a returnable block.
+ * Declarations keep theirs in [IrDeclarationBase.birTwin].
  */
 private val birTwinAttribute = irAttribute<IrElement, BirElementBase>(copyByDefault = false).create(null, "birTwin")
 
@@ -42,10 +42,15 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
 
     override fun visitElement(element: IrElement, data: Nothing?): BirElementBase = throw BirUnsupportedElementException(element)
 
-    fun twinOf(ir: IrElement): BirElementBase? = ir[birTwinAttribute]
+    fun twinOf(ir: IrElement): BirElementBase? =
+        if (ir is IrDeclarationBase) ir.birTwin as BirElementBase? else ir[birTwinAttribute]
+
+    private fun setTwin(ir: IrElement, bir: BirElementBase?) {
+        if (ir is IrDeclarationBase) ir.birTwin = bir else ir[birTwinAttribute] = bir
+    }
 
     protected fun link(ir: IrElement, bir: BirElementBase) {
-        ir[birTwinAttribute] = bir
+        setTwin(ir, bir)
         bir.sourceIr = ir
         if (!(stubMode && persistentStub)) session.linkedIr.add(ir)
     }
@@ -54,13 +59,13 @@ abstract class Ir2BirConverterBase(val session: BirSession) : IrVisitor<BirEleme
      * Links an IR element created for [bir] during the conversion back or before it.
      */
     internal fun linkCreated(ir: IrElement, bir: BirElementBase) {
-        ir[birTwinAttribute] = bir
+        setTwin(ir, bir)
         session.linkedIr.add(ir)
     }
 
     internal fun unlink(elements: List<IrElement>) {
         for (element in elements) {
-            element[birTwinAttribute] = null
+            setTwin(element, null)
         }
     }
 

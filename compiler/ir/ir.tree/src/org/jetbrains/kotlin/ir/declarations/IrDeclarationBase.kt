@@ -15,6 +15,12 @@ import org.jetbrains.kotlin.ir.util.render
  * tree generator: [org.jetbrains.kotlin.ir.generator.IrTree.declarationBase]
  */
 abstract class IrDeclarationBase : IrElementBase(), IrDeclaration {
+    /**
+     * The element of the BIR tree that stands for this declaration while lowerings run on BIR; owned by the BIR converters.
+     */
+    @JvmField
+    var birTwin: Any? = null
+
     internal var _parent: IrDeclarationParent? = null
         private set
     final override var parent: IrDeclarationParent

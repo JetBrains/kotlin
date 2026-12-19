@@ -73,13 +73,12 @@ private val inactiveIrPhases = listOf("SpecialAccessLowering", "TypeSwitchLoweri
  * `KOTLIN_BIR_LOWERING_LOG` names a file that gets a line for every compilation and for every file that is not lowered on BIR.
  */
 object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
-    override val phaseNames: Set<String> = LinkedHashSet(birPhaseNames + inactiveIrPhases)
+    override fun phaseNames(context: JvmBackendContext): Set<String> = state(context).phaseNames
 
-    override fun lower(context: JvmBackendContext, irFile: IrFile): Boolean {
-        val state = context.birLoweringState as BirJvmFilePhases?
-            ?: BirJvmFilePhases(context).also { context.birLoweringState = it }
-        return state.lower(irFile)
-    }
+    override fun lower(context: JvmBackendContext, irFile: IrFile): Boolean = state(context).lower(irFile)
+
+    private fun state(context: JvmBackendContext): BirJvmFilePhases =
+        context.birLoweringState as BirJvmFilePhases? ?: BirJvmFilePhases(context).also { context.birLoweringState = it }
 }
 
 private class BirJvmFilePhases(irContext: JvmBackendContext) {
@@ -90,8 +89,15 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     private val isRoundTrip = mode == "roundtrip"
     private val isEnabled = (mode == "true" || isRoundTrip) && isSupportedConfiguration
 
+    /** The number of lowerings at the start of the run that are left to IR, to measure shorter runs. */
+    private val firstPhase = System.getProperty("kotlin.bir.from")?.toInt() ?: 0
+    private val measuresHeap = System.getProperty("kotlin.bir.heap") == "true"
+
+    val phaseNames: Set<String> = LinkedHashSet(birPhaseNames.drop(firstPhase) + inactiveIrPhases)
+
     private val context = BirJvmContext(irContext)
-    private val phases: List<BirLoweringPhase> = if (isEnabled && !isRoundTrip) birPhaseConstructors.map { it(context) } else emptyList()
+    private val phases: List<BirLoweringPhase> =
+        if (isEnabled && !isRoundTrip) birPhaseConstructors.drop(firstPhase).map { it(context) } else emptyList()
     private val session = BirSession(
         BirIndexSchema(context.keys),
         indexEnabled = System.getProperty("kotlin.bir.index") != "false",
@@ -104,14 +110,30 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     init {
         check(mode != "fail") { "BIR lowering is set to fail" }
         log?.appendText("compilation enabled=$isEnabled supported=$isSupportedConfiguration\n")
-        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == birPhaseNames) {
+        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == birPhaseNames.drop(firstPhase)) {
             "The BIR lowerings do not match the replaced run of IR lowerings"
         }
     }
 
     private var maxBytesAllocatedByConversion = 0L
 
+    private var heapAtFileStart = 0L
+    private var maxHeapOfOneTree = 0L
+
+    private fun usedHeapAfterGc(): Long {
+        System.gc()
+        val runtime = Runtime.getRuntime()
+        return runtime.totalMemory() - runtime.freeMemory()
+    }
+
     fun lower(irFile: IrFile): Boolean {
+        if (measuresHeap) {
+            // The value of the counter is the heap in use when the last file reaches the run; with BIR it includes
+            // the views of declarations of dependencies kept so far.
+            val used = usedHeapAfterGc()
+            LoweringProfiler.count("heap in use at the start of the run for the last file", used - heapAtFileStart)
+            heapAtFileStart = used
+        }
         if (!isEnabled) return false
         val previous = BirSession.current
         BirSession.current = session
@@ -135,6 +157,13 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
                 }
             }
             LoweringProfiler.measure("<bir index build>") { session.buildIndex() }
+            if (measuresHeap) {
+                val retained = usedHeapAfterGc() - heapAtFileStart
+                if (retained > maxHeapOfOneTree) {
+                    LoweringProfiler.count("bir max heap retained by the tree of one file", retained - maxHeapOfOneTree)
+                    maxHeapOfOneTree = retained
+                }
+            }
             for (phase in phases) {
                 LoweringProfiler.measure(phase.replaces) { phase.lower(file) }
             }

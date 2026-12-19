@@ -658,7 +658,8 @@ class BirConstructorCallImpl : BirConstructorCall() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirConstructorSymbol? = null
     override var symbol: BirConstructorSymbol
         get() = _symbol!!
@@ -691,7 +692,8 @@ class BirAnnotationImpl : BirAnnotation() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     private var _source: org.jetbrains.kotlin.descriptors.SourceElement? = null
     override var source: org.jetbrains.kotlin.descriptors.SourceElement
         get() = _source!!
@@ -896,7 +898,8 @@ class BirCallImpl : BirCall() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirSimpleFunctionSymbol? = null
     override var symbol: BirSimpleFunctionSymbol
         get() = _symbol!!
@@ -928,7 +931,8 @@ class BirFunctionReferenceImpl : BirFunctionReference() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirFunctionSymbol? = null
     override var symbol: BirFunctionSymbol
         get() = _symbol!!
@@ -960,7 +964,8 @@ class BirPropertyReferenceImpl : BirPropertyReference() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirPropertySymbol? = null
     override var symbol: BirPropertySymbol
         get() = _symbol!!
@@ -1002,7 +1007,8 @@ class BirLocalDelegatedPropertyReferenceImpl : BirLocalDelegatedPropertyReferenc
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirLocalDelegatedPropertySymbol? = null
     override var symbol: BirLocalDelegatedPropertySymbol
         get() = _symbol!!
@@ -1181,7 +1187,8 @@ class BirConstantObjectImpl : BirConstantObject() {
         set(value) { val old = _constructor; _constructor = value; referenceChanged(old, value) }
     @JvmField val _valueArguments: BirChildList<BirConstantValue> = BirChildList(this)
     override val valueArguments: MutableList<BirConstantValue> get() = _valueArguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType>(this).also { _typeArguments = it }
     override fun acceptChildren(visitor: BirVisitor) {
         _valueArguments.acceptEach(visitor)
     }
@@ -1221,7 +1228,8 @@ class BirDelegatingConstructorCallImpl : BirDelegatingConstructorCall() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirConstructorSymbol? = null
     override var symbol: BirConstructorSymbol
         get() = _symbol!!
@@ -1298,7 +1306,8 @@ class BirEnumConstructorCallImpl : BirEnumConstructorCall() {
         set(value) { field = value; changed() }
     @JvmField val _arguments: BirChildList<BirExpression?> = BirChildList(this)
     override val arguments: MutableList<BirExpression?> get() = _arguments
-    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> = BirDataList(this)
+    @JvmField var _typeArguments: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>? = null
+    override val typeArguments: MutableList<org.jetbrains.kotlin.ir.types.IrType?> get() = _typeArguments ?: BirDataList<org.jetbrains.kotlin.ir.types.IrType?>(this).also { _typeArguments = it }
     @JvmField var _symbol: BirConstructorSymbol? = null
     override var symbol: BirConstructorSymbol
         get() = _symbol!!

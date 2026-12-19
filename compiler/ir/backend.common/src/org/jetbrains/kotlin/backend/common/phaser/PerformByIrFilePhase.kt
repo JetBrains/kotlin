@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
  */
 interface FilePhaseRunReplacement<in Context : LoweringContext> {
     /** The names of the replaced phases, in the order of the phase list. */
-    val phaseNames: Set<String>
+    fun phaseNames(context: Context): Set<String>
 
     /** Runs the replacement of all the phases on [irFile]. Returns false, changing nothing, if the phases have to be run instead. */
     fun lower(context: Context, irFile: IrFile): Boolean
@@ -114,9 +114,10 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                     runInstrumented(skipMode, tracker, phaseConfig, phaserState, context, irFile)
                 } else {
                     var replaced = false
+                    val replacedNames = replacement?.phaseNames(context).orEmpty()
                     for (phase in lower) {
-                        if (replacement != null && phase.name in replacement.phaseNames) {
-                            if (phase.name == replacement.phaseNames.first()) replaced = replacement.lower(context, irFile)
+                        if (replacement != null && phase.name in replacedNames) {
+                            if (phase.name == replacedNames.first()) replaced = replacement.lower(context, irFile)
                             if (replaced) continue
                         }
                         phase.invoke(phaseConfig, phaserState, context, irFile)
@@ -163,9 +164,10 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         try {
             var fingerprint = if (oracle) FilePhaseSkipping.fingerprint(irFile) else null
             var replaced = false
+            val replacedNames = replacement?.phaseNames(context).orEmpty()
             for (phase in lower) {
-                if (replacement != null && phase.name in replacement.phaseNames) {
-                    if (phase.name == replacement.phaseNames.first()) replaced = replacement.lower(context, irFile)
+                if (replacement != null && phase.name in replacedNames) {
+                    if (phase.name == replacedNames.first()) replaced = replacement.lower(context, irFile)
                     if (replaced) continue
                 }
                 val trigger = if (tracking && skipMode != FilePhaseSkipMode.TRACK_ONLY) triggers[phase.name] else null

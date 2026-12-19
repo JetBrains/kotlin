@@ -328,6 +328,10 @@ class BirChildList<E : BirElement?>(private val owner: BirElementBase) : Abstrac
         if (count == elements.size) elements = elements.copyOf(if (count == 0) 4 else count * 2)
     }
 
+    fun reserve(capacity: Int) {
+        if (elements.size < capacity) elements = elements.copyOf(capacity)
+    }
+
     /**
      * Adds a converted element without the bookkeeping of a tree mutation.
      */

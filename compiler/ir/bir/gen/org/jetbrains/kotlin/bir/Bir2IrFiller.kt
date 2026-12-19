@@ -312,7 +312,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
         ir.source = b.source
         ir.constructorTypeArgumentsCount = b.constructorTypeArgumentsCount
@@ -325,7 +325,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.source = b.source
         ir.constructorTypeArgumentsCount = b.constructorTypeArgumentsCount
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
@@ -417,7 +417,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
         ir.superQualifierSymbol = b.superQualifierSymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrClassSymbol?
     }
@@ -429,7 +429,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
         ir.reflectionTarget = b.reflectionTarget?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol?
     }
@@ -441,7 +441,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
         ir.field = b.field?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrFieldSymbol?
         ir.getter = b.getter?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol?
@@ -455,7 +455,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrLocalDelegatedPropertySymbol
         ir.delegate = symbol(b.delegate) as org.jetbrains.kotlin.ir.symbols.IrVariableSymbol
         ir.getter = symbol(b.getter) as org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
@@ -516,7 +516,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.constructor = symbol(b.constructor) as org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
         writeList(b, b._valueArguments, ir.valueArguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
     }
 
     private fun fillBirConstantArrayImpl(b: BirConstantArrayImpl, ir: org.jetbrains.kotlin.ir.expressions.IrConstantArray) {
@@ -533,7 +533,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
     }
 
@@ -561,7 +561,7 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         ir.origin = b.origin
         writeList(b, b._arguments, ir.arguments as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
         ir.typeArguments.clear()
-        ir.typeArguments.addAll(b.typeArguments)
+        b._typeArguments?.let { ir.typeArguments.addAll(it) }
         ir.symbol = symbol(b.symbol) as org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
     }
 

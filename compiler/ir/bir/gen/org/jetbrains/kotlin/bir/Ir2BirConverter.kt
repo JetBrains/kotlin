@@ -48,7 +48,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.name = ir.name
         b.isExternal = ir.isExternal
         b.visibility = ir.visibility
-        for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null))
+        if (ir.typeParameters.isNotEmpty()) { b._typeParameters.reserve(ir.typeParameters.size); for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null)) }
         if (stubMode) lazyDeclarations(b._declarations, ir) else for (c in ir.declarations) b._declarations.addRaw(c.accept(this, null))
         b.metadata = ir.metadata
         b.kind = ir.kind
@@ -118,13 +118,13 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.name = ir.name
         b.isExternal = ir.isExternal
         b.visibility = ir.visibility
-        for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null))
+        if (ir.typeParameters.isNotEmpty()) { b._typeParameters.reserve(ir.typeParameters.size); for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null)) }
         b.containerSource = ir.containerSource
         b.metadata = ir.metadata
         b.isInline = ir.isInline
         b.isExpect = ir.isExpect
         b.returnType = ir.returnType
-        for (c in ir.parameters) b._parameters.addRaw(c.accept(this, null))
+        if (ir.parameters.isNotEmpty()) { b._parameters.reserve(ir.parameters.size); for (c in ir.parameters) b._parameters.addRaw(c.accept(this, null)) }
         b.isPrimary = ir.isPrimary
         if (!stubMode) b._body = ir.body?.let { b.adopt(it.accept(this, null)) } as BirBody?
         finish(b)
@@ -235,13 +235,13 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.name = ir.name
         b.isExternal = ir.isExternal
         b.visibility = ir.visibility
-        for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null))
+        if (ir.typeParameters.isNotEmpty()) { b._typeParameters.reserve(ir.typeParameters.size); for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null)) }
         b.containerSource = ir.containerSource
         b.metadata = ir.metadata
         b.isInline = ir.isInline
         b.isExpect = ir.isExpect
         b.returnType = ir.returnType
-        for (c in ir.parameters) b._parameters.addRaw(c.accept(this, null))
+        if (ir.parameters.isNotEmpty()) { b._parameters.reserve(ir.parameters.size); for (c in ir.parameters) b._parameters.addRaw(c.accept(this, null)) }
         b.modality = ir.modality
         b.isFakeOverride = ir.isFakeOverride
         b.overriddenSymbols = refList(ir.overriddenSymbols) as List<BirSimpleFunctionSymbol>
@@ -268,7 +268,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.origin = ir.origin
         b.name = ir.name
         b.visibility = ir.visibility
-        for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null))
+        if (ir.typeParameters.isNotEmpty()) { b._typeParameters.reserve(ir.typeParameters.size); for (c in ir.typeParameters) b._typeParameters.addRaw(c.accept(this, null)) }
         b.metadata = ir.metadata
         b.isActual = ir.isActual
         b.expandedType = ir.expandedType
@@ -342,7 +342,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         val b = BirBlockBodyImpl()
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
-        for (c in ir.statements) b._statements.addRaw(c.accept(this, null))
+        if (ir.statements.isNotEmpty()) { b._statements.reserve(ir.statements.size); for (c in ir.statements) b._statements.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -354,8 +354,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirConstructorSymbol
         b.source = ir.source
         b.constructorTypeArgumentsCount = ir.constructorTypeArgumentsCount
@@ -370,8 +370,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.source = ir.source
         b.constructorTypeArgumentsCount = ir.constructorTypeArgumentsCount
         b.symbol = ref(ir.symbol) as BirConstructorSymbol
@@ -418,7 +418,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.statements) b._statements.addRaw(c.accept(this, null))
+        if (ir.statements.isNotEmpty()) { b._statements.reserve(ir.statements.size); for (c in ir.statements) b._statements.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         finish(b)
         return b
@@ -430,7 +430,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.statements) b._statements.addRaw(c.accept(this, null))
+        if (ir.statements.isNotEmpty()) { b._statements.reserve(ir.statements.size); for (c in ir.statements) b._statements.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         finish(b)
         return b
@@ -445,7 +445,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.markFilled()
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.statements) b._statements.addRaw(c.accept(this, null))
+        if (ir.statements.isNotEmpty()) { b._statements.reserve(ir.statements.size); for (c in ir.statements) b._statements.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         finish(b)
         return b
@@ -457,7 +457,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.statements) b._statements.addRaw(c.accept(this, null))
+        if (ir.statements.isNotEmpty()) { b._statements.reserve(ir.statements.size); for (c in ir.statements) b._statements.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         b.inlinedFunctionStartOffset = ir.inlinedFunctionStartOffset
         b.inlinedFunctionEndOffset = ir.inlinedFunctionEndOffset
@@ -508,8 +508,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirSimpleFunctionSymbol
         b.superQualifierSymbol = ir.superQualifierSymbol?.let { ref(it) } as BirClassSymbol?
         finish(b)
@@ -523,8 +523,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirFunctionSymbol
         b.reflectionTarget = ir.reflectionTarget?.let { ref(it) } as BirFunctionSymbol?
         finish(b)
@@ -538,8 +538,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirPropertySymbol
         b.field = ir.field?.let { ref(it) } as BirFieldSymbol?
         b.getter = ir.getter?.let { ref(it) } as BirSimpleFunctionSymbol?
@@ -555,8 +555,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirLocalDelegatedPropertySymbol
         b.delegate = ref(ir.delegate) as BirVariableSymbol
         b.getter = ref(ir.getter) as BirSimpleFunctionSymbol
@@ -572,7 +572,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.reflectionTargetSymbol = ir.reflectionTargetSymbol?.let { ref(it) } as BirFunctionSymbol?
-        for (c in ir.boundValues) b._boundValues.addRaw(c.accept(this, null))
+        if (ir.boundValues.isNotEmpty()) { b._boundValues.reserve(ir.boundValues.size); for (c in ir.boundValues) b._boundValues.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         b.overriddenFunctionSymbol = ref(ir.overriddenFunctionSymbol) as BirSimpleFunctionSymbol
         b._invokeFunction = b.adopt(ir.invokeFunction.accept(this, null)) as BirSimpleFunction
@@ -591,7 +591,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.reflectionTargetSymbol = ir.reflectionTargetSymbol?.let { ref(it) } as BirDeclarationWithAccessorsSymbol?
-        for (c in ir.boundValues) b._boundValues.addRaw(c.accept(this, null))
+        if (ir.boundValues.isNotEmpty()) { b._boundValues.reserve(ir.boundValues.size); for (c in ir.boundValues) b._boundValues.addRaw(c.accept(this, null)) }
         b.origin = ir.origin
         b._getterFunction = b.adopt(ir.getterFunction.accept(this, null)) as BirSimpleFunction
         b._setterFunction = ir.setterFunction?.let { b.adopt(it.accept(this, null)) } as BirSimpleFunction?
@@ -641,8 +641,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.constructor = ref(ir.constructor) as BirConstructorSymbol
-        for (c in ir.valueArguments) b._valueArguments.addRaw(c.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.valueArguments.isNotEmpty()) { b._valueArguments.reserve(ir.valueArguments.size); for (c in ir.valueArguments) b._valueArguments.addRaw(c.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         finish(b)
         return b
     }
@@ -653,7 +653,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.elements) b._elements.addRaw(c.accept(this, null))
+        if (ir.elements.isNotEmpty()) { b._elements.reserve(ir.elements.size); for (c in ir.elements) b._elements.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -665,8 +665,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirConstructorSymbol
         finish(b)
         return b
@@ -680,7 +680,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.type = ir.type
         b.operator = ir.operator
         b._receiver = b.adopt(ir.receiver.accept(this, null)) as BirExpression
-        for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null))
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -704,8 +704,8 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null))
-        b.typeArguments.addAll(ir.typeArguments)
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c?.accept(this, null)) }
+        if (ir.typeArguments.isNotEmpty()) b.typeArguments.addAll(ir.typeArguments)
         b.symbol = ref(ir.symbol) as BirConstructorSymbol
         finish(b)
         return b
@@ -730,7 +730,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.type = ir.type
         b.description = ir.description
         b._explicitReceiver = ir.explicitReceiver?.let { b.adopt(it.accept(this, null)) } as BirExpression?
-        for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null))
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -850,7 +850,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.sourceIr = ir
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
-        for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null))
+        if (ir.arguments.isNotEmpty()) { b._arguments.reserve(ir.arguments.size); for (c in ir.arguments) b._arguments.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -898,7 +898,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b._tryResult = b.adopt(ir.tryResult.accept(this, null)) as BirExpression
-        for (c in ir.catches) b._catches.addRaw(c.accept(this, null))
+        if (ir.catches.isNotEmpty()) { b._catches.reserve(ir.catches.size); for (c in ir.catches) b._catches.addRaw(c.accept(this, null)) }
         b._finallyExpression = ir.finallyExpression?.let { b.adopt(it.accept(this, null)) } as BirExpression?
         finish(b)
         return b
@@ -961,7 +961,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.varargElementType = ir.varargElementType
-        for (c in ir.elements) b._elements.addRaw(c.accept(this, null))
+        if (ir.elements.isNotEmpty()) { b._elements.reserve(ir.elements.size); for (c in ir.elements) b._elements.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
@@ -983,7 +983,7 @@ class Ir2BirConverter(session: BirSession) : Ir2BirConverterBase(session) {
         b.initOffsets(ir.startOffset, ir.endOffset)
         b.type = ir.type
         b.origin = ir.origin
-        for (c in ir.branches) b._branches.addRaw(c.accept(this, null))
+        if (ir.branches.isNotEmpty()) { b._branches.reserve(ir.branches.size); for (c in ir.branches) b._branches.addRaw(c.accept(this, null)) }
         finish(b)
         return b
     }
