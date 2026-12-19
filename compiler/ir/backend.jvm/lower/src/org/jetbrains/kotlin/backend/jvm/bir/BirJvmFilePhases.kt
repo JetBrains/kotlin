@@ -20,6 +20,8 @@ import java.io.File
  * They replace a contiguous run of IR file lowerings, so a file is converted to BIR once and back once.
  */
 private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = listOf(
+    ::BirBridgeLowering,
+    ::BirSyntheticAccessorLowering,
     ::BirArgumentNullabilityAssertionsLowering,
     ::BirToArrayLowering,
     ::BirSafeCallChainFoldingLowering,
@@ -39,6 +41,8 @@ private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = li
  * The names of the IR lowerings that the BIR lowerings replace, in the same order.
  */
 private val birPhaseNames: List<String> = listOf(
+    "BridgeLowering",
+    "SyntheticAccessorLowering",
     "JvmArgumentNullabilityAssertionsLowering",
     "ToArrayLowering",
     "JvmSafeCallChainFoldingLowering",

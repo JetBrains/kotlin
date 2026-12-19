@@ -10,6 +10,7 @@ import sys
 from collections import defaultdict
 
 RUN = [
+    "BridgeLowering", "SyntheticAccessorLowering",
     "JvmArgumentNullabilityAssertionsLowering", "ToArrayLowering", "JvmSafeCallChainFoldingLowering", "JvmOptimizationLowering",
     "AdditionalClassAnnotationLowering", "RecordEnclosingMethodsLowering", "TypeOperatorLowering",
     "ReplaceKFunctionInvokeWithFunctionInvoke", "JvmKotlinNothingValueExceptionLowering",
