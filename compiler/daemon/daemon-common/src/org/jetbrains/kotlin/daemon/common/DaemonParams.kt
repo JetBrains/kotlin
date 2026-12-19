@@ -22,6 +22,7 @@ import java.io.Serializable
 import java.lang.management.ManagementFactory
 import java.nio.file.Path
 import java.security.MessageDigest
+import kotlin.io.path.absolutePathString
 import kotlin.reflect.KMutableProperty1
 
 const val COMPILER_JAR_NAME: String = "kotlin-compiler.jar"
@@ -290,6 +291,20 @@ data class DaemonOptions(
 val DaemonOptions.runFilesPathOrDefault: String
     get() = if (runFilesPath.isBlank()) COMPILE_DAEMON_DEFAULT_RUN_DIR_PATH else runFilesPath
 
+fun makeRunFileDigest(javaLanguageVersion: JavaLanguageVersion, compilerId: CompilerId): String = if (compilerId.isNativeImage) {
+    // Native image executables have baked-in java language version, so including it in the digest is wrong
+    // therefore, we include only properties that are explicitly unique
+    val entries = buildList {
+        add("native-image")
+        add(compilerId.compilerVersion)
+        addAll(compilerId.compilerClasspath.distinct().sorted())
+        compilerId.jdkHome?.let(::add)
+    }
+    entries.digest().toHexString()
+} else {
+    makeRunFileDigest(javaLanguageVersion, compilerId.compilerClasspath.map { File(it).toPath() })
+}
+
 fun makeRunFileDigest(javaLanguageVersion: JavaLanguageVersion, compilerClasspath: List<Path>): String {
     val entries: List<String> = buildList {
         add("jvm")
@@ -309,6 +324,8 @@ private fun ByteArray.toHexString(): String = joinToString("", transform = { "%0
 data class CompilerId(
     var compilerClasspath: List<String> = listOf(),
     var compilerVersion: String = "",
+    var isNativeImage: Boolean = false,
+    var jdkHome: String? = null,
 ) : OptionsGroup {
 
     override val mappers: List<PropMapper<*, *, *>>
@@ -317,10 +334,22 @@ data class CompilerId(
                 this,
                 CompilerId::compilerClasspath,
                 toString = { it.joinToString(File.pathSeparator) },
-                fromString = { it.trimQuotes().split(File.pathSeparator) }), StringPropMapper(this, CompilerId::compilerVersion)
+                fromString = { it.trimQuotes().split(File.pathSeparator) }),
+            StringPropMapper(this, CompilerId::compilerVersion),
+            BoolPropMapper(this, CompilerId::isNativeImage),
+            NullablePropMapper(this, CompilerId::jdkHome, fromString = { it.trimQuotes() }),
         )
 
     companion object {
+        @JvmStatic
+        fun makeNativeImageCompilerId(executable: File, compilerVersion: String, jdkHome: String): CompilerId =
+            CompilerId(
+                compilerClasspath = listOf(executable.absolutePath),
+                compilerVersion = compilerVersion,
+                isNativeImage = true,
+                jdkHome = File(jdkHome).toPath().toRealPath().absolutePathString(),
+            )
+
         @JvmStatic
         fun makeCompilerId(vararg paths: File): CompilerId = makeCompilerId(paths.asIterable())
 

@@ -35,6 +35,7 @@ val pluginsRuntime = configurations.create("pluginsRuntime") {
 
 dependencies {
     nativeImageClasspath(project(":kotlin-compiler-embeddable", configuration = "runtimeElements"))
+    nativeImageClasspath(project(":compiler:build-tools:kotlin-build-tools-cri-impl"))
     // Bundled plugins
     nativeImageClasspath(project(":kotlin-scripting-compiler-embeddable"))
     nativeImageClasspath(project(":kotlinx-serialization-compiler-plugin.embeddable"))
@@ -60,6 +61,8 @@ dependencies {
 
     testFixturesApi(libs.junit.jupiter.api)
     testImplementation(libs.junit.jupiter.params)
+    testImplementation(project(":compiler:cli-base"))
+    testImplementation(libs.kotlinx.serialization.json)
     testFixturesApi(testFixtures(project(":compiler:test-infrastructure")))
     testFixturesApi(testFixtures(project(":compiler:tests-common-new")))
     testFixturesApi(testFixtures(project(":compiler:jvm.tests")))
@@ -107,6 +110,15 @@ projectTests {
         "org.jetbrains.kotlin.compiler.nativeimage.GenerateNativeImageTestsKt",
         generateTestsInBuildDirectory = true,
     )
+
+    testTask(taskName = "reachabilityMetadataTest", skipInLocalBuild = false) {
+        description = "Checks that the reachability metadata registers all methods invoked via reflection by the compiler."
+        include("**/CompilerArgumentsReachabilityMetadataTest.class")
+        addDirectoryProperty(
+            layout.projectDirectory.dir("resources").asFile,
+            KOTLIN_NATIVE_IMAGE_RESOURCES_PATH,
+        )
+    }
 
     nativeImageTestTask("nativeImageSmokeTest") {
         description = "Smoke test: compiles a hello-world with the native-image kotlinc " +
@@ -217,6 +229,8 @@ fun registerNativeImageTask(
         "--add-opens", "java.base/java.nio=ALL-UNNAMED",
         "--add-opens", "java.base/sun.nio.ch=ALL-UNNAMED",
         "--add-opens", "java.desktop/javax.swing=ALL-UNNAMED",
+        // force GraalVM to apply java.logging fixes (shutdown hooks registration)
+        "-J--add-reads=org.graalvm.nativeimage.builder=java.logging",
     )
 
     val nativeArgs = buildList {
@@ -297,12 +311,24 @@ val nativeImageDistSbomTask = configureSbom(
     gradleConfigurations = setOf(nativeImageClasspath.name),
 )
 
+val writeNativeImageDistVersion = tasks.register("writeNativeImageDistVersion") {
+    description = "Writes the compiler version file for the native image distribution"
+    val versionFile = layout.buildDirectory.file("nativeImageVersion/compiler.version")
+    val compilerVersion = kotlinBuildProperties.kotlinVersion
+    inputs.property("compilerVersion", compilerVersion)
+    outputs.file(versionFile)
+    doLast {
+        versionFile.get().asFile.writeText(compilerVersion.get())
+    }
+}
+
 val kotlincNativeImageDist = tasks.register<Sync>("kotlincNativeImageDist") {
     description = "Build the kotlin-compiler-embeddable native distribution"
     duplicatesStrategy = DuplicatesStrategy.FAIL
     rename(quote("-${version}"), "")
     rename(quote("-${bootstrapKotlinVersion}"), "")
     destinationDir = layout.buildDirectory.dir("dist").get().asFile
+    from(writeNativeImageDistVersion)
     val wrapperScriptFiles = files("bin/kotlinc-native-image.sh", "bin/kotlinc-native-image.bat")
     into("bin") {
         from(kotlincNativeImageTask)
@@ -322,6 +348,7 @@ val kotlincNativeImageDist = tasks.register<Sync>("kotlincNativeImageDist") {
     val librariesStripVersionFiles = files(nativeImageClasspath)
     into("lib") {
         from(librariesStripVersionFiles) {
+            exclude("kotlin-compiler-embeddable*.jar")
             rename {
                 it.replace(Regex("-\\d.*\\.jar\$"), ".jar")
             }
@@ -330,6 +357,11 @@ val kotlincNativeImageDist = tasks.register<Sync>("kotlincNativeImageDist") {
             unix("rw-r--r--")
         }
     }
+}
+
+artifacts {
+    val nativeImageDistElements = configurations.create("nativeImageDistElements")
+    add(nativeImageDistElements.name, kotlincNativeImageDist)
 }
 
 val nativeImageArchiveBaseName = run {

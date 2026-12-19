@@ -395,9 +395,15 @@ tasks {
 
     // === Used by Native Image builds (in a separate TC project) ===
     testLifecycleTask("nativeImageCompilerTest", QualityGate.Nightly) {
+        dependsOn(":kotlin-compiler-native-image:reachabilityMetadataTest")
         dependsOn(":kotlin-compiler-native-image:nativeImageBoxTest")
         dependsOn(":kotlin-compiler-native-image:nativeImageSmokeTest")
         dependsOn(":kotlin-compiler-native-image:nativeImageDaemonBoxTest")
+    }
+
+    testLifecycleTask("nativeImageBuildToolsAPITest", QualityGate.Nightly) {
+        dependsOn(":compiler:build-tools:kotlin-build-tools-api-tests:testNativeImage")
+        dependsOn(":compiler:build-tools:kotlin-build-tools-api-tests:check")
     }
 
     testLifecycleTask("jsCompilerTest", QualityGate.Master) {

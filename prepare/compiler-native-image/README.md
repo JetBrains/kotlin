@@ -173,8 +173,8 @@ for more details.
 ## Kotlin Compiler Daemon Native Image
 
 We also provide an option to include the Kotlin Compiler Daemon native image in the distribution, `-Pkotlin.build.native-image.kotlin-daemon=true`.
-Daemon native image is not yet production ready and is not integrated with the Build Tools API. The main purpose of it is to ensure that the
-daemon native image can be compiled and correctly responds to compilation requests.
+Daemon native image can be used via the Build Tools API using `NativeImageDaemon` execution policy. The main purpose of daemon tests in this
+module is to ensure that the daemon native image can be compiled and correctly responds to compilation requests.
 
 You can run the native image tests using the native image daemon (instead of CLI native image):
 ```bash

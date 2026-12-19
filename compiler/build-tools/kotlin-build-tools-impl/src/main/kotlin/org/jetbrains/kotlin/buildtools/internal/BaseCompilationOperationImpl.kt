@@ -189,6 +189,9 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             is DaemonExecutionPolicyImpl -> {
                 compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
             }
+            is NativeImageDaemonExecutionPolicyImpl -> {
+                compileWithDaemon(executionPolicy, kotlinLogger, messageCollector, executionContext)
+            }
             else -> {
                 CompilationResult.COMPILATION_ERROR.also {
                     kotlinLogger.error("Unknown execution mode: ${executionPolicy::class.qualifiedName}")
@@ -272,12 +275,31 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
     }
 
     private fun compileWithDaemon(
-        executionPolicy: DaemonExecutionPolicyImpl,
+        executionPolicy: DaemonBasedExecutionPolicy,
         logger: KotlinLogger,
         messageCollector: MessageCollectorWithDiagnosticId,
         executionContext: ExecutionContext,
     ): CompilationResult {
         logger.debug("Compiling using the daemon strategy")
+        val arguments = createAndPrepareCompilerArguments()
+        if (executionPolicy is NativeImageBasedExecutionPolicy) {
+            executionPolicy.dist.verifyDistLayout()?.let { problem ->
+                logger.error(problem)
+                return CompilationResult.COMPILER_INTERNAL_ERROR
+            }
+            NativeImageDistribution.unsupportedCompilerPluginsWarning(arguments)?.let {
+                logger.warn(it)
+            }
+            if (executionPolicy is NativeImageDaemonExecutionPolicyImpl) {
+                executionPolicy.verifyJdkHome()?.let { problem ->
+                    logger.error(problem)
+                    return CompilationResult.COMPILER_INTERNAL_ERROR
+                }
+                executionPolicy.jdkHomeMismatchWarning(arguments)?.let {
+                    logger.warn(it)
+                }
+            }
+        }
         (val daemon = compileService, val sessionId) = executionContext.daemonConnectionRegistry.getCompileServiceSession(
             executionPolicy,
             logger,
@@ -288,7 +310,6 @@ internal abstract class BaseCompilationOperationImpl<BtaCompilerArgs : CommonCom
             daemon.cancelCompilation(sessionId, compilationId)
         }
 
-        val arguments = createAndPrepareCompilerArguments()
         arguments.addSources()
         logCompilerArguments(logger, arguments, compilerArgumentsLogLevel)
 
