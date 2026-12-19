@@ -112,7 +112,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         mainModuleName: Name,
         context: CONTEXT,
         languageVersionSettings: LanguageVersionSettings,
-        extensionRegistrars: List<FirExtensionRegistrar>
+        extensionRegistrars: List<FirExtensionRegistrar>,
     ): FirSession {
         return FirCliSession(FirSession.Kind.Library).apply session@{
             registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, NoParseTreeKind)
@@ -175,7 +175,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         languageVersionSettings: LanguageVersionSettings,
         extensionRegistrars: List<FirExtensionRegistrar>,
         createSeparateSharedProvidersInHmppCompilation: Boolean,
-        createProviders: (FirSession, FirKotlinScopeProvider) -> List<FirSymbolProvider>
+        createProviders: (FirSession, FirKotlinScopeProvider) -> List<FirSymbolProvider>,
     ): FirSession {
         return FirCliSession(FirSession.Kind.Library).apply session@{
             moduleDataProvider.allModuleData.forEach {
@@ -196,7 +196,8 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             }.configure()
             registerCommonComponentsAfterExtensionsAreConfigured()
 
-            val createSeparateSharedProviders = languageVersionSettings.getFlag(AnalysisFlags.hierarchicalMultiplatformCompilation) && createSeparateSharedProvidersInHmppCompilation
+            val createSeparateSharedProviders =
+                languageVersionSettings.getFlag(AnalysisFlags.hierarchicalMultiplatformCompilation) && createSeparateSharedProvidersInHmppCompilation
 
             val providers = buildList {
                 addAll(createProviders(this@session, kotlinScopeProvider))
@@ -256,7 +257,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         createProviders: (
             FirSession, FirKotlinScopeProvider, FirSymbolProvider,
             FirSwitchableExtensionDeclarationsSymbolProvider?,
-        ) -> SourceProviders
+        ) -> SourceProviders,
     ): FirSession {
         val languageVersionSettings = configuration.languageVersionSettings
         return FirCliSession(FirSession.Kind.Source).apply session@{
@@ -375,7 +376,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
     )
 
     protected abstract fun createKotlinScopeProviderForSourceSession(
-        moduleData: FirModuleData, languageVersionSettings: LanguageVersionSettings
+        moduleData: FirModuleData, languageVersionSettings: LanguageVersionSettings,
     ): FirKotlinScopeProvider
 
     abstract fun FirSessionConfigurator.registerPlatformCheckers()
@@ -495,24 +496,32 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         incrementalProviderOfCurrentModule: FirSymbolProvider?,
         properKmpIcIsEnabled: Boolean,
     ): FirSymbolProvider? {
-        return when {
-            incrementalProviderOfCurrentModule == null -> null
-            properKmpIcIsEnabled -> {
-                val structuredProvidersFromDependsOnFragments = moduleData.dependsOnDependencies
-                    .filter { it.session.kind == FirSession.Kind.Source }
-                    .mapNotNull { it.session.structuredProviders.incrementalProvider }
-                when {
-                    structuredProvidersFromDependsOnFragments.isEmpty() -> incrementalProviderOfCurrentModule
-                    else -> FirCommonDeclarationsMappingCollectingSymbolProvider(
-                        session,
-                        commonSymbolProvider = createCachingCompositeProviderIfNeeded(session, structuredProvidersFromDependsOnFragments.distinct()),
-                        platformSymbolProvider = incrementalProviderOfCurrentModule
-                    )
-                }
-            }
-            else -> incrementalProviderOfCurrentModule
-        }
+        if (!properKmpIcIsEnabled) return incrementalProviderOfCurrentModule
 
+        val structuredProvidersFromDependsOnFragments = moduleData.dependsOnDependencies
+            .filter { it.session.kind == FirSession.Kind.Source }
+            .mapNotNull { it.session.structuredProviders.incrementalProvider }
+            .distinct()
+
+        return when {
+            structuredProvidersFromDependsOnFragments.isEmpty() -> {
+                incrementalProviderOfCurrentModule
+            }
+            // Nothing precompiled in this fragment, so there is nothing to map: just pass the parent providers to keep the chain
+            incrementalProviderOfCurrentModule == null -> {
+                createCachingCompositeProviderIfNeeded(
+                    session,
+                    structuredProvidersFromDependsOnFragments
+                )
+            }
+            else -> {
+                FirCommonDeclarationsMappingCollectingSymbolProvider(
+                    session,
+                    commonSymbolProvider = createCachingCompositeProviderIfNeeded(session, structuredProvidersFromDependsOnFragments),
+                    platformSymbolProvider = incrementalProviderOfCurrentModule
+                )
+            }
+        }
     }
 
     /* It eliminates dependency and composite providers since the current dependency provider is composite in fact.

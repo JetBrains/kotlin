@@ -274,7 +274,14 @@ private class Fir2IrPipeline(
 
     private fun Fir2IrConversionResult.createIrActualizer(): IrActualizer? {
         return runIf(dependentIrFragments.isNotEmpty()) {
-            referenceAllCommonDependencies(outputs)
+            val actualizerMapContributor = IrCommonToPlatformDependencyActualizerMapContributor.create(
+                outputs.last().session,
+                componentsStoragePerSourceSession,
+            )
+
+            if (actualizerMapContributor != null) {
+                referenceAllCommonDependencies(outputs)
+            }
 
             IrActualizer(
                 fir2IrConfiguration.diagnosticReporter,
@@ -285,10 +292,7 @@ private class Fir2IrPipeline(
                 dependentIrFragments,
                 extraActualDeclarationExtractorsInitializer(componentsStorage),
                 missingActualProvider = LenientModeMissingActualDeclarationProvider.initializeIfNeeded(componentsStorage),
-                actualizerMapContributor = IrCommonToPlatformDependencyActualizerMapContributor.create(
-                    outputs.last().session,
-                    componentsStoragePerSourceSession,
-                ),
+                actualizerMapContributor = actualizerMapContributor,
             )
         }
     }

@@ -66,12 +66,13 @@ fun createIncrementalProvidersForNonLeafMppModules(
 ): FirJvmIncrementalCompilationSymbolProviders? {
     val moduleName = moduleData.name.asStringStripSpecialMarkers()
     val incrementalCache = configuration.incrementalCacheForThisTarget() ?: return null
+    val nonDirtyPreviousPackageFragments = incrementalCache.getCommonMetadata(moduleName) ?: return null
 
     val provider = KlibIcCacheBasedSymbolProvider(
         session = session,
         moduleDataProvider = SingleModuleDataProvider(moduleData),
         kotlinScopeProvider = session.kotlinScopeProvider,
-        icData = KlibIcData(KlibIcMetadataComponent(incrementalCache.getCommonMetadata(moduleName))),
+        icData = KlibIcData(KlibIcMetadataComponent(nonDirtyPreviousPackageFragments)),
         defaultDeserializationOrigin = FirDeclarationOrigin.Precompiled,
     )
     return FirJvmIncrementalCompilationSymbolProviders(

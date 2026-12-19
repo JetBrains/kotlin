@@ -101,6 +101,21 @@ internal class ClasspathMetadataIncrementalTest : BaseCompilationTest() {
     }
 
     @DefaultStrategyAndPlatformAgnosticScenarioTest
+    @DisplayName("A source added to a fragment without cached metadata resolves against the cached declarations of common fragments")
+    @TestMetadata("empty-intermediate-fragment")
+    fun testSourceAddedToFragmentWithoutCachedMetadata(scenario: ScenarioCreator) {
+        scenario {
+            val module = kmpModule("empty-intermediate-fragment", kmpFragmentsConfiguration(keepEmptyFragments = true))
+
+            // `intermediateMain` has no sources in the initial build, so the cache has no metadata for it
+            module.createPredefinedFile("intermediateMain/foo.kt", "add")
+
+            // `foo()` must still see `commonMain`'s cached `bar` through the empty fragment; otherwise `bar` is unresolved
+            module.compile(setOf("intermediateMain/foo.kt"))
+        }
+    }
+
+    @DefaultStrategyAndPlatformAgnosticScenarioTest
     @DisplayName("Recompiling an actual declaration together with its expect declaration")
     @TestMetadata("expect-actual-metadata")
     fun testRecompilationOfActualAndExpect(scenario: ScenarioCreator) {
@@ -316,7 +331,10 @@ private fun Scenario<*, *>.kmpModule(
     },
 )
 
-private fun kmpFragmentsConfiguration(useMetadataOnIncrementalClasspath: Boolean): (BaseCompilationOperation.Builder) -> Unit = { builder ->
+private fun kmpFragmentsConfiguration(
+    useMetadataOnIncrementalClasspath: Boolean = true,
+    keepEmptyFragments: Boolean = false,
+): (BaseCompilationOperation.Builder) -> Unit = { builder ->
     val fragmentHierarchy = listOf("commonMain", "intermediateMain", "platformMain")
     fun fragmentOf(path: Path): String? = fragmentHierarchy.firstOrNull { fragment -> path.any { it.toString() == fragment } }
 
@@ -330,9 +348,9 @@ private fun kmpFragmentsConfiguration(useMetadataOnIncrementalClasspath: Boolean
         .mapNotNull { source -> fragmentOf(source)?.let { fragment -> fragment to source } }
         .groupBy(keySelector = { it.first }, valueTransform = { it.second })
 
-    val fragments = fragmentHierarchy.filter { it in sourcesByFragment }
+    val fragments = if (keepEmptyFragments) fragmentHierarchy else fragmentHierarchy.filter { it in sourcesByFragment }
     val fragmentSources = fragments.flatMap { fragment ->
-        sourcesByFragment.getValue(fragment).map { "$fragment:${it.absolutePathString()}" }
+        sourcesByFragment[fragment].orEmpty().map { "$fragment:${it.absolutePathString()}" }
     }
     val fragmentRefines = fragments.zipWithNext { parent, child -> "$child:$parent" }
 
