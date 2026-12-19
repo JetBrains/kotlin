@@ -9,8 +9,10 @@ import org.jetbrains.kotlin.backend.common.lower.ANNOTATION_IMPLEMENTATION
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.codegen.AnnotationCodegen.Companion.annotationClass
 import org.jetbrains.kotlin.backend.jvm.ir.*
+import org.jetbrains.kotlin.backend.jvm.mapping.IrCallableMethod
 import org.jetbrains.kotlin.backend.jvm.mapping.IrTypeMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
+import org.jetbrains.kotlin.backend.jvm.mapping.classForInnerClassInfo
 import org.jetbrains.kotlin.backend.jvm.mapping.mapClass
 import org.jetbrains.kotlin.backend.jvm.mapping.mapType
 import org.jetbrains.kotlin.backend.jvm.metadata.MetadataSerializer
@@ -30,6 +32,7 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.builders.declarations.addFunction
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrBlockBody
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrSetFieldImpl
@@ -37,8 +40,6 @@ import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.isJavaValueClass
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
-import org.jetbrains.kotlin.ir.types.classOrNull
-import org.jetbrains.kotlin.ir.types.isArray
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.load.java.JavaDescriptorVisibilities
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
@@ -89,19 +90,29 @@ class ClassCodegen private constructor(
     private val innerClasses = mutableSetOf<IrClass>()
     val typeMapper = object : IrTypeMapper(context) {
         override fun mapType(type: IrType, mode: TypeMappingMode, sw: JvmSignatureWriter?, materialized: Boolean): Type {
-            var t = type
-            while (t.isArray()) {
-                t = t.getArrayElementType(context.irBuiltIns)
-            }
             // Only record inner class info for types that are materialized in the class file.
             if (materialized) {
-                t.classOrNull?.owner?.let(::addInnerClassInfo)
+                type.classForInnerClassInfo(context.irBuiltIns)?.let(::addInnerClassInfo)
             }
             return super.mapType(type, mode, sw, materialized)
         }
     }
 
     val methodSignatureMapper = MethodSignatureMapper(context, typeMapper)
+
+    /**
+     * Same as [MethodSignatureMapper.mapToCallableMethod], but takes the result from [JvmBackendContext.signatureCache] if possible:
+     * IR is not transformed during codegen anymore, and the same function is usually called many times.
+     */
+    fun mapToCallableMethod(expression: IrCall, caller: IrFunction?): IrCallableMethod {
+        // The result depends only on the callee, unless it's a super call or a call from a bridge.
+        if (expression.superQualifierSymbol != null || caller != null && caller.isBridge()) {
+            return methodSignatureMapper.mapToCallableMethod(expression, caller)
+        }
+        val signature = context.signatureCache.mapToCallableMethod(expression, caller)
+        signature.innerClasses.forEach(::addInnerClassInfo)
+        return signature.value
+    }
 
     val type: Type = typeMapper.mapClass(irClass)
 
