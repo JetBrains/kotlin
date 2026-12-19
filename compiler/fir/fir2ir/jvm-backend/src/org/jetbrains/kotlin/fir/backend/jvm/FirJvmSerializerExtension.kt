@@ -283,7 +283,7 @@ open class FirJvmSerializerExtension(
         val getter = property.getter
         val setter = property.setter
         val getterMethod = getter?.let { methodSignatures[it] }
-        val setterMethod = setter?.let { methodSignatures[it] }
+        val setterMethod = setter?.let { methodSignatures[it] } ?: property.setterMethodForLateinitVal
 
         val field = property.fieldForProperty
         val syntheticMethod = property.syntheticMethodForFirVariable
@@ -314,8 +314,19 @@ open class FirJvmSerializerExtension(
         }
 
         serializeAnnotations(getter, proto::addGetterAnnotation)
-        serializeAnnotations(setter, proto::addSetterAnnotation)
-        serializeAnnotations(property, proto::addAnnotation)
+        if (property.isVal && property.isLateInit) {
+            if (property.setter == null) {
+                serializeAnnotations(property, proto::addSetterAnnotation) { it == AnnotationUseSiteTarget.PROPERTY_SETTER }
+            } else {
+                serializeAnnotations(setter, proto::addSetterAnnotation)
+            }
+            serializeAnnotations(property, proto::addAnnotation) {
+                it != AnnotationUseSiteTarget.PROPERTY_SETTER && it != AnnotationUseSiteTarget.SETTER_PARAMETER
+            }
+        } else {
+            serializeAnnotations(setter, proto::addSetterAnnotation)
+            serializeAnnotations(property, proto::addAnnotation)
+        }
         property.receiverParameter?.let { serializeAnnotations(it, proto::addExtensionReceiverAnnotation) }
         property.backingField?.let { field ->
             serializeAnnotations(field, proto::addBackingFieldAnnotation) { it != AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD }
@@ -401,6 +412,11 @@ private object DelegateMethodForFirVariableKey : FirDeclarationDataKey()
 
 internal var FirVariable.delegateMethodForFirVariable: Method?
         by FirDeclarationDataRegistry.data(DelegateMethodForFirVariableKey)
+
+private object SetterMethodForLateinitValKey : FirDeclarationDataKey()
+
+internal var FirProperty.setterMethodForLateinitVal: Method?
+        by FirDeclarationDataRegistry.data(SetterMethodForLateinitValKey)
 
 class FirJvmSignatureSerializer(stringTable: FirElementAwareStringTable) : JvmSignatureSerializer<FirFunction, FirProperty>(stringTable) {
     // We don't write those signatures which can be trivially reconstructed from already serialized data

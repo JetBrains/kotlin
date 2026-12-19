@@ -5,6 +5,7 @@
 
 package kotlin.jvm.internal;
 
+import kotlin.InitializedPropertyAssignmentException;
 import kotlin.KotlinNullPointerException;
 import kotlin.SinceKotlin;
 import kotlin.UninitializedPropertyAccessException;
@@ -56,6 +57,13 @@ public class Intrinsics {
 
     public static void throwUninitializedPropertyAccessException(String propertyName) {
         throwUninitializedProperty("lateinit property " + propertyName + " has not been initialized");
+    }
+
+    @SinceKotlin(version = "2.5")
+    public static void throwInitializedPropertyAssignmentException(String propertyName) {
+        throw sanitizeStackTrace(
+                new InitializedPropertyAssignmentException("lateinit property " + propertyName + " has already been initialized")
+        );
     }
 
     public static void throwAssert() {
