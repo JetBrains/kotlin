@@ -39,6 +39,13 @@ private class BirRunDefinition(
  */
 private val islandRuns = listOf(
     BirRunDefinition(
+        listOf(::BirInlineClassLowering),
+        listOf("JvmInlineClassLowering"),
+        emptyList(),
+        "<bir island JvmInlineClassLowering ",
+        usesBackReferences = false,
+    ),
+    BirRunDefinition(
         listOf(::BirLocalDeclarationsLowering),
         listOf("JvmLocalDeclarationsLowering"),
         emptyList(),

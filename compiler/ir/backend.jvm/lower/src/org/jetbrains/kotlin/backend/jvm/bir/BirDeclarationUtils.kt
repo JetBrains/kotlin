@@ -256,14 +256,7 @@ internal fun BirValueParameter.copyTo(
     }
 
     val copy = (valueParametersMapping[source] ?: BirValueParameterImpl()) as BirValueParameterImpl
-    val defaultValueCopy = defaultValue?.let { originalDefault ->
-        val copier = BirDeepCopier(session)
-        for ([original, replacement] in valueParametersMapping) {
-            copier.remap(original, replacement)
-        }
-        copier.typeRemapper = { it.remapBirTypeParameters(::remapTypeParameter) }
-        copier.copy(originalDefault)
-    }
+    val defaultValueCopy = defaultValue?.let { copyDefaultValue(it, target, typeParametersMapping, valueParametersMapping) }
     copy.initOffsets(startOffset, endOffset)
     copy.markFilled()
     copy.origin = origin
@@ -278,6 +271,30 @@ internal fun BirValueParameter.copyTo(
     copy.defaultValue = defaultValueCopy
     copy.annotations = copy.annotations + source.copyAnnotations()
     return copy
+}
+
+/**
+ * The copy of [defaultValue], a default value of this parameter, that `copyTo` gives to the copy of this parameter in [target].
+ */
+internal fun BirValueParameter.copyDefaultValue(
+    defaultValue: BirExpressionBody,
+    target: BirFunction,
+    typeParametersMapping: Map<BirTypeParameter, BirTypeParameter> = emptyMap(),
+    valueParametersMapping: Map<BirValueParameter, BirValueParameter> = emptyMap(),
+): BirExpressionBody {
+    val sourceContainer = (parent as BirTypeParametersContainer).classIfConstructor
+    fun remapTypeParameter(typeParameter: BirTypeParameter): BirTypeParameter {
+        typeParametersMapping[typeParameter]?.let { return it }
+        if (typeParameter.parent !== sourceContainer) return typeParameter
+        return target.classIfConstructor.typeParameters.getOrNull(typeParameter.index) ?: typeParameter
+    }
+
+    val copier = BirDeepCopier(session)
+    for ([original, replacement] in valueParametersMapping) {
+        copier.remap(original, replacement)
+    }
+    copier.typeRemapper = { it.remapBirTypeParameters(::remapTypeParameter) }
+    return copier.copy(defaultValue)
 }
 
 internal fun BirFunction.copyParametersFrom(
