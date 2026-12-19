@@ -41,9 +41,6 @@ object JsStandardClassIds {
         val JsNonModule = "JsNonModule".jsId()
 
         @JvmField
-        val JsNative = "native".jsId()
-
-        @JvmField
         val JsLibrary = "library".jsId()
 
         @JvmField
@@ -104,7 +101,10 @@ object JsStandardClassIds {
         val annotationsRequiringExternal = setOf(JsModule, JsQualifier)
 
         @JvmField
-        val nativeAnnotations = setOf(JsNative, JsNativeInvoke, JsNativeGetter, JsNativeSetter)
+        val nativeAnnotations = setOf(JsNativeInvoke, JsNativeGetter, JsNativeSetter)
+
+        @JvmField
+        val predefinedAnnotations = nativeAnnotations + JsLibrary
 
         @JvmField
         val JsNoLifting = "JsNoLifting".jsId()

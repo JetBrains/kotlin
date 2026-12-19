@@ -7896,12 +7896,6 @@ private fun KaDiagnosticConverterBuilder.addConversions158() {
 }
 
 private fun KaDiagnosticConverterBuilder.addConversions159() {
-    add(FirJsErrors.JS_NAME_PROHIBITED_FOR_NAMED_NATIVE) { firDiagnostic ->
-        JsNameProhibitedForNamedNativeImpl(
-            firDiagnostic as KtDiagnosticWithSource,
-            token,
-        )
-    }
     add(FirErrors.ABSTRACT_MEMBER_NOT_IMPLEMENTED_BY_ENUM_ENTRY) { firDiagnostic ->
         AbstractMemberNotImplementedByEnumEntryImpl(
             firSymbolBuilder.buildSymbol(firDiagnostic.a),

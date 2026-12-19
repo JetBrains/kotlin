@@ -12,16 +12,16 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirNamedFunctionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
 import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.utils.isEffectivelyExternal
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
 import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.fir.analysis.checkers.isTopLevel
-import org.jetbrains.kotlin.fir.declarations.utils.isNativeObject
 import org.jetbrains.kotlin.name.WebCommonStandardClassIds
 
 abstract class FirWebCommonAbstractNativeAnnotationChecker(
@@ -38,7 +38,7 @@ abstract class FirWebCommonAbstractNativeAnnotationChecker(
 
         val isMember = !context.isTopLevel && declaration.visibility != Visibilities.Local
 
-        if (!isMember || !declaration.symbol.isNativeObject(context.session)) {
+        if (!isMember || !declaration.symbol.isEffectivelyExternal(context.session)) {
             reporter.reportOn(
                 annotation.source ?: declaration.source,
                 FirWebCommonErrors.NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN,

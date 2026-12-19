@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.closestNonLocal
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirBasicExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.diagnostics.web.common.FirWebCommonErrors
-import org.jetbrains.kotlin.fir.analysis.js.checkers.isNativeObject
+import org.jetbrains.kotlin.fir.analysis.js.checkers.isEffectivelyExternal
 import org.jetbrains.kotlin.fir.analysis.js.checkers.isPredefinedObject
 import org.jetbrains.kotlin.fir.expressions.FirStatement
 import org.jetbrains.kotlin.fir.expressions.toReference
@@ -33,7 +33,7 @@ object FirJsDefinedExternallyCallChecker : FirBasicExpressionChecker(MppCheckerK
 
         val container = context.closestNonLocal ?: return
 
-        if (!container.isNativeObject() && !container.isPredefinedObject()) {
+        if (!container.isEffectivelyExternal() && !container.isPredefinedObject()) {
             reporter.reportOn(expression.source, FirWebCommonErrors.CALL_TO_DEFINED_EXTERNALLY_FROM_NON_EXTERNAL_DECLARATION)
         }
     }

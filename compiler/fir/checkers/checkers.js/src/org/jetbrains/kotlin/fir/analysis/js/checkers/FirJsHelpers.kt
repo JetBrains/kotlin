@@ -10,22 +10,31 @@ package org.jetbrains.kotlin.fir.analysis.js.checkers
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.*
+import org.jetbrains.kotlin.fir.analysis.checkers.classKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.declarations.*
-import org.jetbrains.kotlin.fir.declarations.utils.*
+import org.jetbrains.kotlin.fir.analysis.checkers.directOverriddenFunctionsSafe
+import org.jetbrains.kotlin.fir.analysis.checkers.getAnnotationStringParameter
+import org.jetbrains.kotlin.fir.analysis.checkers.hasAnnotationOrInsideAnnotatedClass
+import org.jetbrains.kotlin.fir.declarations.FirClass
+import org.jetbrains.kotlin.fir.declarations.FirMemberDeclaration
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.utils.isActual
+import org.jetbrains.kotlin.fir.declarations.utils.isEffectivelyExternal
 import org.jetbrains.kotlin.fir.declarations.utils.isExpect
+import org.jetbrains.kotlin.fir.declarations.utils.modality
+import org.jetbrains.kotlin.fir.declarations.utils.superConeTypes
 import org.jetbrains.kotlin.fir.isSubstitutionOrIntersectionOverride
 import org.jetbrains.kotlin.fir.resolve.getContainingClassSymbol
+import org.jetbrains.kotlin.fir.resolve.toSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
-import org.jetbrains.kotlin.fir.symbols.impl.*
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.isAny
 import org.jetbrains.kotlin.fir.types.isNullableAny
-import org.jetbrains.kotlin.fir.resolve.toSymbol
-import org.jetbrains.kotlin.fir.types.ConeClassLikeType
-import org.jetbrains.kotlin.js.PredefinedAnnotation
 import org.jetbrains.kotlin.js.common.isES5IdentifierPart
 import org.jetbrains.kotlin.js.common.isES5IdentifierStart
 import org.jetbrains.kotlin.name.JsStandardClassIds
@@ -70,7 +79,7 @@ fun FirBasedSymbol<*>.isLibraryObject(session: FirSession): Boolean {
     return hasAnnotationOrInsideAnnotatedClass(JsStandardClassIds.Annotations.JsLibrary, session)
 }
 
-fun FirBasedSymbol<*>.isPresentInGeneratedCode(session: FirSession): Boolean = !isNativeObject(session) && !isLibraryObject(session)
+fun FirBasedSymbol<*>.isPresentInGeneratedCode(session: FirSession): Boolean = !isEffectivelyExternal(session) && !isLibraryObject(session)
 
 internal val FirBasedSymbol<*>.isExpect
     get() = when (this) {
@@ -90,8 +99,8 @@ fun FirBasedSymbol<*>.isPredefinedObject(session: FirSession): Boolean {
     if (fir is FirMemberDeclaration && isExpect) return true
     if (isEffectivelyExternalMember(session)) return true
 
-    for (annotation in PredefinedAnnotation.entries) {
-        if (hasAnnotationOrInsideAnnotatedClass(annotation.classId, session)) {
+    for (annotation in JsStandardClassIds.Annotations.predefinedAnnotations) {
+        if (hasAnnotationOrInsideAnnotatedClass(annotation, session)) {
             return true
         }
     }
@@ -100,16 +109,7 @@ fun FirBasedSymbol<*>.isPredefinedObject(session: FirSession): Boolean {
 }
 
 context(context: CheckerContext)
-fun FirBasedSymbol<*>.isNativeObject(): Boolean = isNativeObject(context.session)
-
-context(context: CheckerContext)
-fun FirBasedSymbol<*>.isNativeInterface(): Boolean = isNativeInterface(context.session)
-
-context(context: CheckerContext)
 fun FirBasedSymbol<*>.isPredefinedObject(): Boolean = isPredefinedObject(context.session)
-
-context(context: CheckerContext)
-fun FirBasedSymbol<*>.isLibraryObject(): Boolean = isLibraryObject(context.session)
 
 internal fun FirClass.superClassNotAny(session: FirSession): ConeClassLikeType? = superConeTypes
     .filterNot { it.isAny || it.isNullableAny }
