@@ -136,6 +136,7 @@ public class SirTypeProviderImpl(
                         ?: SirUnsupportedType
                 }
                 is KaFunctionType -> {
+                    val isSuspendFunctionType = kaType.functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction
                     SirFunctionalType(
                         contextTypes = kaType.contextParameterTypes.map {
                             it.translateType(ctx.copy(currentPosition = ctx.currentPosition.flip())).withEscapingIfNeeded()
@@ -145,8 +146,8 @@ public class SirTypeProviderImpl(
                                 ?.withEscapingIfNeeded()
                         ) + kaType.parameterTypes
                             .map { it.translateType(ctx.copy(currentPosition = ctx.currentPosition.flip())).withEscapingIfNeeded() },
-                        isAsync = kaType.isSuspendFunctionType,
-                        errorType = kaType.isSuspendFunctionType.ifTrue { SirType.any } ?: SirType.never,
+                        isAsync = isSuspendFunctionType,
+                        errorType = isSuspendFunctionType.ifTrue { SirType.any } ?: SirType.never,
                         returnType = kaType.returnType.translateType(ctx.copy(currentPosition = ctx.currentPosition)),
                     )
                         .withEscapingIfNeeded()

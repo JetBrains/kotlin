@@ -133,7 +133,7 @@ private fun bridgeType(
         return bridgeType(inlinedTargetType)
     }
 
-    if (type.isFunctionType) {
+    if (type.functionTypeFamily == builtinFunctionTypeFamilies.function) {
         return bridgeFunctionType(type)
     }
 

@@ -16,7 +16,8 @@ import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.api.types.KaTypeMappingMode
-import org.jetbrains.kotlin.analysis.api.types.isSuspendFunctionType
+import org.jetbrains.kotlin.analysis.api.types.builtinFunctionTypeFamilies
+import org.jetbrains.kotlin.analysis.api.types.functionTypeFamily
 import org.jetbrains.kotlin.asJava.elements.*
 import org.jetbrains.kotlin.analysis.api.javaInterop.KaSymbolJavaView
 import org.jetbrains.kotlin.light.classes.symbol.classes.typeForInlineClass
@@ -88,7 +89,7 @@ internal abstract class SymbolLightParameterBase<out SType : KaSymbol>(
 
     context(session: KaSession)
     protected fun getTypeMappingMode(type: KaType): KaTypeMappingMode = when {
-        type.isSuspendFunctionType -> KaTypeMappingMode.DEFAULT
+        type.functionTypeFamily == builtinFunctionTypeFamilies.suspendFunction -> KaTypeMappingMode.DEFAULT
         method.isJvmExposeBoxed && typeForInlineClass(type) -> KaTypeMappingMode.VALUE_PARAMETER_BOXED
         // TODO: extract type mapping mode from annotation?
         // TODO: methods with declaration site wildcards?
