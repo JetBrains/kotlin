@@ -653,15 +653,16 @@ static void buildITable(TypeInfo* result, const std::map<ClassId, std::vector<VT
   if (!useFastITable)
     itableSize = interfaceVTables.size();
 
-  auto itable_ = konanAllocArray<InterfaceTableRecord>(itableSize);
-  result->interfaceTable_ = itable_;
-  result->interfaceTableSize_ = useFastITable ? itableSize - 1 : -itableSize;
+  auto itable = reinterpret_cast<InterfaceTable*>(std::calloc(1, sizeof(InterfaceTable) + itableSize * sizeof(InterfaceTableRecord)));
+  itable->size_ = useFastITable ? itableSize - 1 : -itableSize;
+  auto records = itable->records_;
+  result->interfaceTable_ = itable;
 
   if (useFastITable) {
     for (auto& pair : interfaceVTables) {
       auto interfaceId = pair.first;
       auto index = interfaceId & (itableSize - 1);
-      itable_[index].id = interfaceId;
+      records[index].id = interfaceId;
     }
   } else {
     // Otherwise: conservative version.
@@ -669,12 +670,12 @@ static void buildITable(TypeInfo* result, const std::map<ClassId, std::vector<VT
     int index = 0;
     for (auto& pair : interfaceVTables) {
       auto interfaceId = pair.first;
-      itable_[index++].id = interfaceId;
+      records[index++].id = interfaceId;
     }
   }
 
   for (int i = 0; i < itableSize; ++i) {
-    auto interfaceId = itable_[i].id;
+    auto interfaceId = records[i].id;
     if (interfaceId == kInvalidInterfaceId) continue;
     auto interfaceVTableIt = interfaceVTables.find(interfaceId);
     RuntimeAssert(interfaceVTableIt != interfaceVTables.end(), "");
@@ -683,8 +684,8 @@ static void buildITable(TypeInfo* result, const std::map<ClassId, std::vector<VT
     auto interfaceVTable_ = interfaceVTableSize == 0 ? nullptr : konanAllocArray<VTableElement>(interfaceVTableSize);
     for (int j = 0; j < interfaceVTableSize; ++j)
       interfaceVTable_[j] = interfaceVTable[j];
-    itable_[i].vtable = interfaceVTable_;
-    itable_[i].vtableSize = interfaceVTableSize;
+    records[i].vtable = interfaceVTable_;
+    records[i].vtableSize = interfaceVTableSize;
   }
 }
 
@@ -745,8 +746,11 @@ static const TypeInfo* createTypeInfo(
   result->implementedInterfacesCount_ = implementedInterfaces.size();
   if (superItable != nullptr) {
     if (itableEqualsSuper) {
-      result->interfaceTableSize_ = superItableSize;
-      result->interfaceTable_ = superItable;
+      if (auto superTable = superType->interfaceTable_) {
+        result->interfaceTable_ = superTable;
+      } else {
+        buildITable(result, interfaceVTables);
+      }
     } else {
       buildITable(result, interfaceVTables);
     }
@@ -869,9 +873,9 @@ static const TypeInfo* createTypeInfo(Class clazz, const TypeInfo* superType, co
         superVtable + superVtableSize
   );
 
-  if (superITable == nullptr) {
-    superITable = superType->interfaceTable_;
-    superITableSize = superType->interfaceTableSize_;
+  if (superITable == nullptr && superType->interfaceTable_ != nullptr) {
+    superITable = superType->interfaceTable_->records_;
+    superITableSize = superType->interfaceTable_->size_;
   }
   std::map<ClassId, std::vector<VTableElement>> interfaceVTables;
   if (superITable != nullptr) {
