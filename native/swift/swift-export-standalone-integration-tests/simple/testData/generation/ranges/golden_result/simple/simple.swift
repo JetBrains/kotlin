@@ -1,7 +1,6 @@
 @_implementationOnly import KotlinBridges_simple
 import KotlinRuntime
 import KotlinRuntimeSupport
-import KotlinStdlib
 
 public func accept(
     range: Swift.ClosedRange<Swift.Int32>
@@ -12,6 +11,12 @@ public func acceptClosed(
     range: Swift.ClosedRange<Swift.Int32>
 ) -> Swift.Range<Swift.Int32> {
     return { let _ref = __root___acceptClosed__TypesOfArguments__Swift_ClosedRange_Swift_Int32___(kotlin_ranges_closedRange_create_int_simple(range.lowerBound, range.upperBound)); return kotlin_ranges_openEndRange_getStart_int_simple(_ref) ..< kotlin_ranges_openEndRange_getEndExclusive_int_simple(_ref) }()
+}
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func acceptStarProjected(
+    range: Swift.Never
+) -> Swift.Void {
+    fatalError()
 }
 public func bar() -> Swift.ClosedRange<Swift.Int32> {
     return { let _ref = __root___bar(); return kotlin_ranges_closedRange_getStart_int_simple(_ref) ... kotlin_ranges_closedRange_getEndInclusive_int_simple(_ref) }()
@@ -25,6 +30,11 @@ public func foo() -> Swift.ClosedRange<Swift.Int32> {
 public func foo_opt() -> Swift.ClosedRange<Swift.Int32>? {
     return { switch __root___foo_opt() { case nil: .none; case let res?: { let _ref = res; return kotlin_ranges_intRange_getStart_int_simple(_ref) ... kotlin_ranges_intRange_getEndInclusive_int_simple(_ref) }(); } }()
 }
-public func unsupported() -> any ExportedKotlinPackages.kotlin.ranges.ClosedRange {
-    return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___unsupported(), conformsTo: ExportedKotlinPackages.kotlin.ranges.ClosedRange.Type.self) as! any ExportedKotlinPackages.kotlin.ranges.ClosedRange
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func returnStarProjected() -> Swift.Never {
+    fatalError()
+}
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func unsupported() -> Swift.Never {
+    fatalError()
 }

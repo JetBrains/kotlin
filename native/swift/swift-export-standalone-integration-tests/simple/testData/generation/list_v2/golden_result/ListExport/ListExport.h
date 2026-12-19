@@ -3,7 +3,17 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+void * _Nullable Box_t_get(void * self);
+
+void * __root___Box_init_allocate();
+
+_Bool __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * __kt, void * _Nullable t);
+
 void * __root___foo();
+
+void * __root___returnListOfUnit();
+
+_Bool __root___takeMutableListOfStrings__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList_Typed_Swift_String___(void * l);
 
 void * __root___testListAny__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_anyU20KotlinRuntimeSupport__KotlinBridgeable___(void * l);
 

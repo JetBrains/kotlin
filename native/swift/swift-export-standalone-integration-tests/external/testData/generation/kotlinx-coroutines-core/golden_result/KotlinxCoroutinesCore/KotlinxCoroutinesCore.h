@@ -161,8 +161,6 @@ void * kotlinx_coroutines_Deferred_onAwait_get__reverse_swift(void * self);
 
 void * kotlinx_coroutines_Delay_invokeOnTimeout__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable_anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext____reverse_swift(void * self, int64_t timeMillis, void * block, void * context);
 
-_Bool kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation____reverse_swift(void * self, int64_t timeMillis, void * continuation);
-
 _Bool kotlinx_coroutines_DisposableHandle_dispose__reverse_swift(void * self);
 
 _Bool kotlinx_coroutines_Job_cancel__TypesOfArguments__Swift_Optional_ExportedKotlinPackages_kotlin_coroutines_cancellation_CancellationException_____reverse_swift(void * self, void * _Nullable cause);
@@ -498,8 +496,6 @@ void * kotlinx_coroutines_Deferred_onAwait_get(void * self);
 void * kotlinx_coroutines_Delay_invokeOnTimeout__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable_anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext__(void * self, int64_t timeMillis, void * block, void * context);
 
 void * kotlinx_coroutines_Delay_invokeOnTimeout__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_Runnable_anyU20ExportedKotlinPackages_kotlin_coroutines_CoroutineContext___direct(void * self, int64_t timeMillis, void * block, void * context);
-
-_Bool kotlinx_coroutines_Delay_scheduleResumeAfterDelay__TypesOfArguments__Swift_Int64_anyU20ExportedKotlinPackages_kotlinx_coroutines_CancellableContinuation__(void * self, int64_t timeMillis, void * continuation);
 
 void * kotlinx_coroutines_Dispatchers_Default_get(void * self);
 

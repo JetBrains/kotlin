@@ -9,10 +9,37 @@ public typealias AliasedFunctionType = (Swift.Float) -> Swift.Int32
 public protocol FunctionalInterfaceWithSuspendFunction: KotlinRuntime.KotlinBase, main._FunctionalInterfaceWithSuspendFunction {
     func emit() async throws -> Swift.Void
 }
+public protocol NotHashable: KotlinRuntime.KotlinBase, main._NotHashable {
+}
 @objc(_main_FunctionalInterfaceWithSuspendFunction)
 public protocol _FunctionalInterfaceWithSuspendFunction {
 }
+@objc(_main_NotHashable)
+public protocol _NotHashable {
+}
 public protocol __FunctionalInterfaceWithSuspendFunction: KotlinRuntimeSupport._KotlinBridgeable {
+}
+public protocol __NotHashable: KotlinRuntimeSupport._KotlinBridgeable {
+}
+public final class Box: KotlinRuntime.KotlinBase {
+    public var t: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch Box_t_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    public init(
+        t: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) {
+        let __kt = __root___Box_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, t.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
 }
 public final class Foo: KotlinRuntime.KotlinBase {
     public override init() {
@@ -52,6 +79,27 @@ public func consume_flow(
 ) -> Swift.Void {
     return { __root___consume_flow__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Foo___(flow.wrapped.__externalRCRef()); return () }()
 }
+public func consume_flow_of_unit(
+    flow: any KotlinCoroutineSupport.KotlinTypedFlow<any KotlinRuntimeSupport._KotlinBridgeable>
+) -> Swift.Void {
+    return { __root___consume_flow_of_unit__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_anyU20KotlinRuntimeSupport__KotlinBridgeable___(flow.wrapped.__externalRCRef()); return () }()
+}
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func consume_flow_of_unsupported_type(
+    flow: Swift.Never
+) -> Swift.Void {
+    fatalError()
+}
+public func consume_flow_of_upper_bound_boxes(
+    flow: any KotlinCoroutineSupport.KotlinTypedFlow<main.Box>
+) -> Swift.Void {
+    return { __root___consume_flow_of_upper_bound_boxes__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedFlow_main_Box___(flow.wrapped.__externalRCRef()); return () }()
+}
+public func consume_state_flow_of_unit(
+    flow: any KotlinCoroutineSupport.KotlinTypedStateFlow<any KotlinRuntimeSupport._KotlinBridgeable>
+) -> Swift.Void {
+    return { __root___consume_state_flow_of_unit__TypesOfArguments__anyU20KotlinCoroutineSupport_KotlinTypedStateFlow_anyU20KotlinRuntimeSupport__KotlinBridgeable___(flow.wrapped.__externalRCRef()); return () }()
+}
 public func demo() -> any KotlinCoroutineSupport.KotlinTypedFlow<main.Foo> {
     return KotlinCoroutineSupport._KotlinTypedFlowImpl<main.Foo>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___demo(), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, main.Foo.Type.self)
 }
@@ -71,6 +119,9 @@ public func mutableStateFlowOfUnit() -> any KotlinCoroutineSupport.KotlinTypedMu
 }
 public func produce_flow() -> any KotlinCoroutineSupport.KotlinTypedFlow<Swift.Int32> {
     return KotlinCoroutineSupport._KotlinTypedFlowImpl<Swift.Int32>.create(KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___produce_flow(), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow, Swift.Int32.Type.self)
+}
+public func produce_flow_of_unsupported_type() -> any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow {
+    return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___produce_flow_of_unsupported_type(), conformsTo: ExportedKotlinPackages.kotlinx.coroutines.flow.Flow.Type.self) as! any ExportedKotlinPackages.kotlinx.coroutines.flow.Flow
 }
 public func produce_function() -> (Swift.Int32) async throws -> Swift.Int32 {
     return {
@@ -139,7 +190,18 @@ extension main.FunctionalInterfaceWithSuspendFunction where Self : main.__Functi
 extension main.FunctionalInterfaceWithSuspendFunction {
 }
 @_documentation(visibility: internal)
+extension main.NotHashable where Self : main.__NotHashable {
+}
+extension main.NotHashable {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistential: main.NotHashable, main.__NotHashable where Wrapped : main._NotHashable {
+}
+@_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistential: main.FunctionalInterfaceWithSuspendFunction, main.__FunctionalInterfaceWithSuspendFunction where Wrapped : main._FunctionalInterfaceWithSuspendFunction {
+}
+@_documentation(visibility: internal)
+extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._NotHashable {
 }
 @_documentation(visibility: internal)
 extension KotlinRuntimeSupport._KotlinExistentialPenBox: main._FunctionalInterfaceWithSuspendFunction {
