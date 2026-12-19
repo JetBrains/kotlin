@@ -12,12 +12,16 @@ export declare namespace KtList {
 }
 
 // FILE: kotlin_lib1.d.mts
+import { KtList } from "./kotlin-kotlin-stdlib.mjs";
+
 type Nullable<T> = T | null | undefined
 declare function KtSingleton<T>(): T & (abstract new() => any);
 export declare function foo(): KtList<number>;
 export declare function bar(): KtList<number>;
 
 // FILE: kotlin_lib2.d.mts
+import { KtList } from "./kotlin-kotlin-stdlib.mjs";
+
 type Nullable<T> = T | null | undefined
 declare function KtSingleton<T>(): T & (abstract new() => any);
 export declare function baz(): KtList<number>;
