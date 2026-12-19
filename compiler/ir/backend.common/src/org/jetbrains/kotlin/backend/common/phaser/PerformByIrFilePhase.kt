@@ -18,14 +18,18 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
 /**
- * An alternative implementation of a contiguous run of file phases, which is run instead of them when it accepts the file.
+ * An alternative implementation of contiguous runs of file phases. The implementation of a run is run instead of its phases
+ * when it accepts the file.
  */
 interface FilePhaseRunReplacement<in Context : LoweringContext> {
-    /** The names of the replaced phases, in the order of the phase list. */
-    fun phaseNames(context: Context): Set<String>
+    /** The names of the phases of every replaced run, in the order of the phase list. The runs have no phases in common. */
+    fun runs(context: Context): List<Set<String>>
 
-    /** Runs the replacement of all the phases on [irFile]. Returns false, changing nothing, if the phases have to be run instead. */
-    fun lower(context: Context, irFile: IrFile): Boolean
+    /**
+     * Runs the replacement of all the phases of the run number [run] on [irFile].
+     * Returns false, changing nothing, if the phases have to be run instead.
+     */
+    fun lower(context: Context, irFile: IrFile, run: Int): Boolean
 }
 
 class PerformByIrFilePhase<Context : LoweringContext>(
@@ -114,10 +118,11 @@ class PerformByIrFilePhase<Context : LoweringContext>(
                     runInstrumented(skipMode, tracker, phaseConfig, phaserState, context, irFile)
                 } else {
                     var replaced = false
-                    val replacedNames = replacement?.phaseNames(context).orEmpty()
+                    val replacedRuns = replacement?.runs(context).orEmpty()
                     for (phase in lower) {
-                        if (replacement != null && phase.name in replacedNames) {
-                            if (phase.name == replacedNames.first()) replaced = replacement.lower(context, irFile)
+                        val run = replacedRuns.indexOfFirst { phase.name in it }
+                        if (replacement != null && run >= 0) {
+                            if (phase.name == replacedRuns[run].first()) replaced = replacement.lower(context, irFile, run)
                             if (replaced) continue
                         }
                         phase.invoke(phaseConfig, phaserState, context, irFile)
@@ -164,10 +169,11 @@ class PerformByIrFilePhase<Context : LoweringContext>(
         try {
             var fingerprint = if (oracle) FilePhaseSkipping.fingerprint(irFile) else null
             var replaced = false
-            val replacedNames = replacement?.phaseNames(context).orEmpty()
+            val replacedRuns = replacement?.runs(context).orEmpty()
             for (phase in lower) {
-                if (replacement != null && phase.name in replacedNames) {
-                    if (phase.name == replacedNames.first()) replaced = replacement.lower(context, irFile)
+                val run = replacedRuns.indexOfFirst { phase.name in it }
+                if (replacement != null && run >= 0) {
+                    if (phase.name == replacedRuns[run].first()) replaced = replacement.lower(context, irFile, run)
                     if (replaced) continue
                 }
                 val trigger = if (tracking && skipMode != FilePhaseSkipMode.TRACK_ONLY) triggers[phase.name] else null

@@ -16,70 +16,95 @@ import org.jetbrains.kotlin.ir.declarations.IrFile
 import java.io.File
 
 /**
- * The file lowerings that have an implementation on BIR, in the order of the phase list.
- * They replace a contiguous run of IR file lowerings, so a file is converted to BIR once and back once.
+ * A contiguous run of IR file lowerings that have an implementation on BIR: a file is converted to BIR once for the run
+ * and back once.
+ *
+ * @property constructors the lowerings on BIR, in the order of the phase list
+ * @property names the names of the IR lowerings they replace, in the same order
+ * @property inactiveIrPhases IR lowerings at the end of the run that have no implementation on BIR. Each of them does nothing
+ *   unless a certain compiler configuration is set, and with such a configuration BIR is not used at all.
+ * @property profilerPrefix the prefix of the names of the conversions in the profiler
+ * @property usesBackReferences whether a lowering of the run asks for the elements that reference a declaration
  */
-private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = listOf(
-    ::BirBridgeLowering,
-    ::BirSyntheticAccessorLowering,
-    ::BirArgumentNullabilityAssertionsLowering,
-    ::BirToArrayLowering,
-    ::BirSafeCallChainFoldingLowering,
-    ::BirJvmOptimizationLowering,
-    ::BirAdditionalClassAnnotationLowering,
-    ::BirRecordEnclosingMethodsLowering,
-    ::BirTypeOperatorLowering,
-    ::BirReplaceKFunctionInvokeWithFunctionInvoke,
-    ::BirKotlinNothingValueExceptionLowering,
-    ::BirMakePropertyDelegateMethodsStaticLowering,
-    ::BirReplaceNumberToCharCallSitesLowering,
-    ::BirRenameFieldsLowering,
-    ::BirFakeLocalVariablesForBytecodeInlinerLowering,
+private class BirRunDefinition(
+    val constructors: List<(BirJvmContext) -> BirLoweringPhase>,
+    val names: List<String>,
+    val inactiveIrPhases: List<String>,
+    val profilerPrefix: String,
+    val usesBackReferences: Boolean,
 )
 
 /**
- * The names of the IR lowerings that the BIR lowerings replace, in the same order.
+ * A lowering in the middle of the phase list that is converted to BIR and back on its own.
  */
-private val birPhaseNames: List<String> = listOf(
-    "BridgeLowering",
-    "SyntheticAccessorLowering",
-    "JvmArgumentNullabilityAssertionsLowering",
-    "ToArrayLowering",
-    "JvmSafeCallChainFoldingLowering",
-    "JvmOptimizationLowering",
-    "AdditionalClassAnnotationLowering",
-    "RecordEnclosingMethodsLowering",
-    "TypeOperatorLowering",
-    "ReplaceKFunctionInvokeWithFunctionInvoke",
-    "JvmKotlinNothingValueExceptionLowering",
-    "MakePropertyDelegateMethodsStaticLowering",
-    "ReplaceNumberToCharCallSitesLowering",
-    "RenameFieldsLowering",
-    "FakeLocalVariablesForBytecodeInlinerLowering",
+private val defaultArgumentStubsRun = BirRunDefinition(
+    listOf(::BirDefaultArgumentStubGenerator),
+    listOf("JvmDefaultArgumentStubGenerator"),
+    emptyList(),
+    "<bir island ",
+    usesBackReferences = false,
 )
 
 /**
- * IR lowerings at the end of the run that have no implementation on BIR. Each of them does nothing unless a certain
- * compiler configuration is set, and with such a configuration BIR is not used at all.
+ * The run at the end of the phase list.
  */
-private val inactiveIrPhases = listOf("SpecialAccessLowering", "TypeSwitchLowering")
+private val tailRun = BirRunDefinition(
+    listOf(
+        ::BirBridgeLowering,
+        ::BirSyntheticAccessorLowering,
+        ::BirArgumentNullabilityAssertionsLowering,
+        ::BirToArrayLowering,
+        ::BirSafeCallChainFoldingLowering,
+        ::BirJvmOptimizationLowering,
+        ::BirAdditionalClassAnnotationLowering,
+        ::BirRecordEnclosingMethodsLowering,
+        ::BirTypeOperatorLowering,
+        ::BirReplaceKFunctionInvokeWithFunctionInvoke,
+        ::BirKotlinNothingValueExceptionLowering,
+        ::BirMakePropertyDelegateMethodsStaticLowering,
+        ::BirReplaceNumberToCharCallSitesLowering,
+        ::BirRenameFieldsLowering,
+        ::BirFakeLocalVariablesForBytecodeInlinerLowering,
+    ),
+    listOf(
+        "BridgeLowering",
+        "SyntheticAccessorLowering",
+        "JvmArgumentNullabilityAssertionsLowering",
+        "ToArrayLowering",
+        "JvmSafeCallChainFoldingLowering",
+        "JvmOptimizationLowering",
+        "AdditionalClassAnnotationLowering",
+        "RecordEnclosingMethodsLowering",
+        "TypeOperatorLowering",
+        "ReplaceKFunctionInvokeWithFunctionInvoke",
+        "JvmKotlinNothingValueExceptionLowering",
+        "MakePropertyDelegateMethodsStaticLowering",
+        "ReplaceNumberToCharCallSitesLowering",
+        "RenameFieldsLowering",
+        "FakeLocalVariablesForBytecodeInlinerLowering",
+    ),
+    listOf("SpecialAccessLowering", "TypeSwitchLowering"),
+    "<bir ",
+    usesBackReferences = true,
+)
 
 /**
  * Runs lowerings on BIR when the system property `kotlin.bir.lowering` is `true`.
  *
- * `kotlin.bir.lowering=roundtrip` only converts every file to BIR and back, writing every element, before the replaced run.
+ * `kotlin.bir.lowering=roundtrip` only converts every file to BIR and back, writing every element, before every replaced run.
  * `kotlin.bir.index=false` and `kotlin.bir.backrefs=false` switch off the element index and the back references;
  * queries then walk the tree. `kotlin.bir.reuse=false` makes the conversion back write every element
- * instead of only the changed ones.
+ * instead of only the changed ones. `kotlin.bir.islands=false` leaves the lowerings that are converted on their own to IR,
+ * and `kotlin.bir.from=N` leaves the first N lowerings of the run at the end of the phase list to IR.
  *
  * The environment variable `KOTLIN_BIR_LOWERING` is used when the property is not set, which is how the mode reaches
  * the JVMs of tests; `KOTLIN_BIR_LOWERING=fail` makes every compilation fail, to check that it does reach them.
  * `KOTLIN_BIR_LOWERING_LOG` names a file that gets a line for every compilation and for every file that is not lowered on BIR.
  */
 object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
-    override fun phaseNames(context: JvmBackendContext): Set<String> = state(context).phaseNames
+    override fun runs(context: JvmBackendContext): List<Set<String>> = state(context).phaseNames
 
-    override fun lower(context: JvmBackendContext, irFile: IrFile): Boolean = state(context).lower(irFile)
+    override fun lower(context: JvmBackendContext, irFile: IrFile, run: Int): Boolean = state(context).runs[run].lower(irFile)
 
     private fun state(context: JvmBackendContext): BirJvmFilePhases =
         context.birLoweringState as BirJvmFilePhases? ?: BirJvmFilePhases(context).also { context.birLoweringState = it }
@@ -93,28 +118,52 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     private val isRoundTrip = mode == "roundtrip"
     private val isEnabled = (mode == "true" || isRoundTrip) && isSupportedConfiguration
 
-    /** The number of lowerings at the start of the run that are left to IR, to measure shorter runs. */
-    private val firstPhase = System.getProperty("kotlin.bir.from")?.toInt() ?: 0
-    private val measuresHeap = System.getProperty("kotlin.bir.heap") == "true"
+    val runs: List<BirRun> = buildList {
+        if (System.getProperty("kotlin.bir.islands") != "false") {
+            add(BirRun(irContext, defaultArgumentStubsRun, firstPhase = 0, isEnabled, isRoundTrip, measuresHeap = false, log))
+        }
+        // The number of lowerings at the start of the run that are left to IR, to measure shorter runs.
+        val firstPhase = System.getProperty("kotlin.bir.from")?.toInt() ?: 0
+        add(BirRun(irContext, tailRun, firstPhase, isEnabled, isRoundTrip, System.getProperty("kotlin.bir.heap") == "true", log))
+    }
 
-    val phaseNames: Set<String> = LinkedHashSet(birPhaseNames.drop(firstPhase) + inactiveIrPhases)
+    val phaseNames: List<Set<String>> = runs.map { it.phaseNames }
+
+    init {
+        check(mode != "fail") { "BIR lowering is set to fail" }
+        log?.appendText("compilation enabled=$isEnabled supported=$isSupportedConfiguration\n")
+    }
+}
+
+private class BirRun(
+    irContext: JvmBackendContext,
+    private val definition: BirRunDefinition,
+    firstPhase: Int,
+    private val isEnabled: Boolean,
+    private val isRoundTrip: Boolean,
+    private val measuresHeap: Boolean,
+    private val log: File?,
+) {
+    val phaseNames: Set<String> = LinkedHashSet(definition.names.drop(firstPhase) + definition.inactiveIrPhases)
 
     private val context = BirJvmContext(irContext)
     private val phases: List<BirLoweringPhase> =
-        if (isEnabled && !isRoundTrip) birPhaseConstructors.drop(firstPhase).map { it(context) } else emptyList()
+        if (isEnabled && !isRoundTrip) definition.constructors.drop(firstPhase).map { it(context) } else emptyList()
     private val session = BirSession(
         BirIndexSchema(context.keys),
         indexEnabled = System.getProperty("kotlin.bir.index") != "false",
-        backReferencesEnabled = System.getProperty("kotlin.bir.backrefs") != "false",
+        backReferencesEnabled = definition.usesBackReferences && System.getProperty("kotlin.bir.backrefs") != "false",
     ).also {
         context.session = it
         it.bir2Ir.reuseUnchanged = System.getProperty("kotlin.bir.reuse") != "false" && !isRoundTrip
     }
 
+    private val convertInName = definition.profilerPrefix + "convert in>"
+    private val indexBuildName = definition.profilerPrefix + "index build>"
+    private val convertOutName = definition.profilerPrefix + "convert out>"
+
     init {
-        check(mode != "fail") { "BIR lowering is set to fail" }
-        log?.appendText("compilation enabled=$isEnabled supported=$isSupportedConfiguration\n")
-        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == birPhaseNames.drop(firstPhase)) {
+        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == definition.names.drop(firstPhase)) {
             "The BIR lowerings do not match the replaced run of IR lowerings"
         }
     }
@@ -144,7 +193,7 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
         try {
             val allocatedBefore = if (LoweringProfiler.enabled) LoweringProfiler.allocatedBytes() else 0L
             val file = try {
-                LoweringProfiler.measure("<bir convert in>") { session.convert(irFile) }
+                LoweringProfiler.measure(convertInName) { session.convert(irFile) }
             } catch (e: BirUnsupportedElementException) {
                 session.dispose()
                 LoweringProfiler.count("bir unsupported files", 1)
@@ -160,7 +209,7 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
                     maxBytesAllocatedByConversion = allocated
                 }
             }
-            LoweringProfiler.measure("<bir index build>") { session.buildIndex() }
+            LoweringProfiler.measure(indexBuildName) { session.buildIndex() }
             if (measuresHeap) {
                 val retained = usedHeapAfterGc() - heapAtFileStart
                 if (retained > maxHeapOfOneTree) {
@@ -171,7 +220,7 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
             for (phase in phases) {
                 LoweringProfiler.measure(phase.replaces) { phase.lower(file) }
             }
-            LoweringProfiler.measure("<bir convert out>") { session.convertBack() }
+            LoweringProfiler.measure(convertOutName) { session.convertBack() }
             LoweringProfiler.count("bir written elements", session.bir2Ir.writtenElements)
             session.bir2Ir.writtenElements = 0
             return !isRoundTrip
