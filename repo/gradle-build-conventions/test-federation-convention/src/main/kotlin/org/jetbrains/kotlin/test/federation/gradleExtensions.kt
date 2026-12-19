@@ -13,6 +13,7 @@ import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.findByType
 import org.jetbrains.kotlin.testFederation.TestSubset.*
+import org.jetbrains.kotlin.testFederation.testFederationSubsets
 import java.io.File
 
 /**
@@ -29,7 +30,6 @@ val Project.testFederationEnabled: Boolean
     get() = providers.gradleProperty(TEST_FEDERATION_ENABLED_KEY).map { it.toBoolean() }
         .orElse(providers.environmentVariable(TEST_FEDERATION_ENABLED_ENV_KEY).map { it.toBoolean() })
         .getOrElse(false)
-
 
 /**
  * Provides the [Domain]s to which this project belongs.
@@ -97,6 +97,13 @@ val AbstractTestTask.testFederationMode: Provider<TestFederationMode> by extensi
         }
     )
 }
+
+/**
+ * True if [AllTests] subset is requested, false otherwise
+ */
+@DelicateTestFederationApi
+val Test.testFederationAllTestsRequested: Provider<Boolean>
+    get() = testFederationSubsets.map { AllTests in it }
 
 /**
  * Provides which test subsets were requested for this test task.
