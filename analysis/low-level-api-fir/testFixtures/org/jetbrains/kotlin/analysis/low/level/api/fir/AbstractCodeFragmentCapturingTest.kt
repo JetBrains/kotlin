@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.low.level.api.fir
 
+import org.jetbrains.kotlin.analysis.api.compile.KaCodeFragmentCapturedValue
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilter
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.diagnostics
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getOrBuildFirFile
@@ -65,6 +66,9 @@ abstract class AbstractCodeFragmentCapturingTest : AbstractAnalysisApiBasedTest(
                     )
                     buildString {
                         append(capturedSymbol.value)
+                        (capturedSymbol.value as? KaCodeFragmentCapturedValue.ForeignValue)?.let { foreignValue ->
+                            appendLine().append("descriptor: ${foreignValue.descriptor}".indented(4))
+                        }
                         appendLine().append(firRenderer.renderElementAsString(capturedSymbol.symbol.fir).indented(4))
                         appendLine().append(capturedSymbol.typeRef.render().indented(4))
                     }

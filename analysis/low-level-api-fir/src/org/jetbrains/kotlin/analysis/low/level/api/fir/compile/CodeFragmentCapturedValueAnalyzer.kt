@@ -252,10 +252,14 @@ private class CodeFragmentCapturedValueVisitor(
             }
             is FirLocalPropertySymbol -> {
                 val isCrossingInlineBounds = isCrossingInlineBounds(element, symbol)
+                val foreignValueDescriptor = symbol.fir.foreignValueDescriptor
                 val capturedValue = when {
-                    symbol.isForeignValue -> KaCodeFragmentCapturedValue.ForeignValue(symbol.name, isCrossingInlineBounds, depth)
-                    symbol.hasDelegate -> KaCodeFragmentCapturedValue.LocalDelegate(symbol.name, isMutated, isCrossingInlineBounds, depth)
-                    else -> KaCodeFragmentCapturedValue.Local(symbol.name, isMutated, isCrossingInlineBounds, depth)
+                    foreignValueDescriptor != null ->
+                        KaCodeFragmentCapturedValue.ForeignValue(symbol.name, foreignValueDescriptor, isCrossingInlineBounds, depth)
+                    symbol.hasDelegate ->
+                        KaCodeFragmentCapturedValue.LocalDelegate(symbol.name, isMutated, isCrossingInlineBounds, depth)
+                    else ->
+                        KaCodeFragmentCapturedValue.Local(symbol.name, isMutated, isCrossingInlineBounds, depth)
                 }
                 register(CodeFragmentCapturedSymbol(capturedValue, symbol, symbol.resolvedReturnTypeRef))
             }
