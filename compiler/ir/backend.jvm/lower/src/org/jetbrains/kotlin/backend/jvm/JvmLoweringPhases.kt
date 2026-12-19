@@ -25,7 +25,7 @@ private val jvmModulePhases1 = createModulePhases(
     ::RepeatedAnnotationLowering,
 )
 
-private val jvmFilePhases = createFilePhases(
+private fun jvmFilePhases(forEvaluator: Boolean) = createFilePhases(
     ::ConstEvaluationLowering,
     ::TypeAliasAnnotationMethodsLowering,
 
@@ -136,8 +136,8 @@ private val jvmFilePhases = createFilePhases(
 
     ::RenameFieldsLowering,
     ::FakeLocalVariablesForBytecodeInlinerLowering,
-
-    ::SpecialAccessLowering,
+    // Only the debugger's expression evaluator needs reflective access to otherwise inaccessible members.
+    ::SpecialAccessLowering.takeIf { forEvaluator },
 
     ::TypeSwitchLowering,
 )
@@ -148,8 +148,12 @@ private val jvmModulePhases2 = createModulePhases(
     ::JvmIrValidationAfterLoweringPhase,
 )
 
-val jvmLoweringPhases = jvmModulePhases1 + PerformByIrFilePhase(jvmFilePhases) + jvmModulePhases2
+private fun createJvmLoweringPhases(forEvaluator: Boolean) = buildList {
+    addAll(jvmModulePhases1)
+    add(PerformByIrFilePhase(jvmFilePhases(forEvaluator)))
+    addAll(jvmModulePhases2)
+}
 
-@TestOnly
-internal fun getJvmLoweringPhaseListsForTests(): List<List<AnyNamedPhase>> =
-    listOf(jvmModulePhases1, jvmFilePhases, jvmModulePhases2)
+val jvmLoweringPhases = createJvmLoweringPhases(forEvaluator = false)
+// Lazy as we do not need this instance unless we run under evaluate expression in debugger.
+val jvmEvaluatorLoweringPhases by lazy { createJvmLoweringPhases(forEvaluator = true) }
