@@ -8,7 +8,7 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 import com.intellij.psi.PsiElement
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase
+import org.jetbrains.kotlin.analysis.api.expressions.KaWhenMissingCase
 import org.jetbrains.kotlin.analysis.api.expressions.expressionType
 import org.jetbrains.kotlin.analysis.api.expressions.returnType
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
@@ -41,7 +41,7 @@ internal class KaFirExpressionInformationProvider(
     override fun targetSymbol(returnExpression: KtReturnExpression): KaCallableSymbol? =
         returnExpression.resolveSuccessfulSymbol(session = analysisSession)
 
-    override fun computeMissingCases(whenExpression: KtWhenExpression): List<KaWhenMissingCase> =
+    override fun missingCases(whenExpression: KtWhenExpression): List<KaWhenMissingCase> =
         entryPointImplementation(whenExpression) {
             val firWhenExpression =
                 whenExpression.getOrBuildFirSafe<FirWhenExpression>(analysisSession.resolutionFacade) ?: return emptyList()

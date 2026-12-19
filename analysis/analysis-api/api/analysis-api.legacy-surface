@@ -203,7 +203,6 @@ org.jetbrains.kotlin.analysis.api.components.KaUnificationSubstitutorPolicy.ASSI
 org.jetbrains.kotlin.analysis.api.components.KaUnificationSubstitutorPolicy.ASSIGN_LEFT
 org.jetbrains.kotlin.analysis.api.components.KaUnificationSubstitutorPolicy.ASSIGN_RIGHT
 org.jetbrains.kotlin.analysis.api.components.KaUseSiteVisibilityChecker.isVisible(KaDeclarationSymbol)
-org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase
 org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase.BooleanCase
 org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase.EnumEntryCase
 org.jetbrains.kotlin.analysis.api.components.KaWhenMissingCase.ExpectTypeCase
@@ -241,7 +240,6 @@ org.jetbrains.kotlin.analysis.api.components.asPsiType(PsiElement, Boolean, KaTy
 org.jetbrains.kotlin.analysis.api.components.collectPossibleReferenceShortenings(KtFile, TextRange, ShortenOptions, (KaClassLikeSymbol) -> ShortenStrategy, (KaCallableSymbol) -> ShortenStrategy)
 org.jetbrains.kotlin.analysis.api.components.collectPossibleReferenceShorteningsInElement(KtElement, ShortenOptions, (KaClassLikeSymbol) -> ShortenStrategy, (KaCallableSymbol) -> ShortenStrategy)
 org.jetbrains.kotlin.analysis.api.components.compositeScope((KaScopeKind) -> Boolean)
-org.jetbrains.kotlin.analysis.api.components.computeMissingCases()
 org.jetbrains.kotlin.analysis.api.components.createExtensionCandidateChecker(KtFile, KtSimpleNameExpression, KtExpression?)
 org.jetbrains.kotlin.analysis.api.components.importingScopeContext
 org.jetbrains.kotlin.analysis.api.components.scopeContext(KtElement)

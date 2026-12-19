@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.api.internals.internals
 import org.jetbrains.kotlin.analysis.api.resolution.KaContextSensitiveResolutionStatus
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtSimpleNameExpression
+import org.jetbrains.kotlin.psi.KtWhenExpression
 
 /**
  * Checks if the [KtSimpleNameExpression] is an implicit reference to a companion object via the containing class.
@@ -176,4 +177,48 @@ public val KtExpression.isStableForSmartCasting: Boolean
     get() {
         @OptIn(KaImplementationDetail::class)
         return internals.expressionInformationProvider.isStableForSmartCasting(this)
+    }
+
+/**
+ * The cases that the branches of the given [KtWhenExpression] do not cover.
+ *
+ * An `else` branch does not count as coverage: the cases that only `else` handles are still reported.
+ *
+ * An empty list does not mean that the `when` is exhaustive.
+ * In particular, a `when` over an `expect` enum or sealed type is not exhaustive without an `else` branch,
+ * even when all declared cases are covered.
+ *
+ * #### Example
+ *
+ * In the following code, `Direction.WEST` and `Direction.EAST` are missing cases:
+ *
+ * ```
+ * enum class Direction {
+ *     NORTH, SOUTH, WEST, EAST
+ * }
+ *
+ * val index = when (direction) {
+ *     Direction.NORTH -> 1
+ *     Direction.SOUTH -> 2
+ *     else -> 3
+ * }
+ * ```
+ *
+ * For a `when` without a subject, [KaWhenMissingCase.UnknownCase] is reported even if the `when` has an `else` branch:
+ *
+ * ```
+ * fun test() {
+ *     when {
+ *         true -> {}
+ *         else -> {}
+ *     }
+ * }
+ * ```
+ */
+@KaExperimentalApi
+context(session: KaSession)
+public val KtWhenExpression.missingCases: List<KaWhenMissingCase>
+    get() {
+        @OptIn(KaImplementationDetail::class)
+        return internals.expressionInformationProvider.missingCases(this)
     }

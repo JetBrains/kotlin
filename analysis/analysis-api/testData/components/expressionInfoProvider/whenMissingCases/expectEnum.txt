@@ -1,0 +1,1 @@
+EnumEntryCase(/Direction.SOUTH)
