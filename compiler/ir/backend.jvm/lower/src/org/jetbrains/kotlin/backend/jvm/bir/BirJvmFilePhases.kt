@@ -36,6 +36,25 @@ private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = li
 )
 
 /**
+ * The names of the IR lowerings that the BIR lowerings replace, in the same order.
+ */
+private val birPhaseNames: List<String> = listOf(
+    "JvmArgumentNullabilityAssertionsLowering",
+    "ToArrayLowering",
+    "JvmSafeCallChainFoldingLowering",
+    "JvmOptimizationLowering",
+    "AdditionalClassAnnotationLowering",
+    "RecordEnclosingMethodsLowering",
+    "TypeOperatorLowering",
+    "ReplaceKFunctionInvokeWithFunctionInvoke",
+    "JvmKotlinNothingValueExceptionLowering",
+    "MakePropertyDelegateMethodsStaticLowering",
+    "ReplaceNumberToCharCallSitesLowering",
+    "RenameFieldsLowering",
+    "FakeLocalVariablesForBytecodeInlinerLowering",
+)
+
+/**
  * IR lowerings at the end of the run that have no implementation on BIR. Each of them does nothing unless a certain
  * compiler configuration is set, and with such a configuration BIR is not used at all.
  */
@@ -54,25 +73,7 @@ private val inactiveIrPhases = listOf("SpecialAccessLowering", "TypeSwitchLoweri
  * `KOTLIN_BIR_LOWERING_LOG` names a file that gets a line for every compilation and for every file that is not lowered on BIR.
  */
 object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
-    private val probeNames: List<String> = birPhaseNames()
-
-    override val phaseNames: Set<String> = LinkedHashSet(probeNames + inactiveIrPhases)
-
-    private fun birPhaseNames(): List<String> = listOf(
-        "JvmArgumentNullabilityAssertionsLowering",
-        "ToArrayLowering",
-        "JvmSafeCallChainFoldingLowering",
-        "JvmOptimizationLowering",
-        "AdditionalClassAnnotationLowering",
-        "RecordEnclosingMethodsLowering",
-        "TypeOperatorLowering",
-        "ReplaceKFunctionInvokeWithFunctionInvoke",
-        "JvmKotlinNothingValueExceptionLowering",
-        "MakePropertyDelegateMethodsStaticLowering",
-        "ReplaceNumberToCharCallSitesLowering",
-        "RenameFieldsLowering",
-        "FakeLocalVariablesForBytecodeInlinerLowering",
-    )
+    override val phaseNames: Set<String> = LinkedHashSet(birPhaseNames + inactiveIrPhases)
 
     override fun lower(context: JvmBackendContext, irFile: IrFile): Boolean {
         val state = context.birLoweringState as BirJvmFilePhases?
@@ -103,7 +104,7 @@ private class BirJvmFilePhases(irContext: JvmBackendContext) {
     init {
         check(mode != "fail") { "BIR lowering is set to fail" }
         log?.appendText("compilation enabled=$isEnabled supported=$isSupportedConfiguration\n")
-        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == BirJvmFilePhaseRun.phaseNames.toList().dropLast(inactiveIrPhases.size)) {
+        check(!isEnabled || isRoundTrip || phases.map { it.replaces } == birPhaseNames) {
             "The BIR lowerings do not match the replaced run of IR lowerings"
         }
     }
