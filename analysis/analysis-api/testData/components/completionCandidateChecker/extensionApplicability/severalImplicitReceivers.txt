@@ -1,0 +1,12 @@
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun B.onB()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun C.onC()
+  NonApplicable

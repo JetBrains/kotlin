@@ -1,0 +1,12 @@
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun B.onB()
+  NonApplicable
+
+val A.propertyOnA: kotlin.Int
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>

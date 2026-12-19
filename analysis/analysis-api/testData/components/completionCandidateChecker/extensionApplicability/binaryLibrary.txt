@@ -1,0 +1,12 @@
+fun A.onAFromLib()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun B.onBFromLib()
+  NonApplicable
+
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>

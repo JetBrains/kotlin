@@ -1,0 +1,14 @@
+val onA: A.() -> kotlin.Unit
+  ApplicableAsFunctionalVariableCall:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+val onB: B.() -> kotlin.Unit
+  ApplicableAsFunctionalVariableCall:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+val A.propertyOfFunctionalType: () -> kotlin.Unit
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>

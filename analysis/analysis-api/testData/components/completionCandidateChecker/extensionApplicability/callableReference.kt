@@ -1,0 +1,10 @@
+class A
+class B
+
+fun A.onA() {}
+fun B.onB() {}
+val A.propertyOnA: Int get() = 0
+
+fun test() {
+    A::<caret>
+}
