@@ -176,7 +176,8 @@ internal class BirJvmOptimizationLowering(context: BirJvmContext) : BirLoweringP
         if (property.isLateinit) return expression
         val backingField = property.backingField ?: return expression
         val data = expression.findAncestor<BirDeclaration>() ?: return expression
-        // The inline call sites are those of the IR the file was converted from, which this lowering sees as its first one.
+        // The inline call sites are those of the IR the file was converted from. The lowerings that run on BIR before this one
+        // do not add or move inline lambdas, so the scopes are the same.
         val resolver = inlineScopeResolver
             ?: (file.sourceIr as IrFile).findInlineCallSites(irContext).also { inlineScopeResolver = it }
         val scope = resolver.findContainer(session.irOf(data)) ?: return expression

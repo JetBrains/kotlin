@@ -20,6 +20,9 @@ import java.io.File
  * They replace a contiguous run of IR file lowerings, so a file is converted to BIR once and back once.
  */
 private val birPhaseConstructors: List<(BirJvmContext) -> BirLoweringPhase> = listOf(
+    ::BirArgumentNullabilityAssertionsLowering,
+    ::BirToArrayLowering,
+    ::BirSafeCallChainFoldingLowering,
     ::BirJvmOptimizationLowering,
     ::BirAdditionalClassAnnotationLowering,
     ::BirRecordEnclosingMethodsLowering,
@@ -56,6 +59,9 @@ object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
     override val phaseNames: Set<String> = LinkedHashSet(probeNames + inactiveIrPhases)
 
     private fun birPhaseNames(): List<String> = listOf(
+        "JvmArgumentNullabilityAssertionsLowering",
+        "ToArrayLowering",
+        "JvmSafeCallChainFoldingLowering",
         "JvmOptimizationLowering",
         "AdditionalClassAnnotationLowering",
         "RecordEnclosingMethodsLowering",
