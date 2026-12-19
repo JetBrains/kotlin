@@ -38,7 +38,7 @@ import java.util.IdentityHashMap
 
 /**
  * The IR lowering passes an assertion scope down the tree to every expression. Here only the `IMPLICIT_NOTNULL` operators
- * are taken from the index, and the scope of each one is found from its parent.
+ * are taken from the index, and the scope of each one is found by going up to the element that sets it.
  */
 internal class BirArgumentNullabilityAssertionsLowering(context: BirJvmContext) : BirLoweringPhase(context) {
     override val replaces: String get() = "JvmArgumentNullabilityAssertionsLowering"
@@ -61,31 +61,38 @@ internal class BirArgumentNullabilityAssertionsLowering(context: BirJvmContext) 
         }
     }
 
+    /**
+     * The scope the IR lowering passes to [element]. A declaration resets it to enabled, a member access and a field access
+     * set it for their arguments, and every other element, including a type operator, passes its own scope to its children.
+     */
     private fun isAssertionScopeDisabled(element: BirElement): Boolean {
-        when (val parent = element.treeParent) {
-            is BirMemberAccessExpression<*> -> {
-                val index = parent.arguments.indexOfFirst { it === element }
-                if (index < 0) return false
-                val kind = parameterKind(parent, index) ?: return false
-                return when (kind) {
-                    // Always drop nullability assertions on dispatch receivers, assuming that it will throw NPE.
-                    //
-                    // NB there are some members in Kotlin built-in classes which are NOT implemented as platform method calls,
-                    // and thus break this assertion - e.g., 'Array<T>.iterator()' and similar functions.
-                    // See KT-30908 for more details.
-                    IrParameterKind.DispatchReceiver -> true
-                    IrParameterKind.ExtensionReceiver -> isReceiverAssertionsDisabled ||
-                            !isWithUnifiedNullChecks && parent.origin.isOperatorWithNoNullabilityAssertionsOnExtensionReceiver
-                    IrParameterKind.Regular -> isCallToMethodWithTypeCheckBarrier(parent)
-                    IrParameterKind.Context -> false
+        var current = element
+        while (true) {
+            when (val parent = current.treeParent) {
+                null -> return false
+                is BirDeclaration -> return false
+                is BirMemberAccessExpression<*> -> {
+                    val child = current
+                    val index = parent.arguments.indexOfFirst { it === child }
+                    if (index < 0) return false
+                    val kind = parameterKind(parent, index) ?: return false
+                    return when (kind) {
+                        // Always drop nullability assertions on dispatch receivers, assuming that it will throw NPE.
+                        //
+                        // NB there are some members in Kotlin built-in classes which are NOT implemented as platform method calls,
+                        // and thus break this assertion - e.g., 'Array<T>.iterator()' and similar functions.
+                        // See KT-30908 for more details.
+                        IrParameterKind.DispatchReceiver -> true
+                        IrParameterKind.ExtensionReceiver -> isReceiverAssertionsDisabled ||
+                                !isWithUnifiedNullChecks && parent.origin.isOperatorWithNoNullabilityAssertionsOnExtensionReceiver
+                        IrParameterKind.Regular -> isCallToMethodWithTypeCheckBarrier(parent)
+                        IrParameterKind.Context -> false
+                    }
                 }
+                is BirGetField -> return true
+                is BirSetField -> if (parent.receiver === current) return true else current = parent
+                else -> current = parent
             }
-            is BirGetField -> return true
-            is BirSetField -> return if (parent.receiver === element) true else isAssertionScopeDisabled(parent)
-            is BirTypeOperatorCall ->
-                // A dropped assertion passes its scope to its argument.
-                return parent.operator == IrTypeOperator.IMPLICIT_NOTNULL && isAssertionScopeDisabled(parent)
-            else -> return false
         }
     }
 
