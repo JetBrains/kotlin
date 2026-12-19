@@ -762,4 +762,159 @@ class Bir2IrFiller(session: BirSession) : Bir2IrConverterBase(session) {
         if (!headerOnly) write(b, b._result)?.let { ir.result = it as org.jetbrains.kotlin.ir.expressions.IrExpression }
     }
 
+    override fun syncExternal(b: BirElementBase, ir: org.jetbrains.kotlin.ir.IrElement) {
+        when (b.kindId) {
+            0 -> syncExternalBirValueParameterImpl(b as BirValueParameterImpl, ir as org.jetbrains.kotlin.ir.declarations.IrValueParameter)
+            1 -> syncExternalBirClassImpl(b as BirClassImpl, ir as org.jetbrains.kotlin.ir.declarations.IrClass)
+            2 -> syncExternalBirAnonymousInitializerImpl(b as BirAnonymousInitializerImpl, ir as org.jetbrains.kotlin.ir.declarations.IrAnonymousInitializer)
+            3 -> syncExternalBirTypeParameterImpl(b as BirTypeParameterImpl, ir as org.jetbrains.kotlin.ir.declarations.IrTypeParameter)
+            4 -> syncExternalBirConstructorImpl(b as BirConstructorImpl, ir as org.jetbrains.kotlin.ir.declarations.IrConstructor)
+            5 -> syncExternalBirEnumEntryImpl(b as BirEnumEntryImpl, ir as org.jetbrains.kotlin.ir.declarations.IrEnumEntry)
+            6 -> syncExternalBirFieldImpl(b as BirFieldImpl, ir as org.jetbrains.kotlin.ir.declarations.IrField)
+            8 -> syncExternalBirPropertyImpl(b as BirPropertyImpl, ir as org.jetbrains.kotlin.ir.declarations.IrProperty)
+            9 -> syncExternalBirFunctionImpl(b as BirFunctionImpl, ir as org.jetbrains.kotlin.ir.declarations.IrSimpleFunction)
+            10 -> syncExternalBirTypeAliasImpl(b as BirTypeAliasImpl, ir as org.jetbrains.kotlin.ir.declarations.IrTypeAlias)
+            else -> error("Not a declaration outside the file")
+        }
+    }
+
+    private fun syncExternalBirValueParameterImpl(b: BirValueParameterImpl, ir: org.jetbrains.kotlin.ir.declarations.IrValueParameter) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.type != b.type) ir.type = b.type
+        if (ir.kind != b.kind) ir.kind = b.kind
+        if (ir.isAssignable != b.isAssignable) ir.isAssignable = b.isAssignable
+        if (ir.varargElementType != b.varargElementType) ir.varargElementType = b.varargElementType
+        if (ir.isCrossinline != b.isCrossinline) ir.isCrossinline = b.isCrossinline
+        if (ir.isNoinline != b.isNoinline) ir.isNoinline = b.isNoinline
+        if (ir.isHidden != b.isHidden) ir.isHidden = b.isHidden
+    }
+
+    private fun syncExternalBirClassImpl(b: BirClassImpl, ir: org.jetbrains.kotlin.ir.declarations.IrClass) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.isExternal != b.isExternal) ir.isExternal = b.isExternal
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        (writeNewList(b, b._typeParameters) as List<org.jetbrains.kotlin.ir.declarations.IrTypeParameter>).let { if (ir.typeParameters != it) ir.typeParameters = it }
+        writeList(b, b._declarations, ir.declarations as MutableList<org.jetbrains.kotlin.ir.IrElement?>)
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        if (ir.kind != b.kind) ir.kind = b.kind
+        if (ir.modality != b.modality) ir.modality = b.modality
+        if (ir.isCompanion != b.isCompanion) ir.isCompanion = b.isCompanion
+        if (ir.isInner != b.isInner) ir.isInner = b.isInner
+        if (ir.isData != b.isData) ir.isData = b.isData
+        if (ir.isValue != b.isValue) ir.isValue = b.isValue
+        if (ir.isExpect != b.isExpect) ir.isExpect = b.isExpect
+        if (ir.isFun != b.isFun) ir.isFun = b.isFun
+        if (ir.isError != b.isError) ir.isError = b.isError
+        if (ir.hasEnumEntries != b.hasEnumEntries) ir.hasEnumEntries = b.hasEnumEntries
+        if (ir.superTypes != b.superTypes) ir.superTypes = b.superTypes
+        write(b, b._thisReceiver).let { if (it != null && ir.thisReceiver !== it) ir.thisReceiver = it as org.jetbrains.kotlin.ir.declarations.IrValueParameter }
+        if (ir.valueClassRepresentation != b.valueClassRepresentation) ir.valueClassRepresentation = b.valueClassRepresentation
+        (symbolList(b.sealedSubclasses) as List<org.jetbrains.kotlin.ir.symbols.IrClassSymbol>).let { if (ir.sealedSubclasses != it) ir.sealedSubclasses = it }
+    }
+
+    private fun syncExternalBirAnonymousInitializerImpl(b: BirAnonymousInitializerImpl, ir: org.jetbrains.kotlin.ir.declarations.IrAnonymousInitializer) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.isStatic != b.isStatic) ir.isStatic = b.isStatic
+    }
+
+    private fun syncExternalBirTypeParameterImpl(b: BirTypeParameterImpl, ir: org.jetbrains.kotlin.ir.declarations.IrTypeParameter) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.variance != b.variance) ir.variance = b.variance
+        if (ir.index != b.index) ir.index = b.index
+        if (ir.isReified != b.isReified) ir.isReified = b.isReified
+        if (ir.superTypes != b.superTypes) ir.superTypes = b.superTypes
+    }
+
+    private fun syncExternalBirConstructorImpl(b: BirConstructorImpl, ir: org.jetbrains.kotlin.ir.declarations.IrConstructor) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.isExternal != b.isExternal) ir.isExternal = b.isExternal
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        (writeNewList(b, b._typeParameters) as List<org.jetbrains.kotlin.ir.declarations.IrTypeParameter>).let { if (ir.typeParameters != it) ir.typeParameters = it }
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        if (ir.isInline != b.isInline) ir.isInline = b.isInline
+        if (ir.isExpect != b.isExpect) ir.isExpect = b.isExpect
+        if (ir.returnType != b.returnType) ir.returnType = b.returnType
+        (writeNewList(b, b._parameters) as List<org.jetbrains.kotlin.ir.declarations.IrValueParameter>).let { if (ir.parameters != it) ir.parameters = it }
+        if (ir.isPrimary != b.isPrimary) ir.isPrimary = b.isPrimary
+    }
+
+    private fun syncExternalBirEnumEntryImpl(b: BirEnumEntryImpl, ir: org.jetbrains.kotlin.ir.declarations.IrEnumEntry) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+    }
+
+    private fun syncExternalBirFieldImpl(b: BirFieldImpl, ir: org.jetbrains.kotlin.ir.declarations.IrField) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.isExternal != b.isExternal) ir.isExternal = b.isExternal
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        if (ir.type != b.type) ir.type = b.type
+        if (ir.isFinal != b.isFinal) ir.isFinal = b.isFinal
+        if (ir.isStatic != b.isStatic) ir.isStatic = b.isStatic
+        (b.correspondingPropertySymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrPropertySymbol?).let { if (ir.correspondingPropertySymbol != it) ir.correspondingPropertySymbol = it }
+    }
+
+    private fun syncExternalBirPropertyImpl(b: BirPropertyImpl, ir: org.jetbrains.kotlin.ir.declarations.IrProperty) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.isExternal != b.isExternal) ir.isExternal = b.isExternal
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        if (ir.modality != b.modality) ir.modality = b.modality
+        if (ir.isFakeOverride != b.isFakeOverride) ir.isFakeOverride = b.isFakeOverride
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        (symbolList(b.overriddenSymbols) as List<org.jetbrains.kotlin.ir.symbols.IrPropertySymbol>).let { if (ir.overriddenSymbols != it) ir.overriddenSymbols = it }
+        if (ir.isVar != b.isVar) ir.isVar = b.isVar
+        if (ir.isConst != b.isConst) ir.isConst = b.isConst
+        if (ir.isLateinit != b.isLateinit) ir.isLateinit = b.isLateinit
+        if (ir.isDelegated != b.isDelegated) ir.isDelegated = b.isDelegated
+        if (ir.isExpect != b.isExpect) ir.isExpect = b.isExpect
+    }
+
+    private fun syncExternalBirFunctionImpl(b: BirFunctionImpl, ir: org.jetbrains.kotlin.ir.declarations.IrSimpleFunction) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.isExternal != b.isExternal) ir.isExternal = b.isExternal
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        (writeNewList(b, b._typeParameters) as List<org.jetbrains.kotlin.ir.declarations.IrTypeParameter>).let { if (ir.typeParameters != it) ir.typeParameters = it }
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        if (ir.isInline != b.isInline) ir.isInline = b.isInline
+        if (ir.isExpect != b.isExpect) ir.isExpect = b.isExpect
+        if (ir.returnType != b.returnType) ir.returnType = b.returnType
+        (writeNewList(b, b._parameters) as List<org.jetbrains.kotlin.ir.declarations.IrValueParameter>).let { if (ir.parameters != it) ir.parameters = it }
+        if (ir.modality != b.modality) ir.modality = b.modality
+        if (ir.isFakeOverride != b.isFakeOverride) ir.isFakeOverride = b.isFakeOverride
+        (symbolList(b.overriddenSymbols) as List<org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol>).let { if (ir.overriddenSymbols != it) ir.overriddenSymbols = it }
+        if (ir.isTailrec != b.isTailrec) ir.isTailrec = b.isTailrec
+        if (ir.isSuspend != b.isSuspend) ir.isSuspend = b.isSuspend
+        if (ir.isOperator != b.isOperator) ir.isOperator = b.isOperator
+        if (ir.isInfix != b.isInfix) ir.isInfix = b.isInfix
+        (b.correspondingPropertySymbol?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrPropertySymbol?).let { if (ir.correspondingPropertySymbol != it) ir.correspondingPropertySymbol = it }
+        (b.companionExtensionClass?.let { symbol(it) } as org.jetbrains.kotlin.ir.symbols.IrClassSymbol?).let { if (ir.companionExtensionClass != it) ir.companionExtensionClass = it }
+    }
+
+    private fun syncExternalBirTypeAliasImpl(b: BirTypeAliasImpl, ir: org.jetbrains.kotlin.ir.declarations.IrTypeAlias) {
+        if (ir.annotations != b.annotations) ir.annotations = b.annotations
+        if (ir.origin != b.origin) ir.origin = b.origin
+        if (ir.name != b.name) ir.name = b.name
+        if (ir.visibility != b.visibility) ir.visibility = b.visibility
+        (writeNewList(b, b._typeParameters) as List<org.jetbrains.kotlin.ir.declarations.IrTypeParameter>).let { if (ir.typeParameters != it) ir.typeParameters = it }
+        if (ir.metadata != b.metadata) ir.metadata = b.metadata
+        if (ir.isActual != b.isActual) ir.isActual = b.isActual
+        if (ir.expandedType != b.expandedType) ir.expandedType = b.expandedType
+    }
+
 }

@@ -41,6 +41,12 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
 
     protected abstract fun fill(b: BirElementBase, ir: IrElement)
 
+    /**
+     * Writes the properties of the signature of a declaration outside the file that differ from those of its IR declaration,
+     * which may be one that supports only some changes, such as a declaration of a dependency.
+     */
+    protected abstract fun syncExternal(b: BirElementBase, ir: IrElement)
+
     fun writeRoot(root: BirElementBase, changedExternals: List<BirDeclarationSupport>) {
         session.syncHeaders()
         val ir = root.sourceIr!!
@@ -109,14 +115,18 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         if (headerOnly) {
             // The members of a class are only listed: each of them gets its own signature written when it changes.
             if (parent !is BirClass || children.lazySource != null) return
-            target.clear()
+            val members = ArrayList<IrElement?>(children.rawSize)
             for (i in 0 until children.rawSize) {
                 val child = children.rawAt(i)!!
                 if (child.treeParent === parent) {
                     val ir = irFor(child)
                     if (child.flags and BirElementBase.EXTERNAL == 0) (ir as IrDeclaration).parent = parent.sourceIr as IrDeclarationParent
-                    target.add(ir)
+                    members.add(ir)
                 }
+            }
+            if (target != members) {
+                target.clear()
+                target.addAll(members)
             }
             return
         }
@@ -177,7 +187,7 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
                 if (parent != null) ir.parent = irFor(parent as BirElementBase) as IrDeclarationParent
             }
             if (ir is IrDeclarationParent) currentParent = ir
-            fill(b, ir)
+            if (b.flags and BirElementBase.EXTERNAL != 0) syncExternal(b, ir) else fill(b, ir)
         } finally {
             currentParent = savedParent
             headerOnly = savedHeaderOnly
@@ -191,6 +201,10 @@ abstract class Bir2IrConverterBase(val session: BirSession) {
         if (headerOnly) {
             val ir = existing ?: irFor(b)
             b.flags = b.flags and BirElementBase.HEADER_STALE.inv()
+            if (flags and BirElementBase.EXTERNAL != 0) {
+                syncExternal(b, ir)
+                return ir
+            }
             if (ir is IrDeclaration) currentParent?.let { ir.parent = it }
             fill(b, ir)
             return ir

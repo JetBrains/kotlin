@@ -480,7 +480,66 @@ private class BirGenerator(private val model: Model<Element>) {
             appendLine("    }")
             appendLine()
         }
+        appendLine("    override fun syncExternal(b: BirElementBase, ir: org.jetbrains.kotlin.ir.IrElement) {")
+        appendLine("        when (b.kindId) {")
+        for ([kindId, implementation] in implementations.withIndex()) {
+            if (!implementation.element.isExternalViewKind()) continue
+            appendLine("            $kindId -> syncExternal${implementation.birName}(b as ${implementation.birName}, ir as ${ir(implementation.element)})")
+        }
+        appendLine("            else -> error(\"Not a declaration outside the file\")")
+        appendLine("        }")
+        appendLine("    }")
+        appendLine()
+        for (implementation in implementations) {
+            val element = implementation.element
+            if (!element.isExternalViewKind()) continue
+            appendLine("    private fun syncExternal${implementation.birName}(b: ${implementation.birName}, ir: ${ir(element)}) {")
+            for (field in implementation.birFields()) {
+                val name = field.name
+                val nullable = field.nullable
+                when (field.kind(element)) {
+                    FieldKind.Skip, FieldKind.Offset, FieldKind.DeclaredSymbol, FieldKind.ScalarMutableList, FieldKind.ElementReference -> {}
+                    FieldKind.Child -> if (field.isMutable) {
+                        val type = ir((field.typeRef).copy(nullable = false))
+                        val childElement = (field.typeRef as ElementOrRef<*>).element
+                        val isParameter = childElement == IrTree.valueParameter || childElement == IrTree.typeParameter
+                        if (isParameter) {
+                            appendLine("        write(b, b._$name).let { if (it != null && ir.$name !== it) ir.$name = it as $type }")
+                        }
+                    }
+                    FieldKind.ChildList -> {
+                        field as ListField
+                        if (field.mutability == ListField.Mutability.Var) {
+                            appendLine("        (writeNewList(b, b._$name) as List<${ir(field.baseType)}>).let { if (ir.$name != it) ir.$name = it }")
+                        } else {
+                            appendLine("        writeList(b, b._$name, ir.$name as MutableList<org.jetbrains.kotlin.ir.IrElement?>)")
+                        }
+                    }
+                    FieldKind.Reference -> if (field.isMutable) {
+                        val type = ir(field.typeRef)
+                        val value = if (nullable) "b.$name?.let { symbol(it) } as $type" else "symbol(b.$name) as $type"
+                        appendLine("        ($value).let { if (ir.$name != it) ir.$name = it }")
+                    }
+                    FieldKind.ReferenceList -> if (field.isMutable) {
+                        field as ListField
+                        appendLine("        (symbolList(b.$name) as List<${ir(field.baseType)}>).let { if (ir.$name != it) ir.$name = it }")
+                    }
+                    FieldKind.Scalar, FieldKind.ScalarVarList -> if (field.isMutable) {
+                        appendLine("        if (ir.$name != b.$name) ir.$name = b.$name")
+                    }
+                }
+            }
+            appendLine("    }")
+            appendLine()
+        }
         appendLine("}")
+    }
+
+    /** The declarations that get a view when they are outside the converted file. */
+    private fun Element.isExternalViewKind(): Boolean = with(IrTree) {
+        this@isExternalViewKind in setOf(
+            valueParameter, `class`, typeParameter, constructor, simpleFunction, field, property, enumEntry, anonymousInitializer, typeAlias,
+        )
     }
 
     private val irTypeName = "org.jetbrains.kotlin.ir.types.IrType"
