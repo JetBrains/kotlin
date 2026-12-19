@@ -19,6 +19,7 @@ open class Owner<T>(private val secret: T) {
     private var counter = 0
     private fun hidden(x: Int): Int = x + counter
     private fun <R : Comparable<R>> generic(value: R, other: T, flag: Boolean = true): R = value
+    private fun <R> pick(value: R, other: R = value, all: List<R> = listOf(value, other)): R = all.last()
     private suspend fun suspended(): Int = 1
     private fun Meters.onMeters(other: Meters): Int = value + other.value
     protected open fun shown(): String = "shown"
@@ -38,6 +39,7 @@ open class Owner<T>(private val secret: T) {
             result += hidden(1)
             counter++
             result += generic("a", secret).length
+            result += pick("a", "bc", listOf("d")).length + pick(1)
             result += inCompanion() + staticInCompanion()
             shared++
             run3 { result += hidden(2) + Meters(1).onMeters(Meters(2)) }
@@ -50,7 +52,7 @@ open class Owner<T>(private val secret: T) {
     suspend fun fromSuspendLambda(block: suspend (suspend () -> Int) -> Int): Int = block { suspended() }
 
     inner class Inner {
-        fun use(): Int = hidden(counter) + generic(1, secret) + inCompanion()
+        fun use(): Int = hidden(counter) + generic(1, secret) + inCompanion() + pick("a", "bc", listOf("d")).length + pick(1)
         fun set() {
             counter = 5
             guarded = 6
