@@ -15,8 +15,17 @@ interface Agent {
         object LocalConfiguration : AuthMethod()
 
         /**
+         * Run the agent with `air agents run`, which provides the authentication.
+         * See https://www.jetbrains.com/help/air/cli-agents.html.
+         */
+        class JetBrainsAirRun(val binary: String) : AuthMethod()
+
+        /**
          * Run the agent with `central run`, which provides the authentication.
          * See https://www.jetbrains.com/help/central-cli/cli-agents.html.
+         *
+         * The Central CLI has been replaced by the Air CLI (see [JetBrainsAirRun]);
+         * this method is kept for compatibility with the older setups.
          */
         class JetBrainsCentralRun(val binary: String) : AuthMethod()
     }
@@ -37,13 +46,19 @@ class AgentConfiguration(
 ) {
     companion object {
 
-        fun fromSystemProperties(): AgentConfiguration = AgentConfiguration(
-            authMethod = when (val jetbrainsCentralBinary = System.getProperty("kotlin.autoCodeReview.useJetBrainsCentralCLI")) {
-                null -> Agent.AuthMethod.LocalConfiguration
-                else -> Agent.AuthMethod.JetBrainsCentralRun(jetbrainsCentralBinary)
-            },
-            model = System.getProperty("kotlin.autoCodeReview.model"),
-            effort = System.getProperty("kotlin.autoCodeReview.effort"),
-        )
+        fun fromSystemProperties(): AgentConfiguration {
+            val jetbrainsAirBinary = System.getProperty("kotlin.autoCodeReview.useJetBrainsAirCLI")
+            val jetbrainsCentralBinary = System.getProperty("kotlin.autoCodeReview.useJetBrainsCentralCLI")
+
+            return AgentConfiguration(
+                authMethod = when {
+                    jetbrainsAirBinary != null -> Agent.AuthMethod.JetBrainsAirRun(jetbrainsAirBinary)
+                    jetbrainsCentralBinary != null -> Agent.AuthMethod.JetBrainsCentralRun(jetbrainsCentralBinary)
+                    else -> Agent.AuthMethod.LocalConfiguration
+                },
+                model = System.getProperty("kotlin.autoCodeReview.model"),
+                effort = System.getProperty("kotlin.autoCodeReview.effort"),
+            )
+        }
     }
 }
