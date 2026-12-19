@@ -94,6 +94,7 @@ public class SirDeclarationFromKtSymbolProvider(
                         ktSymbol = ktSymbol,
                         sirSession = sirSession,
                     ).takeUnlessUnavailableInProtocol()?.takeUnlessNSObjectConflict()
+                        ?.takeUnlessEnumSyntheticConflict()
                         ?.let(SirTranslationResult::RegularFunction)
                     ?: SirTranslationResult.Untranslatable(KotlinSource(ktSymbol))
             }
@@ -113,6 +114,7 @@ public class SirDeclarationFromKtSymbolProvider(
                     } ?: SirTranslationResult.Untranslatable(KotlinSource(ktSymbol))
                 } else {
                     ktSymbol.toSirVariable()?.takeUnlessUnavailableInProtocol()?.takeUnlessNSObjectConflict()
+                        ?.takeUnlessEnumSyntheticConflict()
                         ?.let(SirTranslationResult::RegularProperty)
                         ?: SirTranslationResult.Untranslatable(KotlinSource(ktSymbol))
                 }
@@ -163,4 +165,20 @@ public class SirDeclarationFromKtSymbolProvider(
         }
         else -> this
     }
+
+    /**
+     * Every exported enum gets synthetic `rawValue` (`RawRepresentable`) and `description` (`LosslessStringConvertible`)
+     * properties (see [SirEnumFromKtSymbol]), so a Kotlin member that would also be spelled that way in Swift is an invalid redeclaration.
+     */
+    private fun <T : SirDeclaration> T.takeUnlessEnumSyntheticConflict(): T? {
+        if (parent !is SirEnum) return this
+        val conflicts = when (this) {
+            is SirVariable -> name in enumSyntheticProperties
+            is SirFunction -> name in enumSyntheticProperties && parameters.isEmpty() && extensionReceiverParameter == null && contextParameter == null
+            else -> false
+        }
+        return takeUnless { conflicts }
+    }
 }
+
+private val enumSyntheticProperties = setOf("rawValue", "description")
