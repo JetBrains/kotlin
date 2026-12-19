@@ -122,6 +122,10 @@ public actual interface MutableCollection<E> : Collection<E>, MutableIterable<E>
     /**
      * Adds all of the elements of the specified collection to this collection.
      *
+     * The behavior of this function is unspecified when [elements]-collection changes during the `addAll` call
+     * (including the scenario when the collection is added to itself, i.e. `collection.addAll(collection)`)
+     * and may result in collection's corruption, data loss, or runtime exceptions.
+     *
      * @return `true` if any of the specified elements was added to the collection, `false` if the collection was not modified.
      *
      * @sample samples.collections.Collections.Lists.addAll
