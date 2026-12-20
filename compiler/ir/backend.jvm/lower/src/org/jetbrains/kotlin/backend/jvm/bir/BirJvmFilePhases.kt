@@ -105,7 +105,7 @@ private val tailRun = BirRunDefinition(
 )
 
 /**
- * Runs lowerings on BIR when the system property `kotlin.bir.lowering` is `true`.
+ * Runs lowerings on BIR unless the system property `kotlin.bir.lowering` is `false`.
  *
  * `kotlin.bir.lowering=roundtrip` only converts every file to BIR and back, writing every element, before every replaced run.
  * `kotlin.bir.index=false` and `kotlin.bir.backrefs=false` switch off the element index and the back references;
@@ -128,7 +128,7 @@ object BirJvmFilePhaseRun : FilePhaseRunReplacement<JvmBackendContext> {
 }
 
 private class BirJvmFilePhases(irContext: JvmBackendContext) {
-    private val mode: String? = System.getProperty("kotlin.bir.lowering") ?: System.getenv("KOTLIN_BIR_LOWERING")
+    private val mode: String? = System.getProperty("kotlin.bir.lowering") ?: System.getenv("KOTLIN_BIR_LOWERING") ?: "true"
     private val log: File? = System.getenv("KOTLIN_BIR_LOWERING_LOG")?.let(::File)
     private val isSupportedConfiguration =
         irContext.evaluatorData == null && irContext.config.whenGenerationScheme != JvmWhenGenerationScheme.INDY
