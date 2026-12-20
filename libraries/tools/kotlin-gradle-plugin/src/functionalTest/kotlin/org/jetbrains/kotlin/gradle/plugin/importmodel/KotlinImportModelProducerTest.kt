@@ -9,6 +9,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.jvm.JvmTestSuite
+import org.gradle.api.tasks.TaskDependency
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.testing.base.TestingExtension
 import org.jetbrains.kotlin.buildtools.api.cri.CriToolchain.Companion.DATA_PATH
@@ -50,6 +51,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KotlinImportModelProducerTest {
@@ -1371,6 +1373,36 @@ class KotlinImportModelProducerTest {
             compilationUnitIdValue("a|b", "c", "d", "e"),
             compilationUnitIdValue("a", "b", "c", "d|e"),
         )
+    }
+
+    @Test
+    fun `producingTasksOf resolves the tasks wired into a directory set`() {
+        val project = buildProjectWithJvm { }
+        fun generator(name: String, output: String) = project.tasks.register(name) { task ->
+            task.outputs.dir(project.layout.buildDirectory.dir(output))
+        }
+
+        val generated = project.objects.sourceDirectorySet("generated", "Generated")
+        generated.srcDir(generator("generateFirst", "generated/first"))
+        generated.srcDir(generator("generateSecond", "generated/second"))
+        project.evaluate()
+
+        val producingTasks = project.producingTasksOf(generated.buildDependencies)
+
+        assertEquals(
+            listOf(":generateFirst", ":generateSecond"),
+            producingTasks?.map { it.path }?.sorted(),
+        )
+    }
+
+    @Test
+    fun `no internal shape resolving answers null under isolated projects and the public call otherwise`() {
+        val project = buildProjectWithJvm { }
+        val wiredTask = project.tasks.register("wired").get()
+        val plainDependency = TaskDependency { mutableSetOf(wiredTask) }
+
+        assertNull(producingTasksOf(plainDependency, isolatedProjects = true))
+        assertEquals(setOf(wiredTask), producingTasksOf(plainDependency, isolatedProjects = false))
     }
 }
 
