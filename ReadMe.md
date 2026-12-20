@@ -1,3 +1,11 @@
+# Kengine Kotlin Console Fork
+
+This is [Kengine's own fork](https://github.com/kennycason/kengine-kotlin) of JetBrains' Kotlin repository. The unified `kengine/consoles` branch adds experimental Kotlin/Native compiler, toolchain, and runtime support for Nintendo Switch (`switch_arm64`) and Nintendo 64 (`n64_mips32`). Both targets must be preserved when upgrading upstream Kotlin.
+
+The sibling [Kengine repository](https://github.com/kennycason/kengine) invokes this fork's `kotlinc-native` and `cinterop` from opt-in console tasks. Setup/build helpers live in Kengine's `kengine-kotlin/` directory; `kengine-kotlin/local.properties` selects the local distribution for both consoles. Desktop Kengine builds use the published Kotlin Gradle plugin.
+
+The compiler base is upstream Kotlin `v2.5.0`; local builds report `2.5.0-SNAPSHOT`. Upstream bootstrap compiler pins are separate build requirements.
+
 [![official project](https://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![TeamCity (simple build status)](https://img.shields.io/teamcity/http/teamcity.jetbrains.com/s/Kotlin_KotlinPublic_Compiler.svg)](https://teamcity.jetbrains.com/buildConfiguration/Kotlin_KotlinPublic_Compiler?branch=%3Cdefault%3E&buildTypeTab=overview&mode=builds)
 [![Maven Central](https://img.shields.io/maven-central/v/org.jetbrains.kotlin/kotlin-maven-plugin.svg)](https://search.maven.org/#search%7Cga%7C1%7Cg%3A%22org.jetbrains.kotlin%22)
