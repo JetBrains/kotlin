@@ -125,9 +125,12 @@ private fun RepositoryHandler.addBootstrapRepo(
     bootstrapVersion: String,
     additionalBootstrapRepos: List<String> = emptyList()
 ) {
+    val overrideRepo = kotlinRootDir.resolve("build/kengine-bootstrap-overrides/repo")
+        .takeIf { it.isDirectory }?.toURI()?.toString()
+    val repositories = listOfNotNull(overrideRepo) + listOf(bootstrapRepo) + additionalBootstrapRepos
     exclusiveContent {
         forRepositories(
-            *(listOf(bootstrapRepo) + additionalBootstrapRepos)
+            *repositories
                 .map {
                     maven {
                         name = "Kotlin Bootstrap Repository"

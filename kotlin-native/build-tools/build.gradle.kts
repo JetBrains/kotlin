@@ -3,6 +3,8 @@
  * that can be found in the license/LICENSE.txt file.
  */
 
+import java.util.Properties
+
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
@@ -21,12 +23,31 @@ plugins {
     `kotlin-dsl`
 }
 
+val rootGradleProperties = Properties().apply {
+    rootProject.projectDir.resolve("../../gradle.properties").inputStream().use(::load)
+}
+val localNativeUtilsJar = rootProject.projectDir.resolve(
+        "../../native/utils/build/libs/kotlin-native-utils-${rootGradleProperties.getProperty("defaultSnapshotVersion")}.jar"
+)
+
+val useLocalNativeUtils = localNativeUtilsJar.exists()
+
+if (useLocalNativeUtils) {
+    configurations.all {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-native-utils")
+    }
+}
+
 dependencies {
     api(gradleApi())
 
     implementation("org.jetbrains.kotlin:kotlin-reflect:$embeddedKotlinVersion") { isTransitive = false }
     implementation(kotlinBuildHelpers())
-    implementation("org.jetbrains.kotlin:kotlin-native-utils:${project.bootstrapKotlinVersion}")
+    if (useLocalNativeUtils) {
+        implementation(files(localNativeUtilsJar))
+    } else {
+        implementation("org.jetbrains.kotlin:kotlin-native-utils:${project.bootstrapKotlinVersion}")
+    }
 
     // To build Konan Gradle plugin
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:${project.bootstrapKotlinVersion}")

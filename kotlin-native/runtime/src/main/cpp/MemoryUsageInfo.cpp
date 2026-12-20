@@ -49,6 +49,13 @@ size_t kotlin::peakResidentSetSizeBytes() noexcept {
     return static_cast<size_t>(info.ri_lifetime_max_phys_footprint);
 }
 
+#elif KONAN_SWITCH || KONAN_N64
+
+size_t kotlin::peakResidentSetSizeBytes() noexcept {
+    // The console SDKs do not expose process peak resident memory usage.
+    return 0;
+}
+
 #else
 
 #include <sys/time.h>

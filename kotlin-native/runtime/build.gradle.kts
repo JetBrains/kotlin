@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.gradle.plugin.konan.tasks.KonanCompileTask
 import org.jetbrains.kotlin.konan.target.*
 import org.jetbrains.kotlin.library.KOTLIN_NATIVE_STDLIB_NAME
 import org.jetbrains.kotlin.nativeDistribution.nativeDistribution
-import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 import org.jetbrains.kotlin.platformManager
 import org.jetbrains.kotlin.konan.target.Architecture as TargetArchitecture
 
@@ -140,7 +139,7 @@ bitcode {
                     "SUPPORTS_SIGNPOSTS".takeIf { target.supportsSignposts },
             ).map { "KONAN_$it=1" }
             val otherOptions = listOfNotNull(
-                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF },
+                    "USE_ELF_SYMBOLS=1".takeIf { target.binaryFormat() == BinaryFormat.ELF && target.family != Family.SWITCH && target.family != Family.N64 },
                     "ELFSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.ELF },
                     "MACHSIZE=${target.pointerBits()}".takeIf { target.binaryFormat() == BinaryFormat.MACH_O },
                     "__ANDROID__".takeIf { target.family == Family.ANDROID },
@@ -232,7 +231,7 @@ bitcode {
         module("libbacktrace") {
             val elfSize = when (target.architecture) {
                 TargetArchitecture.X64, TargetArchitecture.ARM64 -> 64
-                TargetArchitecture.X86, TargetArchitecture.ARM32 -> 32
+                TargetArchitecture.X86, TargetArchitecture.ARM32, TargetArchitecture.MIPS32 -> 32
             }
             val useMachO = target.family.isAppleFamily
             val useElf = target.family in listOf(Family.LINUX, Family.ANDROID)
@@ -657,13 +656,13 @@ tasks.named("clean", Delete::class) {
 
 // region: Stdlib
 
-val nativeBootstrapDistribution = registerNativeBootstrapDistribution()
-
 val stdlibBuildTask = tasks.register("stdlibBuildTask", KonanCompileTask::class) {
     group = BasePlugin.BUILD_GROUP
     description = "Build the Kotlin/Native standard library"
 
-    this.compilerDistributionRoot.set(nativeBootstrapDistribution.map { it.root })
+    // The upstream bootstrap compiler does not recognize the console targets.
+    this.compilerDistributionRoot.set(nativeDistribution.map { it.root })
+    dependsOn(":kotlin-native:distCompiler")
 
     this.outputDirectory.set(
             layout.buildDirectory.dir("stdlib/${HostManager.hostName}/stdlib")

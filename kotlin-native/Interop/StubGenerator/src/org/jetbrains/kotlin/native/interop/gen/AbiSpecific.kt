@@ -23,6 +23,7 @@ internal fun Type.isStret(target: KonanTarget): Boolean {
         Architecture.X64 -> DarwinX64AbiInfo()
 
         Architecture.X86 -> DarwinX86AbiInfo()
+        Architecture.MIPS32 -> error("Objective-C interop is not supported on MIPS32")
         Architecture.ARM32 -> error("There is no support for Darwin ARM32 in Kotlin/Native")
     }
     return abiInfo.shouldUseStret(unwrappedType)

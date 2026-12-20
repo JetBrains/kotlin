@@ -42,7 +42,7 @@ private fun shouldEnforceFramePointer(context: NativeBackendContext): Boolean {
 
     return when (context.config.target.family) {
         Family.OSX, Family.IOS, Family.WATCHOS, Family.TVOS -> context.shouldContainLocationDebugInfo()
-        Family.LINUX, Family.MINGW, Family.ANDROID -> false
+        Family.LINUX, Family.MINGW, Family.ANDROID, Family.SWITCH, Family.N64 -> false
     }
 }
 

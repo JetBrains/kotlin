@@ -32,6 +32,7 @@ void LLVMKotlinInitializeTargets() {
   LLVMInitialize##TargetName##TargetMC();
     INIT_LLVM_TARGET(AArch64)
     INIT_LLVM_TARGET(ARM)
+    INIT_LLVM_TARGET(Mips)
     INIT_LLVM_TARGET(X86)
 
 #undef INIT_LLVM_TARGET

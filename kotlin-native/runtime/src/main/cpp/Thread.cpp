@@ -10,6 +10,7 @@
 #include "Memory.h"
 #include "Types.h"
 #include "ExternalRCRef.hpp"
+#include "KAssert.h"
 #include "Runtime.h"
 
 using namespace kotlin;
@@ -19,12 +20,16 @@ extern "C" {
 void Kotlin_internal_executeAndRelease(mm::RawExternalRCRef* action);
 
 void Kotlin_native_concurrent_startThreadImpl(mm::RawExternalRCRef* routine) {
+#if KONAN_NO_THREADS
+    RuntimeFail("Thread creation is not supported on this target");
+#else
     kotlin::ThreadStateGuard guard(ThreadState::kNative);
     std::thread thread{[routine]() {
         kotlin::CalledFromNativeGuard guard;
         Kotlin_internal_executeAndRelease(routine);
     }};
     thread.detach();
+#endif
 }
 
 KULong Kotlin_native_concurrent_currentThreadId() {

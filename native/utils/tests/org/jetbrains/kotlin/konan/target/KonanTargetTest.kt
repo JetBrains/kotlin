@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.konan.target
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -17,6 +19,26 @@ import java.nio.file.Path
 
 
 class KonanTargetTest {
+    @Test
+    fun consoleTargetsRetainRuntimeConstraints() {
+        val manager = HostManager()
+        val switch = manager.targetByName("switch_arm64")
+        val n64 = manager.targetByName("n64_mips32")
+
+        for (target in listOf(switch, n64)) {
+            assertTrue(target in manager.enabledByHost.getValue(KonanTarget.MACOS_ARM64))
+            assertEquals(BinaryFormat.ELF, target.binaryFormat())
+            assertTrue(target.supportsGccUnwind())
+            assertFalse(target.supportsObjcInterop())
+            assertFalse(target.supportsLibBacktrace())
+        }
+        assertEquals(64, switch.pointerBits())
+        assertEquals(32, n64.pointerBits())
+        assertTrue(n64 in manager.enabledByHost.getValue(KonanTarget.LINUX_X64))
+        assertFalse(n64.supports64BitAtomics())
+        assertFalse(n64.supportsUnalignedAccess())
+    }
+
     @Test
     fun allPredefinedTargetsRegistered() {
         assertEquals(

@@ -143,13 +143,15 @@ class NativeSecondStageCompilationConfig(
         get() = configuration.get(BinaryOptions.gc) ?: defaultGC
     val runtimeAssertsMode: RuntimeAssertsMode get() = configuration.get(BinaryOptions.runtimeAssertionsMode) ?: RuntimeAssertsMode.IGNORE
     val checkStateAtExternalCalls: Boolean get() = configuration.get(BinaryOptions.checkStateAtExternalCalls) ?: false
-    private val defaultDisableMmap get() = target.family == Family.MINGW || !pagedAllocator
+    private val defaultDisableMmap get() = target.family in setOf(Family.MINGW, Family.SWITCH, Family.N64) || !pagedAllocator
     val disableMmap: Boolean by lazy {
         when (configuration.get(BinaryOptions.disableMmap)) {
             null -> defaultDisableMmap
             true -> true
             false -> {
-                if (target.family == Family.MINGW) {
+                if (target.family == Family.SWITCH || target.family == Family.N64) {
+                    true
+                } else if (target.family == Family.MINGW) {
                     configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, "MinGW target does not support mmap/munmap")
                     true
                 } else {

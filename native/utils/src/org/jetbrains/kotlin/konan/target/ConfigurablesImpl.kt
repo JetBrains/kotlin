@@ -39,6 +39,9 @@ fun loadConfigurables(
 ): Configurables = when (target.family) {
     Family.LINUX -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
+    Family.SWITCH -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+    Family.N64 -> GccConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
+
     Family.TVOS, Family.WATCHOS, Family.IOS, Family.OSX -> AppleConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)
 
     Family.ANDROID -> AndroidConfigurablesImpl(target, properties, dependenciesRoot, progressCallback)

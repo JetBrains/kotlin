@@ -17,7 +17,7 @@ fun KonanTarget.binaryFormat() = when (family) {
     Family.TVOS -> BinaryFormat.MACH_O
     Family.OSX -> BinaryFormat.MACH_O
     Family.ANDROID -> BinaryFormat.ELF
-    Family.LINUX -> BinaryFormat.ELF
+    Family.LINUX, Family.SWITCH, Family.N64 -> BinaryFormat.ELF
     Family.MINGW -> BinaryFormat.PE_COFF
 }
 
@@ -25,7 +25,7 @@ fun KonanTarget.pointerBits() = when (architecture) {
     Architecture.X64 -> 64
     Architecture.X86 -> 32
     Architecture.ARM64 -> if (this == KonanTarget.WATCHOS_ARM64) 32 else 64
-    Architecture.ARM32 -> 32
+    Architecture.ARM32, Architecture.MIPS32 -> 32
 }
 
 fun KonanTarget.supportsLibBacktrace(): Boolean =
@@ -41,7 +41,7 @@ fun KonanTarget.supportsCoreSymbolication(): Boolean =
                 KonanTarget.WATCHOS_X64, KonanTarget.WATCHOS_SIMULATOR_ARM64
         )
 
-fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX
+fun KonanTarget.supportsGccUnwind(): Boolean = family == Family.ANDROID || family == Family.LINUX || family == Family.SWITCH || family == Family.N64
 // MINGW_X64 target does not support GCC unwind, since its sysroot contains libgcc version < 12 having misfeature, see KT-49240
 fun KonanTarget.supportsWinAPIUnwind(): Boolean = this is KonanTarget.MINGW_X64
 
@@ -70,12 +70,12 @@ fun KonanTarget.supportsIosCrashLog(): Boolean = when (this) {
  * See https://github.com/ktorio/ktor/issues/941 for the context.
  */
 fun KonanTarget.supports64BitAtomics(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
+    Architecture.ARM32, Architecture.MIPS32 -> false
     Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
 } && this != KonanTarget.WATCHOS_ARM64
 
 fun KonanTarget.supportsUnalignedAccess(): Boolean = when (architecture) {
-    Architecture.ARM32 -> false
+    Architecture.ARM32, Architecture.MIPS32 -> false
     Architecture.X86, Architecture.ARM64, Architecture.X64 -> true
 } && this != KonanTarget.WATCHOS_ARM64
 

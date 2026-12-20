@@ -34,6 +34,8 @@ sealed class KonanTarget(override val name: String, val family: Family, val arch
     object MACOS_X64 : KonanTarget("macos_x64", Family.OSX, Architecture.X64)
     object MACOS_ARM64 : KonanTarget("macos_arm64", Family.OSX, Architecture.ARM64)
     object LINUX_ARM64 : KonanTarget("linux_arm64", Family.LINUX, Architecture.ARM64)
+    object SWITCH_ARM64 : KonanTarget("switch_arm64", Family.SWITCH, Architecture.ARM64)
+    object N64_MIPS32 : KonanTarget("n64_mips32", Family.N64, Architecture.MIPS32)
 
     object LINUX_ARM32_HFP : KonanTarget("linux_arm32_hfp", Family.LINUX, Architecture.ARM32)
 
@@ -51,7 +53,7 @@ sealed class KonanTarget(override val name: String, val family: Family, val arch
                 LINUX_X64,
                 MINGW_X64,
                 MACOS_X64, MACOS_ARM64,
-                LINUX_ARM64, LINUX_ARM32_HFP
+                LINUX_ARM64, SWITCH_ARM64, N64_MIPS32, LINUX_ARM32_HFP
             ).associateBy { it.name }
         }
 

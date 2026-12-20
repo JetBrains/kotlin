@@ -231,6 +231,10 @@ KInt Konan_Platform_getOsFamily() {
   return 7;
 #elif KONAN_WATCHOS
   return 8;
+#elif KONAN_SWITCH
+  return 9;
+#elif KONAN_N64
+  return 10;
 #else
 #warning "Unknown platform"
   return 0;
@@ -246,6 +250,8 @@ KInt Konan_Platform_getCpuArchitecture() {
   return 3;
 #elif KONAN_X64
   return 4;
+#elif KONAN_MIPS32
+  return 5;
 #else
 #warning "Unknown CPU"
   return 0;

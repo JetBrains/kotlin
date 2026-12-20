@@ -11,6 +11,7 @@
 #include <string_view>
 #include <thread>
 
+#include "KAssert.h"
 #include "Utils.hpp"
 
 namespace kotlin {
@@ -56,8 +57,14 @@ public:
     explicit ScopedThread(F&& f, Args&&... args) : ScopedThread(attributes(), std::forward<F>(f), std::forward<Args>(args)...) {}
 
     template <typename F, typename... Args>
+#if KONAN_NO_THREADS
+    explicit ScopedThread(const attributes& attr, F&& f, Args&&... args) {
+        RuntimeFail("Thread creation is not supported on this target");
+    }
+#else
     explicit ScopedThread(const attributes& attr, F&& f, Args&&... args) :
         thread_(&ScopedThread::Run<F, Args...>, attr, std::forward<F>(f), std::forward<Args>(args)...) {}
+#endif
 
     ScopedThread(ScopedThread&& rhs) noexcept = default;
     ScopedThread& operator=(ScopedThread&& rhs) noexcept = default;
