@@ -7,3 +7,4 @@ from the argument descriptions in `:compiler:arguments` by `:compiler:cli:cli-ar
 The module is published in the `kotlin-analysis-api-implementation-cli-options` artifact, which has to work with the Analysis API surface
 alone. So the module must not depend on the rest of the compiler: everything that turns the arguments into a compiler configuration, such
 as the configurators and `toLanguageVersionSettings`, lives in `:compiler:cli-base`.
+
