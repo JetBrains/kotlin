@@ -106,9 +106,18 @@ public class Arena(parent: NativeFreeablePlacement = nativeHeap) : ArenaBase(par
 }
 
 /**
- * Allocates variable of given type.
+ * Allocates a C variable of type [T] in this placement and returns it.
+ *
+ * The memory remains allocated for the lifetime of this placement. Inside
+ * [memScoped], that is until the scope finishes. Read and write a primitive
+ * variable through its `value` property.
+ *
+ * C equivalent: a local or heap variable of the corresponding C type, for
+ * example `int value;` when [T] is [IntVar].
  *
  * @param T must not be abstract
+ *
+ * @sample samples.cinterop.CInteropSamples.alloc
  */
 @ExperimentalForeignApi
 public inline fun <reified T : CVariable> NativePlacement.alloc(): T =
@@ -469,7 +478,16 @@ private object EmptyCString : CValues<ByteVar>() {
 }
 
 /**
- * @return the value of zero-terminated UTF-8-encoded C string constructed from given [kotlin.String].
+ * Returns a zero-terminated UTF-8 C string built from this [String].
+ *
+ * Pass the result to a C function that expects `const char*`. The bytes stay
+ * valid only while the placement that materializes them is alive. Inside
+ * [memScoped], use [CValues.ptr] or pass the [CValues] directly to the call.
+ *
+ * C equivalent: a `char` array holding the UTF-8 bytes of the string followed
+ * by a terminating `0` byte.
+ *
+ * @sample samples.cinterop.CInteropSamples.cstr
  */
 @ExperimentalForeignApi
 public val String.cstr: CValues<ByteVar>
@@ -580,7 +598,14 @@ public val String.utf32: CValues<IntVar>
 public fun CPointer<ByteVar>.toKStringFromUtf8(): String = this.toKStringFromUtf8Impl()
 
 /**
- * @return the [kotlin.String] decoded from given zero-terminated UTF-8-encoded C string.
+ * Decodes the zero-terminated UTF-8 C string pointed to by this pointer.
+ *
+ * Bytes are read until the first `0` byte. The pointer must refer to a valid
+ * C string for the duration of the call.
+ *
+ * C equivalent: reading a `const char*` up to the terminating `0` byte.
+ *
+ * @sample samples.cinterop.CInteropSamples.toKString
  */
 @ExperimentalForeignApi
 public fun CPointer<ByteVar>.toKString(): String = this.toKStringFromUtf8()
@@ -706,8 +731,17 @@ public class MemScope : ArenaBase() {
 // TODO: consider renaming `memScoped` because it now supports `defer`.
 
 /**
- * Runs given [block] providing allocation of memory
- * which will be automatically disposed at the end of this scope.
+ * Runs [block] with a memory scope and frees every allocation made in that
+ * scope when the block returns.
+ *
+ * Use this for short-lived C memory: variables from [alloc], arrays, and C
+ * strings from [String.cstr]. Do not keep a pointer obtained from the scope
+ * after [memScoped] returns.
+ *
+ * C equivalent: allocating with `malloc` and calling `free` before returning,
+ * or using a local variable whose lifetime ends with the block.
+ *
+ * @sample samples.cinterop.CInteropSamples.memScoped
  */
 @ExperimentalForeignApi
 @OptIn(kotlin.contracts.ExperimentalContracts::class)

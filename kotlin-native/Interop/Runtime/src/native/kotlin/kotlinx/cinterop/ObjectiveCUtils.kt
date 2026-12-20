@@ -8,6 +8,23 @@ package kotlinx.cinterop
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
+/**
+ * Runs [block] inside an Objective-C autorelease pool and returns its result.
+ *
+ * Objects autoreleased while the block runs are released when the pool is
+ * popped, including when [block] throws. Use this around Objective-C calls
+ * that autorelease temporary objects, especially in a loop, so those objects
+ * do not accumulate until the thread's outer pool drains.
+ *
+ * Objective-C equivalent:
+ * ```
+ * @autoreleasepool {
+ *     // block
+ * }
+ * ```
+ *
+ * @sample samples.cinterop.CInteropSamples.autoreleasepool
+ */
 @BetaInteropApi
 @OptIn(ExperimentalForeignApi::class)
 public inline fun <R> autoreleasepool(block: () -> R): R {
