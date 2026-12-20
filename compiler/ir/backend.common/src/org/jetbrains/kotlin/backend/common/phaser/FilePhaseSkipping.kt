@@ -214,10 +214,10 @@ enum class FilePhaseSkipMode {
 
     companion object {
         fun current(): FilePhaseSkipMode = when (val value = FilePhaseSkipping.setting("kotlin.ir.lowering.skip")) {
-            null, "off" -> OFF
+            "off" -> OFF
             "trackonly" -> TRACK_ONLY
             "session" -> SESSION
-            "carry" -> CARRY
+            null, "carry" -> CARRY
             "monotone" -> MONOTONE
             else -> error("Unknown kotlin.ir.lowering.skip value: $value")
         }
