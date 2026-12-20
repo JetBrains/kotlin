@@ -17,6 +17,228 @@ public abstract interface class org/jetbrains/kotlin/importmodels/ModelRequest {
 	public abstract fun setKotlinModelParameters ([B)V
 }
 
+public final class org/jetbrains/kotlin/importmodels/proto/Action : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ActionOrBuilder {
+	public static final field GRADLE_ACTION_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getBuildToolActionCase ()Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getGradleAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public fun getGradleActionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun hasGradleAction ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$InternalOneOfEnum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Internal$EnumLite {
+	public static final field BUILDTOOLACTION_NOT_SET Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public static final field GRADLE_ACTION Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public static fun forNumber (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public fun getNumber ()I
+	public static fun valueOf (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public static fun valueOf (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public static fun values ()[Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/Action$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/ActionOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun clearBuildToolAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun clearGradleAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun getBuildToolActionCase ()Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getGradleAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public fun getGradleActionBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun getGradleActionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder;
+	public fun hasGradleAction ()Z
+	public final fun isInitialized ()Z
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun mergeGradleAction (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun setGradleAction (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun setGradleAction (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/Action$GradleTask : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder {
+	public static final field TASK_PATH_FIELD_NUMBER I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public fun getSerializedSize ()I
+	public fun getTaskPath ()Ljava/lang/String;
+	public fun getTaskPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasTaskPath ()Z
+	public fun hashCode ()I
+	public final fun isInitialized ()Z
+	public static fun newBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public static fun newBuilder (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun newBuilderForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseDelimitedFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Ljava/io/InputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Ljava/io/InputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Ljava/nio/ByteBuffer;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom ([B)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parseFrom ([BLorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static fun parser ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun toBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun writeTo (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedOutputStream;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder {
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun buildPartial ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun clear ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun clearTaskPath ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
+	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
+	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static final fun getDescriptor ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getDescriptorForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Descriptors$Descriptor;
+	public fun getTaskPath ()Ljava/lang/String;
+	public fun getTaskPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun hasTaskPath ()Z
+	public final fun isInitialized ()Z
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessageLite$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/CodedInputStream;Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ExtensionRegistryLite;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/AbstractMessage$Builder;
+	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun setTaskPath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+	public fun setTaskPathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getTaskPath ()Ljava/lang/String;
+	public abstract fun getTaskPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun hasTaskPath ()Z
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/ActionKt;
+	public final fun -initializegradleTask (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/ActionKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public final fun clearBuildToolAction ()V
+	public final fun clearGradleAction ()V
+	public final fun getBuildToolActionCase ()Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public final fun getGradleAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public final fun hasGradleAction ()Z
+	public final fun setGradleAction (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/ActionKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt {
+	public static final field INSTANCE Lorg/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt$Dsl {
+	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt$Dsl$Companion;
+	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public final fun clearTaskPath ()V
+	public final fun getTaskPath ()Ljava/lang/String;
+	public final fun hasTaskPath ()Z
+	public final fun setTaskPath (Ljava/lang/String;)V
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt$Dsl$Companion {
+	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/ActionKt$GradleTaskKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/ActionKtKt {
+	public static final fun -initializeaction (Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public static final synthetic fun copy (Lorg/jetbrains/kotlin/importmodels/proto/Action;Lkotlin/jvm/functions/Function1;)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public static final fun getGradleActionOrNull (Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;)Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+}
+
+public abstract interface class org/jetbrains/kotlin/importmodels/proto/ActionOrBuilder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageOrBuilder {
+	public abstract fun getBuildToolActionCase ()Lorg/jetbrains/kotlin/importmodels/proto/Action$BuildToolActionCase;
+	public abstract fun getGradleAction ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTask;
+	public abstract fun getGradleActionOrBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$GradleTaskOrBuilder;
+	public abstract fun hasGradleAction ()Z
+}
+
 public final class org/jetbrains/kotlin/importmodels/proto/ArtifactPath : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/ArtifactPathOrBuilder {
 	public static final field RELATIVE_PATH_FIELD_NUMBER I
 	public static final field ROOT_INDEX_FIELD_NUMBER I
@@ -728,6 +950,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage, org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$OutputOrBuilder {
 	public static final field KIND_FIELD_NUMBER I
 	public static final field PATH_FIELD_NUMBER I
+	public static final field PRODUCING_ACTIONS_FIELD_NUMBER I
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
@@ -739,6 +962,11 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
 	public fun getPath ()Ljava/lang/String;
 	public fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public fun getProducingActionsCount ()I
+	public fun getProducingActionsList ()Ljava/util/List;
+	public fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public fun getSerializedSize ()I
 	public fun hasKind ()Z
 	public fun hasPath ()Z
@@ -769,6 +997,13 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$OutputOrBuilder {
+	public fun addAllProducingActions (Ljava/lang/Iterable;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun addProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun addProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun addProducingActionsBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun addProducingActionsBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
 	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
 	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
 	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;
@@ -782,6 +1017,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun clear ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun clearKind ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun clearPath ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun clearProducingActions ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
 	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;
@@ -791,6 +1027,13 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public fun getKindValue ()I
 	public fun getPath ()Ljava/lang/String;
 	public fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public fun getProducingActionsBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun getProducingActionsBuilderList ()Ljava/util/List;
+	public fun getProducingActionsCount ()I
+	public fun getProducingActionsList ()Ljava/util/List;
+	public fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public fun hasKind ()Z
 	public fun hasPath ()Z
 	public final fun isInitialized ()Z
@@ -803,10 +1046,13 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$
 	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
 	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun removeProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun setKind (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Kind;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun setKindValue (I)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun setPath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 	public fun setPathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun setProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
+	public fun setProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Kind : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolMessageEnum {
@@ -834,6 +1080,11 @@ public abstract interface class org/jetbrains/kotlin/importmodels/proto/Compilat
 	public abstract fun getKindValue ()I
 	public abstract fun getPath ()Ljava/lang/String;
 	public abstract fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public abstract fun getProducingActionsCount ()I
+	public abstract fun getProducingActionsList ()Ljava/util/List;
+	public abstract fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public abstract fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public abstract fun hasKind ()Z
 	public abstract fun hasPath ()Z
 }
@@ -1038,20 +1289,30 @@ public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelK
 	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$OutputKt$Dsl$Companion;
 	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output;
+	public final synthetic fun addAllProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/Action;)V
 	public final fun clearKind ()V
 	public final fun clearPath ()V
+	public final synthetic fun clearProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
 	public final fun getKind ()Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Kind;
 	public final fun getKindValue ()I
 	public final fun getPath ()Ljava/lang/String;
+	public final synthetic fun getProducingActions ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
 	public final fun hasKind ()Z
 	public final fun hasPath ()Z
+	public final synthetic fun plusAssignAllProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun plusAssignProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/Action;)V
 	public final fun setKind (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Kind;)V
 	public final fun setKindValue (I)V
 	public final fun setPath (Ljava/lang/String;)V
+	public final synthetic fun setProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILorg/jetbrains/kotlin/importmodels/proto/Action;)V
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$OutputKt$Dsl$Companion {
 	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModel$Output$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$OutputKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$OutputKt$Dsl$ProducingActionsProxy : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslProxy {
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/CompilationUnitModelKt$ParametersKt {
@@ -2516,6 +2777,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot : org/jetb
 	public static final field IS_PURE_KOTLIN_FIELD_NUMBER I
 	public static final field KIND_FIELD_NUMBER I
 	public static final field PATH_FIELD_NUMBER I
+	public static final field PRODUCING_ACTIONS_FIELD_NUMBER I
 	public fun equals (Ljava/lang/Object;)Z
 	public static fun getDefaultInstance ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
@@ -2528,6 +2790,11 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot : org/jetb
 	public fun getParserForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Parser;
 	public fun getPath ()Ljava/lang/String;
 	public fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public fun getProducingActionsCount ()I
+	public fun getProducingActionsList ()Ljava/util/List;
+	public fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public fun getSerializedSize ()I
 	public fun hasIsPureKotlin ()Z
 	public fun hasKind ()Z
@@ -2559,6 +2826,13 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot : org/jetb
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/GeneratedMessage$Builder, org/jetbrains/kotlin/importmodels/proto/SourceRootOrBuilder {
+	public fun addAllProducingActions (Ljava/lang/Iterable;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun addProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun addProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun addProducingActionsBuilder ()Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun addProducingActionsBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
 	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
 	public synthetic fun build ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
 	public fun build ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot;
@@ -2573,6 +2847,7 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder : 
 	public fun clearIsPureKotlin ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun clearKind ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun clearPath ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun clearProducingActions ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;
 	public synthetic fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/MessageLite;
 	public fun getDefaultInstanceForType ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot;
@@ -2583,6 +2858,13 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder : 
 	public fun getKindValue ()I
 	public fun getPath ()Ljava/lang/String;
 	public fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public fun getProducingActionsBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/Action$Builder;
+	public fun getProducingActionsBuilderList ()Ljava/util/List;
+	public fun getProducingActionsCount ()I
+	public fun getProducingActionsList ()Ljava/util/List;
+	public fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public fun hasIsPureKotlin ()Z
 	public fun hasKind ()Z
 	public fun hasPath ()Z
@@ -2596,11 +2878,14 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder : 
 	public synthetic fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message$Builder;
 	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/Message;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun mergeFrom (Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun removeProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun setIsPureKotlin (Z)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun setKind (Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Kind;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun setKindValue (I)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun setPath (Ljava/lang/String;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 	public fun setPathBytes (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun setProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
+	public fun setProducingActions (ILorg/jetbrains/kotlin/importmodels/proto/Action;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/SourceRoot$Kind : java/lang/Enum, org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ProtocolMessageEnum {
@@ -2633,24 +2918,34 @@ public final class org/jetbrains/kotlin/importmodels/proto/SourceRootKt$Dsl {
 	public static final field Companion Lorg/jetbrains/kotlin/importmodels/proto/SourceRootKt$Dsl$Companion;
 	public synthetic fun <init> (Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final synthetic fun _build ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot;
+	public final synthetic fun addAllProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun addProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/Action;)V
 	public final fun clearIsPureKotlin ()V
 	public final fun clearKind ()V
 	public final fun clearPath ()V
+	public final synthetic fun clearProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;)V
 	public final fun getIsPureKotlin ()Z
 	public final fun getKind ()Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Kind;
 	public final fun getKindValue ()I
 	public final fun getPath ()Ljava/lang/String;
+	public final synthetic fun getProducingActions ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;
 	public final fun hasIsPureKotlin ()Z
 	public final fun hasKind ()Z
 	public final fun hasPath ()Z
+	public final synthetic fun plusAssignAllProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Ljava/lang/Iterable;)V
+	public final synthetic fun plusAssignProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;Lorg/jetbrains/kotlin/importmodels/proto/Action;)V
 	public final fun setIsPureKotlin (Z)V
 	public final fun setKind (Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Kind;)V
 	public final fun setKindValue (I)V
 	public final fun setPath (Ljava/lang/String;)V
+	public final synthetic fun setProducingActions (Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslList;ILorg/jetbrains/kotlin/importmodels/proto/Action;)V
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/SourceRootKt$Dsl$Companion {
 	public final synthetic fun _create (Lorg/jetbrains/kotlin/importmodels/proto/SourceRoot$Builder;)Lorg/jetbrains/kotlin/importmodels/proto/SourceRootKt$Dsl;
+}
+
+public final class org/jetbrains/kotlin/importmodels/proto/SourceRootKt$Dsl$ProducingActionsProxy : org/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/kotlin/DslProxy {
 }
 
 public final class org/jetbrains/kotlin/importmodels/proto/SourceRootKtKt {
@@ -2664,6 +2959,11 @@ public abstract interface class org/jetbrains/kotlin/importmodels/proto/SourceRo
 	public abstract fun getKindValue ()I
 	public abstract fun getPath ()Ljava/lang/String;
 	public abstract fun getPathBytes ()Lorg/jetbrains/kotlin/importmodels/internal/protobuf/com/google/protobuf/ByteString;
+	public abstract fun getProducingActions (I)Lorg/jetbrains/kotlin/importmodels/proto/Action;
+	public abstract fun getProducingActionsCount ()I
+	public abstract fun getProducingActionsList ()Ljava/util/List;
+	public abstract fun getProducingActionsOrBuilder (I)Lorg/jetbrains/kotlin/importmodels/proto/ActionOrBuilder;
+	public abstract fun getProducingActionsOrBuilderList ()Ljava/util/List;
 	public abstract fun hasIsPureKotlin ()Z
 	public abstract fun hasKind ()Z
 	public abstract fun hasPath ()Z
