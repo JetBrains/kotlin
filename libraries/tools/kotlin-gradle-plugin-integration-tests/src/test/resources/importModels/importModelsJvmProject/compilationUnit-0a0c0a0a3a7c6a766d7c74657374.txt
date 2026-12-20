@@ -12,10 +12,20 @@ model {
     outputs {
       path: "build/classes/kotlin/test"
       kind: OUTPUT_KIND_CLASSES
+      producing_actions {
+        gradle_action {
+          task_path: ":compileTestKotlin"
+        }
+      }
     }
     outputs {
       path: "build/kotlin/compileTestKotlin/cacheable/cri"
       kind: OUTPUT_KIND_CRI
+      producing_actions {
+        gradle_action {
+          task_path: ":compileTestKotlin"
+        }
+      }
     }
     source_roots {
       path: "src/test/java"

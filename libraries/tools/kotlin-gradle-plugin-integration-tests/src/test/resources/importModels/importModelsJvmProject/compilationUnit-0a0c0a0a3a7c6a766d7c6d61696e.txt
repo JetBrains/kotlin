@@ -12,15 +12,30 @@ model {
     outputs {
       path: "build/classes/kotlin/main"
       kind: OUTPUT_KIND_CLASSES
+      producing_actions {
+        gradle_action {
+          task_path: ":compileKotlin"
+        }
+      }
     }
     outputs {
       path: "build/kotlin/compileKotlin/cacheable/cri"
       kind: OUTPUT_KIND_CRI
+      producing_actions {
+        gradle_action {
+          task_path: ":compileKotlin"
+        }
+      }
     }
     source_roots {
       path: "build/generated/kotlin"
       kind: SOURCE_ROOT_KIND_GENERATED
       is_pure_kotlin: true
+      producing_actions {
+        gradle_action {
+          task_path: ":generateKotlin"
+        }
+      }
     }
     source_roots {
       path: "src/main/java"
