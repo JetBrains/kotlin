@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.konan.llvm
 
+import org.jetbrains.kotlin.backend.konan.KonanCompilationException
 import org.jetbrains.kotlin.backend.konan.NativeBackendDiagnostics
 import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.ir.IrDiagnosticReporter
@@ -23,7 +24,7 @@ internal open class DefaultLlvmDiagnosticHandler(
     override fun handle(diagnostics: List<LlvmDiagnostic>) {
         diagnostics.forEach {
             when (it.severity) {
-                LlvmDiagnostic.Severity.ERROR -> throw Error(it.message)
+                LlvmDiagnostic.Severity.ERROR -> reportLlvmError(it.message)
                 LlvmDiagnostic.Severity.WARNING -> if (loggingContext.inVerbosePhase || !policy.suppressWarning(it)) {
                     diagnosticReporter.report(NativeBackendDiagnostics.LLVM_WARNING, it.message)
                 } else {
@@ -35,5 +36,31 @@ internal open class DefaultLlvmDiagnosticHandler(
                 }
             }.also {} // Make exhaustive.
         }
+    }
+
+    private fun reportLlvmError(message: String): Nothing {
+        val duplicate = duplicateGlobalSymbol.matchEntire(message.trim())
+        if (duplicate != null) {
+            val symbol = duplicate.groupValues[1]
+            val text = duplicateDefinitionMessage(symbol)
+            // KonanCompilationException stops compilation without a stack trace, but
+            // K2Native does not print the exception message. Report the diagnostic first.
+            diagnosticReporter.report(NativeBackendDiagnostics.NATIVE_BACKEND_ERROR, text)
+            throw KonanCompilationException(text)
+        }
+        throw Error(message)
+    }
+
+    private fun duplicateDefinitionMessage(symbol: String): String {
+        return if (symbol.startsWith("knifunptr_")) {
+            "Duplicate C interop definition '$symbol'. Two cinterop libraries declare the same C function or global in the same package. Link only one of these libraries, or pass a different package to cinterop with '-pkg'."
+        } else {
+            "Duplicate definition of global symbol '$symbol'. Link only one definition of this symbol."
+        }
+    }
+
+    private companion object {
+        val duplicateGlobalSymbol =
+            Regex("""Linking globals named '([^']+)': symbol multiply defined!""")
     }
 }

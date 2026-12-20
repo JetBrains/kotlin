@@ -14,12 +14,13 @@ import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.test.assertContains
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 
 @Tag("cinterop")
 class DuplicateCInteropDefinitionsTest : AbstractNativeSimpleTest() {
     @Test
-    fun duplicateCInteropFunctionIsReportedAsCompilerCrash() {
+    fun duplicateCInteropFunctionIsReportedAsCompilationError() {
         // Linking a host binary needs the matching host toolchain.
         assumeFalse(targets.areDifferentTargets())
 
@@ -57,10 +58,12 @@ class DuplicateCInteropDefinitionsTest : AbstractNativeSimpleTest() {
         val failure = assertIs<TestCompilationResult.CompilationToolFailure>(result)
         val output = assertIs<LoggedData.CompilationToolCall>(failure.loggedData).toolOutput
 
-        // Current behavior: LLVM's multiply-defined diagnostic is reported as a compiler crash.
-        assertContains(output, "compilation failed:")
-        assertContains(output, "Linking globals named 'knifunptr_cinterop_shared_fn_0': symbol multiply defined!")
-        assertContains(output, "exception:")
-        assertContains(output, "java.lang.Error")
+        assertContains(
+            output,
+            "duplicate C interop definition 'knifunptr_cinterop_shared_fn_0'. Two cinterop libraries declare the same C function or global in the same package. Link only one of these libraries, or pass a different package to cinterop with '-pkg'.",
+        )
+        assertFalse(output.contains("exception:"), output)
+        assertFalse(output.contains("java.lang.Error"), output)
+        assertFalse(output.contains("compilation failed:"), output)
     }
 }
