@@ -269,6 +269,44 @@ abstract class AbstractJsCodegenBoxInlineWithInlineAnonymousFunctionsTest(
     }
 }
 
+abstract class AbstractJsES6CodegenInlineTest(
+    testGroupOutputDirPrefix: String = "codegen/es6BoxInline/",
+) : AbstractJsCodegenBoxTest(
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    pathToTestDir = "compiler/testData/codegen/boxInline/",
+    targetBackend = TargetBackend.JS_IR_ES6,
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useEs6()
+    }
+}
+
+abstract class AbstractJsES6CodegenBoxInlineWithInlineAnonymousFunctionsTest : AbstractJsES6CodegenInlineTest(
+    testGroupOutputDirPrefix = "codegen/es6BoxInlineWithInlineAnonymousFunctions/",
+) {
+    override val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>
+        get() = listOf(IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS)
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
+abstract class AbstractJsES6WithConstLetCodegenInlineTest : AbstractJsES6CodegenInlineTest(
+    testGroupOutputDirPrefix = "codegen/es6BoxWithConstLetInline/",
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useConstLet()
+    }
+}
+
 abstract class AbstractJsKlibSyntheticAccessorsBoxTest : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "compiler/testData/klib/syntheticAccessors/",
     testGroupOutputDirPrefix = "klib/syntheticAccessors/",
@@ -280,6 +318,17 @@ abstract class AbstractJsCodegenWasmJsInteropTest(
     pathToTestDir = "compiler/testData/codegen/boxWasmJsInterop/",
     testGroupOutputDirPrefix = testGroupOutputDirPrefix,
 )
+
+abstract class AbstractJsES6CodegenWasmJsInteropTest : AbstractJsCodegenBoxTest(
+    testGroupOutputDirPrefix = "codegen/boxWasmJsInteropEs6",
+    pathToTestDir = "compiler/testData/codegen/boxWasmJsInterop",
+    targetBackend = TargetBackend.JS_IR_ES6,
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useEs6()
+    }
+}
 
 abstract class AbstractLightTreeJsBoxTest(
     testGroupOutputDirPrefix: String = "lightTreeBox/",

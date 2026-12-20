@@ -15,8 +15,8 @@ The JavaScript files generated from the test files are located in the following 
 - `js/js.tests/build/node/out-per-module-min` — the same as previous, but with DCE and optional optimizations applied.
 
 The box tests of `js/js.translator/testData/box`, `compiler/testData/codegen/box`, `compiler/testData/codegen/boxInline`,
-`compiler/testData/codegen/boxWasmJsInterop` and `compiler/testData/klib/syntheticAccessors` with ES5 as the target are run
-in batches, and so are those of `js/js.translator/testData/box` and `compiler/testData/codegen/box` with ES6 as the target:
+`compiler/testData/codegen/boxWasmJsInterop` and `compiler/testData/klib/syntheticAccessors` are run in batches, with ES5
+as the target, and with ES6 as well, except for the last one:
 every test is compiled into a KLIB of its own, and the KLIBs of a batch of tests are linked into one executable, which calls
 `box()` of each of them
 (see "Grouped tests" in [compiler/test-infrastructure/ReadMe.md](../../compiler/test-infrastructure/ReadMe.md#grouped-tests)).
