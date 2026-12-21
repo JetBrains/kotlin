@@ -17,7 +17,7 @@ internal sealed interface FiltersMatcher {
     val hasExclusionFilters: Boolean
     val hasAnnotationFilters: Boolean
 
-    val isEmpty: Boolean get() = !hasInclusionFilters && !hasExclusionFilters
+    val isEmpty: Boolean
 
     fun testClass(className: String, annotations: List<String>): FilterResult
     fun testClassMember(annotationNames: List<String>): FilterResult
@@ -56,6 +56,7 @@ private class FiltersMatcherImpl(private val include: ComplexMatcher, private va
     override val hasAnnotationFilters: Boolean = !(include.annotations.isEmpty && exclude.annotations.isEmpty)
     override val hasInclusionFilters: Boolean = !(include.classNames.isEmpty && include.annotations.isEmpty)
     override val hasExclusionFilters: Boolean = !(exclude.classNames.isEmpty && exclude.annotations.isEmpty)
+    override val isEmpty: Boolean = !hasInclusionFilters && !hasExclusionFilters
 
     override fun testClass(className: String, annotations: List<String>): FilterResult {
         var matchInclude = false

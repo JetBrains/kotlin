@@ -12,7 +12,9 @@ import org.jetbrains.kotlin.analysis.api.scopes.staticMemberScope
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaDeclarationSymbol
+import org.jetbrains.kotlin.analysis.api.symbols.KaSymbolOrigin
 import org.jetbrains.kotlin.analysis.api.symbols.containingDeclaration
 import org.jetbrains.kotlin.analysis.api.symbols.markers.KaDeclarationContainerSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
@@ -27,7 +29,10 @@ context(_: KaSession)
 internal fun <T : KaType> Sequence<T>.filterTypes(
     filters: KdAnalyzerFilters,
     parentSymbol: KaDeclarationSymbol? = null,
-): Sequence<T> = filter { it.symbol?.isNotFiltered(filters, parentSymbol) == true }
+): Sequence<T> = filter {
+    it.symbol?.origin?.isSource == false ||
+            it.symbol?.passesFilters(filters, parentSymbol, isParentIncluded = false) == true
+}
 
 context(_: KaSession)
 internal fun <T : KaDeclarationSymbol> Sequence<T>.filterOverridenSymbols(
@@ -42,11 +47,17 @@ internal fun <T : KaDeclarationSymbol> Sequence<T>.filterSymbols(
     parentSymbol: KaDeclarationSymbol? = null,
 ): Sequence<T> {
     val matcher = filters.matcher
-    val isParentIncluded = parentSymbol?.nearestClassLikeDeclaration?.test(matcher) == FilterResult.INCLUDED
-    return filter {
-        it.isVisible(filters.visibilities, parentSymbol) &&
-                (matcher.isEmpty || it.passesFilters(filters, parentSymbol, isParentIncluded))
-    }
+
+    /**
+     * Class members are only included in two cases:
+     * - Their parent is explicitly included
+     * - The member itself is explicitly included
+     *
+     * So if the parent is explicitly included, then [isParentIncluded] is true, and we will definitely include this member.
+     * If not, we will include this member only if it is explicitly included.
+     */
+    val isParentIncluded = matcher.testSymbol(parentSymbol?.nearestClassLikeDeclaration) == FilterResult.INCLUDED
+    return filter { it.passesFilters(filters, parentSymbol, isParentIncluded) }
 }
 
 context(_: KaSession)
@@ -77,7 +88,10 @@ private fun KaDeclarationSymbol.passesFilters(
     isParentIncluded: Boolean,
 ): Boolean {
     val matcher = filters.matcher
-    val result = test(matcher)
+    if (!this.isVisible(filters.visibilities, parentSymbol)) return false
+    if (matcher.isEmpty) return true
+
+    val result = matcher.testSymbol(this)
 
     if (matcher.hasExclusionFilters && isExcluded(result, matcher, parentSymbol)) return false
     if (!matcher.hasInclusionFilters) return true
@@ -111,20 +125,25 @@ private fun KaDeclarationSymbol.isExcluded(
 ): Boolean = result == FilterResult.EXCLUDED ||
         generateSequence(contextualContainer(parentSymbol)) { it.containingDeclaration }
             .takeWhile { it != parentSymbol }
-            .any { it.test(matcher) == FilterResult.EXCLUDED }
+            .any { matcher.testSymbol(it) == FilterResult.EXCLUDED }
 
 context(_: KaSession)
 private fun KaDeclarationSymbol.contextualContainer(parentSymbol: KaDeclarationSymbol?): KaDeclarationSymbol? =
     // Inherited members are filtered in the context of the class that inherits them.
     if (this is KaCallableSymbol && parentSymbol is KaClassSymbol) parentSymbol else containingDeclaration
 
-context(_: KaSession)
-private fun KaDeclarationSymbol.test(matcher: FiltersMatcher): FilterResult {
-    val annotationNames = if (matcher.hasAnnotationFilters) annotations.mapNotNull { it.classId?.asFqNameString() } else emptyList()
-    val name = if (this is KaClassLikeSymbol || containingDeclaration == null) fqNameString() else null
+private fun FiltersMatcher.testSymbol(symbol: KaDeclarationSymbol?): FilterResult {
+    if (symbol == null) return FilterResult.EXCLUDED
+    val annotationNames = if (hasAnnotationFilters) symbol.annotations.mapNotNull { it.classId?.asFqNameString() } else emptyList()
+    val name = when (symbol) {
+        is KaClassLikeSymbol -> symbol.classId?.asFqNameString()
+        is KaConstructorSymbol -> symbol.containingClassId?.asFqNameString()
+        is KaCallableSymbol -> symbol.callableId?.asSingleFqName()?.asString()
+        else -> null
+    }
     return when {
-        name != null -> matcher.testClass(name, annotationNames)
-        else -> matcher.testClassMember(annotationNames)
+        name != null -> testClass(name, annotationNames)
+        else -> testClassMember(annotationNames)
     }
 }
 
@@ -135,3 +154,8 @@ private fun KaDeclarationContainerSymbol.hasIncludedDeclaration(filters: KdAnaly
         .filterSymbols(filters, this as? KaDeclarationSymbol)
         .any()
 }
+
+private val KaSymbolOrigin.isSource: Boolean
+    get() = this == KaSymbolOrigin.SOURCE ||
+            this == KaSymbolOrigin.SOURCE_MEMBER_GENERATED ||
+            this == KaSymbolOrigin.JAVA_SOURCE
