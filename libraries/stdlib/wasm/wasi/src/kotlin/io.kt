@@ -15,6 +15,23 @@ private const val BUFFER_SIZE: Int = 32
 private const val CR: Byte = 0x0D.toByte()
 private const val LF: Byte = 0x0A.toByte()
 
+// TODO(TODO TICKET NUMBER): stream error tests
+private fun <T> Result<T>.getOrThrowWasiError(message: String): T =
+    getOrElse { throwable ->
+        // -> we know this result's error is a ComponentException carrying a Streams.StreamError
+        assert(throwable is ComponentException)
+        assert((throwable as ComponentException).value is Streams.StreamError)
+
+        val detail = when (val error = (throwable.value as Streams.StreamError)) {
+            // we need to .use the error value, in order to release the WIT resource
+            is Streams.StreamError.LastOperationFailed -> error.value.use { it.toDebugString() }
+            Streams.StreamError.Closed -> "The stream is closed"
+        }
+        throw WasiIOException("$message: $detail")
+    }
+
+private fun Result<Unit>.throwOnError(message: String) = getOrThrowWasiError(message)
+
 private fun printImpl(
     message: String?,
     newLine: Boolean,
@@ -34,11 +51,7 @@ private fun printImpl(
     ostream.use {
         var written = 0u.toULong()
         while (written < bytesToWrite) {
-            val allowedToWrite = ostream.checkWrite();
-            if (allowedToWrite.isFailure)
-                throw WasiError("Cannot write to this stream", allowedToWrite.exceptionOrNull()!!)
-
-            val allowedBytesToWrite = allowedToWrite.getOrThrow()
+            val allowedBytesToWrite = ostream.checkWrite().getOrThrowWasiError("Cannot write to this stream")
 
             // NOTE: polling in this case is the correct behavior, also see wasi-libc: https://github.com/WebAssembly/wasi-libc/blob/79c1a738e1b3df432545666a1a579c49a82b4514/libc-bottom-half/sources/file_utils.c#L487
             if (allowedBytesToWrite == 0uL)
@@ -62,19 +75,15 @@ private fun printImpl(
 
             // NOTE: does not flush, this is done manually after the loop
             // TODO(REVIEW): to optimize this, could perform an `ostream.blockingWriteAndFlush()` if this write is the last one, and less than 4096 bytes, then we wouldn't need the separate blockingFlush() call afterwards
-            val res = ostream.write(listToWrite);
-
-            if (res.isFailure) // NOTE: this can most likely only occur in a TOCTOU case, where, e.g., the stream has closed since we called `checkWrite()`
-                throw WasiError("WASI stream did not accept write, even though `checkWrite()` permitted it", res.exceptionOrNull()!!)
+            // NOTE: an error here can most likely only occur in a TOCTOU case, where, e.g., the stream has closed since we called `checkWrite()`
+            ostream.write(listToWrite).throwOnError("WASI stream did not accept write, even though `checkWrite()` permitted it")
 
             written += actualBytesToWriteRightNow
         }
 
         // manually flush, as we can't rely on having written a newline at the end
         // NOTE: this result has a unit type on success, i.e. doesn't have a success value
-        val ret = ostream.blockingFlush()
-        if (ret.isFailure)
-            throw WasiError(null, ret.exceptionOrNull()!!)
+        ostream.blockingFlush().throwOnError("WASI stream did not accept flush")
     }
 }
 
@@ -118,7 +127,8 @@ private fun wasiReadLineImpl(): ByteArray? {
                 if (streamError == Streams.StreamError.Closed)
                     return null
 
-                throw WasiError("WASI stream read failed", ret.exceptionOrNull()!!)
+                // this now always throws
+                val _ = ret.getOrThrowWasiError("WASI stream read failed")
             }
 
             // TODO(REVIEW): Technically this is one check too much, as we already know ret.value is valid, so we could just do `ret as List<UByte>`. Just a big ugly
