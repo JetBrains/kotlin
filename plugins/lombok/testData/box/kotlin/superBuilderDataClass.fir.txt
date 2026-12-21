@@ -77,13 +77,13 @@ FILE: superBuilderDataClass.kt
         }
 
         public abstract class UserBuilder<C : R|User|, B : R|User.UserBuilder<C, B>|> : R|Entity.EntityBuilder<C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
-            public open fun id(id: R|kotlin/Long|): R|B|
+            public open override fun id(id: R|kotlin/Long|): R|B|
 
-            protected open var id: R|kotlin/Long|
+            protected open override var id: R|kotlin/Long|
                 protected get(): R|kotlin/Long|
                 protected set(value: R|kotlin/Long|): R|kotlin/Unit|
 

@@ -63,9 +63,9 @@ FILE: superBuilderGeneric.kt
         }
 
         public abstract class NamedBoxBuilder<NT, C : R|NamedBox<NT>|, B : R|NamedBox.NamedBoxBuilder<NT, C, B>|> : R|Box.BoxBuilder<NT, C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
             public open fun name(name: R|kotlin/String|): R|B|
 
@@ -109,9 +109,9 @@ FILE: superBuilderGeneric.kt
         }
 
         public abstract class IntBoxBuilder<C : R|IntBox|, B : R|IntBox.IntBoxBuilder<C, B>|> : R|Box.BoxBuilder<kotlin/Int, C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
             public open fun doubled(doubled: R|kotlin/Int|): R|B|
 
@@ -155,9 +155,9 @@ FILE: superBuilderGeneric.kt
         }
 
         public abstract class PairBoxBuilder<T, U, C : R|PairBox<T, U>|, B : R|PairBox.PairBoxBuilder<T, U, C, B>|> : R|NamedBox.NamedBoxBuilder<T, C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
             public open fun second(second: R|U|): R|B|
 
@@ -247,9 +247,9 @@ FILE: superBuilderGeneric.kt
         }
 
         public abstract class ComparableNumberHolderBuilder<N : R|kotlin/Number|, R|kotlin/Comparable<N>|, C : R|ComparableNumberHolder<N>|, B : R|ComparableNumberHolder.ComparableNumberHolderBuilder<N, C, B>|> : R|NumberHolder.NumberHolderBuilder<N, C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
             public open fun limit(limit: R|N|): R|B|
 

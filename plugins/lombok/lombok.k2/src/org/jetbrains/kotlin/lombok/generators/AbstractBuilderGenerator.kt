@@ -475,6 +475,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         val builderFir = builderSymbol.fir as? FirRegularClass
         val isExplicitBuilder = builderSymbol.generatedBuilderClassKey == null
         val builderClassNames = hashSetOf<String>()
+        val superClassSymbol = builderSymbol.superClassSymbolExcludingAny()
 
         for ((builder, ownerDeclarationSymbol, items) in builderSymbol.getDescriptionsOfBuilderClass()) {
             val builderClassName = builder.builderClassName ?: session.lombokService.config.builderClassName
@@ -543,6 +544,11 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                         ) {
                             modality = builderItemFieldModality
                             visibility = builderItemFieldVisibility
+                            status {
+                                isOverride = superClassSymbol?.getDescriptionsOfBuilderClass()?.any { [_, _, items] ->
+                                    items.any { superItem -> superItem.name == item.name }
+                                } == true
+                            }
                             source = newSource
                         }.also {
                             it.correspondingPropertyForBuilderSetter = itemSymbol
@@ -697,6 +703,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
             }
 
             if (builder.generatesToBuilder(containingClassSymbol)) {
+                val superClassSymbol = entitySymbol.superClassSymbolExcludingAny()
                 addFunctionIfNotClashingWithSources(TO_BUILDER, existingFunctionNames, allowGeneratedClash = false) { name ->
                     // toBuilder() is always an instance method, so the class type parameters are
                     // already provided by the dispatch receiver. The method must not introduce its
@@ -707,12 +714,18 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                         returnTypeRef = @OptIn(SymbolInternals::class) createBuilderType(entitySymbol.typeParameterSymbols.map { it.fir }).toFirResolvedTypeRef(),
                         visibility = visibility,
                         modality = getToBuilderModality(entitySymbol),
+                        isOverride = superClassSymbol != null && session.lombokService.getSuperBuilder(superClassSymbol) != null,
                         key = BuilderGeneratorKey(BuilderDeclarationType.Function.ToBuilder),
                     )
                 }
             }
         }
     }
+
+    protected fun FirClassSymbol<*>.superClassSymbolExcludingAny(): FirRegularClassSymbol? =
+        resolvedSuperTypeRefs.firstNotNullOfOrNull { superTypeRef ->
+            superTypeRef.toRegularClassSymbol(session)?.takeIf { it.isClass && it.classId != StandardClassIds.Any }
+        }
 
     protected fun FirClassSymbol<*>.existingBuilder(builderClassName: Name): FirClassSymbol<*>? {
         var existingBuilder: FirClassSymbol<*>? = null
@@ -995,6 +1008,9 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 returnTypeRef = builderType.toFirResolvedTypeRef(),
                 visibility = visibility,
                 modality = Modality.OPEN,
+                isOverride = builderSymbol.superClassSymbolExcludingAny()?.getDescriptionsOfBuilderClass()?.any { [_, _, items] ->
+                    items.any { superItem -> superItem.name == item.name }
+                } == true,
                 key = BuilderGeneratorKey(BuilderDeclarationType.Function.Setter),
                 source = item.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default),
             ).apply {
@@ -1123,6 +1139,10 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
         // Early return in case of `AccessLevel.NONE` is used (it means not generating anything at all)
         val visibility = builder.builderFunctionsVisibility(builderSymbol) ?: return
 
+        val isOverride = builderSymbol.superClassSymbolExcludingAny()?.getDescriptionsOfBuilderClass()?.any { [_, _, items] ->
+            items.any { superItem -> superItem.name == item.name }
+        } == true
+
         val singularSetterName = nameInSingularForm.toMethodName(builder)
         addFunctionIfNotClashingWithSources(singularSetterName, existingFunctionNames, allowGeneratedClash = allowSetterClashes) {
             builderSymbol.createJavaOrKotlinMemberFunction(
@@ -1131,6 +1151,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 returnTypeRef = builderType,
                 visibility = visibility,
                 modality = Modality.OPEN,
+                isOverride = isOverride,
                 key = BuilderGeneratorKey(BuilderDeclarationType.SingularFunction.AddSingle(item.name)),
                 source = item.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default),
             )
@@ -1173,6 +1194,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 returnTypeRef = builderType,
                 visibility = visibility,
                 modality = Modality.OPEN,
+                isOverride = isOverride,
                 key = BuilderGeneratorKey(BuilderDeclarationType.SingularFunction.AddAll(item.name)),
                 source = item.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default),
             )
@@ -1186,6 +1208,7 @@ abstract class AbstractBuilderGenerator<T : AbstractBuilder>(session: FirSession
                 returnTypeRef = builderType,
                 visibility = visibility,
                 modality = Modality.OPEN,
+                isOverride = isOverride,
                 key = BuilderGeneratorKey(BuilderDeclarationType.SingularFunction.Clear(item.name)),
                 source = item.source?.fakeElement(KtFakeSourceElementKind.PluginGenerated.Default),
             )
