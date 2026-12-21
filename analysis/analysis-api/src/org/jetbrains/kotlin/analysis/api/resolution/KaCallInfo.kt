@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.resolution
 
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
@@ -15,11 +17,21 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaConstructorSymbol
  * The call may either be resolved successfully ([KaSuccessCallInfo]), or with errors ([KaErrorCallInfo]), coming with a list of candidate
  * calls and a diagnostic.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCallInfo : KaLifetimeOwner
 
 /**
  * A successfully resolved call.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaSuccessCallInfo : KaCallInfo {
     /**
@@ -31,6 +43,11 @@ public interface KaSuccessCallInfo : KaCallInfo {
 /**
  * An erroneous call. The [candidateCalls] and [diagnostic] can be used to further analyze the error.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallResolutionAttempt' from 'org.jetbrains.kotlin.analysis.api.resolution.tryResolveCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaErrorCallInfo : KaCallInfo {
     /**
@@ -51,6 +68,11 @@ public interface KaErrorCallInfo : KaCallInfo {
  * The list of [KaCall]s associated with the [KaCallInfo]. The list contains a single [KaCall] in case of a
  * [successful call][KaSuccessCallInfo], but may contain multiple candidates in case of an [error call][KaErrorCallInfo].
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public val KaCallInfo.calls: List<KaCall>
     get() = when (this) {
         is KaErrorCallInfo -> candidateCalls
@@ -62,6 +84,11 @@ public val KaCallInfo.calls: List<KaCall>
  *
  * In the case of an [error call][KaErrorCallInfo], returns a single [candidate call][KaErrorCallInfo.candidateCalls] of type [T].
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public inline fun <reified T : KaCall> KaCallInfo.singleCallOrNull(): T? {
     return calls.singleOrNull { it is T } as T?
 }
@@ -71,6 +98,11 @@ public inline fun <reified T : KaCall> KaCallInfo.singleCallOrNull(): T? {
  *
  * @see singleCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public fun KaCallInfo.singleFunctionCallOrNull(): KaFunctionCall<*>? = singleCallOrNull()
 
 /**
@@ -78,6 +110,11 @@ public fun KaCallInfo.singleFunctionCallOrNull(): KaFunctionCall<*>? = singleCal
  *
  * @see singleCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public fun KaCallInfo.singleVariableAccessCall(): KaVariableAccessCall? = singleCallOrNull()
 
 /**
@@ -86,6 +123,11 @@ public fun KaCallInfo.singleVariableAccessCall(): KaVariableAccessCall? = single
  *
  * @see singleCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @Suppress("UNCHECKED_CAST")
 public fun KaCallInfo.singleConstructorCallOrNull(): KaFunctionCall<KaConstructorSymbol>? =
     singleCallOrNull<KaFunctionCall<*>>()?.takeIf { it.symbol is KaConstructorSymbol } as KaFunctionCall<KaConstructorSymbol>?
@@ -94,6 +136,11 @@ public fun KaCallInfo.singleConstructorCallOrNull(): KaFunctionCall<KaConstructo
  * Returns the successful [KaCall] of type [T] associated with the [KaCallInfo], or `null` if there is no such exact call (either the call
  * is not successful, or the successful call is of another type).
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public inline fun <reified T : KaCall> KaCallInfo.successfulCallOrNull(): T? {
     return (this as? KaSuccessCallInfo)?.call as? T
 }
@@ -103,6 +150,11 @@ public inline fun <reified T : KaCall> KaCallInfo.successfulCallOrNull(): T? {
  *
  * @see successfulCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public fun KaCallInfo.successfulFunctionCallOrNull(): KaFunctionCall<*>? = successfulCallOrNull()
 
 /**
@@ -110,6 +162,11 @@ public fun KaCallInfo.successfulFunctionCallOrNull(): KaFunctionCall<*>? = succe
  *
  * @see successfulCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public fun KaCallInfo.successfulVariableAccessCall(): KaVariableAccessCall? = successfulCallOrNull()
 
 /**
@@ -118,6 +175,11 @@ public fun KaCallInfo.successfulVariableAccessCall(): KaVariableAccessCall? = su
  *
  * @see successfulCallOrNull
  */
+@Deprecated(
+    message = "Use the context-parameter API from 'org.jetbrains.kotlin.analysis.api.resolution' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @Suppress("UNCHECKED_CAST")
 public fun KaCallInfo.successfulConstructorCallOrNull(): KaFunctionCall<KaConstructorSymbol>? =
     successfulCallOrNull<KaFunctionCall<*>>()?.takeIf { it.symbol is KaConstructorSymbol } as KaFunctionCall<KaConstructorSymbol>?

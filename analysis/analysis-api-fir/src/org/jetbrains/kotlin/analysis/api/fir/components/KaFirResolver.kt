@@ -283,6 +283,7 @@ internal class KaFirResolver(
     override fun resolveSuccessfulCall(nameReferenceExpression: KtNameReferenceExpression): KaSimpleCall<*, *>? =
         nameReferenceExpression.resolveCallSafe()
 
+    @Suppress("DEPRECATION")
     override fun resolveToCall(element: KtElement): KaCallInfo? = entryPointImplementation(element) {
         when (val attempt = element.tryResolveCallImpl()) {
             is KaSimpleCallResolutionError -> KaFirErrorCallInfo(attempt.candidateCalls.map { it.asKaCall() }, attempt.diagnostic)
@@ -303,6 +304,7 @@ internal class KaFirResolver(
         resolvableCall.collectCallCandidatesImpl()
     }
 
+    @Suppress("DEPRECATION")
     override fun resolveToCallCandidates(element: KtElement): List<KaCallCandidateInfo> = entryPointImplementation(element) {
         element.collectCallCandidatesImpl().map(KaCallCandidate::asKaCallCandidateInfo)
     }

@@ -161,7 +161,7 @@ internal fun stringRepresentation(any: Any?): String = with(any) {
                     joinTo(this@buildString, separator = "\n  ", prefix = ":\n  ") { property ->
                         val name = property.name
 
-                        @Suppress("UNCHECKED_CAST")
+                        @Suppress("UNCHECKED_CAST", "DEPRECATION")
                         val value = (property as KProperty1<Any, *>).get(this@with)?.let { value ->
                             when {
                                 (KaErrorCallInfo::class.isSuperclassOf(klass) || KaSimpleCallResolutionError::class.isSuperclassOf(klass)) && name == "candidateCalls" -> {
@@ -585,6 +585,7 @@ internal fun assertConsistency(testServices: TestServices, call: KaSimpleOrMulti
     }
 
     val assertions = testServices.assertions
+    @Suppress("DEPRECATION")
     if (call is KaCallableMemberCall<*, *>) {
         val partiallyAppliedSymbol = call.partiallyAppliedSymbol
         assertions.assertEquals(call.signature, partiallyAppliedSymbol.signature)

@@ -111,8 +111,10 @@ public interface KaInternalsResolver {
 
     public fun collectCallCandidates(resolvableCall: KtResolvableCall): List<KaCallCandidate>
 
+    @Suppress("DEPRECATION")
     public fun resolveToCall(element: KtElement): KaCallInfo?
 
+    @Suppress("DEPRECATION")
     public fun resolveToCallCandidates(element: KtElement): List<KaCallCandidateInfo>
 
     public fun isImplicitReferenceToCompanion(simpleNameExpression: KtSimpleNameExpression): Boolean

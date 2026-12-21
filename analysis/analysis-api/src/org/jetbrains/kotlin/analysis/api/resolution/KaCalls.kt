@@ -277,10 +277,5 @@ public val KaSimpleOrMultiCall.constructor: KaFunctionCall<KaConstructorSymbol>?
  *
  * This is a short-cut for [KaCallableSignature.symbol].
  */
-// A workaround to provide the helper utility but don't break the use site
-// since in most cases it conflicts with `KaCallableMemberCall.symbol`.
-// The workaround could be moved to the `KaCallableMemberCall.symbol` side once the API is stabilized.
-@Suppress("INVISIBLE_REFERENCE")
-@kotlin.internal.LowPriorityInOverloadResolution
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaSimpleCall<S, C>.symbol: S
     get() = signature.symbol

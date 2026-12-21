@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.resolution
 
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
@@ -17,6 +19,11 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
  * properties, the missing information is the type of access (read, write, or compound access) to this property. For functions, the missing
  * information is the value arguments for the call.
  */
+@Deprecated(
+    message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCallableSignature<S>> : KaLifetimeOwner {
     /**
@@ -48,8 +55,23 @@ public interface KaPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCa
  * applied symbol is not exhaustive (e.g. applied functions are missing value arguments), the symbol of the callable which is called is
  * definite.
  */
+@Deprecated(
+    message = "Use the 'symbol' of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaPartiallyAppliedSymbol<S, C>.symbol: S get() = signature.symbol
 
+@Deprecated(
+    message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public typealias KaPartiallyAppliedFunctionSymbol<S> = KaPartiallyAppliedSymbol<S, KaFunctionSignature<S>>
 
+@Deprecated(
+    message = "Use 'signature' and other members of 'org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public typealias KaPartiallyAppliedVariableSymbol<S> = KaPartiallyAppliedSymbol<S, KaVariableSignature<S>>

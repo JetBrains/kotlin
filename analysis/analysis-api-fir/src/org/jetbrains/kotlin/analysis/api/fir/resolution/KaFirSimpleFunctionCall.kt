@@ -23,6 +23,7 @@ internal class KaFirSimpleFunctionCall(
     override val token: KaLifetimeToken get() = backingPartiallyAppliedSymbol.token
 
     @Deprecated("Use the content of the `partiallyAppliedSymbol` directly instead")
+    @Suppress("DEPRECATION")
     override val partiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaFunctionSymbol>
         get() = withValidityAssertion { backingPartiallyAppliedSymbol }
 

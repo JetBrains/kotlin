@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.api.signatures.KaFunctionSignature
 import org.jetbrains.kotlin.analysis.api.signatures.KaVariableSignature
 import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 
+@Suppress("DEPRECATION")
 internal class KaFirPartiallyAppliedSymbol<out S : KaCallableSymbol, out C : KaCallableSignature<S>>(
     private val backingSignature: C,
     dispatchReceiver: KaReceiverValue?,
