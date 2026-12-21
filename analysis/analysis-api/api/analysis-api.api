@@ -738,13 +738,45 @@ public final class org/jetbrains/kotlin/analysis/api/projectStructure/ModuleProv
 	public static final fun kaModule (Lcom/intellij/psi/PsiElement;Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;)Lorg/jetbrains/kotlin/analysis/api/projectStructure/KaModule;
 }
 
+public final class org/jetbrains/kotlin/analysis/api/resolution/CallResolutionKt {
+	public static final fun collectCallCandidates (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvableCall;)Ljava/util/List;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaAnnotationCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCallElement;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallableReferenceCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConstructorCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorDelegationReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConstructorCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtEnumEntrySuperclassReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConstructorCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtForExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaForLoopCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtNameReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedPropertyCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun resolveSuccessfulCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvableCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;
+	public static final fun tryResolveCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtForExpression;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaForLoopCallResolutionAttempt;
+	public static final fun tryResolveCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtPropertyDelegate;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedPropertyCallResolutionAttempt;
+	public static final fun tryResolveCall (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvableCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaAnnotationCall : org/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaApplicableCallCandidate : org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidate {
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaApplicableCallCandidateInfo : org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidateInfo {
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCall : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidate : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
+	public abstract fun getCandidate ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;
+	public abstract fun isInBestCandidates ()Z
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidateInfo : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
@@ -769,9 +801,32 @@ public final class org/jetbrains/kotlin/analysis/api/resolution/KaCallKt {
 	public static final fun getSymbol (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallableMemberCall;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaCallableSymbol;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCallableMemberCall : org/jetbrains/kotlin/analysis/api/resolution/KaCall {
 	public abstract fun getPartiallyAppliedSymbol ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaPartiallyAppliedSymbol;
 	public abstract fun getTypeArgumentsMapping ()Ljava/util/Map;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCallableReferenceCall : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall {
+}
+
+public final class org/jetbrains/kotlin/analysis/api/resolution/KaCalls {
+	public static final fun fold (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun getCalls (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Ljava/util/List;
+	public static final fun getCalls (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Ljava/util/List;
+	public static final fun getConstructor (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun getErrors (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Ljava/util/List;
+	public static final fun getFunction (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public static final fun getSimple (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;
+	public static final fun getSimpleAttempts (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Ljava/util/List;
+	public static final fun getSingle (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;
+	public static final fun getSuccessful (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;
+	public static final fun getSymbol (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaCallableSymbol;
+	public static final fun getSymbols (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Ljava/util/List;
+	public static final fun getVariable (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall;
+	public static final fun isSuccessful (Lorg/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt;)Z
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundAccessCall {
@@ -787,14 +842,33 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaC
 	public abstract fun getSetterCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundArrayAccessCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaMultiCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaCompoundArrayAccessCall;
+	public synthetic fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaMultiCall;
+	public abstract fun getGetterCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getOperationCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getSetterCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundOperation : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
 	public abstract fun getOperationCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
 	public abstract synthetic fun getOperationPartiallyAppliedSymbol ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaPartiallyAppliedSymbol;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundSymbolResolutionError : org/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt {
+	public abstract fun getSimpleAttempts ()Ljava/util/List;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundVariableAccessCall : org/jetbrains/kotlin/analysis/api/resolution/KaCall, org/jetbrains/kotlin/analysis/api/resolution/KaCompoundAccessCall, org/jetbrains/kotlin/analysis/api/resolution/KaMultiCall {
 	public abstract fun getVariableCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall;
 	public abstract synthetic fun getVariablePartiallyAppliedSymbol ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaPartiallyAppliedSymbol;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaCompoundVariableAccessCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaMultiCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaCompoundVariableAccessCall;
+	public synthetic fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaMultiCall;
+	public abstract fun getOperationCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getVariableCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConstructorCall : org/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall {
@@ -809,6 +883,20 @@ public final class org/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConst
 	public static fun values ()[Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedConstructorCall$Kind;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaDelegatedPropertyCall : org/jetbrains/kotlin/analysis/api/resolution/KaCall, org/jetbrains/kotlin/analysis/api/resolution/KaMultiCall {
+	public abstract fun getProvideDelegateCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public abstract fun getValueGetterCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public abstract fun getValueSetterCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaDelegatedPropertyCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaMultiCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaDelegatedPropertyCall;
+	public synthetic fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaMultiCall;
+	public abstract fun getProvideDelegateCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getValueGetterCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getValueSetterCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaErrorCallInfo : org/jetbrains/kotlin/analysis/api/resolution/KaCallInfo {
 	public abstract fun getCandidateCalls ()Ljava/util/List;
 	public abstract fun getDiagnostic ()Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic;
@@ -817,6 +905,20 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaE
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaExplicitReceiverValue : org/jetbrains/kotlin/analysis/api/resolution/KaReceiverValue {
 	public abstract fun getExpression ()Lorg/jetbrains/kotlin/psi/KtExpression;
 	public abstract fun isSafeNavigation ()Z
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaForLoopCall : org/jetbrains/kotlin/analysis/api/resolution/KaCall, org/jetbrains/kotlin/analysis/api/resolution/KaMultiCall {
+	public abstract fun getHasNextCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public abstract fun getIteratorCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+	public abstract fun getNextCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaForLoopCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaMultiCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaForLoopCall;
+	public synthetic fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaMultiCall;
+	public abstract fun getHasNextCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getIteratorCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
+	public abstract fun getNextCallAttempt ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall : org/jetbrains/kotlin/analysis/api/resolution/KaCallableMemberCall, org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall {
@@ -834,8 +936,21 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaI
 	public abstract fun getSymbol ()Lorg/jetbrains/kotlin/analysis/api/symbols/KaSymbol;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaInapplicableCallCandidate : org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidate {
+	public abstract fun getDiagnostic ()Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaInapplicableCallCandidateInfo : org/jetbrains/kotlin/analysis/api/resolution/KaCallCandidateInfo {
 	public abstract fun getDiagnostic ()Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaMultiCall : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall {
+	public abstract fun getCalls ()Ljava/util/List;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaMultiCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaMultiCall;
+	public abstract fun getSimpleAttempts ()Ljava/util/List;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaPartiallyAppliedSymbol : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
@@ -853,8 +968,43 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaR
 	public abstract fun getType ()Lorg/jetbrains/kotlin/analysis/api/types/KaType;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall {
+	public abstract fun getContextArguments ()Ljava/util/List;
+	public abstract fun getDispatchReceiver ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaReceiverValue;
+	public abstract fun getExtensionReceiver ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaReceiverValue;
+	public abstract fun getSignature ()Lorg/jetbrains/kotlin/analysis/api/signatures/KaCallableSignature;
+	public abstract fun getTypeArgumentsMapping ()Ljava/util/Map;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaCallResolutionAttempt {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionError : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt {
+	public abstract fun getCandidateCalls ()Ljava/util/List;
+	public abstract fun getDiagnostic ()Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionSuccess : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCallResolutionAttempt {
+	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall;
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleFunctionCall : org/jetbrains/kotlin/analysis/api/resolution/KaFunctionCall {
 	public abstract synthetic fun isImplicitInvoke ()Z
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleOrMultiCall : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleSymbolResolutionAttempt : org/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt {
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleSymbolResolutionError : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleSymbolResolutionAttempt {
+	public abstract fun getCandidateSymbols ()Ljava/util/List;
+	public abstract fun getDiagnostic ()Lorg/jetbrains/kotlin/analysis/api/diagnostics/KaDiagnostic;
+}
+
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleSymbolResolutionSuccess : org/jetbrains/kotlin/analysis/api/resolution/KaSimpleSymbolResolutionAttempt {
+	public abstract fun getSymbols ()Ljava/util/List;
 }
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSimpleVariableAccess {
@@ -879,6 +1029,18 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaS
 	public abstract fun getCall ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaCall;
 }
 
+public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt : org/jetbrains/kotlin/analysis/api/lifetime/KaLifetimeOwner {
+}
+
+public final class org/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttemptKt {
+	public static final fun fold (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun getErrors (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;)Ljava/util/List;
+	public static final fun getSimpleAttempts (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;)Ljava/util/List;
+	public static final fun getSuccessfulSymbols (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;)Ljava/util/List;
+	public static final fun getSymbols (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;)Ljava/util/List;
+	public static final fun isSuccessful (Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;)Z
+}
+
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall : org/jetbrains/kotlin/analysis/api/resolution/KaCallableMemberCall, org/jetbrains/kotlin/analysis/api/resolution/KaSimpleCall {
 	public abstract fun getKind ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall$Kind;
 	public abstract synthetic fun getPartiallyAppliedSymbol ()Lorg/jetbrains/kotlin/analysis/api/resolution/KaPartiallyAppliedSymbol;
@@ -892,6 +1054,34 @@ public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaV
 
 public abstract interface class org/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall$Kind$Write : org/jetbrains/kotlin/analysis/api/resolution/KaVariableAccessCall$Kind {
 	public abstract fun getValue ()Lorg/jetbrains/kotlin/psi/KtExpression;
+}
+
+public final class org/jetbrains/kotlin/analysis/api/resolution/SymbolResolutionKt {
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtAnnotationEntry;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaConstructorSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtArrayAccessExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaNamedFunctionSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCallElement;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaFunctionSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCallableReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaCallableSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtClassLiteralExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassifierSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtCollectionLiteralExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaNamedFunctionSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorCalleeExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaConstructorSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorDelegationCall;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaConstructorSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtConstructorDelegationReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaConstructorSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtDelegatedSuperTypeEntry;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassifierSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtDestructuringDeclarationEntry;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaCallableSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtEnumEntrySuperclassReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaNamedClassSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtFunctionType;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtInstanceExpressionWithLabel;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaDeclarationSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtLabelReferenceExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaDeclarationSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtNullableType;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassifierSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtQualifiedExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaCallableSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtReturnExpression;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaFunctionSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtSuperTypeCallEntry;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaConstructorSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtSuperTypeEntry;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassifierSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtTypeReference;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaClassifierSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/psi/KtWhenConditionInRange;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaNamedFunctionSymbol;
+	public static final fun resolveSuccessfulSymbol (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvable;)Lorg/jetbrains/kotlin/analysis/api/symbols/KaSymbol;
+	public static final fun resolveSuccessfulSymbols (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvable;)Ljava/util/Collection;
+	public static final fun tryResolveSymbols (Lorg/jetbrains/kotlin/analysis/api/KaSession;Lorg/jetbrains/kotlin/resolution/KtResolvable;)Lorg/jetbrains/kotlin/analysis/api/resolution/KaSymbolResolutionAttempt;
 }
 
 public final class org/jetbrains/kotlin/analysis/api/scopes/CompositeScopesKt {

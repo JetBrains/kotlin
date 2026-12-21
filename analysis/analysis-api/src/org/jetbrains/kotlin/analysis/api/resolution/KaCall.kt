@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.analysis.api.signatures.KaFunctionSignature
 import org.jetbrains.kotlin.analysis.api.signatures.KaVariableSignature
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.types.KaType
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtExpression
 
 /**
@@ -49,7 +50,6 @@ public val <S : KaCallableSymbol, C : KaCallableSignature<S>> KaCallableMemberCa
  * A call to a function within Kotlin code. This includes calls to regular functions, constructors, constructors of superclasses, and
  * annotations.
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaFunctionCall<S : KaFunctionSymbol> : KaSimpleCall<S, KaFunctionSignature<S>>,
     KaCallableMemberCall<S, KaFunctionSignature<S>> {
@@ -217,7 +217,6 @@ public interface KaDelegatedConstructorCall : KaFunctionCall<KaConstructorSymbol
 /**
  * Access to variables (including properties).
  */
-@OptIn(KaImplementationDetail::class, KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaVariableAccessCall : KaSimpleCall<KaVariableSymbol, KaVariableSignature<KaVariableSymbol>>,
     KaCallableMemberCall<KaVariableSymbol, KaVariableSignature<KaVariableSymbol>> {
@@ -306,10 +305,8 @@ public interface KaSimpleVariableAccessCall : KaVariableAccessCall {
  * [dispatch][KaSimpleCall.dispatchReceiver]/[extension][KaSimpleCall.extensionReceiver]/[context][KaSimpleCall.contextArguments]
  * receivers, and the [type-argument mapping][KaSimpleCall.typeArgumentsMapping].
  *
- * @see org.jetbrains.kotlin.analysis.api.components.KaResolver
- * @see org.jetbrains.kotlin.psi.KtCallableReferenceExpression
+ * @see KtCallableReferenceExpression.resolveSuccessfulCall
  */
-@KaExperimentalApi
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCallableReferenceCall<S : KaCallableSymbol, C : KaCallableSignature<S>> : KaSimpleCall<S, C>
 
@@ -379,7 +376,6 @@ public interface KaCompoundAccessCall {
  * `m += "a"` is a simple `KaFunctionCall` to `MutableList.plusAssign`, not a `KaCompoundVariableAccessCall`. However, the dispatch receiver
  * of this call, `m`, is a simple read access represented as a `KaVariableAccessCall`.
  */
-@OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
     /**
@@ -441,7 +437,6 @@ public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundA
  * The above call is represented as a simple `KaFunctionCall` to `MutableList.plusAssign`, with the dispatch receiver referencing the
  * expression `m["a"]`, which is again a simple `KaFunctionCall` to `ThrowingMap.get`.
  */
-@OptIn(KaExperimentalApi::class)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaCompoundArrayAccessCall : KaMultiCall, KaCall, KaCompoundAccessCall {
     /**
