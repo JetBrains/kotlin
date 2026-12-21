@@ -6,16 +6,19 @@
 package kotlinx.cinterop
 
 /**
- * A stable handle that keeps a Kotlin object reachable from C or Objective-C.
+ * This class provides a way to create a stable handle to any Kotlin object.
+ * After [converting to CPointer][asCPointer] it can be safely passed to native code e.g. to be received
+ * in a Kotlin callback.
  *
  * Create a handle with [StableRef.create], pass [asCPointer] to native code,
  * and recover the object later with [asStableRef] or [get]. Native code must
  * treat the pointer as an opaque cookie and must not dereference it as a C
  * struct.
  *
- * Every [StableRef] must be [disposed][dispose] exactly once. After [dispose],
- * the handle and any pointer obtained from it must not be used. The Kotlin
- * object can then be collected if nothing else refers to it.
+ * Any [StableRef] should be manually [disposed][dispose]
+ * exactly once when native code no longer needs it. After [dispose], the handle
+ * and any pointer obtained from it must not be used, and the Kotlin object can
+ * be collected if nothing else refers to it.
  *
  * C equivalent: storing a heap handle, such as a pointer returned by a
  * registration function, and releasing it when the native side is done.

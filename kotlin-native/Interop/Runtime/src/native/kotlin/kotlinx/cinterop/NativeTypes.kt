@@ -54,19 +54,16 @@ public external fun CPointer<*>.getRawValue(): NativePtr
 internal fun CPointer<*>.cPointerToString() = "CPointer(raw=$rawValue)"
 
 /**
- * Returns a pointer to a C function that calls the given Kotlin function.
+ * Returns a pointer to C function which calls given Kotlin *static* function.
  *
- * [function] must be static: an unbound function reference, or a lambda that
- * does not capture any variable. The returned pointer can be passed to a C
- * API that expects a function pointer. Invoke it from Kotlin with
- * [CPointer.invoke] or by calling the pointer.
- *
- * The same conversion exists for Kotlin functions with up to 22 parameters.
+ * The returned pointer can be passed to a C API that expects a function
+ * pointer, or invoked from Kotlin with [CPointer.invoke]. The same conversion
+ * exists for Kotlin functions with up to 22 parameters.
  *
  * C equivalent: taking the address of a C function, `callback = &on_event;`.
  *
- * @param function must be static, i.e. an unbound reference to a Kotlin
- * function or a closure which doesn't capture any variable
+ * @param function must be *static*, i.e. an (unbound) reference to a Kotlin function or
+ * a closure which doesn't capture any variable
  *
  * @sample samples.cinterop.CInteropSamples.staticCFunction
  */
