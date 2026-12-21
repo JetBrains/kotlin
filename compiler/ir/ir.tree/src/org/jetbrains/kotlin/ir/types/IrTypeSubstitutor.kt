@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.impl.*
+import org.jetbrains.kotlin.ir.util.AbstractTypeRemapper
 import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.chainedWith
 import org.jetbrains.kotlin.ir.util.eraseTypeParameters
@@ -73,23 +74,41 @@ abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
     }
 }
 
-abstract class BaseIrTypeSubstitutor : AbstractIrTypeSubstitutor() {
+/**
+ * A base class for IrTypeParameter -> IrTypeArgument mappings.
+ *
+ * Used to substitute type parameters with type arguments, e.g. to:
+ * * Get a return type of function based on its arguments
+ * * Replace class type parameters with its declarations side arguments
+ *
+ * Replacements can be type projections, in case top-level result is projection, it got approximated:
+ * * in/out got approximated to the type without projection
+ * * star got approximated to replaced original type parameter upper bound
+ *
+ * Type annotations are merged by default between annotations on parameter usage and replacements,
+ * this behavior can be overridden by inheritors, other annotations are copied as-is.
+ *
+ * When possible, types are not recreated, but the existing object is reused
+ */
+abstract class BaseIrTypeSubstitutor : AbstractTypeRemapper() {
     abstract fun getSubstitutionArgument(typeParameter: IrTypeParameterSymbol): IrTypeArgument?
 
     abstract fun isEmptySubstitution(): Boolean
 
-    final override fun remapType(type: IrType): IrType {
-        if (isEmptySubstitution()) return type
-        return when (val result = substituteType(type)) {
+    final override fun remapTypeOrNull(type: IrType): IrType? {
+        if (isEmptySubstitution()) return null
+        return when (val result = remapTypeArgumentOrNull(type)) {
+            null -> null
             is IrStarProjection -> type.eraseTypeParameters()
             is IrTypeProjection -> result.type
         }
     }
 
-    private fun substituteType(irType: IrType): IrTypeArgument {
+    private fun substituteTypeOrNull(irType: IrType): IrTypeArgument? {
         val classifier = (irType as? IrSimpleType)?.classifier
         if (classifier is IrTypeParameterSymbol) {
-            return when (val typeArgument = getSubstitutionArgument(classifier) ?: irType) {
+            return when (val typeArgument = getSubstitutionArgument(classifier)) {
+                null -> null
                 is IrStarProjection -> typeArgument
                 is IrTypeProjection -> makeTypeProjection(
                     typeArgument.type.mergeNullability(irType).addAnnotations(irType.annotations),
@@ -97,26 +116,25 @@ abstract class BaseIrTypeSubstitutor : AbstractIrTypeSubstitutor() {
                 )
             }
         }
-
-        return when (irType) {
-            is IrSimpleType -> with(irType.toBuilder()) {
-                arguments = irType.arguments.memoryOptimizedMap { substituteTypeArgument(it) }
-                buildSimpleType()
-            }
-            is IrDynamicType, is IrErrorType -> makeTypeProjection(irType, Variance.INVARIANT)
+        if (irType !is IrSimpleType) return null
+        val newArguments = remapTypeArguments(irType.arguments) ?: return null
+        return irType.buildSimpleType {
+            arguments = newArguments
         }
     }
 
-    private fun substituteTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument =
-        when (typeArgument) {
-            is IrStarProjection -> typeArgument
-            is IrTypeProjection -> when (val replacement = substituteType(typeArgument.type)) {
+    override fun remapTypeArgumentOrNull(typeArgument: IrTypeArgument): IrTypeArgument? {
+        return when (typeArgument) {
+            is IrStarProjection -> null
+            is IrTypeProjection -> when (val replacement = substituteTypeOrNull(typeArgument.type)) {
+                null -> null
                 is IrStarProjection -> replacement
                 is IrTypeProjection -> makeTypeProjection(
                     replacement.type, TypeSubstitutor.combine(typeArgument.variance, replacement.variance)
                 )
             }
         }
+    }
 }
 
 class IrTypeSubstitutor(

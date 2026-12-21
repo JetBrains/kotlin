@@ -16,10 +16,8 @@ import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrStarProjectionImpl
 import org.jetbrains.kotlin.ir.types.impl.buildSimpleType
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
-import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 /**
  * @property typeArguments
@@ -95,44 +93,29 @@ internal class InlineFunctionBodyPreprocessor(
      * When a class is inlined its scope changes, so the `IrType` of that class must also be changed.
      * We remove these out of scope type parameters of a type with this substitutor.
      */
-    private val typeParameterRemoverInLocalClasses: AbstractIrTypeSubstitutor = object : AbstractIrTypeSubstitutor() {
+    private val typeParameterRemoverInLocalClasses: TypeRemapper = object : AbstractTypeRemapper() {
         private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
-
-        private fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
-            var anyChanged = false
-            val result = arguments.memoryOptimizedMap {
-                val remappedArgument = remapTypeArgument(it)
-                if (remappedArgument != it) anyChanged = true
-                remappedArgument
-            }
-            return if (anyChanged) result else null
-        }
-
-        private fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument {
-            return when (typeArgument) {
-                is IrTypeProjection -> makeTypeProjection(remapType(typeArgument.type), typeArgument.variance)
-                is IrStarProjection -> typeArgument
-            }
-        }
-
-        override fun remapType(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
+        override fun remapTypeOrNull(type: IrType): IrType? {
+            if (type !is IrSimpleType) return null
             if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) {
-                val newArgs = remapTypeArguments(type.arguments) ?: return type
+                val newArgs = remapTypeArguments(type.arguments) ?: return null
                 return type.buildSimpleType { arguments = newArgs }
             }
 
-            val localClass = type.classifier as? IrClassSymbol ?: return type
+            val localClass = type.classifier as? IrClassSymbol ?: return null
 
             val typeParameters = cache.getOrPut(localClass) { extractTypeParameters(localClass.owner) }
-            val newArgs = typeParameters.zip(type.arguments)
+            val filteredArgs = typeParameters.zip(type.arguments)
                 .filter { [typeParameter, _] -> typeParameter.symbol !in outerScopeParameters }
-                .map { [_, arg] -> remapTypeArgument(arg) }
-            return type.buildSimpleType { arguments = newArgs }
+                .map { it.second }
+            val newArgs = remapTypeArguments(filteredArgs)
+            if (newArgs != null) return type.buildSimpleType { arguments = newArgs }
+            if (filteredArgs.size != type.arguments.size) type.buildSimpleType { arguments = filteredArgs }
+            return null
         }
     }
 
-    private val nonReifiedTypeParameterSubstitutor: AbstractIrTypeSubstitutor = object : BaseIrTypeSubstitutor() {
+    private val nonReifiedTypeParameterSubstitutor: TypeRemapper = object : BaseIrTypeSubstitutor() {
         private val inProgress = mutableSetOf<IrTypeParameterSymbol>()
         // We need to avoid computing erasures for unused parameters, as they still exist in functions
         // loaded from klibs, but computing erasure would lead to exception because of unbound symbols

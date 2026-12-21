@@ -577,7 +577,7 @@ interface IrTypeSystemContext : TypeSystemContext, TypeSystemCommonSuperTypesCon
     }
 
     override fun TypeSubstitutorMarker.safeSubstitute(type: KotlinTypeMarker): KotlinTypeMarker {
-        require(this is AbstractIrTypeSubstitutor)
+        require(this is TypeRemapper)
         require(type is IrType)
         return remapType(type)
     }

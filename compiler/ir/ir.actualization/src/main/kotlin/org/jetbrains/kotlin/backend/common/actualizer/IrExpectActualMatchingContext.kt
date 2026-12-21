@@ -264,17 +264,18 @@ internal abstract class IrExpectActualMatchingContext(
         val substitutor = IrTypeSubstitutor(typeParametersToArguments, allowEmptySubstitution = true)
         return when (parentSubstitutor) {
             null -> substitutor
-            is AbstractIrTypeSubstitutor -> IrChainedRemapper(parentSubstitutor, substitutor)
+            is TypeRemapper -> parentSubstitutor.chainedWith(substitutor)
             else -> shouldNotBeCalled()
         }
     }
 
     override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
-        return object : AbstractIrTypeSubstitutor() {
+        return object : TypeRemapper {
             override fun remapType(type: IrType): IrType {
                 if (type !is IrSimpleType) return type
                 val classFromType = type.classifier as? IrClassSymbol ?: return type
                 val actualClass = expectToActualClassMap[classFromType.classId]?.asIr() ?: return type
+                // TODO: is it actually fine to not remap type arguments?
                 return IrSimpleTypeImpl(
                     actualClass.symbol,
                     type.nullability,
@@ -293,7 +294,7 @@ internal abstract class IrExpectActualMatchingContext(
         return when {
             a == null -> b
             b == null -> a
-            else -> IrChainedRemapper(a as AbstractIrTypeSubstitutor, b as AbstractIrTypeSubstitutor)
+            else -> IrChainedRemapper(a as TypeRemapper, b as TypeRemapper)
         }
     }
 
@@ -485,45 +486,20 @@ internal abstract class IrExpectActualMatchingContext(
 
     private val actualizingSubstitutor = ActualizingSubstitutor()
 
-    private inner class ActualizingSubstitutor : AbstractIrTypeSubstitutor() {
-        override fun remapType(type: IrType): IrType {
-            return substituteOrNull(type) ?: type
-        }
-
-        private fun substituteOrNull(type: IrType): IrType? {
+    private inner class ActualizingSubstitutor : AbstractTypeRemapper() {
+        override fun remapTypeOrNull(type: IrType): IrType? {
             if (type !is IrSimpleType) return null
             val newClassifier = (type.classifier.owner as? IrClass)?.let { expectToActualClassMap[it.classIdOrFail] }
-            val newArguments = ArrayList<IrTypeArgument>(type.arguments.size)
-            var argumentsChanged = false
-            for (argument in type.arguments) {
-                val newArgument = substituteArgumentOrNull(argument)
-                if (newArgument != null) {
-                    newArguments += newArgument
-                    argumentsChanged = true
-                } else {
-                    newArguments += argument
-                }
-            }
-            if (newClassifier == null && !argumentsChanged) {
+            val newArguments = remapTypeArguments(type.arguments)
+            if (newClassifier == null && newArguments == null) {
                 return null
             }
             return IrSimpleTypeImpl(
                 classifier = newClassifier ?: type.classifier,
                 type.nullability,
-                newArguments,
+                newArguments ?: type.arguments,
                 type.annotations
             )
-        }
-
-        private fun substituteArgumentOrNull(argument: IrTypeArgument): IrTypeArgument? {
-            return when (argument) {
-                is IrStarProjection -> null
-                is IrType -> substituteOrNull(argument)
-                is IrTypeProjection -> {
-                    val newType = substituteOrNull(argument.type) ?: return null
-                    makeTypeProjection(newType, argument.variance)
-                }
-            }
         }
     }
 

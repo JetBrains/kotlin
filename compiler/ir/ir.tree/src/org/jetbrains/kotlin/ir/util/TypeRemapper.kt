@@ -28,21 +28,22 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
     // In all functions below, `null` means that the value has not changed after remapping and can be reused at the call site.
     protected abstract fun remapTypeOrNull(type: IrType): IrType?
 
-    protected fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
-        var anyChanged = false
-        val result = arguments.memoryOptimizedMap {
-            val remappedArgument = remapTypeArgument(it)
-            if (remappedArgument != null) anyChanged = true
-            remappedArgument ?: it
-        }
-        return if (anyChanged) result else null
-    }
-
-    protected fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument? {
+    // by default remap inner type and keep projection kind
+    protected open fun remapTypeArgumentOrNull(typeArgument: IrTypeArgument): IrTypeArgument? {
         return when (typeArgument) {
             is IrTypeProjection -> makeTypeProjection(this.remapTypeOrNull(typeArgument.type) ?: return null, typeArgument.variance)
             is IrStarProjection -> null
         }
+    }
+
+    protected fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+        var anyChanged = false
+        val result = arguments.memoryOptimizedMap {
+            val remappedArgument = remapTypeArgumentOrNull(it)
+            if (remappedArgument != null) anyChanged = true
+            remappedArgument ?: it
+        }
+        return if (anyChanged) result else null
     }
 
     final override fun remapType(type: IrType): IrType {
@@ -51,7 +52,7 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
 
 }
 
-class IrChainedRemapper(val first: TypeRemapper, val second: TypeRemapper) : AbstractIrTypeSubstitutor(), TypeRemapper {
+class IrChainedRemapper(val first: TypeRemapper, val second: TypeRemapper) : TypeRemapper {
     override fun remapType(type: IrType): IrType {
         val firstResult = first.remapType(type)
         return second.remapType(firstResult)
