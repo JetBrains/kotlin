@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.documentation.analyzer
 
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
+import org.jetbrains.kotlin.generators.model.annotation
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInAnalysisApi
 
 fun main(args: Array<String>) {
     generateTestGroupSuiteWithJUnit5(args) {
@@ -35,7 +37,13 @@ fun main(args: Array<String>) {
                 model("elementFields/overridens")
             }
             testClass<AbstractKdmDocumentationGoldenTest> {
-                model("elementFields/documentation")
+                model("elementFields/documentation", excludeDirs = listOf("links"))
+            }
+            testClass<AbstractKdmDocumentationGoldenTest>(
+                suiteTestClassName = "KdmDocumentationLinksGoldenTestGenerated",
+                annotations = listOf(annotation(MustRunOnChangesInAnalysisApi::class.java))
+            ) {
+                model("elementFields/documentation/links")
             }
             testClass<AbstractKdmKotlinSourceRoundTripTest> {
                 model("roundTrip")
