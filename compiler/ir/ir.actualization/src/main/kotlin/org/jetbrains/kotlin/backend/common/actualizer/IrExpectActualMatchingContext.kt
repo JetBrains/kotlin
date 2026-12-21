@@ -264,7 +264,7 @@ internal abstract class IrExpectActualMatchingContext(
         val substitutor = IrTypeSubstitutor(typeParametersToArguments, allowEmptySubstitution = true)
         return when (parentSubstitutor) {
             null -> substitutor
-            is AbstractIrTypeSubstitutor -> IrChainedSubstitutor(parentSubstitutor, substitutor)
+            is AbstractIrTypeSubstitutor -> IrChainedRemapper(parentSubstitutor, substitutor)
             else -> shouldNotBeCalled()
         }
     }
@@ -293,7 +293,7 @@ internal abstract class IrExpectActualMatchingContext(
         return when {
             a == null -> b
             b == null -> a
-            else -> IrChainedSubstitutor(a as AbstractIrTypeSubstitutor, b as AbstractIrTypeSubstitutor)
+            else -> IrChainedRemapper(a as AbstractIrTypeSubstitutor, b as AbstractIrTypeSubstitutor)
         }
     }
 

@@ -5,15 +5,23 @@
 
 package org.jetbrains.kotlin.ir.util
 
+import org.jetbrains.kotlin.ir.types.AbstractIrTypeSubstitutor
 import org.jetbrains.kotlin.ir.types.IrStarProjection
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.IrTypeArgument
 import org.jetbrains.kotlin.ir.types.IrTypeProjection
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
+import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
-interface TypeRemapper {
+interface TypeRemapper : TypeSubstitutorMarker {
     fun remapType(type: IrType): IrType
+
+    object Empty : TypeRemapper {
+        override fun remapType(type: IrType): IrType {
+            return type
+        }
+    }
 }
 
 abstract class AbstractTypeRemapper() : TypeRemapper {
@@ -41,4 +49,17 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
         return remapTypeOrNull(type) ?: type
     }
 
+}
+
+class IrChainedRemapper(val first: TypeRemapper, val second: TypeRemapper) : AbstractIrTypeSubstitutor(), TypeRemapper {
+    override fun remapType(type: IrType): IrType {
+        val firstResult = first.remapType(type)
+        return second.remapType(firstResult)
+    }
+}
+
+fun TypeRemapper.chainedWith(other: TypeRemapper?): TypeRemapper {
+    if (other == null) return this
+    if (this === TypeRemapper.Empty) return other
+    return IrChainedRemapper(this, other)
 }

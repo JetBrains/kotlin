@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.impl.*
 import org.jetbrains.kotlin.ir.util.TypeRemapper
+import org.jetbrains.kotlin.ir.util.chainedWith
 import org.jetbrains.kotlin.ir.util.eraseTypeParameters
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.util.superTypes
@@ -21,12 +22,6 @@ import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
 
-    object Empty : AbstractIrTypeSubstitutor() {
-        override fun remapType(type: IrType): IrType {
-            return type
-        }
-    }
-
     companion object {
         /**
          * Returns a substitutor, which would be able to substitute type parameters of [parentClass]
@@ -34,7 +29,7 @@ abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
          *
          * Returns null, if [type] is not subclass of [parentClass]
          */
-        fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): AbstractIrTypeSubstitutor? {
+        fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): TypeRemapper? {
             return forSuperClass(parentClass, type.classifier)?.chainedWith(forType(type))
         }
 
@@ -44,8 +39,8 @@ abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
          *
          * Returns null, if [childClass] is not subclass of [parentClass]
          */
-        fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
-            if (parentClass == childClass) return Empty
+        fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): TypeRemapper? {
+            if (parentClass == childClass) return TypeRemapper.Empty
             return createSupertypeSubstitutor(parentClass, childClass)
         }
 
@@ -67,8 +62,8 @@ abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
          *
          * A type parameter that has no argument is not substituted, and an argument that has no type parameter is ignored.
          */
-        fun forType(type: IrSimpleType): AbstractIrTypeSubstitutor {
-            val clazz = type.classOrNull ?: return Empty
+        fun forType(type: IrSimpleType): TypeRemapper {
+            val clazz = type.classOrNull ?: return TypeRemapper.Empty
             val substitution = extractTypeParameters(clazz.owner)
                 .zip(type.arguments) { typeParameter, argument -> typeParameter.symbol to argument }
                 .toMap()
@@ -171,24 +166,11 @@ internal class IrCapturedTypeSubstitutor(
     override fun isEmptySubstitution(): Boolean = oldSubstitution.isEmpty()
 }
 
-class IrChainedSubstitutor(val first: AbstractIrTypeSubstitutor, val second: AbstractIrTypeSubstitutor) : AbstractIrTypeSubstitutor() {
-    override fun remapType(type: IrType): IrType {
-        val firstResult = first.remapType(type)
-        return second.remapType(firstResult)
-    }
-}
-
-fun AbstractIrTypeSubstitutor.chainedWith(other: AbstractIrTypeSubstitutor?): AbstractIrTypeSubstitutor {
-    if (other == null) return this
-    if (this === AbstractIrTypeSubstitutor.Empty) return other
-    return IrChainedSubstitutor(this, other)
-}
-
-private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
+private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): TypeRemapper? {
     val visited = mutableSetOf<IrClassifierSymbol>()
 
-    fun find(childClass: IrClassifierSymbol): AbstractIrTypeSubstitutor? {
-        if (childClass == parentClass) return AbstractIrTypeSubstitutor.Empty
+    fun find(childClass: IrClassifierSymbol): TypeRemapper? {
+        if (childClass == parentClass) return TypeRemapper.Empty
         if (!visited.add(childClass)) return null
 
         for (superType in childClass.superTypes().filterIsInstance<IrSimpleType>()) {
