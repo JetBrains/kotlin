@@ -1,0 +1,89 @@
+fragment main
+fun usage(): Unit [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "1 "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#foo#slM7akVXc1o"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "List.foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n2 "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#foo#slM7akVXc1o"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "MutableList.foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n3 "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#foo#slM7akVXc1o"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "MyListWithT.foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n4 "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#foo#slM7akVXc1o"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "MyListWithTNumberBound.foo"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n5 "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#foo#slM7akVXc1o"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "MyListWithNumber.foo"
+      }
+    ]
+  }
+]

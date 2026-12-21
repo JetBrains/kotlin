@@ -1,0 +1,40 @@
+fragment main
+fun usage(): Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "property"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved\n\n"
+  }
+]
+fun usage(): Int [sample//usage/#/PointingToDeclaration/].tags:
+[
+  {
+    "kind": "tag",
+    "name": "throws",
+    "subject": "<UNRESOLVED>",
+    "content": [
+      {
+        "kind": "markdown",
+        "content": "is unresolved"
+      }
+    ]
+  },
+  {
+    "kind": "tag",
+    "name": "see",
+    "subject": "<UNRESOLVED>"
+  }
+]

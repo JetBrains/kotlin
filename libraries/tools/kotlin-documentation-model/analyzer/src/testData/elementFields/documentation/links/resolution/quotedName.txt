@@ -1,0 +1,76 @@
+fragment main
+constructor() [sample/Quoted Class Name/Quoted Class Name/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[Quoted Class Name] is not a link\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Quoted%20Class%20Name"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "`Quoted Class Name`"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Quoted%20Class%20Name"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.`Quoted Class Name`"
+      }
+    ]
+  }
+]
+
+class Quoted Class Name [sample/Quoted Class Name///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "[Quoted Class Name] is not a link\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Quoted%20Class%20Name"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "`Quoted Class Name`"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n"
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Quoted%20Class%20Name"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.`Quoted Class Name`"
+      }
+    ]
+  }
+]

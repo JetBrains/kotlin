@@ -1,0 +1,42 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "refs to typealias "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "demos/F"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "demos.F"
+      }
+    ]
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "refs to typealias "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "demos/F"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "demos.F"
+      }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+fragment main
+fun x(): Unit [sample//x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "ref to "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "java.applet/AppletContext#showDocument#najpYeH8v3E"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "java.applet.AppletContext.showDocument"
+      }
+    ]
+  }
+]
