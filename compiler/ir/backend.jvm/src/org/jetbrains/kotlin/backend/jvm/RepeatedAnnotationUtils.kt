@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm
 
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
@@ -17,7 +18,9 @@ import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.fqNameWhenAvailable
 import org.jetbrains.kotlin.ir.util.getAnnotation
+import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.load.java.JvmAnnotationNames
@@ -76,6 +79,11 @@ private fun JvmBackendContext.getRepeatedAnnotationContainerConstructor(annotati
     val containerClass = if (jvmRepeatable != null) {
         getExplicitContainerClass(jvmRepeatable)
     } else {
+        check(annotationClass.hasAnnotation(StandardNames.FqNames.repeatable)) {
+            "Annotation ${annotationClass.fqNameWhenAvailable ?: annotationClass.name} is applied several times on " +
+                    "the same element, but is not repeatable. Make sure that either the annotation is repeatable, or " +
+                    "that it's present only once."
+        }
         cachedDeclarations.getRepeatedAnnotationSyntheticContainer(annotationClass)
     }
     return checkNotNull(containerClass.primaryConstructor) {
