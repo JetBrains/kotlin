@@ -115,56 +115,64 @@ class AndroidSymbols(
         createClass(javaUtil, "TreeSet", ClassKind.CLASS, Modality.OPEN)
 
     val kotlinUByte: IrClassSymbol =
-        createClass(kotlin, "UByte", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.byteType as IrSimpleType)
-        }
+        createClass(
+            kotlin, "UByte", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.byteType as IrSimpleType),
+        )
 
     val kotlinUShort: IrClassSymbol =
-        createClass(kotlin, "UShort", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.shortType as IrSimpleType)
-        }
+        createClass(
+            kotlin, "UShort", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.shortType as IrSimpleType),
+        )
 
     val kotlinUInt: IrClassSymbol =
-        createClass(kotlin, "UInt", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.intType as IrSimpleType)
-        }
+        createClass(
+            kotlin, "UInt", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.intType as IrSimpleType),
+        )
 
     val kotlinULong: IrClassSymbol =
-        createClass(kotlin, "ULong", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.longType as IrSimpleType)
-        }
+        createClass(
+            kotlin, "ULong", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(Name.identifier("data"), irBuiltIns.longType as IrSimpleType),
+        )
 
     val kotlinUByteArray: IrClassSymbol =
-        createClass(kotlin, "UByteArray", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(
+        createClass(
+            kotlin, "UByteArray", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.byteType).owner.defaultType
-            )
-        }
+            ),
+        )
 
     val kotlinUShortArray: IrClassSymbol =
-        createClass(kotlin, "UShortArray", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(
+        createClass(
+            kotlin, "UShortArray", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.shortType).owner.defaultType
-            )
-        }
+            ),
+        )
 
     val kotlinUIntArray: IrClassSymbol =
-        createClass(kotlin, "UIntArray", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(
+        createClass(
+            kotlin, "UIntArray", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.intType).owner.defaultType
-            )
-        }
+            ),
+        )
 
     val kotlinULongArray: IrClassSymbol =
-        createClass(kotlin, "ULongArray", ClassKind.CLASS, Modality.FINAL).apply {
-            owner.valueClassRepresentation = InlineClassRepresentation(
+        createClass(
+            kotlin, "ULongArray", ClassKind.CLASS, Modality.FINAL,
+            inlineClassRepresentation = InlineClassRepresentation(
                 Name.identifier("storage"),
                 irBuiltIns.primitiveArrayForType.getValue(irBuiltIns.longType).owner.defaultType
-            )
-        }
+            ),
+        )
 
     val androidOsParcelableCreator: IrClassSymbol = irFactory.buildClass {
         name = Name.identifier("Creator")
@@ -188,10 +196,9 @@ class AndroidSymbols(
     }.symbol
 
     val kotlinTimeDuration: IrClassSymbol = createClass(
-        kotlinTime, "Duration", ClassKind.CLASS, Modality.FINAL
-    ).apply {
-        owner.valueClassRepresentation = InlineClassRepresentation(Name.identifier("rawValue"), irBuiltIns.longType as IrSimpleType)
-    }
+        kotlinTime, "Duration", ClassKind.CLASS, Modality.FINAL,
+        inlineClassRepresentation = InlineClassRepresentation(Name.identifier("rawValue"), irBuiltIns.longType as IrSimpleType),
+    )
 
     val kotlinKClassJava: IrPropertySymbol = irFactory.buildProperty {
         name = Name.identifier("java")
@@ -566,6 +573,7 @@ class AndroidSymbols(
         shortName: String,
         classKind: ClassKind,
         classModality: Modality,
+        inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>? = null,
     ): IrClassSymbol = irFactory.buildClass {
         name = Name.identifier(shortName)
         kind = classKind
@@ -573,6 +581,7 @@ class AndroidSymbols(
     }.apply {
         parent = irPackage
         createThisReceiverParameter()
+        valueClassRepresentation = inlineClassRepresentation
     }.symbol
 
     fun createBuilder(
