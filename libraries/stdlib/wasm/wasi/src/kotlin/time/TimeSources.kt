@@ -27,7 +27,7 @@ private inline fun monotonicClockTimeGet(): Long {
 internal actual object MonotonicTimeSource : TimeSource.WithComparableMarks {
     private val zero: Long = monotonicClockTimeGet()
     private fun read(): Long = monotonicClockTimeGet() - zero
-    override fun toString(): String = "TimeSource(clock_time_get())"
+    override fun toString(): String = "TimeSource(MonotonicClock)"
 
     actual override fun markNow(): ValueTimeMark = ValueTimeMark(read())
     actual fun elapsedFrom(timeMark: ValueTimeMark): Duration =
