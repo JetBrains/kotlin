@@ -56,6 +56,8 @@ public inline value class Result<out T> @PublishedApi internal constructor(
      * if it is [success][isSuccess].
      *
      * This function is a shorthand for `fold(onSuccess = { null }, onFailure = { it })` (see [fold]).
+     *
+     * @sample samples.result.ResultSamples.exceptionOrNull
      */
     public fun exceptionOrNull(): Throwable? =
         when (value) {
@@ -133,6 +135,8 @@ internal fun Result<*>.throwOnFailure() {
 /**
  * Calls the specified function [block] and returns its encapsulated result if invocation was successful,
  * catching any [Throwable] exception that was thrown from the [block] function execution and encapsulating it as a failure.
+ *
+ * @sample samples.result.ResultSamples.runCatching
  */
 @InlineOnly
 @SinceKotlin("1.3")
@@ -211,6 +215,8 @@ public inline fun <R, T : R> Result<T>.getOrDefault(defaultValue: R): R {
  * or the result of [onFailure] function for the encapsulated [Throwable] exception if it is [failure][Result.isFailure].
  *
  * Note, that this function rethrows any [Throwable] exception thrown by [onSuccess] or by [onFailure] function.
+ *
+ * @sample samples.result.ResultSamples.fold
  */
 @InlineOnly
 @SinceKotlin("1.3")
@@ -257,6 +263,8 @@ public inline fun <R, T> Result<T>.map(transform: (value: T) -> R): Result<R> {
  *
  * This function catches any [Throwable] exception thrown by [transform] function and encapsulates it as a failure.
  * See [map] for an alternative that rethrows exceptions from `transform` function.
+ *
+ * @sample samples.result.ResultSamples.mapCatching
  */
 @InlineOnly
 @SinceKotlin("1.3")
@@ -274,6 +282,8 @@ public inline fun <R, T> Result<T>.mapCatching(transform: (value: T) -> R): Resu
  *
  * Note, that this function rethrows any [Throwable] exception thrown by [transform] function.
  * See [recoverCatching] for an alternative that encapsulates exceptions.
+ *
+ * @sample samples.result.ResultSamples.recover
  */
 @InlineOnly
 @SinceKotlin("1.3")
