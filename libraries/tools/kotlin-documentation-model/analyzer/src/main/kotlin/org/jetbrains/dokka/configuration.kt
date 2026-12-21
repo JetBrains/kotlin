@@ -29,8 +29,6 @@ internal object DokkaDefaults {
 
     const val jdkVersion: Int = 8
 
-    val documentedVisibilities: Set<KdVisibility> = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
-
     val pluginsConfiguration: List<PluginConfigurationImpl> = mutableListOf()
 }
 
