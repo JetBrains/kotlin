@@ -42,7 +42,7 @@ fun collectScriptsCompilationDependenciesRecursively(
     val collectedSources = ArrayList<SourceCode>()
     val collectedSourceDependencies = ArrayList<ScriptsCompilationDependencies.SourceDependencies>()
     var remainingSources = initialSources
-    val knownSourcePaths = initialSources.mapNotNullTo(HashSet()) { it.locationId }
+    val knownSourcePaths = initialSources.mapTo(HashSet()) { it.uniqueLocationId() }
     var hasErrors = false
     val diagnostics = ArrayList<ScriptDiagnostic>()
     while (true) {
@@ -68,11 +68,11 @@ fun collectScriptsCompilationDependenciesRecursively(
                             )
                         )
 
-                        val newSources = sourceDependencies.filterNot { knownSourcePaths.contains(it.uniqueLocationId()) }
-                        for (newSource in newSources) {
-                            collectedSources.add(newSource)
-                            newRemainingSources.add(newSource)
-                            knownSourcePaths.add(newSource.uniqueLocationId())
+                        for (newSource in sourceDependencies) {
+                            if (knownSourcePaths.add(newSource.uniqueLocationId())) {
+                                collectedSources.add(newSource)
+                                newRemainingSources.add(newSource)
+                            }
                         }
                     }
                 }
