@@ -1,0 +1,24 @@
+public abstract interface foo/Anno : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public final class foo/Kotlin : java/lang/Object {
+    Lkotlin/jvm/functions/Function1<Lkotlin/coroutines/Continuation<-Ljava/util/List<+Ljava/lang/Number;>;>;Ljava/lang/Object;>;
+    public final kotlin.jvm.functions.Function1 list
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;0;*0;*
+
+    Lkotlin/jvm/functions/Function1<Lkotlin/coroutines/Continuation<*>;Ljava/lang/Object;>;
+    public final kotlin.jvm.functions.Function1 nothing
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+
+    Lkotlin/jvm/functions/Function1<Lkotlin/coroutines/Continuation<-Ljava/lang/String;>;Ljava/lang/Object;>;
+    public final kotlin.jvm.functions.Function1 string
+      @Lkotlin/jvm/JvmField;([]) // invisible
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([]) : FIELD, 0;0;*
+
+    public void <init>()
+}

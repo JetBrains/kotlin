@@ -26,7 +26,6 @@ import org.jetbrains.kotlin.backend.jvm.ir.getJvmAnnotationRetention
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineClassType
 import org.jetbrains.kotlin.backend.jvm.ir.isOptionalAnnotationClass
 import org.jetbrains.kotlin.backend.jvm.ir.isWithFlexibleNullability
-import org.jetbrains.kotlin.backend.jvm.mapping.MethodSignatureMapper
 import org.jetbrains.kotlin.backend.jvm.mapping.mapClass
 import org.jetbrains.kotlin.codegen.state.unboxInlineClassOrNull
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -325,16 +324,16 @@ abstract class AnnotationCodegen(private val classCodegen: ClassCodegen) {
         if (!context.config.emitJvmTypeAnnotations) return
         val mode = when (position) {
             is TypeAnnotationPosition.FunctionReturnType ->
-                MethodSignatureMapper.getTypeMappingModeForReturnType(context.typeSystem, position.function, position.function.returnType)
+                methodSignatureMapper.getTypeMappingModeForReturnTypeWithBoxingOverrides(position.function, position.function.returnType)
             is TypeAnnotationPosition.ValueParameterType ->
-                MethodSignatureMapper.getTypeMappingModeForParameter(context.typeSystem, position.parameter.parent as IrDeclaration, type)
+                methodSignatureMapper.getTypeMappingModeForParameterWithBoxingOverrides(position.parameter.parent as IrDeclaration, type)
             is TypeAnnotationPosition.FieldType ->
                 // If a field is final, its generic signature is written as if it's a function return type, otherwise as if it's a value
                 // parameter type. See `MethodSignatureMapper.mapFieldSignature`.
                 if (position.field.isFinal) {
-                    MethodSignatureMapper.getTypeMappingModeForReturnType(context.typeSystem, position.field, position.field.type)
+                    methodSignatureMapper.getTypeMappingModeForReturnTypeWithBoxingOverrides(position.field, position.field.type)
                 } else {
-                    MethodSignatureMapper.getTypeMappingModeForParameter(context.typeSystem, position.field, position.field.type)
+                    methodSignatureMapper.getTypeMappingModeForParameterWithBoxingOverrides(position.field, position.field.type)
                 }
             is TypeAnnotationPosition.TypeParameterBoundType ->
                 TypeMappingMode.GENERIC_ARGUMENT
