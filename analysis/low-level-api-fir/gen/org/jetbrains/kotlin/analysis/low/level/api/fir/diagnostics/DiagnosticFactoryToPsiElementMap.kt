@@ -1208,6 +1208,8 @@ internal val diagnosticFactoryToPsiElementMap: Map<KtDiagnosticFactoryN, Class<o
     FirJsErrors.CALL_TO_JS_MODULE_WITHOUT_MODULE_SYSTEM to KtElement::class.java,
     FirJsErrors.CALL_TO_JS_NON_MODULE_WITH_MODULE_SYSTEM to KtElement::class.java,
     FirJsErrors.RUNTIME_ANNOTATION_ON_EXTERNAL_DECLARATION to PsiElement::class.java,
+    FirJsErrors.NATIVE_ANNOTATION_ON_EXTENSION_FUN.warningFactory to KtElement::class.java,
+    FirJsErrors.NATIVE_ANNOTATION_ON_EXTENSION_FUN.errorFactory to KtElement::class.java,
     FirJsErrors.NATIVE_INDEXER_KEY_SHOULD_BE_STRING_OR_NUMBER to KtElement::class.java,
     FirJsErrors.NATIVE_INDEXER_WRONG_PARAMETER_COUNT to KtElement::class.java,
     FirJsErrors.NATIVE_INDEXER_CAN_NOT_HAVE_DEFAULT_ARGUMENTS to KtElement::class.java,

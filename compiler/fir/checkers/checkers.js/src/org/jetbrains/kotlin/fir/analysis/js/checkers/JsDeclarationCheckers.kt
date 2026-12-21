@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsQu
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirJsNameOnOverrideChecker
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirMultipleJsExportDefaultAnnotationChecker
 import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirWebCommonExternalPropertyAccessorChecker
-import org.jetbrains.kotlin.fir.analysis.web.common.checkers.declaration.FirWebCommonNativeInvokeChecker
 
 object JsDeclarationCheckers : DeclarationCheckers() {
     override val functionCheckers: Set<FirFunctionChecker> = setOf(
@@ -57,7 +56,7 @@ object JsDeclarationCheckers : DeclarationCheckers() {
     )
 
     override val namedFunctionCheckers: Set<FirNamedFunctionChecker> = setOf(
-        FirWebCommonNativeInvokeChecker,
+        FirJsNativeInvokeChecker,
         FirJsNativeGetterChecker,
         FirJsNativeSetterChecker,
     )

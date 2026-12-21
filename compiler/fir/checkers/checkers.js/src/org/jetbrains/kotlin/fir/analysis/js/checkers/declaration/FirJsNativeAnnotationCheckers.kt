@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.analysis.js.checkers.declaration
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -16,6 +17,21 @@ import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JsStandardClassIds
 
+internal object FirJsNativeInvokeChecker : FirWebCommonAbstractNativeAnnotationChecker(JsStandardClassIds.Annotations.JsNativeInvoke) {
+    override val platformSpecificCheckerEnabledInMetadataCompilation: Boolean
+        get() = true
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun reportExtension(source: KtSourceElement?, annotationType: ConeKotlinType) {
+        reportJsExtension(source, annotationType)
+    }
+}
+
+context(context: CheckerContext, reporter: DiagnosticReporter)
+private fun reportJsExtension(source: KtSourceElement?, annotationType: ConeKotlinType) {
+    reporter.reportOn(source, FirJsErrors.NATIVE_ANNOTATION_ON_EXTENSION_FUN, annotationType)
+}
+
 internal abstract class FirJsAbstractNativeIndexerChecker(
     requiredAnnotation: ClassId,
     private val indexerKind: String,
@@ -25,6 +41,11 @@ internal abstract class FirJsAbstractNativeIndexerChecker(
 ) {
     override val platformSpecificCheckerEnabledInMetadataCompilation: Boolean
         get() = true
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun reportExtension(source: KtSourceElement?, annotationType: ConeKotlinType) {
+        reportJsExtension(source, annotationType)
+    }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirNamedFunction) {

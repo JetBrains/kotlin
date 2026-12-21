@@ -8,14 +8,14 @@ external class C {
     fun I.memberExtension(a: Int): Int<!>
 }
 
-<!NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN!>@nativeInvoke<!>
+<!NATIVE_ANNOTATION_ON_EXTENSION_FUN_WARNING!>@nativeInvoke<!>
 fun I.withBody(a: Int): Int = 1
 
-<!NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN!>@nativeInvoke<!>
+<!NATIVE_ANNOTATION_ON_EXTENSION_FUN_WARNING!>@nativeInvoke<!>
 operator fun C.invoke(a: Int): Int = 1
 
-<!NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN!>@nativeInvoke<!>
+<!NATIVE_ANNOTATION_ON_EXTENSION_FUN_WARNING!>@nativeInvoke<!>
 fun I.withDefinedExternally(a: Int): Int = definedExternally
 
-<!WRONG_EXTERNAL_DECLARATION!><!NATIVE_ANNOTATIONS_ALLOWED_ONLY_ON_MEMBER_FUN!>@nativeInvoke<!>
+<!WRONG_EXTERNAL_DECLARATION!><!NATIVE_ANNOTATION_ON_EXTENSION_FUN_WARNING!>@nativeInvoke<!>
 external fun I.externalExtension(a: Int): Int<!>

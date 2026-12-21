@@ -1396,6 +1396,18 @@ internal class RuntimeAnnotationOnExternalDeclarationImpl(
     token: KaLifetimeToken,
 ) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.RuntimeAnnotationOnExternalDeclaration
 
+internal class NativeAnnotationOnExtensionFunErrorImpl(
+    override val type: KaType,
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NativeAnnotationOnExtensionFunError
+
+internal class NativeAnnotationOnExtensionFunWarningImpl(
+    override val type: KaType,
+    firDiagnostic: KtDiagnosticWithSource,
+    token: KaLifetimeToken,
+) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.NativeAnnotationOnExtensionFunWarning
+
 internal class NativeIndexerKeyShouldBeStringOrNumberImpl(
     override val kind: String,
     firDiagnostic: KtDiagnosticWithSource,
