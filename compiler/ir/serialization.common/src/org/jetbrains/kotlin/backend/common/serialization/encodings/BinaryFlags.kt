@@ -61,7 +61,11 @@ value class ClassFlags(val flags: Long) {
                     isFun,
                     hasEnumEntries,
                     isError,
-                    /*isFullValue =*/ valueClassKind == IrValueClassKind.FULL,
+                    // The kind of a value class is stored once, as the presence of `inline_class_representation` in the class proto.
+                    // An inline class always has it here, because the actualizer removes expect classes before serialization.
+                    // This bit is reserved: klibs written so far have `false` for full value classes, so a reader can't trust it
+                    // without a check of the klib version.
+                    /*isFullValue =*/ false,
                 )
 
                 flags.toLong()
