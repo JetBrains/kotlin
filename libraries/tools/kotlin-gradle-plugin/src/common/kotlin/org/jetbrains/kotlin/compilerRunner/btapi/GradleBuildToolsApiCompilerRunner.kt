@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.compilerRunner.CompilerExecutionSettings
 import org.jetbrains.kotlin.compilerRunner.GradleCompilerRunner
 import org.jetbrains.kotlin.compilerRunner.GradleKotlinCompilerWorkArguments
 import org.jetbrains.kotlin.gradle.internal.ClassLoadersCachingBuildService
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.UsesKotlinToolingDiagnosticsParameters
 import org.jetbrains.kotlin.gradle.plugin.internal.BuildIdService
@@ -42,6 +43,7 @@ internal class GradleBuildToolsApiCompilerRunner(
         workArgs: GradleKotlinCompilerWorkArguments,
         taskOutputsBackup: TaskOutputsBackup?,
         diagnostics: UsesKotlinToolingDiagnosticsParameters,
+        parallelismProbe: Provider<out KotlinToolParallelismProbe>?,
     ): WorkQueue {
         buildMetrics.addTimeMetric(CALL_WORKER)
         val workQueue = workerExecutor.noIsolation()
@@ -60,6 +62,7 @@ internal class GradleBuildToolsApiCompilerRunner(
             }
             params.toolingDiagnosticsCollector.set(diagnostics.toolingDiagnosticsCollector)
             params.toolingDiagnosticsContext.set(diagnostics.toolingDiagnosticsContext)
+            parallelismProbe?.let { params.parallelismProbe.set(it) }
         }
         return workQueue
     }

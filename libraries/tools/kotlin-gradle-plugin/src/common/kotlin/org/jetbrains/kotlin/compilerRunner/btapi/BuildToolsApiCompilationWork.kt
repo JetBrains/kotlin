@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmKlibIncrementalConfigu
 import org.jetbrains.kotlin.compilerRunner.btapi.wasm.WasmLinkingBuildOperationFactory
 import org.jetbrains.kotlin.gradle.internal.ClassLoadersCachingBuildService
 import org.jetbrains.kotlin.gradle.internal.ParentClassLoaderProvider
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.logging.*
 import org.jetbrains.kotlin.gradle.plugin.BuildFinishedListenerService
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.CompilerDiagnosticsProblemsReporter
@@ -84,6 +85,7 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
         val metricsReporter: Property<BuildMetricsReporter<BuildTimeMetric, BuildPerformanceMetric>>
         val compilerDiagnosticsProblemsReporterFactory: Property<CompilerDiagnosticsProblemsReporter.Factory>
         val warningModeIsAll: Property<Boolean>
+        val parallelismProbe: Property<KotlinToolParallelismProbe>
     }
 
     private val workArguments
@@ -187,6 +189,15 @@ internal abstract class BuildToolsApiCompilationWork @Inject constructor(
     }
 
     override fun execute() {
+        try {
+            parameters.parallelismProbe.orNull?.workerStarted()
+            compile()
+        } finally {
+            parameters.parallelismProbe.orNull?.workerFinished()
+        }
+    }
+
+    private fun compile() {
         metrics.addTimeMetric(START_WORKER_EXECUTION)
         metrics.startMeasure(RUN_COMPILATION_IN_WORKER)
         val buildSession = obtainBuildSession()

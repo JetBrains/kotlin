@@ -7,7 +7,9 @@ package org.jetbrains.kotlin.gradle.util
 
 import org.gradle.api.Project
 import org.gradle.api.Task
-import org.jetbrains.kotlin.internal.compilerRunner.native.parallelismLimitServiceName
+import org.gradle.api.internal.TaskInternal
+import org.jetbrains.kotlin.gradle.internal.parallelism.PARALLELISM_LIMIT_SERVICE_NAME
+import org.jetbrains.kotlin.gradle.internal.parallelism.parallelismLimitServiceName
 
 /**
  * Returns the [org.gradle.api.services.BuildServiceSpec.getMaxParallelUsages] configured for the

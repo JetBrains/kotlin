@@ -3,9 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.internal.compilerRunner.native
+package org.jetbrains.kotlin.gradle.internal.parallelism
 
-import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.invocation.Gradle
 import org.gradle.api.provider.Provider
@@ -13,15 +12,11 @@ import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.jetbrains.kotlin.gradle.plugin.KotlinProjectSetupAction
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.Companion.kotlinPropertiesProvider
-import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerTask
-import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
-import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
-import org.jetbrains.kotlin.gradle.tasks.withType
 
-private const val PARALLELISM_LIMIT_SERVICE_NAME = "KotlinToolParallelismLimitService"
+internal const val PARALLELISM_LIMIT_SERVICE_NAME = "KotlinToolParallelismLimitService"
 
 /**
- * Build service used to cap how many instances of a given task type (e.g. [KotlinNativeLink]) are allowed
+ * Build service used to cap how many instances of a given task type are allowed
  * to execute at the same time, regardless of how much parallelism (Workers API, Configuration Cache) would
  * otherwise be available.
  *
@@ -49,18 +44,15 @@ internal fun parallelismLimitServiceName(taskType: Class<out Task>): String =
     "$PARALLELISM_LIMIT_SERVICE_NAME${taskType.simpleName}"
 
 /**
- * Makes [KotlinNativeCompile], [KotlinNativeLink] and [CInteropCommonizerTask] use their parallelism limit service,
- * when the matching `kotlin.native.*MaxWorkers` property or settings DSL value is set.
+ * Makes the task type of each [MaxWorkersOption] in [MaxWorkersSettings.all] use its parallelism limit service,
+ * when the matching `*MaxWorkers` Gradle property or settings DSL value is set.
  */
-internal val KotlinNativeToolParallelismLimitSetupAction = KotlinProjectSetupAction {
-    limitParallelismOf<KotlinNativeCompile>(kotlinPropertiesProvider.nativeCompileMaxWorkers)
-    limitParallelismOf<KotlinNativeLink>(kotlinPropertiesProvider.nativeLinkMaxWorkers)
-    limitParallelismOf<CInteropCommonizerTask>(kotlinPropertiesProvider.nativeCommonizeCInteropMaxWorkers)
-}
-
-private inline fun <reified T : Task> Project.limitParallelismOf(maxParallelUsages: Int?) {
-    val limitService = gradle.sharedServices.registrations.findByName(parallelismLimitServiceName(T::class.java))?.service
-        ?: maxParallelUsages?.let { gradle.registerKotlinParallelismLimitService(T::class.java, it) }
-        ?: return
-    tasks.withType<T>().configureEach { it.usesService(limitService) }
+internal val KotlinToolParallelismLimitSetupAction = KotlinProjectSetupAction {
+    for (option in MaxWorkersSettings.all) {
+        val taskType = option.taskType
+        val limitService = gradle.sharedServices.registrations.findByName(parallelismLimitServiceName(taskType))?.service
+            ?: kotlinPropertiesProvider.maxWorkers(option.propertyName)?.let { gradle.registerKotlinParallelismLimitService(taskType, it) }
+            ?: continue
+        tasks.withType(taskType).configureEach { it.usesService(limitService) }
+    }
 }

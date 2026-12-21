@@ -7,8 +7,6 @@ package org.jetbrains.kotlin.gradle.native
 
 import org.gradle.kotlin.dsl.kotlin
 import org.gradle.util.GradleVersion
-import org.jetbrains.kotlin.gradle.native.KotlinToolParallelismTestProbeService.Companion.observedMaxParallelWorkers
-import org.jetbrains.kotlin.gradle.native.KotlinToolParallelismTestProbeService.Companion.registerParallelismProbeServiceIfAbsent
 import org.jetbrains.kotlin.gradle.targets.native.internal.CInteropCommonizerTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
@@ -26,6 +24,8 @@ import org.jetbrains.kotlin.gradle.testbase.plugins
 import org.jetbrains.kotlin.gradle.testbase.project
 import org.jetbrains.kotlin.gradle.testbase.applyMultiplatform
 import org.jetbrains.kotlin.gradle.testbase.include
+import org.jetbrains.kotlin.gradle.util.KotlinToolParallelismTestProbeService.Companion.observedMaxParallelWorkers
+import org.jetbrains.kotlin.gradle.util.KotlinToolParallelismTestProbeService.Companion.registerParallelismProbeServiceIfAbsent
 import org.jetbrains.kotlin.testFederation.MustRunOnChangesInNative
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.condition.OS

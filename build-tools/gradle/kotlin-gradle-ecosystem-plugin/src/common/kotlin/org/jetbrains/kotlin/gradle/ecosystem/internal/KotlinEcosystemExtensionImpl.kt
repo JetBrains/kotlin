@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.gradle.ecosystem.KotlinEcosystemExtension
 import org.jetbrains.kotlin.gradle.ecosystem.KotlinToolchainManagementDsl
 import org.jetbrains.kotlin.gradle.ecosystem.targets.KotlinJsSettingsDsl
 import org.jetbrains.kotlin.gradle.ecosystem.targets.KotlinWasmJsSettingsDsl
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinWebMaxParallelWorkersSettingsImpl
 import org.jetbrains.kotlin.gradle.targets.wasm.wasiadapter.toolchain.WasiAdapterToolchainManagementDslImpl
 import org.jetbrains.kotlin.gradle.targets.wasm.wasmtools.toolchain.WasmToolsToolchainManagementDslImpl
 import org.jetbrains.kotlin.gradle.targets.web.nodejs.toolchain.NodeJsToolchainManagementDslImpl
@@ -48,13 +49,19 @@ internal open class KotlinEcosystemExtensionImpl @Inject constructor(
         toolchainManagementDsl.configure()
     }
 
-    override val js: KotlinJsSettingsDsl = objects.newInstance(KotlinJsSettingsDsl::class.java)
+    override val js: KotlinJsSettingsDsl = objects.newInstance(
+        KotlinJsSettingsDsl::class.java,
+        KotlinWebMaxParallelWorkersSettingsImpl.js(objects, settings.providers, settings.gradle),
+    )
 
     override fun js(configure: KotlinJsSettingsDsl.() -> Unit) {
         js.configure()
     }
 
-    override val wasmJs: KotlinWasmJsSettingsDsl = objects.newInstance(KotlinWasmJsSettingsDsl::class.java)
+    override val wasmJs: KotlinWasmJsSettingsDsl = objects.newInstance(
+        KotlinWasmJsSettingsDsl::class.java,
+        KotlinWebMaxParallelWorkersSettingsImpl.wasmJs(objects, settings.providers, settings.gradle),
+    )
 
     override fun wasmJs(configure: KotlinWasmJsSettingsDsl.() -> Unit) {
         wasmJs.configure()

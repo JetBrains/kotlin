@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.compilerRunner.GradleCompilerEnvironment
 import org.jetbrains.kotlin.compilerRunner.IncrementalCompilationEnvironment
 import org.jetbrains.kotlin.compilerRunner.OutputItemsCollectorImpl
 import org.jetbrains.kotlin.gradle.dsl.*
+import org.jetbrains.kotlin.gradle.internal.parallelism.UsesKotlinToolParallelismProbe
 import org.jetbrains.kotlin.gradle.internal.tasks.ProducesKlib
 import org.jetbrains.kotlin.gradle.internal.tasks.allOutputFiles
 import org.jetbrains.kotlin.gradle.logging.GradleErrorMessageCollector
@@ -62,7 +63,8 @@ abstract class Kotlin2JsCompile @Inject constructor(
     UsesLibraryFilterCachingService,
     KotlinJsCompile,
     K2MultiplatformCompilationTask,
-    ProducesKlib {
+    ProducesKlib,
+    UsesKotlinToolParallelismProbe {
 
     init {
         incremental = true
@@ -368,13 +370,15 @@ abstract class Kotlin2JsCompile @Inject constructor(
             compilerRunner.runWasmCompilerAsync(
                 wasmArgs,
                 environment,
-                taskOutputsBackup
+                taskOutputsBackup,
+                kotlinToolParallelismProbe,
             )
         } else {
             compilerRunner.runJsCompilerAsync(
                 args,
                 environment,
-                taskOutputsBackup
+                taskOutputsBackup,
+                kotlinToolParallelismProbe,
             )
         }
         compilerRunner.errorsFiles?.let { gradleMessageCollector.flush(it) }

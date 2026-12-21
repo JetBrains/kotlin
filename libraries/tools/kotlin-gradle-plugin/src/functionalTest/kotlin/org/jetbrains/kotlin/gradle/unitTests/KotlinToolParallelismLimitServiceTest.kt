@@ -3,18 +3,34 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:OptIn(ExperimentalWasmDsl::class)
+
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.DefaultTask
-import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinNativeMaxWorkers
+import org.gradle.api.Project
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.internal.parallelism.parallelismLimitServiceName
+import org.jetbrains.kotlin.gradle.internal.parallelism.registerKotlinParallelismLimitService
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_COMPILE_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_LINK_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_WASM_JS_COMPILE_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_WASM_JS_LINK_MAX_WORKERS
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinMaxWorkers
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsCompileTask
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsLinkTask
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmJsCompileTask
+import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmJsLinkTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
+import org.jetbrains.kotlin.gradle.util.kotlin
 import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
-import org.jetbrains.kotlin.internal.compilerRunner.native.registerKotlinParallelismLimitService
+import org.jetbrains.kotlin.gradle.util.usedParallelismLimitServiceNames
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
@@ -28,7 +44,7 @@ class KotlinToolParallelismLimitServiceTest {
     abstract class SecondTask : DefaultTask()
 
     @Test
-    fun `registerKotlinNativeParallelismLimitService sets maxParallelUsages`() {
+    fun `registerKotlinParallelismLimitService sets maxParallelUsages`() {
         val project = buildProject()
 
         project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 3)
@@ -37,7 +53,7 @@ class KotlinToolParallelismLimitServiceTest {
     }
 
     @Test
-    fun `registerKotlinNativeParallelismLimitService reuses the same service instance for the same task type`() {
+    fun `registerKotlinParallelismLimitService reuses the same service instance for the same task type`() {
         val project = buildProject()
 
         val first = project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
@@ -47,7 +63,7 @@ class KotlinToolParallelismLimitServiceTest {
     }
 
     @Test
-    fun `registerKotlinNativeParallelismLimitService uses independent services for different task types`() {
+    fun `registerKotlinParallelismLimitService uses independent services for different task types`() {
         val project = buildProject()
 
         project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
@@ -59,24 +75,36 @@ class KotlinToolParallelismLimitServiceTest {
 
     @ParameterizedTest
     @CsvSource(
-        "kotlin.native.compileMaxWorkers, 0",
-        "kotlin.native.linkMaxWorkers, 0",
-        "kotlin.native.linkMaxWorkers, -1",
-        "kotlin.native.linkMaxWorkers, abc",
-        "kotlin.native.commonizeCInteropMaxWorkers, 0",
+        "kotlin.native.compileMaxWorkers, 0, Kotlin/Native",
+        "kotlin.native.linkMaxWorkers, 0, Kotlin/Native",
+        "kotlin.native.linkMaxWorkers, -1, Kotlin/Native",
+        "kotlin.native.linkMaxWorkers, abc, Kotlin/Native",
+        "kotlin.native.commonizeCInteropMaxWorkers, 0, Kotlin/Native",
+        "kotlin.js.compileMaxWorkers, 0, Kotlin/JS",
+        "kotlin.js.linkMaxWorkers, -1, Kotlin/JS",
+        "kotlin.wasm.jsCompileMaxWorkers, abc, Kotlin/Wasm JS",
+        "kotlin.wasm.jsLinkMaxWorkers, 0, Kotlin/Wasm JS",
     )
-    fun `max workers Gradle property reports an invalid value`(propertyName: String, value: String) {
+    fun `max workers Gradle property reports an invalid value`(propertyName: String, value: String, toolName: String) {
         val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set(propertyName, value) })
         project.evaluate()
 
-        project.assertContainsDiagnostic(InvalidKotlinNativeMaxWorkers.gradleProperty(propertyName, value))
+        project.assertContainsDiagnostic(InvalidKotlinMaxWorkers.gradleProperty(toolName, propertyName, value))
     }
 
     @Test
     fun `invalid max workers Gradle property registers no limit service`() {
-        val project = buildProjectWithMPP(preApplyCode = { propertiesExtension.set("kotlin.native.linkMaxWorkers", "0") })
+        val project = buildProjectWithMPP(
+            preApplyCode = {
+                propertiesExtension.set(KOTLIN_NATIVE_LINK_MAX_WORKERS, "0")
+                propertiesExtension.set(KOTLIN_JS_LINK_MAX_WORKERS, "0")
+                propertiesExtension.set(KOTLIN_WASM_JS_LINK_MAX_WORKERS, "abc")
+            }
+        )
         project.evaluate()
 
         assertFalse(project.isParallelismLimitServiceRegistered<KotlinNativeLink>())
+        assertFalse(project.isParallelismLimitServiceRegistered<KotlinJsLinkTask>())
+        assertFalse(project.isParallelismLimitServiceRegistered<KotlinWasmJsLinkTask>())
     }
 }

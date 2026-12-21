@@ -3,7 +3,7 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.gradle.native
+package org.jetbrains.kotlin.gradle.util
 
 import org.gradle.api.Project
 import org.gradle.api.file.RegularFileProperty
@@ -11,8 +11,8 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
-import org.jetbrains.kotlin.internal.compilerRunner.native.KotlinToolParallelismProbe
-import org.jetbrains.kotlin.internal.compilerRunner.native.UsesKotlinToolParallelismProbe
+import org.jetbrains.kotlin.gradle.internal.parallelism.KotlinToolParallelismProbe
+import org.jetbrains.kotlin.gradle.internal.parallelism.UsesKotlinToolParallelismProbe
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -59,7 +59,7 @@ internal abstract class KotlinToolParallelismTestProbeService :
 
     internal companion object {
         private const val EXPECTED_RUNNING_WAIT_TIMEOUT_SECONDS = 60L
-        internal const val TEST_PROBE_NAME_PREFIX = "kotlinNativeToolParallelismTestProbe"
+        internal const val TEST_PROBE_NAME_PREFIX = "kotlinToolParallelismTestProbe"
 
         internal inline fun <reified T : UsesKotlinToolParallelismProbe> File.reportFile(): File =
             resolve("${T::class.java.simpleName}.txt")

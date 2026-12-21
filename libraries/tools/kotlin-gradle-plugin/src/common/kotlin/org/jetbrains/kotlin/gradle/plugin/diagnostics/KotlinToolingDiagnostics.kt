@@ -385,16 +385,16 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
-    object InvalidKotlinNativeMaxWorkers : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
-        fun gradleProperty(propertyName: String, value: String) = buildDiagnostic(
-            title = "Invalid Kotlin/Native Max Workers Value",
+    object InvalidKotlinMaxWorkers : ToolingDiagnosticFactory(ERROR, DiagnosticGroup.Kgp.Misconfiguration) {
+        fun gradleProperty(toolName: String, propertyName: String, value: String) = buildDiagnostic(
+            title = "Invalid $toolName Max Workers Value",
             description = "Gradle property '$propertyName' has the invalid value '$value'.",
             solution = "Set '$propertyName' to a positive integer in gradle.properties or with the -P command-line option."
         )
 
-        fun settingsDsl(dslName: String, value: Int) = buildDiagnostic(
-            title = "Invalid Kotlin/Native Max Workers Value",
-            description = "Settings DSL value 'kotlin { native { $dslName } }' is invalid: $value.",
+        fun settingsDsl(toolName: String, dslBlock: String, dslName: String, value: Int) = buildDiagnostic(
+            title = "Invalid $toolName Max Workers Value",
+            description = "Settings DSL value 'kotlin { $dslBlock { $dslName } }' is invalid: $value.",
             solution = "Set '$dslName' to a positive integer in settings.gradle(.kts)."
         )
     }

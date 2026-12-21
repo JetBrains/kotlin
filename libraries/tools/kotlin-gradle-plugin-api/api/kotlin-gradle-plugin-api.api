@@ -631,6 +631,11 @@ public abstract interface class org/jetbrains/kotlin/gradle/dsl/KotlinVersionSet
 	public fun set (Lorg/gradle/api/provider/Property;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KotlinVersion;)V
 }
 
+public abstract interface class org/jetbrains/kotlin/gradle/dsl/KotlinWebMaxParallelWorkersSettings {
+	public abstract fun getCompileMaxWorkers ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLinkMaxWorkers ()Lorg/gradle/api/provider/Property;
+}
+
 public abstract interface class org/jetbrains/kotlin/gradle/dsl/ParcelizeExtension {
 	public abstract fun getImplicitlyAddParcelableSupertype ()Lorg/gradle/api/provider/Property;
 }

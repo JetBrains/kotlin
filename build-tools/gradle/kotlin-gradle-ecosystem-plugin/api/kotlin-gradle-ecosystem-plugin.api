@@ -83,13 +83,17 @@ public final class org/jetbrains/kotlin/gradle/ecosystem/npm/SharedNpmDependenci
 public abstract class org/jetbrains/kotlin/gradle/ecosystem/npm/WasmJsNpmDependencyManagementDsl : org/jetbrains/kotlin/gradle/ecosystem/npm/NpmDependencyManagementDsl {
 }
 
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinJsSettingsDsl {
+public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinJsSettingsDsl : org/jetbrains/kotlin/gradle/dsl/KotlinWebMaxParallelWorkersSettings {
+	public final fun getCompileMaxWorkers ()Lorg/gradle/api/provider/Property;
+	public final fun getLinkMaxWorkers ()Lorg/gradle/api/provider/Property;
 	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/JsNpmDependencyManagementDsl;
 	public final fun npmDependencyManagement (Lkotlin/jvm/functions/Function1;)V
 	public final fun npmDependencyManagement (Lorg/gradle/api/Action;)V
 }
 
-public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinWasmJsSettingsDsl {
+public abstract class org/jetbrains/kotlin/gradle/ecosystem/targets/KotlinWasmJsSettingsDsl : org/jetbrains/kotlin/gradle/dsl/KotlinWebMaxParallelWorkersSettings {
+	public final fun getCompileMaxWorkers ()Lorg/gradle/api/provider/Property;
+	public final fun getLinkMaxWorkers ()Lorg/gradle/api/provider/Property;
 	public final fun getNpmDependencyManagement ()Lorg/jetbrains/kotlin/gradle/ecosystem/npm/WasmJsNpmDependencyManagementDsl;
 	public final fun npmDependencyManagement (Lkotlin/jvm/functions/Function1;)V
 	public final fun npmDependencyManagement (Lorg/gradle/api/Action;)V
