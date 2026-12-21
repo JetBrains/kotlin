@@ -1,0 +1,107 @@
+Module: lib
+public abstract interface foo/Anno : java/lang/Object, java/lang/annotation/Annotation {
+    public abstract java.lang.String value()
+}
+
+public abstract interface foo/B : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public abstract interface foo/C : java/lang/Object, java/lang/annotation/Annotation {
+
+}
+
+public abstract interface foo/Repeated$Container : java/lang/Object, java/lang/annotation/Annotation {
+  @Lkotlin/jvm/internal/RepeatableContainer;([])
+
+    public abstract foo.Repeated[] value()
+}
+
+public abstract interface foo/Repeated : java/lang/Object, java/lang/annotation/Annotation {
+  @Lkotlin/annotation/Repeatable;([])
+  @Ljava/lang/annotation/Repeatable;([value=foo.Repeated$Container.class])
+
+    public abstract java.lang.String value()
+}
+
+public final class foo/Z : java/lang/Object {
+  @Lkotlin/jvm/JvmInline;([])
+
+    private final java.lang.String value
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([value="underlying"]) : FIELD, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : FIELD, null
+      @Lfoo/B;([]) : FIELD, null
+
+    private void <init>(java.lang.String value)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_RETURN, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_RETURN, null
+      @Lfoo/B;([]) : METHOD_RETURN, null
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+
+    public final static foo.Z box-impl(java.lang.String v)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+
+    public static java.lang.String constructor-impl(java.lang.String value)
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([value="underlying"]) : METHOD_RETURN, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_RETURN, null
+      @Lfoo/B;([]) : METHOD_RETURN, null
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+        @Lorg/jetbrains/annotations/NotNull;([]) // invisible, parameter 0
+
+    public boolean equals(java.lang.Object other)
+
+    public static boolean equals-impl(java.lang.String $v$c$foo$_Z$$this, java.lang.Object other)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+
+    public final static boolean equals-impl0(java.lang.String p1, java.lang.String p2)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 1, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 1, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 1, null
+
+    public final java.lang.String getValue()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([value="underlying"]) : METHOD_RETURN, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_RETURN, null
+      @Lfoo/B;([]) : METHOD_RETURN, null
+
+    public int hashCode()
+
+    public static int hashCode-impl(java.lang.String $v$c$foo$_Z$$this)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+
+    public java.lang.String toString()
+
+    public static java.lang.String toString-impl(java.lang.String $v$c$foo$_Z$$this)
+      @Lfoo/Anno;([value="underlying"]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_FORMAL_PARAMETER 0, null
+      @Lfoo/B;([]) : METHOD_FORMAL_PARAMETER 0, null
+
+    public final java.lang.String unbox-impl()
+      @Lfoo/Anno;([value="underlying"]) : METHOD_RETURN, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_RETURN, null
+      @Lfoo/B;([]) : METHOD_RETURN, null
+}
+Module: main
+public final class bar/MainKt : java/lang/Object {
+    public final static java.lang.String f()
+      @Lorg/jetbrains/annotations/NotNull;([]) // invisible
+      @Lfoo/Anno;([value="return"]) : METHOD_RETURN, null
+      @Lfoo/Repeated$Container;([value={, [@Lfoo/Repeated;(, [value="returned1"], ), , @Lfoo/Repeated;(, [value="returned2"], ), , @Lfoo/Repeated;(, [value="underlying1"], ), , @Lfoo/Repeated;(, [value="underlying2"], )], }]) : METHOD_RETURN, null
+      @Lfoo/C;([]) : METHOD_RETURN, null
+      @Lfoo/B;([]) : METHOD_RETURN, null
+}
