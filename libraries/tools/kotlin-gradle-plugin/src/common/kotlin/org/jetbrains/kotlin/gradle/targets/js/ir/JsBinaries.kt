@@ -77,8 +77,9 @@ sealed class JsIrBinary(
         .map { it.dir(compilation.name) }
         .map { it.dir(name) }
 
+    @Suppress("UNCHECKED_CAST")
     val linkTask: TaskProvider<KotlinJsIrLink> =
-        project.registerTask(linkTaskName, KotlinJsIrLink::class.java, listOf(project, target.platformType))
+        project.registerTask(linkTaskName, target.linkTaskType, listOf(project, target.platformType)) as TaskProvider<KotlinJsIrLink>
 
     internal val dtsGenerationTask: TaskProvider<KotlinJsDtsGenerationTask>?
         get() = project.locateTask(dtsGenerationTaskName)

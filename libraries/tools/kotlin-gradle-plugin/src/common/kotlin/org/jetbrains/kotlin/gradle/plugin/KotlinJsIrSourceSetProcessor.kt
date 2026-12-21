@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJsCompilerOptionsHelper
 import org.jetbrains.kotlin.gradle.targets.js.ir.JsIrBinary
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrCompilation
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsIrTarget
+import org.jetbrains.kotlin.gradle.targets.js.ir.compileTaskType
 import org.jetbrains.kotlin.gradle.targets.js.npm.npmProject
 import org.jetbrains.kotlin.gradle.tasks.Kotlin2JsCompile
 import org.jetbrains.kotlin.gradle.tasks.KotlinTasksProvider
@@ -33,6 +34,7 @@ internal class KotlinJsIrSourceSetProcessor(
         return tasksProvider.registerKotlinJSTask(
             project,
             taskName,
+            (compilationInfo.origin as? KotlinJsIrCompilation)?.target?.compileTaskType ?: Kotlin2JsCompile::class.java,
             compilationInfo.compilerOptions.options as KotlinJsCompilerOptions,
             configAction
         )
