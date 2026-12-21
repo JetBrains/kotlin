@@ -1108,7 +1108,7 @@ open class PsiRawFirBuilder(
                             this.name = name
                         }
                         entry.extractArgumentsTo(this)
-                        typeArguments.appendTypeArguments(entry.typeArguments)
+                        typeArguments += annotationTypeRef.annotationTypeArguments()
                         containingDeclarationSymbol = context.containerSymbol
                     }
                 }
@@ -2986,7 +2986,7 @@ open class PsiRawFirBuilder(
                         source = (annotationEntry.typeReference?.typeElement as? KtUserType)?.referenceExpression?.toFirSourceElement()
                         this.name = name
                     }
-                    typeArguments.appendTypeArguments(annotationEntry.typeArguments)
+                    typeArguments += annotationTypeRef.annotationTypeArguments()
                     containingDeclarationSymbol = context.containerSymbol
                     diagnostic = ConeSimpleDiagnostic(
                         "Multiple annotation syntax with @all use-site target is forbidden",
@@ -3004,7 +3004,7 @@ open class PsiRawFirBuilder(
                         source = (annotationEntry.typeReference?.typeElement as? KtUserType)?.referenceExpression?.toFirSourceElement()
                         this.name = name
                     }
-                    typeArguments.appendTypeArguments(annotationEntry.typeArguments)
+                    typeArguments += annotationTypeRef.annotationTypeArguments()
                     containingDeclarationSymbol = context.containerSymbol
                 }
             }
@@ -3941,6 +3941,13 @@ open class PsiRawFirBuilder(
                 source = expression.toFirSourceElement()
             }
         }
+
+        /**
+         * Returns the type arguments of this annotation type, which the annotation call shares instead of converting them once more:
+         * otherwise the arguments of type annotations in the separate copies stay unresolved.
+         */
+        private fun FirTypeRef.annotationTypeArguments(): List<FirTypeProjection> =
+            (this as? FirUserTypeRef)?.qualifier?.lastOrNull()?.typeArgumentList?.typeArguments.orEmpty()
 
         private fun MutableList<FirTypeProjection>.appendTypeArguments(args: List<KtTypeProjection>) {
             for (typeArgument in args) {
