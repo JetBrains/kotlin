@@ -3,7 +3,7 @@ fun plain(): Unit [sample//plain/#/PointingToDeclaration/].since:
 null
 
 constructor() [sample/Introduced/Introduced/#/PointingToDeclaration/].since:
-null
+"release-one"
 
 constructor(first: String, second: Int) [sample/Introduced/Introduced/#kotlin.String#kotlin.Int/PointingToDeclaration/].valueParameters[0].since:
 null
