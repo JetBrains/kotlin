@@ -19,7 +19,7 @@ import java.lang.reflect.ParameterizedType
 
 fun <Context : LoweringContext> createFilePhases(
     vararg phases: ((Context) -> FileLoweringPass)?
-): List<NamedCompilerPhase<Context, IrFile, IrFile>> {
+): List<LoweringPhase<Context, IrFile, FileLoweringPass>> {
     return phases.filterNotNull().map { phase ->
         FileLoweringPhase(phase.extractReturnTypeArgument(), phase)
     }

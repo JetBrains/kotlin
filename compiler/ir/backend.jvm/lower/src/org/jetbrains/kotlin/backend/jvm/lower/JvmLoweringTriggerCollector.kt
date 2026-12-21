@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.common.lower.optimizations.parseElvis
 import org.jetbrains.kotlin.backend.common.lower.optimizations.parseSafeCall
@@ -34,7 +33,6 @@ import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
 import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.expressions.*
-import org.jetbrains.kotlin.ir.irAttribute
 import org.jetbrains.kotlin.ir.symbols.IrConstructorSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.types.*
@@ -54,16 +52,8 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.EnumSet
 
-/** Snapshot taken before TypeAliasAnnotationMethodsLowering. Later phases may introduce new triggers. */
-internal var IrFile.jvmLoweringTriggers: Set<JvmLoweringTrigger>? by irAttribute(copyByDefault = false)
-    private set
-
-internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) : FileLoweringPass {
-    override fun lower(irFile: IrFile) {
-        irFile.jvmLoweringTriggers = collect(irFile)
-    }
-
-    /** Collects candidates for the current IR in one traversal. Absence does not authorize skipping a later phase. */
+internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
+    /** Collect a fresh set for the current file state. It expires as soon as a lowering runs. */
     fun collect(irFile: IrFile): Set<JvmLoweringTrigger> {
         val visitor = Visitor(context)
         irFile.acceptVoid(visitor)
@@ -168,7 +158,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 return false
             }
             if (constructors.any { it.parameters.isEmpty() }) return false
-            val primary = primaryConstructor ?: return false
+            val primary = constructors.firstOrNull { it.isPrimary } ?: return false
             return !DescriptorVisibilities.isPrivate(primary.visibility) && primary.parameters.all { it.hasDefaultValue() }
         }
 
