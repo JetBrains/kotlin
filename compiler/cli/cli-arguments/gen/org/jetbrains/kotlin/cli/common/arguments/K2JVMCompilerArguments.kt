@@ -521,6 +521,16 @@ Example (Windows): -Xprofile=<PATH_TO_ASYNC_PROFILER>\async-profiler\build\libas
         }
 
     @Argument(
+        value = "-Xrun-lowerings-unconditionally",
+        description = "Run JVM IR lowerings even when their triggers are absent from a file.",
+    )
+    var runLoweringsUnconditionally: Boolean = false
+        set(value) {
+            checkFrozen()
+            field = value
+        }
+
+    @Argument(
         value = "-Xsam-conversions",
         valueDescription = "{class|indy}",
         description = """Select the code generation scheme for SAM conversions.

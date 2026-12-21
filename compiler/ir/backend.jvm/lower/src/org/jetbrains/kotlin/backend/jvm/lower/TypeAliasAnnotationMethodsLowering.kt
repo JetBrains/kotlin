@@ -8,10 +8,13 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.ClassLoweringPass
 import org.jetbrains.kotlin.backend.common.CommonBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
+import org.jetbrains.kotlin.backend.jvm.JvmLoweringTrigger
+import org.jetbrains.kotlin.backend.jvm.shouldSkipByAbsenceOfTriggers
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.addFunction
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrTypeAlias
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.Name
@@ -24,6 +27,11 @@ import org.jetbrains.kotlin.name.Name
  * to know where to look for the annotations.
  */
 internal class TypeAliasAnnotationMethodsLowering(val context: CommonBackendContext) : ClassLoweringPass {
+    override fun lower(irFile: IrFile) {
+        if (irFile.shouldSkipByAbsenceOfTriggers(context, JvmLoweringTrigger.ANNOTATED_TYPE_ALIAS)) return
+        super.lower(irFile)
+    }
+
     override fun lower(irClass: IrClass) {
         irClass.visitTypeAliases()
     }

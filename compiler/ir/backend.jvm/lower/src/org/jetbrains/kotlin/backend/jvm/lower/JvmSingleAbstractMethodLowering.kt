@@ -9,9 +9,11 @@ import org.jetbrains.kotlin.backend.common.ScopeWithIr
 import org.jetbrains.kotlin.backend.common.lower.SingleAbstractMethodLowering
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.JvmLoweringTrigger
 import org.jetbrains.kotlin.backend.jvm.ir.rawType
 import org.jetbrains.kotlin.backend.jvm.ir.suspendFunctionOriginal
 import org.jetbrains.kotlin.backend.jvm.isPublicAbi
+import org.jetbrains.kotlin.backend.jvm.shouldSkipByAbsenceOfTriggers
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrElement
@@ -37,6 +39,11 @@ internal class JvmSingleAbstractMethodLowering(context: JvmBackendContext) : Sin
         context.config.languageVersionSettings.supportsFeature(LanguageFeature.JavaSamConversionEqualsHashCode)
 
     private val specialAnnotations = context.specialAnnotationsProvider
+
+    override fun lower(irFile: IrFile) {
+        if (irFile.shouldSkipByAbsenceOfTriggers(context, JvmLoweringTrigger.SAM_CONVERSION)) return
+        super.lower(irFile)
+    }
 
     override val inInlineFunctionScope: Boolean
         get() = allScopes.any { (it.irElement as? IrDeclaration)?.isInPublicInlineScope == true }
