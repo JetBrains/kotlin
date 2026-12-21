@@ -34,7 +34,7 @@ fun foo() {
     val dates3 = myRun {
         when {
             else -> return@myRun <!CANNOT_INFER_PARAMETER_TYPE!>buildList<!> {
-                add(<!ARGUMENT_TYPE_MISMATCH!>4<!>)
+                <!INAPPLICABLE_CANDIDATE!>add<!>(4)
             }
         }
     }
