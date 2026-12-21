@@ -48,7 +48,6 @@ import org.jetbrains.kotlin.lombok.LombokNames
 import org.jetbrains.kotlin.lombok.config.ConeLombokAnnotations.SuperBuilder
 import org.jetbrains.kotlin.lombok.config.lombokService
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 
 class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<SuperBuilder>(session) {
@@ -152,11 +151,6 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
         return false
     }
 
-    private fun FirClassSymbol<*>.superClassSymbolExcludingAny(): FirRegularClassSymbol? =
-        resolvedSuperTypeRefs.firstNotNullOfOrNull { superTypeRef ->
-            superTypeRef.toRegularClassSymbol(session)?.takeIf { it.isClass && it.classId != StandardClassIds.Any }
-        }
-
     override fun FirClassSymbol<*>.separateBuilderImplClassName(builderClassName: String): String? {
         if (!hasJavaOrigin && instantiatable) return builderClassName + IMPL_SUFFIX
         return null
@@ -190,6 +184,9 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
             builderSymbol.typeParameterSymbols.elementAtOrNull(builderSymbol.typeParameterSymbols.size - CLASS_TYPE_PARAMETER_INDEX_FROM_END)?.defaultType
         }) ?: return
 
+        val superClassSymbol = (ownerDeclarationSymbol as? FirClassSymbol)?.superClassSymbolExcludingAny()
+        val isOverride = builderSymbol.modality != Modality.ABSTRACT ||
+                superClassSymbol != null && session.lombokService.getSuperBuilder(superClassSymbol) != null
         addFunctionIfNotClashingWithSources(SELF, existingFunctionNames, allowGeneratedClash = false) {
             builderSymbol.createJavaOrKotlinMemberFunction(
                 it,
@@ -197,7 +194,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 returnTypeRef = builderType.toFirResolvedTypeRef(),
                 visibility = Visibilities.Protected,
                 modality = builderSymbol.modality,
-                isOverride = builderSymbol.modality != Modality.ABSTRACT,
+                isOverride = isOverride,
                 key = BuilderGeneratorKey(BuilderDeclarationType.Function.Self)
             )
         }
@@ -209,7 +206,7 @@ class SuperBuilderGenerator(session: FirSession) : AbstractBuilderGenerator<Supe
                 returnTypeRef = classType.toFirResolvedTypeRef(),
                 visibility = Visibilities.Public,
                 modality = builderSymbol.modality,
-                isOverride = builderSymbol.modality != Modality.ABSTRACT,
+                isOverride = isOverride,
                 key = BuilderGeneratorKey(
                     BuilderDeclarationType.Function.Build(
                         ownerDeclarationSymbol, lombokService.config.singularUseGuava

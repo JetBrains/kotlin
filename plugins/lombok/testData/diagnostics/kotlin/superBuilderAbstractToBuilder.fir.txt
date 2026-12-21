@@ -1,0 +1,169 @@
+FILE: superBuilderAbstractToBuilder.kt
+    @R|lombok/experimental/SuperBuilder|(toBuilder = Boolean(true) [evaluated = Boolean(true)]) public abstract class AbstractBase : R|kotlin/Any| {
+        public constructor(a: R|kotlin/String|): R|AbstractBase| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val a: R|kotlin/String| = R|<local>/a|
+            public get(): R|kotlin/String|
+
+        public abstract fun toBuilder(): R|AbstractBase.AbstractBaseBuilder<*, *>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            private constructor(): R|AbstractBase.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class AbstractBaseBuilder<C : R|AbstractBase|, B : R|AbstractBase.AbstractBaseBuilder<C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun a(a: R|kotlin/String|): R|B|
+
+            protected open var a: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            public constructor<C : R|AbstractBase|, B : R|AbstractBase.AbstractBaseBuilder<C, B>|>(): R|AbstractBase.AbstractBaseBuilder<C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|(toBuilder = Boolean(true) [evaluated = Boolean(true)]) public final class Impl : R|AbstractBase| {
+        public constructor(a: R|kotlin/String|, b: R|kotlin/Int|): R|Impl| {
+            super<R|AbstractBase|>(R|<local>/a|)
+        }
+
+        public final val b: R|kotlin/Int| = R|<local>/b|
+            public get(): R|kotlin/Int|
+
+        public open override fun toBuilder(): R|Impl.ImplBuilder<*, *>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|Impl.ImplBuilder<*, *>|
+
+            private constructor(): R|Impl.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class ImplBuilder<C : R|Impl|, B : R|Impl.ImplBuilder<C, B>|> : R|AbstractBase.AbstractBaseBuilder<C, B>| {
+            protected abstract override fun self(): R|B|
+
+            public abstract override fun build(): R|C|
+
+            public open fun b(b: R|kotlin/Int|): R|B|
+
+            protected open var b: R|kotlin/Int|
+                protected get(): R|kotlin/Int|
+                protected set(value: R|kotlin/Int|): R|kotlin/Unit|
+
+            public constructor<C : R|Impl|, B : R|Impl.ImplBuilder<C, B>|>(): R|Impl.ImplBuilder<C, B>| {
+                super<R|AbstractBase.AbstractBaseBuilder<C, B>|>()
+            }
+
+        }
+
+        private final class ImplBuilderImpl : R|Impl.ImplBuilder<Impl, Impl.ImplBuilderImpl>| {
+            protected final override fun self(): R|Impl.ImplBuilderImpl|
+
+            public final override fun build(): R|Impl|
+
+            public constructor(): R|Impl.ImplBuilderImpl| {
+                super<R|Impl.ImplBuilder<Impl, Impl.ImplBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|(toBuilder = Boolean(true) [evaluated = Boolean(true)]) public sealed class SealedBase : R|kotlin/Any| {
+        protected constructor(a: R|kotlin/String|): R|SealedBase| {
+            super<R|kotlin/Any|>()
+        }
+
+        public final val a: R|kotlin/String| = R|<local>/a|
+            public get(): R|kotlin/String|
+
+        public abstract fun toBuilder(): R|SealedBase.SealedBaseBuilder<*, *>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            private constructor(): R|SealedBase.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class SealedBaseBuilder<C : R|SealedBase|, B : R|SealedBase.SealedBaseBuilder<C, B>|> : R|kotlin/Any| {
+            protected abstract fun self(): R|B|
+
+            public abstract fun build(): R|C|
+
+            public open fun a(a: R|kotlin/String|): R|B|
+
+            protected open var a: R|kotlin/String|
+                protected get(): R|kotlin/String|
+                protected set(value: R|kotlin/String|): R|kotlin/Unit|
+
+            public constructor<C : R|SealedBase|, B : R|SealedBase.SealedBaseBuilder<C, B>|>(): R|SealedBase.SealedBaseBuilder<C, B>| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+    }
+    @R|lombok/experimental/SuperBuilder|(toBuilder = Boolean(true) [evaluated = Boolean(true)]) public final class SealedImpl : R|SealedBase| {
+        public constructor(a: R|kotlin/String|): R|SealedImpl| {
+            super<R|SealedBase|>(R|<local>/a|)
+        }
+
+        public open override fun toBuilder(): R|SealedImpl.SealedImplBuilder<*, *>|
+
+        public final companion object Companion : R|kotlin/Any| {
+            @R|kotlin/jvm/JvmStatic|() public final fun builder(): R|SealedImpl.SealedImplBuilder<*, *>|
+
+            private constructor(): R|SealedImpl.Companion| {
+                super<R|kotlin/Any|>()
+            }
+
+        }
+
+        public abstract class SealedImplBuilder<C : R|SealedImpl|, B : R|SealedImpl.SealedImplBuilder<C, B>|> : R|SealedBase.SealedBaseBuilder<C, B>| {
+            protected abstract override fun self(): R|B|
+
+            public abstract override fun build(): R|C|
+
+            public constructor<C : R|SealedImpl|, B : R|SealedImpl.SealedImplBuilder<C, B>|>(): R|SealedImpl.SealedImplBuilder<C, B>| {
+                super<R|SealedBase.SealedBaseBuilder<C, B>|>()
+            }
+
+        }
+
+        private final class SealedImplBuilderImpl : R|SealedImpl.SealedImplBuilder<SealedImpl, SealedImpl.SealedImplBuilderImpl>| {
+            protected final override fun self(): R|SealedImpl.SealedImplBuilderImpl|
+
+            public final override fun build(): R|SealedImpl|
+
+            public constructor(): R|SealedImpl.SealedImplBuilderImpl| {
+                super<R|SealedImpl.SealedImplBuilder<SealedImpl, SealedImpl.SealedImplBuilderImpl>|>()
+            }
+
+        }
+
+    }
+    public final fun test(base: R|AbstractBase|, sealed: R|SealedBase|): R|kotlin/Unit| {
+        lval baseBuilder: R|AbstractBase.AbstractBaseBuilder<*, *>| = R|<local>/base|.R|/AbstractBase.toBuilder|()
+        lval rebuilt: R|AbstractBase| = R|<local>/baseBuilder|.R|SubstitutionOverride</AbstractBase.AbstractBaseBuilder.a: R|CapturedType(*)|>|(String(x)).R|SubstitutionOverride</AbstractBase.AbstractBaseBuilder.build: R|CapturedType(*)|>|()
+        R|<local>/base|.R|/AbstractBase.toBuilder|().<Unresolved name: b>#(Int(1))
+        lval notImpl: R|Impl| = R|<local>/base|.R|/AbstractBase.toBuilder|().R|SubstitutionOverride</AbstractBase.AbstractBaseBuilder.build: R|CapturedType(*)|>|()
+        lval sealedBuilder: R|SealedBase.SealedBaseBuilder<*, *>| = R|<local>/sealed|.R|/SealedBase.toBuilder|()
+        lval rebuiltSealed: R|SealedBase| = R|<local>/sealedBuilder|.R|SubstitutionOverride</SealedBase.SealedBaseBuilder.a: R|CapturedType(*)|>|(String(y)).R|SubstitutionOverride</SealedBase.SealedBaseBuilder.build: R|CapturedType(*)|>|()
+        lval noImpl: <ERROR TYPE REF: Symbol not found for AbstractBase.AbstractBaseBuilderImpl> = Null(null)
+        lval noSealedImpl: <ERROR TYPE REF: Symbol not found for SealedBase.SealedBaseBuilderImpl> = Null(null)
+        Q|Impl(.<companion>)|.R|/Impl.Companion.builder|().R|SubstitutionOverride</Impl.ImplBuilder.a: R|CapturedType(*)|>|(String(a)).R|SubstitutionOverride</Impl.ImplBuilder.b: R|CapturedType(*)|>|(Int(1)).R|SubstitutionOverride</Impl.ImplBuilder.build: R|CapturedType(*)|>|().R|/Impl.toBuilder|().R|SubstitutionOverride</Impl.ImplBuilder.b: R|CapturedType(*)|>|(Int(2)).R|SubstitutionOverride</Impl.ImplBuilder.build: R|CapturedType(*)|>|()
+    }

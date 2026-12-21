@@ -102,9 +102,9 @@ FILE: superBuilderDefaultArguments.kt
         }
 
         public abstract class ExtendedSettingsBuilder<C : R|ExtendedSettings|, B : R|ExtendedSettings.ExtendedSettingsBuilder<C, B>|> : R|Settings.SettingsBuilder<C, B>| {
-            protected abstract fun self(): R|B|
+            protected abstract override fun self(): R|B|
 
-            public abstract fun build(): R|C|
+            public abstract override fun build(): R|C|
 
             public open fun retries(retries: R|kotlin/Int|): R|B|
 

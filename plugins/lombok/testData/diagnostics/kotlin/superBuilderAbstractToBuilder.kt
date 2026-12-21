@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-86149
+// FIR_DUMP
 
 import lombok.experimental.SuperBuilder
 
