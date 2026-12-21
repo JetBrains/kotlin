@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.cli.common.extensions
 
 import org.jetbrains.kotlin.cli.common.ExitCode
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreProjectEnvironment
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.extensions.ExtensionPointDescriptor
 
@@ -19,14 +18,5 @@ interface ScriptEvaluationExtension {
 
     fun isAccepted(arguments: CommonCompilerArguments): Boolean
 
-    fun eval(
-        arguments: CommonCompilerArguments,
-        configuration: CompilerConfiguration,
-        projectEnvironment: KotlinCoreProjectEnvironment
-    ): ExitCode
-
-    fun eval(
-        configuration: CompilerConfiguration,
-        projectEnvironment: KotlinCoreProjectEnvironment
-    ): ExitCode
+    fun eval(configuration: CompilerConfiguration): ExitCode
 }
