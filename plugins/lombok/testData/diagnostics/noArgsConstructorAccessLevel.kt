@@ -132,7 +132,7 @@ public class Boundaries {
 package p
 
 fun testSamePackage() {
-    Shapes.SamePkgPriv()
+    Shapes.<!INVISIBLE_REFERENCE!>SamePkgPriv<!>()
     Shapes.ProtSamePkg()
 }
 
@@ -146,54 +146,54 @@ typealias TA = Shapes.Aliased
 inline fun <reified T> mk(f: () -> T) = f()
 
 fun testIssue() {
-    val nonSubclass: JavaDefs.ProtectedCtorTarget = JavaDefs.ProtectedCtorTarget()
-    val external: JavaDefs.PrivateCtorTarget = JavaDefs.PrivateCtorTarget()
+    val nonSubclass: JavaDefs.ProtectedCtorTarget = JavaDefs.<!INVISIBLE_REFERENCE!>ProtectedCtorTarget<!>()
+    val external: JavaDefs.PrivateCtorTarget = JavaDefs.<!INVISIBLE_REFERENCE!>PrivateCtorTarget<!>()
 }
 
 fun testAccessLevels() {
-    AccessLevels.Prot()
-    AccessLevels.Priv()
-    AccessLevels.Pkg()
-    AccessLevels.Mod()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Prot<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Priv<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Pkg<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Mod<!>()
     AccessLevels.Pub()
     AccessLevels.NoneLevel()
 }
 
 fun testOtherAnnotations() {
-    OtherAnnotations.ReqProt()
-    OtherAnnotations.ReqPriv()
-    OtherAnnotations.AllPriv()
-    OtherAnnotations.Built()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>ReqProt<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>ReqPriv<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>AllPriv<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>Built<!>()
     OtherAnnotations.Built2.builder().build()
     OtherAnnotations.<!INVISIBLE_REFERENCE!>SuperB<!>()
 }
 
 fun testCombined() {
-    Combined.NoPrivAll()
+    Combined.<!INVISIBLE_REFERENCE!>NoPrivAll<!>()
     Combined.NoPrivAll(1)
-    Combined.NoneNoArgsAll()
+    Combined.<!INVISIBLE_REFERENCE!>NoneNoArgsAll<!>()
     Combined.NoneNoArgsAll(1)
-    Combined.DataPriv()
-    Combined.ValuePriv()
+    Combined.<!INVISIBLE_REFERENCE!>DataPriv<!>()
+    Combined.<!INVISIBLE_REFERENCE!>ValuePriv<!>()
 }
 
 fun testShapes() {
-    Shapes.Gen<String>()
-    Outer().Inner()
-    val f: () -> Shapes.Ref = Shapes::Ref
-    TA()
-    mk { Shapes.InLambda() }
+    Shapes.<!INVISIBLE_REFERENCE!>Gen<!><String>()
+    Outer().<!INVISIBLE_REFERENCE!>Inner<!>()
+    val f: () -> Shapes.Ref = Shapes::<!INVISIBLE_REFERENCE!>Ref<!>
+    <!INVISIBLE_REFERENCE!>TA<!>()
+    mk { Shapes.<!INVISIBLE_REFERENCE!>InLambda<!>() }
 }
 
-class Sub : Bases.PrivBase()
-class Sub4 : Bases.PkgBase()
+class Sub : <!INVISIBLE_REFERENCE!>Bases.PrivBase<!>()
+class Sub4 : <!INVISIBLE_REFERENCE!>Bases.PkgBase<!>()
 class Sub2 : Bases.ProtBase() {
-    fun make() = Bases.ProtBase()
+    fun make() = Bases.<!PROTECTED_CONSTRUCTOR_NOT_IN_SUPER_CALL!>ProtBase<!>()
 }
 class Sub3 : Bases.ProtSuper()
 
 fun testAnonymous() {
-    object : Bases.PrivAnon() {}
+    object : <!INVISIBLE_REFERENCE!>Bases.PrivAnon<!>() {}
     object : Bases.ProtAnon() {}
 }
 
