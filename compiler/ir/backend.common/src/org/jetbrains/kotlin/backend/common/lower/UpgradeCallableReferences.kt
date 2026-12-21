@@ -456,7 +456,7 @@ open class UpgradeCallableReferences(
                     .chainedWith(run {
                         val dispatchReceiverParameterClass = referencedFunction.dispatchReceiverParameter?.type?.classOrNull ?: return@run null
                         val dispatchReceiverType = forwardOrder[0].type as? IrSimpleType
-                        AbstractIrTypeSubstitutor.forSuperClass(
+                        IrTypeSubstitutors.forSuperClass(
                             dispatchReceiverParameterClass,
                             if (dispatchReceiverType?.classifier?.isSubtypeOfClass(dispatchReceiverParameterClass) != true) {
                                 dispatchReceiverParameterClass.starProjectedType

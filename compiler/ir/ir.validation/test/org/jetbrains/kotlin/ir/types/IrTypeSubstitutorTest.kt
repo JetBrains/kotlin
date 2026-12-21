@@ -30,11 +30,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 
 /**
- * [AbstractIrTypeSubstitutor.forType] matches the type parameters found by [extractTypeParameters] with the arguments of the type
+ * [IrTypeSubstitutors.forType] matches the type parameters found by [extractTypeParameters] with the arguments of the type
  * by position, and the type does not always have exactly as many arguments.
  *
  * In particular, it has to accept the type that [starProjectedType] builds for a class:
- * `UpgradeCallableReferences.wrapFunction` passes exactly such a type to [AbstractIrTypeSubstitutor.forSuperClass].
+ * `UpgradeCallableReferences.wrapFunction` passes exactly such a type to [IrTypeSubstitutors.forSuperClass].
  * [starProjectedType] takes the number of arguments from [typeConstructorParameters], which stops at an anonymous object
  * and at a property accessor, where [extractTypeParameters] goes on.
  */
@@ -92,9 +92,9 @@ class IrTypeSubstitutorTest {
 
     private fun assertStarProjectedTypeIsAccepted(irClass: IrClass) {
         val starProjectedType = irClass.symbol.starProjectedType
-        assertDoesNotThrow { AbstractIrTypeSubstitutor.forType(starProjectedType) }
+        assertDoesNotThrow { IrTypeSubstitutors.forType(starProjectedType) }
         // The shape of the call in `UpgradeCallableReferences.wrapFunction`.
-        assertDoesNotThrow { AbstractIrTypeSubstitutor.forSuperClass(irClass.symbol, starProjectedType) }
+        assertDoesNotThrow { IrTypeSubstitutors.forSuperClass(irClass.symbol, starProjectedType) }
     }
 
     /**
@@ -176,7 +176,7 @@ class IrTypeSubstitutorTest {
         val local = buildGenericLocalClassInGenericFunction()
         val type = local.irClass.symbol.typeWith(TestIrBuiltins.intType, TestIrBuiltins.stringType)
 
-        val substitutor = AbstractIrTypeSubstitutor.forType(type)
+        val substitutor = IrTypeSubstitutors.forType(type)
 
         assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
         assertEquals(TestIrBuiltins.stringType, substitutor.remapType(local.capturedTypeParameter.defaultType))
@@ -188,7 +188,7 @@ class IrTypeSubstitutorTest {
         val local = buildGenericLocalClassInGenericFunction()
         val type = local.irClass.symbol.typeWith(TestIrBuiltins.intType)
 
-        val substitutor = AbstractIrTypeSubstitutor.forType(type)
+        val substitutor = IrTypeSubstitutors.forType(type)
 
         assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
         assertEquals(local.capturedTypeParameter.defaultType, substitutor.remapType(local.capturedTypeParameter.defaultType))
@@ -203,7 +203,7 @@ class IrTypeSubstitutorTest {
         val local = buildGenericLocalClassInGenericFunction()
         val type = local.irClass.symbol.typeWith(TestIrBuiltins.intType, TestIrBuiltins.stringType, TestIrBuiltins.booleanType)
 
-        val substitutor = assertDoesNotThrow { AbstractIrTypeSubstitutor.forType(type) }
+        val substitutor = assertDoesNotThrow { IrTypeSubstitutors.forType(type) }
 
         assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
     }

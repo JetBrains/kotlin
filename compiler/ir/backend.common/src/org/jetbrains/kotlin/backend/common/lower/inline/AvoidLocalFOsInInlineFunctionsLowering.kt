@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.symbols.IrPropertySymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
-import org.jetbrains.kotlin.ir.types.AbstractIrTypeSubstitutor
+import org.jetbrains.kotlin.ir.types.IrTypeSubstitutors
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.isLocal
@@ -74,7 +74,7 @@ class AvoidLocalFOsInInlineFunctionsLowering(val context: LoweringContext) : Bod
                         val dispatchReceiver = expression.arguments[dispatchParam]
                         val receiverType = dispatchReceiver?.type as? IrSimpleType
                         val newDispatcherType = receiverType
-                            ?.let { AbstractIrTypeSubstitutor.forSuperClass(superClass.symbol, it) }
+                            ?.let { IrTypeSubstitutors.forSuperClass(superClass.symbol, it) }
                             ?.remapType(superClass.defaultType)
                         expression.arguments[dispatchParam] = dispatchReceiver?.implicitCastTo(newDispatcherType)
                     }
