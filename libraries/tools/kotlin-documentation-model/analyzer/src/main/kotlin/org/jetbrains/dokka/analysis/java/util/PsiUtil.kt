@@ -13,7 +13,6 @@ import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.javaInterop.callableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.*
 import org.jetbrains.kotlin.analysis.api.javaInterop.namedClassSymbol
-import org.jetbrains.kotlin.analysis.api.session.analyze
 import org.jetbrains.kotlin.analysis.api.session.canBeAnalysed
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
@@ -41,14 +40,6 @@ internal fun DRI.Companion.from(psi: PsiElement): DRI? {
 }
 
 /**
- * Overload for callers without an ambient [KaSession]:
- * the analysis is performed from [useSite]'s module instead.
- * [useSite] must be an element from a source file (a doc tag, an annotation, etc.).
- */
-internal fun DRI.Companion.from(psi: PsiElement, useSite: PsiElement): DRI? =
-    analyze(useSite) { from(psi) }
-
-/**
  * Returns a [KaSymbol] corresponding to the given [PsiElement].
  *
  * Kotlin light elements (Javadoc references on Kotlin declarations are resolved to those)
@@ -56,7 +47,7 @@ internal fun DRI.Companion.from(psi: PsiElement, useSite: PsiElement): DRI? =
  * are represented by symbols.
  */
 context(_: KaSession)
-private fun PsiElement.toKaSymbol(): KaSymbol? {
+internal fun PsiElement.toKaSymbol(): KaSymbol? {
     ((this as? KtLightElement<*, *>)?.kotlinOrigin as? KtDeclaration)?.let { return it.symbol }
     return when (this) {
         // A JVM file facade (e.g. `example.TestKt`) has no class symbol: its declarations are

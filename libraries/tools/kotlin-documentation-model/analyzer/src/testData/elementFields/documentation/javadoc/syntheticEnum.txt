@@ -44,7 +44,7 @@ fun valueOf(value: String): Test [sample/Test/valueOf/#kotlin.String/companion/P
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalArgumentException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalArgumentException",
     "content": [
       {
         "kind": "html",
