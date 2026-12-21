@@ -106,6 +106,7 @@ class CInteropKlibMetadata2IRTransformer(
                 isValue = kmClass.isValue,
                 isData = kmClass.isData,
                 isFun = kmClass.isFunInterface,
+                isError = kmClass.isRichError,
                 hasEnumEntries = kmClass.hasEnumEntries,
             ).also(declarationTracker::onNewClass)
         }
