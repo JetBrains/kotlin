@@ -53,6 +53,12 @@ val runtimeJar = runtimeJar(embeddableCompiler()) {
     }
 }
 
+dependencies {
+    // Lets tests call the relocated classes of the embeddable jar directly
+    // TODO maybe could be compileOnly?
+    testImplementation(files(runtimeJar))
+}
+
 val sourcesJar = sourcesJar {
     addEmbeddedSources("compilerDocumentation")
 }
