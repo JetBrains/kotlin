@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.psi.KtExpression
 /**
  * The type of compound operation applied to a variable or an array element using the array access convention.
  *
- * The left-hand operand (the variable or array element expression) is represented in the call variants, [KaVariableAccessCall] and
+ * The left-hand operand (the variable or array element expression) is represented in the call variants, [KaCompoundVariableAccessCall] and
  * [KaCompoundArrayAccessCall], which contain the [KaCompoundOperation].
  */
 public sealed interface KaCompoundOperation : KaLifetimeOwner {
@@ -49,7 +49,7 @@ public interface KaCompoundAssignOperation : KaCompoundOperation {
      * The *right-hand* operand of the compound assignment.
      *
      * As for the *left-hand* operand (the variable or array element expression), it is represented in the call variants,
-     * [KaVariableAccessCall] and [KaCompoundArrayAccessCall], which contain the [KaCompoundOperation].
+     * [KaCompoundVariableAccessCall] and [KaCompoundArrayAccessCall], which contain the [KaCompoundOperation].
      */
     public val operand: KtExpression
 

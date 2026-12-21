@@ -361,27 +361,27 @@ public interface KaCompoundAccessCall {
  * fun test() {
  *   var i = 0
  *   i += 1
- *   // variablePartiallyAppliedSymbol: {
+ *   // variableCall: {
  *   //   symbol: `i`
  *   //   dispatchReceiver: null
  *   //   extensionReceiver: null
  *   // }
- *   // accessType: OpAssign {
- *   //   kind: PLUS
+ *   // compoundOperation: KaCompoundAssignOperation {
+ *   //   kind: PLUS_ASSIGN
  *   //   operand: 1
- *   //   operationSymbol: Int.plus()
+ *   //   operationCall: Int.plus()
  *   // }
  *
  *   i++
- *   // variablePartiallyAppliedSymbol: {
+ *   // variableCall: {
  *   //   symbol: `i`
  *   //   dispatchReceiver: null
  *   //   extensionReceiver: null
  *   // }
- *   // accessType: IncDec {
+ *   // compoundOperation: KaCompoundUnaryOperation {
  *   //   kind: INC
  *   //   precedence: POSTFIX
- *   //   operationSymbol: Int.inc()
+ *   //   operationCall: Int.inc()
  *   // }
  * }
  * ```
@@ -424,20 +424,20 @@ public interface KaCompoundVariableAccessCall : KaMultiCall, KaCall, KaCompoundA
  * fun test(m: MutableMap<String, String>) {
  *   m["a"] += "b"
  *   // indexArguments: ["a"]
- *   // getPartiallyAppliedSymbol: {
- *   //   symbol: MutableMap.get()
+ *   // getterCall: {
+ *   //   symbol: Map.get()
  *   //   dispatchReceiver: `m`
  *   //   extensionReceiver: null
  *   // }
- *   // setPartiallyAppliedSymbol: {
+ *   // setterCall: {
  *   //   symbol: MutableMap.set()
- *   //   dispatchReceiver: `m`
- *   //   extensionReceiver: null
+ *   //   dispatchReceiver: null
+ *   //   extensionReceiver: `m`
  *   // }
- *   // accessType: OpAssign {
- *   //   kind: PLUS
+ *   // compoundOperation: KaCompoundAssignOperation {
+ *   //   kind: PLUS_ASSIGN
  *   //   operand: "b"
- *   //   operationSymbol: String?.plus()
+ *   //   operationCall: String?.plus()
  *   // }
  * }
  * ```

@@ -15,8 +15,8 @@ import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
  * A type substitutor which performs a substitution of type parameters inside a type to another type. The substitution can usually be
  * represented as a map from type parameters to their corresponding substitution types.
  *
- * A substitutor can be built using [buildSubstitutor] or retrieved via a
- * [KaCall][org.jetbrains.kotlin.analysis.api.resolution.KaCall].
+ * A substitutor can be built using [buildSubstitutor] or [createSubstitutor], e.g., from the
+ * [type arguments][org.jetbrains.kotlin.analysis.api.resolution.KaSimpleCall.typeArgumentsMapping] of a call.
  *
  * #### Example
  *
