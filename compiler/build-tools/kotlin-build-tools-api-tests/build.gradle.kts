@@ -370,8 +370,11 @@ testing {
         }
 
         named<JvmTestSuite>("testEscapableCharacters") {
-            configurations.named(sources.runtimeClasspathConfigurationName) {
-                testSymlinkTransformation.resolveAgainstSymlinkedArtifacts(this)
+            targets.all {
+                testTask.configure {
+                    val runtimeClasspath = configurations.getByName(sources.runtimeClasspathConfigurationName)
+                    classpath = sources.output + testSymlinkTransformation.symlinkedClasspath(runtimeClasspath)
+                }
             }
         }
 

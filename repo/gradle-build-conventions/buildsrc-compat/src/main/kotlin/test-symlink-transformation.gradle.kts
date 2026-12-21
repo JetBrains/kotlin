@@ -1,10 +1,16 @@
 import java.io.Serializable
 import kotlin.io.path.createSymbolicLinkPointingTo
+import org.gradle.api.artifacts.Configuration
 
 /**
  * This precompiled script plugin defines an artifact transformation that creates a symlink for each artifact.
  *
  * This should be used for testing logic against whitespaces and other escapable characters in classpath.
+ *
+ * Don't set the symlinked attribute on the configuration itself: the IDE import resolves such a configuration,
+ * can't map the transformed project artifacts back to their projects, and falls back to accessing
+ * the configurations of other projects, which breaks it when Gradle Isolated Projects are enabled.
+ * Use [TestSymlinkTransformationExtension.symlinkedClasspath] to get the files of an unmodified configuration instead.
  *
  * Example usage:
  * ```
@@ -18,10 +24,8 @@ import kotlin.io.path.createSymbolicLinkPointingTo
  *     }
  * }
  *
- * configurations {
- *     testRuntimeClasspath {
- *         testSymlinkTransformation.resolveAgainstSymlinkedArtifacts(this)
- *     }
+ * tasks.withType<Test>().configureEach {
+ *     classpath = sourceSets.test.get().output + testSymlinkTransformation.symlinkedClasspath(configurations.testRuntimeClasspath.get())
  * }
  * ```
  */
@@ -76,9 +80,13 @@ abstract class TestSymlinkTransformationExtension {
         nameTransformer.set(transformer)
     }
 
-    fun resolveAgainstSymlinkedArtifacts(configuration: org.gradle.api.artifacts.Configuration) {
-        configuration.getAttributes().attribute(symlinked, true)
-    }
+    /**
+     * Returns the symlinked artifacts of the [configuration] without changing the configuration itself.
+     */
+    fun symlinkedClasspath(configuration: Configuration): FileCollection =
+        configuration.incoming.artifactView {
+            attributes.attribute(symlinked, true)
+        }.files
 
     companion object {
         internal val symlinked = Attribute.of("kotlin.build.test.symlinked", Boolean::class.javaObjectType)
