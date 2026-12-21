@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 import com.intellij.openapi.Disposable
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
+import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.CommonConfigurationKeys
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.FirBinaryDependenciesModuleData
@@ -128,6 +129,29 @@ fun createIsolatedCompilerState(
             hostConfiguration,
         )
     }
+
+/**
+ * The scripting compiler plugin should be already registered in the configuration of the [environmentFactory].
+ */
+internal fun createCompilerState(
+    environmentFactory: JvmCompilerEnvironmentFactory,
+    messageCollector: ScriptDiagnosticsMessageCollector,
+    baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
+    hostConfiguration: ScriptingHostConfiguration,
+): ScriptCompilerState {
+    val ignoredOptionsReportingState = IgnoredOptionsReportingState()
+    val initialConfiguration = environmentFactory.configuration.applyScriptCompilationConfiguration(
+        baseScriptCompilationConfiguration, messageCollector, ignoredOptionsReportingState
+    )
+    return ScriptCompilerState(
+        initialConfiguration,
+        environmentFactory.configuration,
+        environmentFactory.toScriptingCompilerEnvironment(),
+        ignoredOptionsReportingState,
+        messageCollector,
+        hostConfiguration,
+    )
+}
 
 /**
  * The scripting compiler plugin should be already registered in the [environment].
