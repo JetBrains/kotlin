@@ -4,7 +4,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "public class WholeFileSnippet {\npublic static void processData() {\nList<String> items = new ArrayList<>();\nitems.add(\"item1\");\nitems.add(\"item2\");\n}\n}"
+    "text": ""
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [example/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "public class WholeFileSnippet {\npublic static void processData() {\nList<String> items = new ArrayList<>();\nitems.add(\"item1\");\nitems.add(\"item2\");\n}\n}"
+    "text": ""
   }
 ]

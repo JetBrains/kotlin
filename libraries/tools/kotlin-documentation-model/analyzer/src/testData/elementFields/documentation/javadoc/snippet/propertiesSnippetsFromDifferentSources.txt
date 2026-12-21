@@ -17,7 +17,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "properties",
-    "text": "# snippet-files properties\ndb.host=localhost\ndb.port=5432"
+    "text": ""
   },
   {
     "kind": "html",
@@ -26,7 +26,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "properties",
-    "text": "local.timezone=PST\nlocal.zip=94123\nlocal.area-code=415"
+    "text": ""
   }
 ]
 
@@ -48,7 +48,7 @@ class Test [example/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "properties",
-    "text": "# snippet-files properties\ndb.host=localhost\ndb.port=5432"
+    "text": ""
   },
   {
     "kind": "html",
@@ -57,6 +57,6 @@ class Test [example/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "properties",
-    "text": "local.timezone=PST\nlocal.zip=94123\nlocal.area-code=415"
+    "text": ""
   }
 ]

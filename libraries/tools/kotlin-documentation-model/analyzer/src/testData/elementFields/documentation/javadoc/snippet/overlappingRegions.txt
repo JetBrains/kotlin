@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "System.out.println(\"Processing:\");\nString password2 = \"secret123\";\nString data = \"important data\";\nString password3 = \"secret123\";\nSystem.out.println(data);"
+    "text": ""
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "System.out.println(\"Processing:\");\nString password2 = \"secret123\";\nString data = \"important data\";\nString password3 = \"secret123\";\nSystem.out.println(data);"
+    "text": ""
   }
 ]

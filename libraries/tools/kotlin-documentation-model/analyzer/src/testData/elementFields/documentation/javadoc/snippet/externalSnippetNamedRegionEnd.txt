@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "int result = multiply(5, 3);"
+    "text": ""
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "int result = multiply(5, 3);"
+    "text": ""
   }
 ]

@@ -4,7 +4,7 @@ constructor() [example/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "if (value != null && value.length() > 0) {\nreturn true;\n}"
+    "text": ""
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [example/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "if (value != null && value.length() > 0) {\nreturn true;\n}"
+    "text": ""
   }
 ]

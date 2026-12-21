@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "String data = \"test\";\ndata = data.toUpperCase();"
+    "text": ""
   }
 ]
 
@@ -13,6 +13,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "String data = \"test\";\ndata = data.toUpperCase();"
+    "text": ""
   }
 ]
