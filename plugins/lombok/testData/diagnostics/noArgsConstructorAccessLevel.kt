@@ -1,0 +1,204 @@
+// RUN_PIPELINE_TILL: FRONTEND
+// ISSUE: KT-92963
+
+// FILE: JavaDefs.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+public class JavaDefs {
+    @NoArgsConstructor(access = AccessLevel.PROTECTED)
+    public static class ProtectedCtorTarget {
+        public String stamp = "base-stamp";
+    }
+
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    public static class PrivateCtorTarget {
+        public int v;
+    }
+}
+
+// FILE: AccessLevels.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+public class AccessLevels {
+    @NoArgsConstructor(access = AccessLevel.PROTECTED) public static class Prot {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class Priv {}
+    @NoArgsConstructor(access = AccessLevel.PACKAGE) public static class Pkg {}
+    @NoArgsConstructor(access = AccessLevel.MODULE) public static class Mod {}
+    @NoArgsConstructor(access = AccessLevel.PUBLIC) public static class Pub {}
+    @NoArgsConstructor(access = AccessLevel.NONE) public static class NoneLevel {}
+}
+
+// FILE: OtherAnnotations.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.RequiredArgsConstructor;
+
+public class OtherAnnotations {
+    @RequiredArgsConstructor(access = AccessLevel.PROTECTED) public static class ReqProt {}
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE) public static class ReqPriv { public int x; }
+    @AllArgsConstructor(access = AccessLevel.PRIVATE) public static class AllPriv {}
+    // Lombok generates a package-private `Built()`
+    @Builder public static class Built {}
+    @Builder public static class Built2 {}
+}
+
+// FILE: Combined.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.Value;
+
+public class Combined {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) @AllArgsConstructor public static class NoPrivAll { public int x; }
+    @Data @NoArgsConstructor(access = AccessLevel.PRIVATE, force = true) public static class DataPriv { private final int x; }
+    @Value @NoArgsConstructor(access = AccessLevel.PRIVATE, force = true) public static class ValuePriv { int x; }
+}
+
+// FILE: Shapes.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+public class Shapes {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class Gen<T> {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class Ref {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class Aliased {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class InLambda {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class SamePkgPriv {}
+    @NoArgsConstructor(access = AccessLevel.PROTECTED) public static class ProtSamePkg {}
+}
+
+// FILE: Outer.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+public class Outer {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public class Inner {}
+}
+
+// FILE: Bases.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+public class Bases {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class PrivBase {}
+    @NoArgsConstructor(access = AccessLevel.PACKAGE) public static class PkgBase {}
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class PrivAnon {}
+    @NoArgsConstructor(access = AccessLevel.PROTECTED) public static class ProtBase {}
+    @NoArgsConstructor(access = AccessLevel.PROTECTED) public static class ProtSuper {}
+    @NoArgsConstructor(access = AccessLevel.PROTECTED) public static class ProtAnon {}
+}
+
+// FILE: Boundaries.java
+package p;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+
+public class Boundaries {
+    @NoArgsConstructor(access = AccessLevel.PRIVATE) public static class WithArg { public WithArg(int x) {} }
+    @RequiredArgsConstructor(access = AccessLevel.PROTECTED) public static class ReqField { private final String s; }
+    @AllArgsConstructor(access = AccessLevel.PRIVATE) public static class AllPrivField { private int x; }
+    @NoArgsConstructor(access = AccessLevel.PRIVATE, staticName = "of") public static class StaticOf {}
+    @Data(staticConstructor = "of") public static class DataOf {}
+    @Builder public static class BuiltField { private int x; }
+}
+
+// FILE: samePackage.kt
+package p
+
+fun testSamePackage() {
+    Shapes.SamePkgPriv()
+    Shapes.ProtSamePkg()
+}
+
+// FILE: test.kt
+package other
+
+import p.*
+
+typealias TA = Shapes.Aliased
+
+inline fun <reified T> mk(f: () -> T) = f()
+
+fun testIssue() {
+    val nonSubclass: JavaDefs.ProtectedCtorTarget = JavaDefs.ProtectedCtorTarget()
+    val external: JavaDefs.PrivateCtorTarget = JavaDefs.PrivateCtorTarget()
+}
+
+fun testAccessLevels() {
+    AccessLevels.Prot()
+    AccessLevels.Priv()
+    AccessLevels.Pkg()
+    AccessLevels.Mod()
+    AccessLevels.Pub()
+    AccessLevels.NoneLevel()
+}
+
+fun testOtherAnnotations() {
+    OtherAnnotations.ReqProt()
+    OtherAnnotations.ReqPriv()
+    OtherAnnotations.AllPriv()
+    OtherAnnotations.Built()
+    OtherAnnotations.Built2.builder().build()
+}
+
+fun testCombined() {
+    Combined.NoPrivAll()
+    Combined.NoPrivAll(1)
+    Combined.DataPriv()
+    Combined.ValuePriv()
+}
+
+fun testShapes() {
+    Shapes.Gen<String>()
+    Outer().Inner()
+    val f: () -> Shapes.Ref = Shapes::Ref
+    TA()
+    mk { Shapes.InLambda() }
+}
+
+class Sub : Bases.PrivBase()
+class Sub4 : Bases.PkgBase()
+class Sub2 : Bases.ProtBase() {
+    fun make() = Bases.ProtBase()
+}
+class Sub3 : Bases.ProtSuper()
+
+fun testAnonymous() {
+    object : Bases.PrivAnon() {}
+    object : Bases.ProtAnon() {}
+}
+
+fun testBoundaries() {
+    Boundaries.WithArg()
+    Boundaries.ReqField("x")
+    Boundaries.AllPrivField(1)
+    Boundaries.StaticOf()
+    Boundaries.StaticOf.of()
+    Boundaries.DataOf()
+    Boundaries.BuiltField(1)
+    Boundaries.ReqField()
+    Boundaries.AllPrivField()
+}
