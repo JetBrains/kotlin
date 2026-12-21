@@ -16,7 +16,7 @@ import org.jetbrains.kotlin.analysis.api.symbols.KaVariableSymbol
 import org.jetbrains.kotlin.analysis.api.types.KaType
 
 internal class KaFirSimpleVariableAccessCall(
-    private val backingPartiallyAppliedSymbol: KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+    private val backingPartiallyAppliedSymbol: KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
     private val backingTypeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,
     private val backingKind: KaVariableAccessCall.Kind,
     private val backingIsContextSensitive: Boolean,

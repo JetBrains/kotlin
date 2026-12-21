@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.psi.KtExpression
 
 internal class KaFirDelegatedConstructorCall(
-    private val backingPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
+    private val backingPartiallyAppliedSymbol: KaFirPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
     private val backingKind: KaDelegatedConstructorCall.Kind,
     private val backingArgumentMapping: Map<KtExpression, KaVariableSignature<KaParameterSymbol>>,
     private val backingTypeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,

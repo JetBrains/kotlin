@@ -414,7 +414,7 @@ private fun buildKaCall(
     var isImplicitInvoke = false
 
     fun buildFunctionCall(
-        partiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
+        partiallyAppliedSymbol: KaFirPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
         argumentMapping: Map<KtExpression, KaVariableSignature<KaParameterSymbol>>,
         typeArgumentsMapping: Map<KaTypeParameterSymbol, KaType>,
     ): KaFunctionCall<*> = if (isImplicitInvoke) {
@@ -428,7 +428,7 @@ private fun buildKaCall(
 
         @Suppress("UNCHECKED_CAST")
         KaFirImplicitInvokeCall(
-            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>,
+            backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>,
             backingArgumentMapping = argumentMapping,
             backingTypeArgumentsMapping = typeArgumentsMapping,
         )
@@ -446,7 +446,7 @@ private fun buildKaCall(
         extensionReceiver: FirExpression?,
         explicitReceiverKind: ExplicitReceiverKind,
         contextArguments: List<FirExpression>,
-    ): KaPartiallyAppliedSymbol<KaCallableSymbol, KaCallableSignature<KaCallableSymbol>> {
+    ): KaFirPartiallyAppliedSymbol<KaCallableSymbol, KaCallableSignature<KaCallableSymbol>> {
         isImplicitInvoke = true
 
         // For implicit invoke, the explicit receiver is always set in FIR and this receiver is the variable or property that has
@@ -621,7 +621,7 @@ private fun buildKaCall(
             if (partiallyAppliedSymbol.symbol !is KaConstructorSymbol) return null
             @Suppress("UNCHECKED_CAST") // safe because of the above check on targetKtSymbol
             KaFirAnnotationCall(
-                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
+                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
                 backingArgumentMapping = fir.createArgumentMapping(signatureOfCallee = partiallyAppliedSymbol.signature as KaFunctionSignature<*>),
             )
         }
@@ -630,7 +630,7 @@ private fun buildKaCall(
             if (partiallyAppliedSymbol.symbol !is KaConstructorSymbol) return null
             @Suppress("UNCHECKED_CAST") // safe because of the above check on targetKtSymbol
             KaFirDelegatedConstructorCall(
-                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
+                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaConstructorSymbol>,
                 backingKind = if (fir.isThis) KaDelegatedConstructorCall.Kind.THIS_CALL else KaDelegatedConstructorCall.Kind.SUPER_CALL,
                 backingArgumentMapping = fir.createArgumentMapping(signatureOfCallee = partiallyAppliedSymbol.signature as KaFunctionSignature<*>),
                 backingTypeArgumentsMapping = typeArgumentsMapping,
@@ -642,7 +642,7 @@ private fun buildKaCall(
             val rhs = fir.rValue.psi as? KtExpression
             @Suppress("UNCHECKED_CAST") // safe because of the above check on targetKtSymbol
             KaFirSimpleVariableAccessCall(
-                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+                backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
                 backingTypeArgumentsMapping = typeArgumentsMapping,
                 backingKind = KaFirVariableWriteAccess(value = rhs),
                 backingIsContextSensitive = calleeReference?.isContextSensitive == true,
@@ -663,7 +663,7 @@ private fun buildKaCall(
             is KaVariableSymbol -> {
                 @Suppress("UNCHECKED_CAST") // safe because of the above check on targetKtSymbol
                 KaFirSimpleVariableAccessCall(
-                    backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedVariableSymbol<KaVariableSymbol>,
+                    backingPartiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedVariableSymbol<KaVariableSymbol>,
                     backingTypeArgumentsMapping = typeArgumentsMapping,
                     backingKind = KaFirVariableReadAccess,
                     backingIsContextSensitive = calleeReference?.isContextSensitive == true,
@@ -682,7 +682,7 @@ private fun buildKaCall(
 
                 @Suppress("UNCHECKED_CAST") // safe because of the above check on targetKtSymbol
                 buildFunctionCall(
-                    partiallyAppliedSymbol = partiallyAppliedSymbol as KaPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
+                    partiallyAppliedSymbol = partiallyAppliedSymbol as KaFirPartiallyAppliedFunctionSymbol<KaFunctionSymbol>,
                     argumentMapping = argumentMappingWithoutExtensionReceiverAndContextArguments
                         ?.createArgumentMapping(partiallyAppliedSymbol.signature)
                         .orEmpty(),
