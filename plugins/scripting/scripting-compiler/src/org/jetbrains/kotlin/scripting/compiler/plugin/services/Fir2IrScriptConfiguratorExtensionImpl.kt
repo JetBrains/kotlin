@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirScriptSymbol
 import org.jetbrains.kotlin.ir.declarations.IrScript
 import org.jetbrains.kotlin.ir.symbols.IrScriptSymbol
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import org.jetbrains.kotlin.scripting.compiler.plugin.fir.scriptCompilationConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.irLowerings.scriptCompilationConfiguration
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
@@ -37,7 +38,7 @@ class Fir2IrScriptConfiguratorExtensionImpl(
         val importedScripts = compilationConfiguration[ScriptCompilationConfiguration.resolvedImportScripts]
         if (importedScripts?.isNotEmpty() == true) {
             val importedScriptSymbols = importedScripts.mapNotNull {
-                session.firProvider.getFirScriptByFilePath(it.locationId!!)  // TODO: all !! should be converted to diagnostics
+                session.firProvider.getFirScriptByFilePath(it.uniqueLocationId())
             }
 
             this.importedScripts = importedScriptSymbols.map { getIrScriptByFirSymbol(it)!! }.takeIf { it.isNotEmpty() }
