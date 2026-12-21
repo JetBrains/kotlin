@@ -688,8 +688,154 @@ class CacheBatchTest : AbstractNativeSimpleTest() {
         assertTrue(rebuiltCaches.readText().isBlank())
     }
 
-    private fun String.batchLibraries(): Set<String>? =
-        lines().singleOrNull { "CACHING BATCH:" in it }?.substringAfter("CACHING BATCH:")?.split(",")?.map { it.trim() }?.toSet()
+    @Test
+    fun externalMonolithicBatchBuildsAndReusesCaches() {
+        assumeTrue(HostManager.host.family == Family.OSX || HostManager.host.family == Family.LINUX)
+        assumeFalse(testRunSettings.get<ForcedNoopTestRunner>().value)
+
+        val autoCacheDir = buildDir.resolve("auto-cache").apply { mkdirs() }
+        val externalDir = buildDir.resolve("external").apply { mkdirs() }
+        val extA = externalDir.resolve("extA.klib")
+        val extB = externalDir.resolve("extB.klib")
+        val extC = externalDir.resolve("extC.klib")
+        val main = buildDir.resolve("main.klib")
+        val executable = buildDir.resolve("main.kexe")
+
+        val extASource = buildDir.resolve("extA.kt").apply { writeText("inline fun aVal() = 1") }
+        compileKlib(extASource.path, "-o", extA.path)
+        val extBSource = buildDir.resolve("extB.kt").apply { writeText("fun bVal() = aVal() + 2") }
+        compileKlib(extBSource.path, "-l", extA.path, "-o", extB.path)
+        val extCSource = buildDir.resolve("extC.kt").apply { writeText("fun cVal() = bVal() + 3") }
+        compileKlib(extCSource.path, "-l", extA.path, "-l", extB.path, "-o", extC.path)
+        val mainSource = buildDir.resolve("main.kt").apply { writeText("fun main() { println(cVal()) }") }
+        compileKlib(mainSource.path, "-l", extA.path, "-l", extB.path, "-l", extC.path, "-o", main.path)
+
+        fun link(): String = compile(
+            "-g", "-verbose",
+            "-Xbinary=monolithicCacheBatchBudget=16",
+            "-Xauto-cache-from=${externalDir.path}", "-Xauto-cache-dir=${autoCacheDir.path}",
+            "-Xinclude=${main.path}", "-l", extA.path, "-l", extB.path, "-l", extC.path, "-o", executable.path,
+        )
+
+        val firstBuild = link()
+        assertEquals(setOf("extA", "extB", "extC"), firstBuild.batchLibraries()) { firstBuild }
+        verifyOutput(executable, "6")
+
+        val secondBuild = link()
+        assertFalse("CACHING" in secondBuild) { secondBuild }
+        verifyOutput(executable, "6")
+    }
+
+    @Test
+    fun externalMonolithicBatchRespectsBudget() {
+        assumeTrue(HostManager.host.family == Family.OSX || HostManager.host.family == Family.LINUX)
+        assumeFalse(testRunSettings.get<ForcedNoopTestRunner>().value)
+
+        val externalDir = buildDir.resolve("external").apply { mkdirs() }
+        val extA = externalDir.resolve("extA.klib")
+        val extB = externalDir.resolve("extB.klib")
+        val extC = externalDir.resolve("extC.klib")
+        val extD = externalDir.resolve("extD.klib")
+        val extE = externalDir.resolve("extE.klib")
+        val main = buildDir.resolve("main.klib")
+        val executable = buildDir.resolve("main.kexe")
+
+        val extASource = buildDir.resolve("extA.kt").apply { writeText("fun aVal() = 1") }
+        compileKlib(extASource.path, "-o", extA.path)
+        val extBSource = buildDir.resolve("extB.kt").apply { writeText("fun bVal() = aVal() + 2") }
+        compileKlib(extBSource.path, "-l", extA.path, "-o", extB.path)
+        val extCSource = buildDir.resolve("extC.kt").apply { writeText("fun cVal() = bVal() + 3") }
+        compileKlib(extCSource.path, "-l", extA.path, "-l", extB.path, "-o", extC.path)
+        val extDSource = buildDir.resolve("extD.kt").apply { writeText("fun dVal() = cVal() + 4") }
+        compileKlib(extDSource.path, "-l", extA.path, "-l", extB.path, "-l", extC.path, "-o", extD.path)
+        val extESource = buildDir.resolve("extE.kt").apply { writeText("fun eVal() = dVal() + 5") }
+        compileKlib(extESource.path, "-l", extA.path, "-l", extB.path, "-l", extC.path, "-l", extD.path, "-o", extE.path)
+        val mainSource = buildDir.resolve("main.kt").apply { writeText("fun main() { println(eVal()) }") }
+        compileKlib(
+            mainSource.path,
+            "-l", extA.path, "-l", extB.path, "-l", extC.path, "-l", extD.path, "-l", extE.path,
+            "-o", main.path,
+        )
+
+        fun link(autoCacheDir: File, budget: Int): String = compile(
+            "-g", "-verbose",
+            "-Xbinary=monolithicCacheBatchBudget=$budget",
+            "-Xauto-cache-from=${externalDir.path}", "-Xauto-cache-dir=${autoCacheDir.path}",
+            "-Xinclude=${main.path}",
+            "-l", extA.path, "-l", extB.path, "-l", extC.path, "-l", extD.path, "-l", extE.path,
+            "-o", executable.path,
+        )
+
+        val splitAutoCacheDir = buildDir.resolve("auto-cache-split").apply { mkdirs() }
+
+        // Budget = 2 splits [extA, extB, extC, extD, extE] into batches [extA, extB], [extC, extD], and solo extE.
+        val splitOutput = link(splitAutoCacheDir, 2)
+        assertEquals(
+            listOf(setOf("extA", "extB"), setOf("extC", "extD")),
+            splitOutput.allBatchLibraries(),
+        ) { splitOutput }
+        assertTrue(splitOutput.lines().any { "CACHING " in it && it.trimEnd().endsWith(extE.name) }) {
+            "Expected solo cache build for ${extE.name}:\n$splitOutput"
+        }
+        verifyOutput(executable, "15")
+
+        // Budget = 0 disables monolithic batching completely: every external library is cached individually.
+        val disabledAutoCacheDir = buildDir.resolve("auto-cache-disabled").apply { mkdirs() }
+        val disabledOutput = link(disabledAutoCacheDir, 0)
+        assertEquals(emptyList<Set<String>>(), disabledOutput.allBatchLibraries()) { disabledOutput }
+        for (lib in listOf(extA, extB, extC, extD, extE)) {
+            assertTrue(disabledOutput.lines().any { "CACHING " in it && it.trimEnd().endsWith(lib.name) }) {
+                "Expected solo cache build for ${lib.name}:\n$disabledOutput"
+            }
+        }
+        verifyOutput(executable, "15")
+    }
+
+    @Test
+    fun externalMonolithicBatchSplitsConflictingSignatures() {
+        assumeTrue(HostManager.host.family == Family.OSX || HostManager.host.family == Family.LINUX)
+        assumeFalse(testRunSettings.get<ForcedNoopTestRunner>().value)
+
+        val autoCacheDir = buildDir.resolve("auto-cache").apply { mkdirs() }
+        val externalDir = buildDir.resolve("external").apply { mkdirs() }
+        val shared = externalDir.resolve("shared.klib")
+        val extA = externalDir.resolve("extA.klib")
+        val extB = externalDir.resolve("extB.klib")
+        val main = buildDir.resolve("main.klib")
+        val executable = buildDir.resolve("main.kexe")
+
+        val sharedSource = buildDir.resolve("shared.kt").apply { writeText("package app\nclass Data(val n: Int)") }
+        compileKlib(sharedSource.path, "-o", shared.path)
+        val extASource = buildDir.resolve("extA.kt").apply {
+            writeText("package app\n\ninternal fun Data.tagged() = n + 1\n\nfun aValue(d: Data) = d.tagged()")
+        }
+        compileKlib(extASource.path, "-l", shared.path, "-o", extA.path)
+        val extBSource = buildDir.resolve("extB.kt").apply {
+            writeText("package app\n\ninternal fun Data.tagged() = n + 1\n\nfun bValue(d: Data) = d.tagged()")
+        }
+        compileKlib(extBSource.path, "-l", shared.path, "-o", extB.path)
+        val mainSource = buildDir.resolve("main.kt").apply {
+            writeText("import app.*\n\nfun main() { println(aValue(Data(1)) + bValue(Data(2))) }")
+        }
+        compileKlib(mainSource.path, "-l", shared.path, "-l", extA.path, "-l", extB.path, "-o", main.path)
+
+        val output = compile(
+            "-g", "-verbose",
+            "-Xbinary=monolithicCacheBatchBudget=16",
+            "-Xauto-cache-from=${externalDir.path}", "-Xauto-cache-dir=${autoCacheDir.path}",
+            "-Xinclude=${main.path}", "-l", shared.path, "-l", extA.path, "-l", extB.path, "-o", executable.path,
+        )
+        assertTrue("SPLITTING BATCH:" in output) { output }
+        assertEquals(listOf(setOf("shared", "extA")), output.allBatchLibraries()) { output }
+        assertTrue(output.lines().any { "CACHING " in it && it.trimEnd().endsWith(extB.name) }) { output }
+        verifyOutput(executable, "5")
+    }
+
+    private fun String.batchLibraries(): Set<String>? = allBatchLibraries().singleOrNull()
+
+    private fun String.allBatchLibraries(): List<Set<String>> =
+        lines().filter { "CACHING BATCH:" in it }
+            .map { it.substringAfter("CACHING BATCH:").split(",").map { name -> name.trim() }.toSet() }
 
     private fun File.readRebuiltCaches(cacheDir: File? = null): List<String> =
         readLines().filter { it.isNotBlank() }.map { if (cacheDir != null) it.removePrefix(cacheDir.path) else it }.sorted()
