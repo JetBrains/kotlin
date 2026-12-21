@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.dependencies
 
-import com.intellij.openapi.vfs.originalFile
 import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.utils.topologicalSort
@@ -42,7 +41,7 @@ fun collectScriptsCompilationDependenciesRecursively(
     val collectedSources = ArrayList<SourceCode>()
     val collectedSourceDependencies = ArrayList<ScriptsCompilationDependencies.SourceDependencies>()
     var remainingSources = initialSources
-    val knownSourcePaths = initialSources.mapNotNullTo(HashSet()) { it.locationId }
+    val knownSourcePaths = initialSources.mapTo(HashSet()) { it.uniqueLocationId() }
     var hasErrors = false
     val diagnostics = ArrayList<ScriptDiagnostic>()
     while (true) {
@@ -68,11 +67,11 @@ fun collectScriptsCompilationDependenciesRecursively(
                             )
                         )
 
-                        val newSources = sourceDependencies.filterNot { knownSourcePaths.contains(it.uniqueLocationId()) }
-                        for (newSource in newSources) {
-                            collectedSources.add(newSource)
-                            newRemainingSources.add(newSource)
-                            knownSourcePaths.add(newSource.uniqueLocationId())
+                        for (newSource in sourceDependencies) {
+                            if (knownSourcePaths.add(newSource.uniqueLocationId())) {
+                                collectedSources.add(newSource)
+                                newRemainingSources.add(newSource)
+                            }
                         }
                     }
                 }
@@ -111,10 +110,14 @@ fun collectScriptsCompilationDependenciesRecursively(
     }
 }
 
+/**
+ * The imported scripts are found in the FIR provider by this id, so it matches the path of the script's source file for the resolved
+ * imports (see `withResolvedImportScripts`).
+ */
 internal fun SourceCode.uniqueLocationId(): String =
     when (this) {
         is FileScriptSource -> file.normalize().absolutePath.toSystemIndependentScriptPath()
-        is VirtualFileScriptSource -> (virtualFile.originalFile() ?: virtualFile).path.toSystemIndependentScriptPath()
+        is VirtualFileScriptSource -> virtualFile.path.toSystemIndependentScriptPath()
         else -> locationId.takeUnless { isIdentifiedByContent }
             ?: "\$${MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHexString()}"
     }

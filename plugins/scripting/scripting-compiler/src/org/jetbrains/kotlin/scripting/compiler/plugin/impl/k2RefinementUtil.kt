@@ -111,11 +111,12 @@ internal fun ScriptCompilationConfiguration.refineAllWithFirAnnotationSession(
     }
 }
 
-private fun ScriptCompilationConfiguration.withResolvedImportScripts(
+internal fun ScriptCompilationConfiguration.withResolvedImportScripts(
     script: SourceCode,
 ): ResultWithDiagnostics<ScriptCompilationConfiguration> {
     val resolvedScripts = this[ScriptCompilationConfiguration.importScripts]?.map { imported ->
-        if (imported is FileBasedScriptSource && !imported.file.exists())
+        // other file-based sources (virtual files, PSI) are supplied by the host and may have no copy on the local disk
+        if (imported is FileScriptSource && !imported.file.exists())
             return makeFailureResult("Imported source file not found: ${imported.file}".asErrorDiagnostics(path = script.locationId))
         when (imported) {
             is FileScriptSource -> {

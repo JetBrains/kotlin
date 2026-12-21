@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.load.java.JvmAnnotationNames
 import org.jetbrains.kotlin.script.loadScriptingPlugin
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptJvmK2CompilerWithEnvironmentFactory
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.reporter
+import org.jetbrains.kotlin.scripting.compiler.test.TestScriptWithRequire
+import org.jetbrains.kotlin.scripting.compiler.test.TestScriptWithRequireConfiguration
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
 import org.jetbrains.kotlin.scripting.test.FIB_SCRIPT_OUTPUT_TAIL
 import org.jetbrains.kotlin.scripting.test.NUM_4_LINE
@@ -28,6 +30,8 @@ import org.jetbrains.kotlin.scripting.test.captureOut
 import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionProvider
+import org.jetbrains.kotlin.scripting.resolve.ScriptLightVirtualFile
+import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.TestJdkKind
@@ -37,7 +41,10 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.URLClassLoader
 import kotlin.script.experimental.api.*
+import kotlin.script.experimental.host.ScriptingHostConfiguration
+import kotlin.script.experimental.host.StringScriptSource
 import kotlin.script.experimental.host.toScriptSource
+import kotlin.script.experimental.jvm.BasicJvmScriptEvaluator
 import kotlin.script.experimental.jvm.baseClassLoader
 import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 import kotlin.script.experimental.jvm.jvm
@@ -126,6 +133,111 @@ class ScriptTest {
         )
     }
 
+    @Test
+    fun testImportedScriptRefinementErrorIsReported(@TempDir tmpDir: File) {
+        tmpDir.resolve("main.req1.kts").writeText("@file:Import(\"imported.req1.kts\")\n")
+        tmpDir.resolve("imported.req1.kts").writeText("@file:Import(\"nonexistent.req1.kts\")\n")
+
+        when (val result = compileScriptWithDefinition(tmpDir.resolve("main.req1.kts"))) {
+            is ResultWithDiagnostics.Success ->
+                fail("main.req1.kts with a missing import in an imported script was expected to fail, but succeeded")
+
+            is ResultWithDiagnostics.Failure -> {
+                val messages = result.reports.joinToString("\n") { it.message }
+                val errorReports = result.reports.filter { it.message.contains("Imported source file not found") }
+                assertEquals(1, errorReports.size, "expected exactly one \"Imported source file not found\" report, got:\n$messages")
+                val errorReport = errorReports.single()
+                assertEquals(ScriptDiagnostic.Severity.ERROR, errorReport.severity)
+                assertEquals(
+                    tmpDir.resolve("imported.req1.kts").canonicalPath,
+                    errorReport.sourcePath?.let { File(it).canonicalPath }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun testImportedScriptsOfAllSourceKinds(@TempDir tmpDir: File) {
+        tmpDir.resolve("leaf.req1.kts").writeText("val leaf = \"leaf\"\n")
+        tmpDir.resolve("middle.req1.kts").writeText("@file:Import(\"leaf.req1.kts\")\nval middle = \"middle-\" + leaf\n")
+        tmpDir.resolve("main.req1.kts").writeText(
+            "@file:Import(\"middle.req1.kts\", \"middle.req1.kts\")\n\"\$middle,\$fromText,\$fromNullId,\$fromVirtual\"\n"
+        )
+        val textImport = StringScriptSource("val fromText = \"text\"\n", "text.req1.kts", "memory:/text.req1.kts")
+        val nullIdImport = object : SourceCode {
+            override val text = "val fromNullId = \"nullId\"\n"
+            override val name = "nullId.req1.kts"
+            override val locationId: String? = null
+        }
+        val definition = ScriptDefinition.FromConfigurations(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            ScriptCompilationConfiguration(TestScriptWithRequireConfiguration) {
+                refineConfiguration {
+                    beforeCompiling { context ->
+                        if (context.script.name != "main.req1.kts") return@beforeCompiling context.compilationConfiguration.asSuccess()
+                        // a virtual file without a copy on the disk, as IntelliJ supplies
+                        val virtualImport = VirtualFileScriptSource(
+                            ScriptLightVirtualFile("virtual.req1.kts", "/no-such-dir/virtual.req1.kts", "val fromVirtual = \"virtual\"\n")
+                        )
+                        context.compilationConfiguration.with {
+                            importScripts.append(textImport, nullIdImport, virtualImport)
+                        }.asSuccess()
+                    }
+                }
+            },
+            null
+        )
+
+        val compiledScript = compileScriptWithDefinition(tmpDir.resolve("main.req1.kts"), definition).valueOrThrow()
+        val evaluationResult = runBlocking { BasicJvmScriptEvaluator()(compiledScript, ScriptEvaluationConfiguration()) }.valueOrThrow()
+        assertEquals("middle-leaf,text,nullId,virtual", (evaluationResult.returnValue as ResultValue.Value).value)
+    }
+
+    @Test
+    fun testImportedLightVirtualFileWithOriginalFile(@TempDir tmpDir: File) {
+        tmpDir.resolve("main.req1.kts").writeText("fromLight\n")
+        val result = compileAndEvaluateWithImports(tmpDir.resolve("main.req1.kts")) {
+            val lightFile = ScriptLightVirtualFile("light.req1.kts", "/mem/light.req1.kts", "val fromLight = 1\n")
+            lightFile.originalFile = ScriptLightVirtualFile("orig.req1.kts", "/mem/orig.req1.kts", "val fromOrig = 2\n")
+            listOf(VirtualFileScriptSource(lightFile))
+        }
+        assertEquals(1, result.valueOrThrow())
+    }
+
+    @Test
+    fun testUnnamedStringImportsWithCollidingHashCodes(@TempDir tmpDir: File) {
+        val firstText = "val xAa = 1\n"
+        val secondText = "val xBB = 1\n"
+        assertEquals(firstText.hashCode(), secondText.hashCode())
+        tmpDir.resolve("main.req1.kts").writeText("xAa + xBB\n")
+        val result = compileAndEvaluateWithImports(tmpDir.resolve("main.req1.kts")) {
+            listOf(firstText.toScriptSource(), secondText.toScriptSource())
+        }
+        assertEquals(2, result.valueOrThrow())
+    }
+
+    private fun compileAndEvaluateWithImports(script: File, imports: () -> List<SourceCode>): ResultWithDiagnostics<Any?> {
+        val definition = ScriptDefinition.FromConfigurations(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            ScriptCompilationConfiguration(TestScriptWithRequireConfiguration) {
+                refineConfiguration {
+                    beforeCompiling { context ->
+                        if (context.script.name != script.name) return@beforeCompiling context.compilationConfiguration.asSuccess()
+                        context.compilationConfiguration.with {
+                            importScripts.append(imports())
+                        }.asSuccess()
+                    }
+                }
+            },
+            null
+        )
+        return compileScriptWithDefinition(script, definition).onSuccess { compiledScript ->
+            runBlocking { BasicJvmScriptEvaluator()(compiledScript, ScriptEvaluationConfiguration()) }
+        }.onSuccess { evaluationResult ->
+            (evaluationResult.returnValue as ResultValue.Value).value.asSuccess()
+        }
+    }
+
     private val defaultDefinition = ScriptDefinition.getDefault(defaultJvmScriptingHostConfiguration)
 
     // the script classes see only the script's own dependencies, not the test's class loader
@@ -174,6 +286,20 @@ class ScriptTest {
     private fun scriptClass(compiledScript: CompiledScript): Class<*> = runBlocking {
         compiledScript.getClass(isolatedEvaluationConfiguration).valueOrThrow().java
     }
+
+    private fun compileScriptWithDefinition(
+        scriptFile: File,
+        definition: ScriptDefinition = ScriptDefinition.FromTemplate(
+            ScriptingHostConfiguration(defaultJvmScriptingHostConfiguration),
+            TestScriptWithRequire::class,
+            ScriptDefinition::class
+        ),
+    ): ResultWithDiagnostics<CompiledScript> =
+        compileWithCliConfiguration(
+            scriptFile.toScriptSource(),
+            definition,
+            PrintingMessageCollector(System.err, MessageRenderer.PLAIN_FULL_PATHS, false)
+        )
 
     /**
      * Compiles the [script] as the CLI does: the [definition] and the scripting plugin are registered in a compiler configuration with
