@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.lombok.generators
 
 import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.Visibility
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.descriptors.java.JavaVisibilities
 import org.jetbrains.kotlin.fir.FirSession
@@ -103,28 +104,29 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
     ): FirCallableDeclarationStatus {
         if (containingClass !is FirClassSymbol || status.visibility == Visibilities.Private) return status
 
-        val isHidden = if (constructor is FirJavaConstructor) {
+        val visibility = if (constructor is FirJavaConstructor) {
             when {
                 // Only hide synthetic constructors (default no-args from Java analysis), not user-declared ones:
                 // Lombok never hides explicit constructors.
-                constructor.source?.kind !is KtFakeSourceElementKind.ImplicitConstructor -> false
-                session.lombokService.getUtilityClass(containingClass) != null -> true
-                containingClass.hasConstructorHiddenByStaticFactory(constructor) -> true
-                constructor.valueParameters.isEmpty() -> containingClass.hasDefaultConstructorHiddenByConstructorWithArgs()
-                else -> false
+                constructor.source?.kind !is KtFakeSourceElementKind.ImplicitConstructor -> null
+                session.lombokService.getUtilityClass(containingClass) != null -> Visibilities.Private
+                containingClass.hasConstructorHiddenByStaticFactory(constructor) -> Visibilities.Private
+                constructor.valueParameters.isEmpty() -> {
+                    containingClass.plainNoArgsConstructorVisibility()
+                        ?: if (containingClass.hasDefaultConstructorHiddenByConstructorWithArgs()) Visibilities.Private else null
+                }
+                else -> null
             }
-        } else {
+        } else if (constructor.isPrimary && requiredArgsConstructorPart.generatesStaticFactory(containingClass)) {
             // The static factory of a Kotlin class delegates to its primary constructor, which it then stands in for,
             // as the constructor generated for a Java class does. Only once it is actually generated, though, or the
             // class could not be constructed at all.
-            constructor.isPrimary && requiredArgsConstructorPart.generatesStaticFactory(containingClass)
+            Visibilities.Private
+        } else {
+            null
         }
 
-        return if (isHidden) {
-            status.copy(visibility = Visibilities.Private)
-        } else {
-            status
-        }
+        return visibility?.let { status.copy(visibility = it) } ?: status
     }
 
     private fun FirClassSymbol<*>.hasConstructorHiddenByStaticFactory(constructor: FirConstructor): Boolean {
@@ -136,8 +138,18 @@ class LombokDeclarationStatusTransformer(session: FirSession) : FirStatusTransfo
         val lombokService = session.lombokService
         val classSymbol = fullyExpandedClass(session) ?: return false
         val constructors = lombokService.extractConstructorAnnotations(classSymbol)
-        if (constructors.any { it.generatesPlainNoArgsConstructor(classSymbol) }) return false
+        if (constructors.any {
+                it.generatesPlainNoArgsConstructor(classSymbol) && it.accessLevel.toVisibility(classSymbol) != null
+            }
+        ) return false
         return constructors.any { it.accessLevel.toVisibility(this) != null } || lombokService.getSuperBuilder(classSymbol) != null
+    }
+
+    private fun FirClassLikeSymbol<*>.plainNoArgsConstructorVisibility(): Visibility? {
+        val classSymbol = fullyExpandedClass(session) ?: return null
+        return session.lombokService.extractConstructorAnnotations(classSymbol).firstNotNullOfOrNull {
+            if (it.generatesPlainNoArgsConstructor(classSymbol)) it.accessLevel.toVisibility(classSymbol) else null
+        }
     }
 
     private fun LombokService.extractConstructorAnnotations(classSymbol: FirClassSymbol<*>): List<ConeLombokAnnotations.ConstructorAnnotation> {
