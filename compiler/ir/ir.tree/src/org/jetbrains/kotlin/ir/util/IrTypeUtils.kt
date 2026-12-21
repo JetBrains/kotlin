@@ -16,9 +16,6 @@ import org.jetbrains.kotlin.ir.declarations.IrPackageFragment
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.symbols.*
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.irRichErrorTypeFlattening
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.types.AbstractTypeChecker
@@ -117,38 +114,7 @@ fun IrType.substitute(params: List<IrTypeParameter>, arguments: List<IrType>): I
     substitute(params.map { it.symbol }.zip(arguments).toMap())
 
 fun IrType.substitute(substitutionMap: Map<IrTypeParameterSymbol, IrType>): IrType {
-    if (this !is IrSimpleType || substitutionMap.isEmpty()) return this
-
-    val newAnnotations = annotations.memoryOptimizedMap { it.deepCopyWithSymbols() }
-
-    if (errorUnionElements.isNotEmpty()) {
-        return irRichErrorTypeFlattening(
-            anyClassifier = classifier,
-            annotations = newAnnotations,
-            errorUnionElementsToFlatten = errorUnionElements.map { it.substitute(substitutionMap) as IrSimpleType }
-        )
-    }
-
-    substitutionMap[classifier]?.let { substitutedType ->
-        // Add nullability and annotations from original type
-        return substitutedType
-            .mergeNullability(this)
-            .addAnnotations(newAnnotations)
-    }
-
-    val newArguments = arguments.memoryOptimizedMap {
-        when (it) {
-            is IrTypeProjection -> makeTypeProjection(it.type.substitute(substitutionMap), it.variance)
-            is IrStarProjection -> it
-        }
-    }
-
-    return IrSimpleTypeImpl(
-        classifier,
-        nullability,
-        newArguments,
-        newAnnotations
-    )
+    return IrTypeSubstitutor(substitutionMap, allowEmptySubstitution = true).remapType(this)
 }
 
 fun IrType.isSubtypeOfClass(superClass: IrClassSymbol): Boolean =
