@@ -5,6 +5,10 @@
 
 package org.jetbrains.kotlin.js.test.runners
 
+import org.jetbrains.kotlin.js.test.converters.Fir2IrCliWebFacade
+import org.jetbrains.kotlin.js.test.converters.FirCliWebFacade
+import org.jetbrains.kotlin.js.test.converters.FirKlibSerializerCliJsFacade
+import org.jetbrains.kotlin.js.test.converters.JsIrPreSerializationLoweringFacade
 import org.jetbrains.kotlin.js.test.handlers.JsArtifactsDumpHandler
 import org.jetbrains.kotlin.js.test.handlers.JsAstHandler
 import org.jetbrains.kotlin.js.test.handlers.JsBoxRunner
@@ -30,18 +34,29 @@ import org.jetbrains.kotlin.test.builders.NonGroupingStageTestConfigurationBuild
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
+import org.jetbrains.kotlin.test.builders.firHandlersStep
+import org.jetbrains.kotlin.test.builders.irHandlersStep
+import org.jetbrains.kotlin.test.builders.klibArtifactsHandlersStep
+import org.jetbrains.kotlin.test.builders.loweredIrHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
 import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCodegenTest
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_HMPP
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.SEPARATE_KMP_COMPILATION
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
+import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.DISABLE_DOUBLE_CHECKING_COMMON_DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.ES6_MODE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.USE_CONST_AND_LET_FOR_VARIABLES
+import org.jetbrains.kotlin.test.directives.KlibAbiConsistencyDirectives.CHECK_SAME_ABI_AFTER_INLINING
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
+import org.jetbrains.kotlin.test.frontend.fir.FirCliMetadataFrontendFacade
+import org.jetbrains.kotlin.test.frontend.fir.FirCliMetadataSerializerFacade
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.grouping.AbstractTwoStageKotlinCompilerJsTest
 import org.jetbrains.kotlin.test.klib.KlibOnlyFirstStageStateReleaser
@@ -53,7 +68,9 @@ import org.jetbrains.kotlin.test.services.CompilationStage
 import org.jetbrains.kotlin.test.services.SplittingModuleTransformerForBoxTests
 import org.jetbrains.kotlin.test.services.SplittingTestConfigurator
 import org.jetbrains.kotlin.test.services.TestServices
+import org.jetbrains.kotlin.test.services.configuration.CommonEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurator
+import org.jetbrains.kotlin.test.services.configuration.MetadataEnvironmentConfiguratorForSeparateKmpCompilation
 import org.jetbrains.kotlin.utils.bind
 
 abstract class AbstractJsTwoStageCodegenBoxTestBase(
@@ -73,6 +90,10 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
      * runs after it sees a multi-module test.
      */
     protected open fun NonGroupingStageTestConfigurationBuilder.configureModuleStructure() {}
+
+    protected open fun NonGroupingStageTestConfigurationBuilder.configureFirstStagePipeline() {
+        commonConfigurationForJsTest()
+    }
 
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         commonConfiguration {
@@ -95,7 +116,7 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
             useModuleStructureTransformers(::JsGroupedTestHelpersModuleTransformer)
 
             commonCodegenConfiguration()
-            commonConfigurationForJsTest()
+            configureFirstStagePipeline()
             useConfigurators(::JsGroupedTestModuleOutputNameConfigurator)
             setupCommonFirstStageHandlersForJsTest()
             enableMetaInfoHandler()
@@ -192,6 +213,52 @@ abstract class AbstractJsCodegenBoxWithInlineAnonymousFunctionsTest(
         commonConfiguration {
             defaultDirectives {
                 +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
+abstract class AbstractJsLightTreeBlackBoxCodegenWithSeparateKmpCompilationTest : AbstractJsTwoStageCodegenBoxTestBase(
+    pathToTestDir = "compiler/testData/codegen/box/multiplatform/k2",
+    testGroupOutputDirPrefix = "codegen/irBoxHmpp/lightTree/",
+) {
+    override val customIgnoreDirective: ValueDirective<TargetBackend>
+        get() = IGNORE_HMPP
+
+    override fun NonGroupingStageTestConfigurationBuilder.configureFirstStagePipeline() {
+        commonServicesConfigurationForJsCodegenTest(
+            customConfigurators = listOf(
+                ::CommonEnvironmentConfigurator,
+                ::MetadataEnvironmentConfiguratorForSeparateKmpCompilation,
+                ::JsFirstStageEnvironmentConfiguratorForSeparateKmpCompilation,
+                ::JsSecondStageEnvironmentConfiguratorForSeparateKmpCompilation,
+            )
+        )
+        facadeStep(::FirCliMetadataFrontendFacade)
+        facadeStep(::FirCliWebFacade)
+        firHandlersStep()
+        facadeStep(::FirCliMetadataSerializerFacade)
+        facadeStep(::Fir2IrCliWebFacade)
+        irHandlersStep()
+        facadeStep(::JsIrPreSerializationLoweringFacade)
+        loweredIrHandlersStep()
+        facadeStep(::FirKlibSerializerCliJsFacade)
+        klibArtifactsHandlersStep()
+    }
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +SEPARATE_KMP_COMPILATION
+                +DISABLE_DOUBLE_CHECKING_COMMON_DIAGNOSTICS
+                +WITH_STDLIB
+            }
+        }
+        nonGroupingStage {
+            defaultDirectives {
+                // The metadata KLIB of a common module has no IR to read the ABI of.
+                -CHECK_SAME_ABI_AFTER_INLINING
             }
         }
     }
