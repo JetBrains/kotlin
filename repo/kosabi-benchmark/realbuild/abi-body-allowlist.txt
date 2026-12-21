@@ -1,0 +1,4 @@
+# Known differences between a Kosabi ABI's kept inline bodies and the real classes that are benign.
+# Format: <module dir> <class/member as StdlibApiCheck prints it> (prefix match). Present on stock-equivalent configs too.
+# listOfSynthetics is a member of a private class (TransformerPass); no consumer outside the module can inline it.
+compiler/backend org/jetbrains/kotlin/codegen/optimization/nullCheck/RedundantNullCheckMethodTransformer$TransformerPass$NullabilityAssumptions.listOfSynthetics
