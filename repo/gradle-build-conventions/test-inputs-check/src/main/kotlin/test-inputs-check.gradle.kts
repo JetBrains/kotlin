@@ -47,7 +47,7 @@ fun configureCheckTestInputsTask(test: TaskProvider<Test>) {
     }
 
     test.configure {
-        if (enabled && !inputs.sourceFiles.isEmpty) {
+        if (enabled) {
             finalizedBy(checkTestInputs)
         }
     }
