@@ -29,11 +29,11 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollectorUtil
 import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.jvm.compiler.toVfsBasedProjectEnvironment
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginsLoader
 import org.jetbrains.kotlin.cli.pipeline.CheckCompilationErrors.CheckDiagnosticCollector
 import org.jetbrains.kotlin.cli.report
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.io.canonicalPathString
 import org.jetbrains.kotlin.ir.validation.IrValidationException
@@ -191,9 +191,8 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
             if (!enoughArguments) {
                 configuration.report(CliDiagnostics.KONAN_ARGUMENT_ERROR, "You have not specified any compilation arguments. No output has been produced.")
             }
-            val environment = prepareEnvironment(arguments, configuration, rootDisposable)
+            prepareConfiguration(arguments, configuration, rootDisposable)
             if (CheckDiagnosticCollector.checkHasErrorsAndReportToMessageCollector(configuration)) {
-                // Some errors during KotlinCoreEnvironment setup.
                 return ExitCode.COMPILATION_ERROR
             }
             // K2/Native backend cannot produce binary directly from FIR frontend output, since descriptors, deserialized from KLib, are needed
@@ -211,11 +210,11 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
                     return klibCompilationExitCode
                 }
                 adjustConfigurationForSecondStage(configuration, intermediateKlib)
-                val environmentForSecondStage = prepareEnvironment(arguments, configuration, rootDisposable)
-                runKonanDriver(configuration, environmentForSecondStage, services, rootDisposable)
+                prepareConfiguration(arguments, configuration, rootDisposable)
+                runKonanDriver(configuration, services, rootDisposable)
             } else {
                 if (arguments.isNativeSecondStage()) {
-                    runKonanDriver(configuration, environment, services, rootDisposable)
+                    runKonanDriver(configuration, services, rootDisposable)
                 } else {
                     doExecutePhasedKlibCompilation(
                         arguments,
@@ -251,31 +250,30 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
         return ExitCode.OK
     }
 
-    private fun prepareEnvironment(
+    private fun prepareConfiguration(
         arguments: K2NativeCompilerArguments,
         configuration: CompilerConfiguration,
         rootDisposable: Disposable,
-    ): KotlinCoreEnvironment {
-        @OptIn(CoreEnvironmentDeprecation::class)
-        val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
+    ) {
+        if (!configuration.tryApplyPluginConfigurationUpdates(rootDisposable)) {
+            @OptIn(CoreEnvironmentDeprecation::class)
+            val _ = KotlinCoreEnvironment.create(rootDisposable, configuration)
+        }
 
         configuration.phaseConfig = createPhaseConfig(arguments)
 
         // Values for keys for non-nullable arguments below must be also copied during 1st stage preparation within `KonanDriver.splitOntoTwoStages()`
         configuration.setupCommonKlibArguments(arguments, canBeMetadataKlibCompilation = true, rootDisposable)
-
-        return environment
     }
 
     private fun runKonanDriver(
         configuration: CompilerConfiguration,
-        environment: KotlinCoreEnvironment,
         services: Services,
         rootDisposable: Disposable,
     ) {
         val perfManager = configuration.perfManager
 
-        val konanDriver = KonanDriver(environment.toVfsBasedProjectEnvironment(), configuration, perfManager) { arguments, setupConfiguration ->
+        val konanDriver = KonanDriver(configuration, perfManager) { arguments, setupConfiguration ->
             val spawnedArguments = K2NativeCompilerArguments()
             parseCommandLineArguments(arguments, spawnedArguments)
             val spawnedConfiguration = CompilerConfiguration.create()
@@ -297,19 +295,18 @@ class K2Native : CLICompiler<K2NativeCompilerArguments>() {
             spawnedConfiguration.setupConfiguration()
 
             if (CheckDiagnosticCollector.checkHasErrorsAndReportToMessageCollector(spawnedConfiguration)) {
-                // Some errors during KotlinCoreEnvironment setup.
                 throw CompilationErrorException()
             }
 
-            val spawnedEnvironment = prepareEnvironment(spawnedArguments, spawnedConfiguration, rootDisposable)
-            // KT-71976: Should empty `arguments` be provided, prepareEnvironment() resets the keys for 1st compilation stage
+            prepareConfiguration(spawnedArguments, spawnedConfiguration, rootDisposable)
+            // KT-71976: Should empty `arguments` be provided, prepareConfiguration() resets the keys for 1st compilation stage
             // In order to keep them, they should be re-initialized with the second invocation of `setupConfiguration()` lambda below.
-            // Meanwhile, the first invocation is still needed to initialize other important keys before `prepareEnvironment()`
+            // Meanwhile, the first invocation is still needed to initialize other important keys before `prepareConfiguration()`
             // TODO KT-72014: Remove the second invocation of `setupConfiguration()`
             spawnedConfiguration.setupConfiguration()
 
             try {
-                runKonanDriver(spawnedConfiguration, spawnedEnvironment, services, rootDisposable)
+                runKonanDriver(spawnedConfiguration, services, rootDisposable)
             } finally {
                 // The spawned compilation has its own diagnostics collector, which nothing else reports.
                 // Do it here, otherwise the diagnostics of e.g. the partial linkage engine would be lost (KT-78253).
