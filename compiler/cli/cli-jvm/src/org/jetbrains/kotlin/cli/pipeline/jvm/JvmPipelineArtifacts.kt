@@ -34,7 +34,7 @@ data class JvmFrontendPipelineArtifact(
     val environmentFactory: JvmCompilerEnvironmentFactory,
     val sourceFiles: List<KtSourceFile>,
 ) : FrontendPipelineArtifact() {
-    /** The project environment of the compilation, created on the first request if the frontend did not need it. */
+    /** Access may create the project environment. */
     val environment: VfsBasedProjectEnvironment
         get() = environmentFactory.projectEnvironment
 
@@ -51,10 +51,14 @@ data class JvmFrontendPipelineArtifact(
 data class JvmFir2IrPipelineArtifact(
     override val result: Fir2IrActualizedResult,
     override val configuration: CompilerConfiguration,
-    val environment: VfsBasedProjectEnvironment,
+    val environmentFactory: JvmCompilerEnvironmentFactory,
     val sourceFiles: List<KtSourceFile>,
     val mainClassFqName: FqName?,
 ) : Fir2IrPipelineArtifact() {
+    /** Access may create the project environment. */
+    val environment: VfsBasedProjectEnvironment
+        get() = environmentFactory.projectEnvironment
+
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): JvmFir2IrPipelineArtifact {
         return copy(configuration = newConfiguration)
@@ -63,11 +67,15 @@ data class JvmFir2IrPipelineArtifact(
 
 data class JvmLoweredIrPipelineArtifact(
     override val configuration: CompilerConfiguration,
-    val environment: VfsBasedProjectEnvironment,
+    val environmentFactory: JvmCompilerEnvironmentFactory,
     val mainClassFqName: FqName?,
     val codegenInputs: List<JvmIrCodegenFactory.CodegenInput>,
     val sourceFiles: List<KtSourceFile>,
 ) : PipelineArtifact() {
+    /** Access may create the project environment. */
+    val environment: VfsBasedProjectEnvironment
+        get() = environmentFactory.projectEnvironment
+
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): JvmLoweredIrPipelineArtifact {
         return copy(configuration = newConfiguration)
@@ -76,10 +84,14 @@ data class JvmLoweredIrPipelineArtifact(
 
 data class JvmBackendPipelineArtifact(
     override val configuration: CompilerConfiguration,
-    val environment: VfsBasedProjectEnvironment,
+    val environmentFactory: JvmCompilerEnvironmentFactory,
     val mainClassFqName: FqName?,
     val outputs: List<JvmIrCodegenFactory.BackendOutput>,
 ) : PipelineArtifact() {
+    /** Access may create the project environment. */
+    val environment: VfsBasedProjectEnvironment
+        get() = environmentFactory.projectEnvironment
+
     @CliPipelineInternals(OPT_IN_MESSAGE)
     override fun withCompilerConfiguration(newConfiguration: CompilerConfiguration): JvmBackendPipelineArtifact {
         return copy(configuration = newConfiguration)

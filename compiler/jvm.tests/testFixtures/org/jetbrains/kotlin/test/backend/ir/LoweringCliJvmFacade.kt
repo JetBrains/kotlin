@@ -70,7 +70,7 @@ class LoweredJvmCliBasedOutputArtifact(val cliArtifact: JvmLoweredIrPipelineArti
         }
         return JvmLoweredIrPipelineArtifact(
             newConfiguration,
-            cliArtifact.environment,
+            cliArtifact.environmentFactory,
             cliArtifact.mainClassFqName,
             cliArtifact.codegenInputs.onEach {
                 @OptIn(AllowedOnlyInTestsAPI::class)
