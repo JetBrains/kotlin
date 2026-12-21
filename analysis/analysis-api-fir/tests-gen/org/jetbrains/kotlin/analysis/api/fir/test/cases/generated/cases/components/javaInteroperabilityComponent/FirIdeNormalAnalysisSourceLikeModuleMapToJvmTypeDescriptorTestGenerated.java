@@ -128,6 +128,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleMapToJvmTypeDescriptorTestGener
   }
 
   @Test
+  @TestMetadata("suspendFunctionReferenceFromLibrary.kt")
+  public void testSuspendFunctionReferenceFromLibrary() {
+    run("suspendFunctionReferenceFromLibrary.kt");
+  }
+
+  @Test
   @TestMetadata("uint.kt")
   public void testUint() {
     run("uint.kt");
