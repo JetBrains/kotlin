@@ -28,119 +28,119 @@ private val jvmModulePhases1 = createModulePhases(
 private val jvmFilePhases = createFilePhases(
     ::ConstEvaluationLowering,
     ::JvmLoweringTriggerCollector,
-    ::TypeAliasAnnotationMethodsLowering,
+    ::TypeAliasAnnotationMethodsLowering, // gated
 
-    ::PatchLambdaOffsetsLowering,
+    ::PatchLambdaOffsetsLowering, // gated
 
-    ::JvmVersionOverloadsLowering,
-    ::JvmOverloadsAnnotationLowering,
-    ::MainMethodGenerationLowering,
+    ::JvmVersionOverloadsLowering, // gated
+    ::JvmOverloadsAnnotationLowering, // gated
+    ::MainMethodGenerationLowering, // gated
 
-    ::PrepareCallableReferencesForInlining,
+    ::PrepareCallableReferencesForInlining, // gated
     ::MarkEscapingPrivateInlineFunctions,
-    ::AnnotationLowering,
-    ::JvmAnnotationImplementationLowering,
-    ::PolymorphicSignatureLowering,
-    ::VarargLowering,
+    ::AnnotationLowering, // gated
+    ::JvmAnnotationImplementationLowering, // gated
+    ::PolymorphicSignatureLowering, // gated
+    ::VarargLowering, // gated
 
-    ::JvmLateinitLowering,
+    ::JvmLateinitLowering, // gated
     ::JvmInventNamesForLocalClasses,
 
-    ::DirectInvokeLowering,
+    ::DirectInvokeLowering, // gated
     ::FunctionReferenceLowering,
 
-    ::SuspendLambdaLowering,
-    ::PropertyReferenceDelegationLowering,
-    ::SingletonOrConstantDelegationLowering,
-    ::PropertyReferenceLowering,
-    ::ArrayConstructorLowering,
+    ::SuspendLambdaLowering, // gated
+    ::PropertyReferenceDelegationLowering, // gated
+    ::SingletonOrConstantDelegationLowering, // gated
+    ::PropertyReferenceLowering, // gated
+    ::ArrayConstructorLowering, // gated
 
     // TODO: merge the next three phases together, as visitors behave incorrectly between them
     //  (backing fields moved out of companion objects are reachable by two paths):
-    ::MoveOrCopyCompanionObjectFieldsLowering,
+    ::MoveOrCopyCompanionObjectFieldsLowering, // gated
     ::JvmPropertiesLowering,
-    ::RemapObjectFieldAccesses,
+    ::RemapObjectFieldAccesses, // gated
 
-    ::AnonymousObjectSuperConstructorLowering,
-    ::JvmBuiltInsLowering,
+    ::AnonymousObjectSuperConstructorLowering, // gated
+    ::JvmBuiltInsLowering, // gated
 
-    ::RangeContainsLowering,
-    ::ForLoopsLowering,
-    ::CollectionStubMethodLowering,
-    ::JvmSingleAbstractMethodLowering,
-    ::JvmInlineClassLowering,
-    ::JvmTailrecCheckerLowering,
-    ::JvmTailrecLowering,
+    ::RangeContainsLowering, // gated
+    ::ForLoopsLowering, // gated
+    ::CollectionStubMethodLowering, // gated
+    ::JvmSingleAbstractMethodLowering, // gated
+    ::JvmInlineClassLowering, // gated
+    ::JvmTailrecCheckerLowering, // gated
+    ::JvmTailrecLowering, // gated
 
-    ::MappedEnumWhenLowering,
+    ::MappedEnumWhenLowering, // gated
 
-    ::AssertionLowering,
-    ::JvmReturnableBlockLowering,
-    ::SingletonReferencesLowering,
+    ::AssertionLowering, // gated
+    ::JvmReturnableBlockLowering, // gated
+    ::SingletonReferencesLowering, // gated
     ::JvmSharedVariablesLowering,
 
-    ::JvmInventNamesForLocalFunctions,
-    ::JvmLocalDeclarationsLowering,
+    ::JvmInventNamesForLocalFunctions, // gated
+    ::JvmLocalDeclarationsLowering, // gated
     ::JvmLocalDeclarationPopupLowering,
 
-    ::StaticCallableReferenceLowering,
+    ::StaticCallableReferenceLowering, // gated
 
-    ::JvmDefaultConstructorLowering,
+    ::JvmDefaultConstructorLowering, // gated
 
-    ::FlattenStringConcatenationLowering,
-    ::JvmStringConcatenationLowering,
+    ::FlattenStringConcatenationLowering, // gated
+    ::JvmStringConcatenationLowering, // gated
 
-    ::JvmDefaultArgumentStubGenerator,
-    ::JvmDefaultParameterInjector,
-    ::JvmDefaultParameterCleaner,
+    ::JvmDefaultArgumentStubGenerator, // gated
+    ::JvmDefaultParameterInjector, // gated
+    ::JvmDefaultParameterCleaner, // gated
 
-    ::JvmInterfacePrivateFieldsLowering,
-    ::InterfaceLowering,
-    ::InheritedDefaultMethodsOnClassesLowering,
-    ::GenerateJvmDefaultCompatibilityBridges,
+    ::JvmInterfacePrivateFieldsLowering, // gated
+    ::InterfaceLowering, // gated
+    ::InheritedDefaultMethodsOnClassesLowering, // gated
+    ::GenerateJvmDefaultCompatibilityBridges, // gated
     ::InterfaceSuperCallsLowering,
-    ::InterfaceDefaultCallsLowering,
-    ::InterfaceObjectCallsLowering,
+    ::InterfaceDefaultCallsLowering, // gated
+    ::InterfaceObjectCallsLowering, // gated
 
-    ::TailCallOptimizationLowering,
-    ::AddContinuationLowering,
+    ::TailCallOptimizationLowering, // gated
+    ::AddContinuationLowering, // gated
 
-    ::JvmInnerClassesLowering,
-    ::JvmInnerClassesMemberBodyLowering,
-    ::JvmInnerClassConstructorCallsLowering,
+    ::JvmInnerClassesLowering, // gated
+    ::JvmInnerClassesMemberBodyLowering, // gated
+    ::JvmInnerClassConstructorCallsLowering, // gated
 
-    ::EnumClassLowering,
-    ::EnumExternalEntriesLowering,
-    ::ObjectClassLowering,
-    ::IndyLambdaMetafactoryLowering,
-    ::StaticInitializersLowering,
-    ::UniqueLoopLabelsLowering,
-    ::JvmInitializersLowering,
-    ::JvmInitializersCleanupLowering,
-    ::FunctionNVarargBridgeLowering,
-    ::JvmStaticInCompanionLowering,
-    ::StaticDefaultFunctionLowering,
-    ::BridgeLowering,
+    ::EnumClassLowering, // gated
+    ::EnumExternalEntriesLowering, // gated
+    ::ObjectClassLowering, // gated
+    ::IndyLambdaMetafactoryLowering, // gated
+    ::StaticInitializersLowering, // gated
+    ::UniqueLoopLabelsLowering, // gated
+    ::JvmInitializersLowering, // gated
+    ::JvmInitializersCleanupLowering, // gated
+    ::FunctionNVarargBridgeLowering, // gated
+    ::JvmStaticInCompanionLowering, // gated
+    ::StaticDefaultFunctionLowering, // gated
+    ::BridgeLowering, // gated
     ::SyntheticAccessorLowering,
 
-    ::JvmArgumentNullabilityAssertionsLowering,
-    ::ToArrayLowering,
-    ::JvmSafeCallChainFoldingLowering,
+    ::JvmArgumentNullabilityAssertionsLowering, // gated
+    ::ToArrayLowering, // gated
+    ::JvmSafeCallChainFoldingLowering, // gated
     ::JvmOptimizationLowering,
-    ::AdditionalClassAnnotationLowering,
-    ::RecordEnclosingMethodsLowering,
-    ::TypeOperatorLowering,
-    ::ReplaceKFunctionInvokeWithFunctionInvoke,
-    ::JvmKotlinNothingValueExceptionLowering,
-    ::MakePropertyDelegateMethodsStaticLowering,
-    ::ReplaceNumberToCharCallSitesLowering,
+    ::AdditionalClassAnnotationLowering, // gated
+    ::RecordEnclosingMethodsLowering, // gated
+    ::TypeOperatorLowering, // gated
+    ::ReplaceKFunctionInvokeWithFunctionInvoke, // gated
+    ::JvmKotlinNothingValueExceptionLowering, // gated
+    ::MakePropertyDelegateMethodsStaticLowering, // gated
+    ::ReplaceNumberToCharCallSitesLowering, // gated
 
-    ::RenameFieldsLowering,
-    ::FakeLocalVariablesForBytecodeInlinerLowering,
+    ::RenameFieldsLowering, // gated
+    ::FakeLocalVariablesForBytecodeInlinerLowering, // gated
 
-    ::SpecialAccessLowering,
+    ::SpecialAccessLowering, // gated
 
-    ::TypeSwitchLowering,
+    ::TypeSwitchLowering, // gated
 )
 
 private val jvmModulePhases2 = createModulePhases(
