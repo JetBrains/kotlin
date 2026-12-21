@@ -110,12 +110,12 @@ internal class InlineFunctionBodyPreprocessor(
 
         private fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument {
             return when (typeArgument) {
-                is IrTypeProjection -> makeTypeProjection(substitute(typeArgument.type), typeArgument.variance)
+                is IrTypeProjection -> makeTypeProjection(remapType(typeArgument.type), typeArgument.variance)
                 is IrStarProjection -> typeArgument
             }
         }
 
-        override fun substitute(type: IrType): IrType {
+        override fun remapType(type: IrType): IrType {
             if (type !is IrSimpleType) return type
             if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) {
                 val newArgs = remapTypeArguments(type.arguments) ?: return type
@@ -154,7 +154,7 @@ internal class InlineFunctionBodyPreprocessor(
                 // Note: an upper bound can be another type parameter, and it can be reified.
                 // So we need to call [allTypeParameterSubstitutor], not just substitute recursively by ourselves.
                 // As this remapper is chained, it can call this remapper back if needed.
-                val substitutedUpperBound = allTypeParameterSubstitutor.substitute(upperBound)
+                val substitutedUpperBound = allTypeParameterSubstitutor.remapType(upperBound)
                 inProgress.remove(typeParameter)
                 substitutedUpperBound
             }
@@ -194,14 +194,14 @@ internal class InlineFunctionBodyPreprocessor(
     private val copier = object : DeepCopyIrTreeWithSymbols(symbolRemapper, null) {
 
         override fun remapTypeImpl(type: IrType): IrType {
-            return super.remapTypeImpl(allTypeParameterSubstitutor.substitute(type))
+            return super.remapTypeImpl(allTypeParameterSubstitutor.remapType(type))
         }
 
         override fun visitCall(expression: IrCall): IrCall {
             return super.visitCall(expression).also {
                 if (expression.symbol.isTypeOfIntrinsic()) {
                     // We need to call super.remap here because we need to remap local classes.
-                    it.typeArguments[0] = super.remapTypeImpl(reifiedTypeParameterSubstitutor.substitute(expression.typeArguments[0]!!))
+                    it.typeArguments[0] = super.remapTypeImpl(reifiedTypeParameterSubstitutor.remapType(expression.typeArguments[0]!!))
                 }
             }
         }

@@ -159,13 +159,13 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
     }
 
     private fun IrType.update(): IrType {
-        return substitutor.substitute(this)
+        return substitutor.remapType(this)
     }
 
     private val substitutor = TypeSubstitutor()
 
     private inner class TypeSubstitutor : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
+        override fun remapType(type: IrType): IrType {
             if (type !is IrSimpleType) return type
             val newArguments = type.arguments.map { substituteArgument(it) }
             val newClassifier = calculateUpdatedClassifier(type.classifier) ?: type.classifier
@@ -180,7 +180,7 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
         private fun substituteArgument(typeArgument: IrTypeArgument): IrTypeArgument {
             return when (typeArgument) {
                 is IrStarProjection -> typeArgument
-                is IrType -> substitute(typeArgument)
+                is IrType -> remapType(typeArgument)
                 is IrTypeProjection -> typeArgument
             }
         }

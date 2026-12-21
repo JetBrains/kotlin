@@ -178,8 +178,8 @@ class IrTypeSubstitutorTest {
 
         val substitutor = AbstractIrTypeSubstitutor.forType(type)
 
-        assertEquals(TestIrBuiltins.intType, substitutor.substitute(local.ownTypeParameter.defaultType))
-        assertEquals(TestIrBuiltins.stringType, substitutor.substitute(local.capturedTypeParameter.defaultType))
+        assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
+        assertEquals(TestIrBuiltins.stringType, substitutor.remapType(local.capturedTypeParameter.defaultType))
     }
 
     /** `Local<Int>` */
@@ -190,8 +190,8 @@ class IrTypeSubstitutorTest {
 
         val substitutor = AbstractIrTypeSubstitutor.forType(type)
 
-        assertEquals(TestIrBuiltins.intType, substitutor.substitute(local.ownTypeParameter.defaultType))
-        assertEquals(local.capturedTypeParameter.defaultType, substitutor.substitute(local.capturedTypeParameter.defaultType))
+        assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
+        assertEquals(local.capturedTypeParameter.defaultType, substitutor.remapType(local.capturedTypeParameter.defaultType))
     }
 
     /**
@@ -205,6 +205,6 @@ class IrTypeSubstitutorTest {
 
         val substitutor = assertDoesNotThrow { AbstractIrTypeSubstitutor.forType(type) }
 
-        assertEquals(TestIrBuiltins.intType, substitutor.substitute(local.ownTypeParameter.defaultType))
+        assertEquals(TestIrBuiltins.intType, substitutor.remapType(local.ownTypeParameter.defaultType))
     }
 }

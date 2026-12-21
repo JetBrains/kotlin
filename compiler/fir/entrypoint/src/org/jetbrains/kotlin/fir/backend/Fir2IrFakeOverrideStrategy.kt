@@ -337,7 +337,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
                 allowEmptySubstitution = true,
             )
         })
-        val callReturnType = substitutorForReturnType.substitute(delegateTargetFunction.returnType)
+        val callReturnType = substitutorForReturnType.remapType(delegateTargetFunction.returnType)
 
         val irCall = IrCallImpl(
             offset,
@@ -366,7 +366,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
                  * ```
                  */
                 if (!delegatingToMethodOfSupertype) return@let it
-                val baseType = substitutor.substitute(delegateTargetFromBaseType.parentAsClass.defaultType)
+                val baseType = substitutor.remapType(delegateTargetFromBaseType.parentAsClass.defaultType)
                 if (delegateField.type.isSubtypeOfClass(baseType.classOrFail)) return@let it
                 it.implicitCastTo(baseType)
             }

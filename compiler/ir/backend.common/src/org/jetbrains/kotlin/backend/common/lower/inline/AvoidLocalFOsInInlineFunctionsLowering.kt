@@ -75,7 +75,7 @@ class AvoidLocalFOsInInlineFunctionsLowering(val context: LoweringContext) : Bod
                         val receiverType = dispatchReceiver?.type as? IrSimpleType
                         val newDispatcherType = receiverType
                             ?.let { AbstractIrTypeSubstitutor.forSuperClass(superClass.symbol, it) }
-                            ?.substitute(superClass.defaultType)
+                            ?.remapType(superClass.defaultType)
                         expression.arguments[dispatchParam] = dispatchReceiver?.implicitCastTo(newDispatcherType)
                     }
                 }

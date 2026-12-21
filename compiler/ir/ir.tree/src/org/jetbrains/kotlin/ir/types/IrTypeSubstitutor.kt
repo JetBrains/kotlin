@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.impl.*
+import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.eraseTypeParameters
 import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.util.superTypes
@@ -18,11 +19,10 @@ import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
-abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker {
-    abstract fun substitute(type: IrType): IrType
+abstract class AbstractIrTypeSubstitutor : TypeSubstitutorMarker, TypeRemapper {
 
     object Empty : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
+        override fun remapType(type: IrType): IrType {
             return type
         }
     }
@@ -83,7 +83,7 @@ abstract class BaseIrTypeSubstitutor : AbstractIrTypeSubstitutor() {
 
     abstract fun isEmptySubstitution(): Boolean
 
-    final override fun substitute(type: IrType): IrType {
+    final override fun remapType(type: IrType): IrType {
         if (isEmptySubstitution()) return type
         return when (val result = substituteType(type)) {
             is IrStarProjection -> type.eraseTypeParameters()
@@ -172,9 +172,9 @@ internal class IrCapturedTypeSubstitutor(
 }
 
 class IrChainedSubstitutor(val first: AbstractIrTypeSubstitutor, val second: AbstractIrTypeSubstitutor) : AbstractIrTypeSubstitutor() {
-    override fun substitute(type: IrType): IrType {
-        val firstResult = first.substitute(type)
-        return second.substitute(firstResult)
+    override fun remapType(type: IrType): IrType {
+        val firstResult = first.remapType(type)
+        return second.remapType(firstResult)
     }
 }
 

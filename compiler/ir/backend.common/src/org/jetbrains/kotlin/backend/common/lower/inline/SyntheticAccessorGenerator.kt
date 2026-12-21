@@ -462,7 +462,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
         }
         capturedTypeParameters.forEachIndexed { index, typeParameter ->
             newExpression.typeArguments[index] =
-                receiverSubstitutor?.substitute(typeParameter.defaultType) ?: typeParameter.erasedUpperBound.defaultType
+                receiverSubstitutor?.remapType(typeParameter.defaultType) ?: typeParameter.erasedUpperBound.defaultType
         }
 
         newExpression.copyTypeArgumentsFrom(oldExpression, shift = capturedTypeParameters.size)

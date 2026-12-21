@@ -317,7 +317,7 @@ class IrBodyDeserializer(
             }
 
             val substitutor = IrTypeSubstitutor(typeParametersToArguments)
-            return substitutor.substitute(rawType) as IrSimpleType
+            return substitutor.remapType(rawType) as IrSimpleType
         }
     }
 

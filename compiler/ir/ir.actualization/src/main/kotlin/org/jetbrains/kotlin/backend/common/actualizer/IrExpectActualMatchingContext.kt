@@ -271,7 +271,7 @@ internal abstract class IrExpectActualMatchingContext(
 
     override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
         return object : AbstractIrTypeSubstitutor() {
-            override fun substitute(type: IrType): IrType {
+            override fun remapType(type: IrType): IrType {
                 if (type !is IrSimpleType) return type
                 val classFromType = type.classifier as? IrClassSymbol ?: return type
                 val actualClass = expectToActualClassMap[classFromType.classId]?.asIr() ?: return type
@@ -480,13 +480,13 @@ internal abstract class IrExpectActualMatchingContext(
     }
 
     private fun KotlinTypeMarker.actualize(): IrType {
-        return actualizingSubstitutor.substitute(this as IrType)
+        return actualizingSubstitutor.remapType(this as IrType)
     }
 
     private val actualizingSubstitutor = ActualizingSubstitutor()
 
     private inner class ActualizingSubstitutor : AbstractIrTypeSubstitutor() {
-        override fun substitute(type: IrType): IrType {
+        override fun remapType(type: IrType): IrType {
             return substituteOrNull(type) ?: type
         }
 
