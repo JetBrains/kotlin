@@ -33,61 +33,6 @@ data class ScriptsCompilationDependencies(
     )
 }
 
-// recursively collect dependencies from initial and imported scripts
-@Deprecated("Use collectScriptsCompilationDependenciesRecursively instead")
-fun collectScriptsCompilationDependencies(
-    initialSources: Iterable<SourceCode>,
-    @Suppress("DEPRECATION")
-    getScriptCompilationConfiguration: (SourceCode) -> org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationResult?
-): ScriptsCompilationDependencies {
-    val collectedClassPath = ArrayList<File>()
-    val collectedSources = ArrayList<SourceCode>()
-    val collectedSourceDependencies = ArrayList<ScriptsCompilationDependencies.SourceDependencies>()
-    var remainingSources = initialSources
-    val knownSourcePaths = initialSources.mapNotNullTo(HashSet()) { it.locationId }
-    while (true) {
-        val newRemainingSources = ArrayList<SourceCode>()
-        for (source in remainingSources) {
-            when (val refinedConfiguration = getScriptCompilationConfiguration(source)) {
-                null -> {}
-                is ResultWithDiagnostics.Failure -> {
-                    collectedSourceDependencies.add(ScriptsCompilationDependencies.SourceDependencies(source, refinedConfiguration))
-                }
-                is ResultWithDiagnostics.Success -> {
-                    collectedClassPath.addAll(refinedConfiguration.value.dependenciesClassPath)
-
-                    val sourceDependencies = refinedConfiguration.value.importedScripts
-                    if (sourceDependencies.isNotEmpty()) {
-                        collectedSourceDependencies.add(
-                            ScriptsCompilationDependencies.SourceDependencies(
-                                source,
-                                sourceDependencies.asSuccess(refinedConfiguration.reports)
-                            )
-                        )
-
-                        val newSources = sourceDependencies.filterNot { knownSourcePaths.contains(it.locationId) }
-                        for (newSource in newSources) {
-                            collectedSources.add(newSource)
-                            newRemainingSources.add(newSource)
-                            knownSourcePaths.add(newSource.locationId!!)
-                        }
-                    }
-                }
-            }
-        }
-        if (newRemainingSources.isEmpty()) break
-        else {
-            remainingSources = newRemainingSources
-        }
-    }
-    return ScriptsCompilationDependencies(
-        collectedClassPath.distinctBy { it.absolutePath },
-        collectedSources,
-        collectedSourceDependencies
-    )
-}
-
-
 // recursively collect dependencies from initial and imported scripts, returns the main sources list sorted topologically
 fun collectScriptsCompilationDependenciesRecursively(
     initialSources: Iterable<SourceCode>,

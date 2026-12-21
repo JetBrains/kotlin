@@ -17,10 +17,9 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.script.loadScriptingPlugin
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.PsiScriptAnnotationsCollector
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.ScriptDiagnosticsMessageCollector
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.createCompilationContextFromEnvironment
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.getScriptKtFile
 import org.jetbrains.kotlin.scripting.resolve.InvalidScriptResolverAnnotation
 import org.jetbrains.kotlin.scripting.test.TestDisposable
+import org.jetbrains.kotlin.scripting.test.makeScriptKtFile
 import org.jetbrains.kotlin.scripting.test.definitions.TestAnnotation
 import org.jetbrains.kotlin.scripting.test.definitions.testAnnotationConstOption
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
@@ -238,8 +237,7 @@ class PsiScriptAnnotationsCollectorTest {
     private fun scriptFile(environment: KotlinCoreEnvironment, fileName: String): KtFile {
         val file = ForTestCompileRuntime.transformTestDataPath(testDataPath + File.separator + fileName)
         val messageCollector = ScriptDiagnosticsMessageCollector(null)
-        val context = createCompilationContextFromEnvironment(baseConfiguration, environment, messageCollector)
-        return getScriptKtFile(file.toScriptSource(), baseConfiguration, context.environment.project, messageCollector).valueOrThrow()
+        return makeScriptKtFile(file.toScriptSource(), baseConfiguration, environment.project, messageCollector).valueOrThrow()
     }
 
     private fun createEnvironment(): KotlinCoreEnvironment {

@@ -24,7 +24,8 @@ import kotlin.io.path.createDirectories
 
 /**
  * A [VfsBasedProjectEnvironment] made by [toVfsBasedProjectEnvironment] is a view of its [KotlinCoreEnvironment]: it is not retained by
- * the environment after its last use, though the environment lives on, e.g. compiling more scripts (see `ScriptJvmCompilerFromEnvironment`).
+ * the environment after its last use, though the environment lives on, e.g. compiling more scripts
+ * (see `ScriptJvmK2CompilerWithEnvironmentFactory`).
  */
 class VfsBasedProjectEnvironmentRetentionTest {
     private val disposable = Disposer.newDisposable("VfsBasedProjectEnvironmentRetentionTest")
