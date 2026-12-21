@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.ir.types
 
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
@@ -104,23 +105,24 @@ abstract class BaseIrTypeSubstitutor : AbstractTypeRemapper() {
         }
     }
 
+    protected open fun IrType.mergeAnnotations(annotations: List<IrAnnotation>): IrType =
+        addAnnotations(annotations)
+
     private fun substituteTypeOrNull(irType: IrType): IrTypeArgument? {
-        val classifier = (irType as? IrSimpleType)?.classifier
+        if (irType !is IrSimpleType) return null
+
+        val classifier = irType.classifier
         if (classifier is IrTypeParameterSymbol) {
             return when (val typeArgument = getSubstitutionArgument(classifier)) {
                 null -> null
                 is IrStarProjection -> typeArgument
                 is IrTypeProjection -> makeTypeProjection(
-                    typeArgument.type.mergeNullability(irType).addAnnotations(irType.annotations),
+                    typeArgument.type.mergeNullability(irType).mergeAnnotations(irType.annotations),
                     typeArgument.variance,
                 )
             }
         }
-        if (irType !is IrSimpleType) return null
-        val newArguments = remapTypeArguments(irType.arguments) ?: return null
-        return irType.buildSimpleType {
-            arguments = newArguments
-        }
+        return remapRecursively(irType, newClassifier = null, newAnnotations = null, fixedTypeArguments = null)
     }
 
     override fun remapTypeArgumentOrNull(typeArgument: IrTypeArgument): IrTypeArgument? {

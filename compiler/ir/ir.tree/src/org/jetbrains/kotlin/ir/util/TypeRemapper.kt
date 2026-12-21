@@ -28,11 +28,21 @@ interface TypeRemapper : TypeSubstitutorMarker {
     }
 }
 
+/**
+ * A base class with a bunch of useful utilities to write remappers.
+ *
+ * Handles logic of not recreating types if nothing changed within them, which is important for memory usage.
+ *
+ * Inheritors must define [remapTypeOrNull] and [remapTypeArgumentOrNull] functions, to define how remapping is performed.
+ * By default [remapTypeArgumentOrNull] calls [remapTypeOrNull] and keeps projection kind. In both null means "nothing changed, keep as is".
+ */
 abstract class AbstractTypeRemapper() : TypeRemapper {
-    // In all functions below, `null` means that the value has not changed after remapping and can be reused at the call site.
+    final override fun remapType(type: IrType): IrType {
+        return remapTypeOrNull(type) ?: type
+    }
+
     protected abstract fun remapTypeOrNull(type: IrType): IrType?
 
-    // by default remap inner type and keep projection kind
     protected open fun remapTypeArgumentOrNull(typeArgument: IrTypeArgument): IrTypeArgument? {
         return when (typeArgument) {
             is IrTypeProjection -> makeTypeProjection(this.remapTypeOrNull(typeArgument.type) ?: return null, typeArgument.variance)
@@ -40,34 +50,14 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
         }
     }
 
-    protected fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
-        var anyChanged = false
-        val result = arguments.memoryOptimizedMap {
-            val remappedArgument = remapTypeArgumentOrNull(it)
-            if (remappedArgument != null) anyChanged = true
-            remappedArgument ?: it
-        }
-        return if (anyChanged) result else null
-    }
-
-    final override fun remapType(type: IrType): IrType {
-        return remapTypeOrNull(type) ?: type
-    }
-
-}
-
-abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
-    protected abstract fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol?
-    protected abstract fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>?
-    protected open fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? = null
-
-    final override fun remapTypeOrNull(type: IrType): IrType? {
-        if (type !is IrSimpleType) return null
-        val newClassifier = remapClassifier(type.classifier)
-        val fixedTypeArguments = fixTypeArguments(type.classifier, type.arguments)
+    protected fun remapRecursively(
+        type: IrSimpleType,
+        newClassifier: IrClassifierSymbol?,
+        newAnnotations: List<IrAnnotation>?,
+        fixedTypeArguments: List<IrTypeArgument>?,
+    ): IrType? {
         val typeArguments = remapTypeArguments(fixedTypeArguments ?: type.arguments) ?: fixedTypeArguments
         val errorUnionElements = remapErrorUnionElements(type.errorUnionElements)
-        val newAnnotations = remapAnnotations(type.annotations)
         return when {
             newAnnotations == null &&
                     typeArguments == null &&
@@ -77,6 +67,17 @@ abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
 
             type.errorUnionElements.isNotEmpty() -> {
                 require(typeArguments.isNullOrEmpty())
+                val errorUnionElements = errorUnionElements
+                    ?.flatMapIndexedTo(LinkedHashSet()) { index, type ->
+                        if (type.errorUnionElements.isEmpty()) {
+                            sequenceOf(type)
+                        } else if (index == 0) {
+                            type.errorUnionElements.asSequence()
+                        } else {
+                            // When substituting for error variant, the primary type must be Nothing, skip it
+                            type.errorUnionElements.asSequence().drop(1)
+                        }
+                    }?.toList()
                 irRichErrorType(
                     anyClassifier = newClassifier ?: type.classifier,
                     errorUnionElements = errorUnionElements ?: type.errorUnionElements,
@@ -93,6 +94,16 @@ abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
         }
     }
 
+    private fun remapTypeArguments(arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+        var anyChanged = false
+        val result = arguments.memoryOptimizedMap {
+            val remappedArgument = remapTypeArgumentOrNull(it)
+            if (remappedArgument != null) anyChanged = true
+            remappedArgument ?: it
+        }
+        return if (anyChanged) result else null
+    }
+
     private fun remapErrorUnionElements(elements: List<IrSimpleType>): List<IrSimpleType>? {
         if (elements.isEmpty()) return null
         var anyChanged = false
@@ -102,6 +113,32 @@ abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
             remappedArgument as IrSimpleType? ?: it
         }
         return if (anyChanged) result else null
+    }
+
+}
+
+/**
+ * A base class for classifier -> classifier mappings.
+ *
+ * The behavior is defined by [remapClassifier], [remapAnnotations], [fixTypeArguments] methods.
+ *
+ * [remapClassifier] defines with which classifier the original one need to be remapped, null means don't touch
+ * [remapAnnotations] defines how to process annotations, null means don't touch
+ * [fixTypeArguments] can be used to replace type arguments before recursive remapping, null means don't do anything
+ *
+ * If all three would return null, and no change found by recursive remapping, the original type object will be returned from [remapType]
+ */
+abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
+    protected abstract fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol?
+    protected abstract fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>?
+    protected open fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? = null
+
+    final override fun remapTypeOrNull(type: IrType): IrType? {
+        if (type !is IrSimpleType) return null
+        val newClassifier = remapClassifier(type.classifier)
+        val newAnnotations = remapAnnotations(type.annotations)
+        val fixedTypeArguments = fixTypeArguments(type.classifier, type.arguments)
+        return remapRecursively(type, newClassifier, newAnnotations, fixedTypeArguments)
     }
 }
 

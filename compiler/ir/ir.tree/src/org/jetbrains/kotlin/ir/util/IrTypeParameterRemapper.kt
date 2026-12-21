@@ -8,9 +8,6 @@ package org.jetbrains.kotlin.ir.util
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
-import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 
 /**
  * After moving an [org.jetbrains.kotlin.ir.IrElement], some type parameter references within it may become out of scope.
@@ -19,7 +16,6 @@ import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 open class IrTypeParameterRemapper(
     private val typeParameterMap: Map<IrTypeParameter, IrTypeParameter>
 ) : BaseTypeRemapper() {
-
     override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
         return (classifier.owner as? IrTypeParameter)?.let { typeParameterMap[it]?.symbol }
     }
