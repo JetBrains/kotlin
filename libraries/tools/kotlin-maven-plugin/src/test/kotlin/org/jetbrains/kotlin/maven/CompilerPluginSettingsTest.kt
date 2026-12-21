@@ -108,6 +108,52 @@ class CompilerPluginSettingsTest {
     }
 
     @Test
+    fun `powerAssert settings - functions default to kotlin assert when not configured`() {
+        val settings = PowerAssertSettings()
+
+        assertEquals(
+            listOf("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.assert"),
+            renderedOptions(settings)
+        )
+    }
+
+    @Test
+    fun `powerAssert settings - functions default to kotlin assert when empty`() {
+        val settings = PowerAssertSettings().apply {
+            functions = emptyList()
+        }
+
+        assertEquals(
+            listOf("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.assert"),
+            renderedOptions(settings)
+        )
+    }
+
+    @Test
+    fun `powerAssert settings - manually configured kotlin assert is not duplicated`() {
+        val settings = PowerAssertSettings().apply {
+            functions = listOf("kotlin.assert")
+        }
+
+        assertEquals(
+            listOf("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.assert"),
+            renderedOptions(settings)
+        )
+    }
+
+    @Test
+    fun `powerAssert settings - explicitly configured functions replace the default`() {
+        val settings = PowerAssertSettings().apply {
+            functions = listOf("kotlin.test.assertTrue")
+        }
+
+        assertEquals(
+            listOf("plugin:org.jetbrains.kotlin.powerassert:function=kotlin.test.assertTrue"),
+            renderedOptions(settings)
+        )
+    }
+
+    @Test
     fun `powerAssert settings - addRuntimeDependency is not a compiler plugin option`() {
         val settings = PowerAssertSettings().apply {
             functions = listOf("kotlin.assert")
@@ -145,7 +191,6 @@ class CompilerPluginSettingsTest {
             JpaSettings(),
             SamWithReceiverSettings(),
             LombokSettings(),
-            PowerAssertSettings(),
             SerializationSettings(),
             DataFrameSettings(),
         )) {

@@ -67,11 +67,7 @@
                 </executions>
 
                 <configuration>
-                    <powerAssert>
-                        <functions>
-                            <function>kotlin.assert</function>
-                        </functions>
-                    </powerAssert>
+                    <powerAssert/>
                 </configuration>
             </plugin>
         </plugins>

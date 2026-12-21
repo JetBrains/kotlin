@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -207,7 +208,16 @@ public abstract class CompilerPluginSettings {
     public static final class PowerAssertSettings extends CompilerPluginSettings {
         public static final String ADD_RUNTIME_DEPENDENCY_TAG_NAME = "addRuntimeDependency";
 
-        /** Fully qualified names of the functions to intercept, e.g. "kotlin.assert". */
+        /**
+         * Default value of {@link #functions} when no functions are configured; mirrors the default of the
+         * Kotlin Gradle plugin's {@code powerAssert} extension.
+         */
+        public static final List<String> DEFAULT_FUNCTIONS = Collections.singletonList("kotlin.assert");
+
+        /**
+         * Fully qualified names of the functions to intercept. When not configured (null or empty),
+         * defaults to {@link #DEFAULT_FUNCTIONS}.
+         */
         public List<String> functions;
 
         /**
@@ -226,8 +236,13 @@ public abstract class CompilerPluginSettings {
         @NotNull
         @Override
         public List<PluginOption> toPluginOptions() {
-            List<PluginOption> options = new ArrayList<>();
-            for (String function : orEmpty(functions)) {
+            List<String> functions = orEmpty(this.functions);
+            if (functions.isEmpty()) {
+                functions = DEFAULT_FUNCTIONS;
+            }
+
+            List<PluginOption> options = new ArrayList<>(functions.size());
+            for (String function : functions) {
                 options.add(option("function", function));
             }
             return options;
