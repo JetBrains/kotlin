@@ -187,7 +187,9 @@ class ReportDataTest {
         )
 
         assertEquals(
-            mapOf<BuildTimeMetric, List<BuildTimeMeasurement>>(COMPILATION_ROUND to listOf(BuildTimeMeasurement(startTimeMs = null, durationNs = 60_000_000))),
+            mapOf<BuildTimeMetric, List<BuildTimeMeasurement>>(
+                COMPILATION_ROUND to listOf(BuildTimeMeasurement(startTimeMs = null, durationNs = 60_000_000))
+            ),
             buildExecutionData.aggregatedMetrics.buildTimes.measurements()
         )
         // records of the tasks are not affected by the aggregation
@@ -196,6 +198,29 @@ class ReportDataTest {
             buildExecutionData.buildOperationRecord.first().buildMetrics.buildTimes.measurements().getValue(COMPILATION_ROUND)
                 .map { it.startTimeMs }
         )
+    }
+
+    @Test
+    fun testAddAllDoesNotDuplicateBuildTimeMeasurements() {
+        val metrics = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>().also {
+            it.buildTimes.addTimeMs(COMPILATION_ROUND, 10, startTimeMs = 100)
+        }
+        val other = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>().also {
+            it.buildTimes.addTimeMs(COMPILATION_ROUND, 20, startTimeMs = 200)
+            it.buildTimes.addTimeMs(COMPILATION_ROUND, 30, startTimeMs = 300)
+        }
+
+        metrics.addAll(other)
+
+        assertEquals(
+            listOf(
+                BuildTimeMeasurement(startTimeMs = 100, durationNs = 10_000_000),
+                BuildTimeMeasurement(startTimeMs = 200, durationNs = 20_000_000),
+                BuildTimeMeasurement(startTimeMs = 300, durationNs = 30_000_000),
+            ),
+            metrics.buildTimes.measurements()[COMPILATION_ROUND]
+        )
+        assertEquals(60L, metrics.buildTimes.buildTimesMapMs()[COMPILATION_ROUND])
     }
 
     private fun taskFinishEvent(startTime: Long = 1L, endTime: Long = 10L) = object : TaskFinishEvent {

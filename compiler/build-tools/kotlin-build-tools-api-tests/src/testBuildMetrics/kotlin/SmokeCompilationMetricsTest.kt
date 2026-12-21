@@ -344,6 +344,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
 
             val incrementalCompilationMetricNames = incrementalBaseMetricNames + setOf(
                 "Run compilation -> Calculate initial dirty sources set",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set\"",
                 "Number of times classpath changes are computed",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts",
                 "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts\"",
@@ -418,6 +419,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
 
             val crossModuleIncrementalMetricNames = incrementalMetricNames + setOf(
                 "Run compilation -> Calculate initial dirty sources set",
+                "Start time of \"Run compilation -> Calculate initial dirty sources set\"",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Find history files",
                 "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Find history files\"",
                 "Run compilation -> Calculate initial dirty sources set -> Analyze dependency changes -> Analyze history files",

@@ -22,13 +22,17 @@ data class BuildTimeMeasurement(
     }
 }
 
-class BuildTimes<T : BuildTimeMetric> : Serializable {
+class BuildTimes<T : BuildTimeMetric>() : Serializable {
     private val measurements: HashMap<T, MutableList<BuildTimeMeasurement>> = HashMap()
 
     /**
      * Total time of all measurements per metric
      */
     private val buildTimesNs = HashMap<T, Long>()
+
+    private constructor(buildTimeNs: Map<T, Long>) : this() {
+        this.buildTimesNs.putAll(buildTimeNs)
+    }
 
     /**
      * Adds all measurements of [other] as separate measurements, without summing them up.
@@ -38,12 +42,8 @@ class BuildTimes<T : BuildTimeMetric> : Serializable {
             measurements.getOrPut(buildTime) { ArrayList() }.addAll(otherMeasurements)
         }
         for ([buildTime, timeNs] in other.buildTimesNs) {
-            addTimeNs(buildTime, timeNs)
+            buildTimesNs[buildTime] = buildTimesNs.getOrDefault(buildTime, 0) + timeNs
         }
-    }
-
-    fun addTimeMs(buildTime: T, timeMs: Long) {
-        addTimeNs(buildTime, timeMs * 1_000_000)
     }
 
     fun addTimeNs(buildTime: T, timeNs: Long, startTimeMs: Long? = null) {
@@ -62,5 +62,15 @@ class BuildTimes<T : BuildTimeMetric> : Serializable {
 
     companion object {
         const val serialVersionUID = 1L
+
+        fun <T : BuildTimeMetric> aggregate(buildTimes: Iterable<BuildTimes<out T>>): BuildTimes<T> {
+            val totalTimesNs = HashMap<T, Long>()
+            for (times in buildTimes) {
+                for ([buildTime, timeNs] in times.buildTimesNs) {
+                    totalTimesNs[buildTime] = totalTimesNs.getOrDefault(buildTime, 0) + timeNs
+                }
+            }
+            return BuildTimes(totalTimesNs)
+        }
     }
 }
