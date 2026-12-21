@@ -27,6 +27,7 @@ private val jvmModulePhases1 = createModulePhases(
 
 private val jvmFilePhases = createFilePhases(
     ::ConstEvaluationLowering,
+    ::JvmLoweringTriggerCollector,
     ::TypeAliasAnnotationMethodsLowering,
 
     ::PatchLambdaOffsetsLowering,

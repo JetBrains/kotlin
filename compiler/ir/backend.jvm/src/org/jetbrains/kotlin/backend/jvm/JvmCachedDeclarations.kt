@@ -43,6 +43,10 @@ private var IrClass.syntheticClassInitTrigger: IrSimpleFunction? by irAttribute(
 
 private var IrClass.repeatedAnnotationSyntheticContainer: IrClass? by irAttribute(copyByDefault = false)
 
+/** A missing entry still requires the lowering to populate the cache. */
+val IrSimpleFunction.cachedClassFakeOverrideReplacement: ClassFakeOverrideReplacement?
+    get() = classFakeOverrideReplacement
+
 class JvmCachedDeclarations(
     private val context: JvmBackendContext,
     val fieldsForObjectInstances: CachedFieldsForObjectInstances,
@@ -419,4 +423,3 @@ class CachedFieldsForObjectInstances(private val irFactory: IrFactory) {
             getFieldForObjectInstance(singleton)
 
 }
-
