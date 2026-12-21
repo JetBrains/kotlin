@@ -1,4 +1,4 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-92810
 // LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
@@ -25,15 +25,15 @@ public record R(@FunctionMarker int function, @FieldMarker int field, @R.Nested 
 }
 
 // FILE: main.kt
-fun implicitType(r: R) = r.function()
+fun implicitType(r: R) = r.<!OPT_IN_USAGE_ERROR!>function<!>()
 
-val implicitTypeProperty = R(1, 2, 3).nested()
+val implicitTypeProperty = R(1, 2, 3).<!OPT_IN_USAGE_ERROR!>nested<!>()
 
 fun callsImplicitType(r: R) = implicitTypeOfOther(r)
 
-fun implicitTypeOfOther(r: R) = r.nested
+fun implicitTypeOfOther(r: R) = r.<!OPT_IN_USAGE_ERROR!>nested<!>
 
-fun explicitType(r: R): Int = r.function() + r.field() + r.nested()
+fun explicitType(r: R): Int = r.<!OPT_IN_USAGE_ERROR!>function<!>() + r.field() + r.<!OPT_IN_USAGE_ERROR!>nested<!>()
 
 /* GENERATED_FIR_TAGS: additiveExpression, annotationDeclaration, functionDeclaration, integerLiteral, javaFunction,
 javaProperty, javaType, propertyDeclaration */

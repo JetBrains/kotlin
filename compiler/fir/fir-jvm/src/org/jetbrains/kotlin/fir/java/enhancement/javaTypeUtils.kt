@@ -18,8 +18,15 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
-internal fun ConeKotlinType.enhance(session: FirSession, qualifiers: IndexedJavaTypeQualifiers): ConeKotlinType? =
-    enhanceConeKotlinType(session, qualifiers, 0, mutableListOf<Int>().apply { computeSubtreeSizes(this) }, convertErrorsToWarnings = false)
+internal fun ConeKotlinType.enhance(
+    session: FirSession,
+    qualifiers: IndexedJavaTypeQualifiers,
+    featureForWarning: ((index: Int) -> LanguageFeature?)? = null,
+): ConeKotlinType? =
+    enhanceConeKotlinType(
+        session, qualifiers, 0, mutableListOf<Int>().apply { computeSubtreeSizes(this) }, convertErrorsToWarnings = false,
+        featureForWarning,
+    )
 
 // The index in the lambda is the position of the type component in a depth-first walk of the tree.
 // Example: A<B<C, D>, E<F>> - 0<1<2, 3>, 4<5>>. For flexible types, some arguments in the lower bound
@@ -43,6 +50,7 @@ private fun ConeKotlinType.enhanceConeKotlinType(
     index: Int,
     subtreeSizes: List<Int>,
     convertErrorsToWarnings: Boolean,
+    featureForWarning: ((index: Int) -> LanguageFeature?)?,
 ): ConeKotlinType? {
     return when (this) {
         is ConeFlexibleType -> {
@@ -51,13 +59,15 @@ private fun ConeKotlinType.enhanceConeKotlinType(
                 precomputedTypeArguments = null,
                 isFromDefinitelyNotNullType = false,
                 convertErrorToWarning = convertErrorsToWarnings,
+                featureForWarning,
             )
 
             val upperResult = upperBound.enhanceInflexibleType(
                 session, TypeComponentPosition.FLEXIBLE_UPPER, qualifiers, index, subtreeSizes,
                 precomputedTypeArguments = runIf(isTrivial) { lowerResult?.typeArguments },
                 isFromDefinitelyNotNullType = false,
-                convertErrorToWarning = convertErrorsToWarnings
+                convertErrorToWarning = convertErrorsToWarnings,
+                featureForWarning,
             )
 
             when {
@@ -72,6 +82,7 @@ private fun ConeKotlinType.enhanceConeKotlinType(
             precomputedTypeArguments = null,
             isFromDefinitelyNotNullType = false,
             convertErrorToWarning = convertErrorsToWarnings,
+            featureForWarning,
         )
         else -> null
     }
@@ -100,11 +111,12 @@ private fun ConeRigidType.enhanceInflexibleType(
     precomputedTypeArguments: Array<out ConeTypeProjection>?,
     isFromDefinitelyNotNullType: Boolean,
     convertErrorToWarning: Boolean,
+    featureForWarning: ((index: Int) -> LanguageFeature?)?,
 ): ConeRigidType? {
     if (this is ConeDefinitelyNotNullType) {
         return original.enhanceInflexibleType(
             session, position, qualifiers, index, subtreeSizes,
-            precomputedTypeArguments, isFromDefinitelyNotNullType = true, convertErrorToWarning
+            precomputedTypeArguments, isFromDefinitelyNotNullType = true, convertErrorToWarning, featureForWarning,
         )
     }
 
@@ -131,6 +143,7 @@ private fun ConeRigidType.enhanceInflexibleType(
                 effectiveQualifiers.isNullabilityQualifierForWarning &&
                 !session.languageVersionSettings.supportsFeature(LanguageFeature.SupportJavaErrorEnhancementOfArgumentsOfWarningLevelEnhanced),
         precomputedTypeArguments,
+        featureForWarning,
     )
 
     return if (enhanced != null &&
@@ -141,7 +154,12 @@ private fun ConeRigidType.enhanceInflexibleType(
         val newAttributes = attributes.add(
             EnhancedTypeForWarningAttribute(
                 enhanced.enhancedTypeForWarningOrSelf,
-                isDeprecation = convertErrorToWarning && effectiveQualifiers.enhancesSomethingForError()
+                migrationFeature = when {
+                    convertErrorToWarning && effectiveQualifiers.enhancesSomethingForError() ->
+                        LanguageFeature.SupportJavaErrorEnhancementOfArgumentsOfWarningLevelEnhanced
+                    effectiveQualifiers.isNullabilityQualifierForWarning -> featureForWarning?.invoke(index)
+                    else -> null
+                },
             )
         )
 
@@ -185,6 +203,7 @@ private fun ConeLookupTagBasedType.enhanceInflexibleType(
     enhancedTag: ConeClassifierLookupTag,
     convertNestedErrorsToWarnings: Boolean,
     precomputedTypeArguments: Array<out ConeTypeProjection>?,
+    featureForWarning: ((index: Int) -> LanguageFeature?)?,
 ): ConeRigidType? {
     val enhancedIsNullable = when (nullabilityFromQualifiers) {
         NullabilityQualifier.NULLABLE -> true
@@ -204,7 +223,12 @@ private fun ConeLookupTagBasedType.enhanceInflexibleType(
             }
         }
         arg.type?.enhanceConeKotlinType(
-            session, qualifiers, currentArgGlobalIndex, subtreeSizes, convertErrorsToWarnings = convertNestedErrorsToWarnings
+            session,
+            qualifiers,
+            currentArgGlobalIndex,
+            subtreeSizes,
+            convertErrorsToWarnings = convertNestedErrorsToWarnings,
+            featureForWarning,
         )?.let {
             when (arg.kind) {
                 ProjectionKind.IN -> ConeKotlinTypeProjectionIn(it)

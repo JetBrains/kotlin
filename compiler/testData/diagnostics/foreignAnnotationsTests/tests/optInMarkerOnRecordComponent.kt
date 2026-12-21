@@ -77,8 +77,8 @@ public record Targets(
 
 // FILE: test.kt
 fun test(r: R, hasX: HasX) {
-    r.x()
-    r.x
+    r.<!OPT_IN_USAGE_ERROR!>x<!>()
+    r.<!OPT_IN_USAGE_ERROR!>x<!>
     r.x(1)
     r.unmarked()
     hasX.x()
@@ -86,10 +86,10 @@ fun test(r: R, hasX: HasX) {
 }
 
 fun recordShapes(generic: Generic<String>, vararg: Vararg, compactConstructor: CompactConstructor) {
-    generic.x()
-    generic.x
-    vararg.x()
-    compactConstructor.x()
+    generic.<!OPT_IN_USAGE_ERROR!>x<!>()
+    generic.<!OPT_IN_USAGE_ERROR!>x<!>
+    vararg.<!OPT_IN_USAGE_ERROR!>x<!>()
+    compactConstructor.<!OPT_IN_USAGE_ERROR!>x<!>()
 }
 
 fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor) {
@@ -100,7 +100,7 @@ fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor
 }
 
 fun targets(t: Targets) {
-    t.method()
+    t.<!OPT_IN_USAGE_ERROR!>method<!>()
     t.field()
     t.component()
     t.parameter()

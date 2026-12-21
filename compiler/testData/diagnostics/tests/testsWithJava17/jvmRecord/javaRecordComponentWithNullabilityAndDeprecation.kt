@@ -1,6 +1,6 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92815
-// LANGUAGE: +ReportMissingDiagnosticsOnJavaDeclarations
+// LANGUAGE_FEATURE_TOGGLED: ReportMissingDiagnosticsOnJavaDeclarations
 
 // FILE: R.java
 import org.jetbrains.annotations.*;
@@ -27,21 +27,21 @@ public record ExplicitAccessor(@Nullable String s) {
 
 // FILE: test.kt
 fun nullability(r: R, generic: Generic<String>) {
-    r.nullable().length
-    r.nullable.length
-    r.notNull()?.length
-    r.notNull?.length
-    val s: String = r.nullable()
-    generic.value().length
+    r.nullable()<!UNSAFE_CALL!>.<!>length
+    r.nullable<!UNSAFE_CALL!>.<!>length
+    r.notNull()<!UNNECESSARY_SAFE_CALL!>?.<!>length
+    r.notNull<!UNNECESSARY_SAFE_CALL!>?.<!>length
+    val s: String = r.<!INITIALIZER_TYPE_MISMATCH!>nullable<!>()
+    generic.value()<!UNSAFE_CALL!>.<!>length
 }
 
 fun deprecations(r: R, k: KotlinDeprecated) {
-    r.deprecated()
-    r.deprecated
-    k.error()
-    k.error
-    k.hidden()
-    k.hidden
+    r.<!DEPRECATION!>deprecated<!>()
+    r.<!DEPRECATION!>deprecated<!>
+    k.<!DEPRECATION_ERROR!>error<!>()
+    k.<!DEPRECATION_ERROR!>error<!>
+    k.<!UNRESOLVED_REFERENCE!>hidden<!>()
+    k.<!UNRESOLVED_REFERENCE!>hidden<!>
 }
 
 fun explicitAccessor(e: ExplicitAccessor) {

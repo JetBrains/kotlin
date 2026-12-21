@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.EffectiveVisibility
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.caches.createCache
 import org.jetbrains.kotlin.fir.caches.firCachesFactory
@@ -24,6 +25,8 @@ import org.jetbrains.kotlin.fir.declarations.builder.buildOuterClassTypeParamete
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedCallableDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedClassLikeDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.utils.sourceElement
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.unwrapAndFlattenArgument
 import org.jetbrains.kotlin.fir.java.declarations.*
 import org.jetbrains.kotlin.fir.java.enhancement.FirJavaDeclarationList
 import org.jetbrains.kotlin.fir.java.enhancement.FirLazyJavaAnnotationList
@@ -44,6 +47,7 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 
 /**
  * A [FirJavaFacade] whose classes all belong to a module defined by the [moduleData].
@@ -431,6 +435,8 @@ private fun createDeclarationsForJavaRecord(
             this.name = name
             javaOrigin = javaOrigin(recordComponent.isFromSource)
             returnTypeRef = recordComponent.type.toFirJavaTypeRef(session, source)
+            // Like javac, copy the annotations that are applicable to methods.
+            annotationList = FirLazyJavaAnnotationList(recordComponent, moduleData) { it.isApplicableToMethods(session) }
             status = FirResolvedCallableDeclarationStatusImpl(
                 Visibilities.Public,
                 FINAL,
@@ -737,6 +743,19 @@ private fun isCanonicalRecordConstructorForSource(constructor: JavaConstructor, 
 }
 
 private fun FqName.topLevelName(): String = asString().substringBefore(".")
+
+private fun FirAnnotation.isApplicableToMethods(session: FirSession): Boolean {
+    val annotationClass = toAnnotationClassLikeSymbol(session) ?: return true
+    val target = annotationClass.resolvedCompilerAnnotationsWithClassIds.firstOrNull {
+        it.toAnnotationClassIdSafe(session) == StandardClassIds.Annotations.Target
+    } ?: return true
+    val targets = target.findArgumentByName(StandardClassIds.Annotations.ParameterNames.targetAllowedTargets)
+        ?.unwrapAndFlattenArgument(flattenArrays = true).orEmpty()
+    return targets.any { it.extractEnumValueArgumentInfo()?.enumEntryName?.asString() in methodTargets }
+}
+
+private val methodTargets: Set<String> =
+    setOf(KotlinTarget.FUNCTION.name, KotlinTarget.PROPERTY_GETTER.name, KotlinTarget.PROPERTY_SETTER.name)
 
 internal fun JavaElement.toSourceElement(sourceElementKind: KtSourceElementKind = KtRealSourceElementKind): KtSourceElement? {
     return (this as? JavaElementImpl<*>)?.psi?.toKtPsiSourceElement(sourceElementKind)

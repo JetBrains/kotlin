@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isDeserializedEnumEntryWithDeprecations
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.isDisabled
+import org.jetbrains.kotlin.fir.isImplicitJavaRecordComponentAccessorOrItsSyntheticProperty
 import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.references.resolved
 import org.jetbrains.kotlin.fir.resolve.diagnostics.ConeCallToDeprecatedOverrideOfHidden
@@ -76,6 +77,9 @@ object FirDeprecationChecker : FirBasicExpressionChecker(MppCheckerKind.Common) 
                 @OptIn(OnlyForDefaultLanguageFeatureDisabled::class)
                 (referencedSymbol as? FirEnumEntrySymbol)?.isDeserializedEnumEntryWithDeprecations == true ->
                     ReportDeprecationsOnDeserializedEnumEntries
+
+                referencedSymbol.isImplicitJavaRecordComponentAccessorOrItsSyntheticProperty ->
+                    LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations
 
                 else -> null
             }

@@ -1,7 +1,8 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-92810
-// LANGUAGE: +ReferencesToSyntheticJavaProperties, +ReportMissingDiagnosticsOnJavaDeclarations
+// LANGUAGE_FEATURE_TOGGLED: ReportMissingDiagnosticsOnJavaDeclarations
+// LANGUAGE: +ReferencesToSyntheticJavaProperties
 
 // FILE: markers.kt
 @RequiresOptIn
@@ -102,24 +103,24 @@ public record OtherAnnotations(@Deprecated int deprecated, @Nullable String null
 
 // FILE: test.kt
 fun methodCalls(r: R, nullable: R?, hasX: HasX) {
-    r.x()
+    r.<!OPT_IN_USAGE_ERROR!>x<!>()
     r.x(1)
-    r.warning()
+    r.<!OPT_IN_USAGE!>warning<!>()
     r.unmarked()
-    nullable?.x()
-    with(r) { x() }
+    nullable?.<!OPT_IN_USAGE_ERROR!>x<!>()
+    with(r) { <!OPT_IN_USAGE_ERROR!>x<!>() }
     hasX.x()
 }
 
 fun properties(r: R) {
-    r.x
-    r.warning
+    r.<!OPT_IN_USAGE_ERROR!>x<!>
+    r.<!OPT_IN_USAGE!>warning<!>
     r.unmarked
 }
 
 fun callableReferences(r: R) {
-    Outer.Nested::x
-    r::warning
+    Outer.Nested::<!OPT_IN_USAGE_ERROR!>x<!>
+    r::<!OPT_IN_USAGE!>warning<!>
 }
 
 fun constructors() {
@@ -133,11 +134,11 @@ fun recordShapes(
     compactConstructor: CompactConstructor,
     nested: Outer.Nested,
 ) {
-    generic.x()
-    generic.x
-    vararg.x()
-    compactConstructor.x()
-    nested.x()
+    generic.<!OPT_IN_USAGE_ERROR!>x<!>()
+    generic.<!OPT_IN_USAGE_ERROR!>x<!>
+    vararg.<!OPT_IN_USAGE_ERROR!>x<!>()
+    compactConstructor.<!OPT_IN_USAGE_ERROR!>x<!>()
+    nested.<!OPT_IN_USAGE_ERROR!>x<!>()
 }
 
 fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor) {
@@ -148,18 +149,18 @@ fun explicitAccessors(explicit: ExplicitAccessor, marked: MarkedExplicitAccessor
 }
 
 fun targets(t: Targets) {
-    t.javaMarker()
-    t.functionMarker()
-    t.getterMarker()
-    t.javaMethodMarker()
+    t.<!OPT_IN_USAGE_ERROR!>javaMarker<!>()
+    t.<!OPT_IN_USAGE_ERROR!>functionMarker<!>()
+    t.<!OPT_IN_USAGE_ERROR!>getterMarker<!>()
+    t.<!OPT_IN_USAGE_ERROR!>javaMethodMarker<!>()
     t.fieldMarker()
     t.javaComponentMarker()
     t.javaParameterMarker()
 }
 
 fun otherAnnotations(o: OtherAnnotations) {
-    o.deprecated()
-    o.nullable().length
+    o.<!DEPRECATION!>deprecated<!>()
+    o.nullable()<!UNSAFE_CALL!>.<!>length
 }
 
 @OptIn(E::class)

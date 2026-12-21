@@ -37,6 +37,7 @@ class FirDelegatedJavaAnnotationList(annotationsOwner: FirAnnotationContainer) :
 class FirLazyJavaAnnotationList(
     private val annotationOwner: JavaAnnotationOwner,
     private val ownerModuleData: FirModuleData,
+    private val filter: ((FirAnnotation) -> Boolean)? = null,
 ) : FirJavaAnnotationList {
     private val javaAnnotations: Collection<JavaAnnotation> get() = annotationOwner.annotations
 
@@ -46,7 +47,7 @@ class FirLazyJavaAnnotationList(
             ownerModuleData.session,
             fakeSource,
             annotationOwner.isDeprecatedInJavaDoc,
-        )
+        ).let { if (filter != null) it.filter(filter) else it }
     }
 
     private val firAnnotations: List<FirAnnotation> by lazyFirAnnotations
@@ -54,7 +55,8 @@ class FirLazyJavaAnnotationList(
     /**
      * [DeprecatedInJavaDocAnnotation] is generated in the case [JavaAnnotationOwner.isDeprecatedInJavaDoc]
      */
-    override fun isEmpty(): Boolean = javaAnnotations.isEmpty() && !annotationOwner.isDeprecatedInJavaDoc
+    override fun isEmpty(): Boolean =
+        !annotationOwner.isDeprecatedInJavaDoc && (javaAnnotations.isEmpty() || filter != null && firAnnotations.isEmpty())
 
     override val size: Int get() = firAnnotations.size
     override fun contains(element: FirAnnotation): Boolean = element in firAnnotations

@@ -1,5 +1,6 @@
 // JDK_KIND: FULL_JDK_17
 // ISSUE: KT-92815
+// LANGUAGE: -ReportMissingDiagnosticsOnJavaDeclarations
 // JSR305_GLOBAL_REPORT: strict
 
 // FILE: NonNullMethods.java

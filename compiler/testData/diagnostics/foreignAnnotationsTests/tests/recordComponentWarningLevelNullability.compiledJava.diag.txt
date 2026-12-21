@@ -1,3 +1,0 @@
-/main.kt:10:15: error: Unsafe call on receiver of nullable type 'String?'. Consider using a safe call '?.' or non-null asserted call '!!.'.
-
-/main.kt:11:5: warning: Unsafe call on receiver of nullable type 'String?'. Consider using a safe call '?.' or non-null asserted call '!!.'.
