@@ -208,11 +208,11 @@ projectTests {
         setUpGroupedJsBoxTests()
     }
 
-    jsTestTask(taskName = "jsSwcTest", tag = swcTag) {
+    jsTestTask(taskName = "jsSwcTest", tag = swcTag, enableGroupingTestEngine = true) {
         with(swcKotlinBuild) {
             setupSwc()
         }
-        setUpJsBoxTests()
+        setUpGroupedJsBoxTests()
     }
 
     testTask("invalidationTest", skipInLocalBuild = true) {
