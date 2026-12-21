@@ -1,0 +1,10 @@
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun kotlin.Unit.onUnit()
+  NonApplicable
+
+receiver parameter of test
+  NonApplicable

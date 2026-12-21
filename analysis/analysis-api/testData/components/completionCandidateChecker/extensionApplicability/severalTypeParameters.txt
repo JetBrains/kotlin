@@ -1,0 +1,15 @@
+fun <K, V> kotlin.collections.Map<K, V>.onMap()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {K = kotlin/String, V = kotlin/Int}>
+
+fun <V> kotlin.collections.Map<kotlin.String, V>.onMapWithStringKeys()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {V = kotlin/Int}>
+
+fun <V> kotlin.collections.Map<kotlin.Int, V>.onMapWithIntKeys()
+  NonApplicable
+
+fun <K, V> kotlin.collections.MutableMap<K, V>.onMutableMap()
+  NonApplicable

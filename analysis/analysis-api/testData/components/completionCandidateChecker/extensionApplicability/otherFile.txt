@@ -1,0 +1,12 @@
+fun A.onAFromOtherFile()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun B.onBFromOtherFile()
+  NonApplicable
+
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
