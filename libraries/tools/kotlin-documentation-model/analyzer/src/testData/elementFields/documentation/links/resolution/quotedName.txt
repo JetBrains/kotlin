@@ -2,6 +2,10 @@ fragment main
 constructor() [sample/Quoted Class Name/Quoted Class Name/#/PointingToDeclaration/].documentation:
 [
   {
+    "kind": "markdown",
+    "content": "[Quoted Class Name] is not a link\n"
+  },
+  {
     "kind": "link",
     "target": {
       "kind": "element",
@@ -35,6 +39,10 @@ constructor() [sample/Quoted Class Name/Quoted Class Name/#/PointingToDeclaratio
 
 class Quoted Class Name [sample/Quoted Class Name///PointingToDeclaration/].documentation:
 [
+  {
+    "kind": "markdown",
+    "content": "[Quoted Class Name] is not a link\n"
+  },
   {
     "kind": "link",
     "target": {

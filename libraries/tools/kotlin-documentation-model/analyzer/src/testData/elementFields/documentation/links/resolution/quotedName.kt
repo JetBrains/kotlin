@@ -3,6 +3,7 @@
 package sample
 
 /**
+ * [Quoted Class Name] is not a link
  * [`Quoted Class Name`]
  * [sample.`Quoted Class Name`]
  */
