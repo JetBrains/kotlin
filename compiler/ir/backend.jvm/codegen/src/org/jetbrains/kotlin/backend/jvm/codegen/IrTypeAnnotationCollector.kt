@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
-import org.jetbrains.kotlin.ir.declarations.isInlineClass
+import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
@@ -85,7 +85,7 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
 
         if (this !is IrSimpleType) return
 
-        if (classOrNull?.owner?.isInlineClass == true && !typeMappingMode.needInlineClassWrapping) {
+        if (classOrNull?.owner?.valueClassKind == IrValueClassKind.INLINE && !typeMappingMode.needInlineClassWrapping) {
             val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(this) as? IrType
             if (expandedType != null && expandedType != this) {
                 // annotations shall be gathered using the substituted underlying type
