@@ -891,7 +891,7 @@ public abstract class org/jetbrains/kotlin/gradle/plugin/mpp/DefaultCInteropSett
 	public final fun getCompilerOpts ()Ljava/util/List;
 	public final fun getDefFile ()Ljava/io/File;
 	public final fun getDefFileProperty ()Lorg/gradle/api/provider/Property;
-	public final fun getDefinitionFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public fun getDefinitionFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public fun getDependencyFiles ()Lorg/gradle/api/file/FileCollection;
 	public final fun getExtraOpts ()Ljava/util/List;
 	public final fun getHeaders ()Lorg/gradle/api/file/FileCollection;
