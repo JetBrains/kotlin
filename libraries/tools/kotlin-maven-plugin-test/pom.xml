@@ -16,6 +16,9 @@
         <!-- By default use the current java home as the default JDK for the tests. It gets changed by profile if needed. -->
         <kotlinTestBuildJdk>${java.home}</kotlinTestBuildJdk>
 
+        <!-- Resolvable default for the provision-plugin profile, so that -DskipTests also disables auto-provisioning -->
+        <skipTests>false</skipTests>
+
         <jdk8Home>${env.JDK_1_8}</jdk8Home>
         <jdk11Home>${env.JDK_11_0}</jdk11Home>
         <jdk17Home>${env.JDK_17_0}</jdk17Home>
@@ -235,6 +238,72 @@
                     <value>true</value>
                 </property>
             </activation>
+        </profile>
+
+        <!--
+            Local-only convenience: assemble and deploy kotlin-maven-plugin (together with the
+            kotlin-project parent POM) to build/repo before the tests run, so the nested IT builds
+            always resolve the current plugin sources from the harness-default kotlin.build.repo.
+            Inactive on TeamCity.
+        -->
+        <profile>
+            <id>provision-plugin</id>
+            <activation>
+                <property>
+                    <name>!env.TEAMCITY_VERSION</name>
+                </property>
+            </activation>
+            <properties>
+                <provision.maven.executable>${project.basedir}/../../mvnw</provision.maven.executable>
+                <provision.maven.projects>:kotlin-project,tools/kotlin-maven-plugin</provision.maven.projects>
+                <!-- 'local' is a reserved repository id and rejected by Maven's model validation -->
+                <provision.deploy.repoId>local-build-repo</provision.deploy.repoId>
+                <provision.deploy.url>file://${project.basedir}/../../../build/repo</provision.deploy.url>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <execution>
+                                <id>provision-kotlin-maven-plugin</id>
+                                <phase>generate-test-resources</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${skipTests}</skip>
+                                    <executable>${provision.maven.executable}</executable>
+                                    <arguments>
+                                        <argument>-f</argument>
+                                        <argument>../../pom.xml</argument>
+                                        <argument>-pl</argument>
+                                        <argument>${provision.maven.projects}</argument>
+                                        <argument>deploy</argument>
+                                        <argument>-DskipTests</argument>
+                                        <argument>-Ddeploy-snapshot-repo=${provision.deploy.repoId}</argument>
+                                        <argument>-Ddeploy-snapshot-url=${provision.deploy.url}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>provision-plugin-windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <provision.maven.executable>${project.basedir}/../../mvnw.cmd</provision.maven.executable>
+            </properties>
         </profile>
     </profiles>
 </project>
