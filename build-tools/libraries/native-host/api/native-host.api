@@ -50,8 +50,8 @@ public final class org/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTarget
 	public static final fun getBundled ()Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeTargetSupport;
 	public final fun getSupportedHosts ()Ljava/util/List;
 	public fun hashCode ()I
-	public final fun hostTarget (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;)Lorg/jetbrains/kotlin/konan/target/KonanTarget;
-	public final fun supports (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;Lorg/jetbrains/kotlin/konan/target/KonanTarget;Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;)Z
+	public final fun hostTarget (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;)Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
+	public final fun supports (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;)Z
 	public final fun targets (Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHost;Lorg/jetbrains/kotlin/buildtools/nativehost/KotlinNativeHostCapability;)Ljava/util/Set;
 	public fun toString ()Ljava/lang/String;
 }

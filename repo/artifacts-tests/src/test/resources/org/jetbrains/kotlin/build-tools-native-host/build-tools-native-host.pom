@@ -28,7 +28,7 @@
   <dependencies>
     <dependency>
       <groupId>org.jetbrains.kotlin</groupId>
-      <artifactId>kotlin-konan-targets</artifactId>
+      <artifactId>kotlin-build-tools-api</artifactId>
       <version>ArtifactsTest.version</version>
       <scope>compile</scope>
     </dependency>

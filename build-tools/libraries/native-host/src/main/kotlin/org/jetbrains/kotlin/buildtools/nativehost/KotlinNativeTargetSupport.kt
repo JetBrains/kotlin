@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.buildtools.nativehost
 
-import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KonanTarget
 import java.io.Serializable
 import java.util.Collections
 
@@ -44,7 +44,7 @@ public class KotlinNativeTargetSupport private constructor(
 
     override fun hashCode(): Int = 31 * hostTargets.hashCode() + targets.hashCode()
 
-    override fun toString(): String = "KotlinNativeTargetSupport(hosts=${hostTargets.values})"
+    override fun toString(): String = "KotlinNativeTargetSupport(hosts=${hostTargets.values.map { it.stringValue }})"
 
     /** Provides the [bundled] data. */
     public companion object {
