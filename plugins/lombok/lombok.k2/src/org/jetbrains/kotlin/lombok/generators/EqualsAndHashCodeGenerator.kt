@@ -268,11 +268,13 @@ class EqualsAndHashCodeGenerator(session: FirSession) : FirDeclarationGeneration
                     return@processAllProperties
                 }
 
-                if (property.backingFieldSymbol?.hasAnnotation(StandardClassIds.Annotations.Transient, session) == true) {
+                val includeAnnotation = property.findAnnotationOnPropertyOrField(LombokNames.EQUALS_AND_HASH_CODE_INCLUDE_ID)
+
+                if (includeAnnotation == null &&
+                    property.backingFieldSymbol?.hasAnnotation(StandardClassIds.Annotations.Transient, session) == true
+                ) {
                     return@processAllProperties
                 }
-
-                val includeAnnotation = property.findAnnotationOnPropertyOrField(LombokNames.EQUALS_AND_HASH_CODE_INCLUDE_ID)
 
                 if (includeAnnotation == null && property.isExcludedByDollarPrefix) return@processAllProperties
 
