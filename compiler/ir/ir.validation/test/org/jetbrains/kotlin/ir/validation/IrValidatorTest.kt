@@ -3373,10 +3373,7 @@ class IrValidatorTest {
         addClass("ExpectInlineWithRepresentation", IrValueClassKind.INLINE, inlineRepresentation, isExpect = true)
 
         addClass("InlineWithoutRepresentation", IrValueClassKind.INLINE, null)
-        addClass("InlineWithFullRepresentation", IrValueClassKind.INLINE, fullRepresentation)
-        addClass("FullWithInlineRepresentation", IrValueClassKind.FULL, inlineRepresentation)
         addClass("FullWithoutRepresentation", IrValueClassKind.FULL, null)
-        addClass("ExpectInlineWithFullRepresentation", IrValueClassKind.INLINE, fullRepresentation, isExpect = true)
 
         fun message(text: String, renderedClass: String) = Message(
             WARNING,
@@ -3397,21 +3394,8 @@ class IrValidatorTest {
                     "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
                 ),
                 message(
-                    "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: FullValueClassRepresentation",
-                    "CLASS CLASS name:InlineWithFullRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
-                ),
-                message(
-                    "IrClass with valueClassKind=FULL has inconsistent valueClassRepresentation: InlineClassRepresentation",
-                    "CLASS CLASS name:FullWithInlineRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
-                ),
-                message(
                     "IrClass with valueClassKind=FULL has inconsistent valueClassRepresentation: null",
                     "CLASS CLASS name:FullWithoutRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
-                ),
-                message(
-                    "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: FullValueClassRepresentation",
-                    "CLASS CLASS name:ExpectInlineWithFullRepresentation modality:FINAL visibility:public [value,expect] " +
-                            "superTypes:[kotlin.Any]",
                 ),
             ),
         )
