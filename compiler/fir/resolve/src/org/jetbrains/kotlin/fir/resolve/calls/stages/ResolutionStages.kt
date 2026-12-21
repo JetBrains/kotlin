@@ -1091,6 +1091,11 @@ internal object CheckHiddenDeclaration : ResolutionStage() {
             LanguageFeature.ReportDeprecationsOnDeserializedEnumEntries.isDisabled()
         ) return
 
+        // The same for implicit accessors of Java source records.
+        if (symbol.isImplicitJavaRecordComponentAccessorOrItsSyntheticProperty &&
+            LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isDisabled()
+        ) return
+
         if (symbol !is FirCallableSymbol<*>) {
             if (symbol.isDeprecatedHidden(candidate.callInfo) && LanguageFeature.SkipHiddenObjectsInResolution.isEnabled()) {
                 sink.reportDiagnostic(HiddenCandidate)

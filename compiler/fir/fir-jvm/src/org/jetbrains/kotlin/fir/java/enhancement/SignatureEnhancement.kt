@@ -145,9 +145,17 @@ class FirSignatureEnhancement(
         return enhancementsCache.enhancedVariables.getValue(property, this to name)
     }
 
-    private fun FirCallableDeclaration.computeDefaultQualifiers(): JavaTypeQualifiersByElementType? {
+    // The annotations of implicit accessors of Java source records were ignored before this feature, so until then, they are warnings.
+    private fun FirCallableDeclaration.featureForWarning(): LanguageFeature? =
+        LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.takeIf {
+            symbol.isImplicitJavaRecordComponentAccessor && !session.languageVersionSettings.supportsFeature(it)
+        }
+
+    private fun FirCallableDeclaration.computeDefaultQualifiers(
+        isForWarningOnly: Boolean = featureForWarning() != null,
+    ): JavaTypeQualifiersByElementType? {
         if (isSubstitutionOrIntersectionOverride) return null // Enhancement of fake overrides should not use dispatcher's qualifiers.
-        return typeQualifierResolver.extractAndMergeDefaultQualifiers(contextQualifiers, annotations)
+        return typeQualifierResolver.extractAndMergeDefaultQualifiers(contextQualifiers, annotations, isForWarningOnly)
     }
 
     @PrivateForInline
@@ -1142,21 +1150,38 @@ class FirSignatureEnhancement(
             else ->
                 FirJavaTypeConversionMode.ANNOTATION_MEMBER
         }
-        return EnhancementSignatureParts(
+
+        fun parts(qualifiers: JavaTypeQualifiersByElementType?, forceWarnings: Boolean) = EnhancementSignatureParts(
             session, typeQualifierResolver, typeContainer, isCovariant, forceOnlyHeadTypeConstructor = false,
-            containerApplicabilityType, containerQualifiers
-        ).enhance(typeRef, typeRefsFromOverridden, mode, predefined)
+            containerApplicabilityType, qualifiers, forceWarnings
+        )
+
+        val featureForWarning = (typeContainer as? FirCallableDeclaration)?.featureForWarning()
+        // Only return types of implicit record accessors have forced warnings, so the container is the accessor.
+        val partsWithoutForcedWarnings = featureForWarning?.let {
+            parts(typeContainer.computeDefaultQualifiers(isForWarningOnly = false), forceWarnings = false)
+        }
+        return parts(containerQualifiers, forceWarnings = featureForWarning != null)
+            .enhance(typeRef, typeRefsFromOverridden, mode, predefined, featureForWarning, partsWithoutForcedWarnings)
     }
 
     private fun EnhancementSignatureParts.enhance(
         typeRef: FirTypeRef, typeRefsFromOverridden: List<FirTypeRef>,
         mode: FirJavaTypeConversionMode, predefined: TypeEnhancementInfo? = null,
+        featureForWarning: LanguageFeature? = null, partsWithoutForcedWarnings: EnhancementSignatureParts? = null,
     ): FirResolvedTypeRef {
         val typeWithoutEnhancement = typeRef.toConeKotlinType(mode, typeRef.source)
         val typesFromOverridden = typeRefsFromOverridden.map { it.toConeKotlinType(mode, typeRef.source) }
         val qualifiers = typeWithoutEnhancement.computeIndexedQualifiers(typesFromOverridden, predefined)
+        // The feature only applies to the warnings that it turns into errors.
+        val qualifiersForError = partsWithoutForcedWarnings?.run {
+            typeWithoutEnhancement.computeIndexedQualifiers(typesFromOverridden, predefined)
+        }
+        val featureForWarningAt = qualifiersForError?.let {
+            { index: Int -> featureForWarning.takeIf { !qualifiersForError(index).isNullabilityQualifierForWarning } }
+        }
         return buildResolvedTypeRef {
-            coneType = typeWithoutEnhancement.enhance(session, qualifiers) ?: typeWithoutEnhancement
+            coneType = typeWithoutEnhancement.enhance(session, qualifiers, featureForWarningAt) ?: typeWithoutEnhancement
             annotations += typeRef.annotations
             source = typeRef.source
         }
@@ -1247,6 +1272,7 @@ private class EnhancementSignatureParts(
     override val forceOnlyHeadTypeConstructor: Boolean,
     override val containerApplicabilityType: AnnotationQualifierApplicabilityType,
     override val containerDefaultTypeQualifiers: JavaTypeQualifiersByElementType?,
+    private val forceWarnings: Boolean = false,
 ) : AbstractSignatureParts<FirAnnotation>() {
     override val enableImprovementsInStrictMode: Boolean
         get() = true
@@ -1268,7 +1294,8 @@ private class EnhancementSignatureParts(
     override val isK2: Boolean
         get() = true
 
-    override fun FirAnnotation.forceWarning(unenhancedType: KotlinTypeMarker?): Boolean = this is FirJavaExternalAnnotation
+    override fun FirAnnotation.forceWarning(unenhancedType: KotlinTypeMarker?): Boolean =
+        this is FirJavaExternalAnnotation || forceWarnings && this in typeContainer?.annotations.orEmpty()
 
     override val KotlinTypeMarker.annotations: Iterable<FirAnnotation>
         get() = this.asCone().typeAnnotations

@@ -218,6 +218,15 @@ object FirOptInUsageBaseChecker {
     fun FirClassLikeSymbol<*>.isExperimentalMarker(session: FirSession): Boolean =
         this is FirRegularClassSymbol && hasAnnotationWithClassId(OptInNames.REQUIRES_OPT_IN_CLASS_ID, session)
 
+    // If the LF is enabled, loadExperimentalities already loads them.
+    context(context: CheckerContext)
+    fun FirBasedSymbol<*>.loadExperimentalitiesIfJavaRecordComponent(): Set<Experimentality> {
+        if (!isImplicitJavaRecordComponentAccessor || LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isEnabled()) {
+            return emptySet()
+        }
+        return SmartSet.create<Experimentality>().also { loadExperimentalitiesFromAnnotationTo(context.session, it, fromSupertype = false) }
+    }
+
     context(context: CheckerContext)
     private fun FirBasedSymbol<*>.loadExperimentalities(
         knownExperimentalities: SmartSet<Experimentality>?,
@@ -241,7 +250,9 @@ object FirOptInUsageBaseChecker {
             }
         }
 
-        loadExperimentalitiesFromAnnotationTo(session, result, fromSupertype)
+        if (!isImplicitJavaRecordComponentAccessor || LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isEnabled()) {
+            loadExperimentalitiesFromAnnotationTo(session, result, fromSupertype)
+        }
 
         if (hasAnnotationWithClassId(OptInNames.WAS_EXPERIMENTAL_CLASS_ID, session)) {
             val accessibility = checkSinceKotlinVersionAccessibility()

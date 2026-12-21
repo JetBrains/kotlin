@@ -59,20 +59,19 @@ object FirOptInUsageAccessChecker : FirBasicExpressionChecker(MppCheckerKind.Com
                     val source = expression.source?.delegatedPropertySourceOrThis()
                     reportNotAcceptedExperimentalities(experimentalities, expression, source)
 
-                    // The synthetic property itself has no annotations, they are on the Java getter.
+                    // Markers that older versions didn't report: of Java getters of synthetic properties and of Java record components.
                     // Substitution overrides of synthetic properties are regular properties, so they have to be unwrapped.
                     val syntheticPropertySymbol =
                         (resolvedSymbol as? FirPropertySymbol)?.unwrapFakeOverrides() as? FirSyntheticPropertySymbol
                     val getterSymbol = syntheticPropertySymbol?.getterSymbol
-                    if (getterSymbol != null) {
-                        reportNotAcceptedExperimentalities(
-                            getterSymbol.loadExperimentalities(fromSetter = false) - experimentalities,
-                            expression,
-                            source,
-                            reportErrorsAsDeprecationWarnings =
-                                LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isDisabled(),
-                        )
-                    }
+                    val newExperimentalities = getterSymbol?.loadExperimentalities(fromSetter = false).orEmpty() +
+                            (getterSymbol ?: resolvedSymbol).loadExperimentalitiesIfJavaRecordComponent()
+                    reportNotAcceptedExperimentalities(
+                        newExperimentalities - experimentalities,
+                        expression,
+                        source,
+                        reportErrorsAsDeprecationWarnings = LanguageFeature.ReportMissingDiagnosticsOnJavaDeclarations.isDisabled(),
+                    )
                 }
                 is FirDelegatedConstructorCall if resolvedSymbol is FirConstructorSymbol -> {
                     val experimentalities = if (resolvedSymbol.isFromEnumClass) {

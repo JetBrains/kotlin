@@ -5,10 +5,12 @@
 
 package org.jetbrains.kotlin.fir
 
+import org.jetbrains.kotlin.KtFakeSourceElementKind
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.isLocal
 import org.jetbrains.kotlin.fir.declarations.utils.isSynthetic
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.name.FqName
@@ -251,6 +253,16 @@ var FirRegularClass.isJavaValueClass: Boolean? by FirDeclarationDataRegistry.dat
 
 private object IsJavaRecordComponentKey : FirDeclarationDataKey()
 var FirFunction.isJavaRecordComponent: Boolean? by FirDeclarationDataRegistry.data(IsJavaRecordComponentKey)
+
+val FirBasedSymbol<*>.isImplicitJavaRecordComponentAccessor: Boolean
+    get() = ((this as? FirCallableSymbol<*>)?.unwrapFakeOverrides() ?: this).source?.kind ==
+            KtFakeSourceElementKind.JavaRecordComponentFunction
+
+val FirBasedSymbol<*>.isImplicitJavaRecordComponentAccessorOrItsSyntheticProperty: Boolean
+    get() {
+        val symbol = (this as? FirCallableSymbol<*>)?.unwrapFakeOverrides() ?: this
+        return ((symbol as? FirSyntheticPropertySymbol)?.getterSymbol ?: symbol).isImplicitJavaRecordComponentAccessor
+    }
 
 private object IsJavaNonAbstractSealed : FirDeclarationDataKey()
 

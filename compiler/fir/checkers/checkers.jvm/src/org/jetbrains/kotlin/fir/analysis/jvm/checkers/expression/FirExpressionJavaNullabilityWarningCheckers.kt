@@ -21,7 +21,7 @@ import org.jetbrains.kotlin.fir.declarations.dispatchReceiverScope
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.expressions.impl.FirElseIfTrueCondition
 import org.jetbrains.kotlin.fir.java.enhancement.EnhancedForWarningConeSubstitutor
-import org.jetbrains.kotlin.fir.java.enhancement.isEnhancedTypeForWarningDeprecation
+import org.jetbrains.kotlin.fir.java.enhancement.enhancedTypeForWarningMigrationFeature
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.ProcessorAction
 import org.jetbrains.kotlin.fir.scopes.ScopeFunctionRequiresPrewarm
@@ -300,18 +300,13 @@ private fun buildSuffix(
     actualType: ConeKotlinType,
     expectedType: ConeKotlinType,
 ): String {
+    val feature = actualType.enhancedTypeForWarningMigrationFeature
+        ?: expectedType.enhancedTypeForWarningMigrationFeature
+        ?: actualType.featureFromExplicitTypeArgumentMadeFlexibleSynthetically()
+        ?: expectedType.featureFromExplicitTypeArgumentMadeFlexibleSynthetically()
     return buildString {
-        when {
-            actualType.isEnhancedTypeForWarningDeprecation || expectedType.isEnhancedTypeForWarningDeprecation -> {
-                appendDeprecationWarningSuffix(LanguageFeature.SupportJavaErrorEnhancementOfArgumentsOfWarningLevelEnhanced)
-            }
-            else -> {
-                val feature = actualType.featureFromExplicitTypeArgumentMadeFlexibleSynthetically()
-                    ?: expectedType.featureFromExplicitTypeArgumentMadeFlexibleSynthetically()
-                if (feature != null) {
-                    appendDeprecationWarningSuffix(feature)
-                }
-            }
+        if (feature != null) {
+            appendDeprecationWarningSuffix(feature)
         }
     }
 }
