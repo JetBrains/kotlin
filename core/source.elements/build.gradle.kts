@@ -1,5 +1,3 @@
-import org.gradle.kotlin.dsl.support.serviceOf
-
 plugins {
     id("common-configuration")
     id("com.autonomousapps.dependency-analysis")
@@ -12,13 +10,10 @@ plugins {
 kotlin {
     jvm()
 
-    val buildFeatures = serviceOf<BuildFeatures>()
     wasmJs {
-        if (!buildFeatures.isolatedProjects.active.get()) {
-            browser()
-            nodejs()
-            d8()
-        }
+        browser()
+        nodejs()
+        d8()
     }
 
     sourceSets {
