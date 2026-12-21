@@ -300,7 +300,7 @@ public class SirTypeProviderImpl(
             yieldAll(kaType.allSupertypes)
         }.filterIsInstance<KaClassType>().firstOrNull { it.classId in listClassIds } ?: return null
         val elementArg = listType.typeArguments.singleOrNull() as? KaTypeArgumentWithVariance ?: return null
-        // TODO: Consider handling star projections KT-88831
+        // TODO: Consider handling star projections KT-93037
         val elementType = elementArg.type.let {
             when {
                 it is KaCapturedType -> return null

@@ -290,8 +290,8 @@ static VTableElement nonRecursiveAnyMemberImpl(KRef obj, const KotlinToObjCMetho
         // We skip caching these custom types to make sure we don't break ObjC code.
         // Note: Swift subclasses need the cache (and we can't forward them to Kotlin at this point),
         // so for now Swift subclasses for List types aren't supported.
-        // TODO: Properly fix issue with conflicting associated objects KT-88831
-        // TODO: Support Swift subclasses for List types KT-88831
+        // TODO: Properly fix issue with conflicting associated objects KT-93030
+        // TODO: Support Swift subclasses for List types KT-93031
         BOOL isSwiftSubclass = (obj->type_info()->flags_ & TF_OBJC_DYNAMIC) != 0;
         if (!isSwiftSubclass && Kotlin_IsList(obj)) {
             shouldCache = NO;

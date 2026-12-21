@@ -23,7 +23,7 @@ let array = [4, 8, 5, 16, 23, 42]
 
 @Test
 func testArrayOfInt() throws {
-    // TODO: find fix for nullability mismatches KT-88831
+    // TODO: find fix for nullability mismatches KT-93033
     let original = array.map { Int32($0) }.toList()
     try assertReversed(reversed: reverseListNonNull(l: original), original: original)
 }
@@ -76,7 +76,7 @@ func testArrayOfOptBox() throws {
     try assertReversed(reversed: reverseList(l: original), original: original)
 }
 
-// TODO: any List is not Equatable KT-88831
+// TODO: any List is not Equatable KT-93034
 // @Test
 // func testArrayOfArray() throws {
 //     let original = listOf(elements:
@@ -117,7 +117,7 @@ func testArrayOfNever() throws {
     let neverArray: [Never] = []
     try #require(reverseListNothing(l: neverArray.toList()).isEmpty)
 
-    // TODO: Never? doesn't conform to _KotlinBridgeable KT-88831
+    // TODO: Never? doesn't conform to _KotlinBridgeable KT-93036
     let optNeverArray: [Never?] = [.none, .none, .none]
     let expected = ExportedKotlinPackages.kotlin.collections.listOf(elements: optNeverArray[0], optNeverArray[1], optNeverArray[2])
     try assertReversed(reversed: reverseListOptNothing(l: expected), original: expected)
