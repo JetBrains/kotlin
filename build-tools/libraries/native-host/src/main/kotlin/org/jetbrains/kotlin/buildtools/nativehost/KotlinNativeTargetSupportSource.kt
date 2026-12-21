@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.buildtools.nativehost
 
-import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KonanTarget
 
 /** Supplies the data for [KotlinNativeTargetSupport]. Internal, so it can be replaced without an API change. */
 internal fun interface KotlinNativeTargetSupportSource {

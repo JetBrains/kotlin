@@ -5,12 +5,14 @@
 
 package org.jetbrains.kotlin.buildtools.nativehost
 
-import org.jetbrains.kotlin.konan.target.KonanTarget
+import org.jetbrains.kotlin.buildtools.api.DeprecatedCompilerArgument
+import org.jetbrains.kotlin.buildtools.api.arguments.enums.KonanTarget
 
 /**
  * The data for [KotlinNativeTargetSupport.bundled], copied from kotlin-native-utils.
  * KotlinNativeTargetSupportTest checks that the two match.
  */
+@OptIn(DeprecatedCompilerArgument::class) // the table includes deprecated targets
 internal object BundledTargetSupportSource : KotlinNativeTargetSupportSource {
     private val commonTargets: Set<KonanTarget> = setOf(
         KonanTarget.LINUX_X64,
@@ -37,8 +39,9 @@ internal object BundledTargetSupportSource : KotlinNativeTargetSupportSource {
         KonanTarget.TVOS_SIMULATOR_ARM64,
     )
 
-    // Every supported host compiles klibs for all targets.
-    private val allTargets: Set<KonanTarget> = KonanTarget.predefinedTargets.values.toSet()
+    // Every supported host compiles klibs for the same targets. This is not KonanTarget.entries, because the enum
+    // can keep a removed target for a few releases.
+    private val klibTargets: Set<KonanTarget> = commonTargets + appleTargets + KonanTarget.MACOS_X64
 
     override fun supportedHosts(): List<SupportedHost> = listOf(
         SupportedHost(
@@ -63,7 +66,7 @@ internal object BundledTargetSupportSource : KotlinNativeTargetSupportSource {
         cinterop: Set<KonanTarget>,
         binaries: Set<KonanTarget>,
     ): Map<KotlinNativeHostCapability, Set<KonanTarget>> = mapOf(
-        KotlinNativeHostCapability.KLIBS to allTargets,
+        KotlinNativeHostCapability.KLIBS to klibTargets,
         KotlinNativeHostCapability.CINTEROP to cinterop,
         KotlinNativeHostCapability.BINARIES to binaries,
     )
