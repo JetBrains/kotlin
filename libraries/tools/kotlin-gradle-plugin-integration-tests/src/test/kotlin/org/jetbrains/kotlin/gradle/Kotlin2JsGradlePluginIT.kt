@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2020 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 package org.jetbrains.kotlin.gradle
@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.gradle.uklibs.applyMultiplatform
 import org.jetbrains.kotlin.gradle.util.compileSources
 import org.jetbrains.kotlin.gradle.util.replaceText
 import org.jetbrains.kotlin.test.TestMetadata
+import org.jetbrains.kotlin.testFederation.MustRunOnChangesInJs
 import org.junit.jupiter.api.DisplayName
 import java.util.zip.ZipFile
 import kotlin.io.path.*
@@ -2464,6 +2465,53 @@ class Kotlin2JsIrGradlePluginIT : KGPBaseTest() {
                 assertTasksExecuted(":jsBrowserProductionWebpack")
             }
         }
+    }
+
+    private fun testRunWebpackBundlePerFile(gradleVersion: GradleVersion, target: String, execTaskName: String) {
+        project("js-per-file", gradleVersion) {
+            buildScriptInjection {
+                kotlinMultiplatform.js {
+                    compilerOptions {
+                        this.target.set(target)
+                    }
+                }
+            }
+            build(execTaskName) {
+                assertOutputContains("Hello, world!")
+            }
+        }
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2015)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testDevelopmentWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runDevelopmentBundle")
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Production webpack bundle with per-file granularity executes normally (ES2015)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testProductionWebpackBundlePerFileExecuteES2015(gradleVersion: GradleVersion) {
+        testRunWebpackBundlePerFile(gradleVersion, "es2015", "runProductionBundle")
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Development webpack bundle with per-file granularity executes normally (ES2020)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testDevelopmentWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runDevelopmentBundle")
+    }
+
+    @MustRunOnChangesInJs
+    @DisplayName("Production webpack bundle with per-file granularity executes normally (ES2020)")
+    @GradleTest
+    @TestMetadata("js-per-file")
+    fun testProductionWebpackBundlePerFileExecuteES2020(gradleVersion: GradleVersion) {
+        testRunWebpackBundlePerFile(gradleVersion, "es2020", "runProductionBundle")
     }
 
     @DisplayName("Changed output module name")
