@@ -137,13 +137,6 @@ internal fun JvmCompilerEnvironmentFactory.toScriptingCompilerEnvironment(releas
         release,
     )
 
-internal fun VfsBasedProjectEnvironment.toScriptingCompilerEnvironment(): ScriptingCompilerEnvironment =
-    ScriptingCompilerEnvironment(
-        checkNotNull(classpathEnvironment) { "The project environment has no JvmClasspathEnvironment" },
-        this,
-        { this },
-    )
-
 /**
  * Recreates the context only if the JVM target or the inline constant tracker changed.
  * Keep in sync with what the [FirJvmSessionFactory.Context] constructor reads from the configuration.

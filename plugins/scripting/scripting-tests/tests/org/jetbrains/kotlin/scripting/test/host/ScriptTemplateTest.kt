@@ -7,23 +7,16 @@
 package org.jetbrains.kotlin.scripting.test.host
 
 import com.intellij.openapi.util.Disposer
-import org.jetbrains.kotlin.CoreEnvironmentDeprecation
-import org.jetbrains.kotlin.cli.common.disposeRootInWriteAction
 import org.jetbrains.kotlin.cli.common.messages.*
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
-import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.codegen.CompilationException
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
-import org.jetbrains.kotlin.config.CommonConfigurationKeys
+import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.messageCollector
-import org.jetbrains.kotlin.config.useFir
 import org.jetbrains.kotlin.script.loadScriptingPlugin
-import org.jetbrains.kotlin.scripting.test.SCRIPT_TEST_BASE_COMPILER_ARGUMENTS_PROPERTY
 import org.jetbrains.kotlin.scripting.test.assertHasMessage
 import org.jetbrains.kotlin.scripting.test.expectTestToFailOnK2
-import org.jetbrains.kotlin.scripting.compiler.plugin.impl.SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY
 import org.jetbrains.kotlin.scripting.test.updateWithBaseCompilerArguments
 import org.jetbrains.kotlin.scripting.test.FIB_SCRIPT_OUTPUT_TAIL
 import org.jetbrains.kotlin.scripting.test.NUM_4_LINE
@@ -52,7 +45,6 @@ import org.jetbrains.kotlin.scripting.configuration.ScriptingConfigurationKeys
 import org.jetbrains.kotlin.scripting.definitions.ScriptCompilationConfigurationFromLegacyTemplate
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinition
 import org.jetbrains.kotlin.scripting.definitions.ScriptEvaluationConfigurationFromHostConfiguration
-import org.jetbrains.kotlin.syntax.PsiParseTreeKind
 import org.jetbrains.kotlin.test.ConfigurationKind
 import org.jetbrains.kotlin.test.KotlinTestUtils
 import org.jetbrains.kotlin.test.TestJdkKind
@@ -375,7 +367,6 @@ class ScriptTemplateTest {
         scriptTemplate: KClass<out Any>,
         runIsolated: Boolean = true,
         messageCollector: MessageCollector = PrintingMessageCollector(System.err, MessageRenderer.PLAIN_FULL_PATHS, false),
-        includeKotlinRuntime: Boolean = true,
     ): Class<*>? {
         val rootDisposable = Disposer.newDisposable("Disposable for ${ScriptTemplateTest::class.simpleName}")
         try {
@@ -386,12 +377,10 @@ class ScriptTemplateTest {
                 add(ForTestCompileRuntime.scriptingTestsRuntimeClasspathForTests())
             }
             val configuration = KotlinTestUtils.newConfiguration(
-                if (includeKotlinRuntime) ConfigurationKind.ALL else ConfigurationKind.JDK_ONLY,
+                ConfigurationKind.ALL,
                 TestJdkKind.FULL_JDK,
                 *additionalClasspath.toTypedArray()
-            ).apply {
-                useFir = true
-            }
+            )
             configuration.updateWithBaseCompilerArguments()
             @OptIn(MessageCollectorAccess::class) // write access
             configuration.messageCollector = messageCollector
@@ -410,24 +399,14 @@ class ScriptTemplateTest {
             )
             configuration.put(JVMConfigurationKeys.DISABLE_STANDARD_SCRIPT_DEFINITION, true)
 
-            val isK2 = System.getProperty(SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY)?.contains("-language-version 1.9") != true &&
-                    System.getProperty(SCRIPT_TEST_BASE_COMPILER_ARGUMENTS_PROPERTY)?.contains("-language-version 1.9") != true
-
-            if (isK2) {
-                configuration.put(CommonConfigurationKeys.USE_FIR, true)
-            }
-            configuration.parseTreeKind = PsiParseTreeKind // `ScriptJvmCompilerFromEnvironment` builds FIR from PSI files, KT-91411
-
             loadScriptingPlugin(configuration, rootDisposable)
-
-            @OptIn(CoreEnvironmentDeprecation::class)
-            val environment = KotlinCoreEnvironment.create(rootDisposable, configuration)
+            configuration.tryApplyPluginConfigurationUpdates()
 
             return try {
                 val res = compileScript(
                     ForTestCompileRuntime.transformTestDataPath("plugins/scripting/scripting-tests/testData/host/compiler/$scriptPath")
                         .toScriptSource(),
-                    environment,
+                    configuration,
                     this::class.java.classLoader.takeUnless { runIsolated }
                 )
                 res.first?.java
@@ -445,7 +424,7 @@ class ScriptTemplateTest {
                 throw t
             }
         } finally {
-            disposeRootInWriteAction(rootDisposable)
+            Disposer.dispose(rootDisposable)
         }
     }
 }
