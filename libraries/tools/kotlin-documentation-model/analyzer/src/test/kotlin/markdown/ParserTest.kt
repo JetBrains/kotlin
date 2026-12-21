@@ -4,6 +4,7 @@
 
 package org.jetbrains.dokka.tests
 
+import org.jetbrains.dokka.analysis.kotlin.markdown.MARKDOWN_ELEMENT_FILE_NAME
 import org.jetbrains.dokka.analysis.markdown.jb.MarkdownParser
 import org.jetbrains.dokka.base.testApi.testRunner.BaseAbstractTest
 import org.jetbrains.dokka.model.doc.*
@@ -121,5 +122,33 @@ class ParserTest : BaseAbstractTest() {
         )
         assertEquals(actualDocumentationNode, expectedDocumentationNode)
     }
-}
 
+    @Test
+    fun `Windows Carriage Return Line Feed`() {
+        val configuration = dokkaConfiguration {
+            sourceSets {
+                sourceSet {
+                    sourceRoots = listOf("src/main/kotlin/example/Test.kt")
+                }
+            }
+        }
+        testInline(
+            "/src/main/kotlin/example/Test.kt\n" +
+                    "package example\n" +
+                    " /**\n" +
+                    " *text\r\n" +
+                    " *text\n" +
+                    " */\n" +
+                    "class Test",
+            configuration
+        ) {
+            documentablesMergingStage = { module ->
+                val actualDocumentationNode = module.packages.single().classlikes.single().documentation.values.single()
+                val expectedDocumentationNode = DocumentationNode(
+                    listOf(Description(CustomDocTag(listOf(P(listOf(Text("text text")))), name = MARKDOWN_ELEMENT_FILE_NAME)))
+                )
+                assertEquals(expectedDocumentationNode, actualDocumentationNode)
+            }
+        }
+    }
+}
