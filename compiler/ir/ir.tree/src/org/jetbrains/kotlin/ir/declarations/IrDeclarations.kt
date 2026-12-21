@@ -38,8 +38,6 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
 
 /**
  * `true` if [IrClass.valueClassKind] is [IrValueClassKind.INLINE]. A full value class is never an inline class.
- *
- * An `expect` inline class without a primary constructor has no [inlineClassRepresentation].
  */
 @DeprecatedCompilerApi(
     CompilerVersionOfApiDeprecation._2_5_20,
@@ -51,6 +49,7 @@ val IrClass.isInlineClass: Boolean
 
 /**
  * The [InlineClassRepresentation] of the class if it is an inline class, `null` otherwise.
+ * It is `null` also for an `expect` inline class without a primary constructor.
  *
  * See [ValueClassRepresentation] documentation for more details about value class types.
  */
