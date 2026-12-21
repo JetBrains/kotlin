@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.scripting.compiler.plugin.definitions
 
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.toSystemIndependentScriptPath
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.SourceCode
@@ -14,18 +15,18 @@ class ScriptRefinedCompilationConfigurationCacheImpl : ScriptRefinedCompilationC
     private val refinedCache = mutableMapOf<String, ResultWithDiagnostics<ScriptCompilationConfiguration>>()
 
     override fun getRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
-        sourceCode.locationId?.let { refinedCache[it.toSystemIndependentScriptPath()] }
+        refinedCache[sourceCode.cacheKey()]
 
     override fun storeRefinedCompilationConfiguration(
         sourceCode: SourceCode,
         configuration: ResultWithDiagnostics<ScriptCompilationConfiguration>
-    ): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-        val locationId = sourceCode.locationId ?: error("Cannot cache script without location: ${sourceCode.name ?: sourceCode.text}")
-        return refinedCache.put(locationId.toSystemIndependentScriptPath(), configuration)
-    }
+    ): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
+        refinedCache.put(sourceCode.cacheKey(), configuration)
 
-    override fun clearRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-        val locationId = sourceCode.locationId ?: return null
-        return refinedCache.remove(locationId.toSystemIndependentScriptPath())
-    }
+    override fun clearRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
+        refinedCache.remove(sourceCode.cacheKey())
+
+    // The configuration is looked up by the sources created from the compiled files (see `KtSourceFile.toSourceCode`), which keep only
+    // the location of the original source, so the location is the key; the content-based id is used only for the sources without it
+    private fun SourceCode.cacheKey(): String = locationId?.toSystemIndependentScriptPath() ?: uniqueLocationId()
 }
