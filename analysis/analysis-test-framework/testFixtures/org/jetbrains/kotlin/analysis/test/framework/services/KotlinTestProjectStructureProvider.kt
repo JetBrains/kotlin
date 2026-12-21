@@ -9,19 +9,18 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileSystemItem
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.asDebugString
-import org.jetbrains.kotlin.analysis.api.projectStructure.KaBuiltinsModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaNotUnderContentRootModule
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.KotlinStaticProjectStructureProvider
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModuleStructure
 import org.jetbrains.kotlin.config.LanguageVersionSettings
+import org.jetbrains.kotlin.platform.TargetPlatform
 import org.jetbrains.kotlin.psi.psiUtil.contains
-import org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInSerializerProtocol
 import org.jetbrains.kotlin.utils.KotlinExceptionWithAttachments
 
 class KotlinTestProjectStructureProvider(
     override val globalLanguageVersionSettings: LanguageVersionSettings,
-    private val builtinsModule: KaBuiltinsModule,
+    private val defaultBuiltinsPlatform: TargetPlatform,
     private val ktTestModuleStructure: KtTestModuleStructure,
 ) : KotlinStaticProjectStructureProvider() {
     override fun getNotUnderContentRootModule(project: Project): KaNotUnderContentRootModule {
@@ -30,16 +29,10 @@ class KotlinTestProjectStructureProvider(
 
     override fun getModule(element: PsiElement, useSiteModule: KaModule?): KaModule {
         val containingFile = element.containingFile
+        findBuiltinsModule(containingFile, useSiteModule, defaultBuiltinsPlatform)?.let { return it }
+
         val virtualFile = containingFile.virtualFile
-
         if (virtualFile != null) {
-            if (
-                virtualFile.extension == BuiltInSerializerProtocol.BUILTINS_FILE_EXTENSION &&
-                virtualFile in builtinsModule.contentScope
-            ) {
-                return builtinsModule
-            }
-
             ktTestModuleStructure.binaryModules
                 .firstOrNull { binaryModule -> virtualFile in binaryModule.contentScope }
                 ?.let { return it }

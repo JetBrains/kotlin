@@ -10,7 +10,6 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.Application
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.registry.Registry
-import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaBuiltinsModuleImpl
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.cli.extensionsStorage
@@ -76,13 +75,12 @@ class AnalysisApiEnvironmentManagerImpl(
         val useSiteCompilerConfiguration =
             testServices.compilerConfigurationProvider.getCompilerConfiguration(useSiteModule, CompilationStage.FIRST)
         val project = getProject()
-        val builtinsModule = KaBuiltinsModuleImpl(useSiteModule.targetPlatform(testServices), project)
-
         val globalLanguageVersionSettings = useSiteModule.languageVersionSettings
+        val defaultBuiltinsPlatform = useSiteModule.targetPlatform(testServices)
 
         StandaloneProjectFactory.registerServicesForProjectEnvironment(
             _projectEnvironment,
-            KotlinTestProjectStructureProvider(globalLanguageVersionSettings, builtinsModule, ktTestModuleStructure),
+            KotlinTestProjectStructureProvider(globalLanguageVersionSettings, defaultBuiltinsPlatform, ktTestModuleStructure),
             useSiteCompilerConfiguration.languageVersionSettings,
             useSiteCompilerConfiguration.get(JVMConfigurationKeys.JDK_HOME)?.toPath(),
         )
