@@ -6,4 +6,4 @@
 package kotlin.wasm
 
 // TODO(REVIEW): happy to have this extend from a different base class
-internal class WasiError(message: String?, cause: Throwable) : Error(message, cause)
+internal class WasiError(message: String?, cause: Throwable) : RuntimeException(message, cause)
