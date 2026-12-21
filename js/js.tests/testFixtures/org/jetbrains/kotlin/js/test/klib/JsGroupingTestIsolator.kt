@@ -271,7 +271,6 @@ class JsGroupingTestIsolator(
             JsEnvironmentConfigurationDirectives.SPLIT_PER_MODULE,
             JsEnvironmentConfigurationDirectives.SPLIT_PER_FILE,
             JsEnvironmentConfigurationDirectives.SPLIT_PER_CLASS,
-            JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION,
             // The declarations it names are in the packages the batch would rename.
             JsEnvironmentConfigurationDirectives.KEEP,
             JsEnvironmentConfigurationDirectives.GENERATE_SOURCE_MAP,
@@ -283,10 +282,12 @@ class JsGroupingTestIsolator(
             // and its executable could not satisfy it anyway.
             JsEnvironmentConfigurationDirectives.CHECK_OPTIMIZED_JS,
             JsEnvironmentConfigurationDirectives.JS_DCE_EXPECTED_OUTPUT_SIZE,
+            JsEnvironmentConfigurationDirectives.JS_DCE_EXPECTED_OUTPUT_SIZE_SWC,
         )
 
         private val BATCH_SETTING_DIRECTIVES: List<Directive> = listOf(
             JsEnvironmentConfigurationDirectives.ES6_MODE,
+            JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION,
             JsEnvironmentConfigurationDirectives.DISABLE_ES6_ARROWS,
             JsEnvironmentConfigurationDirectives.USE_CONST_AND_LET_FOR_VARIABLES,
             JsEnvironmentConfigurationDirectives.ONLY_IR_DCE,

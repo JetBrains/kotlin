@@ -45,6 +45,7 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
         Case("languageFeature", Grouping.WITH_SAME_SETTINGS_ONLY, "// LANGUAGE: +ContextParameters\n$BOX"),
         Case("optIn", Grouping.WITH_SAME_SETTINGS_ONLY, "// OPT_IN: kotlin.ExperimentalStdlibApi\n$BOX"),
         Case("constAndLet", Grouping.WITH_SAME_SETTINGS_ONLY, "// USE_CONST_AND_LET_FOR_VARIABLES\n$BOX"),
+        Case("delegatedTranspilation", Grouping.WITH_SAME_SETTINGS_ONLY, "// DELEGATE_JS_TRANSPILATION\n$BOX"),
         Case("onlyIrDce", Grouping.WITH_SAME_SETTINGS_ONLY, "// ONLY_IR_DCE\n$BOX"),
         Case("onlyDev", Grouping.WITH_SAME_SETTINGS_ONLY, "// ONLY_DEV\n$BOX"),
 
@@ -53,6 +54,8 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
         Case("callMain", Grouping.ISOLATED, "// CALL_MAIN\n$BOX"),
         Case("splitPerModule", Grouping.ISOLATED, "// SPLIT_PER_MODULE\n$BOX"),
         Case("keep", Grouping.ISOLATED, "// KEEP: box\n$BOX"),
+        Case("outputSize", Grouping.ISOLATED, "// JS_DCE_EXPECTED_OUTPUT_SIZE: 1_000\n$BOX"),
+        Case("swcOutputSize", Grouping.ISOLATED, "// JS_DCE_EXPECTED_OUTPUT_SIZE_SWC: 1_000\n$BOX"),
         Case("irDump", Grouping.ISOLATED, "// DUMP_IR\n$BOX"),
         Case("firDump", Grouping.ISOLATED, "// FIR_DUMP\n$BOX"),
         Case("jsAstCheck", Grouping.ISOLATED, "// CHECK_NOT_CALLED: foo\n$BOX"),
