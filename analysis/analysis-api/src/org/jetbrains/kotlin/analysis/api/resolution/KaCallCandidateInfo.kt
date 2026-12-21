@@ -3,6 +3,8 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
+@file:Suppress("DEPRECATION")
+
 package org.jetbrains.kotlin.analysis.api.resolution
 
 import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
@@ -18,6 +20,11 @@ import org.jetbrains.kotlin.analysis.api.lifetime.KaLifetimeOwner
  *
  * @see org.jetbrains.kotlin.analysis.api.components.KaResolver.resolveToCallCandidates
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaCallCandidate' from 'org.jetbrains.kotlin.analysis.api.resolution.collectCallCandidates' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 public sealed interface KaCallCandidateInfo : KaLifetimeOwner {
     /**
      * The [KaCall] representing the call candidate.
@@ -41,6 +48,11 @@ public sealed interface KaCallCandidateInfo : KaLifetimeOwner {
  *
  * In other words, given the arguments and type arguments, the candidate *could* be called at that specific call site.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaApplicableCallCandidate' from 'org.jetbrains.kotlin.analysis.api.resolution.collectCallCandidates' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaApplicableCallCandidateInfo : KaCallCandidateInfo
 
@@ -54,6 +66,11 @@ public interface KaApplicableCallCandidateInfo : KaCallCandidateInfo
  *
  * In other words, given the arguments and type arguments, the candidate *could not* be called at that specific call site.
  */
+@Deprecated(
+    message = "Use 'org.jetbrains.kotlin.analysis.api.resolution.KaInapplicableCallCandidate' from 'org.jetbrains.kotlin.analysis.api.resolution.collectCallCandidates' instead." +
+            " See https://analysis-api.kotlinlang.org/topics/Migrating-Resolution-API/.",
+    level = DeprecationLevel.WARNING,
+)
 @SubclassOptInRequired(KaImplementationDetail::class)
 public interface KaInapplicableCallCandidateInfo : KaCallCandidateInfo {
     /**

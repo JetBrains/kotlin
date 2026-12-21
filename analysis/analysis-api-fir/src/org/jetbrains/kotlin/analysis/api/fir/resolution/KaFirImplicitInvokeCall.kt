@@ -28,6 +28,7 @@ internal class KaFirImplicitInvokeCall(
         get() = backingPartiallyAppliedSymbol.token
 
     @Deprecated("Use the content of the `partiallyAppliedSymbol` directly instead")
+    @Suppress("DEPRECATION")
     override val partiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
         get() = withValidityAssertion { backingPartiallyAppliedSymbol }
 

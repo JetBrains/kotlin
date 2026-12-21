@@ -57,6 +57,7 @@ private fun tryResolveCall(element: KtElement): Any? = if (element is KtResolvab
     element.resolveToCall()
 }
 
+@Suppress("DEPRECATION")
 private fun Any.asCallResolutionAttempt(): KaCallResolutionAttempt = when (this) {
     is KaCallResolutionAttempt -> this
     is KaSuccessCallInfo -> {

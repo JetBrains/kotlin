@@ -23,6 +23,7 @@ public sealed interface KaCompoundOperation : KaLifetimeOwner {
      * function. If the access is `++`, this is the resolved `inc` function.
      */
     @Deprecated("Use 'operationCall' instead", level = DeprecationLevel.HIDDEN)
+    @Suppress("DEPRECATION")
     public val operationPartiallyAppliedSymbol: KaPartiallyAppliedFunctionSymbol<KaNamedFunctionSymbol>
 
     /**
