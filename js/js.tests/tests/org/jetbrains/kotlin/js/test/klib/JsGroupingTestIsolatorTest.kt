@@ -45,6 +45,7 @@ class JsGroupingTestIsolatorTest : AbstractJsCodegenBoxTest() {
         Case("languageFeature", Grouping.WITH_SAME_SETTINGS_ONLY, "// LANGUAGE: +ContextParameters\n$BOX"),
         Case("optIn", Grouping.WITH_SAME_SETTINGS_ONLY, "// OPT_IN: kotlin.ExperimentalStdlibApi\n$BOX"),
         Case("constAndLet", Grouping.WITH_SAME_SETTINGS_ONLY, "// USE_CONST_AND_LET_FOR_VARIABLES\n$BOX"),
+        Case("delegatedTranspilation", Grouping.WITH_SAME_SETTINGS_ONLY, "// DELEGATE_JS_TRANSPILATION\n$BOX"),
         Case("onlyIrDce", Grouping.WITH_SAME_SETTINGS_ONLY, "// ONLY_IR_DCE\n$BOX"),
         Case("onlyDev", Grouping.WITH_SAME_SETTINGS_ONLY, "// ONLY_DEV\n$BOX"),
 
