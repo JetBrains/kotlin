@@ -41,6 +41,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 public class OtherAnnotations {
     @RequiredArgsConstructor(access = AccessLevel.PROTECTED) public static class ReqProt {}
@@ -49,6 +50,7 @@ public class OtherAnnotations {
     // Lombok generates a package-private `Built()`
     @Builder public static class Built {}
     @Builder public static class Built2 {}
+    @SuperBuilder public static class SuperB {}
 }
 
 // FILE: Combined.java
@@ -62,6 +64,7 @@ import lombok.Value;
 
 public class Combined {
     @NoArgsConstructor(access = AccessLevel.PRIVATE) @AllArgsConstructor public static class NoPrivAll { public int x; }
+    @NoArgsConstructor(access = AccessLevel.NONE) @AllArgsConstructor public static class NoneNoArgsAll { public int x; }
     @Data @NoArgsConstructor(access = AccessLevel.PRIVATE, force = true) public static class DataPriv { private final int x; }
     @Value @NoArgsConstructor(access = AccessLevel.PRIVATE, force = true) public static class ValuePriv { int x; }
 }
@@ -143,62 +146,65 @@ typealias TA = Shapes.Aliased
 inline fun <reified T> mk(f: () -> T) = f()
 
 fun testIssue() {
-    val nonSubclass: JavaDefs.ProtectedCtorTarget = JavaDefs.ProtectedCtorTarget()
-    val external: JavaDefs.PrivateCtorTarget = JavaDefs.PrivateCtorTarget()
+    val nonSubclass: JavaDefs.ProtectedCtorTarget = JavaDefs.<!INVISIBLE_REFERENCE!>ProtectedCtorTarget<!>()
+    val external: JavaDefs.PrivateCtorTarget = JavaDefs.<!INVISIBLE_REFERENCE!>PrivateCtorTarget<!>()
 }
 
 fun testAccessLevels() {
-    AccessLevels.Prot()
-    AccessLevels.Priv()
-    AccessLevels.Pkg()
-    AccessLevels.Mod()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Prot<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Priv<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Pkg<!>()
+    AccessLevels.<!INVISIBLE_REFERENCE!>Mod<!>()
     AccessLevels.Pub()
     AccessLevels.NoneLevel()
 }
 
 fun testOtherAnnotations() {
-    OtherAnnotations.ReqProt()
-    OtherAnnotations.ReqPriv()
-    OtherAnnotations.AllPriv()
-    OtherAnnotations.Built()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>ReqProt<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>ReqPriv<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>AllPriv<!>()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>Built<!>()
     OtherAnnotations.Built2.builder().build()
+    OtherAnnotations.<!INVISIBLE_REFERENCE!>SuperB<!>()
 }
 
 fun testCombined() {
-    Combined.NoPrivAll()
+    Combined.<!INVISIBLE_REFERENCE!>NoPrivAll<!>()
     Combined.NoPrivAll(1)
-    Combined.DataPriv()
-    Combined.ValuePriv()
+    Combined.<!INVISIBLE_REFERENCE!>NoneNoArgsAll<!>()
+    Combined.NoneNoArgsAll(1)
+    Combined.<!INVISIBLE_REFERENCE!>DataPriv<!>()
+    Combined.<!INVISIBLE_REFERENCE!>ValuePriv<!>()
 }
 
 fun testShapes() {
-    Shapes.Gen<String>()
-    Outer().Inner()
-    val f: () -> Shapes.Ref = Shapes::Ref
-    TA()
-    mk { Shapes.InLambda() }
+    Shapes.<!INVISIBLE_REFERENCE!>Gen<String><!>()
+    Outer().<!INVISIBLE_REFERENCE!>Inner<!>()
+    val f: () -> Shapes.Ref = Shapes::<!INVISIBLE_REFERENCE!>Ref<!>
+    <!INVISIBLE_REFERENCE!>TA<!>()
+    mk { Shapes.<!INVISIBLE_REFERENCE!>InLambda<!>() }
 }
 
-class Sub : Bases.PrivBase()
-class Sub4 : Bases.PkgBase()
+class Sub : Bases.<!INVISIBLE_REFERENCE!>PrivBase<!>()
+class Sub4 : Bases.<!INVISIBLE_REFERENCE!>PkgBase<!>()
 class Sub2 : Bases.ProtBase() {
-    fun make() = Bases.ProtBase()
+    fun make() = Bases.<!PROTECTED_CONSTRUCTOR_NOT_IN_SUPER_CALL!>ProtBase<!>()
 }
 class Sub3 : Bases.ProtSuper()
 
 fun testAnonymous() {
-    object : Bases.PrivAnon() {}
+    object : Bases.<!INVISIBLE_REFERENCE!>PrivAnon<!>() {}
     object : Bases.ProtAnon() {}
 }
 
 fun testBoundaries() {
-    Boundaries.WithArg()
-    Boundaries.ReqField("x")
-    Boundaries.AllPrivField(1)
-    Boundaries.StaticOf()
-    Boundaries.StaticOf.of()
-    Boundaries.DataOf()
-    Boundaries.BuiltField(1)
-    Boundaries.ReqField()
-    Boundaries.AllPrivField()
+    Boundaries.<!INVISIBLE_REFERENCE!>WithArg<!>()
+    Boundaries.<!INVISIBLE_REFERENCE!>ReqField<!>("x")
+    Boundaries.<!INVISIBLE_REFERENCE!>AllPrivField<!>(1)
+    Boundaries.<!INVISIBLE_REFERENCE!>StaticOf<!>()
+    Boundaries.StaticOf.<!INVISIBLE_REFERENCE!>of<!>()
+    Boundaries.<!INVISIBLE_REFERENCE!>DataOf<!>()
+    Boundaries.<!INVISIBLE_REFERENCE!>BuiltField<!>(1)
+    Boundaries.<!INVISIBLE_REFERENCE!>ReqField<!>()
+    Boundaries.<!INVISIBLE_REFERENCE!>AllPrivField<!>()
 }
