@@ -1,0 +1,13 @@
+Type:
+KaFunctionType:
+  annotations: []
+  typeArguments: [
+    KaUsualClassType:
+      annotations: []
+      typeArguments: []
+      type: kotlin/String
+  ]
+  type: kotlin/reflect/KSuspendFunction0<kotlin/String>
+
+mapToJvmTypeDescriptor:
+Lkotlin/reflect/KFunction;

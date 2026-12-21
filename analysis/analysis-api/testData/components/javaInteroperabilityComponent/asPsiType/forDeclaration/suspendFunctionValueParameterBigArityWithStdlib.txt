@@ -1,0 +1,2 @@
+KaType: suspend (kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int, kotlin.Int) -> kotlin.Unit
+PsiType: @org.jetbrains.annotations.NotNull() kotlin.jvm.functions.FunctionN<? extends @org.jetbrains.annotations.NotNull() java.lang.Object>

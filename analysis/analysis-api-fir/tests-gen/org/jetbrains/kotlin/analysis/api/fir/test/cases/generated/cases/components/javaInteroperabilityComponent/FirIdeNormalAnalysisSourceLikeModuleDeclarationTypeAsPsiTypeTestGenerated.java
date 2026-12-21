@@ -464,6 +464,12 @@ public class FirIdeNormalAnalysisSourceLikeModuleDeclarationTypeAsPsiTypeTestGen
   }
 
   @Test
+  @TestMetadata("suspendFunctionValueParameterBigArityWithStdlib.kt")
+  public void testSuspendFunctionValueParameterBigArityWithStdlib() {
+    run("suspendFunctionValueParameterBigArityWithStdlib.kt");
+  }
+
+  @Test
   @TestMetadata("suspendFunctionValueParameterNoStdlib.kt")
   public void testSuspendFunctionValueParameterNoStdlib() {
     run("suspendFunctionValueParameterNoStdlib.kt");
