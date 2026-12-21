@@ -7,7 +7,6 @@ package org.jetbrains.kotlin.cli
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
-import org.jetbrains.kotlin.backend.common.phaser.then
 import org.jetbrains.kotlin.cli.common.CLICompiler
 import org.jetbrains.kotlin.cli.common.CompilerSystemProperties
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
@@ -15,23 +14,13 @@ import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JVMCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.KotlinWasmCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.cliArgument
-import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
-import org.jetbrains.kotlin.cli.common.messages.MessageRenderer
-import org.jetbrains.kotlin.cli.common.messages.PrintingMessageCollector
 import org.jetbrains.kotlin.cli.js.K2JSCompiler
 import org.jetbrains.kotlin.cli.js.KotlinWasmCompiler
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
-import org.jetbrains.kotlin.cli.pipeline.AbstractCliPipeline
-import org.jetbrains.kotlin.cli.pipeline.ArgumentsPipelineArtifact
-import org.jetbrains.kotlin.cli.pipeline.PipelineContext
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmConfigurationPipelinePhase
-import org.jetbrains.kotlin.cli.pipeline.jvm.JvmFrontendPipelinePhase
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
-import org.jetbrains.kotlin.config.Services
-import org.jetbrains.kotlin.config.phaser.CompilerPhase
 import org.jetbrains.kotlin.config.useFastJarFileSystem
 import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.config.useNioJvmDependenciesIndex
@@ -39,7 +28,6 @@ import org.jetbrains.kotlin.extensions.CompilerConfigurationExtension
 import org.jetbrains.kotlin.extensions.ProjectIndependentCompilerConfigurationExtension
 import org.jetbrains.kotlin.syntax.LightTreeParseTreeKind
 import org.jetbrains.kotlin.test.TestCaseWithTmpdir
-import org.jetbrains.kotlin.util.PerformanceManager
 import org.jetbrains.kotlin.utils.PathUtil
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -47,6 +35,7 @@ import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Compiles with the KMP parse tree kind in a fresh JVM, and checks that no IntelliJ application was created. The application environment
@@ -69,20 +58,56 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     @Test
-    fun testJvmFrontendCreatesNoApplication() {
+    fun testJvmCompilationCreatesNoApplication() {
         assumeUnmappingPossible()
-        assertApplication(created = false, JVM_FRONTEND, jvmArguments(), useKmpParser = true)
+        assertApplication(created = false, K2JVMCompiler::class.java, jvmArguments(), useKmpParser = true)
     }
 
     @Test
-    fun testJvmFrontendWithLightTreeCreatesApplication() {
-        assertApplication(created = true, JVM_FRONTEND, jvmArguments(), useKmpParser = false)
+    fun testJvmModuleChunkCreatesNoApplication() {
+        assumeUnmappingPossible()
+        // two modules in one chunk take the non-PSI module chunk branch of the backend, which needs no `VirtualFileManager`
+        val root = tmpdir.canonicalFile
+        val sourcesA = root.resolve("a").apply { mkdirs() }
+        sourcesA.resolve("a.kt").writeText("package a\ninline fun twice(x: Int): Int = x * 2\n")
+        val sourcesB = root.resolve("b").apply { mkdirs() }
+        sourcesB.resolve("b.kt").writeText("package b\nfun main() { println(a.twice(21)) }\n")
+        val outputA = root.resolve("outA")
+        val stdlib = ForTestCompileRuntime.runtimeJarForTests().absolutePath
+        val buildFile = tmpdir.resolve("build.xml").apply {
+            writeText(
+                """
+                <modules>
+                  <module name="a" type="java-production" outputDir="${outputA.absolutePath}">
+                    <sources path="${sourcesA.resolve("a.kt").absolutePath}"/>
+                    <classpath path="$stdlib"/>
+                  </module>
+                  <module name="b" type="java-production" outputDir="${root.resolve("outB").absolutePath}">
+                    <sources path="${sourcesB.resolve("b.kt").absolutePath}"/>
+                    <classpath path="$stdlib"/>
+                    <classpath path="${outputA.absolutePath}"/>
+                  </module>
+                </modules>
+                """.trimIndent()
+            )
+        }
+        val arguments = listOf(
+            K2JVMCompilerArguments::noStdlib.cliArgument,
+            K2JVMCompilerArguments::buildFile.cliArgument, buildFile.absolutePath,
+        )
+        assertApplication(created = false, K2JVMCompiler::class.java, arguments, useKmpParser = true)
+        assertTrue(tmpdir.resolve("outB/b/BKt.class").isFile, tmpdir.walkTopDown().joinToString("\n"))
     }
 
     @Test
-    fun testJvmFrontendWithoutFastJarCreatesApplication() {
+    fun testJvmCompilationWithLightTreeCreatesApplication() {
+        assertApplication(created = true, K2JVMCompiler::class.java, jvmArguments(), useKmpParser = false)
+    }
+
+    @Test
+    fun testJvmCompilationWithoutFastJarCreatesApplication() {
         val arguments = jvmArguments() + K2JVMCompilerArguments::useFastJarFileSystem.cliArgument("false")
-        assertApplication(created = true, JVM_FRONTEND, arguments, useKmpParser = true)
+        assertApplication(created = true, K2JVMCompiler::class.java, arguments, useKmpParser = true)
     }
 
     @Test
@@ -181,15 +206,10 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
 
     private fun writeSource(text: String? = null): File = tmpdir.resolve("main.kt").apply {
         if (text != null) writeText(text + "\n")
-        else if (!exists()) writeText("fun main() { println(listOf(1, 2).sum()) }\n")
+        else if (!exists()) writeText("fun main() { println(listOf(1, 2).map { it * 2 }.sum()) }\n")
     }
 
     private fun assertApplication(created: Boolean, compiler: Class<out CLICompiler<*>>, arguments: List<String>, useKmpParser: Boolean) {
-        assertApplication(created, compiler.name, arguments, useKmpParser)
-    }
-
-    /** [compiler] is the class name of the compiler or [JVM_FRONTEND]. */
-    private fun assertApplication(created: Boolean, compiler: String, arguments: List<String>, useKmpParser: Boolean) {
         val output = runCompiler(compiler, arguments, useKmpParser)
         assertEquals("exitCode=OK, application=$created", output.lines().last { it.isNotBlank() }, output)
     }
@@ -212,7 +232,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
             writeText(CompilerWithoutApplicationTestRegistrar::class.java.name)
         }
         val output = runCompiler(
-            compiler.name,
+            compiler,
             arguments + CommonCompilerArguments::pluginClasspaths.cliArgument(pluginDirectory.absolutePath),
             useKmpParser,
             jvmArguments = listOf("-D$PLUGIN_MODE_PROPERTY=${pluginMode.name}"),
@@ -227,7 +247,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 
     private fun runCompiler(
-        compiler: String,
+        compiler: Class<out CLICompiler<*>>,
         arguments: List<String>,
         useKmpParser: Boolean,
         jvmArguments: List<String> = emptyList(),
@@ -244,7 +264,7 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
                     "-D${CompilerSystemProperties.KOTLIN_COMPILER_ENVIRONMENT_KEEPALIVE_PROPERTY.property}=true",
                     "-cp", System.getProperty("java.class.path"),
                     CompilerWithoutApplicationMain::class.java.name,
-                    compiler,
+                    compiler.name,
                 ) + compilerArguments)
                     .joinToString("\n") { "\"" + it.replace("\\", "\\\\").replace("\"", "\\\"") + "\"" }
             )
@@ -265,30 +285,11 @@ class CompilerWithoutApplicationTest : TestCaseWithTmpdir() {
     }
 }
 
-private const val JVM_FRONTEND = "jvm-frontend"
-
-/** The JVM pipeline up to the frontend: the backend still creates the project environment. */
-private class JvmFrontendOnlyPipeline(
-    override val defaultPerformanceManager: PerformanceManager,
-) : AbstractCliPipeline<K2JVMCompilerArguments>() {
-    override fun createCompoundPhase(
-        arguments: K2JVMCompilerArguments,
-    ): CompilerPhase<PipelineContext, ArgumentsPipelineArtifact<K2JVMCompilerArguments>, *> =
-        JvmConfigurationPipelinePhase then JvmFrontendPipelinePhase
-}
-
 object CompilerWithoutApplicationMain {
     @JvmStatic
     fun main(args: Array<String>) {
-        val compilerArguments = args.drop(1)
-        val exitCode = if (args.first() == JVM_FRONTEND) {
-            val arguments = K2JVMCompilerArguments().also { parseCommandLineArguments(compilerArguments, it) }
-            val messageCollector = PrintingMessageCollector(System.out, MessageRenderer.PLAIN_RELATIVE_PATHS, false)
-            JvmFrontendOnlyPipeline(K2JVMCompiler().defaultPerformanceManager).execute(arguments, Services.EMPTY, messageCollector)
-        } else {
-            val compiler = Class.forName(args.first()).getDeclaredConstructor().newInstance() as CLICompiler<*>
-            compiler.exec(System.out, *compilerArguments.toTypedArray())
-        }
+        val compiler = Class.forName(args.first()).getDeclaredConstructor().newInstance() as CLICompiler<*>
+        val exitCode = compiler.exec(System.out, *args.drop(1).toTypedArray())
         println("exitCode=$exitCode, application=${ApplicationManager.getApplication() != null}")
     }
 }
