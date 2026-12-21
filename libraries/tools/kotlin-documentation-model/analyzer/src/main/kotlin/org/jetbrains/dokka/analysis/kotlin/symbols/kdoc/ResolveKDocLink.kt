@@ -181,35 +181,39 @@ internal fun KDocLink.resolveKDocLinkToKdDocumentationLinkTarget(): KdDocumentat
         val symbol = resolveToSymbol(this@resolveKDocLinkToKdDocumentationLinkTarget)
             // TODO: KT-90413 KDM: Handling of unresolved references
             ?: return UNRESOLVED_LINK_TARGET
-        return when (symbol) {
-            is KaReceiverParameterSymbol -> KdDocumentationLinkTarget.Receiver
-            is KaValueParameterSymbol -> {
-                val owner = symbol.containingSymbol as? KaFunctionSymbol
-                    ?: error("Value parameter $symbol has no owning function")
-                KdDocumentationLinkTarget.ValueParameter(
-                    owner.valueParameters.indexOfFirst { it == symbol }
-                )
-            }
-            is KaContextParameterSymbol -> {
-                val owner = symbol.containingSymbol as? KaCallableSymbol
-                    ?: error("Context parameter $symbol has no owning callable")
-                KdDocumentationLinkTarget.ContextParameter(
-                    owner.contextParameters.indexOfFirst { it == symbol }
-                )
-            }
-            is KaTypeParameterSymbol -> {
-                val owner = symbol.containingSymbol
-                    ?: error("Type parameter $symbol has no owning declaration")
-                KdDocumentationLinkTarget.TypeParameter(
-                    index = (owner as? KaDeclarationSymbol)?.typeParameters?.indexOfFirst { it == symbol }
-                        ?: error("Type parameter $symbol is not owned by a declaration"),
-                    containerElementId = KdElementId(generateDeclarationId(owner)),
-                )
-            }
-            else -> KdDocumentationLinkTarget.Element(KdElementId(generateDeclarationId(symbol)))
-        }
+        return symbol.toKdDocumentationLinkTarget()
     }
 }
+
+context(_: KaSession)
+internal fun KaSymbol.toKdDocumentationLinkTarget(): KdDocumentationLinkTarget =
+    when (this) {
+        is KaReceiverParameterSymbol -> KdDocumentationLinkTarget.Receiver
+        is KaValueParameterSymbol -> {
+            val owner = containingSymbol as? KaFunctionSymbol
+                ?: error("Value parameter $this has no owning function")
+            KdDocumentationLinkTarget.ValueParameter(
+                owner.valueParameters.indexOfFirst { it == this@toKdDocumentationLinkTarget }
+            )
+        }
+        is KaContextParameterSymbol -> {
+            val owner = containingSymbol as? KaCallableSymbol
+                ?: error("Context parameter $this has no owning callable")
+            KdDocumentationLinkTarget.ContextParameter(
+                owner.contextParameters.indexOfFirst { it == this@toKdDocumentationLinkTarget }
+            )
+        }
+        is KaTypeParameterSymbol -> {
+            val owner = containingSymbol
+                ?: error("Type parameter $this has no owning declaration")
+            KdDocumentationLinkTarget.TypeParameter(
+                index = (owner as? KaDeclarationSymbol)?.typeParameters?.indexOfFirst { it == this@toKdDocumentationLinkTarget }
+                    ?: error("Type parameter $this is not owned by a declaration"),
+                containerElementId = KdElementId(generateDeclarationId(owner)),
+            )
+        }
+        else -> KdDocumentationLinkTarget.Element(KdElementId(generateDeclarationId(this)))
+    }
 
 context(_: KaSession)
 private fun resolveToSymbol(kDocLink: KDocLink): KaSymbol? {

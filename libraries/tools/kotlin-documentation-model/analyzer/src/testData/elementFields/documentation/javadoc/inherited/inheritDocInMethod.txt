@@ -22,7 +22,7 @@ fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/RuntimeException///PointingToDeclaration/",
+    "subject": "java.lang/RuntimeException",
     "content": [
       {
         "kind": "html",
@@ -33,7 +33,7 @@ fun test(): String! [sample/Superclass/test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "java.lang/String///PointingToDeclaration/",
+    "subject": "java.lang/String",
     "content": [
       {
         "kind": "html",

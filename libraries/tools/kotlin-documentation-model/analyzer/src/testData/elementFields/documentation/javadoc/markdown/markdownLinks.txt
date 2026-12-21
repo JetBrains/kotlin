@@ -9,7 +9,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util////PointingToDeclaration/"
+      "elementId": "java.util"
     },
     "label": [
       {
@@ -26,7 +26,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String///PointingToDeclaration/"
+      "elementId": "java.lang/String"
     },
     "label": [
       {
@@ -43,7 +43,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+      "elementId": "java.lang/String#CASE_INSENSITIVE_ORDER#IfqD6rn7vBU"
     },
     "label": [
       {
@@ -60,7 +60,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
+      "elementId": "java.lang/String#chars#KK4ERoLQuv0"
     },
     "label": [
       {
@@ -77,7 +77,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util////PointingToDeclaration/"
+      "elementId": "java.util"
     },
     "label": [
       {
@@ -94,7 +94,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String///PointingToDeclaration/"
+      "elementId": "java.lang/String"
     },
     "label": [
       {
@@ -111,7 +111,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+      "elementId": "java.lang/String#CASE_INSENSITIVE_ORDER#IfqD6rn7vBU"
     },
     "label": [
       {
@@ -128,7 +128,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
+      "elementId": "java.lang/String#chars#KK4ERoLQuv0"
     },
     "label": [
       {
@@ -143,12 +143,12 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": "sample/Test"
   },
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalStateException",
     "content": [
       {
         "kind": "markdown",
@@ -203,7 +203,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util////PointingToDeclaration/"
+      "elementId": "java.util"
     },
     "label": [
       {
@@ -220,7 +220,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String///PointingToDeclaration/"
+      "elementId": "java.lang/String"
     },
     "label": [
       {
@@ -237,7 +237,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+      "elementId": "java.lang/String#CASE_INSENSITIVE_ORDER#IfqD6rn7vBU"
     },
     "label": [
       {
@@ -254,7 +254,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
+      "elementId": "java.lang/String#chars#KK4ERoLQuv0"
     },
     "label": [
       {
@@ -271,7 +271,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.util////PointingToDeclaration/"
+      "elementId": "java.util"
     },
     "label": [
       {
@@ -288,7 +288,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String///PointingToDeclaration/"
+      "elementId": "java.lang/String"
     },
     "label": [
       {
@@ -305,7 +305,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/CASE_INSENSITIVE_ORDER/#/companion/PointingToDeclaration/"
+      "elementId": "java.lang/String#CASE_INSENSITIVE_ORDER#IfqD6rn7vBU"
     },
     "label": [
       {
@@ -322,7 +322,7 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
     "kind": "link",
     "target": {
       "kind": "element",
-      "elementId": "java.lang/String/chars/#/PointingToDeclaration/"
+      "elementId": "java.lang/String#chars#KK4ERoLQuv0"
     },
     "label": [
       {
@@ -337,12 +337,12 @@ class Test [sample/Test///PointingToDeclaration/].tags:
   {
     "kind": "tag",
     "name": "see",
-    "subject": "sample/Test///PointingToDeclaration/"
+    "subject": "sample/Test"
   },
   {
     "kind": "tag",
     "name": "throws",
-    "subject": "java.lang/IllegalStateException///PointingToDeclaration/",
+    "subject": "java.lang/IllegalStateException",
     "content": [
       {
         "kind": "markdown",
