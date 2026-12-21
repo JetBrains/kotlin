@@ -764,6 +764,11 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
     object FromUseSiteTarget : KtFakeSourceElementKind()
 
     /**
+     * for annotation moved to another element due to annotation all use-site target
+     */
+    object FromAllSiteTarget : KtFakeSourceElementKind()
+
+    /**
      * for annotation on constructor property when the use site target allows both the parameter and the property,
      * in that case the annotation on the parameter keeps the real source kind and the copy on the property
      * gets this fake kind.

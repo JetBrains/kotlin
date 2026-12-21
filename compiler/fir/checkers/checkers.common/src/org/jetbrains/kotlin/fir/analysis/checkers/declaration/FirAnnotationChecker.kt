@@ -102,9 +102,19 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkAnnotationTarget(declaration: FirAnnotationContainer, annotation: FirAnnotation): Boolean {
+        val useSiteTarget = annotation.useSiteTarget
+        if (useSiteTarget == null &&
+            declaration is FirBackingField &&
+            annotation.source?.kind is KtFakeSourceElementKind.FromAllSiteTarget
+        ) {
+            // Backing fields are very specifics in context of @all: usage
+            // At the moment of multiplexing, we are not really sure that the backing field really exists,
+            // so any errors should be reported only if it's the only possible @all: target
+            return false
+        }
+
         val actualTargets = getActualTargetList(declaration)
         val applicableTargets = annotation.getAllowedAnnotationTargets(context.session)
-        val useSiteTarget = annotation.useSiteTarget
         var incorrectTarget = false
 
         fun check(targets: List<KotlinTarget>) = targets.any {
