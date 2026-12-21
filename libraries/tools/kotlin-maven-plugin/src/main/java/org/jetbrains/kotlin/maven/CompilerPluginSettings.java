@@ -234,8 +234,24 @@ public abstract class CompilerPluginSettings {
     public static final class SerializationSettings extends CompilerPluginSettings {
         public static final String PLUGIN_BOM_ARTIFACT_ID = "kotlinx-serialization-bom";
 
-        /** Serialization formats to use with the serialization plugin. */
-        public List<Format> formats;
+        /** The first-party serialization formats, by the format name used in {@code <formats>}. */
+        public static final Map<String, String> SUPPORTED_FORMATS = Map.ofEntries(
+                entry("cbor", "kotlinx-serialization-cbor"),
+                entry("hocon", "kotlinx-serialization-hocon"),
+                entry("json", "kotlinx-serialization-json"),
+                entry("json-okio", "kotlinx-serialization-json-okio"),
+                entry("properties", "kotlinx-serialization-properties"),
+                entry("protobuf", "kotlinx-serialization-protobuf")
+        );
+
+        /** Serialization format names to use with the serialization plugin; each must be a {@link #SUPPORTED_FORMATS} key. */
+        public List<String> formats;
+
+        /**
+         * The version of the format artifacts. Optional if the artifacts are already added as dependencies or their
+         * versions come from {@code <dependencyManagement>}; has to be specified otherwise.
+         */
+        public String version;
 
         @NotNull
         @Override
@@ -247,27 +263,6 @@ public abstract class CompilerPluginSettings {
         @Override
         public List<PluginOption> toPluginOptions() {
             return Collections.emptyList();
-        }
-
-        /** Describes a serialization format to use with the compiler plugin. */
-        public static final class Format {
-            public static Map<String, String> SUPPORTED_FORMATS = Map.ofEntries(
-                    entry("cbor", "kotlinx-serialization-cbor"),
-                    entry("hocon", "kotlinx-serialization-hocon"),
-                    entry("json", "kotlinx-serialization-json"),
-                    entry("json-okio", "kotlinx-serialization-json-okio"),
-                    entry("properties", "kotlinx-serialization-properties"),
-                    entry("protobuf", "kotlinx-serialization-protobuf")
-            );
-
-            /** The name of the format. Must be one of: "cbor", "hocon", "json", "json-okio", "properties", "protobuf". */
-            public String name;
-
-            /**
-             * Custom version of the artifact that implements this format. Optional if the artifact is already added as a dependency, has to
-             * be specified otherwise.
-             */
-            public String artifactVersion;
         }
     }
 

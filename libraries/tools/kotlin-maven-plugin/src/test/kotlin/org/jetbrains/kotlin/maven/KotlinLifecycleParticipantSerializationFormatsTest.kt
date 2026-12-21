@@ -10,82 +10,84 @@ import org.codehaus.plexus.util.xml.Xpp3DomBuilder
 import org.junit.jupiter.api.Test
 import java.io.StringReader
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class KotlinLifecycleParticipantSerializationFormatsTest {
     @Test
-    fun `serializationFormatVersions - empty when there is no serialization tag`() {
-        assertTrue(KotlinLifecycleParticipant.serializationFormatVersions(null).isEmpty())
-        assertTrue(KotlinLifecycleParticipant.serializationFormatVersions(Xpp3Dom("configuration")).isEmpty())
-        assertTrue(KotlinLifecycleParticipant.serializationFormatVersions(configuration("<serialization/>")).isEmpty())
+    fun `serializationSettings - empty when there is no serialization tag`() {
+        assertTrue(KotlinLifecycleParticipant.serializationSettings(null).formats.isEmpty())
+        assertTrue(KotlinLifecycleParticipant.serializationSettings(Xpp3Dom("configuration")).formats.isEmpty())
+        assertTrue(KotlinLifecycleParticipant.serializationSettings(configuration("<serialization/>")).formats.isEmpty())
     }
 
     @Test
-    fun `serializationFormatVersions - reads names and artifact versions`() {
+    fun `serializationSettings - reads format names`() {
         val configuration = configuration(
             """
             <serialization>
                 <formats>
-                    <format>
-                        <name>json</name>
-                        <artifactVersion>1.9.0</artifactVersion>
-                    </format>
-                    <format>
-                        <name>cbor</name>
-                    </format>
+                    <format>json</format>
+                    <format>cbor</format>
                 </formats>
             </serialization>
             """.trimIndent()
         )
 
-        assertEquals(
-            mapOf("json" to "1.9.0", "cbor" to null),
-            KotlinLifecycleParticipant.serializationFormatVersions(configuration)
-        )
+        val serialization = KotlinLifecycleParticipant.serializationSettings(configuration)
+        assertEquals(listOf("json", "cbor"), serialization.formats)
+        assertNull(serialization.version)
     }
 
     @Test
-    fun `serializationFormatVersions - the first version for a duplicated format name wins`() {
+    fun `serializationSettings - reads the version`() {
         val configuration = configuration(
             """
             <serialization>
+                <version>1.9.0</version>
                 <formats>
-                    <format>
-                        <name>json</name>
-                        <artifactVersion>1.9.0</artifactVersion>
-                    </format>
-                    <format>
-                        <name>json</name>
-                    </format>
+                    <format>json</format>
                 </formats>
             </serialization>
             """.trimIndent()
         )
 
-        assertEquals(
-            mapOf("json" to "1.9.0"),
-            KotlinLifecycleParticipant.serializationFormatVersions(configuration)
-        )
+        val serialization = KotlinLifecycleParticipant.serializationSettings(configuration)
+        assertEquals(listOf("json"), serialization.formats)
+        assertEquals("1.9.0", serialization.version)
     }
 
     @Test
-    fun `serializationFormatVersions - a format without a name is ignored`() {
+    fun `serializationSettings - a duplicated format name is parsed once`() {
         val configuration = configuration(
             """
             <serialization>
                 <formats>
-                    <format>
-                        <artifactVersion>1.9.0</artifactVersion>
-                    </format>
-                    <format>
-                        <name></name>
-                    </format>
+                    <format>json</format>
+                    <format>json</format>
                 </formats>
             </serialization>
             """.trimIndent()
         )
 
-        assertTrue(KotlinLifecycleParticipant.serializationFormatVersions(configuration).isEmpty())
+        assertEquals(listOf("json"), KotlinLifecycleParticipant.serializationSettings(configuration).formats)
+    }
+
+    @Test
+    fun `serializationSettings - a format without a value is ignored`() {
+        val configuration = configuration(
+            """
+            <serialization>
+                <formats>
+                    <format/>
+                    <format>  </format>
+                    <format>json</format>
+                </formats>
+            </serialization>
+            """.trimIndent()
+        )
+
+        assertEquals(listOf("json"), KotlinLifecycleParticipant.serializationSettings(configuration).formats)
     }
 
     private fun configuration(serializationTag: String): Xpp3Dom =

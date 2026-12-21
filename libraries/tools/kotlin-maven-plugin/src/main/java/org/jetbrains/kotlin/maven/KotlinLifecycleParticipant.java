@@ -79,36 +79,35 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
 
     /**
      * Adds the artifacts of the formats requested through the plugin-level {@code <serialization><formats>}
-     * configuration to the project dependencies: with the configured {@code <artifactVersion>}, or with the
-     * version {@code <dependencyManagement>} assigns to the artifact, or not at all when the artifact is
-     * already declared. Reports a warning when a format has no version source.
+     * configuration to the project dependencies: with the configured {@code <version>}, or with the version
+     * {@code <dependencyManagement>} assigns to the artifact, or not at all when the artifact is already
+     * declared. Reports a warning when a format has no version source.
      */
     private void addSerializationFormatDependencies(MavenProject project, Plugin kotlinMavenPlugin) {
         if (!KotlinCompilerPlugin.isCompilerPluginDependencyInjectionEnabled(project)) return;
 
-        Map<String, String> formatVersions = serializationFormatVersions(kotlinMavenPlugin.getConfiguration());
-        if (formatVersions.isEmpty()) return;
+        CompilerPluginSettings.SerializationSettings serialization = serializationSettings(kotlinMavenPlugin.getConfiguration());
+        if (serialization.formats.isEmpty()) return;
 
-        for (Map.Entry<String, String> format : formatVersions.entrySet()) {
-            String name = format.getKey();
-            String artifactId = CompilerPluginSettings.SerializationSettings.Format.SUPPORTED_FORMATS.get(name);
+        for (String name : serialization.formats) {
+            String artifactId = CompilerPluginSettings.SerializationSettings.SUPPORTED_FORMATS.get(name);
             if (artifactId == null) {
                 if (logger != null) {
                     logger.warn("Unknown kotlinx.serialization format '" + name + "' in <serialization><formats>; supported formats: "
-                                + CompilerPluginSettings.SerializationSettings.Format.SUPPORTED_FORMATS.keySet());
+                                + CompilerPluginSettings.SerializationSettings.SUPPORTED_FORMATS.keySet());
                 }
                 continue;
             }
 
             if (hasDependency(project, artifactId)) continue;
 
-            String version = format.getValue();
+            String version = serialization.version;
             boolean versionFromDependencyManagement = false;
             if (version == null) {
                 String managedVersion = managedVersion(project, artifactId);
                 if (managedVersion == null) {
                     if (logger != null) {
-                        logger.warn("No version for the kotlinx.serialization '" + name + "' format; specify <artifactVersion>,"
+                        logger.warn("No version for the kotlinx.serialization '" + name + "' format; specify <version>,"
                                     + " declare " + KOTLINX_GROUP_ID + ":" + artifactId + " as a dependency, or import the"
                                     + " " + KOTLINX_GROUP_ID + ":"
                                     + CompilerPluginSettings.SerializationSettings.PLUGIN_BOM_ARTIFACT_ID + " BOM in <dependencyManagement>");
@@ -134,25 +133,24 @@ public class KotlinLifecycleParticipant extends AbstractMavenLifecycleParticipan
         }
     }
 
-    static Map<String, String> serializationFormatVersions(Object configuration) {
-        Xpp3Dom serialization = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("serialization") : null;
-        if (serialization == null) return Collections.emptyMap();
+    static CompilerPluginSettings.SerializationSettings serializationSettings(Object configuration) {
+        CompilerPluginSettings.SerializationSettings serialization = new CompilerPluginSettings.SerializationSettings();
+        serialization.formats = new ArrayList<>();
+        Xpp3Dom serializationTag = configuration instanceof Xpp3Dom ? ((Xpp3Dom) configuration).getChild("serialization") : null;
+        if (serializationTag == null) return serialization;
 
-        Xpp3Dom formats = serialization.getChild("formats");
-        if (formats == null) return Collections.emptyMap();
+        Xpp3Dom version = serializationTag.getChild("version");
+        serialization.version = version == null ? null : version.getValue();
 
-        Map<String, String> formatVersions = new LinkedHashMap<>();
+        Xpp3Dom formats = serializationTag.getChild("formats");
+        if (formats == null) return serialization;
+
         for (Xpp3Dom format : formats.getChildren("format")) {
-            Xpp3Dom name = format.getChild("name");
-            if (name == null || name.getValue() == null || name.getValue().trim().isEmpty()) continue;
-
-            Xpp3Dom artifactVersion = format.getChild("artifactVersion");
-            formatVersions.putIfAbsent(
-                    name.getValue(),
-                    artifactVersion == null ? null : artifactVersion.getValue()
-            );
+            String name = format.getValue();
+            if (name == null || name.trim().isEmpty() || serialization.formats.contains(name)) continue;
+            serialization.formats.add(name);
         }
-        return formatVersions;
+        return serialization;
     }
 
     private static boolean hasDependency(MavenProject project, String artifactId) {
