@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.ClassLoweringPass
+import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
@@ -31,7 +31,7 @@ import org.jetbrains.kotlin.ir.util.passTypeArgumentsFrom
  * > or JPA that create class instances through parameterless constructors.
  */
 @PhasePrerequisites(JvmOverloadsAnnotationLowering::class)
-internal class JvmDefaultConstructorLowering(val context: JvmBackendContext) : ClassLoweringPass {
+internal class JvmDefaultConstructorLowering(val context: JvmBackendContext) : NonLocalClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (irClass.kind != ClassKind.CLASS || irClass.visibility == DescriptorVisibilities.LOCAL ||
             (irClass.isInlineClass) || irClass.isInner || irClass.modality == Modality.SEALED

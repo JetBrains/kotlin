@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.util.parentAsClass
@@ -27,10 +28,14 @@ import org.jetbrains.kotlin.utils.addToStdlib.assignFrom
  * See [org.jetbrains.kotlin.backend.jvm.ClassFakeOverrideReplacement.DefaultCompatibilityBridge].
  */
 class GenerateJvmDefaultCompatibilityBridges(private val context: JvmBackendContext) : ClassLoweringPass {
-    override fun lower(irClass: IrClass) {
-        if (!context.config.jvmDefaultMode.isEnabled) return
+    private val isJvmDefaultEnabled = context.config.jvmDefaultMode.isEnabled
 
-        if (irClass.isJvmInterface) return
+    override fun lower(irFile: IrFile) {
+        if (isJvmDefaultEnabled) super.lower(irFile)
+    }
+
+    override fun lower(irClass: IrClass) {
+        if (!isJvmDefaultEnabled || irClass.isJvmInterface) return
 
         irClass.declarations.transformInPlace { declaration ->
             replaceWithDefaultCompatibilityBridgeIfNeeded(declaration) ?: declaration
