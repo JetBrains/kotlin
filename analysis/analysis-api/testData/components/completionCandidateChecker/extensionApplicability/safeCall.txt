@@ -1,0 +1,14 @@
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun A?.onNullableA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun <T> T.onAnything()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = A}>

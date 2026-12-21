@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacil
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacility.AbstractFirPluginPrototypeCompilerFacilityTestWithAnalysis
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerFacility.AbstractFirPluginPrototypeMultiModuleCompilerFacilityTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.compilerPluginGeneratedDeclarationsProvider.AbstractCompilerPluginGeneratedDeclarationsTest
+import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.completionCandidateChecker.AbstractCompletionExtensionCandidateCheckerTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.containingDeclarationProvider.*
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.dataFlowInfoProvider.AbstractExitPointSnapshotTest
 import org.jetbrains.kotlin.analysis.api.fir.test.cases.components.dataFlowInfoProvider.AbstractHLSmartCastInfoTest
@@ -367,6 +368,15 @@ private fun AnalysisApiTestGroup.generateAnalysisApiComponentsTestsForSourceLike
     component("compileTimeConstantProvider") {
         test<AbstractCompileTimeConstantEvaluatorTest> {
             model(it, "evaluate")
+        }
+    }
+
+    component(
+        "completionCandidateChecker",
+        filter = analysisApiModeIs(AnalysisApiMode.Ide) and analysisSessionModeIs(AnalysisSessionMode.Normal),
+    ) {
+        test<AbstractCompletionExtensionCandidateCheckerTest> {
+            model(it, "extensionApplicability")
         }
     }
 

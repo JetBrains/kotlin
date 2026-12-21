@@ -1,0 +1,7 @@
+fun Base.onBase()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun Derived.onDerived()
+  NonApplicable

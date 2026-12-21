@@ -1,0 +1,10 @@
+fun A.onA()
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <empty substitutor>
+
+fun B.onB()
+  NonApplicable
+
+receiver parameter of test
+  NonApplicable

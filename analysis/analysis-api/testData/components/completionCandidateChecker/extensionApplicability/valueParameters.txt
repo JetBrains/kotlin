@@ -1,0 +1,24 @@
+fun <T> kotlin.collections.List<T>.withParameter(index: kotlin.Int)
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
+
+fun <T> kotlin.collections.List<T>.withParameterOfTypeParameter(element: T)
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
+
+fun <T> kotlin.collections.List<T>.withDefaultValue(element: T?)
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
+
+fun <T> kotlin.collections.List<T>.withVararg(vararg elements: T)
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String}>
+
+fun <T, R> kotlin.collections.List<T>.withTypeParameterOnlyInParameter(transform: (T) -> R)
+  ApplicableAsExtensionCallable:
+    receiverCastRequired = false
+    substitutor = <map substitutor: {T = kotlin/String, R = ERROR CLASS: Cannot infer argument for type parameter R}>
