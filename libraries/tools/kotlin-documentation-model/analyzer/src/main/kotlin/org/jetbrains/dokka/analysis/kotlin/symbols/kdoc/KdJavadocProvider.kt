@@ -409,7 +409,7 @@ private fun PsiSnippetDocTag.toKdSample(): KdDocumentationNode.Sample {
  */
 private fun List<String>.withoutSnippetMarkupSpecs(): String = buildString {
     this@withoutSnippetMarkupSpecs.forEach { line ->
-        val code = line.clearSnippetMarkupSpec().trim()
+        val code = line.clearSnippetMarkupSpec().trimEnd()
         if (code.isEmpty()) return@forEach
         if (isNotEmpty()) append('\n')
         append(code)
