@@ -7,6 +7,8 @@ public protocol MyListImpl_Typed<Element>: KotlinRuntimeSupport.TypedList {
 }
 public protocol MyMutableListImpl_Typed<Element>: KotlinRuntimeSupport.TypedMutableList, CollectionsV2.MyListImpl_Typed {
 }
+public protocol Tagged_Typed<Element>: KotlinRuntimeSupport.TypedList {
+}
 open class MyListImpl: KotlinRuntime.KotlinBase {
     open var size: Swift.Int32 {
         get {
@@ -274,6 +276,110 @@ public final class MyMutableListImpl: CollectionsV2.MyListImpl {
         }
     }
 }
+public final class Tagged: KotlinRuntime.KotlinBase {
+    public var size: Swift.Int32 {
+        get {
+            return Tagged_size_get(self.__externalRCRef())
+        }
+    }
+    public var tag: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch Tagged_tag_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+    public init(
+        impl: any ExportedKotlinPackages.kotlin.collections.List_Typed<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>,
+        tag: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) {
+        let __kt = __root___Tagged_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___Tagged_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, impl.__rawCollection.__externalRCRef(), tag.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    public func _get(
+        index: Swift.Int32
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        return { switch Tagged_get__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+    }
+    public func contains(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        return Tagged_contains__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func containsAll(
+        elements: any ExportedKotlinPackages.kotlin.collections.Collection
+    ) -> Swift.Bool {
+        return Tagged_containsAll__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_Collection__(self.__externalRCRef(), elements.__externalRCRef())
+    }
+    public func indexOf(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Int32 {
+        return Tagged_indexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func isEmpty() -> Swift.Bool {
+        return Tagged_isEmpty(self.__externalRCRef())
+    }
+    public func iterator() -> any ExportedKotlinPackages.kotlin.collections.Iterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Tagged_iterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.Iterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.Iterator
+    }
+    public func lastIndexOf(
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Int32 {
+        return Tagged_lastIndexOf__TypesOfArguments__Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(self.__externalRCRef(), element.map { it in it.__externalRCRef() } ?? nil)
+    }
+    public func listIterator() -> any ExportedKotlinPackages.kotlin.collections.ListIterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Tagged_listIterator(self.__externalRCRef()), conformsTo: ExportedKotlinPackages.kotlin.collections.ListIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.ListIterator
+    }
+    public func listIterator(
+        index: Swift.Int32
+    ) -> any ExportedKotlinPackages.kotlin.collections.ListIterator {
+        return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Tagged_listIterator__TypesOfArguments__Swift_Int32__(self.__externalRCRef(), index), conformsTo: ExportedKotlinPackages.kotlin.collections.ListIterator.Type.self) as! any ExportedKotlinPackages.kotlin.collections.ListIterator
+    }
+    public func subList(
+        fromIndex: Swift.Int32,
+        toIndex: Swift.Int32
+    ) -> any ExportedKotlinPackages.kotlin.collections.List_Typed<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>> {
+        return ExportedKotlinPackages.kotlin.collections.List_TypedImpl<Swift.Optional<any KotlinRuntimeSupport._KotlinBridgeable>>(rawList: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: Tagged_subList__TypesOfArguments__Swift_Int32_Swift_Int32__(self.__externalRCRef(), fromIndex, toIndex), conformsTo: ExportedKotlinPackages.kotlin.collections.List.Type.self) as! any ExportedKotlinPackages.kotlin.collections.List, conformsTo: { $0 is any KotlinRuntimeSupport._KotlinBridgeable })
+    }
+    public static func ~=(
+        this: CollectionsV2.Tagged,
+        element: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) -> Swift.Bool {
+        this.contains(element: element)
+    }
+    public subscript(
+        index: Swift.Int32
+    ) -> (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            _get(index: index)
+        }
+    }
+}
+public final class Wrapper: KotlinRuntime.KotlinBase {
+    public var t: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch Wrapper_t_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    public init(
+        t: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) {
+        let __kt = __root___Wrapper_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___Wrapper_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, t.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+}
 public struct MyListImpl_TypedImpl<Element>: CollectionsV2.MyListImpl_Typed {
     public let __conformsTo: (Swift.AnyClass?) -> Swift.Bool
     public let __rawCollection: KotlinRuntime.KotlinBase
@@ -296,6 +402,22 @@ public struct MyMutableListImpl_TypedImpl<Element>: CollectionsV2.MyMutableListI
         self.__conformsTo = conformsTo
     }
 }
+public struct Tagged_TypedImpl<Element>: CollectionsV2.Tagged_Typed {
+    public let __conformsTo: (Swift.AnyClass?) -> Swift.Bool
+    public let __rawCollection: KotlinRuntime.KotlinBase
+    package init(
+        rawList: CollectionsV2.Tagged,
+        conformsTo: @escaping (Swift.AnyClass?) -> Swift.Bool
+    ) {
+        self.__rawCollection = rawList
+        self.__conformsTo = conformsTo
+    }
+}
+public func takeTaggedUpperBound(
+    l: any CollectionsV2.Tagged_Typed<Swift.String>
+) -> Swift.Void {
+    return { __root___takeTaggedUpperBound__TypesOfArguments__anyU20CollectionsV2_Tagged_Typed_Swift_String___(l.__rawCollection.__externalRCRef()); return () }()
+}
 public func testMyListImplInt(
     l: any CollectionsV2.MyListImpl_Typed<Swift.Int32>
 ) -> any CollectionsV2.MyListImpl_Typed<Swift.Int32> {
@@ -317,6 +439,13 @@ extension CollectionsV2.MyMutableListImpl_Typed {
     public var rawList: CollectionsV2.MyMutableListImpl {
         get {
             return __rawCollection as! CollectionsV2.MyMutableListImpl
+        }
+    }
+}
+extension CollectionsV2.Tagged_Typed {
+    public var rawList: CollectionsV2.Tagged {
+        get {
+            return __rawCollection as! CollectionsV2.Tagged
         }
     }
 }

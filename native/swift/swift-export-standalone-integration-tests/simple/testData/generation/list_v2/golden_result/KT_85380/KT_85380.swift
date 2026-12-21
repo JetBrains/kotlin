@@ -9,3 +9,9 @@ public func badHiddenList() -> any ExportedKotlinPackages.kotlin.collections.Lis
 public func badKClassList() -> any ExportedKotlinPackages.kotlin.collections.List {
     return KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___badKClassList(), conformsTo: ExportedKotlinPackages.kotlin.collections.List.Type.self) as! any ExportedKotlinPackages.kotlin.collections.List
 }
+@available(*, unavailable, message: "Declaration uses unsupported types")
+public func takeBadHiddenList(
+    l: Swift.Never
+) -> Swift.Void {
+    fatalError()
+}

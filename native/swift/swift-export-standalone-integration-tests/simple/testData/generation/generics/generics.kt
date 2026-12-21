@@ -120,11 +120,13 @@ fun takeBoxClosure(box: () -> Box<String>): Unit = TODO() // unsupported input g
 
 fun takeBoxUpperBoundClosure(box: () -> Box<Any?>): Unit = TODO()
 
-fun produceBox(box: (Box<String>) -> Unit): Unit = TODO() // unsupported input generic
+// Kotlin calls these closures with its own Box<String>, so the boxes go from Kotlin to Swift
 
-fun produceExtBox(box: Box<String>.() -> Unit): Unit = TODO() // unsupported input generic
+fun produceBox(box: (Box<String>) -> Unit): Unit = TODO()
 
-fun produceCtxBox(box: context(Box<String>) () -> Unit): Unit = TODO() // unsupported input generic
+fun produceExtBox(box: Box<String>.() -> Unit): Unit = TODO()
+
+fun produceCtxBox(box: context(Box<String>) () -> Unit): Unit = TODO()
 
 fun produceBoxUpperBound(box: (Box<Any?>) -> Unit): Unit = TODO()
 
@@ -143,6 +145,102 @@ fun <A, B : Box<A>> returnSomeBoxForArg(arg: A): B = TODO()
 interface Foo
 
 abstract class Bar<A : Foo, B : A>
+
+// Mutable collections are exported as erased protocols, so their type arguments can't be proven from Swift (KT-92013)
+
+fun takeMutableList(list: MutableList<String>): Unit = TODO() // unsupported input generic
+
+fun takeMutableListUpperBound(list: MutableList<Any?>): Unit = TODO()
+
+fun takeMutableListStarProjection(list: MutableList<*>): Unit = TODO()
+
+fun returnMutableList(): MutableList<String> = TODO()
+
+fun takeMutableMapOfMutableLists(map: MutableMap<String, MutableList<String>>): Unit = TODO() // unsupported input generic
+
+fun <T, K, M : MutableMap<in K, MutableList<T>>> groupByTo(destination: M, keySelector: (T) -> K): M = TODO() // unsupported input generic
+
+fun takeMutableMapWithInKey(map: MutableMap<in String, Any?>): Unit = TODO() // unsupported input generic: Kotlin can put String keys into any map from Swift
+
+// Immutable collections are bridged to Swift collections, so only their elements are checked
+
+fun takeListOfStrings(list: List<String>): Unit = TODO()
+
+fun takeListOfBoxes(list: List<Box<String>>): Unit = TODO() // unsupported input generic
+
+fun takeMapOfMutableLists(map: Map<String, MutableList<String>>): Unit = TODO() // unsupported input generic
+
+// Typealiases are exported with their type parameters replaced by their bounds, so their use-site type arguments are erased
+
+typealias ListAlias<T> = List<T>
+
+fun takeListAlias(list: ListAlias<String>): Unit = TODO() // unsupported input generic
+
+fun takeListAliasUpperBound(list: ListAlias<Any?>): Unit = TODO()
+
+fun returnListAlias(): ListAlias<String> = TODO()
+
+typealias RetList<T> = () -> List<T>
+
+fun takeRetList(f: () -> List<String>): Unit = TODO()
+
+fun takeRetListAlias(f: RetList<String>): Unit = TODO() // unsupported input generic
+
+fun returnRetListAlias(): RetList<String> = TODO()
+
+typealias TakeList<T> = (List<T>) -> Unit
+
+fun returnTakeList(): (List<String>) -> Unit = TODO()
+
+fun returnTakeListAlias(): TakeList<String> = TODO() // unsupported input generic
+
+class SimpleClass
+
+fun takeTakeListAlias(f: TakeList<SimpleClass>): Unit = TODO()
+
+// Each function type flips the direction of its parameters
+
+fun produceBoxToCallback(f: ((Box<String>) -> Unit) -> Unit): Unit = TODO() // unsupported input generic: Swift calls the inner callback with any Box
+
+fun returnProduceBoxToCallback(): ((Box<String>) -> Unit) -> Unit = TODO()
+
+// Declaration-site variance doesn't matter: a Consumer from Swift is a Consumer<X> for an unknown X, not a Consumer<Any?>
+
+fun takeConsumer(consumer: Consumer<String>): Unit = TODO() // unsupported input generic
+
+fun takeConsumerUpperBound(consumer: Consumer<Any?>): Unit = TODO()
+
+fun takeComparable(comparable: Comparable<String>): Unit = TODO() // unsupported input generic
+
+typealias ComparableAlias<T> = Comparable<T>
+
+fun takeComparableAlias(comparable: ComparableAlias<String>): Unit = TODO() // unsupported input generic
+
+fun takeOutProjectedBox(box: Box<out String>): Unit = TODO() // unsupported input generic
+
+// Swift can override members of interfaces and open classes, and then Kotlin passes its arguments to the Swift override
+
+interface Registry {
+    fun register(callback: (Box<String>) -> Unit) // unsupported input generic: a Swift override can call the callback with any Box
+
+    fun registerUpperBound(callback: (Box<Any?>) -> Unit)
+
+    var callback: (Box<String>) -> Unit // unsupported input generic: Swift calls the closure with any Box, so neither the property nor its setter is exported
+
+    var callbackUpperBound: (Box<Any?>) -> Unit
+}
+
+open class OpenRegistry {
+    open fun register(callback: (Box<String>) -> Unit): Unit = TODO() // unsupported input generic
+
+    fun registerFinal(callback: (Box<String>) -> Unit): Unit = TODO()
+
+    open var callback: (Box<String>) -> Unit = {} // unsupported input generic
+}
+
+interface BoxSource {
+    fun box(): Box<String> // known gap: a Swift override can return any Box
+}
 
 // MODULE: f_bounded_type
 // EXPORT_TO_SWIFT

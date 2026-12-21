@@ -28,8 +28,19 @@ import org.jetbrains.kotlin.sir.util.swiftName
 import org.jetbrains.kotlin.utils.addToStdlib.applyIf
 import org.jetbrains.kotlin.utils.addToStdlib.ifTrue
 
+/**
+ * The bridge name of a closure also lists the types of all its parameters, context parameters first,
+ * so it must tell how many of them are context parameters. Otherwise, these closures share a bridge name:
+ * ```kotlin
+ * (A, B) -> Unit             // Swift: (A, B) -> Void
+ * context(A) (B) -> Unit     // Swift: (A, B) -> Void, but its bridge declares different parameter names
+ * context(A, B) () -> Unit   // Swift: ((A, B)) -> Void, a different type to cast the closure to
+ * ```
+ */
 private val SirFunctionalType.bridgeNameSuffix: String
-    get() = (if (isAsync) "async_" else "") + returnType.swiftName
+    get() = (if (isAsync) "async_" else "") +
+            (if (contextTypes.isNotEmpty()) "context${contextTypes.size}_" else "") +
+            returnType.swiftName
 
 context(session: SirSession)
 internal fun bridgeType(type: SirType): BidirectionalBridge =

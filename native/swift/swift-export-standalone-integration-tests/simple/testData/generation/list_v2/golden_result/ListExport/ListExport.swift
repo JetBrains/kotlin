@@ -3,8 +3,36 @@ import KotlinRuntime
 import KotlinRuntimeSupport
 import KotlinStdlib
 
+public final class Box: KotlinRuntime.KotlinBase {
+    public var t: (any KotlinRuntimeSupport._KotlinBridgeable)? {
+        get {
+            return { switch Box_t_get(self.__externalRCRef()) { case nil: .none; case let res?: KotlinRuntime.KotlinBase.__createBridgeable(externalRCRef: res); } }()
+        }
+    }
+    public init(
+        t: (any KotlinRuntimeSupport._KotlinBridgeable)?
+    ) {
+        let __kt = __root___Box_init_allocate()
+        super.init(__externalRCRefUnsafe: __kt, options: .asBoundBridge);
+        { __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt, t.map { it in it.__externalRCRef() } ?? nil); return () }()
+    }
+    package override init(
+        __externalRCRefUnsafe: Swift.UnsafeMutableRawPointer,
+        options: KotlinRuntime.KotlinBaseConstructionOptions
+    ) {
+        super.init(__externalRCRefUnsafe: __externalRCRefUnsafe, options: options);
+    }
+}
 public func foo() -> any ExportedKotlinPackages.kotlin.collections.MutableList_Typed<Swift.String> {
     return ExportedKotlinPackages.kotlin.collections.MutableList_TypedImpl<Swift.String>(rawList: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___foo(), conformsTo: ExportedKotlinPackages.kotlin.collections.MutableList.Type.self) as! any ExportedKotlinPackages.kotlin.collections.MutableList, conformsTo: { $0 is Swift.String })
+}
+public func returnListOfUnit() -> any ExportedKotlinPackages.kotlin.collections.List_Typed<any KotlinRuntimeSupport._KotlinBridgeable> {
+    return ExportedKotlinPackages.kotlin.collections.List_TypedImpl<any KotlinRuntimeSupport._KotlinBridgeable>(rawList: KotlinRuntime.KotlinBase.__createProtocolWrapper(externalRCRef: __root___returnListOfUnit(), conformsTo: ExportedKotlinPackages.kotlin.collections.List.Type.self) as! any ExportedKotlinPackages.kotlin.collections.List, conformsTo: { $0 is any KotlinRuntimeSupport._KotlinBridgeable })
+}
+public func takeMutableListOfStrings(
+    l: any ExportedKotlinPackages.kotlin.collections.MutableList_Typed<Swift.String>
+) -> Swift.Void {
+    return { __root___takeMutableListOfStrings__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList_Typed_Swift_String___(l.__rawCollection.__externalRCRef()); return () }()
 }
 public func testListAny(
     l: any ExportedKotlinPackages.kotlin.collections.List_Typed<any KotlinRuntimeSupport._KotlinBridgeable>

@@ -134,6 +134,26 @@ fun produceWithStringReceiver(): String.()->String = {
 
 fun foo_consume_consuming(block: ((Int, Int)-> IntRange)->Unit): Unit = block { l, r -> IntRange(l, r) }
 
+// FILE: generic_class_closures.kt
+// Closures whose parameters are generic classes. Swift erases `Box<String>` to `Box`, which is fine here:
+// Kotlin calls these closures with its own `Box<String>`, so the box goes from Kotlin to Swift.
+
+class Box<T>(val t: T)
+
+fun produceBox(box: (Box<String>) -> String): String = box(Box("plain"))
+
+fun produceExtBox(box: Box<String>.() -> String): String = Box("receiver").box()
+
+fun produceCtxBox(box: context(Box<String>) () -> String): String = context(Box("context")) { box() }
+
+// Swift sees `TakeList` with erased elements: `([(any _KotlinBridgeable)?]) -> String`.
+typealias TakeList<T> = (List<T>) -> String
+
+fun takeTakeListAliasOfBoxes(f: TakeList<Box<String>>): String = f(listOf(Box("a"), Box("b")))
+
+// Two function types: Swift calls the returned function with a Swift closure, which Kotlin calls with its own box.
+fun returnProduceBoxToCallback(): ((Box<String>) -> String) -> String = { callback -> callback(Box("nested")) }
+
 // MODULE: data
 // EXPORT_TO_SWIFT
 // FILE: data.kt

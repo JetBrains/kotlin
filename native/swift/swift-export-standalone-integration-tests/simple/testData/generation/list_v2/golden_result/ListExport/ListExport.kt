@@ -1,12 +1,47 @@
 @file:kotlin.Suppress("DEPRECATION_ERROR")
+@file:kotlin.native.internal.objc.BindClassToObjCName(Box::class, "10ListExport3BoxC")
 
 import kotlin.native.internal.ExportedBridge
 import kotlinx.cinterop.*
+
+@ExportedBridge("Box_t_get")
+public fun Box_t_get(self: kotlin.native.internal.NativePtr): kotlin.native.internal.NativePtr {
+    val __self = kotlin.native.internal.ref.dereferenceExternalRCRef(self) as Box<kotlin.Any?>
+    val _result = __self.t
+    return if (_result == null) kotlin.native.internal.NativePtr.NULL else kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Box_init_allocate")
+public fun __root___Box_init_allocate(): kotlin.native.internal.NativePtr {
+    val _result = kotlin.native.internal.createUninitializedInstance<Box<kotlin.Any?>>()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___")
+public fun __root___Box_init_initialize__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_anyU20KotlinRuntimeSupport__KotlinBridgeable___(__kt: kotlin.native.internal.NativePtr, t: kotlin.native.internal.NativePtr): Boolean {
+    val ____kt = kotlin.native.internal.ref.dereferenceExternalRCRef(__kt)!!
+    val __t = if (t == kotlin.native.internal.NativePtr.NULL) null else kotlin.native.internal.ref.dereferenceExternalRCRef(t) as kotlin.Any
+    kotlin.native.internal.initInstance(____kt, Box<kotlin.Any?>(__t))
+    return true
+}
 
 @ExportedBridge("__root___foo")
 public fun __root___foo(): kotlin.native.internal.NativePtr {
     val _result = foo()
     return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___returnListOfUnit")
+public fun __root___returnListOfUnit(): kotlin.native.internal.NativePtr {
+    val _result = returnListOfUnit()
+    return kotlin.native.internal.ref.createRetainedExternalRCRef(_result)
+}
+
+@ExportedBridge("__root___takeMutableListOfStrings__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList_Typed_Swift_String___")
+public fun __root___takeMutableListOfStrings__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_MutableList_Typed_Swift_String___(l: kotlin.native.internal.NativePtr): Boolean {
+    val __l = kotlin.native.internal.ref.dereferenceExternalRCRef(l) as kotlin.collections.MutableList<kotlin.String>
+    takeMutableListOfStrings(__l)
+    return true
 }
 
 @ExportedBridge("__root___testListAny__TypesOfArguments__anyU20ExportedKotlinPackages_kotlin_collections_List_Typed_anyU20KotlinRuntimeSupport__KotlinBridgeable___")

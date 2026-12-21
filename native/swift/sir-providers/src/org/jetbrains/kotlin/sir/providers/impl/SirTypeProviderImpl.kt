@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.sir.*
 import org.jetbrains.kotlin.sir.providers.*
 import org.jetbrains.kotlin.sir.providers.SirTypeProvider.ErrorTypeStrategy
+import org.jetbrains.kotlin.sir.providers.impl.BridgeProvider.SirCustomTypeTranslatorImpl
 import org.jetbrains.kotlin.sir.providers.source.KotlinRuntimeElement
 import org.jetbrains.kotlin.sir.providers.source.KotlinSource
 import org.jetbrains.kotlin.sir.providers.source.KotlinType
@@ -70,6 +71,130 @@ public class SirTypeProviderImpl(
             .handleErrors(ctx.reportErrorType, ctx.reportUnsupportedType)
             .handleImports(ctx.processTypeImports)
 
+    /**
+     * Swift keeps the arguments of these types:
+     * ```kotlin
+     * List<String>          // Swift: [String]
+     * Flow<String>          // Swift: any KotlinTypedFlow<String>
+     * ClosedRange<Int>      // Swift: ClosedRange<Int32>
+     * MyList<String>        // Swift, with collections V2 and `MyList<E> : List<E>`: a typed list with String elements
+     * ```
+     * Where a value comes from Swift, these types become unsupported rather than erased if their arguments can't be translated.
+     * Ranges of other elements, like `ClosedRange<String>`, are always unsupported.
+     *
+     * Swift erases the arguments of all other type parameters:
+     * ```kotlin
+     * Box<String>           // Swift: Box
+     * MutableList<String>   // Swift: any MutableList, without collections V2
+     * List<Unit>            // Swift, with collections V2: any List_Typed<any _KotlinBridgeable>
+     * Tagged<String, Int>   // with collections V2 and `Tagged<E, T> : List<E>`, only `E` is kept
+     * ```
+     *
+     * `Flow<Unit>` is erased the same way, but is deliberately treated as keeping its element, so that it stays usable:
+     * ```kotlin
+     * fun observe(trigger: Flow<Unit>)  // Swift: trigger: any KotlinTypedFlow<any _KotlinBridgeable>
+     * ```
+     */
+    context(ka: KaSession)
+    override fun KaClassType.typeParametersKeptInSwift(): Set<KaTypeParameterSymbol> {
+        listElementTypeParameter()?.let { elementTypeParameter ->
+            val elementType = typeArguments.getOrNull(symbol.typeParameters.indexOf(elementTypeParameter))?.type
+            return if (elementType?.isErasedTypedWrapperElement() == true) emptySet() else setOf(elementTypeParameter)
+        }
+        val keepsAllArguments = classId in FLOW_CLASS_IDS || // including `Flow<Unit>`, see above
+                classId in COLLECTION_CLASS_IDS ||
+                SirCustomTypeTranslatorImpl.bridgedRangeElementType(this) != null
+        return if (keepsAllArguments) symbol.typeParameters.toSet() else emptySet()
+    }
+
+    /**
+     * With collections V2, a generic `List` implementation is translated to a typed list that keeps its element type, see [reifiedListType].
+     * Returns the type parameter that becomes that element type, `E` in `class MyList<E> : List<E>`.
+     * A concrete implementation like `class Names : List<String>` has its own typed list, with no type parameter to keep.
+     */
+    context(ka: KaSession)
+    private fun KaClassType.listElementTypeParameter(): KaTypeParameterSymbol? {
+        if (!sirSession.collectionsV2) return null
+        val elementType = symbol.defaultType.listSupertype()?.typeArguments?.singleOrNull()?.type
+        return (elementType as? KaTypeParameterType)?.symbol
+    }
+
+    private val KaType.isCapturedStarProjection: Boolean
+        get() = this is KaCapturedType && projection is KaStarTypeProjection
+
+    /** Returns this type, or its supertype, that is a `List` or a `MutableList`, with its type arguments substituted. */
+    context(ka: KaSession)
+    private fun KaType.listSupertype(): KaClassType? =
+        sequence {
+            yield(this@listSupertype)
+            yieldAll(allSupertypes)
+        }.filterIsInstance<KaClassType>().firstOrNull { it.classId in LIST_CLASS_IDS }
+
+    /**
+     * Translates `Flow<E>`, or one of its subtypes in [FLOW_CLASS_IDS], to a typed Swift wrapper that keeps `E`:
+     * ```kotlin
+     * fun take(flow: Flow<String>)  // Swift: flow: any KotlinTypedFlow<String>
+     * ```
+     * Returns `null` to fall back to the erased `any KotlinFlow`: always for `Flow<*>`,
+     * and for elements that can't be translated as [untranslatableTypedWrapper] tells.
+     */
+    private fun KaUsualClassType.translateTypedFlow(ctx: TypeTranslationCtx): SirType? = sirSession.withSessions {
+        val protocol = symbol.toSir().primaryDeclaration as SirProtocol
+        val elementType = (typeArguments.singleOrNull() as? KaTypeArgumentWithVariance)?.type ?: return@withSessions null
+        val translatedElement = elementType.translateTypedWrapperElement(ctx) ?: return@withSessions ctx.untranslatableTypedWrapper()
+        SirType.Origin.ReifiedType.Flow(
+            typedProtocol = when (classId) {
+                SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedSharedFlow
+                MUTABLE_SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableSharedFlow
+                STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedStateFlow
+                MUTABLE_STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableStateFlow
+                else -> KotlinCoroutineSupportModule.kotlinTypedFlow
+            },
+            typedStruct = when (classId) {
+                SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedSharedFlowImpl
+                MUTABLE_SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableSharedFlowImpl
+                STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedStateFlowImpl
+                MUTABLE_STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableStateFlowImpl
+                else -> KotlinCoroutineSupportModule.kotlinTypedFlowImpl
+            },
+            elementType = translatedElement,
+            erasedType = SirExistentialType(protocols = listOf(protocol to emptyList()), origin = KotlinType(this@translateTypedFlow)),
+        ).reifiedType.optionalIfNeeded(this@translateTypedFlow)
+    }
+
+    /**
+     * Translates the element type of a typed Swift wrapper, a typed flow or a typed list, or returns `null` if it can't be translated.
+     */
+    context(ka: KaSession)
+    private fun KaType.translateTypedWrapperElement(ctx: TypeTranslationCtx): SirType? {
+        val elementType = when {
+            isErasedTypedWrapperElement() -> ctx.anyRepresentativeType().optionalIfNeeded(this)
+            else -> translateType(ctx)
+        }
+        return elementType.takeUnless { it is SirErrorType || it is SirUnsupportedType }
+    }
+
+    /**
+     * Returns what a typed Swift wrapper becomes if its element type can't be translated: `null` to fall back to the erased type
+     * where the value goes to Swift (KT-85380), and an unsupported type everywhere else, so that a value coming from Swift
+     * always proves its element type, see [typeParametersKeptInSwift]:
+     * ```kotlin
+     * fun produce(): List<Hidden>   // Swift, with collections V2: any List
+     * fun take(list: List<Hidden>)  // Swift, with collections V2: unavailable stub, as `list: any List` would accept any list
+     * ```
+     */
+    private fun TypeTranslationCtx.untranslatableTypedWrapper(): SirType? =
+        if (currentPosition == SirTypeVariance.COVARIANT) null else SirUnsupportedType
+
+    /**
+     * `Flow<Unit>` and `List<Unit>` are exported with an erased element type (KT-85163):
+     * ```kotlin
+     * fun take(flow: Flow<Unit>)  // Swift: flow: any KotlinTypedFlow<any _KotlinBridgeable>
+     * ```
+     */
+    context(ka: KaSession)
+    private fun KaType.isErasedTypedWrapperElement(): Boolean = classId == KaStandardTypeClassIds.UNIT
+
     @OptIn(KaNonPublicApi::class)
     private fun buildSirType(ktType: KaType, ctx: TypeTranslationCtx): SirType {
         fun buildRegularType(kaType: KaType): SirType = sirSession.withSessions {
@@ -84,44 +209,11 @@ public class SirTypeProviderImpl(
                                 val bridgeWrapper = kaType.toSirTypeBridge(ctx)
                                 if (bridgeWrapper != null) return@withSessions bridgeWrapper.bridge.swiftType.optionalIfNeeded(kaType)
                                 if (kaType.classId in COLLECTION_CLASS_IDS) return@withSessions SirUnsupportedType
+                                if (SirCustomTypeTranslatorImpl.isRangeInterface(kaType.classId)) return@withSessions SirUnsupportedType
                             }
 
-                            // Intercept Flow<T> for typed generic wrapping in covariant position
                             if (kaType.classId in FLOW_CLASS_IDS) {
-                                val protocol = kaType.symbol.toSir().primaryDeclaration as SirProtocol
-                                val elementArg = kaType.typeArguments.singleOrNull()
-                                if (elementArg is KaTypeArgumentWithVariance) {
-                                    val elementType = elementArg.type
-                                    val translatedElement = when {
-                                        elementType.classId == KaStandardTypeClassIds.UNIT ->
-                                            ctx.anyRepresentativeType().optionalIfNeeded(elementType)
-
-                                        else -> elementType.translateType(ctx)
-                                    }
-                                    if (translatedElement !is SirErrorType && translatedElement !is SirUnsupportedType) {
-                                        return@withSessions SirType.Origin.ReifiedType.Flow(
-                                            typedProtocol = when (kaType.classId) {
-                                                SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedSharedFlow
-                                                MUTABLE_SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableSharedFlow
-                                                STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedStateFlow
-                                                MUTABLE_STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableStateFlow
-                                                else -> KotlinCoroutineSupportModule.kotlinTypedFlow
-                                            },
-                                            typedStruct = when (kaType.classId) {
-                                                SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedSharedFlowImpl
-                                                MUTABLE_SHARED_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableSharedFlowImpl
-                                                STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedStateFlowImpl
-                                                MUTABLE_STATE_FLOW_CLASS_ID -> KotlinCoroutineSupportModule.kotlinTypedMutableStateFlowImpl
-                                                else -> KotlinCoroutineSupportModule.kotlinTypedFlowImpl
-                                            },
-                                            elementType = translatedElement,
-                                            erasedType = SirExistentialType(
-                                                protocols = listOf(protocol to emptyList()),
-                                                origin = KotlinType(kaType)
-                                            ),
-                                        ).reifiedType.optionalIfNeeded(kaType)
-                                    }
-                                }
+                                kaType.translateTypedFlow(ctx)?.let { return@withSessions it }
                             }
 
                             val classSymbol = kaType.symbol
@@ -283,21 +375,15 @@ public class SirTypeProviderImpl(
         }
         if (primaryDeclaration == null || typedListDeclarations == null) return null
 
-        val listClassIds = listOf(StandardClassIds.List, StandardClassIds.MutableList)
-        val listType = sequence {
-            yield(kaType)
-            yieldAll(kaType.allSupertypes)
-        }.filterIsInstance<KaClassType>().firstOrNull { it.classId in listClassIds } ?: return null
+        val listType = kaType.listSupertype() ?: return null
         val elementArg = listType.typeArguments.singleOrNull() as? KaTypeArgumentWithVariance ?: return null
         // TODO: Consider handling star projections KT-88831
-        val elementType = elementArg.type.resolveUpperBound().let {
-            when {
-                it !is KaClassType -> return null
-                it.classId == KaStandardTypeClassIds.UNIT -> ctx.anyRepresentativeType().optionalIfNeeded(it)
-                else -> it.translateType(ctx)
-            }
-        }
-        if (elementType is SirErrorType || elementType is SirUnsupportedType) return null
+        // A star-projected list implementation, like `MyList<*>`, has a captured star as the element of its list supertype.
+        // Like `List<*>`, it's erased, which is safe: a star projection accepts any value.
+        if (elementArg.type.isCapturedStarProjection) return null
+        val elementType = elementArg.type.resolveUpperBound().takeIf { it is KaClassType }
+            ?.translateTypedWrapperElement(ctx)
+            ?: return ctx.untranslatableTypedWrapper()
 
         val erasedType = erasedType(primaryDeclaration, KotlinType(kaType)) ?: return null
         return SirType.Origin.ReifiedType.List(
@@ -349,12 +435,14 @@ public class SirTypeProviderImpl(
         val STATE_FLOW_CLASS_ID = ClassId.fromString("kotlinx/coroutines/flow/StateFlow")
         val MUTABLE_STATE_FLOW_CLASS_ID = ClassId.fromString("kotlinx/coroutines/flow/MutableStateFlow")
 
-        val FLOW_CLASS_IDS = listOf(
+        private val FLOW_CLASS_IDS = listOf(
             FLOW_CLASS_ID,
             SHARED_FLOW_CLASS_ID, MUTABLE_SHARED_FLOW_CLASS_ID,
             STATE_FLOW_CLASS_ID, MUTABLE_STATE_FLOW_CLASS_ID,
         )
 
-        val COLLECTION_CLASS_IDS = setOf(StandardClassIds.Set, StandardClassIds.Map, StandardClassIds.List)
+        private val COLLECTION_CLASS_IDS = setOf(StandardClassIds.Set, StandardClassIds.Map, StandardClassIds.List)
+
+        private val LIST_CLASS_IDS = setOf(StandardClassIds.List, StandardClassIds.MutableList)
     }
 }
