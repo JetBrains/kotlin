@@ -35,7 +35,6 @@ import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
@@ -342,7 +341,7 @@ internal class ComposableTypeTransformer(
 class ComposableTypeRemapper(
     private val context: IrPluginContext,
     private val composerType: IrType,
-) : TypeRemapper {
+) : AbstractTypeRemapper() {
     private val composableAnnotationSymbol = context.finderForBuiltins().findClass(ComposeClassIds.Composable)!!
 
     private fun IrType.isFunction(): Boolean {
@@ -359,13 +358,10 @@ class ComposableTypeRemapper(
                 isKComposableFunction() ||
                 (isFunction() && hasComposableAnnotation())
 
-    override fun remapType(type: IrType): IrType {
-        if (type !is IrSimpleType) return type
+    override fun remapTypeOrNull(type: IrType): IrType? {
+        if (type !is IrSimpleType) return null
         if (!type.isComposableFunction()) {
-            if (type.hasComposableTypeArgument()) {
-                return underlyingRemapType(type)
-            }
-            return type
+            return remapRecursively(type, newClassifier = null, newAnnotations = null, fixedTypeArguments = null)
         }
 
         val oldIrArguments = type.arguments
@@ -405,42 +401,12 @@ class ComposableTypeRemapper(
                 type.annotations
             }
 
-        return IrSimpleTypeImpl(
-            functionCls.symbol,
-            type.nullability,
-            newIrArguments.map { remapTypeArgument(it) },
-            annotations
+        return remapRecursively(
+            type,
+            newClassifier = functionCls.symbol,
+            newAnnotations = annotations,
+            fixedTypeArguments = newIrArguments
         )
-    }
-
-    private fun underlyingRemapType(type: IrSimpleType): IrType {
-        return IrSimpleTypeImpl(
-            type.classifier,
-            type.nullability,
-            type.arguments.map { remapTypeArgument(it) },
-            type.annotations
-        )
-    }
-
-    private fun remapTypeArgument(typeArgument: IrTypeArgument): IrTypeArgument =
-        if (typeArgument is IrTypeProjection)
-            makeTypeProjection(this.remapType(typeArgument.type), typeArgument.variance)
-        else
-            typeArgument
-
-    private fun IrType.hasComposableType(): Boolean {
-        return isComposableFunction() || hasComposableTypeArgument()
-    }
-
-    private fun IrType.hasComposableTypeArgument(): Boolean {
-        when {
-            this is IrSimpleType -> {
-                return arguments.any {
-                    it.typeOrNull?.hasComposableType() == true
-                }
-            }
-        }
-        return false
     }
 }
 
