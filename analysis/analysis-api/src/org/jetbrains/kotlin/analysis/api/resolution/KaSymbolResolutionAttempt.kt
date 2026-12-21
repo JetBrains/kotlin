@@ -35,7 +35,7 @@ public sealed interface KaSimpleSymbolResolutionAttempt : KaSymbolResolutionAtte
 /**
  * Represents a successful resolution result.
  *
- * Unlike [KaCall], the symbol API doesn't split the API on single-symbol and compound-symbol resolutions.
+ * Unlike [KaSimpleOrMultiCall], the symbol API doesn't split the API on single-symbol and compound-symbol resolutions.
  * Instead, the result consists of a single symbol for simple cases, and a list of symbols for compound cases.
  *
  * @see tryResolveSymbols
