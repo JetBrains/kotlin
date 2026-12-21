@@ -36,7 +36,7 @@ class Fir2IrClassifierStorage(
     private val c: Fir2IrComponents,
     commonMemberStorage: Fir2IrCommonMemberStorage,
 ) : Fir2IrComponents by c {
-    private val classCache: MutableMap<FirRegularClass, IrClassSymbol> = commonMemberStorage.classCache
+    private val classCache: ConcurrentHashMap<FirRegularClass, IrClassSymbol> = commonMemberStorage.classCache
     private val notFoundClassCache: ConcurrentHashMap<ConeClassLikeLookupTag, IrClass> = commonMemberStorage.notFoundClassCache
 
     private val typeAliasCache: MutableMap<FirTypeAlias, IrTypeAliasSymbol> = mutableMapOf()
@@ -57,6 +57,11 @@ class Fir2IrClassifierStorage(
     )
 
     private val localClassesCreatedOnTheFly: MutableMap<FirClass, IrClass> = mutableMapOf()
+
+    /**
+     * Lazy classes which [createFir2IrLazyClass] is creating right now. Accessed only under [lock].
+     */
+    private val lazyClassesInCreation: MutableMap<FirRegularClass, IrClassSymbol> = mutableMapOf()
 
     /**
      * This function is quite messy and doesn't have a good contract of what exactly is traversed.
@@ -224,22 +229,40 @@ class Fir2IrClassifierStorage(
     fun getFir2IrLazyClass(firClass: FirClass): Fir2IrLazyClass =
         getCachedIrClass(firClass)?.let { it as Fir2IrLazyClass } ?: createFir2IrLazyClass(firClass)
 
+    /**
+     * With parallel codegen (`-Xbackend-threads`), several threads may request the same external class at once.
+     * So the class is created under [lock] and is put into [classCache] only when it is fully initialized:
+     * other threads never see an unbound symbol or a class without type parameters.
+     * Until then, only the creating thread finds it, via [lazyClassesInCreation] (e.g. for the bound of `E : Enum<E>`).
+     */
     private fun createFir2IrLazyClass(firClass: FirClass): Fir2IrLazyClass {
         require(firClass is FirRegularClass)
-        val symbol = createClassSymbol()
-        val classId = firClass.symbol.classId
-        val parentClassLookupTag = firClass.containingClassForLocalAttr
-            ?: classId.outerClassId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) }?.toLookupTag()
-        val irParent = declarationStorage.findIrParent(
-            classId.packageFqName,
-            parentClassLookupTag,
-            firClass.symbol,
-            firClass.origin
-        )!!
+        synchronized(lock) {
+            getCachedIrClass(firClass)?.let { return it as Fir2IrLazyClass }
+            @OptIn(UnsafeDuringIrConstructionAPI::class)
+            lazyClassesInCreation[firClass]?.let { return it.owner as Fir2IrLazyClass }
 
-        classCache[firClass] = symbol
-        check(irParent.isExternalParent()) { "Source classes should be created separately before referencing" }
-        return lazyDeclarationsGenerator.createIrLazyClass(firClass, irParent, symbol)
+            val symbol = createClassSymbol()
+            val classId = firClass.symbol.classId
+            val parentClassLookupTag = firClass.containingClassForLocalAttr
+                ?: classId.outerClassId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) }?.toLookupTag()
+            val irParent = declarationStorage.findIrParent(
+                classId.packageFqName,
+                parentClassLookupTag,
+                firClass.symbol,
+                firClass.origin
+            )!!
+
+            check(irParent.isExternalParent()) { "Source classes should be created separately before referencing" }
+            lazyClassesInCreation[firClass] = symbol
+            val irClass = try {
+                lazyDeclarationsGenerator.createIrLazyClass(firClass, irParent, symbol)
+            } finally {
+                lazyClassesInCreation.remove(firClass)
+            }
+            classCache[firClass] = symbol
+            return irClass
+        }
     }
 
     private fun getIrClass(lookupTag: ConeClassLikeLookupTag): IrClass? {

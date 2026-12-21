@@ -1,0 +1,4 @@
+$TESTDATA_DIR$/kt72823
+-d
+$TEMP_DIR$
+-Xbackend-threads=8
