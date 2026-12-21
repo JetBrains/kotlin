@@ -1462,7 +1462,6 @@ public final class org/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarg
 	public static final field TVOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field TVOS_SIMULATOR_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field TVOS_X64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
-	public static final field WATCHOS_ARM32 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field WATCHOS_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field WATCHOS_DEVICE_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;
 	public static final field WATCHOS_SIMULATOR_ARM64 Lorg/jetbrains/kotlin/buildtools/api/arguments/enums/KonanTarget;

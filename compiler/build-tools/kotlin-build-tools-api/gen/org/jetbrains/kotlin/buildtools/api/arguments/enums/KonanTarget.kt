@@ -35,11 +35,6 @@ public enum class KonanTarget(
   IOS_ARM64("ios_arm64"),
   IOS_X64("ios_x64"),
   IOS_SIMULATOR_ARM64("ios_simulator_arm64"),
-  /**
-   * Deprecated in Kotlin version 2.5.0.
-   */
-  @DeprecatedCompilerArgument
-  WATCHOS_ARM32("watchos_arm32"),
   WATCHOS_ARM64("watchos_arm64"),
   /**
    * Deprecated in Kotlin version 2.3.20.

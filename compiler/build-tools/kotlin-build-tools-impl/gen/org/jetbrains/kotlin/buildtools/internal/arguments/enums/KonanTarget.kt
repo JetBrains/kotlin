@@ -18,7 +18,6 @@ public enum class KonanTarget(
   IOS_ARM64("ios_arm64"),
   IOS_X64("ios_x64"),
   IOS_SIMULATOR_ARM64("ios_simulator_arm64"),
-  WATCHOS_ARM32("watchos_arm32"),
   WATCHOS_ARM64("watchos_arm64"),
   WATCHOS_X64("watchos_x64"),
   WATCHOS_SIMULATOR_ARM64("watchos_simulator_arm64"),
