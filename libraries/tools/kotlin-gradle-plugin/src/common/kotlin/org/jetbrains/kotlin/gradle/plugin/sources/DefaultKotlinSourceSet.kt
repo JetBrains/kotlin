@@ -9,7 +9,6 @@ package org.jetbrains.kotlin.gradle.plugin.sources
 
 import org.gradle.api.Action
 import org.gradle.api.Project
-import org.gradle.api.file.FileCollection
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.model.ObjectFactory
 import org.jetbrains.kotlin.build.DEFAULT_KOTLIN_SOURCE_FILES_EXTENSIONS
@@ -119,6 +118,10 @@ abstract class DefaultKotlinSourceSet @Inject constructor(
             destinationDirectory.convention(kotlin.destinationDirectory)
         }
 
+    /**
+     * Internal composite of [kotlin] and [generatedKotlin] used to wire sources into compilations and publications.
+     * Kept separate from the public [allKotlinSources] so that user modifications of the latter do not leak into compilation.
+     */
     internal val allKotlin = project.objects.kotlinSourceDirectorySet(name, "allKotlin", "all sources")
         .apply {
             source(kotlin)
@@ -126,7 +129,12 @@ abstract class DefaultKotlinSourceSet @Inject constructor(
         }
 
     @ExperimentalKotlinGradlePluginApi
-    override val allKotlinSources: FileCollection get() = allKotlin
+    override val allKotlinSources: SourceDirectorySet = project.objects
+        .kotlinSourceDirectorySet(name, "allKotlinSources", "all sources")
+        .apply {
+            source(kotlin)
+            source(generatedKotlin)
+        }
 }
 
 internal val defaultSourceSetLanguageSettingsChecker =
