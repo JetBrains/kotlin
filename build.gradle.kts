@@ -380,6 +380,7 @@ tasks {
     }
 
     testLifecycleTask("jvmCompilerTest", QualityGate.Master) {
+        dependsOn(":compiler:jvm.tests:test")
         dependsOn(":compiler:tests-common-new:test")
         dependsOn(":compiler:tests-java8:test")
     }
