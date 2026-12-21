@@ -3,7 +3,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
 [
   {
     "kind": "markdown",
-    "content": "## Basic Blockquote\n> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote\n\n## Nested Blockquote\n> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote\n\n## Blockquote Right After Text\ntext\n> quote\n\n## Blockquote Right After Text Inside Code Block\n```\n/// text\n/// > quote\n/// > quote\n/// ```"
+    "content": "## Basic Blockquote\n> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote\n\n## Nested Blockquote\n> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote\n\n## Blockquote Right After Text\ntext\n> quote\n\n## Blockquote Right After Text Inside Code Block\n```\ntext\n> quote\n> quote\n```"
   }
 ]
 
@@ -11,6 +11,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
 [
   {
     "kind": "markdown",
-    "content": "## Basic Blockquote\n> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote\n\n## Nested Blockquote\n> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote\n\n## Blockquote Right After Text\ntext\n> quote\n\n## Blockquote Right After Text Inside Code Block\n```\n/// text\n/// > quote\n/// > quote\n/// ```"
+    "content": "## Basic Blockquote\n> Blockquotes are very handy in email to emulate reply text.\n> This line is part of the same quote.\n\nQuote break.\n\n> Quote\n\n## Nested Blockquote\n> text 1\n> text 2\n>> text 3\n>> text 4\n>\n> text 5\n\nQuote break.\n\n> Quote\n\n## Blockquote Right After Text\ntext\n> quote\n\n## Blockquote Right After Text Inside Code Block\n```\ntext\n> quote\n> quote\n```"
   }
 ]

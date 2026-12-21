@@ -1,0 +1,24 @@
+fragment main
+fun method(): Unit [sample/Test/method/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Code block on a method:\n```java\nfor (int i = 0; i < 10; i++) {\n    System.out.println(i);\n}\n```\nText after the block."
+  }
+]
+
+var field: Int [sample/Test/field/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Code block on a field:\n```\nint x = 1;\nif (x > 0) {\n    x--;\n}\n```"
+  }
+]
+
+fun nestedMethod(): Unit [sample/Test.Nested/nestedMethod/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Code block on a nested member:\n```\nclass A {\n    void f() {}\n}\n```"
+  }
+]
