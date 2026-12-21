@@ -398,6 +398,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("reassignedAnnotations.kt")
+    public void testReassignedAnnotations() {
+      run("reassignedAnnotations.kt");
+    }
+
+    @Test
+    @TestMetadata("reassignedTypeArguments.kt")
+    public void testReassignedTypeArguments() {
+      run("reassignedTypeArguments.kt");
+    }
+
+    @Test
     @TestMetadata("typeAlias.kt")
     public void testTypeAlias() {
       run("typeAlias.kt");
@@ -712,6 +724,18 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     }
 
     @Test
+    @TestMetadata("reassignedContextParameters.kt")
+    public void testReassignedContextParameters() {
+      run("reassignedContextParameters.kt");
+    }
+
+    @Test
+    @TestMetadata("reassignedValueParameters.kt")
+    public void testReassignedValueParameters() {
+      run("reassignedValueParameters.kt");
+    }
+
+    @Test
     @TestMetadata("reflectAndSuspendWithDefaultValues.kt")
     public void testReflectAndSuspendWithDefaultValues() {
       run("reflectAndSuspendWithDefaultValues.kt");
@@ -837,6 +861,30 @@ public class FirStandaloneNormalAnalysisSourceModuleTypeCreatorDslTestGenerated 
     @TestMetadata("memberScopeAfterAnnotatedConjunct.kt")
     public void testMemberScopeAfterAnnotatedConjunct() {
       run("memberScopeAfterAnnotatedConjunct.kt");
+    }
+
+    @Test
+    @TestMetadata("reassignedConjuncts.kt")
+    public void testReassignedConjuncts() {
+      run("reassignedConjuncts.kt");
+    }
+
+    @Test
+    @TestMetadata("reassignedConjunctsWithNestedIntersection.kt")
+    public void testReassignedConjunctsWithNestedIntersection() {
+      run("reassignedConjunctsWithNestedIntersection.kt");
+    }
+
+    @Test
+    @TestMetadata("restoreSavedConjuncts.kt")
+    public void testRestoreSavedConjuncts() {
+      run("restoreSavedConjuncts.kt");
+    }
+
+    @Test
+    @TestMetadata("selfReassignedConjuncts.kt")
+    public void testSelfReassignedConjuncts() {
+      run("selfReassignedConjuncts.kt");
     }
 
     @Test

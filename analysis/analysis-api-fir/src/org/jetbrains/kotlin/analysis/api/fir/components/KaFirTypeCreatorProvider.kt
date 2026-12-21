@@ -47,11 +47,11 @@ internal class KaFirTypeCreatorProvider(
 
         backingTypeCreator.classType(sourceSymbol, sourceCapturedTypeArguments) {
             isMarkedNullable = sourceIsMarkedNullable
-            typeArguments { ownTypeArguments }
+            typeArguments = ownTypeArguments
             outerClasses { index, _ ->
-                typeArguments { outerQualifiers.getOrNull(index)?.typeArguments.orEmpty() }
+                typeArguments = outerQualifiers.getOrNull(index)?.typeArguments.orEmpty()
             }
-            annotations(sourceAnnotationClassIds)
+            annotations = sourceAnnotationClassIds
             init()
         } as KaClassType
     }
@@ -76,15 +76,11 @@ internal class KaFirTypeCreatorProvider(
             isMarkedNullable = sourceIsMarkedNullable
             isSuspend = sourceIsSuspend
             isReflectType = sourceIsReflectType
-            for (contextParameterType in sourceContextParameterTypes) {
-                contextParameter(contextParameterType)
-            }
+            contextParameters = sourceContextParameterTypes
             receiverType = sourceReceiverType
-            for (parameter in sourceParameters) {
-                valueParameter(parameter.name, parameter.type)
-            }
+            valueParameters = sourceParameters
             returnType = sourceReturnType
-            annotations(sourceAnnotationClassIds)
+            annotations = sourceAnnotationClassIds
             init()
         }
     }
@@ -100,7 +96,7 @@ internal class KaFirTypeCreatorProvider(
 
         typeCreator.typeParameterType(sourceSymbol) {
             isMarkedNullable = sourceIsMarkedNullable
-            annotations(sourceAnnotationClassIds)
+            annotations = sourceAnnotationClassIds
             init()
         }
     }
