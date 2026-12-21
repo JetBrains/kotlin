@@ -126,6 +126,9 @@ internal fun TestProject.prepareForXcodebuild(appendToProperties: () -> String =
             it.append("org.gradle.java.home=${jdk17Info.javaHome}")
             it.append("kotlin_version=${buildOptions.kotlinVersion}")
             it.append("test_fixes_version=${KOTLIN_VERSION}")
+            // The runner's command line arguments don't reach the Gradle build that xcodebuild starts:
+            // re-append the redirector property in case the test rewrote gradle.properties
+            it.append(cacheRedirectorStatusLine)
             appendToProperties().let { extraProperties ->
                 it.append(extraProperties)
             }

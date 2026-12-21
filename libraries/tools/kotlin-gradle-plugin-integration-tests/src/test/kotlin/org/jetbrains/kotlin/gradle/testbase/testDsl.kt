@@ -292,6 +292,7 @@ private fun TestProject.buildWithAction(
         val connectSubprocessVMToDebugger =
             runWithDebug && (environmentVariables.overridingEnvironmentVariablesInstantiationBacktrace != null || buildOptions.continuousBuild == true)
         assertBuildScriptsDoNotReferenceTestTempDirectories()
+        assertCacheRedirectorAppliedToSettings()
         writePathReferencesToGradleProperties()
         val allBuildArguments = commonBuildSetup(
             buildArguments = buildArguments + pathReferenceArguments,
@@ -405,6 +406,7 @@ fun <T> TestProject.buildModel(
     }
 
     assertBuildScriptsDoNotReferenceTestTempDirectories()
+    assertCacheRedirectorAppliedToSettings()
     writePathReferencesToGradleProperties()
     return withToolingConnection(gradleRunner.projectDir) { connection ->
         val modelBuilder = connection.model(modelClass)
@@ -475,6 +477,7 @@ fun <T> TestProject.runBuildAction(
         kotlinDaemonDebugPort = kotlinDaemonDebugPort,
     )
     assertBuildScriptsDoNotReferenceTestTempDirectories()
+    assertCacheRedirectorAppliedToSettings()
     writePathReferencesToGradleProperties()
     val result = withToolingConnection(targetProjectDir) { connection ->
         // TODO KT-92152 pass the project's environment variables to the action run, like buildModel does
@@ -697,6 +700,17 @@ class TestProject(
 ) : GradleProject(projectName, projectPath, counter) {
     fun subProject(name: String) = GradleProject(name, projectPath.resolve(name), counter)
 
+    /**
+     * Allows the settings file to miss the cache redirector wiring: for tests that deliberately
+     * rewrite the settings without it. See [assertCacheRedirectorAppliedToSettings].
+     */
+    fun allowMissingCacheRedirector() {
+        requiresCacheRedirectorInSettings = false
+    }
+
+    var requiresCacheRedirectorInSettings = true
+        private set
+
     private val gradlePropertyPaths = mutableMapOf<String, Path>()
 
     /**
@@ -870,6 +884,9 @@ private fun commonBuildSetup(
     }
 
     return buildList {
+        // Prepended so that a later duplicate -P argument from buildOptions or from the test itself
+        // overrides the infra properties (Gradle takes the last value of a repeated -P)
+        addAll(infraGradlePropertyArguments)
         addAll(buildOptions.toArguments(gradleVersion))
         addAll(buildArguments)
         addAll(jdkToolchainConfiguration(gradleVersion))
@@ -1432,6 +1449,33 @@ internal fun Path.enableAndroidSdk() {
     applyAndroidTestFixes()
 }
 
+/**
+ * The `cacheRedirectorEnabled=…` line of the repository root `gradle.properties`:
+ * the redirector status every test project build must run with.
+ */
+internal val cacheRedirectorStatusLine: String =
+    Path("../../../gradle.properties")
+        .readText()
+        .lineSequence()
+        .first { it.startsWith("cacheRedirectorEnabled") }
+
+/**
+ * Mandatory infra properties passed as command line arguments to every Gradle invocation of the test
+ * infra (through [commonBuildSetup]), including the Tooling API connections of `buildModel` and
+ * `runBuildAction`. Command line arguments also reach buildSrc and included builds and, unlike the
+ * projects' `gradle.properties`, cannot be lost when a test rewrites project files mid-test.
+ *
+ * The same properties are written to the projects' `gradle.properties` (by [enableCacheRedirector] and
+ * `applyAndroidTestFixes`) as the fallback for builds started outside the runner: xcodebuild build
+ * phases, `makeSnapshotTo` snapshots, and manual reruns of a kept test directory.
+ *
+ * A test overrides a property by passing its own `-P<name>=<value>` build argument: later arguments win.
+ */
+internal val infraGradlePropertyArguments: List<String> = listOf(
+    "-P$cacheRedirectorStatusLine",
+    "-Ptest.fixes.android.debugKeystore=${androidDebugKeystorePath.invariantSeparatorsPathString}",
+)
+
 internal fun Path.enableCacheRedirector() {
     // Path relative to the current Gradle module project dir
     val redirectorScript =
@@ -1442,17 +1486,14 @@ internal fun Path.enableCacheRedirector() {
     val gradleDir = resolve("gradle").also { it.createDirectories() }
     redirectorScript.copyTo(gradleDir.resolve("cache-redirector.settings.gradle.kts"))
 
-    val projectCacheRedirectorStatus = Path("../../../gradle.properties")
-        .readText()
-        .lineSequence()
-        .first { it.startsWith("cacheRedirectorEnabled") }
-
+    // Fallback for builds started outside the runner; runner builds get the property
+    // as a command line argument from [infraGradlePropertyArguments]
     resolve("gradle.properties")
         .also { if (!it.exists()) it.createFile() }
         .appendText(
             """
             |
-            |$projectCacheRedirectorStatus
+            |$cacheRedirectorStatusLine
             |
             """.trimMargin()
         )
@@ -1476,6 +1517,38 @@ internal fun Path.enableCacheRedirector() {
             |${it.substringAfter("pluginManagement {")}
             """.trimMargin()
         }
+    }
+}
+
+/**
+ * Asserts the cache redirector is still wired into the project's settings file: [enableCacheRedirector]
+ * injected the `apply from:` line during `project()` setup, but a test may have rewritten the settings
+ * since. Without the wiring the redirector is silently off: repositories resolve against origin URLs,
+ * which is slow locally and blocked on CI.
+ *
+ * Runs before every runner build, which also covers the xcodebuild flow: `prepareForXcodebuild` runs
+ * a runner build first. A test that deliberately needs bare settings opts out with
+ * [TestProject.allowMissingCacheRedirector].
+ */
+internal fun TestProject.assertCacheRedirectorAppliedToSettings() {
+    if (!requiresCacheRedirectorInSettings) return
+
+    val settingsFile = listOf(settingsGradle, settingsGradleKts).firstOrNull(Path::exists)
+    val redirectorWired = settingsFile != null &&
+            projectPath.resolve("gradle").resolve("cache-redirector.settings.gradle.kts").exists() &&
+            settingsFile.readText().contains("cache-redirector.settings.gradle.kts")
+
+    if (!redirectorWired) {
+        fail(
+            """
+            The cache redirector is no longer wired into the settings file of $projectPath
+            (${settingsFile?.fileName ?: "no settings.gradle(.kts) found"}).
+            Without it repositories resolve against origin URLs: slow locally, blocked on CI.
+            Restore the 'apply from: gradle/cache-redirector.settings.gradle.kts' line that the
+            'project()' setup added to pluginManagement, or opt out with 'allowMissingCacheRedirector()'
+            if the test deliberately needs bare settings.
+            """.trimIndent()
+        )
     }
 }
 
