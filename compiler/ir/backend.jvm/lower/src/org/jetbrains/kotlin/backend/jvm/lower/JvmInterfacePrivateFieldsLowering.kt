@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
-import org.jetbrains.kotlin.backend.common.ClassLoweringPass
+import org.jetbrains.kotlin.backend.common.NonLocalClassLoweringPass
 import org.jetbrains.kotlin.backend.common.phaser.PhasePrerequisites
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.JvmLoweredDeclarationOrigin
@@ -65,7 +65,7 @@ import org.jetbrains.org.objectweb.asm.Opcodes
  * ```
  */
 @PhasePrerequisites(JvmPropertiesLowering::class)
-internal class JvmInterfacePrivateFieldsLowering(val context: JvmBackendContext) : ClassLoweringPass {
+internal class JvmInterfacePrivateFieldsLowering(val context: JvmBackendContext) : NonLocalClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (!irClass.isJvmInterface) return
 
