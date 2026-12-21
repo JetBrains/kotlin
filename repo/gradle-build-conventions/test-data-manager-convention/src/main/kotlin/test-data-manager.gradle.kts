@@ -96,6 +96,7 @@ private fun AbstractTestDataModuleTask.wireOptions(extension: TestDataManagerExt
     runId.convention(project.providers.gradleProperty(TestDataManagerOption.RUN_ID))
     rerunId.convention(project.providers.gradleProperty(TestDataManagerOption.RERUN_ID))
     output.convention(project.providers.gradleProperty(TestDataManagerOption.OUTPUT))
+    candidateClassPattern.convention(extension.candidateClassPattern)
 
     /**
      * The `Test` task configured exactly like the mirrored test task, but never executed (see `createGeneralTestTask`).

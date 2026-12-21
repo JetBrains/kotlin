@@ -2,8 +2,9 @@
 
 Automated system for managing test data files across multiple test configurations.
 
-It supports only tests which implement `ManagedTest` interface and are generated (`*Generated` suffix). It discovers them in
-the test classes of the module, as its `test` task does, or the test task that the module chooses instead (see the
+It supports only tests which implement `ManagedTest` interface and are generated (`*Generated` suffix), or whose class names
+match the pattern that their module sets instead. It discovers them in the test classes of the module, as its test task does:
+`test`, or the task that the module chooses instead (see the
 [convention plugin](../../repo/gradle-build-conventions/test-data-manager-convention/README.md#test-discovery)).
 
 ## Core Concepts

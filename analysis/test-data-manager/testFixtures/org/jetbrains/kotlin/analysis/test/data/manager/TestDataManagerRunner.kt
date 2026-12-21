@@ -95,6 +95,8 @@ internal fun validateConflicts(tests: List<DiscoveredTest>): List<VariantChainCo
  * - `output` - `verbose` for the progress of every group and pass (optional, compact by default)
  * - `testClassesDirs` - the directories of the module's test classes, separated by [File.pathSeparator], where the managed tests are
  *   discovered
+ * - `candidateClassPattern` - the regex for the names of the classes discovered as managed tests,
+ *   [DEFAULT_CANDIDATE_CLASS_PATTERN] if not set; a module setting rather than an option of a run
  *
  * The tasks also pass `rootDir` (the repository root), `projectDir`, `projectName` and `reportDir`.
  *
@@ -102,6 +104,12 @@ internal fun validateConflicts(tests: List<DiscoveredTest>): List<VariantChainCo
  */
 internal object TestDataManagerRunner {
     private const val MAX_CONVERGENCE_PASSES = 10
+
+    /**
+     * The classes discovered as managed tests by default: the generated ones.
+     * This choice reduces the number of candidates, and this tool is no replacement for the standard `test` command anyway.
+     */
+    internal const val DEFAULT_CANDIDATE_CLASS_PATTERN = ".*Generated"
 
     /** How many lines of each list (problems, errors, changed files) the compact output prints. */
     private const val COMPACT_LIST_LIMIT = 50
@@ -134,6 +142,8 @@ internal object TestDataManagerRunner {
         val goldenOnly = System.getProperty(TEST_DATA_MANAGER_OPTIONS_GOLDEN_ONLY)?.toBooleanStrictOrNull() ?: false
         val incremental = System.getProperty(TEST_DATA_MANAGER_OPTIONS_INCREMENTAL)?.toBooleanStrictOrNull() ?: false
         val testClassesDirs = parseTestClassesDirs(System.getProperty(TEST_DATA_MANAGER_OPTIONS_TEST_CLASSES_DIRS))
+        val candidateClassPattern = System.getProperty(TEST_DATA_MANAGER_OPTIONS_CANDIDATE_CLASS_PATTERN)?.takeIf(String::isNotBlank)
+            ?: DEFAULT_CANDIDATE_CLASS_PATTERN
         val requestedRunId = System.getProperty(TEST_DATA_MANAGER_OPTIONS_RUN_ID)?.takeIf(String::isNotBlank)
         val runIdProblem = requestedRunId?.let(::runIdError)
         val runId = requestedRunId?.takeIf { runIdProblem == null } ?: Uuid.generateV7().toString()
@@ -163,6 +173,7 @@ internal object TestDataManagerRunner {
                 println("  goldenOnly: $goldenOnly")
                 println("  incremental: $incremental")
                 println("  testClassesDirs: ${testClassesDirs?.joinToString() ?: "NOT SET"}")
+                println("  candidateClassPattern: $candidateClassPattern")
             } else {
                 val project = report.project?.let { "$it " }.orEmpty()
                 println("Test data manager: $project${mode ?: "mode not set"}, runId $runId")
@@ -195,6 +206,7 @@ internal object TestDataManagerRunner {
                             goldenOnly,
                             incremental,
                             DiscoverySelectors.selectClasspathRoots(testClassesDirs.toSet()),
+                            candidateClassPattern = candidateClassPattern,
                             rootDir = rootDir,
                             projectDir = projectDir,
                             rerunId = rerunId,
@@ -317,6 +329,7 @@ internal object TestDataManagerRunner {
      *
      * @param testDataPath the comma-separated `testDataPath` option, see [discoverAndRunFilteredTests]
      * @param reportDirectory where the report of the run [rerunId] is
+     * @param candidateClassPattern the regex for the names of the discovered classes, see [buildDiscoveryRequest]
      */
     context(launcherSession: LauncherSession)
     internal fun discoverAndRunTests(
@@ -326,6 +339,7 @@ internal object TestDataManagerRunner {
         incremental: Boolean = false,
         selectors: List<DiscoverySelector>,
         vararg additionalFilters: Filter<*>,
+        candidateClassPattern: String = DEFAULT_CANDIDATE_CLASS_PATTERN,
         rootDir: Path? = null,
         projectDir: Path? = null,
         rerunId: String? = null,
@@ -339,6 +353,7 @@ internal object TestDataManagerRunner {
                 incremental = incremental,
                 selectors = selectors,
                 additionalFilters = additionalFilters,
+                candidateClassPattern = candidateClassPattern,
                 rootDir = rootDir,
                 projectDir = projectDir,
             )
@@ -363,6 +378,7 @@ internal object TestDataManagerRunner {
             incremental = incremental,
             selectors = selectors,
             additionalFilters = additionalFilters,
+            candidateClassPattern = candidateClassPattern,
             rootDir = rootDir,
             projectDir = projectDir,
         )
@@ -413,6 +429,7 @@ internal object TestDataManagerRunner {
      * @param selectors what to discover the tests in, see [buildDiscoveryRequest]
      * @param projectDir the module directory, to suggest the repository-relative form of a module-relative path
      * @param additionalFilters discovery filters on top of the options, e.g., to exclude some packages in tests
+     * @param candidateClassPattern the regex for the names of the discovered classes, see [buildDiscoveryRequest]
      */
     context(launcherSession: LauncherSession)
     private fun discoverAndRunFilteredTests(
@@ -422,6 +439,7 @@ internal object TestDataManagerRunner {
         incremental: Boolean,
         selectors: List<DiscoverySelector>,
         additionalFilters: Array<out Filter<*>>,
+        candidateClassPattern: String,
         rootDir: Path?,
         projectDir: Path?,
     ): RunOutcome {
@@ -439,7 +457,9 @@ internal object TestDataManagerRunner {
 
         val timingStats = TimingStats()
         val launcher = launcherSession.launcher
-        val request = buildDiscoveryRequest(testClassPattern, testDataPaths, goldenOnly, selectors, *additionalFilters)
+        val request = buildDiscoveryRequest(
+            testClassPattern, testDataPaths, goldenOnly, selectors, *additionalFilters, candidateClassPattern = candidateClassPattern,
+        )
 
         // Phase 1: Discover tests with variant chains
         (val discoveredTests = value, val discoveryTime = duration) = measureTimedValue {
@@ -617,6 +637,8 @@ internal object TestDataManagerRunner {
      * Builds the request discovering the managed tests in [selectors]:
      * the module's test classes directories in a run, as the mirrored test task (`test` by default) finds its tests there,
      * or packages of fake tests in the tests of the runner.
+     *
+     * Only the classes whose names match [candidateClassPattern] are loaded; [ManagedTestFilter] then keeps the [ManagedTest]s.
      */
 
     internal fun buildDiscoveryRequest(
@@ -625,14 +647,13 @@ internal object TestDataManagerRunner {
         goldenOnly: Boolean = false,
         selectors: List<DiscoverySelector>,
         vararg additionalFilters: Filter<*>,
+        candidateClassPattern: String = DEFAULT_CANDIDATE_CLASS_PATTERN,
     ): LauncherDiscoveryRequest {
         val builder = LauncherDiscoveryRequestBuilder.request()
             .selectors(selectors)
             .filters(
                 EngineFilter.includeEngines("junit-jupiter"),
-                // Only generated tests are included to significantly reduce the number of candidates
-                // since anyway this tool is not replacement for the standard `test` command
-                ClassNameFilter.includeClassNamePatterns(".*Generated"),
+                ClassNameFilter.includeClassNamePatterns(candidateClassPattern),
                 ManagedTestFilter(goldenOnly),
             )
 

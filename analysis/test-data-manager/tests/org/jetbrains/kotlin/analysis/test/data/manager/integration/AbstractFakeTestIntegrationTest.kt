@@ -30,6 +30,7 @@ internal abstract class AbstractFakeTestIntegrationTest {
         testDataPath: String? = null,
         goldenOnly: Boolean = false,
         vararg additionalFilters: Filter<*>,
+        candidateClassPattern: String = TestDataManagerRunner.DEFAULT_CANDIDATE_CLASS_PATTERN,
     ): LauncherDiscoveryRequest = TestDataManagerRunner.buildDiscoveryRequest(
         testClassPattern,
         testDataPath?.let(::unresolvedTestDataPaths),
@@ -38,6 +39,7 @@ internal abstract class AbstractFakeTestIntegrationTest {
         // Executed by `TestDataManagerRunnerIntegrationTest` only
         PackageNameFilter.excludePackageNames(FakeRunnerScenario::class.java.`package`.name),
         *additionalFilters,
+        candidateClassPattern = candidateClassPattern,
     )
 
     protected fun discoverFakeTestPlan(
