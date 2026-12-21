@@ -416,7 +416,7 @@ class BuildCacheRelocationIT : KGPBaseTest() {
             it.replace("appClass.testVal, \"text\"", "appClass.testVal, 1")
         }
         secondProject.build("build", buildOptions = options) {
-            assertTasksExecuted(":app:kaptGenerateStubsKotlin", ":app:kaptKotlin")
+            assertTasksExecutedNotFromCache(":app:kaptGenerateStubsKotlin", ":app:kaptKotlin")
         }
 
         // Revert changes and check kapt tasks are from cache

@@ -23,6 +23,8 @@ import kotlin.io.path.appendText
 @DisplayName("'kotlin.experimental.tryNext' option")
 @MustRunOnChangesInGradle
 class TryNextIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @TestMetadata("multiprojectWithDependency")
     @DisplayName("Produces single warning message in multi-project when enabled")

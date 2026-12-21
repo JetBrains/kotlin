@@ -119,7 +119,7 @@ sealed class KotlinWebpackUpToDateIT(
             )
             deleteNpmInstallAndWebpackOutput()
             build(buildTaskPath, buildOptions = buildOptions) {
-                assertTasksExecuted(buildTaskPath)
+                assertTasksExecutedNotFromCache(buildTaskPath)
             }
 
             // The task must still be cacheable.

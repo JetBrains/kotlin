@@ -16,6 +16,8 @@ import org.junit.jupiter.api.DisplayName
 @MustRunOnChangesInGradle
 @MustRunOnChangesInCommonBackend
 class CompilationWithKlibsIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @DisplayName("KT-64115: duplicated klibs are excluded in the JS test compilations")
     @JsGradlePluginTests

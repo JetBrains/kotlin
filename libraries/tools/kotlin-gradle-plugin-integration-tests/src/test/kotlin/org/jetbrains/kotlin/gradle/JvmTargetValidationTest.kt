@@ -21,6 +21,11 @@ import kotlin.io.path.writeText
 @DisplayName("JVM tasks target validation")
 @MustRunOnChangesInGradle
 class JvmTargetValidationTest : KGPBaseTest() {
+    // TODO: KT-92464 enable the build cache again when JVM target validation runs for tasks loaded from the build cache
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(
+            "JVM target validation runs in the compile task actions, so it is skipped for tasks loaded from the build cache"
+        )
 
     @TestMetadata("kotlin-java-toolchain/kotlinJavaProject")
     @JvmGradlePluginTests

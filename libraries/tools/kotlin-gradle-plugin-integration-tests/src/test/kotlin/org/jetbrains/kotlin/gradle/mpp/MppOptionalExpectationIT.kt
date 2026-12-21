@@ -19,6 +19,8 @@ import kotlin.test.assertTrue
 // TODO KT-90600 Replace MppOptionalExpectationIT with a KGP functional test on -Xcommon-sources
 @MustRunOnChangesInGradle
 class MppOptionalExpectationIT : KGPBaseTest() {
+    override val defaultBuildOptions: BuildOptions
+        get() = super.defaultBuildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)
 
     @GradleTest
     @TestMetadata(value = "new-mpp-lib-with-tests")

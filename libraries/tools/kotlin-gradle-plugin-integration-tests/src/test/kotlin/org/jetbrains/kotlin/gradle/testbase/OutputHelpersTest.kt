@@ -6,8 +6,11 @@
 package org.jetbrains.kotlin.gradle.testbase
 
 import org.gradle.api.logging.LogLevel
+import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 @OtherGradlePluginTests
@@ -45,5 +48,31 @@ class OutputHelpersTest {
             getOutputForTask(":compileKotlin", output, LogLevel.INFO),
         )
         assertEquals("jar output", getOutputForTask(":jar", output, LogLevel.INFO))
+    }
+
+    @DisplayName("Task output of a task loaded from the build cache is an error that names the build cache")
+    @Test
+    fun taskOutputOfFromCacheTaskFails() {
+        val result = fakeBuildResult(
+            ":compileKotlin" to TaskOutcome.FROM_CACHE,
+            output = /* language=text */ """
+            |> Task :compileKotlin FROM-CACHE
+            |Loaded cache entry for task ':compileKotlin' with cache key abc
+            |
+            |BUILD SUCCESSFUL in 1s
+            |""".trimMargin(),
+        )
+
+        val error = assertThrows<IllegalStateException> { result.getOutputForTask(":compileKotlin", LogLevel.INFO) }
+        assertContains(error.message.orEmpty(), "loaded from the build cache")
+    }
+
+    @DisplayName("Missing build output names the tasks loaded from the build cache")
+    @Test
+    fun missingOutputNamesFromCacheTasks() {
+        val result = fakeBuildResult(":compileKotlin" to TaskOutcome.FROM_CACHE, ":jar" to TaskOutcome.SUCCESS)
+
+        val error = assertThrows<AssertionError> { result.assertOutputContains("Incremental compilation completed") }
+        assertContains(error.message.orEmpty(), "loaded from the build cache: [:compileKotlin]")
     }
 }

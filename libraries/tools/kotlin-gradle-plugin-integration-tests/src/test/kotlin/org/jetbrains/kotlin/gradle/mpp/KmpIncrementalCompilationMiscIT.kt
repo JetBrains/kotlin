@@ -34,6 +34,7 @@ class KmpIncrementalCompilationWithLocalClassesIT : KGPBaseTest() {
             enableJsIncrementalCompilationOfCommonSources = true,
             enableWasmIncrementalCompilationOfCommonSources = true,
         ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @Disabled("Broken, see KT-59153")
     @DisplayName("KT-59153 - incremental build when interface changes - intra-module version - jvm")
@@ -173,6 +174,7 @@ class KmpIncrementalCompilationSetExpansionIT : KGPBaseTest() {
             enableJsIncrementalCompilationOfCommonSources = true,
             enableWasmIncrementalCompilationOfCommonSources = true,
         ).disableIsolatedProjectsBecauseOfJsAndWasmKT75899()
+            .disableBuildCache(INCREMENTAL_COMPILATION_NEEDS_LOCAL_STATE)
 
     @DisplayName("Inline cycle with monotonous expansion")
     @GradleTest

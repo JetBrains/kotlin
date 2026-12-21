@@ -63,7 +63,7 @@ internal class KotlinNativeLinkIT : KGPBaseTest() {
                 """.trimMargin()
             )
 
-            build("linkReleaseExecutableHost") {
+            build("linkReleaseExecutableHost", buildOptions = buildOptions.disableBuildCache(TEST_READS_TASK_OUTPUT)) {
                 extractNativeTasksCommandLineArgumentsFromOutput(":linkReleaseExecutableHost") {
                     assertCommandLineArgumentsContain("-e", "main")
                     assertNoDuplicates()
