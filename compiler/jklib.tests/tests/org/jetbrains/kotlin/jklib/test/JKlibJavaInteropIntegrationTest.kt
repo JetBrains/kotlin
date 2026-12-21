@@ -5,16 +5,17 @@
 
 package org.jetbrains.kotlin.jklib.test
 
-import com.intellij.openapi.util.Disposer
 import org.jetbrains.kotlin.cli.AbstractCliTest
 import org.jetbrains.kotlin.cli.common.ExitCode
-import org.jetbrains.kotlin.cli.common.disposeRootInWriteAction
 import org.jetbrains.kotlin.cli.common.messages.MessageCollectorImpl
+import org.jetbrains.kotlin.cli.jklib.JKlibIrCompilation
 import org.jetbrains.kotlin.cli.jklib.K2JKlibCompiler
 import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.test.MockLibraryUtil
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -117,15 +118,38 @@ class JKlibJavaInteropIntegrationTest {
             args
         )
         val messageCollector = MessageCollectorImpl()
-        val disposable = Disposer.newDisposable()
-        try {
-            val artifact = compiler.compileToIr(args, messageCollector, disposable)
-            if (artifact == null) {
-                error("compileToIr returned null. Messages:\n" + messageCollector.messages.joinToString("\n"))
-            }
-        } finally {
-            disposeRootInWriteAction(disposable)
+        val compilation = compiler.compileToIr(args, messageCollector)
+            ?: error("compileToIr returned null. Messages:\n" + messageCollector.messages.joinToString("\n"))
+        compilation.close()
+    }
+
+    @Test
+    fun testIrCompilationLifetime(@TempDir tempDir: File) {
+        val stdlibKlib = ForTestCompileRuntime.jklibStdlibForTests().path
+        fun compileToIr(source: String, messageCollector: MessageCollectorImpl): JKlibIrCompilation? {
+            val mainKt = File(tempDir, "Main.kt").apply { writeText(source) }
+            val compiler = K2JKlibCompiler()
+            val args = compiler.createArguments()
+            compiler.parseArguments(
+                arrayOf(mainKt.path, "-d", File(tempDir, "main.klib").path, "-module-name", "main", "-no-stdlib", "-Xklib=$stdlibKlib"),
+                args
+            )
+            return compiler.compileToIr(args, messageCollector)
         }
+
+        val messageCollector = MessageCollectorImpl()
+        val compilation = compileToIr("package test\nfun test(): String = \"OK\"\n", messageCollector)
+            ?: error("compileToIr returned null. Messages:\n" + messageCollector.messages.joinToString("\n"))
+        compilation.use {
+            // the IR is usable while the compilation is open
+            assertEquals(listOf("Main.kt"), it.result.moduleFragment.files.map { file -> File(file.fileEntry.name).name })
+        }
+        // closing again is a no-op
+        compilation.close()
+
+        val failedMessageCollector = MessageCollectorImpl()
+        assertNull(compileToIr("package test\nfun test(): String = unresolved\n", failedMessageCollector))
+        assertTrue(failedMessageCollector.hasErrors(), failedMessageCollector.messages.joinToString("\n"))
     }
 
     @Test
@@ -223,14 +247,8 @@ class JKlibJavaInteropIntegrationTest {
         )
 
         val messageCollector = MessageCollectorImpl()
-        val disposable = Disposer.newDisposable()
-        try {
-            val artifact = compiler.compileToIr(args, messageCollector, disposable)
-            if (artifact == null) {
-                error("compileToIr returned null. Messages:\n" + messageCollector.messages.joinToString("\n"))
-            }
-        } finally {
-            disposeRootInWriteAction(disposable)
-        }
+        val compilation = compiler.compileToIr(args, messageCollector)
+            ?: error("compileToIr returned null. Messages:\n" + messageCollector.messages.joinToString("\n"))
+        compilation.close()
     }
 }
