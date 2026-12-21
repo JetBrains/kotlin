@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.scripting.compiler.plugin.definitions
 
-import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.toSystemIndependentScriptPath
+import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.uniqueLocationId
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.SourceCode
@@ -14,18 +14,14 @@ class ScriptRefinedCompilationConfigurationCacheImpl : ScriptRefinedCompilationC
     private val refinedCache = mutableMapOf<String, ResultWithDiagnostics<ScriptCompilationConfiguration>>()
 
     override fun getRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
-        sourceCode.locationId?.let { refinedCache[it.toSystemIndependentScriptPath()] }
+        refinedCache[sourceCode.uniqueLocationId()]
 
     override fun storeRefinedCompilationConfiguration(
         sourceCode: SourceCode,
         configuration: ResultWithDiagnostics<ScriptCompilationConfiguration>
-    ): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-        val locationId = sourceCode.locationId ?: error("Cannot cache script without location: ${sourceCode.name ?: sourceCode.text}")
-        return refinedCache.put(locationId.toSystemIndependentScriptPath(), configuration)
-    }
+    ): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
+        refinedCache.put(sourceCode.uniqueLocationId(), configuration)
 
-    override fun clearRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? {
-        val locationId = sourceCode.locationId ?: return null
-        return refinedCache.remove(locationId.toSystemIndependentScriptPath())
-    }
+    override fun clearRefinedCompilationConfiguration(sourceCode: SourceCode): ResultWithDiagnostics<ScriptCompilationConfiguration>? =
+        refinedCache.remove(sourceCode.uniqueLocationId())
 }

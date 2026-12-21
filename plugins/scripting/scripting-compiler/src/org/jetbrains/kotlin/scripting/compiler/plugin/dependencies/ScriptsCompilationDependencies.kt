@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.scripting.resolve.VirtualFileScriptSource
 import org.jetbrains.kotlin.scripting.resolve.resolvedImportScripts
 import org.jetbrains.kotlin.utils.topologicalSort
 import java.io.File
+import java.security.MessageDigest
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptCompilationConfiguration
 import kotlin.script.experimental.api.ScriptDiagnostic
@@ -164,11 +165,11 @@ fun collectScriptsCompilationDependenciesRecursively(
     }
 }
 
-private fun SourceCode.uniqueLocationId(): String =
+internal fun SourceCode.uniqueLocationId(): String =
     when (this) {
         is FileScriptSource -> file.normalize().absolutePath.toSystemIndependentScriptPath()
         is VirtualFileScriptSource -> (virtualFile.originalFile() ?: virtualFile).path.toSystemIndependentScriptPath()
-        else -> locationId ?: "\$${text.hashCode().toHexString()}"
+        else -> locationId ?: "\$${MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHexString()}"
     }
 
 internal fun String.toSystemIndependentScriptPath(): String = replace('\\', '/')
