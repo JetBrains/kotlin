@@ -8,29 +8,21 @@
 package org.jetbrains.kotlin.gradle.unitTests
 
 import org.gradle.api.DefaultTask
-import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.internal.parallelism.parallelismLimitServiceName
 import org.jetbrains.kotlin.gradle.internal.parallelism.registerKotlinParallelismLimitService
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_COMPILE_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_JS_LINK_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_NATIVE_LINK_MAX_WORKERS
-import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_WASM_JS_COMPILE_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.PropertiesProvider.PropertyNames.KOTLIN_WASM_JS_LINK_MAX_WORKERS
 import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics.InvalidKotlinMaxWorkers
-import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsCompileTask
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinJsLinkTask
-import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmJsCompileTask
 import org.jetbrains.kotlin.gradle.targets.js.ir.KotlinWasmJsLinkTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
 import org.jetbrains.kotlin.gradle.util.assertContainsDiagnostic
 import org.jetbrains.kotlin.gradle.util.buildProject
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
-import org.jetbrains.kotlin.gradle.util.kotlin
-import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
+import org.jetbrains.kotlin.gradle.util.maxParallelUsagesByLimitService
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
-import org.jetbrains.kotlin.gradle.util.usedParallelismLimitServiceNames
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import kotlin.test.Test
@@ -49,7 +41,7 @@ class KotlinToolParallelismLimitServiceTest {
 
         project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 3)
 
-        assertEquals(3, project.maxParallelUsagesOf<FirstTask>())
+        assertEquals(3, project.maxParallelUsagesByLimitService<FirstTask>())
     }
 
     @Test
@@ -69,8 +61,8 @@ class KotlinToolParallelismLimitServiceTest {
         project.gradle.registerKotlinParallelismLimitService(FirstTask::class.java, maxParallelUsages = 2)
         project.gradle.registerKotlinParallelismLimitService(SecondTask::class.java, maxParallelUsages = 6)
 
-        assertEquals(2, project.maxParallelUsagesOf<FirstTask>())
-        assertEquals(6, project.maxParallelUsagesOf<SecondTask>())
+        assertEquals(2, project.maxParallelUsagesByLimitService<FirstTask>())
+        assertEquals(6, project.maxParallelUsagesByLimitService<SecondTask>())
     }
 
     @ParameterizedTest

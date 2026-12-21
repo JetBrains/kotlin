@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.isParallelismLimitServiceRegistered
 import org.jetbrains.kotlin.gradle.util.kotlin
-import org.jetbrains.kotlin.gradle.util.maxParallelUsagesOf
+import org.jetbrains.kotlin.gradle.util.maxParallelUsagesByLimitService
 import org.jetbrains.kotlin.gradle.util.propertiesExtension
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,7 +32,7 @@ class KotlinNativeCompileTest {
         // Force the KotlinNativeCompile task to be instantiated, so its configureEach actions run
         project.tasks.getByName("compileKotlinLinuxX64") as KotlinNativeCompile
 
-        assertEquals(3, project.maxParallelUsagesOf<KotlinNativeCompile>())
+        assertEquals(3, project.maxParallelUsagesByLimitService<KotlinNativeCompile>())
     }
 
     @Test

@@ -94,7 +94,7 @@ class CommonizerTaskTests {
         configureDefaultTestProjects()
         subproject.assertContainsTaskWithName("commonizeCInterop")
 
-        assertEquals(3, subproject.maxParallelUsagesOf<CInteropCommonizerTask>())
+        assertEquals(3, subproject.maxParallelUsagesByLimitService<CInteropCommonizerTask>())
     }
 
     @Test
