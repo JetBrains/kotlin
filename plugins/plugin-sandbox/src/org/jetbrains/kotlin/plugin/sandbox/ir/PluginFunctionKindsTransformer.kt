@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.builtins.functions.FunctionTypeKind
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -19,7 +20,6 @@ import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -164,19 +164,12 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
 
     private val substitutor = TypeSubstitutor()
 
-    private inner class TypeSubstitutor : AbstractTypeRemapper() {
-        override fun remapTypeOrNull(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
-            val newArguments = remapTypeArguments(type.arguments)
-            val newClassifier = calculateUpdatedClassifier(type.classifier)
-            if (newClassifier == null && newArguments == null) return type
-            return IrSimpleTypeImpl(
-                newClassifier ?: type.classifier,
-                type.nullability,
-                newArguments ?: type.arguments,
-                type.annotations
-            )
+    private inner class TypeSubstitutor : BaseTypeRemapper() {
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+            return calculateUpdatedClassifier(classifier)
         }
+
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
     }
 
     private fun calculateUpdatedClass(irClass: IrClass): IrClass? {

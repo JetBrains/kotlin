@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrAnnotationImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.fromSymbolOwner
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
@@ -507,20 +508,13 @@ class ComposableAnnotationRemover : ModuleLoweringPass {
     }
 
 
-    private object Remapper : TypeRemapper {
-        override fun remapType(type: IrType): IrType {
-            if (type !is IrSimpleType) return type
-            if (!type.containsComposableAnnotation()) return type
-            return IrSimpleTypeImpl(
-                type.classifier,
-                type.nullability,
-                type.arguments.memoryOptimizedMap { arg ->
-                    if (arg is IrTypeProjection)
-                        makeTypeProjection(remapType(arg.type), arg.variance)
-                    else arg
-                },
-                type.annotations.filterNot { it.isComposableAnnotation() },
-            )
+    private object Remapper : BaseTypeRemapper() {
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+            return null
+        }
+
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+            return annotations.filterNot { it.isComposableAnnotation() }.takeIf { it.size != annotations.size }
         }
     }
 }

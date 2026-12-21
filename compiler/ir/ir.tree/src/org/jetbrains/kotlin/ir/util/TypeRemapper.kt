@@ -5,11 +5,15 @@
 
 package org.jetbrains.kotlin.ir.util
 
-import org.jetbrains.kotlin.ir.types.AbstractIrTypeSubstitutor
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrStarProjection
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.IrTypeArgument
 import org.jetbrains.kotlin.ir.types.IrTypeProjection
+import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
+import org.jetbrains.kotlin.ir.types.impl.irRichErrorType
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
@@ -51,6 +55,56 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
     }
 
 }
+
+abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
+    protected abstract fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol?
+    protected abstract fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>?
+    protected open fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? = null
+
+    final override fun remapTypeOrNull(type: IrType): IrType? {
+        if (type !is IrSimpleType) return null
+        val newClassifier = remapClassifier(type.classifier)
+        val fixedTypeArguments = fixTypeArguments(type.classifier, type.arguments)
+        val typeArguments = remapTypeArguments(fixedTypeArguments ?: type.arguments) ?: fixedTypeArguments
+        val errorUnionElements = remapErrorUnionElements(type.errorUnionElements)
+        val newAnnotations = remapAnnotations(type.annotations)
+        return when {
+            newAnnotations == null &&
+                    typeArguments == null &&
+                    newClassifier == null &&
+                    errorUnionElements == null
+                -> null
+
+            type.errorUnionElements.isNotEmpty() -> {
+                require(typeArguments.isNullOrEmpty())
+                irRichErrorType(
+                    anyClassifier = newClassifier ?: type.classifier,
+                    errorUnionElements = errorUnionElements ?: type.errorUnionElements,
+                    annotations = newAnnotations ?: type.annotations,
+                )
+            }
+
+            else -> IrSimpleTypeImpl(
+                newClassifier ?: type.classifier,
+                type.nullability,
+                typeArguments ?: type.arguments,
+                newAnnotations ?: type.annotations,
+            )
+        }
+    }
+
+    private fun remapErrorUnionElements(elements: List<IrSimpleType>): List<IrSimpleType>? {
+        if (elements.isEmpty()) return null
+        var anyChanged = false
+        val result = elements.memoryOptimizedMap {
+            val remappedArgument = remapTypeOrNull(it)
+            if (remappedArgument != null) anyChanged = true
+            remappedArgument as IrSimpleType? ?: it
+        }
+        return if (anyChanged) result else null
+    }
+}
+
 
 class IrChainedRemapper(val first: TypeRemapper, val second: TypeRemapper) : TypeRemapper {
     override fun remapType(type: IrType): IrType {

@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.ir.inline
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrTypeParameter
+import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -15,7 +16,6 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.types.impl.IrStarProjectionImpl
-import org.jetbrains.kotlin.ir.types.impl.buildSimpleType
 import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 
@@ -93,25 +93,19 @@ internal class InlineFunctionBodyPreprocessor(
      * When a class is inlined its scope changes, so the `IrType` of that class must also be changed.
      * We remove these out of scope type parameters of a type with this substitutor.
      */
-    private val typeParameterRemoverInLocalClasses: TypeRemapper = object : AbstractTypeRemapper() {
+    private val typeParameterRemoverInLocalClasses: TypeRemapper = object : BaseTypeRemapper() {
         private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
-        override fun remapTypeOrNull(type: IrType): IrType? {
-            if (type !is IrSimpleType) return null
-            if (symbolRemapper.getReferencedClassifier(type.classifier) == type.classifier) {
-                val newArgs = remapTypeArguments(type.arguments) ?: return null
-                return type.buildSimpleType { arguments = newArgs }
-            }
-
-            val localClass = type.classifier as? IrClassSymbol ?: return null
+        override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? = null
+        override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
+        override fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? {
+            if (symbolRemapper.getReferencedClassifier(classifier) == classifier) return null
+            val localClass = classifier as? IrClassSymbol ?: return null
 
             val typeParameters = cache.getOrPut(localClass) { extractTypeParameters(localClass.owner) }
-            val filteredArgs = typeParameters.zip(type.arguments)
+            return typeParameters.zip(arguments)
                 .filter { [typeParameter, _] -> typeParameter.symbol !in outerScopeParameters }
-                .map { it.second }
-            val newArgs = remapTypeArguments(filteredArgs)
-            if (newArgs != null) return type.buildSimpleType { arguments = newArgs }
-            if (filteredArgs.size != type.arguments.size) type.buildSimpleType { arguments = filteredArgs }
-            return null
+                .takeIf { it.size != arguments.size }
+                ?.map { it.second }
         }
     }
 

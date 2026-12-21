@@ -6,51 +6,21 @@
 package org.jetbrains.kotlin.ir.util
 
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
-import org.jetbrains.kotlin.ir.types.*
-import org.jetbrains.kotlin.ir.types.impl.IrSimpleTypeImpl
-import org.jetbrains.kotlin.ir.types.impl.irRichErrorType
+import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 class DeepCopyTypeRemapper(
     private val symbolRemapper: ReferencedSymbolRemapper
-) : AbstractTypeRemapper() {
+) : BaseTypeRemapper() {
 
     lateinit var deepCopy: DeepCopyIrTreeWithSymbols
 
-    override fun remapTypeOrNull(type: IrType): IrType? {
-        if (type !is IrSimpleType) return null
-        val newClassifier = symbolRemapper.getReferencedClassifier(type.classifier)
-        val typeParameters = remapTypeArguments(type.arguments)
-        val errorUnionElements = type.errorUnionElements.takeIf { it.isNotEmpty() }?.let(::remapErrorUnionElements)
-        return when {
-            type.annotations.isEmpty() &&
-                    typeParameters == null &&
-                    newClassifier == type.classifier &&
-                    errorUnionElements == null
-                -> type
-
-            type.errorUnionElements.isNotEmpty() -> irRichErrorType(
-                anyClassifier = newClassifier,
-                errorUnionElements = errorUnionElements ?: type.errorUnionElements,
-                annotations = type.annotations.memoryOptimizedMap { it.transform(deepCopy, null) as IrAnnotation },
-            )
-
-            else -> IrSimpleTypeImpl(
-                newClassifier,
-                type.nullability,
-                typeParameters ?: type.arguments,
-                type.annotations.memoryOptimizedMap { it.transform(deepCopy, null) as IrAnnotation }
-            )
-        }
+    override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
+        if (annotations.isEmpty()) return null
+        return annotations.memoryOptimizedMap { it.transform(deepCopy, null) as IrAnnotation }
     }
 
-    private fun remapErrorUnionElements(elements: List<IrSimpleType>): List<IrSimpleType>? {
-        var anyChanged = false
-        val result = elements.memoryOptimizedMap {
-            val remappedArgument = remapTypeOrNull(it)
-            if (remappedArgument != null) anyChanged = true
-            remappedArgument as IrSimpleType? ?: it
-        }
-        return if (anyChanged) result else null
+    override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
+        return symbolRemapper.getReferencedClassifier(classifier).takeIf { it != classifier }
     }
 }
