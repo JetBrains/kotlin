@@ -506,7 +506,7 @@ private fun FirExpression.extractReplaceWith(): FirDeprecationReplaceWith? {
                     ?.value as? String
                     ?: return null
             imports =
-                (mapping.entries.firstOrNull { it.value.name == ParameterNames.replaceWithImports }?.key as? FirCollectionLiteral)
+                (mapping.entries.firstOrNull { it.value.name == ParameterNames.replaceWithImports }?.key as? FirVarargArgumentsExpression)
                     ?.arguments?.mapNotNull { (it as? FirLiteralExpression)?.value as? String }.orEmpty()
         }
         else -> return null
@@ -514,4 +514,3 @@ private fun FirExpression.extractReplaceWith(): FirDeprecationReplaceWith? {
 
     return FirDeprecationReplaceWith(expression, imports)
 }
-
