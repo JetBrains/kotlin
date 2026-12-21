@@ -104,7 +104,6 @@ internal class DokkaSourceSetBuilder(
     public var jdkVersion: Int = 8,
     public var languageVersion: String? = null,
     public var apiVersion: String? = null,
-    public var suppressedFiles: List<String> = emptyList(),
     public var analysisPlatform: String = "jvm",
     public var perPackageOptions: List<PackageOptionsImpl> = emptyList(),
 ) {
@@ -125,7 +124,6 @@ internal class DokkaSourceSetBuilder(
             perPackageOptions = perPackageOptions.toList(),
             languageVersion = languageVersion,
             apiVersion = apiVersion,
-            suppressedFiles = suppressedFiles.map(::File).toSet(),
             analysisPlatform = Platform.fromString(analysisPlatform)
         )
     }
@@ -154,7 +152,6 @@ internal val defaultSourceSet: DokkaSourceSetImpl = DokkaSourceSetImpl(
     perPackageOptions = emptyList(),
     languageVersion = null,
     apiVersion = null,
-    suppressedFiles = emptySet(),
     analysisPlatform = Platform.DEFAULT
 )
 

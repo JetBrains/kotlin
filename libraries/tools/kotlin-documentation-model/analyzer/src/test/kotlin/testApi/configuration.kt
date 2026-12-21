@@ -56,6 +56,5 @@ internal fun assertDokkaSourceSetEquals(
     assertEquals(expected.perPackageOptions, actual.perPackageOptions, "DokkaSourceSet.perPackageOptions")
     assertEquals(expected.languageVersion, actual.languageVersion, "DokkaSourceSet.languageVersion")
     assertEquals(expected.apiVersion, actual.apiVersion, "DokkaSourceSet.apiVersion")
-    assertEquals(expected.suppressedFiles, actual.suppressedFiles, "DokkaSourceSet.suppressedFiles")
     assertEquals(expected.analysisPlatform, actual.analysisPlatform, "DokkaSourceSet.analysisPlatform")
 }
