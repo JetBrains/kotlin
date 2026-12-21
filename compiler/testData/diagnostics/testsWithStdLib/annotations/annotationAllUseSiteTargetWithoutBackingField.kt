@@ -61,13 +61,13 @@ annotation class A(@all:JavaAnn val x: String)
 annotation class B(@all:MethodOnly val x: String)
 
 class C {
-    <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val computed: String get() = ""
+    @all:JavaAnn val computed: String get() = ""
     @all:MethodOnly val computed2: String get() = ""
 }
 
 // Annotation targets
 
-class C10 { <!WRONG_ANNOTATION_TARGET!>@all:FG<!> val computed: String get() = "" }
+class C10 { @all:FG val computed: String get() = "" }
 annotation class A11(@all:FG val x: String)
 annotation class A12(@all:FPar val x: String)
 annotation class A15(@all:JavaFieldMethod val x: String)
@@ -75,23 +75,23 @@ annotation class A31(@all:JavaFieldParam val x: String)
 
 // Setter parameter
 
-class C7 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> var v: String get() = ""; set(value) {} }
-class C13 { <!WRONG_ANNOTATION_TARGET!>@all:FPar<!> var v: String get() = ""; set(value) {} }
-class C34 { <!WRONG_ANNOTATION_TARGET!>@all:FGS<!> var v: String get() = ""; set(value) {} }
+class C7 { @all:JavaAnn var v: String get() = ""; set(value) {} }
+class C13 { @all:FPar var v: String get() = ""; set(value) {} }
+class C34 { @all:FGS var v: String get() = ""; set(value) {} }
 
 // Declaration kind
 
-<!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val topComputed: String get() = ""
-<!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val String.ext: String get() = this
-interface I5 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val x: String }
-abstract class C6 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> abstract val x: String }
-object O8 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val computed: String get() = "" }
-class C27 { companion object { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val computed: String get() = "" } }
+@all:JavaAnn val topComputed: String get() = ""
+@all:JavaAnn val String.ext: String get() = this
+interface I5 { @all:JavaAnn val x: String }
+abstract class C6 { @all:JavaAnn abstract val x: String }
+object O8 { @all:JavaAnn val computed: String get() = "" }
+class C27 { companion object { @all:JavaAnn val computed: String get() = "" } }
 interface I9 { val x: String }
-class C9 : I9 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> override val x: String get() = "" }
-class C26 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> private val computed: String get() = "" }
-class C32 { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val computed: String inline get() = "" }
-class C33(@all:JavaAnn val x: String) { <!WRONG_ANNOTATION_TARGET!>@all:JavaAnn<!> val y: String get() = x }
+class C9 : I9 { @all:JavaAnn override val x: String get() = "" }
+class C26 { @all:JavaAnn private val computed: String get() = "" }
+class C32 { @all:JavaAnn val computed: String inline get() = "" }
+class C33(@all:JavaAnn val x: String) { @all:JavaAnn val y: String get() = x }
 
 // Field-only annotation
 
