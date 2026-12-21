@@ -1,7 +1,5 @@
 // ISSUE: KT-92828
 // WITH_STDLIB
-// IGNORE_BACKEND: JVM
-// Fails with explicitly included transient property is ignored, as per issue
 
 // FILE: J1.java
 
