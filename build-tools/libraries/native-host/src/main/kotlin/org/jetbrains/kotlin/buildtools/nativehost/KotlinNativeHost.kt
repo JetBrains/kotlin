@@ -9,13 +9,12 @@ import java.io.Serializable
 import java.util.Locale
 
 /**
- * A machine that runs builds, described by its [os] and [architecture].
+ * The OS and CPU architecture of a machine that runs builds.
  *
- * Nothing here throws, not even on a host without a Kotlin/Native distribution, such as Linux ARM64.
+ * Can describe any host, including those without a Kotlin/Native distribution, such as Linux ARM64.
+ * [KotlinNativeTargetSupport] tells what Kotlin/Native supports on a host.
  *
- * Hosts are equal if their [os] and [architecture] are equal. [name] is not compared.
- *
- * Get instances from [current] or [of].
+ * Hosts with the same [os] and [architecture] are equal, even if their [name] differs.
  */
 public sealed interface KotlinNativeHost : Serializable {
 
