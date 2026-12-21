@@ -60,7 +60,7 @@ The index needs one of two incremental compilation configurations, and a compila
 
 * With the snapshot-based configuration that Gradle and Maven use, the index is built from incremental compilation data.
 * With the JPS-managed configuration, lookups come from the compiler's lookup tracker, and subtypes come from the Kotlin metadata of the
-  class files the compilation wrote, so the BTA incremental caches are not needed. Only in-process compilation writes the index.
+  class files the compilation wrote, so the BTA incremental caches are not needed.
 
 The data is reduced to what CRI needs and serialized to Protobuf by the
 [`kotlin-build-tools-cri-impl`](../../compiler/build-tools/kotlin-build-tools-cri-impl) module.
