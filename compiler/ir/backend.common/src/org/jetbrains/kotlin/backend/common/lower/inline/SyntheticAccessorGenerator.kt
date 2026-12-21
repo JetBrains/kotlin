@@ -456,7 +456,7 @@ abstract class SyntheticAccessorGenerator<Context : LoweringContext, ScopeInfo>(
         val receiverParameterClass = accessedFunction.dispatchReceiverParameter?.type?.classOrNull
         val receiverArgumentType = oldExpression.dispatchReceiver?.type as? IrSimpleType
         val receiverSubstitutor = if (receiverParameterClass != null && receiverArgumentType != null) {
-            AbstractIrTypeSubstitutor.forSuperClass(receiverParameterClass, receiverArgumentType)
+            IrTypeSubstitutors.forSuperClass(receiverParameterClass, receiverArgumentType)
         } else {
             null
         }
