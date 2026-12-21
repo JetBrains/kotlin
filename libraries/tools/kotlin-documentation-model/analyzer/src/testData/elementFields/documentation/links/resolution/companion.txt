@@ -1,0 +1,288 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector.Companion#ZeroObject#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.ZeroObject"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector.Companion#ZeroObject#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.ZeroObject"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector#ZeroBlock#IfqD6rn7vBU"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.ZeroBlock"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.ZeroBlock"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXObjectExtension#MB_9r7mUdO8"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.UnitXObjectExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXExtension#9xWhuT13z0g"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.UnitXExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXObjectExtension#MB_9r7mUdO8"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.UnitXObjectExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.UnitXExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved"
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector.Companion#ZeroObject#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.ZeroObject"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector.Companion#ZeroObject#ctE8McQtNZQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.ZeroObject"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/Vector#ZeroBlock#IfqD6rn7vBU"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.ZeroBlock"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.ZeroBlock"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXObjectExtension#MB_9r7mUdO8"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.UnitXObjectExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXExtension#9xWhuT13z0g"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.UnitXExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#UnitXObjectExtension#MB_9r7mUdO8"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.UnitXObjectExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\n- "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "<UNRESOLVED>"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "Vector.Companion.UnitXExtension"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is unresolved"
+  }
+]

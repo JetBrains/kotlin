@@ -1,0 +1,51 @@
+fragment main
+fun ensureActive(): Unit [sample//ensureActive/sample.B#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#ensureActive#CZ6ht5xOLQQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "C.ensureActive"
+      }
+    ]
+  }
+]
+
+constructor() [sample/B/B/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#ensureActive#CZ6ht5xOLQQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "C.ensureActive"
+      }
+    ]
+  }
+]
+
+class B [sample/B///PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#ensureActive#CZ6ht5xOLQQ"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "C.ensureActive"
+      }
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+fragment main
+fun f(): Int [sample//f/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Links "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "com.example/A"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "com.example.A"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "com.example/A"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "A"
+      }
+    ]
+  }
+]

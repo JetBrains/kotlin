@@ -1,0 +1,42 @@
+fragment main
+fun currentSystemDefault(): Unit [sample//currentSystemDefault/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "...\nHow exactly the time zone is acquired is system-dependent. The current implementation:\n- JVM: `java.time.ZoneId.systemDefault()` is queried.\n- Kotlin/Native:\n     - Darwin: first, `NSTimeZone.resetSystemTimeZone` is called to clear the cache of the system timezone.\n       Then, `NSTimeZone.systemTimeZone.name` is used to obtain the up-to-date timezone name.\n     - Linux: this function checks the `/etc/localtime` symbolic link.\n       If the link is missing, "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/UTC"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "UTC"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is used.\n       If the file is not a link but a plain file,\n       the contents of `/etc/timezone` are additionally checked for the timezone name.\n       "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/IllegalTimeZoneException"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "IllegalTimeZoneException"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " is thrown if the timezone name cannot be determined\n       or is invalid.\n..."
+  }
+]

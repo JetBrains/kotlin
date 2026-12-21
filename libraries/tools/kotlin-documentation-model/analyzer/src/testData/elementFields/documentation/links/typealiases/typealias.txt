@@ -1,0 +1,110 @@
+fragment main
+fun getUsage(): Int [sample//getUsage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Refs to typealiases "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections/ArrayList"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.collections.ArrayList"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.IllegalArgumentException"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\nand "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/F"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.F"
+      }
+    ]
+  }
+]
+
+val usage: Int [sample//usage/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "Refs to typealiases "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin.collections/ArrayList"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.collections.ArrayList"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "kotlin/IllegalArgumentException"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "kotlin.IllegalArgumentException"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": "\nand "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample/F"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "sample.F"
+      }
+    ]
+  }
+]

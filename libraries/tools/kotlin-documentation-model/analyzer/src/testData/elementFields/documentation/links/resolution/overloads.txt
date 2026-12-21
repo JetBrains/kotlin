@@ -1,0 +1,76 @@
+fragment main
+fun getX(): Int [sample//getX/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "refs to the overload "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#f#hDKzvCWNlUY"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "f"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#f2#P7n-P2YFLsg"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "f2"
+      }
+    ]
+  }
+]
+
+val x: Int [sample//x/#/PointingToDeclaration/].documentation:
+[
+  {
+    "kind": "markdown",
+    "content": "refs to the overload "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#f#hDKzvCWNlUY"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "f"
+      }
+    ]
+  },
+  {
+    "kind": "markdown",
+    "content": " and "
+  },
+  {
+    "kind": "link",
+    "target": {
+      "kind": "element",
+      "elementId": "sample#f2#P7n-P2YFLsg"
+    },
+    "label": [
+      {
+        "kind": "markdown",
+        "content": "f2"
+      }
+    ]
+  }
+]
