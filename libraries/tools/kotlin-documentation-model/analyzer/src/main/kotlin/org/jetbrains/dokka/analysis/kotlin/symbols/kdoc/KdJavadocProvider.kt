@@ -23,10 +23,10 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.javadoc.PsiDocTag
 import com.intellij.psi.javadoc.PsiDocToken
 import com.intellij.psi.javadoc.PsiInlineDocTag
-import com.intellij.psi.SyntaxTraverser
 import com.intellij.psi.javadoc.PsiMarkdownCodeBlock
 import com.intellij.psi.javadoc.PsiMarkdownReferenceLink
 import com.intellij.psi.javadoc.PsiSnippetDocTag
+import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.util.from
@@ -271,26 +271,6 @@ private fun String.withoutMarkdownLinePrefixSpacing(): String =
     if (startsWith(" ")) drop(1) else this
 
 /**
- * The text of a fenced Markdown code block without the `///` line prefixes
- * and the single space following each of them; the indentation of the code is kept.
- */
-private fun PsiMarkdownCodeBlock.textWithoutLinePrefixes(): String = buildString {
-    /**
-     * [PsiMarkdownCodeBlock.getCodeText] is not used (unlike [org.jetbrains.dokka.analysis.java.parsers.doctag.PsiElementToHtmlConverter]):
-     * it returns only the code body, while KDM keeps raw Markdown,
-     */
-    var afterPrefix = false
-    SyntaxTraverser.psiTraverser(this@textWithoutLinePrefixes).filter { it.firstChild == null }.forEach { leaf ->
-        if (leaf is PsiDocToken && leaf.tokenType == JavaDocTokenType.DOC_COMMENT_LEADING_ASTERISKS) {
-            afterPrefix = true
-        } else {
-            append(if (afterPrefix) leaf.text.withoutMarkdownLinePrefixSpacing() else leaf.text)
-            afterPrefix = false
-        }
-    }
-}
-
-/**
  * Builds the flat content of a JavaDoc description or tag: raw text runs interleaved with inline
  * JavaDoc tag nodes. Adjacent non-tag elements are merged into a single raw text run.
  *
@@ -315,7 +295,8 @@ private fun List<PsiElement>.toKdDocumentationContent(
         }
     }
 
-    forEach { element ->
+    // the tokens of a fenced code block are processed like the rest of the comment
+    flatMap { if (it is PsiMarkdownCodeBlock && !it.isInline) it.allChildren.toList() else listOf(it) }.forEach { element ->
         when {
             element is PsiMarkdownReferenceLink -> {
                 flushText(trimEnd = false)
@@ -329,16 +310,17 @@ private fun List<PsiElement>.toKdDocumentationContent(
                 contentStarted = true
                 afterPrefix = false
             }
-            element is PsiMarkdownCodeBlock && !element.isInline -> {
-                text.append(element.textWithoutLinePrefixes())
-                afterPrefix = false
-                contentStarted = true
-            }
             element is PsiInlineDocTag -> {
                 flushText(trimEnd = false)
                 nodes += element.toKdDocumentationElement(isMarkdownComment)
                 contentStarted = true
                 afterPrefix = false
+            }
+            // spaces within a line of a fenced code block are code
+            element.text.isBlank() && !element.text.contains("\n") && element.parent is PsiMarkdownCodeBlock -> {
+                text.append(if (afterPrefix) element.text.withoutMarkdownLinePrefixSpacing() else element.text)
+                afterPrefix = false
+                contentStarted = true
             }
             element.text.isBlank() ||
                     element is PsiDocToken && element.tokenType == JavaDocTokenType.DOC_COMMENT_LEADING_ASTERISKS -> {
