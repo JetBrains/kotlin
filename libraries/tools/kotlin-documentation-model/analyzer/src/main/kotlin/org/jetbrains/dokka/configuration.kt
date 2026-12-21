@@ -156,7 +156,6 @@ internal interface DokkaConfiguration : Serializable {
         val reportUndocumented: Boolean
 
         val perPackageOptions: List<PackageOptions>
-        val suppressedFiles: Set<File>
         val skipEmptyPackages: Boolean
         val skipDeprecated: Boolean
     }

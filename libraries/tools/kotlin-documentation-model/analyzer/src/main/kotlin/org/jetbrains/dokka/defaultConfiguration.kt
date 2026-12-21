@@ -45,7 +45,6 @@ internal data class DokkaSourceSetImpl(
     override val perPackageOptions: List<PackageOptionsImpl> = mutableListOf(),
     override val languageVersion: String? = null,
     override val apiVersion: String? = null,
-    override val suppressedFiles: Set<File> = emptySet(),
     override val analysisPlatform: Platform = DokkaDefaults.analysisPlatform,
 ) : DokkaSourceSet {
 
