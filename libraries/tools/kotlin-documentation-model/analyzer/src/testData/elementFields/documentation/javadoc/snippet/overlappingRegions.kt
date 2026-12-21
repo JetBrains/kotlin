@@ -1,3 +1,4 @@
+// TODO KT-92988: `@replace` is not applied
 // MODULE: main
 // FILE: sample/Test.java
 package sample;
