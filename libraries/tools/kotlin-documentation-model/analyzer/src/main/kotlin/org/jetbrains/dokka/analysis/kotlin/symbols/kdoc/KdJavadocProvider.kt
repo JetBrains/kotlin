@@ -145,8 +145,8 @@ private fun Array<PsiDocTag>.paramTagContent(subject: String, isMarkdownComment:
 /**
  * JavaDoc block tags whose first non-whitespace data element is a *subject*: the name or reference
  * the tag is about, as opposed to its free-text description. The subject is removed from the tag
- * content; [KdDocumentationNode.Tag.subject] contains its resolved target. A missing or unresolved
- * subject fails, see [throwUnresolvedDocumentationLink].
+ * content; [KdDocumentationNode.Tag.subject] contains its resolved target, or [UNRESOLVED_ELEMENT_ID]. A missing
+ * subject fails, see [throwMissingDocumentationTagSubject].
  *
  * Per the [JavaDoc spec](https://docs.oracle.com/en/java/javase/27/docs/specs/javadoc/doc-comment-spec.html):
  * - `@param parameter-name description`: the value-parameter name.
@@ -197,7 +197,7 @@ private fun PsiElement?.isJavaDocReference(): Boolean =
 private fun PsiDocTag.toKdDocumentationTag(isMarkdownComment: Boolean): KdDocumentationNode.Tag {
     val subject = kdSubjectElement()?.let(::resolveKdSubjectElementId)
     // a tag that takes a subject but has none, e.g. a bare `@throws`
-        ?: if (hasKdSubject()) throwUnresolvedDocumentationLink("@$name") else null
+        ?: if (hasKdSubject()) throwMissingDocumentationTagSubject("@$name") else null
     return KdDocumentationNode.Tag(
         name = name,
         subject = subject,
@@ -228,7 +228,8 @@ private fun resolveKdElementDri(subjectElement: PsiElement): DRI? {
 private fun resolveKdSubjectElementId(subjectElement: PsiElement): KdElementId {
     val linkText = subjectElement.kdUnresolvedLinkText()
     val target = resolveKdElementDri(subjectElement)?.toKdDocumentationLinkTarget()
-        ?: throwUnresolvedDocumentationLink(linkText)
+        // TODO: KT-90413 KDM: Handling of unresolved references
+        ?: UNRESOLVED_LINK_TARGET
     return target.toKdSubjectElementId(linkText)
 }
 
@@ -255,12 +256,14 @@ private fun PsiInlineDocTag.resolveKdElementDri(): DRI? =
 // TODO: do not use DRI
 private fun PsiMarkdownReferenceLink.resolveKdLinkTarget(): KdDocumentationLinkTarget =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        ?: throwUnresolvedDocumentationLink(linkElement?.text.orEmpty())
+        // TODO: KT-90413 KDM: Handling of unresolved references
+        ?: UNRESOLVED_LINK_TARGET
 
 // TODO: do not use DRI
 private fun PsiInlineDocTag.resolveKdLinkTarget(): KdDocumentationLinkTarget =
     resolveKdElementDri()?.toKdDocumentationLinkTarget()
-        ?: throwUnresolvedDocumentationLink(dataElements.firstOrNull()?.text.orEmpty())
+        // TODO: KT-90413 KDM: Handling of unresolved references
+        ?: UNRESOLVED_LINK_TARGET
 
 private fun String.withoutMarkdownLinePrefixSpacing(): String =
     if (startsWith(" ")) drop(1) else this
