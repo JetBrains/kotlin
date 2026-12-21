@@ -36,6 +36,7 @@ import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCo
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
+import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.ES6_MODE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
@@ -246,6 +247,31 @@ private fun TwoStageTestConfigurationBuilder.useConstLet() = commonConfiguration
     }
 }
 
+private fun TwoStageTestConfigurationBuilder.useSwc() = commonConfiguration {
+    defaultDirectives {
+        +DELEGATE_JS_TRANSPILATION
+    }
+}
+
+abstract class AbstractJsSwcCodegenBoxTest(
+    testGroupOutputDirPrefix: String = "codegen/swcBox/",
+    pathToTestDir: String = "compiler/testData/codegen/box/",
+) : AbstractJsCodegenBoxTest(
+    testGroupOutputDirPrefix = testGroupOutputDirPrefix,
+    pathToTestDir = pathToTestDir,
+    targetBackend = TargetBackend.JS_IR_ES6,
+) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useSwc()
+    }
+}
+
+abstract class AbstractJsSwcCodegenBoxInlineTest : AbstractJsSwcCodegenBoxTest(
+    testGroupOutputDirPrefix = "codegen/swcBoxInline/",
+    pathToTestDir = "compiler/testData/codegen/boxInline",
+)
+
 abstract class AbstractJsCodegenBoxInlineTest(
     testGroupOutputDirPrefix: String = "codegen/boxInline/",
 ) : AbstractJsCodegenBoxTest(
@@ -400,6 +426,18 @@ abstract class AbstractJsES6WithConstLetBoxTest : AbstractJsES6BoxTest(
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         super.configure(this)
         useConstLet()
+    }
+}
+
+abstract class AbstractJsSwcBoxTest(
+    testGroupOutputDirPrefix: String = "swcBox/",
+) : AbstractLightTreeJsBoxTest(testGroupOutputDirPrefix, TargetBackend.JS_IR_ES6) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        useSwc()
+        nonGroupingStage {
+            configureLoweredIrDumpHandlers()
+        }
     }
 }
 
