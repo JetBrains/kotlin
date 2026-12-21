@@ -3,8 +3,6 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-@file:Suppress("DEPRECATION_ERROR")
-
 package org.jetbrains.kotlin.scripting.compiler.plugin.impl
 
 import com.intellij.openapi.Disposable
@@ -16,33 +14,20 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.cli.common.setupCommonArguments
 import org.jetbrains.kotlin.cli.create
 import org.jetbrains.kotlin.cli.jvm.*
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.jvm.config.*
 import org.jetbrains.kotlin.cli.jvm.plugins.PluginCliParser
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
-import org.jetbrains.kotlin.compiler.plugin.getCompilerExtensions
 import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.*
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar
-import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.ScriptsCompilationDependencies
-import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependencies
 import org.jetbrains.kotlin.scripting.compiler.plugin.requiresLegacyScriptRuntime
-import org.jetbrains.kotlin.scripting.definitions.ScriptConfigurationsProvider
 import kotlin.script.experimental.api.*
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 import kotlin.script.experimental.jvm.*
 import kotlin.script.experimental.jvm.util.KotlinJars
 
 const val SCRIPT_BASE_COMPILER_ARGUMENTS_PROPERTY = "kotlin.script.base.compiler.arguments"
-
-class SharedScriptCompilationContext(
-    val disposable: Disposable?,
-    val baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
-    val environment: KotlinCoreEnvironment,
-    val ignoredOptionsReportingState: IgnoredOptionsReportingState,
-    val scriptConfigurationsProvider: ScriptConfigurationsProvider?
-)
 
 /**
  * Creates the compiler configuration and the JVM environments of an isolated K2 compilation and passes them to [createState]
@@ -89,23 +74,6 @@ internal fun <S : AbstractScriptingCompilerState<*>> createIsolatedScriptingStat
         Disposer.dispose(disposable)
         throw e
     }
-}
-
-fun createCompilationContextFromEnvironment(
-    baseScriptCompilationConfiguration: ScriptCompilationConfiguration,
-    environment: KotlinCoreEnvironment,
-    messageCollector: ScriptDiagnosticsMessageCollector
-): SharedScriptCompilationContext {
-    val ignoredOptionsReportingState = IgnoredOptionsReportingState()
-
-    val initialScriptCompilationConfiguration = environment.configuration.applyScriptCompilationConfiguration(
-        baseScriptCompilationConfiguration, messageCollector, ignoredOptionsReportingState
-    )
-
-    return SharedScriptCompilationContext(
-        null, initialScriptCompilationConfiguration, environment, ignoredOptionsReportingState,
-        environment.configuration.getCompilerExtensions(ScriptConfigurationsProvider).firstOrNull()
-    )
 }
 
 /**
@@ -314,36 +282,6 @@ private fun createInitialCompilerConfiguration(
             loadPluginsFromClassloader(CompilerConfiguration::class.java.classLoader)
         }
     }
-}
-
-internal fun collectRefinedSourcesAndUpdateEnvironment(
-    context: SharedScriptCompilationContext,
-    mainSource: SourceCode,
-    messageCollector: ScriptDiagnosticsMessageCollector,
-    @Suppress("DEPRECATION")
-    getScriptCompilationConfiguration: (SourceCode) -> org.jetbrains.kotlin.scripting.resolve.ScriptCompilationConfigurationResult?
-): Pair<List<SourceCode>, List<ScriptsCompilationDependencies.SourceDependencies>> {
-    val sourceFiles = arrayListOf(mainSource)
-    (
-        val classpath, val newSources = sources, val sourceDependencies
-    ) =
-        @Suppress("DEPRECATION")
-        collectScriptsCompilationDependencies(sourceFiles, getScriptCompilationConfiguration)
-
-    context.environment.updateClasspath(classpath.map(::JvmClasspathRoot))
-
-    sourceFiles.addAll(newSources)
-
-    // collectScriptsCompilationDependencies calls resolver for every file, so at this point all updated configurations are collected in the ScriptDependenciesProvider
-    context.environment.configuration.applyRefinedCompilerOptions(
-        context.baseScriptCompilationConfiguration[ScriptCompilationConfiguration.compilerOptions].orEmpty(),
-        context.ignoredOptionsReportingState,
-        sourceFiles,
-        messageCollector,
-    ) {
-        getScriptCompilationConfiguration(it)?.valueOrNull()?.configuration
-    }
-    return sourceFiles to sourceDependencies
 }
 
 /**

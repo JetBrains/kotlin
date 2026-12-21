@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.syntax.SyntaxService
  * the Analysis API always uses the PSI kind.
  *
  * The set of the kinds is expected to shrink:
- * - The CLI doesn't use the PSI kind anymore (KT-86283), but PSI-based script compilation and some tests still do (KT-91411).
+ * - The CLI doesn't use the PSI kind anymore (KT-86283), but some tests still do (KT-91411).
  *   Once they're migrated, it stays for the Analysis API only.
  * - The LightTree kind will be dropped once the KMP kind becomes the default.
  */

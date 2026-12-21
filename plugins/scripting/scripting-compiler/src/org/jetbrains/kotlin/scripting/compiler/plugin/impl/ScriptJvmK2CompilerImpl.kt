@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.cli.common.CLIConfigurationKeys
 import org.jetbrains.kotlin.cli.common.diagnosticsCollector
 import org.jetbrains.kotlin.cli.common.fir.reportToMessageCollector
 import org.jetbrains.kotlin.cli.common.messages.MessageCollector
-import org.jetbrains.kotlin.cli.jvm.compiler.KotlinCoreEnvironment
 import org.jetbrains.kotlin.cli.pipeline.jvm.JvmCompilerEnvironmentFactory
 import org.jetbrains.kotlin.config.MessageCollectorAccess
 import org.jetbrains.kotlin.config.jvmTarget
@@ -38,12 +37,12 @@ import org.jetbrains.kotlin.name.ScriptNames
 import org.jetbrains.kotlin.readSourceFileWithMapping
 import org.jetbrains.kotlin.scripting.compiler.plugin.ScriptCompilerProxy
 import org.jetbrains.kotlin.scripting.compiler.plugin.configureFirSession
-import org.jetbrains.kotlin.scripting.compiler.plugin.scriptCompilerHostConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.getOrStoreRefinedCompilationConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.getRefinedOrBaseCompilationConfiguration
 import org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache
 import org.jetbrains.kotlin.scripting.compiler.plugin.dependencies.collectScriptsCompilationDependenciesRecursively
 import org.jetbrains.kotlin.syntax.KmpSourcesToPathsMapper
+import org.jetbrains.kotlin.scripting.compiler.plugin.scriptCompilerHostConfiguration
 import org.jetbrains.kotlin.syntax.NonPsiSourcesToPathsMapper
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
 import kotlin.script.experimental.api.*
@@ -73,28 +72,6 @@ class ScriptJvmK2CompilerIsolated(val hostConfiguration: ScriptingHostConfigurat
                     if (messageCollector.hasErrors()) failure(messageCollector)
                     else it.compile(script)
                 }
-            }
-        }
-}
-
-class ScriptJvmK2CompilerFromEnvironment(
-    val environment: KotlinCoreEnvironment,
-    val hostConfiguration: ScriptingHostConfiguration,
-) : ScriptCompilerProxy {
-    override fun compile(
-        script: SourceCode,
-        scriptCompilationConfiguration: ScriptCompilationConfiguration,
-    ): ResultWithDiagnostics<CompiledScript> =
-        withMessageCollector(script = script) { messageCollector ->
-            val effectiveHostConfig = effectiveHostConfiguration(hostConfiguration, scriptCompilationConfiguration)
-            val configWithEffectiveHost = scriptCompilationConfiguration.with { hostConfiguration(effectiveHostConfig) }
-            withScriptCompilationCache(script, configWithEffectiveHost, messageCollector) {
-                val compiler = ScriptJvmK2CompilerImpl(
-                    createCompilerStateFromEnvironment(environment, messageCollector, configWithEffectiveHost, effectiveHostConfig),
-                    SourceCode::convertScriptToFir
-                )
-                if (messageCollector.hasErrors()) failure(messageCollector)
-                else compiler.compile(script)
             }
         }
 }
@@ -276,23 +253,6 @@ fun <T> withK2ScriptCompiler(
         body(ScriptJvmK2CompilerImpl(state, SourceCode::convertScriptToFir))
     }
 }
-
-@Deprecated(
-    "The parse tree is selected by the session, use `withK2ScriptCompiler` instead",
-    ReplaceWith("withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)"),
-)
-fun <T> withK2ScriptCompilerWithLightTree(
-    scriptCompilationConfiguration: ScriptCompilationConfiguration,
-    parentMessageCollector: MessageCollector? = null,
-    body: (ScriptJvmK2CompilerImpl) -> T,
-): T = withK2ScriptCompiler(scriptCompilationConfiguration, parentMessageCollector, body)
-
-@Deprecated(
-    "The parse tree is selected by the session, use `convertScriptToFir` instead",
-    ReplaceWith("convertScriptToFir(session, diagnosticsReporter)"),
-)
-fun SourceCode.convertToFirViaLightTree(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile =
-    convertScriptToFir(session, diagnosticsReporter)
 
 fun SourceCode.convertScriptToFir(session: FirSession, diagnosticsReporter: BaseDiagnosticsCollector): FirFile {
     val sourcesToPathsMapper = session.sourcesToPathsMapper
