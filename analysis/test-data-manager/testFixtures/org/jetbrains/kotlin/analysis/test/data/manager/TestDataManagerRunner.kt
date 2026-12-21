@@ -614,8 +614,9 @@ internal object TestDataManagerRunner {
         value?.split(File.pathSeparator)?.filter(String::isNotBlank)?.map(::Path)?.takeIf { it.isNotEmpty() }
 
     /**
-     * Builds the request discovering the managed tests in [selectors]: the module's test classes directories in a run, as the `test`
-     * task finds its tests there, or packages of fake tests in the tests of the runner.
+     * Builds the request discovering the managed tests in [selectors]:
+     * the module's test classes directories in a run, as the mirrored test task (`test` by default) finds its tests there,
+     * or packages of fake tests in the tests of the runner.
      */
 
     internal fun buildDiscoveryRequest(

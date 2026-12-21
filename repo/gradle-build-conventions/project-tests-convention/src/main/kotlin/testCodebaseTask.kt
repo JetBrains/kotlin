@@ -31,6 +31,8 @@ private val CODEBASE_CHECKING_TASK_NAME_PREFIXES = setOf(
  * The `codebaseTest` source set is created automatically and inherits
  * `testCompileClasspath`/`testRuntimeClasspath` dependencies.
  * The task is added to the `check` lifecycle.
+ * With [mirroredByTestDataManager],
+ * the `test-data-manager` plugin runs the managed tests of the task (see [ProjectTestsExtension.testTask]).
  *
  * Usage:
  * ```kotlin
@@ -43,6 +45,7 @@ fun ProjectTestsExtension.testCodebaseTask(
     taskName: String = "testCodebase",
     dumpDirs: List<String> = listOf("api"),
     sourceSetName: String = "codebaseTest",
+    mirroredByTestDataManager: Boolean = false,
     body: Test.() -> Unit = {},
 ): TaskProvider<out Task> {
     val codebaseTest = project.sourceSets.maybeCreate(sourceSetName).apply {
@@ -52,6 +55,7 @@ fun ProjectTestsExtension.testCodebaseTask(
     return testTask(
         taskName = taskName,
         skipInLocalBuild = false,
+        mirroredByTestDataManager = mirroredByTestDataManager,
     ) {
         group = "verification"
         classpath += codebaseTest.runtimeClasspath

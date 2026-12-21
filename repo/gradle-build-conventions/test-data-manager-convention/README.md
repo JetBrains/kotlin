@@ -44,6 +44,15 @@ applicable module.
 The tasks discover the managed tests in the test classes directories where the module's `test` finds its tests, so a managed test
 in any package is found.
 
+A module whose managed tests run in a test task of their own makes the manager mirror that task instead of `test`; a project
+mirrors at most one task:
+
+```kotlin
+projectTests {
+    testTask(taskName = "testDumps", skipInLocalBuild = false, mirroredByTestDataManager = true) { ... }
+}
+```
+
 ## Usage
 
 ### Per-Module Execution
