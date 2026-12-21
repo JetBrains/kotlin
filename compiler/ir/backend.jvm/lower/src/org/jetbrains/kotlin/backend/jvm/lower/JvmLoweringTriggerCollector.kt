@@ -73,9 +73,6 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
     private class Visitor(private val context: JvmBackendContext) : IrVisitorVoid() {
         val triggers: EnumSet<JvmLoweringTrigger> = EnumSet.noneOf(JvmLoweringTrigger::class.java)
 
-        private var insideAnnotation = false
-        private var functionExpression: IrSimpleFunction? = null
-
         override fun visitElement(element: IrElement) {
             element.acceptChildrenVoid(this)
         }
@@ -201,7 +198,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             if (declaration.isSuspend) triggers.add(ADD_CONTINUATION)
             if (declaration.visibility == DescriptorVisibilities.LOCAL) {
                 triggers.add(JVM_LOCAL_DECLARATIONS)
-                if (declaration !== functionExpression) triggers.add(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS)
+                triggers.add(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS)
             }
             if (declaration.isFakeOverride && declaration.parentClassOrNull?.isJvmInterface != true) {
                 declaration.checkFakeOverride()
@@ -224,11 +221,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
         }
 
-        private var insideFunction = false
-
         override fun visitFunction(declaration: IrFunction) {
-            // JvmVersionOverloadsLowering stops at functions. The other checks also apply to nested functions.
-            if (!insideFunction && JVM_VERSION_OVERLOADS !in triggers &&
+            if (JVM_VERSION_OVERLOADS !in triggers &&
                 declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) }
             ) {
                 triggers.add(JVM_VERSION_OVERLOADS)
@@ -243,13 +237,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 triggers.add(FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER)
             }
 
-            val wasInsideFunction = insideFunction
-            insideFunction = true
-            try {
-                super.visitFunction(declaration)
-            } finally {
-                insideFunction = wasInsideFunction
-            }
+            super.visitFunction(declaration)
         }
 
         private fun IrFunction.mayNeedDefaultArgumentStub(): Boolean =
@@ -332,7 +320,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 when (expression.arguments[index]) {
                     null -> {
                         triggers.add(JVM_DEFAULT_PARAMETER_INJECTOR)
-                        if (insideAnnotation || VARARG in triggers) continue
+                        if (VARARG in triggers) continue
                         val parameter = callee.parameters.getOrNull(index) ?: continue
                         if (parameter.varargElementType != null && !parameter.hasDefaultValue()) triggers.add(VARARG)
                     }
@@ -489,19 +477,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             return owner.isClassWithFqName(JAVA_METHOD_HANDLE_FQ_NAME) || owner.isClassWithFqName(JAVA_VAR_HANDLE_FQ_NAME)
         }
 
-        override fun visitAnnotation(expression: IrAnnotation) {
-            // Only VarargLowering skips annotation arguments.
-            val wasInsideAnnotation = insideAnnotation
-            insideAnnotation = true
-            try {
-                super.visitAnnotation(expression)
-            } finally {
-                insideAnnotation = wasInsideAnnotation
-            }
-        }
-
         override fun visitVararg(expression: IrVararg) {
-            if (!insideAnnotation) triggers.add(VARARG)
+            triggers.add(VARARG)
             super.visitVararg(expression)
         }
 
@@ -522,17 +499,6 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 triggers.add(REMAP_OBJECT_FIELD_ACCESSES)
             }
             super.visitFieldAccess(expression)
-        }
-
-        override fun visitFunctionExpression(expression: IrFunctionExpression) {
-            // JvmInventNamesForLocalFunctions visits the function's children, but skips the function itself.
-            val previous = functionExpression
-            functionExpression = expression.function
-            try {
-                super.visitFunctionExpression(expression)
-            } finally {
-                functionExpression = previous
-            }
         }
 
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
