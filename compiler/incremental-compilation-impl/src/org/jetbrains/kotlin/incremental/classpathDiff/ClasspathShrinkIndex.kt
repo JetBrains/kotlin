@@ -43,16 +43,15 @@ internal class ClasspathShrinkIndex(private val classes: List<AccessibleClassSna
     private val moduleInfosByPackage = HashMap<String, MutableList<ModuleInfoClassSnapshot>>()
 
     init {
-        // Note: things rarely clash, so all array lists are pre-sized with `1`
         val packageInfos = mutableListOf<PackageInfoClassSnapshot>()
         val moduleInfos = mutableListOf<ModuleInfoClassSnapshot>()
 
         fun addPackageLevelClass(clazz: AccessibleClassSnapshot) {
-            packageLevelClassesByPackage.getOrPut(clazz.classId.packageFqName.asString()) { ArrayList(1) }.add(clazz)
+            packageLevelClassesByPackage.addToBucket(clazz.classId.packageFqName.asString(), clazz)
         }
 
         classes.forEachIndexed { position, clazz ->
-            positionsByNormalizedName.getOrPut(normalize(clazz.classId.fqNameString())) { ArrayList(1) }.add(position)
+            positionsByNormalizedName.addToBucket(normalize(clazz.classId.fqNameString()), position)
             when (clazz) {
                 is RegularKotlinClassSnapshot, is JavaClassSnapshot -> {
                     // Found by name only
@@ -66,7 +65,9 @@ internal class ClasspathShrinkIndex(private val classes: List<AccessibleClassSna
                 }
                 is ModuleInfoClassSnapshot -> {
                     moduleInfos.add(clazz)
-                    clazz.packages.forEach { moduleInfosByPackage.getOrPut(it.asString()) { ArrayList(1) }.add(clazz) }
+                    for (pkg in clazz.packages) {
+                        moduleInfosByPackage.addToBucket(pkg.asString(), clazz)
+                    }
                 }
             }
         }
@@ -147,5 +148,10 @@ internal class ClasspathShrinkIndex(private val classes: List<AccessibleClassSna
         } else {
             name.replace('$', '.').replace('/', '.')
         }
+    }
+
+    // Things rarely clash, so all array lists are pre-sized with `1`.
+    private fun <K, V> MutableMap<K, MutableList<V>>.addToBucket(key: K, value: V) {
+        getOrPut(key) { ArrayList(1) }.add(value)
     }
 }

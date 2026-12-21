@@ -67,8 +67,8 @@ internal object ClasspathSnapshotShrinker {
         lookupSymbols: Collection<LookupSymbolKey>
     ): Set<ClassId> {
         // kotlin.collections -> [listOf, mapOf]
-        // org.gradle.api.prodivider -> [Provider, Property]
-        // org.gradle.api.prodivider.Provider -> [map]
+        // org.gradle.api.provider -> [Provider, Property]
+        // org.gradle.api.provider.Provider -> [map]
         val scopeToLookupNames = HashMap<String, MutableSet<String>>()
         lookupSymbols.forEach {
             scopeToLookupNames.getOrPut(it.scope) { HashSet() }.add(it.name)
