@@ -8,6 +8,7 @@ package org.jetbrains.kotlinx.atomicfu.compiler.backend.jvm
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.ir.createExtensionReceiver
 import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.*
@@ -250,6 +251,7 @@ class JvmAtomicSymbols(
         shortName: String,
         classKind: ClassKind,
         classModality: Modality,
+        inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>? = null,
     ): IrClassSymbol = irFactory.buildClass {
         name = Name.identifier(shortName)
         kind = classKind
@@ -257,6 +259,7 @@ class JvmAtomicSymbols(
     }.apply {
         parent = irPackage
         createThisReceiverParameter()
+        valueClassRepresentation = inlineClassRepresentation
     }.symbol
 
     private val kotlinKClassJava: IrPropertySymbol = irFactory.buildProperty {
