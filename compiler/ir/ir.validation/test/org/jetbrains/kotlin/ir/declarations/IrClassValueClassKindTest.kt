@@ -11,9 +11,10 @@ import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.descriptors.SourceElement
+import org.jetbrains.kotlin.descriptors.SourceFile
 import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.ir.TestIrBuiltins
-import org.jetbrains.kotlin.ir.UNDEFINED_OFFSET
 import org.jetbrains.kotlin.ir.builders.declarations.IrClassBuilder
 import org.jetbrains.kotlin.ir.builders.declarations.buildClass
 import org.jetbrains.kotlin.ir.declarations.impl.IrFactoryImpl
@@ -34,23 +35,47 @@ class IrClassValueClassKindTest {
     private val fullRepresentation: ValueClassRepresentation<IrSimpleType> =
         FullValueClassRepresentation(listOf(Name.identifier("value") to TestIrBuiltins.intType as IrSimpleType))
 
+    private val kindsOfRepresentations = listOf(inlineRepresentation to IrValueClassKind.INLINE, fullRepresentation to IrValueClassKind.FULL)
+
+    private val classFlags: List<Pair<String, IrClass.() -> Boolean>> = listOf(
+        "isExternal" to { isExternal },
+        "isCompanion" to { isCompanion },
+        "isInner" to { isInner },
+        "isData" to { isData },
+        "isExpect" to { isExpect },
+        "isFun" to { isFun },
+        "isError" to { isError },
+        "hasEnumEntries" to { hasEnumEntries },
+    )
+
+    private val source = SourceElement { SourceFile.NO_SOURCE_FILE }
+
     private fun buildClass(kind: IrValueClassKind = IrValueClassKind.NON_VALUE): IrClass =
         IrFactoryImpl.buildClass {
             name = Name.identifier("Test")
             valueClassKind = kind
         }
 
-    private fun createClass(isValue: Boolean): IrClass =
+    private fun createClass(isValue: Boolean, flags: Set<String> = emptySet()): IrClass =
         IrFactoryImpl.createClass(
-            startOffset = UNDEFINED_OFFSET,
-            endOffset = UNDEFINED_OFFSET,
+            startOffset = 1,
+            endOffset = 2,
             origin = IrDeclarationOrigin.DEFINED,
             name = Name.identifier("Test"),
             visibility = DescriptorVisibilities.PUBLIC,
             symbol = IrClassSymbolImpl(),
             kind = ClassKind.CLASS,
             modality = Modality.FINAL,
+            isExternal = "isExternal" in flags,
+            isCompanion = "isCompanion" in flags,
+            isInner = "isInner" in flags,
+            isData = "isData" in flags,
             isValue = isValue,
+            isExpect = "isExpect" in flags,
+            isFun = "isFun" in flags,
+            isError = "isError" in flags,
+            hasEnumEntries = "hasEnumEntries" in flags,
+            source = source,
         )
 
     @Test
@@ -88,7 +113,6 @@ class IrClassValueClassKindTest {
 
     @Test
     fun `setting matching kind keeps representation`() {
-        val kindsOfRepresentations = listOf(inlineRepresentation to IrValueClassKind.INLINE, fullRepresentation to IrValueClassKind.FULL)
         for ([representation, kind] in kindsOfRepresentations) {
             val klass = buildClass().apply { valueClassRepresentation = representation }
             klass.valueClassKind = kind
@@ -140,7 +164,6 @@ class IrClassValueClassKindTest {
 
     @Test
     fun `representation set after isValue defines kind`() {
-        val kindsOfRepresentations = listOf(inlineRepresentation to IrValueClassKind.INLINE, fullRepresentation to IrValueClassKind.FULL)
         for ([representation, kind] in kindsOfRepresentations) {
             val klass = buildClass().apply { isValue = true }
             klass.valueClassRepresentation = representation
@@ -193,6 +216,28 @@ class IrClassValueClassKindTest {
     }
 
     @Test
+    fun `createClass with isValue passes other arguments`() {
+        val klass = createClass(isValue = true)
+        assertEquals(1, klass.startOffset)
+        assertEquals(2, klass.endOffset)
+        assertSame(source, klass.source)
+        for ([flag, _] in classFlags) {
+            val klassWithFlag = createClass(isValue = true, flags = setOf(flag))
+            for ([name, getFlag] in classFlags) {
+                assertEquals(name == flag, klassWithFlag.getFlag(), "set $flag, checked $name")
+            }
+        }
+    }
+
+    @Test
+    fun `updateFrom of class builder copies kind`() {
+        for (kind in IrValueClassKind.entries) {
+            val builder = IrClassBuilder().apply { updateFrom(buildClass(kind)) }
+            assertEquals(kind, builder.valueClassKind)
+        }
+    }
+
+    @Test
     fun `isInlineClass and isFullValueClass follow kind of class without representation`() {
         for (kind in IrValueClassKind.entries) {
             val klass = buildClass(kind)
@@ -212,6 +257,16 @@ class IrClassValueClassKindTest {
             val copy = klass.deepCopyWithSymbols()
             assertEquals(kind, copy.valueClassKind)
             assertNull(copy.valueClassRepresentation)
+        }
+    }
+
+    @Test
+    fun `deep copy keeps kind and representation of value class`() {
+        for ([representation, kind] in kindsOfRepresentations) {
+            val klass = buildClass().apply { valueClassRepresentation = representation }
+            val copy = klass.deepCopyWithSymbols()
+            assertEquals(kind, copy.valueClassKind)
+            assertEquals(representation.underlyingPropertyNamesToTypes, copy.valueClassRepresentation?.underlyingPropertyNamesToTypes)
         }
     }
 }
