@@ -9,21 +9,18 @@ package kotlin.io
 
 import stdlib.wit.bindings.Streams
 import stdlib.wit.bindings.runtime.ComponentException
-import kotlin.wasm.unsafe.MemoryAllocator
-import kotlin.wasm.unsafe.withScopedMemoryAllocator
 
 private const val BUFFER_SIZE: Int = 32
 
 private const val CR: Byte = 0x0D.toByte()
 private const val LF: Byte = 0x0A.toByte()
 
-@OptIn(ExperimentalWasmInterop::class)
-private fun wasiPrintImpl(
-    allocator: MemoryAllocator,
-    data: ByteArray?,
+private fun printImpl(
+    message: String?,
     newLine: Boolean,
     useErrorStream: Boolean,
 ) {
+    val data = message?.encodeToByteArray()
     val dataSize: ULong = data?.size?.toULong() ?: 0u
     val bytesToWrite: ULong = dataSize + (if (newLine) 1u else 0u)
     if (bytesToWrite == 0uL)
@@ -77,17 +74,6 @@ private fun wasiPrintImpl(
     val ret = ostream.blockingFlush()
     if (ret.isFailure)
         throw WasiError(null, ret.exceptionOrNull()!!)
-}
-
-private fun printImpl(message: String?, useErrorStream: Boolean, newLine: Boolean) {
-    withScopedMemoryAllocator { allocator ->
-        wasiPrintImpl(
-            allocator = allocator,
-            data = message?.encodeToByteArray(),
-            newLine = newLine,
-            useErrorStream = useErrorStream,
-        )
-    }
 }
 
 internal actual fun printError(error: String?) {
