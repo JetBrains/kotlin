@@ -741,7 +741,11 @@ open class FirTypeResolveTransformer(
                     addedSomewhere = true
                 }
 
-                if (FIELD in allowedTargets && annotated.delegate == null) {
+                if (
+                    FIELD in allowedTargets &&
+                    annotated.delegate == null &&
+                    classDeclarationsStack.lastOrNull()?.classKind != ClassKind.ANNOTATION_CLASS
+                ) {
                     annotated.backingField?.addAnnotationWithoutUseSiteTarget(this)
                 }
                 if (PROPERTY_GETTER in allowedTargets) {

@@ -23,7 +23,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirOptInUsageBaseChecker
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirErrors
 import org.jetbrains.kotlin.fir.declarations.*
+import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.hasAnnotatableBackingField
+import org.jetbrains.kotlin.fir.declarations.utils.hasBackingField
 import org.jetbrains.kotlin.fir.declarations.utils.isLateInit
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.resolve.forEachExpandedType
@@ -102,9 +104,17 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkAnnotationTarget(declaration: FirAnnotationContainer, annotation: FirAnnotation): Boolean {
+        val useSiteTarget = annotation.useSiteTarget
+        if (
+            useSiteTarget == null &&
+            declaration is FirBackingField &&
+            declaration.hasMatchingAnnotationOnOtherAllUseSiteTarget(annotation, context.session)
+        ) {
+            return false
+        }
+
         val actualTargets = getActualTargetList(declaration)
         val applicableTargets = annotation.getAllowedAnnotationTargets(context.session)
-        val useSiteTarget = annotation.useSiteTarget
         var incorrectTarget = false
 
         fun check(targets: List<KotlinTarget>) = targets.any {
@@ -158,6 +168,33 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
             incorrectTarget = true
         }
         return incorrectTarget
+    }
+
+    private fun FirBackingField.hasMatchingAnnotationOnOtherAllUseSiteTarget(
+        annotation: FirAnnotation,
+        session: FirSession,
+    ): Boolean {
+        val property = propertyIfBackingField as? FirProperty ?: return false
+        if (property.hasBackingField) return false
+
+        val annotationFqName = annotation.fqName(session) ?: return false
+        val annotationSource = annotation.source ?: return false
+
+        fun FirAnnotation.matchesAnnotation(): Boolean {
+            val otherSource = source ?: return false
+            return fqName(session) == annotationFqName &&
+                otherSource.startOffset == annotationSource.startOffset &&
+                otherSource.endOffset == annotationSource.endOffset
+        }
+
+        fun List<FirAnnotation>.containsMatchingAnnotation(): Boolean = any { it.matchesAnnotation() }
+
+        return property.getter?.annotations.orEmpty().containsMatchingAnnotation() ||
+            property.setter?.valueParameters?.firstOrNull()?.annotations.orEmpty().containsMatchingAnnotation() ||
+            property.correspondingValueParameterFromPrimaryConstructor
+                ?.resolvedAnnotationsWithArguments
+                .orEmpty()
+                .any { it.useSiteTarget == ALL && it.matchesAnnotation() }
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
