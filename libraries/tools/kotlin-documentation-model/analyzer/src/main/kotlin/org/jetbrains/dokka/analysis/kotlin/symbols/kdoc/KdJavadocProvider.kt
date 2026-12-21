@@ -23,8 +23,10 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.javadoc.PsiDocTag
 import com.intellij.psi.javadoc.PsiDocToken
 import com.intellij.psi.javadoc.PsiInlineDocTag
+import com.intellij.psi.javadoc.PsiMarkdownCodeBlock
 import com.intellij.psi.javadoc.PsiMarkdownReferenceLink
 import com.intellij.psi.javadoc.PsiSnippetDocTag
+import org.jetbrains.kotlin.psi.psiUtil.allChildren
 import org.jetbrains.dokka.analysis.java.parsers.doctag.clearSnippetMarkupSpec
 import org.jetbrains.dokka.analysis.java.parsers.doctag.readSnippetBodyLines
 import org.jetbrains.dokka.analysis.java.util.from
@@ -293,7 +295,8 @@ private fun List<PsiElement>.toKdDocumentationContent(
         }
     }
 
-    forEach { element ->
+    // the tokens of a fenced code block are processed like the rest of the comment
+    flatMap { if (it is PsiMarkdownCodeBlock && !it.isInline) it.allChildren.toList() else listOf(it) }.forEach { element ->
         when {
             element is PsiMarkdownReferenceLink -> {
                 flushText(trimEnd = false)
@@ -312,6 +315,12 @@ private fun List<PsiElement>.toKdDocumentationContent(
                 nodes += element.toKdDocumentationElement(isMarkdownComment)
                 contentStarted = true
                 afterPrefix = false
+            }
+            // spaces within a line of a fenced code block are code
+            element.text.isBlank() && !element.text.contains("\n") && element.parent is PsiMarkdownCodeBlock -> {
+                text.append(if (afterPrefix) element.text.withoutMarkdownLinePrefixSpacing() else element.text)
+                afterPrefix = false
+                contentStarted = true
             }
             element.text.isBlank() ||
                     element is PsiDocToken && element.tokenType == JavaDocTokenType.DOC_COMMENT_LEADING_ASTERISKS -> {
