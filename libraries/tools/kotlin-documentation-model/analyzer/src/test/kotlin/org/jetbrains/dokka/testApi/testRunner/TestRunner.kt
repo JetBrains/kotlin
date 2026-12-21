@@ -87,7 +87,6 @@ public abstract class AbstractTest<M : TestMethods, T : TestBuilder<M>, D : Dokk
                 sourceSets = configuration.sourceSets.map { sourceSet ->
                     sourceSet.copy(
                         sourceRoots = sourceSet.sourceRoots.map { file -> tempDir.resolve(file) }.toSet(),
-                        suppressedFiles = sourceSet.suppressedFiles.map { file -> tempDir.resolve(file) }.toSet(),
                         includes = sourceSet.includes.map { file -> tempDir.resolve(file) }.toSet()
                     )
                 }
