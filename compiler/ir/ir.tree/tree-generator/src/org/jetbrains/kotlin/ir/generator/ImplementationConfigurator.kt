@@ -116,7 +116,12 @@ object ImplementationConfigurator : AbstractIrTreeImplementationConfigurator() {
                 value = "IrValueClassKind.NON_VALUE"
                 customSetter = """
                     field = value
-                    if (value == IrValueClassKind.NON_VALUE) {
+                    val representationMatches = when (value) {
+                        IrValueClassKind.NON_VALUE -> valueClassRepresentation == null
+                        IrValueClassKind.INLINE -> valueClassRepresentation is InlineClassRepresentation
+                        IrValueClassKind.FULL -> valueClassRepresentation is FullValueClassRepresentation
+                    }
+                    if (!representationMatches) {
                         valueClassRepresentation = null
                     }
                 """.trimIndent()

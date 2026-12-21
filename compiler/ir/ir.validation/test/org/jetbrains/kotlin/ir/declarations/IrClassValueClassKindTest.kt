@@ -87,23 +87,36 @@ class IrClassValueClassKindTest {
     }
 
     @Test
-    fun `setting kind of value class keeps representation`() {
-        val klass = buildClass().apply { valueClassRepresentation = inlineRepresentation }
-        for (kind in listOf(IrValueClassKind.FULL, IrValueClassKind.INLINE)) {
+    fun `setting matching kind keeps representation`() {
+        val kindsOfRepresentations = listOf(inlineRepresentation to IrValueClassKind.INLINE, fullRepresentation to IrValueClassKind.FULL)
+        for ([representation, kind] in kindsOfRepresentations) {
+            val klass = buildClass().apply { valueClassRepresentation = representation }
             klass.valueClassKind = kind
             assertEquals(kind, klass.valueClassKind)
-            assertSame(inlineRepresentation, klass.valueClassRepresentation)
+            assertSame(representation, klass.valueClassRepresentation)
         }
     }
 
     @Test
-    fun `setting regular kind removes representation`() {
+    fun `setting kind that does not match representation removes it`() {
         for (representation in listOf(inlineRepresentation, fullRepresentation)) {
-            val klass = buildClass().apply { valueClassRepresentation = representation }
-            klass.valueClassKind = IrValueClassKind.NON_VALUE
-            assertEquals(IrValueClassKind.NON_VALUE, klass.valueClassKind)
-            assertNull(klass.valueClassRepresentation)
+            for (kind in IrValueClassKind.entries) {
+                val klass = buildClass().apply { valueClassRepresentation = representation }
+                if (klass.valueClassKind == kind) continue
+                klass.valueClassKind = kind
+                assertEquals(kind, klass.valueClassKind)
+                assertNull(klass.valueClassRepresentation, "kind=$kind")
+            }
         }
+    }
+
+    @Test
+    fun `kind set back to inline after regular has no representation`() {
+        val klass = buildClass().apply { valueClassRepresentation = inlineRepresentation }
+        klass.valueClassKind = IrValueClassKind.NON_VALUE
+        klass.valueClassKind = IrValueClassKind.INLINE
+        assertEquals(IrValueClassKind.INLINE, klass.valueClassKind)
+        assertNull(klass.valueClassRepresentation)
     }
 
     @Test

@@ -300,7 +300,7 @@ object IrTree : AbstractTreeBuilder() {
 
             A value class must have the matching [valueClassRepresentation]; only an `expect` value class may have none.
 
-            In a class created by [IrFactory], setting the kind to [IrValueClassKind.NON_VALUE] also removes the representation.
+            In a class created by [IrFactory], setting a kind that doesn't match the representation also removes the representation.
             """.trimIndent()
         }
         +field("isExpect", boolean)
