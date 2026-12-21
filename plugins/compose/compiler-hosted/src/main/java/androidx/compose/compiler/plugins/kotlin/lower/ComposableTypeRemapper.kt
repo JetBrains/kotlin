@@ -344,10 +344,6 @@ class ComposableTypeRemapper(
 ) : TypeRemapper {
     private val composableAnnotationSymbol = context.finderForBuiltins().findClass(ComposeClassIds.Composable)!!
 
-    override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) {}
-
-    override fun leaveScope() {}
-
     private fun IrType.isFunction(): Boolean {
         val cls = classOrNull ?: return false
         val name = cls.owner.name.asString()
@@ -512,9 +508,6 @@ class ComposableAnnotationRemover : ModuleLoweringPass {
 
 
     private object Remapper : TypeRemapper {
-        override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) {}
-        override fun leaveScope() {}
-
         override fun remapType(type: IrType): IrType {
             if (type !is IrSimpleType) return type
             if (!type.containsComposableAnnotation()) return type

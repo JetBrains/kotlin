@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.ir.util
 
-import org.jetbrains.kotlin.ir.declarations.IrTypeParametersContainer
 import org.jetbrains.kotlin.ir.types.IrStarProjection
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.IrTypeArgument
@@ -14,15 +13,10 @@ import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 interface TypeRemapper {
-    fun enterScope(irTypeParametersContainer: IrTypeParametersContainer)
     fun remapType(type: IrType): IrType
-    fun leaveScope()
 }
 
 abstract class AbstractTypeRemapper() : TypeRemapper {
-    override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) {}
-    override fun leaveScope() {}
-
     // In all functions below, `null` means that the value has not changed after remapping and can be reused at the call site.
     protected abstract fun remapTypeOrNull(type: IrType): IrType?
 
@@ -47,11 +41,4 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
         return remapTypeOrNull(type) ?: type
     }
 
-}
-
-inline fun <T> TypeRemapper.withinScope(irTypeParametersContainer: IrTypeParametersContainer, fn: () -> T): T {
-    enterScope(irTypeParametersContainer)
-    val result = fn()
-    leaveScope()
-    return result
 }

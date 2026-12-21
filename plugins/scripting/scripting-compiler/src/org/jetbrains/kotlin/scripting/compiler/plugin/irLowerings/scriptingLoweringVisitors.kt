@@ -193,35 +193,33 @@ internal abstract class ScriptLikeToClassTransformer(
     private fun <T : IrFunction> T.transformFunctionChildren(data: ScriptLikeToClassTransformerContext): T =
         apply {
             transformAnnotations(data)
-            typeRemapper.withinScope(this) {
-                val newDispatchReceiverParameter = dispatchReceiverParameter?.transform(data) ?: run {
-                    if (this is IrSimpleFunction && this.isCurrentScriptTopLevelDeclaration(data)) {
-                        createThisReceiverParameter(context, IrDeclarationOrigin.SCRIPT_THIS_RECEIVER, targetClassReceiver.type)
-                    } else null
-                }
-                val isInScriptConstructor =
-                    this@transformFunctionChildren is IrConstructor && (parent == irScriptLike || parent == irTargetClass)
-                val dataForChildren =
-                    when {
-                        newDispatchReceiverParameter == null -> data
-
-                        newDispatchReceiverParameter.type == targetClassReceiver.type ->
-                            ScriptLikeToClassTransformerContext(newDispatchReceiverParameter.symbol, null, null, isInScriptConstructor)
-
-                        newDispatchReceiverParameter.type == data.valueParameterForFieldReceiver?.owner?.type ->
-                            ScriptLikeToClassTransformerContext(
-                                null,
-                                data.fieldForScriptThis,
-                                newDispatchReceiverParameter.symbol,
-                                isInScriptConstructor
-                            )
-
-                        else -> data
-                    }
-                parameters = listOfNotNull(newDispatchReceiverParameter) + nonDispatchParameters.transform(dataForChildren)
-                returnType = returnType.remapType()
-                body = body?.transform(dataForChildren)
+            val newDispatchReceiverParameter = dispatchReceiverParameter?.transform(data) ?: run {
+                if (this is IrSimpleFunction && this.isCurrentScriptTopLevelDeclaration(data)) {
+                    createThisReceiverParameter(context, IrDeclarationOrigin.SCRIPT_THIS_RECEIVER, targetClassReceiver.type)
+                } else null
             }
+            val isInScriptConstructor =
+                this@transformFunctionChildren is IrConstructor && (parent == irScriptLike || parent == irTargetClass)
+            val dataForChildren =
+                when {
+                    newDispatchReceiverParameter == null -> data
+
+                    newDispatchReceiverParameter.type == targetClassReceiver.type ->
+                        ScriptLikeToClassTransformerContext(newDispatchReceiverParameter.symbol, null, null, isInScriptConstructor)
+
+                    newDispatchReceiverParameter.type == data.valueParameterForFieldReceiver?.owner?.type ->
+                        ScriptLikeToClassTransformerContext(
+                            null,
+                            data.fieldForScriptThis,
+                            newDispatchReceiverParameter.symbol,
+                            isInScriptConstructor
+                        )
+
+                    else -> data
+                }
+            parameters = listOfNotNull(newDispatchReceiverParameter) + nonDispatchParameters.transform(dataForChildren)
+            returnType = returnType.remapType()
+            body = body?.transform(dataForChildren)
         }
 
     private fun IrTypeParameter.remapSuperTypes(): IrTypeParameter = apply {
