@@ -4,7 +4,7 @@ constructor() [sample/Test/Test/#/PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "System.out.println(\"Hello World!\");\nSystem.out.println(\"link\");\nList<String> items = new ArrayList<>();\nitems.stream()\n.filter(s -> !s.isEmpty())\n.map(String::toUpperCase)\n.forEach(System.out::println);\nprocessItems(items);"
+    "text": "System.out.println(\"Hello World!\");\nSystem.out.println(\"link\");\nList<String> items = new ArrayList<>();\nitems.stream()\n    .filter(s -> !s.isEmpty())\n    .map(String::toUpperCase)\n    .forEach(System.out::println);\nprocessItems(items);"
   }
 ]
 
@@ -21,6 +21,6 @@ class Test [sample/Test///PointingToDeclaration/].documentation:
   {
     "kind": "sample",
     "language": "",
-    "text": "System.out.println(\"Hello World!\");\nSystem.out.println(\"link\");\nList<String> items = new ArrayList<>();\nitems.stream()\n.filter(s -> !s.isEmpty())\n.map(String::toUpperCase)\n.forEach(System.out::println);\nprocessItems(items);"
+    "text": "System.out.println(\"Hello World!\");\nSystem.out.println(\"link\");\nList<String> items = new ArrayList<>();\nitems.stream()\n    .filter(s -> !s.isEmpty())\n    .map(String::toUpperCase)\n    .forEach(System.out::println);\nprocessItems(items);"
   }
 ]
