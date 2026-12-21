@@ -11,7 +11,7 @@ data class BuildMetrics<B : BuildTimeMetric, P : BuildPerformanceMetric>(
     val buildTimes: BuildTimes<B> = BuildTimes(),
     val buildPerformanceMetrics: BuildPerformanceMetrics<P> = BuildPerformanceMetrics(),
     val buildAttributes: BuildAttributes = BuildAttributes(),
-    val gcMetrics: GcMetrics = GcMetrics()
+    val gcMetrics: GcMetrics = GcMetrics(),
 ) : Serializable {
     fun addAll(other: BuildMetrics<B, P>) {
         buildTimes.addAll(other.buildTimes)
@@ -20,17 +20,17 @@ data class BuildMetrics<B : BuildTimeMetric, P : BuildPerformanceMetric>(
         gcMetrics.addAll(other.gcMetrics)
     }
 
-    /**
-     * Same as [addAll], but build time measurements are summed up per metric and lose their start time.
-     */
-    fun aggregate(other: BuildMetrics<B, P>) {
-        buildTimes.addAll(other.buildTimes)
-        buildPerformanceMetrics.addAll(other.buildPerformanceMetrics)
-        buildAttributes.addAll(other.buildAttributes)
-        gcMetrics.addAll(other.gcMetrics)
-    }
-
     companion object {
         const val serialVersionUID = 0L
+
+        fun <B : BuildTimeMetric, P : BuildPerformanceMetric> aggregateBuildMetrics(metrics: Iterable<BuildMetrics<B, P>>): BuildMetrics<B, P> {
+            val result = BuildMetrics<B, P>(buildTimes = BuildTimes.aggregate(metrics.map { it.buildTimes }))
+            for (other in metrics) {
+                result.buildPerformanceMetrics.addAll(other.buildPerformanceMetrics)
+                result.buildAttributes.addAll(other.buildAttributes)
+                result.gcMetrics.addAll(other.gcMetrics)
+            }
+            return result
+        }
     }
 }

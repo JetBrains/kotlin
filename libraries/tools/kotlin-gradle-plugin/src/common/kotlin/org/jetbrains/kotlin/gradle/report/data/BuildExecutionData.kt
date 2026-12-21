@@ -5,9 +5,8 @@
 
 package org.jetbrains.kotlin.gradle.report.data
 
-import org.jetbrains.kotlin.build.report.metrics.BuildMetrics
+import org.jetbrains.kotlin.build.report.metrics.BuildMetrics.Companion.aggregateBuildMetrics
 import org.jetbrains.kotlin.build.report.metrics.BuildPerformanceMetric
-import org.jetbrains.kotlin.build.report.metrics.BuildTimeMetric
 import org.jetbrains.kotlin.build.report.statistics.BuildStartParameters
 
 data class BuildExecutionData(
@@ -16,7 +15,5 @@ data class BuildExecutionData(
     val failureMessages: List<String?>,
     val buildOperationRecord: Collection<BuildOperationRecord>,
 ) {
-    val aggregatedMetrics = BuildMetrics<BuildTimeMetric, BuildPerformanceMetric>().also { acc -> buildOperationRecord.forEach { acc.addAll(it.buildMetrics) }
-    }
-
+    val aggregatedMetrics = aggregateBuildMetrics(buildOperationRecord.map { it.buildMetrics })
 }

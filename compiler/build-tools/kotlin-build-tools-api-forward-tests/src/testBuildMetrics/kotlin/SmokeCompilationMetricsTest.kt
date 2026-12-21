@@ -171,6 +171,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
             "Number of times classpath snapshot is shrunk and saved after compilation -> Size of shrunk classpath snapshot",
             "Number of times classpath snapshot is shrunk and saved after compilation",
             "Calculate output size",
+            "Start time of \"Calculate output size\"",
             "Run compilation -> Generate compiler reference index",
             "Start time of \"Run compilation -> Generate compiler reference index\"",
             "Run compilation -> Shrink and save current classpath snapshot after compilation -> Save shrunk current classpath snapshot",
@@ -203,6 +204,7 @@ class SmokeCompilationMetricsTest : BaseCompilationTest() {
 
         private val incrementalCompilationMetricNames = incrementalCompilationBaseMetricNames + setOf(
             "Run compilation -> Calculate initial dirty sources set",
+            "Start time of \"Run compilation -> Calculate initial dirty sources set\"",
             "Number of times classpath changes are computed",
             "Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts",
             "Start time of \"Run compilation -> Calculate initial dirty sources set -> Analyze Android layouts\"",
