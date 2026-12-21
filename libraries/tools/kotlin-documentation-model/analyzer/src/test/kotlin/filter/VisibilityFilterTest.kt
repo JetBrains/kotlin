@@ -26,7 +26,7 @@ class VisibilityFilterTest : BaseAbstractTest() {
             | fun publicFun() { }
             | private fun privateFun() { } 
             """.trimIndent(),
-            visibilities = DokkaDefaults.documentedVisibilities
+            visibilities = setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED)
         ) { module ->
             val pckg = module.first().packages.first()
             pckg.properties.also {
