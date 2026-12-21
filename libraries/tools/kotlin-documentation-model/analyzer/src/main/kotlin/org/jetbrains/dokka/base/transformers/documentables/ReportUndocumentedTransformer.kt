@@ -65,7 +65,7 @@ internal class ReportUndocumentedTransformer : DocumentableTransformer {
         if (isUndocumented(documentable, sourceSet)) {
             val documentableDescription = with(documentable) {
                 buildString {
-                    append(declarationId)
+                    append((documentable as? DeclarationDocumentable)?.declarationId ?: documentable.name)
                     append("/")
 
                     val sourceSetName = sourceSet.displayName
@@ -121,7 +121,8 @@ internal class ReportUndocumentedTransformer : DocumentableTransformer {
         dokkaSourceSet: DokkaSourceSet,
         documentable: Documentable
     ): DokkaConfiguration.PackageOptions? {
-        val packageName = declarationIdToPackageName(documentable.declarationId).ifEmpty { null } ?: return null
+        val declarationId = (documentable as? DeclarationDocumentable)?.declarationId ?: return null
+        val packageName = declarationIdToPackageName(declarationId).ifEmpty { null } ?: return null
         return dokkaSourceSet.perPackageOptions
             .filter { packageOptions -> Regex(packageOptions.matchingRegex).matches(packageName) }
             .maxByOrNull { packageOptions -> packageOptions.matchingRegex.length }

@@ -20,8 +20,7 @@ class DocumentableTest {
         val function0Id = KdElementId("model/TestClass#function0#0")
         val function1Id = KdElementId("model/TestClass#function1#0")
 
-        fun parameter(ownerId: KdElementId, index: Int, name: String) = DParameter(
-            declarationId = KdElementId("${ownerId.value}#param[$index]"),
+        fun parameter(name: String) = DParameter(
             name = name,
             documentation = emptyMap(),
             expectPresentInSet = null,
@@ -65,8 +64,8 @@ class DocumentableTest {
                     isConstructor = false,
                     isExpectActual = false,
                     parameters = listOf(
-                        parameter(function0Id, 0, "f0p0"),
-                        parameter(function0Id, 1, "f0p1")
+                        parameter("f0p0"),
+                        parameter("f0p1")
                     )
                 ),
                 DFunction(
@@ -85,8 +84,8 @@ class DocumentableTest {
                     isConstructor = false,
                     isExpectActual = false,
                     parameters = listOf(
-                        parameter(function1Id, 0, "f1p0"),
-                        parameter(function1Id, 1, "f1p1")
+                        parameter("f1p0"),
+                        parameter("f1p1")
                     )
                 )
             )

@@ -7,6 +7,7 @@ package org.jetbrains.dokka.transformers.documentation
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.DokkaConfiguration.PackageOptions
 import org.jetbrains.dokka.model.DModule
+import org.jetbrains.dokka.model.DeclarationDocumentable
 import org.jetbrains.dokka.model.Documentable
 import org.jetbrains.dokka.model.DocumentableSource
 import org.jetbrains.dokka.model.WithSources
@@ -30,7 +31,8 @@ internal fun PreMergeDocumentableTransformer.sourceSet(documentable: Documentabl
  * @return The [PackageOptions] associated with this documentable, or null
  */
 internal fun PreMergeDocumentableTransformer.perPackageOptions(documentable: Documentable): PackageOptions? {
-    val packageName = declarationIdToPackageName(documentable.declarationId).ifEmpty { null } ?: return null
+    val declarationId = (documentable as? DeclarationDocumentable)?.declarationId ?: return null
+    val packageName = declarationIdToPackageName(declarationId).ifEmpty { null } ?: return null
     return sourceSet(documentable).perPackageOptions
         .sortedByDescending { packageOptions -> packageOptions.matchingRegex.length }
         .firstOrNull { packageOptions -> Regex(packageOptions.matchingRegex).matches(packageName) }

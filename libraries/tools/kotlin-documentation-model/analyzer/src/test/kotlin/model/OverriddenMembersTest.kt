@@ -177,7 +177,7 @@ internal class OverriddenMembersTest : BaseAbstractTest() {
         }
     }
 
-    private fun DClasslike.member(name: String): Documentable =
+    private fun DClasslike.member(name: String): DeclarationDocumentable =
         (functions + properties).single { it.name == name }
 
     private fun Documentable.overridens(sourceSetName: String): List<KdElementId> {

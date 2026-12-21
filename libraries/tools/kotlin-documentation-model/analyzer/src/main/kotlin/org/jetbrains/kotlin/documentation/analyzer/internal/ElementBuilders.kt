@@ -64,7 +64,7 @@ private fun KdDocumentationNode.plainText(): String = when (this) {
 }
 
 private fun <C : DokkaAnnotationTarget> PropertyContainer<C>.deprecatedIn(
-    documentable: Documentable,
+    documentable: DeclarationDocumentable,
     sourceSet: DokkaSourceSet,
 ): KdDeprecated? {
     val kotlin = annotationIn(KdElementId("kotlin/Deprecated"), sourceSet)

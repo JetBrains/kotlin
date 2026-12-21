@@ -221,7 +221,7 @@ internal class DokkaSymbolVisitor(
         val ancestryInfo = with(typeTranslator) { buildAncestryInformationFrom(typeAliasSymbol.expandedType, Location(typeAliasSymbol)) }
 
         val generics =
-            typeAliasSymbol.typeParameters.mapIndexed { index, symbol -> visitVariantTypeParameter(index, symbol, declarationId) }
+            typeAliasSymbol.typeParameters.map { symbol -> visitVariantTypeParameter(symbol, declarationId) }
 
         return DTypeAlias(
             declarationId = declarationId,
@@ -265,12 +265,8 @@ internal class DokkaSymbolVisitor(
             ?.let { visitClassSymbol(it) } as? DObject
         val classlikes = if (companionObject == null) classlikesWithoutCompanion else classlikesWithoutCompanion + companionObject
 
-        val generics = namedClassSymbol.typeParameters.mapIndexed { index, symbol ->
-            visitVariantTypeParameter(
-                index,
-                symbol,
-                declarationId
-            )
+        val generics = namedClassSymbol.typeParameters.map { symbol ->
+            visitVariantTypeParameter(symbol, declarationId)
         }
 
         val ancestryInfo =
@@ -566,12 +562,8 @@ internal class DokkaSymbolVisitor(
                 is KaSyntheticJavaPropertySymbol -> false to false
             }
             val generics =
-                propertySymbol.typeParameters.mapIndexed { index, symbol ->
-                    visitVariantTypeParameter(
-                        index,
-                        symbol,
-                        declarationId
-                    )
+                propertySymbol.typeParameters.map { symbol ->
+                    visitVariantTypeParameter(symbol, declarationId)
                 }
 
             // java inheriting kotlin with @JvmField
@@ -583,13 +575,10 @@ internal class DokkaSymbolVisitor(
                 declarationId = declarationId,
                 name = propertySymbol.name.asString(),
                 receiver = propertySymbol.receiverParameter?.let {
-                    visitReceiverParameter(
-                        it,
-                        declarationId
-                    )
+                    visitReceiverParameter(it)
                 },
                 contextParameters = propertySymbol.contextParameters
-                    .mapIndexed { index, symbol -> visitContextParameter(index, symbol, declarationId) },
+                    .map { visitContextParameter(it) },
                 sources = getSource(propertySymbol),
                 getter = propertySymbol.getter
                     ?.takeIf { !isJvmField }
@@ -636,10 +625,7 @@ internal class DokkaSymbolVisitor(
                 declarationId = declarationId,
                 name = javaFieldSymbol.name.asString(),
                 receiver = javaFieldSymbol.receiverParameter?.let {
-                    visitReceiverParameter(
-                        it,
-                        declarationId
-                    )
+                    visitReceiverParameter(it)
                 },
                 sources = getSource(javaFieldSymbol),
                 getter = null,
@@ -689,12 +675,8 @@ internal class DokkaSymbolVisitor(
             propertyInheritedFrom
         }
 
-        val generics = propertyAccessorSymbol.typeParameters.mapIndexed { index, symbol ->
-            visitVariantTypeParameter(
-                index,
-                symbol,
-                declarationId
-            )
+        val generics = propertyAccessorSymbol.typeParameters.map { symbol ->
+            visitVariantTypeParameter(symbol, declarationId)
         }
 
         return DFunction(
@@ -702,13 +684,10 @@ internal class DokkaSymbolVisitor(
             name = name,
             isConstructor = false,
             parameters = propertyAccessorSymbol.valueParameters
-                .mapIndexed { index, symbol -> visitValueParameter(index, symbol, declarationId) },
+                .mapIndexed { index, symbol -> visitValueParameter(index, symbol) },
             contextParameters = emptyList(),
             receiver = propertyAccessorSymbol.receiverParameter?.let {
-                visitReceiverParameter(
-                    it,
-                    declarationId
-                )
+                visitReceiverParameter(it)
             },
             expectPresentInSet = null,
             sources = getSource(propertyAccessorSymbol),
@@ -738,12 +717,8 @@ internal class DokkaSymbolVisitor(
         // The type parameters of a constructor include those of its class; keep only its own ones (Java generic constructors).
         val generics = constructorSymbol.typeParameters.filter {
             it.containingSymbol == constructorSymbol
-        }.mapIndexed { index, symbol ->
-            visitVariantTypeParameter(
-                index,
-                symbol,
-                declarationId
-            )
+        }.map { symbol ->
+            visitVariantTypeParameter(symbol, declarationId)
         }
 
         val documentation = kdDocumentationFrom(constructorSymbol)
@@ -753,13 +728,10 @@ internal class DokkaSymbolVisitor(
             name = name,
             isConstructor = true,
             receiver = constructorSymbol.receiverParameter?.let {
-                visitReceiverParameter(
-                    it,
-                    declarationId
-                )
+                visitReceiverParameter(it)
             },
             parameters = constructorSymbol.valueParameters
-                .mapIndexed { index, symbol -> visitValueParameter(index, symbol, declarationId) },
+                .mapIndexed { index, symbol -> visitValueParameter(index, symbol) },
             expectPresentInSet = sourceSet.takeIf { isExpect },
             sources = getSource(constructorSymbol),
             visibility = constructorSymbol.kdVisibility().toSourceSetDependent(),
@@ -785,12 +757,8 @@ internal class DokkaSymbolVisitor(
             val isExpect = functionSymbol.isExpect
             val isActual = functionSymbol.isActual
             val generics =
-                functionSymbol.typeParameters.mapIndexed { index, symbol ->
-                    visitVariantTypeParameter(
-                        index,
-                        symbol,
-                        declarationId
-                    )
+                functionSymbol.typeParameters.map { symbol ->
+                    visitVariantTypeParameter(symbol, declarationId)
                 }
 
             return DFunction(
@@ -798,15 +766,12 @@ internal class DokkaSymbolVisitor(
                 name = functionSymbol.name.asString(),
                 isConstructor = false,
                 receiver = functionSymbol.receiverParameter?.let {
-                    visitReceiverParameter(
-                        it,
-                        declarationId
-                    )
+                    visitReceiverParameter(it)
                 },
                 parameters = functionSymbol.valueParameters
-                    .mapIndexed { index, symbol -> visitValueParameter(index, symbol, declarationId) },
+                    .mapIndexed { index, symbol -> visitValueParameter(index, symbol) },
                 contextParameters = functionSymbol.contextParameters
-                    .mapIndexed { index, symbol -> visitContextParameter(index, symbol, declarationId) },
+                    .map { visitContextParameter(it) },
                 expectPresentInSet = sourceSet.takeIf { isExpect },
                 sources = getSource(functionSymbol),
                 visibility = functionSymbol.kdVisibility().toSourceSetDependent(),
@@ -843,9 +808,8 @@ internal class DokkaSymbolVisitor(
 
     context(_: KaSession)
     private fun visitValueParameter(
-        index: Int, valueParameterSymbol: KaValueParameterSymbol, ownerDeclarationId: KdElementId,
+        index: Int, valueParameterSymbol: KaValueParameterSymbol,
     ) = DParameter(
-        declarationId = valueParameterDeclarationId(ownerDeclarationId, index),
         name = valueParameterSymbol.name.asString(),
         type = toBoundFrom(valueParameterSymbol.returnType, valueParameterSymbol),
         expectPresentInSet = null,
@@ -860,10 +824,9 @@ internal class DokkaSymbolVisitor(
 
     context(_: KaSession)
     private fun visitContextParameter(
-        index: Int, contextParameterSymbol: KaContextParameterSymbol, ownerDeclarationId: KdElementId,
+        contextParameterSymbol: KaContextParameterSymbol,
     ): DParameter {
         return DParameter(
-            declarationId = contextParameterDeclarationId(ownerDeclarationId, index),
             name = if (contextParameterSymbol.name == UNDERSCORE_FOR_UNUSED_VAR) "_" else contextParameterSymbol.name.asString(),
             type = toBoundFrom(contextParameterSymbol.returnType, contextParameterSymbol),
             expectPresentInSet = null,
@@ -877,9 +840,8 @@ internal class DokkaSymbolVisitor(
 
     context(_: KaSession)
     private fun visitReceiverParameter(
-        receiverParameterSymbol: KaReceiverParameterSymbol, ownerDeclarationId: KdElementId,
+        receiverParameterSymbol: KaReceiverParameterSymbol,
     ) = DParameter(
-        declarationId = receiverDeclarationId(ownerDeclarationId),
         name = null,
         type = toBoundFrom(receiverParameterSymbol.returnType, receiverParameterSymbol),
         expectPresentInSet = null,
@@ -933,14 +895,12 @@ internal class DokkaSymbolVisitor(
 
     context(_: KaSession)
     private fun visitVariantTypeParameter(
-        index: Int,
         typeParameterSymbol: KaTypeParameterSymbol,
         ownerDeclarationId: KdElementId,
     ): DTypeParameter {
         val upperBoundsOrNullableAny =
             typeParameterSymbol.upperBounds.takeIf { it.isNotEmpty() } ?: listOf(builtinTypes.nullableAny)
         return DTypeParameter(
-            declarationId = typeParameterDeclarationId(ownerDeclarationId, index),
             variantTypeParameter = TypeParameter(
                 containerDeclarationId = ownerDeclarationId,
                 name = typeParameterSymbol.name.asString(),

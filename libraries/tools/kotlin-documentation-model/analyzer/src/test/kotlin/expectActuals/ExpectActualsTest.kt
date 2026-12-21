@@ -471,7 +471,6 @@ class ExpectActualsTest : BaseAbstractTest() {
                 with(first.contextParameters.single()) {
                     assertEquals(KdElementId("kotlin/Int"), (type as? GenericTypeConstructor)?.declarationId)
                     assertEquals("_", name)
-                    assertEquals(KdElementId("#f#6XPAIttkKyo#context-param[0]"), declarationId)
                     assertEquals(
                         setOf("common", "jvm", "native"), this.sourceSets.map { it.sourceSetID.sourceSetName }.toSet()
                     )
@@ -485,7 +484,6 @@ class ExpectActualsTest : BaseAbstractTest() {
                 with(second.contextParameters.single()) {
                     assertEquals(KdElementId("kotlin/String"), (type as? GenericTypeConstructor)?.declarationId)
                     assertEquals("_", name)
-                    assertEquals(KdElementId("#f#qQ-JzBAzlEo#context-param[0]"), declarationId)
                     assertEquals(
                         setOf("common", "jvm", "native"), this.sourceSets.map { it.sourceSetID.sourceSetName }.toSet()
                     )
@@ -520,7 +518,6 @@ class ExpectActualsTest : BaseAbstractTest() {
                 assertEquals("i", property.name)
                 with(property.contextParameters.single()) {
                     assertEquals(KdElementId("kotlin/String"), (type as? GenericTypeConstructor)?.declarationId)
-                    assertEquals(KdElementId("#i#JXVEV-IR234#context-param[0]"), declarationId)
                     assertEquals("_", name)
                     assertEquals(
                         setOf("common", "jvm", "native"), this.sourceSets.map { it.sourceSetID.sourceSetName }.toSet()

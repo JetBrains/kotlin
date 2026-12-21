@@ -461,8 +461,6 @@ class FunctionTest : AbstractModelTest("/src/main/kotlin/function/Test.kt", "fun
                     contextParameters counts 2
                     contextParameters[0].name equals "s"
                     contextParameters[1].name equals "_"
-                    contextParameters[0].declarationId equals KdElementId("sample#f#5u-0EaKA0Wo#context-param[0]")
-                    contextParameters[1].declarationId equals KdElementId("sample#f#5u-0EaKA0Wo#context-param[1]")
                     with(contextParameters[0].type.assertNotNull("type")) {
                         name equals "String"
                     }

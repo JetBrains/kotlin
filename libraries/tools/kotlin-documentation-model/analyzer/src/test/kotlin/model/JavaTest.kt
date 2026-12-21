@@ -290,8 +290,6 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "Foo").cast<DClass>()) {
                     generics counts 1
-                    // A type parameter is not a declaration: its ID hangs off the owning class's ID
-                    generics[0].declarationId equals KdElementId("java/Foo#type-param[0]")
                     // the type parameter `E` is declared by the `foo` method
                     (functions[0].type.lowerBoundIfFlexible as TypeParameter).containerDeclarationId equals KdElementId("java/Foo#foo#S5nlR9CKfqE")
                 }
@@ -325,7 +323,6 @@ class JavaTest : BaseAbstractTest() {
             documentablesTransformationStage = { module ->
                 with((module / "java" / "DocumentClassFactory").cast<DInterface>()) {
                     generics counts 1
-                    generics[0].declarationId equals KdElementId("java/DocumentClassFactory#type-param[0]")
                 }
                 with((module / "java" / "DocumentClassFactoryRegistry").cast<DClass>()) {
                     functions.forEach {

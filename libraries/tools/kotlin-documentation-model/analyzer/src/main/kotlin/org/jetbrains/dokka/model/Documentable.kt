@@ -18,17 +18,24 @@ internal interface AnnotationTarget
 internal abstract class Documentable : WithChildren<Documentable>,
     AnnotationTarget {
     abstract val name: String?
-    abstract val declarationId: KdElementId
     abstract val documentation: SourceSetDependent<KdParsedDocumentation>
     abstract val sourceSets: Set<DokkaSourceSet>
     abstract val expectPresentInSet: DokkaSourceSet?
     abstract override val children: List<Documentable>
+}
+
+/**
+ * A documentable that is a declaration (or a module/package) and therefore has a declaration ID.
+ * Parameters and type parameters are not declarations: they are identified by their position in the owner.
+ */
+internal abstract class DeclarationDocumentable : Documentable() {
+    abstract val declarationId: KdElementId
 
     override fun toString(): String =
         "${javaClass.simpleName}($declarationId)"
 
     override fun equals(other: Any?): Boolean =
-        other is Documentable && this.declarationId == other.declarationId // TODO: https://github.com/Kotlin/dokka/pull/667#discussion_r382555806
+        other is DeclarationDocumentable && this.declarationId == other.declarationId // TODO: https://github.com/Kotlin/dokka/pull/667#discussion_r382555806
 
     override fun hashCode(): Int = declarationId.hashCode()
 }
@@ -107,7 +114,7 @@ internal interface Callable : WithVisibility, WithContextParameters, WithType, W
     val receiver: DParameter?
 }
 
-internal sealed class DClasslike : Documentable(), WithScope, WithVisibility, WithSources, WithIsExpectActual
+internal sealed class DClasslike : DeclarationDocumentable(), WithScope, WithVisibility, WithSources, WithIsExpectActual
 
 internal data class DModule(
     override val name: String,
@@ -116,7 +123,7 @@ internal data class DModule(
     override val expectPresentInSet: DokkaSourceSet? = null,
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DModule> = PropertyContainer.empty()
-) : Documentable(), WithExtraProperties<DModule> {
+) : DeclarationDocumentable(), WithExtraProperties<DModule> {
     override val declarationId: KdElementId = MODULE_DECLARATION_ID
     override val children: List<Documentable>
         get() = packages
@@ -134,7 +141,7 @@ internal data class DPackage(
     override val expectPresentInSet: DokkaSourceSet? = null,
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DPackage> = PropertyContainer.empty()
-) : Documentable(), WithScope, WithTypealiases, WithExtraProperties<DPackage> {
+) : DeclarationDocumentable(), WithScope, WithTypealiases, WithExtraProperties<DPackage> {
 
     val packageName: String = declarationIdToPackageName(declarationId)
 
@@ -214,7 +221,7 @@ internal data class DEnumEntry(
     override val classlikes: List<DClasslike>,
     override val sourceSets: Set<DokkaSourceSet>,
     override val extra: PropertyContainer<DEnumEntry> = PropertyContainer.empty(),
-) : Documentable(), WithScope, WithExtraProperties<DEnumEntry> {
+) : DeclarationDocumentable(), WithScope, WithExtraProperties<DEnumEntry> {
     override val children: List<Documentable>
         get() = (functions + properties + classlikes)
 
@@ -238,7 +245,7 @@ internal data class DFunction(
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DFunction> = PropertyContainer.empty(),
     override val contextParameters: List<DParameter> = emptyList(),
-) : Documentable(), Callable, WithGenerics, WithExtraProperties<DFunction> {
+) : DeclarationDocumentable(), Callable, WithGenerics, WithExtraProperties<DFunction> {
 
     override val children: List<Documentable>
         get() = parameters + contextParameters
@@ -334,7 +341,7 @@ internal data class DProperty(
     override val isExpectActual: Boolean,
     override val extra: PropertyContainer<DProperty> = PropertyContainer.empty(),
     override val contextParameters: List<DParameter> = emptyList()
-) : Documentable(), Callable, WithExtraProperties<DProperty>, WithGenerics {
+) : DeclarationDocumentable(), Callable, WithExtraProperties<DProperty>, WithGenerics {
 
     override val children: List<Nothing>
         get() = emptyList()
@@ -344,7 +351,6 @@ internal data class DProperty(
 
 // TODO: treat named Parameters and receivers differently
 internal data class DParameter(
-    override val declarationId: KdElementId,
     override val name: String?,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -359,7 +365,6 @@ internal data class DParameter(
 }
 
 internal data class DTypeParameter(
-    override val declarationId: KdElementId,
     val variantTypeParameter: Variance<TypeParameter>,
     override val documentation: SourceSetDependent<KdParsedDocumentation>,
     override val expectPresentInSet: DokkaSourceSet?,
@@ -388,7 +393,7 @@ internal data class DTypeAlias(
     override val generics: List<DTypeParameter>,
     override val sources: SourceSetDependent<DocumentableSource>,
     override val extra: PropertyContainer<DTypeAlias> = PropertyContainer.empty()
-) : Documentable(), WithType, WithVisibility, WithExtraProperties<DTypeAlias>, WithGenerics, WithSources {
+) : DeclarationDocumentable(), WithType, WithVisibility, WithExtraProperties<DTypeAlias>, WithGenerics, WithSources {
     override val children: List<Nothing>
         get() = emptyList()
 

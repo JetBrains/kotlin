@@ -156,7 +156,7 @@ internal class DocumentableConverter(
         require(embeddedElements.keys.none { it in elements })
     }
 
-    fun assumeUniqueDeclarationIdInEachSourceSet(documentables: List<Documentable>): Boolean {
+    fun assumeUniqueDeclarationIdInEachSourceSet(documentables: List<DeclarationDocumentable>): Boolean {
         /** TODO KT-91717 case
          *
          *```
@@ -190,7 +190,7 @@ internal class DocumentableConverter(
     ): KdElementId? {
         if (!isVisibleFromDependentSourceSet(pkg, fragmentName)) return null
 
-        require(assumeUniqueDeclarationIdInEachSourceSet(pkg.children))
+        require(assumeUniqueDeclarationIdInEachSourceSet(pkg.children.filterIsInstance<DeclarationDocumentable>()))
 
         val declarations = mutableListOf<KdElementId>()
 
@@ -214,7 +214,7 @@ internal class DocumentableConverter(
         return id
     }
 
-    private fun <T : Documentable> addDeclaration(
+    private fun <T : DeclarationDocumentable> addDeclaration(
         node: T,
         fragmentName: String,
         elements: MutableMap<KdElementId, KdElement>,
@@ -239,7 +239,7 @@ internal class DocumentableConverter(
             ?: elements.putElement(node.declarationId, build(node, pickDeclaredSourceSetOrDependent(node, fragmentName)))
     }
 
-    private fun <T : Documentable> MutableMap<KdElementId, KdElement>.putIfRefined(
+    private fun <T : DeclarationDocumentable> MutableMap<KdElementId, KdElement>.putIfRefined(
         node: T,
         fragmentName: String,
     ): KdElementId? {
@@ -434,7 +434,7 @@ internal class DocumentableConverter(
         fun visit(node: Documentable) {
             val actualTypealias = (node as? DClasslike)?.let(::actualTypealias)
             val expectSourceSet = node.expectPresentInSet
-            if (expectSourceSet != null && (node as? WithIsExpectActual)?.isExpectActual == true) {
+            if (expectSourceSet != null && node is DeclarationDocumentable && (node as? WithIsExpectActual)?.isExpectActual == true) {
                 val id = node.declarationId
                 expectIds.getOrPut(node.declarationId) { linkedMapOf() }[expectSourceSet.sourceSetID.sourceSetName] = id
                 val actuals = actualIds.getOrPut(node.declarationId) { linkedMapOf() }
