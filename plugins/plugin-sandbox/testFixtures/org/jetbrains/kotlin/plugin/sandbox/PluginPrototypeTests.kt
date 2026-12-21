@@ -5,8 +5,8 @@
 
 package org.jetbrains.kotlin.plugin.sandbox
 
-import org.jetbrains.kotlin.js.test.runners.AbstractJsBlackBoxCodegenWithSeparateKmpCompilationTestBase
-import org.jetbrains.kotlin.js.test.runners.AbstractJsTest
+import org.jetbrains.kotlin.js.test.runners.AbstractJsLightTreeBlackBoxCodegenWithSeparateKmpCompilationTest
+import org.jetbrains.kotlin.js.test.runners.AbstractJsTwoStageCodegenBoxTestBase
 import org.jetbrains.kotlin.js.test.runners.AbstractLightTreeJsIrTextTest
 import org.jetbrains.kotlin.js.test.runners.AbstractLoadCompiledJsKotlinTest
 import org.jetbrains.kotlin.kotlinp.jvm.test.CompareMetadataHandler
@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.plugin.sandbox.PluginSandboxDirectives.DONT_LOAD_IN_
 import org.jetbrains.kotlin.test.FirParser
 import org.jetbrains.kotlin.test.backend.handlers.IrPrettyKotlinDumpHandler
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
+import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
 import org.jetbrains.kotlin.test.builders.configureJvmArtifactsHandlersStep
@@ -26,6 +27,7 @@ import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.FIR_DUMP
 import org.jetbrains.kotlin.test.directives.TestDumpDirectives
 import org.jetbrains.kotlin.test.frontend.fir.FirFailingTestSuppressor
 import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
+import org.jetbrains.kotlin.test.grouping.AllTestsIsolator
 import org.jetbrains.kotlin.test.runners.AbstractFirLoadK2CompiledJvmKotlinTest
 import org.jetbrains.kotlin.test.runners.AbstractKotlinCompilerJvmTest
 import org.jetbrains.kotlin.test.runners.AbstractPhasedJvmDiagnosticLightTreeTest
@@ -56,33 +58,36 @@ open class AbstractFirJvmLightTreePluginBlackBoxCodegenWithSeparateKmpCompilatio
     }
 }
 
-open class AbstractJsLightTreePluginBlackBoxCodegenTest : AbstractJsTest(
+open class AbstractJsLightTreePluginBlackBoxCodegenTest : AbstractJsTwoStageCodegenBoxTestBase(
     pathToTestDir = "plugins/plugin-sandbox/testData/box",
     testGroupOutputDirPrefix = "pluginSandboxBox/",
-    parser = FirParser.LightTree
 ) {
-    override fun configure(builder: TestConfigurationBuilder) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
         super.configure(builder)
-        builder.commonFirWithPluginFrontendConfiguration(dumpFir = false)
-        builder.defaultDirectives {
-            +DISABLE_FIR_DUMP_HANDLER
+        builder.nonGroupingStage {
+            commonJsBoxWithPluginConfiguration()
+            // The tests have expected dumps or several modules.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
         }
     }
 }
 
 open class AbstractJsLightTreePluginBlackBoxCodegenWithSeparateKmpCompilationTest :
-    AbstractJsBlackBoxCodegenWithSeparateKmpCompilationTestBase(
+    AbstractJsLightTreeBlackBoxCodegenWithSeparateKmpCompilationTest(
         pathToTestDir = "plugins/plugin-sandbox/testData/box",
         testGroupOutputDirPrefix = "pluginSandboxBoxWithSeparateKmpCompilation/",
-        parser = FirParser.LightTree
     ) {
 
-    override fun configure(builder: TestConfigurationBuilder) {
+    override fun configure(builder: TwoStageTestConfigurationBuilder) {
         super.configure(builder)
-        builder.commonFirWithPluginFrontendConfiguration(dumpFir = false)
-        builder.defaultDirectives {
-            +DISABLE_FIR_DUMP_HANDLER
-        }
+        builder.nonGroupingStage { commonJsBoxWithPluginConfiguration() }
+    }
+}
+
+private fun TestConfigurationBuilder.commonJsBoxWithPluginConfiguration() {
+    commonFirWithPluginFrontendConfiguration(dumpFir = false)
+    defaultDirectives {
+        +DISABLE_FIR_DUMP_HANDLER
     }
 }
 

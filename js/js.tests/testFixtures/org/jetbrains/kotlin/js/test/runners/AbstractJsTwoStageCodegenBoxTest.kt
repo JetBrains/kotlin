@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.TestInfrastructureInternals
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
 import org.jetbrains.kotlin.test.backend.handlers.IrTextDumpHandler
+import org.jetbrains.kotlin.test.builders.NonGroupingStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.TwoStageTestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
 import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
@@ -35,11 +36,16 @@ import org.jetbrains.kotlin.test.configuration.defaultDiagnosticsDirectivesForCo
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.DUMP_IR_AFTER_SPLITTING_DIFFERENCE
 import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_BACKEND_MULTI_MODULE
+import org.jetbrains.kotlin.test.directives.CodegenTestDirectives.IGNORE_HMPP
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.SEPARATE_KMP_COMPILATION
+import org.jetbrains.kotlin.test.directives.ConfigurationDirectives.WITH_STDLIB
+import org.jetbrains.kotlin.test.directives.FirDiagnosticsDirectives.DISABLE_DOUBLE_CHECKING_COMMON_DIAGNOSTICS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.DELEGATE_JS_TRANSPILATION
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.ES6_MODE
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.GENERATE_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.IGNORE_WITH_INLINE_ANONYMOUS_FUNCTIONS
 import org.jetbrains.kotlin.test.directives.JsEnvironmentConfigurationDirectives.USE_CONST_AND_LET_FOR_VARIABLES
+import org.jetbrains.kotlin.test.directives.KlibAbiConsistencyDirectives.CHECK_SAME_ABI_AFTER_INLINING
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
 import org.jetbrains.kotlin.test.grouping.AbstractTwoStageKotlinCompilerJsTest
@@ -69,6 +75,10 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
     protected open val additionalIgnoreDirectives: List<ValueDirective<TargetBackend>>?
         get() = null
 
+    protected open fun NonGroupingStageTestConfigurationBuilder.configureFirstStagePipeline() {
+        commonConfigurationForJsTest()
+    }
+
     override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
         commonConfiguration {
             globalDefaults {
@@ -89,7 +99,7 @@ abstract class AbstractJsTwoStageCodegenBoxTestBase(
             useModuleStructureTransformers(::JsGroupedTestHelpersModuleTransformer)
 
             commonCodegenConfiguration()
-            commonConfigurationForJsTest()
+            configureFirstStagePipeline()
             useConfigurators(::JsGroupedTestModuleOutputNameConfigurator)
             setupCommonFirstStageHandlersForJsTest()
             enableMetaInfoHandler()
@@ -187,6 +197,37 @@ abstract class AbstractJsCodegenBoxWithInlineAnonymousFunctionsTest(
         commonConfiguration {
             defaultDirectives {
                 +GENERATE_INLINE_ANONYMOUS_FUNCTIONS
+            }
+        }
+    }
+}
+
+abstract class AbstractJsLightTreeBlackBoxCodegenWithSeparateKmpCompilationTest(
+    pathToTestDir: String = "compiler/testData/codegen/box/multiplatform/k2",
+    testGroupOutputDirPrefix: String = "codegen/irBoxHmpp/lightTree/",
+) : AbstractJsTwoStageCodegenBoxTestBase(pathToTestDir, testGroupOutputDirPrefix) {
+    override val customIgnoreDirective: ValueDirective<TargetBackend>
+        get() = IGNORE_HMPP
+
+    override fun NonGroupingStageTestConfigurationBuilder.configureFirstStagePipeline() {
+        commonConfigurationForJsSeparateKmpCompilationTest()
+    }
+
+    override fun configure(builder: TwoStageTestConfigurationBuilder): Unit = with(builder) {
+        super.configure(this)
+        commonConfiguration {
+            defaultDirectives {
+                +SEPARATE_KMP_COMPILATION
+                +DISABLE_DOUBLE_CHECKING_COMMON_DIAGNOSTICS
+                +WITH_STDLIB
+            }
+        }
+        nonGroupingStage {
+            // All the tests but one have several modules.
+            useGroupingTestIsolators({ AllTestsIsolator(it, isolated = true) })
+            defaultDirectives {
+                // The metadata KLIB of a common module has no IR to read the ABI of.
+                -CHECK_SAME_ABI_AFTER_INLINING
             }
         }
     }
