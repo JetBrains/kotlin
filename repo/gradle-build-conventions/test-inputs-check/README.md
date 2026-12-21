@@ -7,6 +7,18 @@ It must be applied to make the tests cacheable.
 Under the hood, it applies `java-flight-recorder` convention to configure Java Flight Recorder for test execution.
 See [java-flight-recorder/README.md](../java-flight-recorder/README.md) for available configuration options.
 
+## Disabling the check
+
+You can disable test inputs check in your `local.properties`:
+```
+test.instrumenter.inputs.check.enabled=false
+```
+
+or by passing a project property:
+```
+./gradlew test -Ptest.instrumenter.inputs.check.enabled=false
+```
+
 ## Usage
 
 ```kotlin
