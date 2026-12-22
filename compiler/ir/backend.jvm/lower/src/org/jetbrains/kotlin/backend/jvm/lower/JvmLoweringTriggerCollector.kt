@@ -364,7 +364,15 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         !context.configuration.languageVersionSettings.getFlag(AnalysisFlags.headerMode)
             }
             collect(FOR_LOOPS) { expression.origin == IrStatementOrigin.FOR_LOOP }
+            collect(MAPPED_ENUM_WHEN) { expression.origin == IrStatementOrigin.WHEN && expression.isEnumWhen() }
             super.visitBlock(expression)
+        }
+
+        private fun IrBlock.isEnumWhen(): Boolean {
+            if (statements.size != 2 || statements[1] !is IrWhen) return false
+            val subject = statements[0] as? IrVariable ?: return false
+            val klass = subject.type.getClass() ?: return false
+            return klass.kind == ClassKind.ENUM_CLASS && !klass.isEffectivelyExternal()
         }
 
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
