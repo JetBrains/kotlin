@@ -106,7 +106,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
-                    isPending(TAIL_CALL_OPTIMIZATION)
+                    isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)
         }
     }
 
@@ -209,6 +209,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_LOCAL_DECLARATION_POPUP) { declaration.isOriginallyLocalDeclaration }
             collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
+            collect(ADD_CONTINUATION) { declaration.isSuspend }
             collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(INHERITED_DEFAULT_METHODS_ON_CLASSES) { declaration.isClassFakeOverride() }
@@ -352,8 +353,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
             collect(JVM_PROPERTIES) { callee.correspondingPropertySymbol != null }
-            if (isPending(TAIL_CALL_OPTIMIZATION) && callee.isSuspend) {
+            if ((isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)) && callee.isSuspend) {
                 collect(TAIL_CALL_OPTIMIZATION)
+                collect(ADD_CONTINUATION)
             }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
             collectMemberCalls(callee)
@@ -491,6 +493,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(PROPERTY_REFERENCE)
             super.visitRichPropertyReference(expression)
+        }
+
+        override fun visitRawFunctionReference(expression: IrRawFunctionReference) {
+            // The implementation handle of an indy lambda can need an accessor.
+            collect(ADD_CONTINUATION) { expression.symbol.isSuspend }
+            super.visitRawFunctionReference(expression)
         }
 
         override fun visitPropertyReference(expression: IrPropertyReference) {
