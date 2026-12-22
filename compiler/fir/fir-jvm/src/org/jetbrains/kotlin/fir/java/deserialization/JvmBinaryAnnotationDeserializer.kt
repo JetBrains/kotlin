@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.SourceElement
 import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirValueParameterKind
 import org.jetbrains.kotlin.fir.deserialization.AnnotationDeserializer
 import org.jetbrains.kotlin.fir.deserialization.loadAnnotationsFromMetadata
 import org.jetbrains.kotlin.fir.deserialization.loadAnnotationsFromMetadataGuarded
@@ -285,6 +286,7 @@ class JvmBinaryAnnotationDeserializer(
         typeTable: TypeTable,
         kind: CallableKind,
         parameterIndex: Int,
+        parameterKind: FirValueParameterKind,
     ): List<FirAnnotation> {
         loadAnnotationsFromMetadataGuarded(
             session,
@@ -296,7 +298,10 @@ class JvmBinaryAnnotationDeserializer(
         if (noAnnotationsInBytecode(valueParameterProto.flags)) return emptyList()
 
         val methodSignature = getCallableSignature(callableProto, nameResolver, typeTable, kind) ?: return emptyList()
-        val index = parameterIndex + computeJvmParameterIndexShift(classProto, callableProto)
+        val index = when (parameterKind) {
+            FirValueParameterKind.ContextParameter -> parameterIndex
+            FirValueParameterKind.Regular -> parameterIndex + computeJvmParameterIndexShift(classProto, callableProto)
+        }
         val paramSignature = MemberSignature.fromMethodSignatureAndParameterIndex(methodSignature, index)
         return findJvmBinaryClassAndLoadMemberAnnotations(paramSignature)
     }
@@ -345,7 +350,8 @@ class JvmBinaryAnnotationDeserializer(
         }
 
         val methodSignature = getCallableSignature(callableProto, nameResolver, typeTable, kind) ?: return emptyList()
-        val paramSignature = MemberSignature.fromMethodSignatureAndParameterIndex(methodSignature, 0)
+        val paramSignature =
+            MemberSignature.fromMethodSignatureAndParameterIndex(methodSignature, callableProto.contextParameterCount())
         return findJvmBinaryClassAndLoadMemberAnnotations(paramSignature)
     }
 
@@ -371,7 +377,7 @@ class JvmBinaryAnnotationDeserializer(
         !Flags.HAS_ANNOTATIONS.get(flags)
 
     private fun computeJvmParameterIndexShift(classProto: ProtoBuf.Class?, message: MessageLite): Int {
-        return when (message) {
+        return message.contextParameterCount() + when (message) {
             is ProtoBuf.Function -> if (message.hasReceiver()) 1 else 0
             is ProtoBuf.Property -> if (message.hasReceiver()) 1 else 0
             is ProtoBuf.Constructor -> {
@@ -388,6 +394,13 @@ class JvmBinaryAnnotationDeserializer(
             }
             else -> throw UnsupportedOperationException("Unsupported message: ${message::class.java}")
         }
+    }
+
+    // old metadata doesn't contain context parameters
+    private fun MessageLite.contextParameterCount(): Int = when (this) {
+        is ProtoBuf.Function -> maxOf(contextParameterCount, contextReceiverTypeCount, contextReceiverTypeIdCount)
+        is ProtoBuf.Property -> maxOf(contextParameterCount, contextReceiverTypeCount, contextReceiverTypeIdCount)
+        else -> 0
     }
 
     private fun getCallableSignature(

@@ -909,6 +909,7 @@ class FirMemberDeserializer(private val c: FirDeserializationContext) {
                     c.typeTable,
                     callableKind,
                     index,
+                    kind,
                 )
                 valueParameterKind = kind
             }.also { parameter ->
