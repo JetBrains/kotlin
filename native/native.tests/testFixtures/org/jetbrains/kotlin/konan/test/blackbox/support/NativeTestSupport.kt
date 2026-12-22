@@ -257,6 +257,7 @@ object NativeTestSupport {
         // Compute tests timeouts with regard to already calculated properties that may affect execution time
         output += computeTimeouts(enforcedProperties, output)
         output += computePlatformLibs(enforcedProperties)
+        output += computeCompressedRefs(enforcedProperties)
 
         return nativeTargets
     }
@@ -302,19 +303,12 @@ object NativeTestSupport {
     private fun computeGCScheduler(enforcedProperties: EnforcedProperties): GCScheduler =
         ClassLevelProperty.GC_SCHEDULER.readValueOrNull(enforcedProperties, GCSchedulerType.values()).let { GCScheduler(it) }
 
-    private fun computeBinaryOptions(enforcedProperties: EnforcedProperties): ExplicitBinaryOptions {
-        val binaryOptions = ClassLevelProperty.BINARY_OPTIONS.readValue(
-            enforcedProperties, { it.split(",") }, emptyList()
+    private fun computeBinaryOptions(enforcedProperties: EnforcedProperties): ExplicitBinaryOptions =
+        ExplicitBinaryOptions(
+            ClassLevelProperty.BINARY_OPTIONS.readValue(
+                enforcedProperties, { it.split(",") }, emptyList()
+            )
         )
-        val compressedRefs = ClassLevelProperty.COMPRESSED_REFS.readValue(
-            enforcedProperties,
-            transform = String::toBooleanStrictOrNull,
-            default = null,
-        )
-        return ExplicitBinaryOptions(
-            if (compressedRefs == null) binaryOptions else binaryOptions + "compressedRefs=$compressedRefs"
-        )
-    }
 
     private fun computeAllocator(enforcedProperties: EnforcedProperties): Allocator {
         val paged = ClassLevelProperty.PAGED_ALLOCATOR.readValue(
@@ -471,6 +465,15 @@ object NativeTestSupport {
             false -> PlatformLibs.NO_DEFAULT_LIBS
         }
     }
+
+    private fun computeCompressedRefs(enforcedProperties: EnforcedProperties): CompressedRefs =
+        CompressedRefs(
+            ClassLevelProperty.COMPRESSED_REFS.readValue(
+                enforcedProperties,
+                transform = String::toBooleanStrictOrNull,
+                default = null,
+            )
+        )
 
     /*************** Test class settings (for black box tests only) ***************/
 

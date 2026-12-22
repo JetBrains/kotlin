@@ -46,6 +46,7 @@ void* HeapReservation::allocateRuntimePermanent(size_t) noexcept {
 #endif
 
 #include "Alignment.hpp"
+#include "CallsChecker.hpp"
 #include "CompressedRefs.hpp"
 #include "Constants.hpp"
 #include "CustomLogging.hpp"
@@ -239,6 +240,8 @@ void* alloc::HeapReservation::allocate(size_t size) noexcept {
 
     uintptr_t result = 0;
     {
+        // None of the HeapReservation locks are held across GC safepoints or waits for GC.
+        CallsCheckerIgnoreGuard ignoreCallsChecker;
         std::lock_guard guard(mutex_);
         for (auto range = freeRanges_.begin(); range != freeRanges_.end(); ++range) {
             if (range->second < size) continue;
@@ -269,6 +272,7 @@ void alloc::HeapReservation::free(void* ptr, size_t size) noexcept {
 
     decommit(address, size);
 
+    CallsCheckerIgnoreGuard ignoreCallsChecker;
     std::lock_guard guard(mutex_);
     auto [range, inserted] = freeRanges_.emplace(address, size);
     RuntimeAssert(inserted, "%p is freed twice", ptr);
@@ -286,6 +290,7 @@ void alloc::HeapReservation::free(void* ptr, size_t size) noexcept {
 
 void* alloc::HeapReservation::allocateRuntimePermanent(size_t size) noexcept {
     size = AlignUp(size, kObjectAlignment);
+    CallsCheckerIgnoreGuard ignoreCallsChecker;
     std::lock_guard guard(runtimePermanentMutex_);
     if (runtimePermanentEnd_ - runtimePermanentNext_ < size) {
         auto chunkSize = AlignUp(size, pageSize_);

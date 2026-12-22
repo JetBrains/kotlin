@@ -170,6 +170,13 @@ class GCScheduler(val scheduler: GCSchedulerType?) {
     override fun toString() = compilerFlag?.let { "($it)" }.orEmpty()
 }
 
+class CompressedRefs(val enabled: Boolean?) {
+    val compilerFlag: String?
+        get() = enabled?.let { "-Xbinary=compressedRefs=$it" }
+
+    override fun toString() = compilerFlag?.let { "($it)" }.orEmpty()
+}
+
 /**
  * Explicitly provided binary options.
  * See [org.jetbrains.kotlin.config.nativeBinaryOptions.BinaryOptions] for details.
