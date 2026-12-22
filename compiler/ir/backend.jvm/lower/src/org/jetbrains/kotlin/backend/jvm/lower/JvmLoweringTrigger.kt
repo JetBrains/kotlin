@@ -60,4 +60,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_DEFAULT_PARAMETER_INJECTOR(JvmDefaultParameterInjector::class.java),
     JVM_DEFAULT_PARAMETER_CLEANER(JvmDefaultParameterCleaner::class.java),
     JVM_INTERFACE_PRIVATE_FIELDS(JvmInterfacePrivateFieldsLowering::class.java),
+    INTERFACE(InterfaceLowering::class.java),
 }
