@@ -92,7 +92,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun updateCallChecks() {
-            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
+            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG) ||
+                    isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
@@ -283,6 +284,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             for (index in arguments.indices) {
                 when (arguments[index]) {
                     null -> {
+                        collect(JVM_DEFAULT_PARAMETER_INJECTOR)
                         collect(VARARG) {
                             val parameter = symbol.owner.parameters.getOrNull(index)
                             parameter?.varargElementType != null && !parameter.hasDefaultValue()
