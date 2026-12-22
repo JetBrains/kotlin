@@ -46,7 +46,7 @@ abstract class FirAbstractBodyResolveTransformerDispatcher(
 
     final override val resolutionContext: ResolutionContext = ResolutionContext(session, components, context)
 
-    abstract val expressionsTransformer: FirExpressionsResolveTransformer?
+    abstract val expressionsTransformer: FirExpressionsResolveTransformer
 
     abstract val declarationsTransformer: FirDeclarationsResolveTransformer?
 
@@ -142,7 +142,7 @@ abstract class FirAbstractBodyResolveTransformerDispatcher(
         data: ResolutionMode,
         transformation: FirExpressionsResolveTransformer.(T, ResolutionMode) -> R,
     ): R {
-        return expressionsTransformer?.transformation(expression, data) ?: expression
+        return expressionsTransformer.transformation(expression, data)
     }
 
     override fun transformExpression(expression: FirExpression, data: ResolutionMode): FirStatement {
