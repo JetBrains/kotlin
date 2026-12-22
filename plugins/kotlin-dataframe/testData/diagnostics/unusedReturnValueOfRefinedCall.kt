@@ -7,9 +7,9 @@ import org.jetbrains.kotlinx.dataframe.api.*
 fun unusedReturnValues() {
     val df = dataFrameOf("a" to columnOf(1))
 
-    df.add("n") { 1 }
-    df.add { "m" <!RETURN_VALUE_NOT_USED!>from { 1 }<!> }
-    df.rename("a").to("c")
+    <!RETURN_VALUE_NOT_USED!>df.add("n") { 1 }<!>
+    <!RETURN_VALUE_NOT_USED!>df.add { <!RETURN_VALUE_NOT_USED_COERCION!>"m" from { 1 }<!> }<!>
+    <!RETURN_VALUE_NOT_USED!>df.rename("a").to("c")<!>
     <!RETURN_VALUE_NOT_USED!>df.filter { true }<!>
 }
 
