@@ -9,9 +9,11 @@ import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
+import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.backend.jvm.ir.isSyntheticSingleton
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.JVMAssertionsMode
 import org.jetbrains.kotlin.config.languageVersionSettings
@@ -35,6 +37,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.EnumSet
 import java.util.IdentityHashMap
 
@@ -160,7 +163,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun IrClass.checkInterfacesAndCollections() {
             collect(COLLECTION_STUB_METHOD) { !isInterface }
+            collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
         }
+
+        private fun IrField.needsMoving(): Boolean =
+            isStatic && AsmUtil.getVisibilityAccessFlag(visibility.delegate) != Opcodes.ACC_PUBLIC && !belongsToDefaultImpls(context)
 
         private fun IrClass.checkClassMembers() {
             collect(JVM_DEFAULT_CONSTRUCTOR) { needsDefaultConstructor() }
