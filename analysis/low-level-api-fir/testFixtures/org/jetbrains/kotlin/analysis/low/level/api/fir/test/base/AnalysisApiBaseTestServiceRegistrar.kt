@@ -25,7 +25,7 @@ import org.jetbrains.kotlin.analysis.api.standalone.fir.modification.KotlinStand
 import org.jetbrains.kotlin.analysis.api.standalone.fir.packages.KotlinStandalonePackageProviderFactory
 import org.jetbrains.kotlin.analysis.api.standalone.fir.packages.KotlinStandalonePackageProviderMerger
 import org.jetbrains.kotlin.analysis.api.standalone.fir.projectStructure.StandaloneProjectFactory
-import org.jetbrains.kotlin.analysis.low.level.api.fir.scripting.LLFirScriptingHostConfigurationProvider
+import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirScriptingHostConfigurationProvider
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.AnalysisApiBinaryLibraryIndexingMode
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.libraryIndexingConfiguration

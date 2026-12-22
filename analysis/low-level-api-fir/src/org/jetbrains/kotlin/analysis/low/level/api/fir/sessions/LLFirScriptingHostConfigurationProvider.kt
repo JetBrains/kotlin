@@ -3,11 +3,12 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.analysis.low.level.api.fir.scripting
+package org.jetbrains.kotlin.analysis.low.level.api.fir.sessions
 
 import com.intellij.openapi.components.serviceOrNull
 import com.intellij.openapi.project.Project
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaScriptModule
+import org.jetbrains.kotlin.analysis.low.level.api.fir.LLFirInternals
 import kotlin.script.experimental.host.ScriptingHostConfiguration
 
 /**
@@ -15,12 +16,16 @@ import kotlin.script.experimental.host.ScriptingHostConfiguration
  * The returned host configuration must have
  * [org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptCompilationConfigurationProvider] and
  * [org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache] set.
+ *
+ * Platforms which don't register the service (e.g., the Standalone Analysis API) get a default host configuration.
  */
-public interface LLFirScriptingHostConfigurationProvider {
-    public fun getHostConfiguration(module: KaScriptModule): ScriptingHostConfiguration
+@LLFirInternals
+interface LLFirScriptingHostConfigurationProvider {
+    fun getHostConfiguration(module: KaScriptModule): ScriptingHostConfiguration
 
-    public companion object {
-        public fun getInstance(project: Project): LLFirScriptingHostConfigurationProvider? =
+    @LLFirInternals
+    companion object {
+        fun getInstance(project: Project): LLFirScriptingHostConfigurationProvider? =
             project.serviceOrNull<LLFirScriptingHostConfigurationProvider>()
     }
 }

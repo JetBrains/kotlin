@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.low.level.api.fir.scripting
 
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaScriptModule
 import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirScriptExtensionRegistrarProvider
+import org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirScriptingHostConfigurationProvider
 import org.jetbrains.kotlin.analysis.low.level.api.fir.util.createForAnalysisApi
 import org.jetbrains.kotlin.assignment.plugin.AssignmentCommandLineProcessor
 import org.jetbrains.kotlin.assignment.plugin.AssignmentConfigurationKeys

@@ -18,7 +18,7 @@ import kotlin.script.experimental.host.ScriptingHostConfiguration
  * [org.jetbrains.kotlin.config.CompilerConfiguration] replaced with a ready [hostConfiguration], which already has
  * [org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptCompilationConfigurationProvider] and
  * [org.jetbrains.kotlin.scripting.compiler.plugin.definitions.scriptRefinedCompilationConfigurationsCache] set
- * (see [LLFirScriptingHostConfigurationProvider]).
+ * (see [org.jetbrains.kotlin.analysis.low.level.api.fir.sessions.LLFirScriptingHostConfigurationProvider]).
  */
 internal class FirScriptingCompilerExtensionIdeRegistrar(
     private val hostConfiguration: ScriptingHostConfiguration,

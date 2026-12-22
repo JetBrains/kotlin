@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":analysis:analysis-api"))
     implementation(project(":analysis:analysis-internal-utils"))
     implementation(project(":analysis:stubs"))
+    implementation(project(":kotlin-scripting-common"))
     implementation(libs.caffeine)
 
     implementation(libs.opentelemetry.api)
@@ -74,7 +75,6 @@ dependencies {
     testFixturesApi(project(":analysis:symbol-light-classes"))
     testFixturesApi(testFixtures(project(":plugins:scripting:scripting-tests")))
     testFixturesApi(project(":kotlin-scripting-common"))
-    testFixturesImplementation(project(":analysis:low-level-api-fir-scripting"))
 
     // We use 'api' instead of 'implementation' because other modules might be using these jars indirectly
     testFixturesApi(project(":plugins:plugin-sandbox"))
