@@ -17,9 +17,9 @@ import org.jetbrains.kotlin.build.report.metrics.SWIFT_EXPORT_MERGE_LIBRARIES
 import org.jetbrains.kotlin.build.report.metrics.measure
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.LibraryTools
 import org.jetbrains.kotlin.gradle.report.UsesBuildMetricsService
+import org.jetbrains.kotlin.gradle.report.registerBuildMetricsReporter
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.SwiftExportConstants
-import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftexport.internal.registerBuildMetricsReporter
 import org.jetbrains.kotlin.konan.target.HostManager
 import java.io.File
 
