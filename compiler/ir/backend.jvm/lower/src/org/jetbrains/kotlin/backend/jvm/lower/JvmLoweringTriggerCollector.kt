@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import java.util.EnumSet
 import java.util.IdentityHashMap
 
@@ -84,7 +85,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
-            needsCalleeName = isPending(JVM_LATEINIT)
+            needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE)
         }
@@ -192,6 +193,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
         }
 
+        private val IrFunctionAccessExpression.receiverIfPresent: IrExpression?
+            get() = if (arguments.isEmpty()) null else dispatchReceiver
+
         override fun visitConstructorCall(expression: IrConstructorCall) {
             collect(JVM_ANNOTATION_IMPLEMENTATION) { expression.type.classOrNull?.owner?.isAnnotationClass == true }
             super.visitConstructorCall(expression)
@@ -212,6 +216,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 } else {
                     callee.name
                 }
+                collectNamedCalls(call, calleeName)
                 collectStandardLibraryCalls(callee, calleeName)
             }
         }
@@ -225,6 +230,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             // For nested expressions it suffices to find the innermost foldable built-in operation.
             if (arguments.isEmpty() || arguments.any { it != null && it !is IrConst }) return false
             return callee.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
+        }
+
+        private fun collectNamedCalls(call: IrCall, calleeName: Name) {
+            if (calleeName == OperatorNameConventions.INVOKE) {
+                collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
+            }
         }
 
         private fun collectStandardLibraryCalls(callee: IrSimpleFunction, calleeName: Name) {

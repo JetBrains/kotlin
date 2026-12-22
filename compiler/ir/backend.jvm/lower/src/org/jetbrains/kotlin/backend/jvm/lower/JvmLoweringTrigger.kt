@@ -24,4 +24,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     VARARG(VarargLowering::class.java),
     JVM_LATEINIT(JvmLateinitLowering::class.java),
     JVM_INVENT_NAMES_FOR_LOCAL_CLASSES(JvmInventNamesForLocalClasses::class.java),
+    DIRECT_INVOKE(DirectInvokeLowering::class.java),
 }
