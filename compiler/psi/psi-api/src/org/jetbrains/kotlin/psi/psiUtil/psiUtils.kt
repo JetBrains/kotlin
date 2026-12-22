@@ -85,6 +85,7 @@ fun KtBinaryExpression.tryFlattenStringConcatenationArguments(): List<KtStringTe
  */
 // The operation reference might be absent in inconsistent PSI
 @KtImplementationDetail
+@OptIn(KtPsiInconsistencyHandling::class)
 private fun KtBinaryExpression.tryFlattenStringConcatenation(fullFidelity: Boolean): List<PsiElement>? {
     // Optimization: don't allocate anything if the root expression doesn't match the string concatenation folding pattern
     if (operationToken != PLUS) return null

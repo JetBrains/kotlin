@@ -39,6 +39,7 @@ open class KtScript : KtNamedDeclarationStub<NamedStub<KtScript>>, KtDeclaration
     @KtImplementationDetail
     protected override fun getKotlinGreenStub(): KotlinScriptStub? = greenStub as KotlinScriptStub?
 
+    @OptIn(KtImplementationDetail::class)
     override fun getFqName(): FqName {
         val stub = kotlinGreenStub
         if (stub != null) {
