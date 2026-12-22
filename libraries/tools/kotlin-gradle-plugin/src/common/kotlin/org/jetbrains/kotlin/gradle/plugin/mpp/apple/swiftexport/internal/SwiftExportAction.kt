@@ -11,6 +11,8 @@ import org.gradle.api.provider.Property
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.SerializationTools
+import org.jetbrains.kotlin.gradle.report.WorkerBuildMetrics
+import org.jetbrains.kotlin.gradle.report.withWorkerBuildMetrics
 import org.jetbrains.kotlin.gradle.utils.getFile
 import org.jetbrains.kotlin.konan.target.Distribution
 import org.jetbrains.kotlin.swiftexport.standalone.*
@@ -19,14 +21,13 @@ import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleConfig
 import org.jetbrains.kotlin.swiftexport.standalone.config.SwiftModuleExportMode
 import java.util.logging.Level
 import java.util.logging.Logger
-import kotlin.time.measureTimedValue
 
 internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftExportWorkParameters> {
     internal interface SwiftExportWorkParameters : SwiftExportTaskParameters, WorkParameters {
         val konanDistribution: Property<Distribution>
         val swiftModules: ListProperty<SwiftExportedModule>
 
-        /** Where to write [SwiftExportRunMetrics]. Set only when a build report is requested. */
+        /** Where to write the [WorkerBuildMetrics]. Set only when a build report is requested. */
         val metricsFile: RegularFileProperty
     }
 
@@ -45,6 +46,10 @@ internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftEx
     }
 
     override fun execute() {
+        withWorkerBuildMetrics(parameters.metricsFile.orNull?.asFile) { metrics -> translate(metrics) }
+    }
+
+    private fun translate(metrics: WorkerBuildMetrics) {
         val exportSettings = parameters.swiftExportSettings
         val exportModules = parameters.swiftModules.zip(exportSettings) { modules, settings ->
             modules.map { module ->
@@ -57,8 +62,9 @@ internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftEx
                 )
             }.toSet()
         }.get()
+        metrics.add(INPUT_MODULES_COUNT, exportModules.size.toLong())
 
-        val (swiftExportResult, translationTime) = measureTimedValue {
+        val swiftExportResult = metrics.measure(TRANSLATION_TIME) {
             runSwiftExport(exportModules, createSwiftExportConfig()).getOrThrow()
         }
 
@@ -68,12 +74,10 @@ internal abstract class SwiftExportAction : WorkAction<SwiftExportAction.SwiftEx
         modulesFile.parentFile.mkdirs()
         modulesFile.writeText(SerializationTools.writeToJson(modules, baseDirectory = modulesFile.parentFile))
 
-        parameters.metricsFile.orNull?.asFile?.let { metricsFile ->
-            SwiftExportRunMetrics(
-                translationNanos = translationTime.inWholeNanoseconds,
-                inputModulesCount = exportModules.size,
-                outputModulesCount = modules.modules.size,
-            ).writeTo(metricsFile)
+        metrics.add(OUTPUT_MODULES_COUNT, modules.modules.size.toLong())
+        if (parameters.metricsFile.isPresent) {
+            val generatedSources = parameters.outputPath.getFile().walkTopDown().filter { it.isFile }
+            metrics.add(GENERATED_SOURCES_SIZE, generatedSources.sumOf { it.length() })
         }
     }
 
