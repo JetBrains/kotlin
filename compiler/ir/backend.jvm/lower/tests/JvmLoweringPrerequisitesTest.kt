@@ -9,6 +9,8 @@ import org.jetbrains.kotlin.backend.common.LoweringPrerequisitesTest
 import org.jetbrains.kotlin.backend.common.phaser.LoweringPhase
 import org.jetbrains.kotlin.backend.jvm.getJvmLoweringPhaseListsForTests
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger
+import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
+import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTriggerCollector.TriggerSearch
 import org.jetbrains.kotlin.backend.jvm.runJvmFilePhases
 import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaseSet
@@ -28,7 +30,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(1, JvmLoweringTrigger.entries.size)
+        assertEquals(2, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
@@ -42,6 +44,17 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     fun ungatedPhasesNeedNoCollection() {
         val disabled = PhaseSet.Enum(JvmLoweringTrigger.entries.map { it.loweringClass.simpleName }.toSet())
         assertRun(emptyList(), PhaseConfig(disabled)) { error("No enabled triggers") }
+    }
+
+
+    @Test
+    fun firstMatchDiscardsLaterCandidates() {
+        val search = TriggerSearch(setOf(CONST_EVALUATION, TYPE_ALIAS_ANNOTATION_METHODS), firstOnly = true)
+        search.recordMatch(TYPE_ALIAS_ANNOTATION_METHODS)
+        assertTrue(search.isPending(CONST_EVALUATION))
+        search.recordMatch(CONST_EVALUATION)
+        assertEquals(setOf(CONST_EVALUATION), search.matches)
+        assertTrue(search.canStop)
     }
 
     @Test

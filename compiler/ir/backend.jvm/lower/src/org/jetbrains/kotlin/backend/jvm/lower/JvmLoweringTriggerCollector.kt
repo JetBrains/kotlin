@@ -83,6 +83,11 @@ internal class JvmLoweringTriggerCollector {
             if (!search.canStop) element.acceptChildrenVoid(this)
         }
 
+        override fun visitTypeAlias(declaration: IrTypeAlias) {
+            collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
+            super.visitTypeAlias(declaration)
+        }
+
         override fun visitCall(expression: IrCall) {
             if (search.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
