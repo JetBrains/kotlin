@@ -64,4 +64,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     GENERATE_JVM_DEFAULT_COMPATIBILITY_BRIDGES(GenerateJvmDefaultCompatibilityBridges::class.java),
     INTERFACE_SUPER_CALLS(InterfaceSuperCallsLowering::class.java),
     INTERFACE_DEFAULT_CALLS(InterfaceDefaultCallsLowering::class.java),
+    INTERFACE_OBJECT_CALLS(InterfaceObjectCallsLowering::class.java),
 }
