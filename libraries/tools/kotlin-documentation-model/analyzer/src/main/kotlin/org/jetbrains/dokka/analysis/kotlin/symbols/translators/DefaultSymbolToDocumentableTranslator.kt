@@ -198,6 +198,7 @@ internal class DokkaSymbolVisitor(
 
         return DPackage(
             declarationId = declarationId,
+            packageName = packageFqName,
             functions = functions,
             properties = properties,
             classlikes = classlikes,

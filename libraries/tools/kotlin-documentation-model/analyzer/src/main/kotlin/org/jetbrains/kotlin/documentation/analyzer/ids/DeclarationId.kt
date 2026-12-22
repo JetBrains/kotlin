@@ -62,7 +62,7 @@ internal fun generateDeclarationId(
     typeAliasClassId: ClassId? = null,
     hashSignature: Boolean = true,
 ): KdElementId = when (symbol) {
-    is KaPackageSymbol -> symbol.fqName.toPackageDeclarationId()
+    is KaPackageSymbol -> symbol.fqName.escapePackageName()
     is KaNamedClassSymbol -> {
         symbol.classId?.escape() ?: throw IllegalStateException(
             "Non-local classifier has no ClassId: ${@OptIn(KaExperimentalApi::class) symbol.render()}"
@@ -314,7 +314,7 @@ internal fun ClassId.escape(): String = packageFqName.escape() + "/" + relativeC
 private fun FqName.escape(): String = pathSegments().joinToString(".") { it.asString().escapeName() }
 
 /** The root package's name is empty, so it is identified by the `/` separator alone. */
-internal fun FqName.toPackageDeclarationId(): String = if (isRoot) "/" else escape()
+internal fun FqName.escapePackageName(): String = if (isRoot) "/" else escape()
 
 /** Normalize form encoding to preserve percent-encoded spaces and escaped structural separators. */
 private fun String.escapeName(): String =

@@ -28,7 +28,7 @@ class PackagesTest : AbstractModelTest("/src/main/kotlin/packages/Test.kt", "pac
                 }
             }
         ) {
-            with((this / "[root]").cast<DPackage>()) {
+            with((this / "").cast<DPackage>()) {
                 packageName equals ""
                 children counts 0
             }

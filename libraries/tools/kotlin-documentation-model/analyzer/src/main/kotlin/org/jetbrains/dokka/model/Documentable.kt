@@ -11,7 +11,6 @@ import org.jetbrains.dokka.model.properties.WithExtraProperties
 import org.jetbrains.kotlin.documentation.KdVisibility
 import org.jetbrains.kotlin.documentation.analyzer.ids.MODULE_DECLARATION_ID
 import org.jetbrains.kotlin.documentation.KdElementId
-import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToPackageName
 
 internal interface AnnotationTarget
 
@@ -133,6 +132,8 @@ internal data class DModule(
 
 internal data class DPackage(
     override val declarationId: KdElementId,
+    /** The fully qualified package name; empty for the root package. */
+    val packageName: String,
     override val functions: List<DFunction>,
     override val properties: List<DProperty>,
     override val classlikes: List<DClasslike>,
@@ -143,15 +144,7 @@ internal data class DPackage(
     override val extra: PropertyContainer<DPackage> = PropertyContainer.empty()
 ) : DeclarationDocumentable(), WithScope, WithTypealiases, WithExtraProperties<DPackage> {
 
-    val packageName: String = declarationIdToPackageName(declarationId)
-
-    /**
-     * !!! WARNING !!!
-     * This name is not guaranteed to be a be a canonical/real package name.
-     * e.g. this will return a human readable version for root packages.
-     * Use [packageName] instead to obtain the real packageName
-     */
-    override val name: String = packageName.ifBlank { "[root]" }
+    override val name: String get() = packageName
 
     override val children: List<Documentable> = properties + functions + classlikes + typealiases
 

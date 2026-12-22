@@ -182,6 +182,7 @@ internal fun dModule(
 
 internal fun dPackage(
     declarationId: KdElementId,
+    packageName: String,
     functions: List<DFunction> = emptyList(),
     properties: List<DProperty> = emptyList(),
     classlikes: List<DClasslike> = emptyList(),
@@ -192,6 +193,7 @@ internal fun dPackage(
     extra: PropertyContainer<DPackage> = PropertyContainer.empty()
 ): DPackage = DPackage(
     declarationId = declarationId,
+    packageName = packageName,
     functions = functions,
     properties = properties,
     classlikes = classlikes,
