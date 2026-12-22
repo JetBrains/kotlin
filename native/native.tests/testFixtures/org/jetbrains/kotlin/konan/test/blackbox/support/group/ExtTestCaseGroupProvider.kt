@@ -313,7 +313,7 @@ private class ExtTestDataFile(
                 handler.psiFactory,
                 oldToNewPackageNameMapping,
                 basePackageName,
-                transformHelpersPackage = false,
+                keptPackages = setOf(BatchingPackageInserter.HELPERS_PACKAGE_FQNAME),
                 reflectionPackageNameAnnotation = ReflectionPackageNameAnnotation,
             )
             handler.accept(visitor, emptySet())
