@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "parent.other////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "parent.other",
+          "declarations": [],
+          "annotations": []
+        },
+        "parent.other.default////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "parent.other.default",
+          "declarations": [],
+          "annotations": []
+        },
+        "parent.some/Some/Some/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "parent.some/Some///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Some",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "parent.some/Some/Some/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "parent.some////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "parent.some",
+          "declarations": [
+            "parent.some/Some///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "parent.some.suppressed////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "parent.some.suppressed",
+          "declarations": [],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "packageFilteringPatterns",
+          "packages": [
+            "parent.other////PointingToDeclaration/",
+            "parent.other.default////PointingToDeclaration/",
+            "parent.some////PointingToDeclaration/",
+            "parent.some.suppressed////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

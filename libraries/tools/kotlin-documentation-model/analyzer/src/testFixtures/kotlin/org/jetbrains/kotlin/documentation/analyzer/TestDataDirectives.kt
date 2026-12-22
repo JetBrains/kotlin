@@ -64,7 +64,7 @@ import java.nio.file.Path
 internal class TestData(
     val testServices: TestServices,
     val testDataModules: List<TestDataModule>,
-    val visibilities: Set<KdVisibility>,
+    val filters: KdAnalyzerFilters,
 ) {
     /** Names of the modules consumed as binary dependencies; they are compiled, not documented. */
     val consumedAsBinary: Set<String> = testDataModules.flatMapTo(mutableSetOf()) { it.binaryDependencies }
@@ -91,6 +91,26 @@ private object KdmTestDirectives : SimpleDirectivesContainer() {
 
     val VISIBILITIES: StringDirective by stringDirective(
         description = "Set of visibilities to include in the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
+
+    val EXCLUDE: StringDirective by stringDirective(
+        description = "Set of classes/patterns to exclude from the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
+
+    val INCLUDE: StringDirective by stringDirective(
+        description = "Set of classes/patterns to include from the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
+
+    val EXCLUDE_ANNOTATED_WITH: StringDirective by stringDirective(
+        description = "Set of annotations/patterns that exclude all marked declarations from the documentation analyzer source set.",
+        applicability = DirectiveApplicability.Global,
+    )
+
+    val INCLUDE_ANNOTATED_WITH: StringDirective by stringDirective(
+        description = "Set of annotations/patterns that include all marked declarations from the documentation analyzer source set.",
         applicability = DirectiveApplicability.Global,
     )
 }
@@ -144,14 +164,6 @@ internal fun parseTestData(testDataFile: File): TestData {
         register(CompiledLibraryProvider::class, CompiledLibraryProvider(this))
     }
 
-    val visibilities = when {
-        structure.allDirectives.contains(KdmTestDirectives.VISIBILITIES) -> {
-            structure.allDirectives[KdmTestDirectives.VISIBILITIES].map {
-                KdVisibility.valueOf(it.uppercase())
-            }.toSet()
-        }
-        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
-    }
     return TestData(
         testServices = services,
         testDataModules = structure.modules.map { module ->
@@ -171,7 +183,26 @@ internal fun parseTestData(testDataFile: File): TestData {
                 },
             )
         },
-        visibilities = visibilities
+        filters = structure.filters(),
+    )
+}
+
+private fun TestModuleStructure.filters(): KdAnalyzerFilters {
+    val visibilities = when {
+        allDirectives.contains(KdmTestDirectives.VISIBILITIES) -> {
+            allDirectives[KdmTestDirectives.VISIBILITIES].map {
+                KdVisibility.valueOf(it.uppercase())
+            }.toSet()
+        }
+        else -> setOf(KdVisibility.PUBLIC, KdVisibility.PROTECTED, KdVisibility.PACKAGE_PROTECTED)
+    }
+
+    return KdAnalyzerFilters(
+        visibilities = visibilities,
+        includedDeclarations = allDirectives[KdmTestDirectives.INCLUDE].toSet(),
+        excludedDeclarations = allDirectives[KdmTestDirectives.EXCLUDE].toSet(),
+        includedAnnotatedWith = allDirectives[KdmTestDirectives.INCLUDE_ANNOTATED_WITH].toSet(),
+        excludedAnnotatedWith = allDirectives[KdmTestDirectives.EXCLUDE_ANNOTATED_WITH].toSet(),
     )
 }
 
@@ -213,7 +244,7 @@ internal fun generateDocumentationBundleFromTestData(file: File): KdBundle {
         return generateDocumentationBundle(
             moduleName = file.nameWithoutExtension,
             sourceSets = sourceSets,
-            filters = KdAnalyzerFilters(visibilities = testData.visibilities),
+            filters = testData.filters
         )
     } finally {
         testData.testServices.temporaryDirectoryManager.cleanupTemporaryDirectories()

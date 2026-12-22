@@ -1,0 +1,8 @@
+main:
+  class Child (declared)
+    constructor() (declared)
+    open fun foo(): Unit (declared)
+  class Sortable : Comparable<Sortable> (declared)
+    constructor() (declared)
+    open fun toString(): String (declared)
+    open operator fun compareTo(other: Sortable): Int (declared)

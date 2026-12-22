@@ -1,0 +1,7 @@
+main:
+  annotation class Hidden (declared)
+    constructor() (declared)
+  annotation class Public (declared)
+    constructor() (declared)
+  class PublicOnly (declared)
+    constructor() (declared)
