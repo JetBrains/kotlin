@@ -179,15 +179,18 @@ fun Fir2IrConversionScope.createTemporaryVariableForSafeCallConstruction(
 ): Pair<IrVariable, IrValueSymbol> =
     createTemporaryVariable(receiverExpression, "safe_receiver")
 
-internal val FirRegularClass.irValueClassKind: IrValueClassKind
-    get() {
-        val status = symbol.resolvedStatus
-        return when {
-            !status.isValue -> IrValueClassKind.NON_VALUE
-            status.isInline -> IrValueClassKind.INLINE
-            else -> IrValueClassKind.FULL
-        }
+/**
+ * @param computeRepresentation is called when the representation of an inline class is first accessed.
+ *   It isn't needed to tell the kind itself.
+ */
+internal fun FirRegularClass.irValueClassKind(computeRepresentation: () -> InlineClassRepresentation<IrSimpleType>?): IrValueClassKind {
+    val status = symbol.resolvedStatus
+    return when {
+        !status.isValue -> IrValueClassKind.NonValue
+        status.isInline -> IrValueClassKind.Inline(lazy(LazyThreadSafetyMode.PUBLICATION, computeRepresentation))
+        else -> IrValueClassKind.Full
     }
+}
 
 fun Fir2IrComponents.computeInlineClassRepresentation(klass: FirRegularClass): InlineClassRepresentation<IrSimpleType>? {
     val representation = klass.valueClassRepresentation as? InlineClassRepresentation

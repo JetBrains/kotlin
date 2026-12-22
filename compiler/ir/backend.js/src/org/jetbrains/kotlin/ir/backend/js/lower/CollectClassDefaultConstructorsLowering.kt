@@ -28,7 +28,7 @@ class CollectClassDefaultConstructorsLowering(private val context: JsIrBackendCo
     }
 
     private fun IrClass.couldContainDefaultConstructor(): Boolean {
-        return isClass && valueClassKind != IrValueClassKind.INLINE && !isExpect &&
+        return isClass && valueClassKind !is IrValueClassKind.Inline && !isExpect &&
                 modality != Modality.ABSTRACT && modality != Modality.SEALED
     }
 

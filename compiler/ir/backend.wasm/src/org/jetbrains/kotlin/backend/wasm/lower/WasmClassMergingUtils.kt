@@ -34,7 +34,7 @@ internal fun IrType.toTypeSignatureCode(): String = when {
     this.isULong() -> "UJ"
     this.isUByte() -> "UB"
     this.isUShort() -> "US"
-    this.getClass()?.valueClassKind == IrValueClassKind.INLINE -> {
+    this.getClass()?.valueClassKind is IrValueClassKind.Inline -> {
         // Only reached for value classes that ultimately wrap a primitive (reference-wrapping
         // value classes are erased to anyNType by eraseIfReferenceType, so they land in "A").
         // Use the FQN to avoid clashes between same-named classes in different packages.
@@ -57,7 +57,7 @@ internal fun IrType.eraseIfReferenceType(anyNType: IrType): IrType {
         return (typeParam.superTypes.firstOrNull() ?: anyNType).eraseIfReferenceType(anyNType)
     }
     val clazz = this.getClass() ?: return anyNType
-    if (clazz.valueClassKind == IrValueClassKind.INLINE) {
+    if (clazz.valueClassKind is IrValueClassKind.Inline) {
         val underlyingErased = getInlineClassUnderlyingType(clazz).eraseIfReferenceType(anyNType)
         return if (underlyingErased.isPrimitiveType() || underlyingErased.isUnsignedType()) {
             this
@@ -84,7 +84,7 @@ internal fun defaultValueForType(type: IrType, builder: IrBuilderWithScope): IrE
         // Inline classes wrapping a primitive are preserved by eraseIfReferenceType and are
         // represented unboxed in Wasm, so a null default would not typecheck. Emit the zero
         // value of the underlying type and reinterpret it back to the inline class type.
-        val inlineClass = type.getClass()?.takeIf { it.valueClassKind == IrValueClassKind.INLINE }
+        val inlineClass = type.getClass()?.takeIf { it.valueClassKind is IrValueClassKind.Inline }
         if (inlineClass != null) {
             val underlying = defaultValueForType(getInlineClassUnderlyingType(inlineClass), builder)
             IrTypeOperatorCallImpl(

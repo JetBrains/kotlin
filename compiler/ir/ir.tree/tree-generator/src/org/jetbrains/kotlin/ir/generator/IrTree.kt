@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.ir.generator
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.SourceElement
-import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.generators.tree.ImplementationKind
 import org.jetbrains.kotlin.generators.tree.StandardTypes
 import org.jetbrains.kotlin.generators.tree.imports.ArbitraryImportable
@@ -294,13 +293,12 @@ object IrTree : AbstractTreeBuilder() {
         +field("isCompanion", boolean)
         +field("isInner", boolean)
         +field("isData", boolean)
-        +field("valueClassKind", type(Packages.declarations, "IrValueClassKind")) {
+        +field("valueClassKind", irValueClassKindType) {
             kDoc = """
             Tells whether this class is a regular class, an inline value class, or a full value class.
 
-            An inline class must have [valueClassRepresentation]; only an `expect` inline class may have none.
-
-            In a class created by [IrFactory], setting a kind other than [IrValueClassKind.INLINE] also removes the representation.
+            The kind of an inline class also stores its underlying property, see [IrValueClassKind.Inline.representation].
+            Only an `expect` inline class may have none.
             """.trimIndent()
         }
         +field("isExpect", boolean)
@@ -317,20 +315,6 @@ object IrTree : AbstractTreeBuilder() {
         +field("source", type<SourceElement>(), mutable = false)
         +listField("superTypes", irTypeType, mutability = Var)
         +field("thisReceiver", valueParameter, nullable = true)
-        +field(
-            "valueClassRepresentation",
-            type<ValueClassRepresentation<*>>().withArgs(type(Packages.types, "IrSimpleType")),
-            nullable = true,
-        ) {
-            kDoc = """
-            The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
-
-            It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
-
-            In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind],
-            and `FullValueClassRepresentation` itself is not stored.
-            """.trimIndent()
-        }
         +referencedSymbolList("sealedSubclasses", classSymbol) {
             kDoc = """
             If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.
@@ -343,22 +327,42 @@ object IrTree : AbstractTreeBuilder() {
 
         addImport(ArbitraryImportable("org.jetbrains.kotlin", "DeprecatedCompilerApi"))
         addImport(ArbitraryImportable("org.jetbrains.kotlin", "CompilerVersionOfApiDeprecation"))
+        addImport(ArbitraryImportable("org.jetbrains.kotlin.descriptors", "ValueClassRepresentation"))
+        addImport(irSimpleTypeType)
         generationCallback = {
-            // Not an extension, to keep source and binary compatibility with the compiler plugins that use the former `isValue` field.
+            // Not extensions, to keep source and binary compatibility with the compiler plugins that use the former fields.
             printlnMultiLine(
                 """
 
                 @DeprecatedCompilerApi(
                     CompilerVersionOfApiDeprecation._2_5_20,
                     message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
-                            "`IrValueClassKind.INLINE` for a regular class. " +
-                            "An inline class must also have `valueClassRepresentation`",
-                    replaceWith = "valueClassKind != IrValueClassKind.NON_VALUE",
+                            "`IrValueClassKind.Inline` for a regular class",
+                    replaceWith = "valueClassKind != IrValueClassKind.NonValue",
                 )
                 var isValue: Boolean
-                    get() = valueClassKind != IrValueClassKind.NON_VALUE
+                    get() = valueClassKind != IrValueClassKind.NonValue
                     set(value) {
                         valueClassKind = valueClassKind.withIsValue(value)
+                    }
+
+                /**
+                 * The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
+                 *
+                 * It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
+                 *
+                 * Setting a non-null representation also sets the matching [valueClassKind].
+                 */
+                @DeprecatedCompilerApi(
+                    CompilerVersionOfApiDeprecation._2_5_20,
+                    message = "Use `valueClassKind` instead: it stores the underlying property of an inline class. " +
+                            "The underlying properties of a full value class are the parameters of its primary constructor",
+                    replaceWith = "inlineClassRepresentation",
+                )
+                var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
+                    get() = inlineClassRepresentation
+                    set(value) {
+                        valueClassKind = valueClassKind.withRepresentation(value)
                     }
                 """
             )

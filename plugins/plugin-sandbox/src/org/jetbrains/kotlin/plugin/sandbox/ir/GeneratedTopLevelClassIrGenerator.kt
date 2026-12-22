@@ -264,7 +264,7 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
                 file, "GeneratedFullValue", isGeneric = false, superClass = null,
                 includeXAndFoo = true, modality = Modality.FINAL,
             )
-            fullValue.valueClassKind = IrValueClassKind.FULL
+            fullValue.valueClassKind = IrValueClassKind.Full
             file.declarations += fullValue
             context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(fullValue)
         }

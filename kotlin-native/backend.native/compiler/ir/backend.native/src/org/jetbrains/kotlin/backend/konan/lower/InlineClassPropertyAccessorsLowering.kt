@@ -41,7 +41,7 @@ private class InlineClassAccessorsTransformer(context: NativeLoweringContext) : 
         val property = expression.symbol.owner.correspondingPropertySymbol?.owner ?: return expression
 
         property.parent.let {
-            if (it is IrClass && it.valueClassKind == IrValueClassKind.INLINE && property.backingField != null) {
+            if (it is IrClass && it.valueClassKind is IrValueClassKind.Inline && property.backingField != null) {
                 expression.dispatchReceiver?.let { receiver ->
                     return builder.at(expression)
                             .irCall(symbols.reinterpret, expression.type, listOf(receiver.type, expression.type))

@@ -34,7 +34,7 @@ object InlineClassAbi {
     ): Name {
         if (irFunction is IrConstructor) {
             // Note that we might drop this convention and use standard mangling for constructors too, see KT-37186.
-            assert(irFunction.constructedClass.valueClassKind == IrValueClassKind.INLINE) {
+            assert(irFunction.constructedClass.valueClassKind is IrValueClassKind.Inline) {
                 "Should not mangle names of non-inline class constructors: ${irFunction.render()}"
             }
             return Name.identifier("constructor-impl")
@@ -42,7 +42,7 @@ object InlineClassAbi {
 
         val suffix = hashSuffix(irFunction, typeMapper, mangleReturnTypes, useOldInlineClassMangleRules)
         if (suffix == null &&
-            ((irFunction.parent as? IrClass)?.valueClassKind != IrValueClassKind.INLINE ||
+            ((irFunction.parent as? IrClass)?.valueClassKind !is IrValueClassKind.Inline ||
                     irFunction.origin == IrDeclarationOrigin.IR_BUILTINS_STUB)
         ) {
             return irFunction.name
@@ -127,13 +127,13 @@ fun IrType.getRequiresMangling(): Boolean =
 private val IrType.requiresInlineClassMangling: Boolean
     get() {
         val irClass = erasedUpperBound
-        return irClass.valueClassKind == IrValueClassKind.INLINE && !irClass.isClassWithFqName(StandardNames.RESULT_FQ_NAME)
+        return irClass.valueClassKind is IrValueClassKind.Inline && !irClass.isClassWithFqName(StandardNames.RESULT_FQ_NAME)
     }
 
 fun IrFunction.hasMangledParameters(): Boolean =
-    (dispatchReceiverParameter != null && parentAsClass.valueClassKind == IrValueClassKind.INLINE) ||
+    (dispatchReceiverParameter != null && parentAsClass.valueClassKind is IrValueClassKind.Inline) ||
             nonDispatchParameters.any { it.type.getRequiresMangling() } ||
-            (this is IrConstructor && constructedClass.valueClassKind == IrValueClassKind.INLINE)
+            (this is IrConstructor && constructedClass.valueClassKind is IrValueClassKind.Inline)
 
 val IrFunction.hasMangledReturnType: Boolean
     get() = returnTypeForMangling != null
@@ -155,12 +155,12 @@ val IrClass.inlineClassField: IrField
     get() = fields.singleOrNull { it.isInlineClassField } ?: error("Not an inline class: ${render()}")
 
 val IrFunction.isInlineClassFieldGetter: Boolean
-    get() = (parent as? IrClass)?.valueClassKind == IrValueClassKind.INLINE && this is IrSimpleFunction &&
+    get() = (parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline && this is IrSimpleFunction &&
             hasShape(dispatchReceiver = true) &&
             correspondingPropertySymbol?.let { it.owner.getter == this && it.owner.name == parentAsClass.inlineClassPropertyName } == true
 
 val IrField.isInlineClassField: Boolean
-    get() = (parent as? IrClass)?.valueClassKind == IrValueClassKind.INLINE &&
+    get() = (parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline &&
             origin == IrDeclarationOrigin.PROPERTY_BACKING_FIELD &&
             correspondingPropertySymbol?.owner?.name == parentAsClass.inlineClassPropertyName &&
             !isStatic

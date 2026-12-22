@@ -114,7 +114,7 @@ class IrPreGenerator(
         if (irClass.hasCompanionObjectAsSerializer && irClass.companionObject()
                 ?.findPluginGeneratedMethod(SerialEntityNames.LOAD) == null
         ) return
-        if (irClass.valueClassKind == IrValueClassKind.INLINE) return
+        if (irClass.valueClassKind is IrValueClassKind.Inline) return
         if (irClass.findSerializableSyntheticConstructor() != null) return
         val ctor = irClass.addConstructor {
             origin = SERIALIZATION_PLUGIN_ORIGIN

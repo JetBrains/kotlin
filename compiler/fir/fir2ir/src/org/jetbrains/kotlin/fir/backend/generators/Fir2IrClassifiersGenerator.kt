@@ -99,7 +99,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = regularClass.isCompanion,
                 isInner = regularClass.isInner,
                 isData = regularClass.isData,
-                valueClassKind = regularClass.irValueClassKind,
+                valueClassKind = regularClass.irValueClassKind { null },
                 isExpect = regularClass.isExpect,
                 isFun = regularClass.isFun,
                 isError = regularClass.isRichError,
@@ -124,7 +124,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
         irClass.setThisReceiver(klass.typeParameters)
         irClass.declareSupertypes(klass)
         if (klass is FirRegularClass) {
-            irClass.declareValueClassRepresentation(klass)
+            irClass.declareValueClassKind(klass)
         }
         return irClass
     }
@@ -140,9 +140,10 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
         superTypes = klass.superTypeRefs.map { superTypeRef -> superTypeRef.toIrType() }
     }
 
-    private fun IrClass.declareValueClassRepresentation(klass: FirRegularClass) {
+    private fun IrClass.declareValueClassKind(klass: FirRegularClass) {
         if (this !is Fir2IrLazyClass) {
-            valueClassRepresentation = computeInlineClassRepresentation(klass)
+            val representation = computeInlineClassRepresentation(klass)
+            valueClassKind = klass.irValueClassKind { representation }
         }
     }
 
@@ -317,7 +318,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
                 isCompanion = false,
                 isInner = false,
                 isData = false,
-                valueClassKind = IrValueClassKind.NON_VALUE,
+                valueClassKind = IrValueClassKind.NonValue,
                 isExpect = false,
                 isFun = false,
                 hasEnumEntries = false,

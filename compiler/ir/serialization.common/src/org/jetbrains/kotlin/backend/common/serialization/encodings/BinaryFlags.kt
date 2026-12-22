@@ -57,7 +57,7 @@ value class ClassFlags(val flags: Long) {
                     isData,
                     isExternal,
                     isExpect,
-                    valueClassKind != IrValueClassKind.NON_VALUE,
+                    valueClassKind != IrValueClassKind.NonValue,
                     isFun,
                     hasEnumEntries,
                     isError,

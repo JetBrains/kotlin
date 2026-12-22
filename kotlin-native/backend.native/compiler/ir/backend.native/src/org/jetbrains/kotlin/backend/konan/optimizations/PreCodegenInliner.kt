@@ -135,7 +135,7 @@ internal class PreCodegenInliner(
                                 && calleeIrFunction.correspondingPropertySymbol?.owner?.hasAnnotation(noInline) != true
                                 && !calleeIrFunction.overrides(invokeSuspendFunction.owner)
                                 && calleeIrFunction.correspondingPropertySymbol?.owner?.let {
-                            it.parentClassOrNull?.valueClassKind == IrValueClassKind.INLINE && it.backingField != null
+                            it.parentClassOrNull?.valueClassKind is IrValueClassKind.Inline && it.backingField != null
                         } != true
                                 && calleeIrFunction.originalConstructor?.constructedClass?.let { it.isArray || it.symbol == string } != true
                                 && calleeIrFunction.originalConstructor?.constructedClass?.getAllSuperclasses()?.contains(throwable.owner) != true

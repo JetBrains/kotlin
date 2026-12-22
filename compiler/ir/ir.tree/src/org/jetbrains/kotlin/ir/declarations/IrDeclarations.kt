@@ -37,15 +37,15 @@ fun IrElement.copyAttributes(other: IrElement, includeAll: Boolean = false) {
 }
 
 /**
- * `true` if [IrClass.valueClassKind] is [IrValueClassKind.INLINE]. A full value class is never an inline class.
+ * `true` if [IrClass.valueClassKind] is [IrValueClassKind.Inline]. A full value class is never an inline class.
  */
 @DeprecatedCompilerApi(
     CompilerVersionOfApiDeprecation._2_5_20,
     message = "Use `valueClassKind` instead",
-    replaceWith = "valueClassKind == IrValueClassKind.INLINE",
+    replaceWith = "valueClassKind is IrValueClassKind.Inline",
 )
 val IrClass.isInlineClass: Boolean
-    get() = valueClassKind == IrValueClassKind.INLINE
+    get() = valueClassKind is IrValueClassKind.Inline
 
 /**
  * The [InlineClassRepresentation] of the class if it is an inline class, `null` otherwise.
@@ -54,15 +54,15 @@ val IrClass.isInlineClass: Boolean
  * See [ValueClassRepresentation] documentation for more details about value class types.
  */
 val IrClass.inlineClassRepresentation: InlineClassRepresentation<IrSimpleType>?
-    get() = valueClassRepresentation as? InlineClassRepresentation<IrSimpleType>
+    get() = (valueClassKind as? IrValueClassKind.Inline)?.representation
 
 @DeprecatedCompilerApi(
     CompilerVersionOfApiDeprecation._2_5_20,
     message = "Use `valueClassKind` instead",
-    replaceWith = "valueClassKind == IrValueClassKind.FULL",
+    replaceWith = "valueClassKind == IrValueClassKind.Full",
 )
 val IrClass.isFullValueClass: Boolean
-    get() = valueClassKind == IrValueClassKind.FULL
+    get() = valueClassKind == IrValueClassKind.Full
 
 fun IrClass.addMember(member: IrDeclaration) {
     declarations.add(member)

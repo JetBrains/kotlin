@@ -591,7 +591,7 @@ open class IrBasedClassDescriptor(owner: IrClass) : ClassDescriptor, IrBasedDecl
 
     override fun isFun() = owner.isFun
 
-    override fun isValue() = owner.valueClassKind != IrValueClassKind.NON_VALUE
+    override fun isValue() = owner.valueClassKind != IrValueClassKind.NonValue
 
     override fun getThisAsReceiverParameter() = owner.thisReceiver?.toIrBasedDescriptor() as ReceiverParameterDescriptor
 
@@ -613,7 +613,7 @@ open class IrBasedClassDescriptor(owner: IrClass) : ClassDescriptor, IrBasedDecl
     }
 
     override fun getValueClassRepresentation(): ValueClassRepresentation<SimpleType>? =
-        owner.valueClassRepresentation?.mapUnderlyingType { it.toIrBasedKotlinType() as SimpleType }
+        owner.inlineClassRepresentation?.mapUnderlyingType { it.toIrBasedKotlinType() as SimpleType }
 
     override fun getOriginal() = this
 

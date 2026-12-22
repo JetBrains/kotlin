@@ -59,7 +59,7 @@ open class IrFactory(
         isCompanion: Boolean = false,
         isInner: Boolean = false,
         isData: Boolean = false,
-        valueClassKind: IrValueClassKind = IrValueClassKind.NON_VALUE,
+        valueClassKind: IrValueClassKind = IrValueClassKind.NonValue,
         isExpect: Boolean = false,
         isFun: Boolean = false,
         isError: Boolean = false,
@@ -94,9 +94,8 @@ open class IrFactory(
      */
     @DeprecatedCompilerApi(
         CompilerVersionOfApiDeprecation._2_5_20,
-        message = "Pass `valueClassKind` instead of `isValue`: `true` corresponds to `IrValueClassKind.INLINE`. " +
-                "An inline class must also have `valueClassRepresentation`",
-        replaceWith = "createClass(..., valueClassKind = IrValueClassKind.INLINE, ...)",
+        message = "Pass `valueClassKind` instead of `isValue`: `true` corresponds to `IrValueClassKind.Inline`",
+        replaceWith = "createClass(..., valueClassKind = IrValueClassKind.Inline(...), ...)",
     )
     fun createClass(
         startOffset: Int,
@@ -131,7 +130,7 @@ open class IrFactory(
             isCompanion = isCompanion,
             isInner = isInner,
             isData = isData,
-            valueClassKind = IrValueClassKind.NON_VALUE.withIsValue(isValue),
+            valueClassKind = IrValueClassKind.NonValue.withIsValue(isValue),
             isExpect = isExpect,
             isFun = isFun,
             isError = isError,

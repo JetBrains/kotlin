@@ -34,7 +34,6 @@ import org.jetbrains.kotlin.ir.declarations.lazy.lazyVar
 import org.jetbrains.kotlin.ir.expressions.IrAnnotation
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.util.isEnumClass
 import org.jetbrains.kotlin.ir.util.isObject
@@ -103,8 +102,12 @@ class Fir2IrLazyClass(
         get() = fir.isExternal
         set(_) = mutationNotSupported()
 
+    private val _valueClassKind: IrValueClassKind by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        fir.irValueClassKind { computeInlineClassRepresentation(fir) }
+    }
+
     override var valueClassKind: IrValueClassKind
-        get() = fir.irValueClassKind
+        get() = _valueClassKind
         set(_) = mutationNotSupported()
 
     override var isExpect: Boolean
@@ -139,10 +142,6 @@ class Fir2IrLazyClass(
         setThisReceiver(fir.typeParameters)
         thisReceiver
     }
-
-    override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-        get() = computeInlineClassRepresentation(fir)
-        set(_) = mutationNotSupported()
 
     @UnsafeDuringIrConstructionAPI
     override val declarations: MutableList<IrDeclaration> by lazyVar(lock) {

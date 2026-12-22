@@ -291,7 +291,7 @@ public abstract class StackValue {
 
     private static boolean isTypeOfInlineClass(@NotNull IrType type) {
         IrClass irClass = IrTypesKt.getClass(type);
-        return irClass != null && irClass.getValueClassKind() == IrValueClassKind.INLINE;
+        return irClass != null && irClass.getValueClassKind() instanceof IrValueClassKind.Inline;
     }
 
     private static boolean isUnboxedInlineClass(

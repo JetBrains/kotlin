@@ -66,7 +66,7 @@ internal class FunctionsWithoutBoundCheckGenerator(val context: NativeBackendCon
     override fun lower(irModule: IrModuleFragment) {
         context.irBuiltIns.arrays.forEach { classSymbol ->
             val underlyingClass = (classSymbol.defaultType.computeBinaryType() as BinaryType.Reference)
-                    .types.single().takeIf { classSymbol.owner.valueClassKind == IrValueClassKind.INLINE }
+                    .types.single().takeIf { classSymbol.owner.valueClassKind is IrValueClassKind.Inline }
             val setFunction = classSymbol.owner.functions.single { it.name == OperatorNameConventions.SET }
             val setDelegatingToFunction = underlyingClass?.functions?.single { it.name == OperatorNameConventions.SET }
             classSymbol.owner.addMember(generateFunction(setFunction, setDelegatingToFunction, KonanNameConventions.setWithoutBoundCheck))

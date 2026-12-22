@@ -133,7 +133,7 @@ internal open class ActualizerVisitor(
             it.superTypes = it.remappedSuperTypes()
             it.transformChildren(this, null)
             it.actualizeAnnotations()
-            it.valueClassRepresentation = it.valueClassRepresentation?.mapUnderlyingType { type ->
+            it.valueClassKind = it.valueClassKind.mapUnderlyingType { type ->
                 type.remapType() as? IrSimpleType ?: error("Value class underlying type is not a simple type: ${it.render()}")
             }
             insideDeclarationWithOptionalExpectation = oldInsideDeclarationWithOptionalExpectation

@@ -192,7 +192,7 @@ class ES6CollectConstructorsWhichNeedBoxParameters(private val context: JsIrBack
             declaration.markAsNeedsBoxParameter()
         } else if (
             hasSuperClass &&
-            (declaration.isOriginallyLocal || declaration.valueClassKind == IrValueClassKind.FULL) &&
+            (declaration.isOriginallyLocal || declaration.valueClassKind == IrValueClassKind.Full) &&
             declaration.containsCapturedValues()
         ) {
             declaration.markAsNeedsBoxParameter()

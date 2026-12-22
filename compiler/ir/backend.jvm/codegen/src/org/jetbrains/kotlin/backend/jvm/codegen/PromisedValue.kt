@@ -55,7 +55,7 @@ abstract class PromisedValue(val codegen: ExpressionCodegen, val type: Type, val
         if (!isFromTypeUnboxed && isToTypeUnboxed) {
             val boxed = typeMapper.mapType(erasedTargetType, TypeMappingMode.CLASS_DECLARATION)
             val irClass = codegen.irFunction.parent
-            if (irClass is IrClass && irClass.valueClassKind == IrValueClassKind.INLINE &&
+            if (irClass is IrClass && irClass.valueClassKind is IrValueClassKind.Inline &&
                 irClass.symbol == irType.classifierOrNull && !irType.isNullable()
             ) {
                 // Use getfield instead of unbox-impl inside inline classes

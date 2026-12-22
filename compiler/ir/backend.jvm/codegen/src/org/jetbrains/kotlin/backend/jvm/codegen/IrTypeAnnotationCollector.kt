@@ -85,7 +85,7 @@ internal class IrTypeAnnotationCollector(private val context: JvmBackendContext)
 
         if (this !is IrSimpleType) return
 
-        if (classOrNull?.owner?.valueClassKind == IrValueClassKind.INLINE && !typeMappingMode.needInlineClassWrapping) {
+        if (classOrNull?.owner?.valueClassKind is IrValueClassKind.Inline && !typeMappingMode.needInlineClassWrapping) {
             val expandedType = context.typeSystem.computeExpandedTypeForInlineClass(this) as? IrType
             if (expandedType != null && expandedType != this) {
                 // annotations shall be gathered using the substituted underlying type

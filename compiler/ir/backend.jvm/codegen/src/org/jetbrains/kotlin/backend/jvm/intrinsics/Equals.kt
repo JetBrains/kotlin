@@ -76,7 +76,7 @@ class Equals(val operator: IElementType) : IntrinsicMethod() {
             val value = irValue.accept(codegen, data)
             return if (
                 !isPrimitive(value.type) &&
-                (irValue.type.classOrNull?.owner?.valueClassKind != IrValueClassKind.INLINE || irValue.type.isNullable())
+                (irValue.type.classOrNull?.owner?.valueClassKind !is IrValueClassKind.Inline || irValue.type.isNullable())
             )
                 BooleanNullCheck(expression, value)
             else {

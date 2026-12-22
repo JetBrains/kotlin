@@ -1039,7 +1039,7 @@ class ExportModelGenerator(val context: JsIrBackendContext, val isEsModules: Boo
                 ?: error("Type parameter '${classifier.owner.render()}' is not in scope")
 
             classifier is IrClassSymbol -> {
-                if (inlineClassesShouldBeUnboxed && !isMarkedNullable && classifier.owner.valueClassKind == IrValueClassKind.INLINE) {
+                if (inlineClassesShouldBeUnboxed && !isMarkedNullable && classifier.owner.valueClassKind is IrValueClassKind.Inline) {
                     val underlyingType = context.inlineClassesUtils.getInlineClassUnderlyingType(classifier.owner)
                     val substitutedType = underlyingType.substitute(
                         classifier.owner.typeParameters,
@@ -1050,7 +1050,7 @@ class ExportModelGenerator(val context: JsIrBackendContext, val isEsModules: Boo
                         typeParameterScope,
                         typeOwner,
                         shouldCalculateExportedSupertypeForImplicit,
-                        underlyingType.classOrNull?.owner?.valueClassKind == IrValueClassKind.INLINE
+                        underlyingType.classOrNull?.owner?.valueClassKind is IrValueClassKind.Inline
                     )
                 } else {
                     val klass = classifier.owner

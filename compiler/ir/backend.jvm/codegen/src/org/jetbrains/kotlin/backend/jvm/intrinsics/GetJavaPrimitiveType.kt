@@ -77,7 +77,7 @@ object GetJavaPrimitiveType : IntrinsicMethod() {
     }
 
     private fun IrType.isInlineClassType(): Boolean {
-        return (classOrNull ?: return false).owner.valueClassKind == IrValueClassKind.INLINE
+        return (classOrNull ?: return false).owner.valueClassKind is IrValueClassKind.Inline
     }
 
     private fun Type.isVoidOrPrimitiveWrapper(): Boolean =

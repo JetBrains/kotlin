@@ -498,7 +498,7 @@ class ParcelizeIrTransformer(
                     )
                 }
                 // Fields of value classes are assigned before super(), as they are strict with Valhalla value classes.
-                val assignFieldsBeforeSuper = irClass.valueClassKind == IrValueClassKind.FULL
+                val assignFieldsBeforeSuper = irClass.valueClassKind == IrValueClassKind.Full
                 if (assignFieldsBeforeSuper) fieldAssignments.forEach { +it }
                 val superClass = irClass.superClass!!
                 require(superClass.isParcelize(parcelizeAnnotations))

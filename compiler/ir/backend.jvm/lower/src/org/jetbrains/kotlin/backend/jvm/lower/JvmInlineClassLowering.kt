@@ -135,7 +135,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
             }
         }
 
-        if (declaration.valueClassKind == IrValueClassKind.INLINE) {
+        if (declaration.valueClassKind is IrValueClassKind.Inline) {
             handleSpecificNewClass(declaration)
         }
 
@@ -542,7 +542,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
 
     private val IrClass.canUseSpecializedEqMethod: Boolean
         get() {
-            if (valueClassKind != IrValueClassKind.INLINE) return false
+            if (valueClassKind !is IrValueClassKind.Inline) return false
             // Before version 1.4, we cannot rely on the Result.equals-impl0 method
             return !isClassWithFqName(StandardNames.RESULT_FQ_NAME) ||
                     context.config.languageVersionSettings.apiVersion >= ApiVersion.KOTLIN_1_4
@@ -852,7 +852,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
                 } else {
                     val underlyingClass = underlyingType.getClass()
                     // We can't directly compare unboxed values of underlying inline class as this class can have custom equals
-                    if (underlyingClass?.valueClassKind == IrValueClassKind.INLINE && !underlyingType.isNullable()) {
+                    if (underlyingClass?.valueClassKind is IrValueClassKind.Inline && !underlyingType.isNullable()) {
                         val underlyingClassEq =
                             context.inlineClassReplacements.getSpecializedEqualsMethod(underlyingClass, context.irBuiltIns)
                         irCall(underlyingClassEq).apply {
@@ -908,7 +908,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     }
 
     private fun transformFunctionFlat(function: IrFunction): List<IrDeclaration>? {
-        if (function is IrConstructor && function.isPrimary && function.constructedClass.valueClassKind == IrValueClassKind.INLINE) {
+        if (function is IrConstructor && function.isPrimary && function.constructedClass.valueClassKind is IrValueClassKind.Inline) {
             return null
         }
 
@@ -996,7 +996,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
     private fun IrConstructor.shouldBeExposed(): Boolean =
         shouldBeExposedByAnnotationOrFlag(context) &&
                 parameters.any { it.type.isInlineClassType() } &&
-                constructedClass.valueClassKind != IrValueClassKind.INLINE
+                constructedClass.valueClassKind !is IrValueClassKind.Inline
 
     private fun transformFlattenedConstructor(function: IrConstructor, replacement: IrConstructor): List<IrDeclaration> {
         replacement.parameters.forEach {
@@ -1042,7 +1042,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         val bridgeFunction = createBridgeFunction(function, replacement, false)
         val boxedVarargBridgeFunction = if (
             function.hasUnsignedVararg && bridgeFunction.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME) &&
-            !(bridgeFunction.isFakeOverride && bridgeFunction.parentAsClass.valueClassKind == IrValueClassKind.INLINE)
+            !(bridgeFunction.isFakeOverride && bridgeFunction.parentAsClass.valueClassKind is IrValueClassKind.Inline)
         ) {
             createBridgeFunction(function, replacement, true).apply {
                 // A new overload, which overrides nothing
@@ -1103,7 +1103,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
 
     // Anonymous initializers in inline classes are processed when building the primary constructor.
     override fun visitAnonymousInitializerNew(declaration: IrAnonymousInitializer): IrStatement =
-        if ((declaration.parent as? IrClass)?.valueClassKind == IrValueClassKind.INLINE && !declaration.isStatic)
+        if ((declaration.parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline && !declaration.isStatic)
             declaration
         else
             super.visitAnonymousInitializerNew(declaration)
@@ -1138,7 +1138,7 @@ internal class JvmInlineClassLowering(private val context: JvmBackendContext) : 
         bridgeFunction.overriddenSymbols = replacement.overriddenSymbols
 
         // Replace the function body with a wrapper
-        if (bridgeFunction.isFakeOverride && bridgeFunction.parentAsClass.valueClassKind == IrValueClassKind.INLINE) {
+        if (bridgeFunction.isFakeOverride && bridgeFunction.parentAsClass.valueClassKind is IrValueClassKind.Inline) {
             // Fake overrides redirect from the replacement to the original function, which is in turn replaced during interfacePhase.
             createBridgeBody(replacement, bridgeFunction, function, true)
         } else {

@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.ir.util.passTypeArgumentsFrom
 internal class JvmDefaultConstructorLowering(val context: JvmBackendContext) : NonLocalClassLoweringPass {
     override fun lower(irClass: IrClass) {
         if (irClass.kind != ClassKind.CLASS || irClass.visibility == DescriptorVisibilities.LOCAL ||
-            irClass.valueClassKind == IrValueClassKind.INLINE || irClass.isInner || irClass.modality == Modality.SEALED
+            irClass.valueClassKind is IrValueClassKind.Inline || irClass.isInner || irClass.modality == Modality.SEALED
         )
             return
 

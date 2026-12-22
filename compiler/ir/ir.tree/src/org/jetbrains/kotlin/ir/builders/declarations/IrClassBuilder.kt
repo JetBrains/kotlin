@@ -21,19 +21,18 @@ class IrClassBuilder : IrDeclarationBuilder() {
     var isInner: Boolean = false
     var isData: Boolean = false
     var isExternal: Boolean = false
-    var valueClassKind: IrValueClassKind = IrValueClassKind.NON_VALUE
+    var valueClassKind: IrValueClassKind = IrValueClassKind.NonValue
     var isExpect: Boolean = false
     var isFun: Boolean = false
     var hasEnumEntries: Boolean = false
 
     @DeprecatedCompilerApi(
         CompilerVersionOfApiDeprecation._2_5_20,
-        message = "Set `valueClassKind` instead: `true` corresponds to `IrValueClassKind.INLINE` for a regular class. " +
-                "An inline class must also have `valueClassRepresentation`",
-        replaceWith = "valueClassKind = IrValueClassKind.INLINE",
+        message = "Set `valueClassKind` instead: `true` corresponds to `IrValueClassKind.Inline` for a regular class",
+        replaceWith = "valueClassKind = IrValueClassKind.Inline(...)",
     )
     var isValue: Boolean
-        get() = valueClassKind != IrValueClassKind.NON_VALUE
+        get() = valueClassKind != IrValueClassKind.NonValue
         set(value) {
             valueClassKind = valueClassKind.withIsValue(value)
         }

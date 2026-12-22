@@ -122,7 +122,7 @@ internal class BuiltinOperatorLowering(val context: NativeLoweringContext) : Fil
     }
 
     private fun inlinedClassHasDefaultEquals(irClass: IrClass): Boolean {
-        if (irClass.valueClassKind != IrValueClassKind.INLINE) {
+        if (irClass.valueClassKind !is IrValueClassKind.Inline) {
             // Implicitly-inlined class, e.g. primitive one.
             return true
         }

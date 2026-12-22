@@ -80,7 +80,7 @@ internal class KonanForwardDeclarationModuleDeserializer(
                 isCompanion = false,
                 isInner = false,
                 isData = false,
-                valueClassKind = IrValueClassKind.NON_VALUE,
+                valueClassKind = IrValueClassKind.NonValue,
                 isExpect = false,
                 isFun = false,
                 hasEnumEntries = false,

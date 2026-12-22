@@ -116,7 +116,7 @@ class JvmSymbols(
                 else -> error("Other packages are not supported yet: $fqName")
             }
             createThisReceiverParameter()
-            valueClassRepresentation = inlineClassRepresentation
+            inlineClassRepresentation?.let { valueClassKind = IrValueClassKind.Inline(it) }
             block(this)
         }.symbol
 

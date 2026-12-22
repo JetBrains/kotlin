@@ -57,7 +57,7 @@ abstract class ObjectTransformer<out T : TransformationInfo>(@JvmField val trans
         val languageVersionSettings = state.config.languageVersionSettings
         if (sort != Type.OBJECT || !languageVersionSettings.isValhallaSupportEnabled()) return false
         return state.jvmBackendClassResolver.resolveToClasses(this).any { irClass ->
-            irClass.modality == Modality.FINAL && irClass.valueClassKind != IrValueClassKind.NON_VALUE
+            irClass.modality == Modality.FINAL && irClass.valueClassKind != IrValueClassKind.NonValue
         }
     }
 }

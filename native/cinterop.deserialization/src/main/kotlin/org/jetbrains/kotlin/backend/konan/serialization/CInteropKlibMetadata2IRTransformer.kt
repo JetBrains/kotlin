@@ -104,7 +104,7 @@ class CInteropKlibMetadata2IRTransformer(
                 isInner = kmClass.isInner,
                 isExpect = kmClass.isExpect,
                 isExternal = kmClass.isExternal,
-                valueClassKind = IrValueClassKind.NON_VALUE,
+                valueClassKind = IrValueClassKind.NonValue,
                 isData = kmClass.isData,
                 isFun = kmClass.isFunInterface,
                 hasEnumEntries = kmClass.hasEnumEntries,

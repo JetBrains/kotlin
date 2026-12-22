@@ -127,9 +127,9 @@ internal abstract class IrExpectActualMatchingContext(
         get() {
             val irClass = asIr()
             return when (irClass.valueClassKind) {
-                IrValueClassKind.INLINE -> ValueClassKind.INLINE
-                IrValueClassKind.FULL -> ValueClassKind.FULL
-                IrValueClassKind.NON_VALUE ->
+                is IrValueClassKind.Inline -> ValueClassKind.INLINE
+                IrValueClassKind.Full -> ValueClassKind.FULL
+                IrValueClassKind.NonValue ->
                     if (irClass.isJavaValueClass) ValueClassKind.FULL
                     else ValueClassKind.NON_VALUE
             }

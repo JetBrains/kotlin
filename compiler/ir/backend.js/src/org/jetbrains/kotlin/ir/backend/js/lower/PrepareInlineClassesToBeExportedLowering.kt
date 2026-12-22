@@ -92,7 +92,7 @@ class PrepareInlineClassesToBeExportedLowering(private val context: JsIrBackendC
     }
 
     override fun transformFlat(declaration: IrDeclaration): List<IrDeclaration>? {
-        if (declaration !is IrClass || declaration.valueClassKind != IrValueClassKind.INLINE || !declaration.isExported(context)) {
+        if (declaration !is IrClass || declaration.valueClassKind !is IrValueClassKind.Inline || !declaration.isExported(context)) {
             return null
         }
 
@@ -233,5 +233,5 @@ class AutoboxingForExportedInlineClassesForExternalsLowering(private val jsConte
         }
 
     private fun isExportedInlineClass(type: IrType) =
-        type is IrSimpleType && type.erasedUpperBound.let { it.valueClassKind == IrValueClassKind.INLINE && it.isExported(jsContext) }
+        type is IrSimpleType && type.erasedUpperBound.let { it.valueClassKind is IrValueClassKind.Inline && it.isExported(jsContext) }
 }

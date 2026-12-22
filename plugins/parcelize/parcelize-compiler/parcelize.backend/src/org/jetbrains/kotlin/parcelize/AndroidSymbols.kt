@@ -581,7 +581,7 @@ class AndroidSymbols(
     }.apply {
         parent = irPackage
         createThisReceiverParameter()
-        valueClassRepresentation = inlineClassRepresentation
+        inlineClassRepresentation?.let { valueClassKind = IrValueClassKind.Inline(it) }
     }.symbol
 
     fun createBuilder(

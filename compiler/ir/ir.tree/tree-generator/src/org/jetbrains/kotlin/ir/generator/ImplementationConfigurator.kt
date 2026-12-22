@@ -112,15 +112,7 @@ object ImplementationConfigurator : AbstractIrTreeImplementationConfigurator() {
 
         impl(`class`) {
             additionalImports(ArbitraryImportable("org.jetbrains.kotlin.ir.declarations", "IrParameterKind"))
-            default("valueClassKind") {
-                value = "IrValueClassKind.NON_VALUE"
-                customSetter = """
-                    field = value
-                    if (value != IrValueClassKind.INLINE) {
-                        valueClassRepresentation = null
-                    }
-                """.trimIndent()
-            }
+            default("valueClassKind", "IrValueClassKind.NonValue")
             defaultEmptyList("superTypes", "sealedSubclasses")
             defaultFalse("isExternal", "isCompanion", "isInner", "isData", "isExpect", "isFun", "isError", "hasEnumEntries")
             default("thisReceiver") {
@@ -128,17 +120,6 @@ object ImplementationConfigurator : AbstractIrTreeImplementationConfigurator() {
                 customSetter = """
                     field = value
                     value?.kind = IrParameterKind.DispatchReceiver
-                """.trimIndent()
-            }
-            default("valueClassRepresentation") {
-                value = "null"
-                customSetter = """
-                    field = value as? InlineClassRepresentation
-                    when (value) {
-                        is InlineClassRepresentation -> valueClassKind = IrValueClassKind.INLINE
-                        is FullValueClassRepresentation -> valueClassKind = IrValueClassKind.FULL
-                        null -> {}
-                    }
                 """.trimIndent()
             }
         }

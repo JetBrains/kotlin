@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.ir.validation.checkers.declaration
 
-import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrValueClassKind
 import org.jetbrains.kotlin.ir.validation.checkers.IrElementChecker
@@ -13,20 +12,12 @@ import org.jetbrains.kotlin.ir.validation.checkers.context.CheckerContext
 
 object IrClassValueClassRepresentationChecker : IrElementChecker<IrClass>(IrClass::class) {
     override fun check(element: IrClass, context: CheckerContext) {
-        val representation = element.valueClassRepresentation
         // An expect inline class without a primary constructor has no representation.
-        if (element.isExpect && representation == null) return
+        if (element.isExpect) return
 
-        val isConsistent = when (element.valueClassKind) {
-            IrValueClassKind.NON_VALUE, IrValueClassKind.FULL -> representation == null
-            IrValueClassKind.INLINE -> representation is InlineClassRepresentation
-        }
-        if (!isConsistent) {
-            context.error(
-                element,
-                "IrClass with valueClassKind=${element.valueClassKind} has inconsistent valueClassRepresentation: " +
-                        (representation?.let { it::class.simpleName } ?: "null")
-            )
+        val valueClassKind = element.valueClassKind
+        if (valueClassKind is IrValueClassKind.Inline && valueClassKind.representation == null) {
+            context.error(element, "IrClass with valueClassKind=$valueClassKind has no representation")
         }
     }
 }

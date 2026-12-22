@@ -108,7 +108,7 @@ class JvmBackendContext(
     init {
         state.inlineClassUnboxer = { boxedType ->
             val irClass = state.jvmBackendClassResolver.resolveToClasses(boxedType).singleOrNull()?.takeIf {
-                it.valueClassKind == IrValueClassKind.INLINE
+                it.valueClassKind is IrValueClassKind.Inline
             }
             irClass?.defaultType?.let(defaultTypeMapper::mapType)
         }

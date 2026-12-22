@@ -237,12 +237,12 @@ class Fir2IrConverter(
         // Add synthetic members *before* fake override generations.
         // Otherwise, redundant members, e.g., synthetic toString _and_ fake override toString, will be added.
         if (klass is FirRegularClass && irConstructor != null &&
-            (irClass.valueClassKind != IrValueClassKind.NON_VALUE || irClass.isData || klass.isRichError)
+            (irClass.valueClassKind != IrValueClassKind.NonValue || irClass.isData || klass.isRichError)
         ) {
             declarationStorage.withScope(irConstructor.symbol) {
                 allDeclarations += when (irClass.valueClassKind) {
-                    IrValueClassKind.INLINE -> dataClassMembersGenerator.generateInlineClassMembers(klass, irClass)
-                    IrValueClassKind.FULL if irClass.modality != Modality.ABSTRACT && irClass.modality != Modality.SEALED ->
+                    is IrValueClassKind.Inline -> dataClassMembersGenerator.generateInlineClassMembers(klass, irClass)
+                    IrValueClassKind.Full if irClass.modality != Modality.ABSTRACT && irClass.modality != Modality.SEALED ->
                         dataClassMembersGenerator.generateFullValueClassMembers(klass, irClass)
                     else if irClass.isData -> dataClassMembersGenerator.generateDataClassMembers(klass, irClass)
                     else if klass.isRichError -> dataClassMembersGenerator.generateRichErrorClassMembers(klass, irClass)

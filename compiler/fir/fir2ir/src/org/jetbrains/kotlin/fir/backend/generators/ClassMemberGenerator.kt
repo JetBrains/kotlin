@@ -104,7 +104,7 @@ internal class ClassMemberGenerator(
             // used before `super()`) keep the plain order for `Any`-extending value classes.
             @OptIn(UnsafeDuringIrConstructionAPI::class)
             if (!configuration.skipBodies && irPrimaryConstructor != null &&
-                irClass.valueClassKind == IrValueClassKind.FULL && irClass.isFinalClass &&
+                irClass.valueClassKind == IrValueClassKind.Full && irClass.isFinalClass &&
                 (irClass.superClass != null || irClass.isValhallaFullValueClass())
             ) {
                 moveFieldFromParameterInitsBeforeSuperCall(irPrimaryConstructor, irClass)
@@ -233,7 +233,7 @@ internal class ClassMemberGenerator(
             ?: return null
         return buildList {
             // if (this === other) return true — only for non-value classes
-            if ((parent as? IrClass)?.valueClassKind == IrValueClassKind.NON_VALUE) {
+            if ((parent as? IrClass)?.valueClassKind == IrValueClassKind.NonValue) {
                 val eqeqeqCall = IrCallImplWithShape(
                     startOffset, endOffset, builtins.booleanType, builtins.eqeqeqSymbol,
                     typeArgumentsCount = 0, valueArgumentsCount = 2, contextParameterCount = 0,
@@ -394,7 +394,7 @@ internal class ClassMemberGenerator(
     // enables full value classes. The mode is JVM-only, so this is `false` on other backends. Inline value classes are handled
     // separately in JvmInlineClassLowering.
     private fun IrClass.isValhallaFullValueClass(): Boolean =
-        valueClassKind == IrValueClassKind.FULL && configuration.languageVersionSettings.isValhallaSupportEnabled()
+        valueClassKind == IrValueClassKind.Full && configuration.languageVersionSettings.isValhallaSupportEnabled()
 
     private fun moveFieldFromParameterInitsBeforeSuperCall(irConstructor: IrConstructor, irClass: IrClass) {
         val body = irConstructor.body ?: return

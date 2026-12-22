@@ -71,7 +71,7 @@ interface InlineClassesUtils {
     /**
      * Should this class be treated as inline class?
      */
-    fun isClassInlineLike(klass: IrClass): Boolean = klass.valueClassKind == IrValueClassKind.INLINE
+    fun isClassInlineLike(klass: IrClass): Boolean = klass.valueClassKind is IrValueClassKind.Inline
 
     /**
      * Unlike [org.jetbrains.kotlin.ir.util.getInlineClassUnderlyingType], doesn't use

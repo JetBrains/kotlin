@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Test
 class ClassFlagsTest {
     @Test
     fun onlyIsValueOfValueClassKindIsEncodedInFlags() {
-        for (valueClassKind in IrValueClassKind.entries) {
+        for (valueClassKind in listOf(IrValueClassKind.NonValue, IrValueClassKind.Inline(null), IrValueClassKind.Full)) {
             val irClass = IrFactoryImpl.buildClass {
                 name = Name.identifier("C")
                 this.valueClassKind = valueClassKind
             }
             val flags = ClassFlags.decode(ClassFlags.encode(irClass, LanguageVersionSettingsImpl.DEFAULT))
 
-            assertEquals(valueClassKind != IrValueClassKind.NON_VALUE, flags.isValue, "isValue of $valueClassKind")
+            assertEquals(valueClassKind != IrValueClassKind.NonValue, flags.isValue, "isValue of $valueClassKind")
             // Inline and full value classes are told apart by the inline class representation in the class proto.
             assertEquals(false, flags.isFullValue, "isFullValue of $valueClassKind")
         }

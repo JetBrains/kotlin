@@ -34,7 +34,7 @@ object JavaClassProperty : IntrinsicMethod() {
         when {
             value.type == Type.VOID_TYPE ->
                 invokeGetClass(value.materializedAt(AsmTypes.UNIT_TYPE, value.codegen.context.irBuiltIns.unitType))
-            value.irType.classOrNull?.owner?.valueClassKind == IrValueClassKind.INLINE ->
+            value.irType.classOrNull?.owner?.valueClassKind is IrValueClassKind.Inline ->
                 invokeGetClass(value.materializedAtBoxed(value.irType))
             isPrimitive(value.type) -> {
                 value.discard()

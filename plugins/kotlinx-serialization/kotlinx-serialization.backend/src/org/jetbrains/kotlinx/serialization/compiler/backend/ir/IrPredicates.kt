@@ -303,4 +303,4 @@ fun IrSimpleType.argumentTypesOrUpperBounds(): List<IrType> {
 }
 
 internal inline fun IrClass.shouldHaveSpecificSyntheticMethods(functionPresenceChecker: () -> IrSimpleFunction?) =
-    valueClassKind != IrValueClassKind.INLINE && (isAbstractOrSealedSerializableClass || functionPresenceChecker() != null)
+    valueClassKind !is IrValueClassKind.Inline && (isAbstractOrSealedSerializableClass || functionPresenceChecker() != null)

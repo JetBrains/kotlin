@@ -189,7 +189,7 @@ class MemoizedInlineClassReplacements(
                         null
 
                 // Mangle all functions in the body of an inline class except for companion block members
-                (it.parent as? IrClass)?.valueClassKind == IrValueClassKind.INLINE && !(it is IrSimpleFunction && it.isStatic) ->
+                (it.parent as? IrClass)?.valueClassKind is IrValueClassKind.Inline && !(it is IrSimpleFunction && it.isStatic) ->
                     when {
                         it.isValueClassTypedEquals -> createStaticReplacement(it).also {
                             it.name = InlinedEqualsNames.SPECIALIZED_EQUALS_NAME
@@ -229,7 +229,7 @@ class MemoizedInlineClassReplacements(
      */
     val getBoxFunction: (IrClass) -> IrSimpleFunction =
         storageManager.createMemoizedFunction { irClass ->
-            require(irClass.valueClassKind == IrValueClassKind.INLINE)
+            require(irClass.valueClassKind is IrValueClassKind.Inline)
             irFactory.buildFun {
                 name = Name.identifier(KotlinTypeMapper.BOX_JVM_METHOD_NAME)
                 origin = JvmLoweredDeclarationOrigin.SYNTHETIC_INLINE_CLASS_MEMBER
@@ -250,7 +250,7 @@ class MemoizedInlineClassReplacements(
      */
     val getUnboxFunction: (IrClass) -> IrSimpleFunction =
         storageManager.createMemoizedFunction { irClass ->
-            require(irClass.valueClassKind == IrValueClassKind.INLINE)
+            require(irClass.valueClassKind is IrValueClassKind.Inline)
             irFactory.buildFun {
                 name = Name.identifier(KotlinTypeMapper.UNBOX_JVM_METHOD_NAME)
                 origin = JvmLoweredDeclarationOrigin.SYNTHETIC_INLINE_CLASS_MEMBER
@@ -263,7 +263,7 @@ class MemoizedInlineClassReplacements(
 
     private val specializedEqualsCache = storageManager.createCacheWithNotNullValues<IrClass, IrSimpleFunction>()
     fun getSpecializedEqualsMethod(irClass: IrClass, irBuiltIns: IrBuiltIns): IrSimpleFunction {
-        require(irClass.valueClassKind == IrValueClassKind.INLINE)
+        require(irClass.valueClassKind is IrValueClassKind.Inline)
         return specializedEqualsCache.computeIfAbsent(irClass) {
             irFactory.buildFun {
                 name = InlinedEqualsNames.SPECIALIZED_EQUALS_NAME
@@ -428,7 +428,7 @@ class MemoizedInlineClassReplacements(
             function.origin == IrDeclarationOrigin.GENERATED_INLINE_CLASS_MEMBER ->
                 JvmLoweredDeclarationOrigin.INLINE_CLASS_GENERATED_IMPL_METHOD
 
-            function is IrConstructor && function.constructedClass.valueClassKind == IrValueClassKind.INLINE ->
+            function is IrConstructor && function.constructedClass.valueClassKind is IrValueClassKind.Inline ->
                 JvmLoweredDeclarationOrigin.STATIC_INLINE_CLASS_CONSTRUCTOR
 
             else ->

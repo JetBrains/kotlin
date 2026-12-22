@@ -41,9 +41,8 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
     /**
      * Tells whether this class is a regular class, an inline value class, or a full value class.
      *
-     * An inline class must have [valueClassRepresentation]; only an `expect` inline class may have none.
-     *
-     * In a class created by [IrFactory], setting a kind other than [IrValueClassKind.INLINE] also removes the representation.
+     * The kind of an inline class also stores its underlying property, see [IrValueClassKind.Inline.representation].
+     * Only an `expect` inline class may have none.
      */
     abstract var valueClassKind: IrValueClassKind
 
@@ -68,16 +67,6 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
     abstract var thisReceiver: IrValueParameter?
 
     /**
-     * The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
-     *
-     * It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
-     *
-     * In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind],
-     * and `FullValueClassRepresentation` itself is not stored.
-     */
-    abstract var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-
-    /**
      * If this is a sealed class or interface, this list contains symbols of all its immediate subclasses.
      * Otherwise, this is an empty list.
      *
@@ -89,14 +78,32 @@ abstract class IrClass : IrDeclarationBase(), IrPossiblyExternalDeclaration, IrD
     @DeprecatedCompilerApi(
         CompilerVersionOfApiDeprecation._2_5_20,
         message = "Use `valueClassKind` instead: setting `isValue` to `true` corresponds to " +
-                "`IrValueClassKind.INLINE` for a regular class. " +
-                "An inline class must also have `valueClassRepresentation`",
-        replaceWith = "valueClassKind != IrValueClassKind.NON_VALUE",
+                "`IrValueClassKind.Inline` for a regular class",
+        replaceWith = "valueClassKind != IrValueClassKind.NonValue",
     )
     var isValue: Boolean
-        get() = valueClassKind != IrValueClassKind.NON_VALUE
+        get() = valueClassKind != IrValueClassKind.NonValue
         set(value) {
             valueClassKind = valueClassKind.withIsValue(value)
+        }
+
+    /**
+     * The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
+     *
+     * It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
+     *
+     * Setting a non-null representation also sets the matching [valueClassKind].
+     */
+    @DeprecatedCompilerApi(
+        CompilerVersionOfApiDeprecation._2_5_20,
+        message = "Use `valueClassKind` instead: it stores the underlying property of an inline class. " +
+                "The underlying properties of a full value class are the parameters of its primary constructor",
+        replaceWith = "inlineClassRepresentation",
+    )
+    var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
+        get() = inlineClassRepresentation
+        set(value) {
+            valueClassKind = valueClassKind.withRepresentation(value)
         }
 
     override fun <R, D> accept(visitor: IrVisitor<R, D>, data: D): R =
