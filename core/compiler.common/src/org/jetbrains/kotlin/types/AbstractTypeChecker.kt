@@ -76,6 +76,15 @@ open class TypeCheckerState(
         isFromNullabilityConstraint: Boolean = false
     ): Boolean? = null
 
+    /**
+     * TODO: review
+     * Called for `subType <: unionSuperType` when [subType] is not a union itself,
+     * before the default decomposition of [unionSuperType] into its components.
+     *
+     * @return `null` if the default subtyping rules should be used.
+     */
+    open fun checkSubtypeOfUnion(subType: RigidTypeMarker, unionSuperType: UnionTypeMarker): Boolean? = null
+
     open fun runForEquality(
         a: KotlinTypeMarker,
         b: KotlinTypeMarker,
@@ -337,7 +346,51 @@ object AbstractTypeChecker {
         // we should add constraints with flexible types, otherwise we never get flexible type as answer in constraint system
         state.addSubtypeConstraint(preparedSubType, preparedSuperType, isFromNullabilityConstraint)?.let { return it }
 
+        val rigidSuperType = preparedSuperType.upperBoundIfFlexible()
+        if (rigidSuperType is UnionTypeMarker) {
+            return isSubtypeOfUnion(preparedSubType.lowerBoundIfFlexible(), rigidSuperType)
+        }
+
         return isSubtypeOfForSingleClassifierType(preparedSubType.lowerBoundIfFlexible(), preparedSuperType.upperBoundIfFlexible())
+    }
+
+    /**
+     * TODO: review
+     * `X <: P | E1 | ..` for `X` that is not a union: a union subtype is handled by [checkSubtypeForSpecialCases].
+     *
+     * It's checked after [TypeCheckerState.addSubtypeConstraint], so `Uv <: P | E1` is not a special case: it's just an upper
+     * constraint of `Uv`, as for any other supertype, and it's added with the types as they were given, e.g., `Uv! <: P | E1`
+     * gives `Uv <: (P | E1)!`. The same for other subtypes that hold a type variable to constrain: `Captured(out Uv) <: P | E1`
+     * gives `Uv <: P | E1`, and the components of the union are not checked then (see variableAgainstUnion.kt).
+     * No lower constraints are added to the type variables of the union: it works as long as `Uv` is fixed before them,
+     * because the constraint is checked again with the result type of `Uv` then (see variableAgainstVariable.kt).
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfUnion(subType: RigidTypeMarker, unionSuperType: UnionTypeMarker): Boolean {
+        val superTypeComponents = unionSuperType.typeConstructor().getUnionComponents()
+
+        state.checkSubtypeOfUnion(subType, unionSuperType)?.let { return it }
+
+        // TODO: review
+        // `NonError | RichError` is effectively `Any`
+        if (superTypeComponents.any { it.typeConstructor().isNonErrorConstructor() }
+            && superTypeComponents.any { it.typeConstructor().isRichErrorConstructor() }
+        ) {
+            return unionSuperType.isMarkedNullable() || AbstractNullabilityChecker.isSubtypeOfAny(state, subType)
+        }
+
+        // The nullability of a union type is the nullability of its first component.
+        // TODO(KT-89099): if we decide to normalize nullable rich error types before subtyping
+        if (!AbstractNullabilityChecker.isSubtypeOfAny(state, subType)) {
+            if (AbstractNullabilityChecker.isSubtypeOfAny(state, superTypeComponents.first())) return false
+
+            val notNullSubType = subType.makeDefinitelyNotNullOrNotNull()
+            return superTypeComponents.any { isSubtypeOf(state, notNullSubType, it) }
+                    || isSubtypeOfUnionByPartsOrSupertypes(notNullSubType, unionSuperType)
+        }
+
+        return superTypeComponents.any { isSubtypeOf(state, subType, it) }
+                || isSubtypeOfUnionByPartsOrSupertypes(subType, unionSuperType)
     }
 
     context(state: TypeCheckerState, c: TypeSystemContext)
@@ -430,6 +483,8 @@ object AbstractTypeChecker {
 
         if (c.areEqualTypeConstructors(subType.typeConstructor(), superConstructor) && superConstructor.parametersCount() == 0) return true
         if (superConstructor.isAnyConstructor()) return true
+        if (isSubtypeOfByUnionSupertypes(subType, superType)) return true
+        if (isSubtypeOfErrornessDimensionPartByOriginal(subType, superType)) return true
 
         if (superConstructor.isNonErrorConstructor()) {
             return state.anySupertype(
@@ -471,6 +526,26 @@ object AbstractTypeChecker {
                 }
             }
         }
+    }
+
+    /**
+     * TODO: review
+     * `S <: X & NonError?` if `S <: X` and `S` holds no rich errors, e.g., `F & String <: F & NonError?`.
+     * The same for `X & RichError` and `S` holding only rich errors.
+     *
+     * Besides that, only the same parts of the subtypes of `X` are subtypes of the part of `X`: they have it among their supertypes,
+     * so they are found by the regular traversal of supertypes.
+     *
+     * The nullability of `S <: X & NonError?` is supposed to be checked already.
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfErrornessDimensionPartByOriginal(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        val original = superType.typeConstructor().getOriginalOfErrornessDimension() ?: return false
+        // TODO: review
+        // Where a type variable belongs to is unknown until it's fixed
+        if (subType.originalIfDefinitelyNotNullable().isTypeVariableType()) return false
+        if (subType.richErrorDimensionKind() != superType.richErrorDimensionKind()) return false
+        return isSubtypeOf(state, subType, original.withNullability(superType.isMarkedNullable()))
     }
 
     context(state: TypeCheckerState, c: TypeSystemContext)
@@ -615,6 +690,9 @@ object AbstractTypeChecker {
     context(context: TypeSystemContext)
     private fun KotlinTypeMarker.isCommonDenotableType(): Boolean =
         typeConstructor().isDenotable() &&
+                // TODO: review
+                // A union is its own type constructor, but `String | E1 | E2` and `String | E2 | E1` are still the same type
+                !typeConstructor().isUnion() &&
                 !isDynamic() && !isDefinitelyNotNullType() && !isNotNullTypeParameter() &&
                 !isFlexibleWithDifferentTypeConstructors()
 
@@ -690,22 +768,6 @@ object AbstractTypeChecker {
             return subTypeConstructor.getUnionComponents().all { isSubtypeOf(state, it, superType) }
         }
 
-        // subType can't be a union type here because it's handled above.
-        if (superTypeConstructor.isUnion()) {
-            val superTypeComponents = superTypeConstructor.getUnionComponents()
-
-            // The nullability of a union type is the nullability of its first component.
-            // TODO(KT-89099): if we decide to normalize nullable rich error types before subtyping
-            if (!AbstractNullabilityChecker.isSubtypeOfAny(state, subType)) {
-                if (AbstractNullabilityChecker.isSubtypeOfAny(state, superTypeComponents.first())) return false
-
-                val notNullSubType = subType.makeDefinitelyNotNullOrNotNull()
-                return superTypeComponents.any { isSubtypeOf(state, notNullSubType, it) }
-            }
-
-            return superTypeComponents.any { isSubtypeOf(state, subType, it) }
-        }
-
         /*
          * We handle cases like CapturedType(out Bar) <: Foo<CapturedType(out Bar)> separately here.
          * If Foo is a self type i.g. Foo<E: Foo<E>>, then argument for E will certainly be subtype of Foo<same_argument_for_E>,
@@ -723,6 +785,67 @@ object AbstractTypeChecker {
         }
 
         return null
+    }
+
+    /**
+     * TODO: review
+     * `X <: U` for a union `U` that has no component being a supertype of the whole `X`:
+     *
+     * - when `X` might hold both non-errors and rich errors, its values might be spread over several components of `U`,
+     *   so `X & NonError? <: U` and `X & RichError <: U` are checked instead, e.g., for `F <: String | F & RichError`
+     * - otherwise, including `X` being such a part itself, the only non-empty part of `X` is `X`, so splitting it would lead
+     *   to the same check again. Some union among its supertypes should be a subtype of `U` instead,
+     *   e.g., `H & RichError <: E1 | E2` for `H : F | E2` and `F : String | E1`
+     *
+     * The nullability of `X <: U` is supposed to be checked already.
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfUnionByPartsOrSupertypes(subType: RigidTypeMarker, unionSuperType: UnionTypeMarker): Boolean {
+        if (subType.richErrorDimensionKind() != MIXED) return isSubtypeOfByUnionSupertypes(subType, unionSuperType)
+
+        return isSubtypeOf(state, subType.errornessDimensionSlice(isError = false), unionSuperType)
+                && isSubtypeOf(state, subType.errornessDimensionSlice(isError = true), unionSuperType)
+    }
+
+    /**
+     * TODO: review
+     * `X <: Y` if some union among the supertypes of `X` is a subtype of `Y`: `F <: Y` for `F : E1 | E2` => `E1 | E2 <: Y`.
+     *
+     * It's needed because the values of `X` are spread over the components of such a union, so that no single supertype of `X`
+     * proves the subtyping, while the union as a whole does, as a union subtype is checked component by component:
+     * - `Y` is a class, e.g., `F <: RichError`. The regular traversal of supertypes looks for the type constructor of `Y`,
+     *   and it finds only `E1 | E2` and `Any` (the supertype of a union type constructor) above `F`.
+     *   It's `E1 <: RichError` and `E2 <: RichError` that prove it.
+     * - `Y` is a union, e.g., `F <: E1 | E2 | E3`. `F` is checked against each component of `Y` first, but none of
+     *   `F <: E1`, `F <: E2` and `F <: E3` holds, as `F` might be either `E1` or `E2`.
+     *   It's `E1 <: E1 | E2 | E3` and `E2 <: E1 | E2 | E3` that prove it.
+     *
+     * The unions are looked for among the supertypes of the non-class supertypes too:
+     * `G <: Y` for `G : F` => `E1 | E2 <: Y`, and `H & RichError <: Y` for `H : F | E2` => `F & RichError | E2 <: Y`.
+     *
+     * The nullability of `X <: Y` is supposed to be checked already, so the unions are taken as not-null ones.
+     */
+    context(state: TypeCheckerState, c: TypeSystemContext)
+    private fun isSubtypeOfByUnionSupertypes(subType: RigidTypeMarker, superType: RigidTypeMarker): Boolean {
+        // TODO: review
+        // Supertypes of a class type are class types, and there are no unions without the feature
+        if (!c.supportsRichErrors() || subType.isClassType()) return false
+
+        // TODO: review
+        // The unions are collected first, as [isSubtypeOf] can't be called during the traversal:
+        // it starts its own traversals of supertypes, while the state supports only one at a time (see [TypeCheckerState.initialize])
+        val unionSupertypes = SmartList<RigidTypeMarker>()
+        state.anySupertype(subType, { false }) {
+            when {
+                it.typeConstructor().isUnion() -> {
+                    unionSupertypes.add(it)
+                    SupertypesPolicy.None
+                }
+                it.isClassType() -> SupertypesPolicy.None
+                else -> SupertypesPolicy.LowerIfFlexible
+            }
+        }
+        return unionSupertypes.any { isSubtypeOf(state, it.makeDefinitelyNotNullOrNotNull(), superType) }
     }
 
     context(context: TypeSystemContext)
@@ -945,9 +1068,13 @@ object AbstractNullabilityChecker {
 
     fun hasPathByNotMarkedNullableNodes(state: TypeCheckerState, start: RigidTypeMarker, end: TypeConstructorMarker) =
         with(state.typeSystemContext) {
+            // TODO: review
+            // The non-error subtypes of `X` are subtypes of `X & NonError?`, though the latter is not among their supertypes,
+            // so it's `X` that is looked for
+            val endOrItsOriginal = end.getOriginalOfErrornessDimension()?.typeConstructor() ?: end
             state.anySupertype(
                 start,
-                { isApplicableAsEndNode(state, it, end) },
+                { isApplicableAsEndNode(state, it, endOrItsOriginal) },
                 { if (it.isMarkedNullable()) SupertypesPolicy.None else SupertypesPolicy.LowerIfFlexible }
             )
         }

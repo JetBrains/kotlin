@@ -158,6 +158,8 @@ private fun ConeKotlinType.scope(
         // In all other cases, it's the scope of the non-error component (possibly `Nothing`).
         nonErrorComponent.scope(useSiteSession, scopeSession, requiredMembersPhase)
     }
+    is ConeErrornessDimensionType -> useSiteSession.typeContext.intersectTypes(supertypes(useSiteSession.typeContext))
+        .scope(useSiteSession, scopeSession, requiredMembersPhase)
     else -> null
 }
 

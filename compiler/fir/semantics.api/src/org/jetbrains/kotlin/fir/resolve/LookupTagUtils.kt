@@ -98,6 +98,7 @@ fun ConeKotlinType.findClassRepresentation(
         is ConeIntegerLiteralType -> expandedType.possibleTypes.findClassRepresentationThatIsSubtypeOf(dispatchReceiverParameterType, session)
         is ConeIntersectionType -> expandedType.intersectedTypes.findClassRepresentationThatIsSubtypeOf(dispatchReceiverParameterType, session)
         is ConeUnionType -> expandedType.nonErrorComponent(session).findClassRepresentation(dispatchReceiverParameterType, session)
+        is ConeErrornessDimensionType -> expandedType.original.findClassRepresentation(dispatchReceiverParameterType, session)
         is ConeTypeParameterType -> expandedType.lookupTag.findClassRepresentationThatIsSubtypeOf(dispatchReceiverParameterType, session)
         is ConeTypeVariableType -> (expandedType.typeConstructor.originalTypeParameter as? ConeTypeParameterLookupTag)
             ?.findClassRepresentationThatIsSubtypeOf(dispatchReceiverParameterType, session)

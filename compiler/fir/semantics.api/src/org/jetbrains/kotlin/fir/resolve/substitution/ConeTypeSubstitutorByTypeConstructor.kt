@@ -32,6 +32,13 @@ private class ConeTypeSubstitutorByTypeConstructor(
         return approximatedIntegerLiteralType.updateNullabilityIfNeeded(type).withCombinedAttributesFrom(type)
     }
 
+    // TODO: review
+    // The types that come from the type inference are normalized, e.g., `Tv | E1` is `String | E1` for `Tv := String | E1`,
+    // and it's `E1` for `Tv := Nothing`
+    override fun unionize(components: List<ConeKotlinType>, attributes: ConeAttributes): ConeKotlinType {
+        return ConeTypeUnionizer.unionizeNormalized(components, attributes, typeContext)
+    }
+
     override fun toString(): String {
         return map.entries.joinToString(prefix = "{", postfix = "}", separator = " | ") { [constructor, type] ->
             "$constructor -> ${type.renderForDebugging()}"

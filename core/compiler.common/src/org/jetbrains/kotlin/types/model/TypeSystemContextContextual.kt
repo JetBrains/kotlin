@@ -193,6 +193,24 @@ context(c: TypeSystemContext)
 fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = with(c) { getUnionComponents() }
 
 context(c: TypeSystemContext)
+fun TypeConstructorMarker.getNonErrorComponentOfUnion(): KotlinTypeMarker? = with(c) { getNonErrorComponentOfUnion() }
+
+context(c: TypeSystemContext)
+fun TypeConstructorMarker.getErrorComponentsOfUnion(): List<KotlinTypeMarker> = with(c) { getErrorComponentsOfUnion() }
+
+context(c: TypeSystemContext)
+fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = with(c) { richErrorDimensionKind() }
+
+context(c: TypeSystemContext)
+fun TypeConstructorMarker.getOriginalOfErrornessDimension(): RigidTypeMarker? = with(c) { getOriginalOfErrornessDimension() }
+
+context(c: TypeSystemContext)
+fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): KotlinTypeMarker = with(c) { errornessDimensionSlice(isError) }
+
+context(c: TypeSystemContext)
+fun RigidTypeMarker.errornessDimensionSlice(isError: Boolean): RigidTypeMarker = with(c) { errornessDimensionSlice(isError) }
+
+context(c: TypeSystemContext)
 fun TypeConstructorMarker.isClassTypeConstructor(): Boolean = with(c) { isClassTypeConstructor() }
 
 context(c: TypeSystemContext)

@@ -964,7 +964,7 @@ private fun ConeKotlinType.toConstantValueKind(): ConstantValueKind? =
         is ConeDefinitelyNotNullType -> original.toConstantValueKind()
         is ConeIntersectionType -> intersectedTypes.first().toConstantValueKind()
         is ConeUnionType -> components.first().toConstantValueKind()
-        is ConeStubType, is ConeIntegerLiteralType, is ConeTypeVariableType -> null
+        is ConeStubType, is ConeIntegerLiteralType, is ConeTypeVariableType, is ConeErrornessDimensionType -> null
     }
 
 fun ClassId.toConstantValueKind(): ConstantValueKind? =

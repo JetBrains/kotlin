@@ -377,7 +377,7 @@ annotation class DelicateUnionConstructor
 class ConeUnionType @DelicateUnionConstructor constructor(
     val components: List<ConeKotlinType>,
     override val attributes: ConeAttributes,
-) : ConeSimpleKotlinType(), ConeTypeConstructorMarker {
+) : ConeSimpleKotlinType(), ConeTypeConstructorMarker, UnionTypeMarker {
     init {
         require(components.size >= 2) { "Union type must have at least two components: $components" }
     }
@@ -396,5 +396,54 @@ class ConeUnionType @DelicateUnionConstructor constructor(
 
     override fun hashCode(): Int {
         return components.hashCode()
+    }
+}
+
+@RequiresOptIn("Consider using errornessDimensionSlice")
+annotation class DelicateErrornessDimensionConstructor
+
+/**
+ * TODO: review
+ * The part of [original] that belongs to one of the dimensions of the `NonError` / `RichError` split of the type hierarchy:
+ * `original & NonError?` when [isError] is `false`, and `original & RichError` otherwise.
+ *
+ * The contract of the class is
+ *
+ * - [original] might hold both non-errors and rich errors, and it can't be split by its structure,
+ *   i.e., it's a type parameter, a captured type, a type variable or a stub type.
+ *   For other types the part is either the type itself, `Nothing`, or a combination of the parts of its components.
+ * - the part is marked nullable when [original] is: `T? & NonError?` is the non-error part of `T?`.
+ * - [original] is not marked nullable when [isError] is `true`, as a rich error is never `null`.
+ * - the non-error part without `null` is a [ConeDefinitelyNotNullType] over this type, so [original] is never such a type.
+ *
+ * The type that is not marked nullable is a type constructor for itself,
+ * and its supertypes are [original] and the same parts of the supertypes of [original].
+ */
+class ConeErrornessDimensionType @DelicateErrornessDimensionConstructor constructor(
+    val original: ConeSimpleKotlinType,
+    val isError: Boolean,
+) : ConeSimpleKotlinType(), ConeTypeConstructorMarker {
+    override val typeArguments: Array<out ConeTypeProjection>
+        get() = EMPTY_ARRAY
+
+    override val attributes: ConeAttributes
+        get() = original.attributes
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ConeErrornessDimensionType
+
+        if (isError != other.isError) return false
+        if (original != other.original) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = original.hashCode()
+        result = 31 * result + isError.hashCode()
+        return result
     }
 }

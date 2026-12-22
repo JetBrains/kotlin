@@ -186,6 +186,54 @@ abstract class TypeCheckerStateForConstraintSystem(
         }
     }
 
+    /**
+     * TODO: review
+     * `P | E1 | .. <: X` -- decomposed into components by the type checker, i.e. `Tv | E1 <: X` => `Tv <: X` && `E1 <: X`.
+     * When `X` is a type variable, the union as a whole becomes its lower constraint too, as any other subtype.
+     *
+     * For `X <: P | E1 | .. | En | [Ev]` where `X` is not a union, `Tv` is `P` when it's a type variable,
+     * and at least one of `Tv` and `Ev` is there:
+     *
+     * - `X & RichError <: E1 | .. | En` holds => `Nothing <: Ev` && `X & NonError? <: P`: the listed errors cover all the rich errors
+     *   of `X`, so only its non-errors are left for `P`, e.g., `H <: Tv | E1` for `H : String | E1` => `H & NonError? <: Tv`
+     * - otherwise, `X & RichError <: Ev` && `X & NonError? <: P`, or just `X <: Tv` when there's no `Ev`
+     *
+     * Note that the listed errors are not subtracted from `X` unless they cover all its rich errors:
+     * `H <: Tv | E1` for `H : String | E1 | E2` => `H <: Tv`.
+     *
+     * `Uv <: P | E1` doesn't come here: it's just an upper constraint of `Uv`, see [AbstractTypeChecker].
+     *
+     * `X & NonError?` and `X & RichError` are simplified when it's known where `X` belongs to (e.g., `String & RichError = Nothing`),
+     * see [org.jetbrains.kotlin.types.model.TypeSystemContext.errornessDimensionSlice].
+     */
+    override fun checkSubtypeOfUnion(subType: RigidTypeMarker, unionSuperType: UnionTypeMarker): Boolean? = with(extensionTypeContext) {
+        val superTypeConstructor = unionSuperType.typeConstructor()
+        val primaryType = checkNotNull(superTypeConstructor.getNonErrorComponentOfUnion()) {
+            "Union type without a primary component: $unionSuperType"
+        }
+        val richErrors = superTypeConstructor.getErrorComponentsOfUnion()
+        val primaryVariable = primaryType.takeIf { it.anyBound(::isMyTypeVariable) }
+        val errorVariable = richErrors.firstOrNull { it.anyBound(::isMyTypeVariable) }
+
+        if (primaryVariable == null && errorVariable == null) return null
+
+        val richErrorSlice = subType.errornessDimensionSlice(isError = true)
+        val concreteErrors = richErrors.filter { it !== errorVariable }.map { it.lowerBoundIfFlexible() }
+        if (concreteErrors.isNotEmpty()) {
+            if (isSubtypeOfByTypeChecker(richErrorSlice, createUnionType(nothingType(), concreteErrors))) {
+                return (errorVariable == null || isSubtypeOfByTypeChecker(nothingType(), errorVariable))
+                        && isSubtypeOfByTypeChecker(subType.errornessDimensionSlice(isError = false), primaryType)
+            }
+        }
+
+        // TODO: review
+        // Without an error variable, the only variable gets the whole subtype, and it's up to its bounds if rich errors are allowed
+        if (errorVariable == null) return isSubtypeOfByTypeChecker(subType, primaryType)
+
+        return isSubtypeOfByTypeChecker(richErrorSlice, errorVariable)
+                && isSubtypeOfByTypeChecker(subType.errornessDimensionSlice(isError = false), primaryType)
+    }
+
     // extract type variable only from type like Captured(out T)
     private fun extractTypeVariableForSubtype(subType: KotlinTypeMarker, superType: KotlinTypeMarker, isNoInfer: Boolean): KotlinTypeMarker? =
         with(extensionTypeContext) {

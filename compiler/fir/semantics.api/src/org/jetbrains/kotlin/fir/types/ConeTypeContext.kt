@@ -15,7 +15,9 @@ import org.jetbrains.kotlin.fir.StandardTypes
 import org.jetbrains.kotlin.fir.declarations.*
 import org.jetbrains.kotlin.fir.declarations.utils.*
 import org.jetbrains.kotlin.fir.expressions.*
+import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.richErrorDimensionKind
 import org.jetbrains.kotlin.fir.resolve.substitution.ConeSubstitutor
 import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.resolve.symbol
@@ -25,11 +27,7 @@ import org.jetbrains.kotlin.fir.symbols.asCone
 import org.jetbrains.kotlin.fir.symbols.impl.*
 import org.jetbrains.kotlin.fir.symbols.lazyResolveToPhase
 import org.jetbrains.kotlin.fir.utils.exceptions.withFirLookupTagEntry
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.FqName
-import org.jetbrains.kotlin.name.FqNameUnsafe
-import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.*
 import org.jetbrains.kotlin.types.TypeCheckerState
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.DoCustomTransform
 import org.jetbrains.kotlin.types.TypeCheckerState.SupertypesPolicy.LowerIfFlexible
@@ -228,6 +226,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableTypeConstructor,
             is ConeIntersectionType,
             is ConeUnionType,
+            is ConeErrornessDimensionType,
                 -> 0
             is ConeClassifierLookupTag -> {
                 when (val symbol = toSymbol(session)) {
@@ -284,6 +283,9 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             } else {
                 [StandardTypes.Any]
             }
+            // TODO: review
+            // `X & RichError <: X`, so `X` itself is there besides the same parts of its supertypes
+            is ConeErrornessDimensionType -> [original] + supertypes(this@ConeTypeContext)
             is ConeIntegerLiteralType -> supertypes
         }
     }
@@ -298,6 +300,14 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
 
     override fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> {
         return (this as? ConeUnionType)?.components.orEmpty()
+    }
+
+    override fun TypeConstructorMarker.getNonErrorComponentOfUnion(): KotlinTypeMarker? {
+        return (this as? ConeUnionType)?.nonErrorComponent(session)
+    }
+
+    override fun TypeConstructorMarker.getErrorComponentsOfUnion(): List<KotlinTypeMarker> {
+        return (this as? ConeUnionType)?.errorComponents(session).orEmpty()
     }
 
     override fun TypeConstructorMarker.isClassTypeConstructor(): Boolean {
@@ -358,6 +368,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableTypeConstructor,
             is ConeIntegerLiteralType,
             is ConeIntersectionType,
+            is ConeErrornessDimensionType,
                 -> false
         }
     }
@@ -401,6 +412,27 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
         return toFirRegularClass()?.isRichError == true
     }
 
+    override fun supportsRichErrors(): Boolean {
+        return session.languageVersionSettings.supportsFeature(LanguageFeature.RichErrors)
+    }
+
+    override fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind {
+        require(this is ConeKotlinType)
+        check(unwrapToSimpleTypeUsingLowerBound() !is ConeTypeVariableType) {
+            "Rich error dimension of a type variable is not defined until it's fixed: $this"
+        }
+        return richErrorDimensionKind(session)
+    }
+
+    override fun TypeConstructorMarker.getOriginalOfErrornessDimension(): ConeSimpleKotlinType? {
+        return (this as? ConeErrornessDimensionType)?.original
+    }
+
+    override fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): ConeKotlinType {
+        require(this is ConeKotlinType)
+        return errornessDimensionSlice(isError, this@ConeTypeContext)
+    }
+
     override fun KotlinTypeMarker.withNewTypeSince(languageFeature: Any, newType: KotlinTypeMarker): ConeKotlinType {
         require(this is ConeKotlinType)
         return coneWithNewTypeSince(languageFeature as LanguageFeature, newType as ConeKotlinType)
@@ -418,6 +450,7 @@ interface ConeTypeContext : TypeSystemContext, TypeSystemOptimizationContext, Ty
             is ConeTypeVariableType -> false
             is ConeIntersectionType -> false
             is ConeUnionType -> false
+            is ConeErrornessDimensionType -> true
             is ConeIntegerLiteralType -> true
             is ConeStubType -> true
             is ConeDefinitelyNotNullType -> true

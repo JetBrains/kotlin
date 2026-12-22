@@ -896,6 +896,8 @@ private fun ConeKotlinType.simplifyForReceiverInfo(): ConeKotlinType {
         is ConeStubTypeForTypeVariableInSubtyping -> this
         is ConeTypeVariableType -> this
         is ConeUnionType -> this
+        is ConeErrornessDimensionType ->
+            ConeTypeIntersector.intersectTypes(holder.session.typeContext, supertypes(holder.session.typeContext))
     }
 }
 

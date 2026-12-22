@@ -50,6 +50,7 @@ val ConeKotlinType.isMarkedNullable: Boolean
         is ConeDefinitelyNotNullType -> false
         is ConeIntersectionType -> intersectedTypes.all { it.isMarkedNullable }
         is ConeUnionType -> components.first().isMarkedNullable
+        is ConeErrornessDimensionType -> original.isMarkedNullable
         is ConeStubType -> isMarkedNullable
     }
 
@@ -108,6 +109,7 @@ inline fun ConeKotlinType.forEachType(
             is ConeDefinitelyNotNullType -> stack.add(next.original)
             is ConeIntersectionType -> stack.addAll(next.intersectedTypes)
             is ConeUnionType -> stack.addAll(next.components)
+            is ConeErrornessDimensionType -> stack.add(next.original)
             is ConeClassLikeType -> next.typeArguments.forEach { if (it is ConeKotlinTypeProjection) stack.add(it.type) }
             is ConeCapturedType,
             is ConeIntegerLiteralType,
@@ -133,6 +135,7 @@ private fun ConeKotlinType.contains(predicate: (ConeKotlinType) -> Boolean, visi
         is ConeIntersectionType -> intersectedTypes.any { it.contains(predicate, visited) }
         is ConeClassLikeType -> typeArguments.any { it is ConeKotlinTypeProjection && it.type.contains(predicate, visited) }
         is ConeUnionType -> components.any { it.contains(predicate, visited) }
+        is ConeErrornessDimensionType -> original.contains(predicate, visited)
         is ConeCapturedType,
         is ConeIntegerLiteralType,
         is ConeTypeParameterType,
@@ -236,6 +239,7 @@ fun ConeKotlinType.hasError(): Boolean = contains { it is ConeErrorType }
 
 fun ConeKotlinType.hasCapture(): Boolean = contains { it is ConeCapturedType }
 
+@OptIn(DelicateErrornessDimensionConstructor::class)
 fun ConeRigidType.getConstructor(): ConeTypeConstructorMarker {
     return when (this) {
         is ConeLookupTagBasedType -> this.lookupTag
@@ -246,5 +250,24 @@ fun ConeRigidType.getConstructor(): ConeTypeConstructorMarker {
         is ConeDefinitelyNotNullType -> original.getConstructor()
         is ConeIntegerLiteralType -> this
         is ConeUnionType -> this
+        is ConeErrornessDimensionType -> when {
+            original.isMarkedNullable -> ConeErrornessDimensionType(original.notMarkedNullableOriginalOfErrornessDimension(), isError)
+            else -> this
+        }
+    }
+}
+
+/**
+ * TODO: review
+ * The type constructor of `T? & NonError?` is `T & NonError?`, and its original is to be obtained without a type context here.
+ * See [ConeErrornessDimensionType] for the types that might be an original.
+ */
+private fun ConeSimpleKotlinType.notMarkedNullableOriginalOfErrornessDimension(): ConeSimpleKotlinType {
+    return when (this) {
+        is ConeTypeParameterType -> ConeTypeParameterType(lookupTag, isMarkedNullable = false, attributes)
+        is ConeCapturedType -> copy(isMarkedNullable = false)
+        is ConeTypeVariableType -> ConeTypeVariableType(isMarkedNullable = false, typeConstructor, attributes)
+        is ConeStubTypeForTypeVariableInSubtyping -> ConeStubTypeForTypeVariableInSubtyping(constructor, isMarkedNullable = false)
+        else -> error("Unexpected original of ConeErrornessDimensionType: $this")
     }
 }

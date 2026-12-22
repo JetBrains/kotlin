@@ -38,6 +38,7 @@ fun ConeKotlinType?.collectUpperBounds(typeContext: ConeTypeContext, collectUnio
                 symbol.resolvedBounds.forEach { collect(it.coneType) }
             }
             is ConeDefinitelyNotNullType -> collect(type.original)
+            is ConeErrornessDimensionType -> collect(type.original)
             is ConeIntersectionType -> type.intersectedTypes.forEach(::collect)
             is ConeUnionType -> if (collectUnions) {
                 type.components.forEach(::collect)

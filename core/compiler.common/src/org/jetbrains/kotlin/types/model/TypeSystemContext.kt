@@ -31,6 +31,10 @@ interface SimpleTypeMarker : RigidTypeMarker
 interface CapturedTypeMarker : SimpleTypeMarker
 interface StubTypeMarker : SimpleTypeMarker
 
+// TODO: review
+// A union type like `P | E1 | E2`. It's a type constructor for itself, see [TypeSystemContext.isUnion].
+interface UnionTypeMarker : SimpleTypeMarker
+
 interface TypeArgumentListMarker
 
 interface TypeVariableMarker
@@ -50,6 +54,23 @@ enum class TypeVariance(val presentation: String) {
     INV("");
 
     override fun toString(): String = presentation
+}
+
+/**
+ * TODO: review
+ * Describes which part of the `NonError` / `RichError` split of the type hierarchy the values of a type might belong to.
+ */
+enum class RichErrorDimensionKind {
+    /** All the values are non-errors (or the type is uninhabited), e.g. `String`, `String?`, `T : NonError?`, `Nothing`. */
+    NON_ERROR,
+
+    /** All the values are rich errors, e.g. `MyError`, `E1 | E2`, `E : RichError`. */
+    ERROR,
+
+    /** Values of both kinds are possible, e.g. `Any`, `String | E1`, `T : Any?`. */
+    MIXED;
+
+    fun hasNonErrorComponent(): Boolean = this != ERROR
 }
 
 fun Variance.convertVariance(): TypeVariance {
@@ -119,6 +140,18 @@ interface TypeSystemTypeFactoryContext : TypeSystemContext, TypeSystemBuiltInsCo
 
     fun createErrorType(debugName: String, delegatedType: RigidTypeMarker?): SimpleTypeMarker
     fun createUninferredType(constructor: TypeConstructorMarker): KotlinTypeMarker
+
+    /**
+     * TODO: review
+     * Creates a normalized union `nonErrorComponent | richErrors[0] | ...`.
+     * The result is not necessarily a union type, e.g., when [richErrors] is empty or when [nonErrorComponent] already contains
+     * all of them.
+     */
+    fun createUnionType(nonErrorComponent: RigidTypeMarker, richErrors: List<RigidTypeMarker>): RigidTypeMarker =
+        error("Union types are not supported by ${this::class}")
+
+    // TODO: review
+    fun richErrorType(): RigidTypeMarker = error("Rich errors are not supported by ${this::class}")
 }
 
 /**
@@ -492,6 +525,49 @@ interface TypeSystemContext : TypeSystemOptimizationContext {
     fun TypeConstructorMarker.getTypeParameterClassifier(): TypeParameterMarker?
     fun TypeConstructorMarker.isTypeParameterTypeConstructor(): Boolean
     fun TypeConstructorMarker.getUnionComponents(): Collection<KotlinTypeMarker> = emptyList()
+
+    /**
+     * TODO: review
+     * @return the component of the union type that is not a rich error, `Nothing` (having the nullability of the union)
+     * if there's no such component, and `null` if it's not a union type.
+     */
+    fun supportsRichErrors(): Boolean = false
+
+    fun TypeConstructorMarker.getNonErrorComponentOfUnion(): KotlinTypeMarker? = null
+
+    /**
+     * TODO: review
+     * @return the components of the union type besides the one returned by [getNonErrorComponentOfUnion].
+     */
+    fun TypeConstructorMarker.getErrorComponentsOfUnion(): List<KotlinTypeMarker> = emptyList()
+
+    // TODO: review
+    fun KotlinTypeMarker.richErrorDimensionKind(): RichErrorDimensionKind = NON_ERROR
+
+    /**
+     * TODO: review
+     * @return `X` for the type constructor of `X & NonError?` or `X & RichError`, i.e., a part of a non-class type `X`
+     * that might hold both non-errors and rich errors, otherwise `null`.
+     * The supertypes of such a constructor are `X` and the same parts of the supertypes of `X`.
+     */
+    fun TypeConstructorMarker.getOriginalOfErrornessDimension(): RigidTypeMarker? = null
+
+    /**
+     * TODO: review
+     * @return `this & NonError?` when [isError] is `false`, and `this & RichError` otherwise.
+     * The result is simplified when it's known where the type belongs to, e.g., it's `Nothing` or the type itself for class types.
+     */
+    fun KotlinTypeMarker.errornessDimensionSlice(isError: Boolean): KotlinTypeMarker =
+        error("Rich errors are not supported by ${this@TypeSystemContext::class}")
+
+    /**
+     * TODO: review
+     * The slice of a rigid type as a rigid type.
+     * Such a slice might be flexible only because of a flexible component of a union, e.g., the non-error slice of `String! | E1`
+     * is `String!`. Its lower bound is taken then, as [lowerBoundIfFlexible] does for the type itself.
+     */
+    fun RigidTypeMarker.errornessDimensionSlice(isError: Boolean): RigidTypeMarker =
+        (this as KotlinTypeMarker).errornessDimensionSlice(isError).lowerBoundIfFlexible()
 
     val TypeVariableTypeConstructorMarker.typeParameter: TypeParameterMarker?
 

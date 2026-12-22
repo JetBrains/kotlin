@@ -52,6 +52,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         return StandardTypes.Nothing
     }
 
+    override fun richErrorType(): ConeClassLikeType {
+        return StandardTypes.RichError
+    }
+
     override fun anyType(): ConeClassLikeType {
         return StandardTypes.Any
     }
@@ -139,6 +143,7 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
             } else {
                 constructor.withAttributes(coneAttributes)
             }
+            is ConeErrornessDimensionType -> constructor.withNullability(nullable, this, coneAttributes)
             is ConeCapturedTypeConstructor,
             is ConeIntegerLiteralType,
             is ConeStubTypeConstructor,
@@ -181,6 +186,9 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
         require(this is ConeKotlinType)
         return this is ConeCapturedType || this is ConeTypeVariableType
                 || this is ConeTypeParameterType
+                // TODO: review
+                // The nullability of `X & NonError?` is the one of `X`, while a rich error is never `null`
+                || this is ConeErrornessDimensionType && !isError && original.canHaveUndefinedNullability()
     }
 
     override fun RigidTypeMarker.isExtensionFunction(): Boolean {
@@ -258,6 +266,10 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
         if (this is ConeDefinitelyNotNullType && this.original.containsInternal(predicate)) {
             return true
+        }
+
+        if (this is ConeUnionType) {
+            return this.components.any { it.containsInternal(predicate) }
         }
 
         if (this is ConeIntersectionType) {
@@ -453,6 +465,17 @@ interface ConeInferenceContext : TypeSystemInferenceExtensionContext, ConeTypeCo
 
     override fun createEmptySubstitutor(): ConeSubstitutor {
         return ConeSubstitutor.Empty
+    }
+
+    override fun createUnionType(nonErrorComponent: RigidTypeMarker, richErrors: List<RigidTypeMarker>): ConeRigidType {
+        require(nonErrorComponent is ConeRigidType)
+        if (richErrors.isEmpty()) return nonErrorComponent
+        @Suppress("UNCHECKED_CAST")
+        richErrors as List<ConeRigidType>
+        // TODO: review
+        // The result of the normalization is a union, one of the given types, or `X` for `X & NonError? | X & RichError`,
+        // so it's rigid as the given types are
+        return ConeTypeUnionizer.unionizeNormalized([nonErrorComponent] + richErrors, ConeAttributes.Empty, this) as ConeRigidType
     }
 
     override fun createSubstitutionFromSubtypingStubTypesToTypeVariables(): AbstractConeSubstitutor {

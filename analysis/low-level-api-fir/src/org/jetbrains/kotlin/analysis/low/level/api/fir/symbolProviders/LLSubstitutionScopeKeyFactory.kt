@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeLookupTag
 import org.jetbrains.kotlin.fir.types.ConeFlexibleType
+import org.jetbrains.kotlin.fir.types.ConeErrornessDimensionType
 import org.jetbrains.kotlin.fir.types.ConeIntersectionType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeUnionType
@@ -199,6 +200,7 @@ class LLSubstitutionScopeKeyFactory(private val session: LLFirSession) : Substit
                     action(index, intersectedType)
                 }
             }
+            is ConeErrornessDimensionType -> action(0, rigidType.original)
             else -> {
                 for ([index, typeArgument] in typeArguments.withIndex()) {
                     val type = typeArgument.type ?: continue

@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.types.AbstractNullabilityChecker.hasPathByNotMarkedN
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 import org.jetbrains.kotlin.types.TypeCheckerState
 import org.jetbrains.kotlin.types.model.*
+import org.jetbrains.kotlin.utils.addIfNotNull
 
 object NewCommonSuperTypeCalculator {
     context(c: TypeSystemCommonSuperTypesContext)
@@ -108,10 +109,29 @@ object NewCommonSuperTypeCalculator {
 
         val commonSuperType =
             commonSuperTypeForNotNullTypes(notNullTypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
-        return when {
-            allNotNull || isSupertypeDueToUndefinedNullability(types, commonSuperType) -> commonSuperType
-            else -> commonSuperType.withNullability(true)
+        return if (!allNotNull) makeNullableIfNeeded(types, commonSuperType) else commonSuperType
+    }
+
+    /**
+     * TODO: review
+     * `null` belongs to the non-error dimension, so only the non-error parts of [types] and of [commonSuperType] define
+     * whether the latter should become nullable: `CST(String?, E1) = String? | E1`, `CST(String, E1?) = String? | E1`.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun makeNullableIfNeeded(types: List<RigidTypeMarker>, commonSuperType: RigidTypeMarker): RigidTypeMarker {
+        if (!c.supportsRichErrors()) {
+            if (isSupertypeDueToUndefinedNullability(types, commonSuperType)) return commonSuperType
+            return commonSuperType.withNullability(true)
         }
+
+        // TODO: review
+        // The non-error component of a union might be flexible (`String! | E1`): the non-error part is its lower bound then
+        val nonErrorParts = types.map { it.errornessDimensionSlice(isError = false) }
+        val nonErrorPart = commonSuperType.errornessDimensionSlice(isError = false)
+        if (isSupertypeDueToUndefinedNullability(nonErrorParts, nonErrorPart)) return commonSuperType
+        // TODO: review
+        // The nullability of a union is the one of its non-error component
+        return commonSuperType.withNullability(true)
     }
 
     /**
@@ -122,7 +142,6 @@ object NewCommonSuperTypeCalculator {
     context(c: TypeSystemCommonSuperTypesContext)
     private fun isSupertypeDueToUndefinedNullability(types: List<RigidTypeMarker>, commonSuperType: RigidTypeMarker): Boolean {
         if (!commonSuperType.canHaveUndefinedNullability()) return false
-
         return types.all { c.hasPathByNotMarkedNullableNodes(it, commonSuperType.typeConstructor()) }
     }
 
@@ -217,6 +236,7 @@ object NewCommonSuperTypeCalculator {
         depth: Int,
         stateStubTypesEqualToAnything: TypeCheckerState,
         stateStubTypesNotEqual: TypeCheckerState,
+        splitRichErrors: Boolean = true,
     ): RigidTypeMarker {
         if (types.size == 1) return types.single()
 
@@ -239,11 +259,139 @@ object NewCommonSuperTypeCalculator {
 
         val explicitSupertypes = filterSupertypes(uniqueTypes, stateStubTypesNotEqual)
         if (explicitSupertypes.size == 1) return explicitSupertypes.single()
+
+        if (splitRichErrors && c.supportsRichErrors() && explicitSupertypes.any { it.mentionsRichErrors(stateStubTypesNotEqual) }) {
+            return commonSuperTypeWithRichErrors(explicitSupertypes, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual)
+        }
+
         findErrorTypeInSupertypes(explicitSupertypes, stateStubTypesEqualToAnything)?.let { return it }
 
         c.findCommonIntegerLiteralTypesSuperType(explicitSupertypes)?.let { return it }
 
         return findSuperTypeConstructorsAndIntersectResult(explicitSupertypes, depth, stateStubTypesEqualToAnything)
+    }
+
+    /**
+     * TODO: review
+     * `true` for unions, rich error classes, `RichError` itself and types having some of them among their supertypes,
+     * e.g. type parameters with such bounds.
+     *
+     * Types that might hold rich errors only because of being unrestricted (e.g., `T : Any?`) don't count.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun RigidTypeMarker.mentionsRichErrors(state: TypeCheckerState): Boolean {
+        return state.anySupertype(
+            this,
+            predicate = {
+                val typeConstructor = it.typeConstructor()
+                typeConstructor.isUnion() || typeConstructor.isRichErrorClass() || typeConstructor.isRichErrorConstructor()
+            },
+            // The supertypes of a class are skipped: it's either a rich error class itself, or only `Any`
+            supertypesPolicy = {
+                if (it.isClassType()) TypeCheckerState.SupertypesPolicy.None else TypeCheckerState.SupertypesPolicy.LowerIfFlexible
+            },
+        )
+    }
+
+    /**
+     * TODO: review
+     * Every type is split into its non-error and rich error parts:
+     *
+     * `CST(X1, .., Xn) = CST(nonErrorPart(X1), .., nonErrorPart(Xn)) | richErrorPart(X1) | .. | richErrorPart(Xn)`
+     *
+     * The non-error parts are processed by the regular algorithm: the supertypes of `X & NonError?` are the non-error parts
+     * of the supertypes of `X`, so the closest common one is found the same way as for other types.
+     * The rich error parts of non-class types are replaced with their closest common supertype of the form `X & RichError | E1 | ..`,
+     * see [commonRichErrors], and the result is normalized together with the rich error classes,
+     * see [TypeSystemTypeFactoryContext.createUnionType]: e.g., if the resulting primary type is the non-error part of some `X`
+     * which rich error part is covered by the resulting rich errors, the whole `X` is used instead: `CST(F, E2) = F | E2`.
+     *
+     * @param types not-null types none of which is a subtype of another one
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun commonSuperTypeWithRichErrors(
+        types: List<RigidTypeMarker>,
+        depth: Int,
+        stateStubTypesEqualToAnything: TypeCheckerState,
+        stateStubTypesNotEqual: TypeCheckerState,
+    ): RigidTypeMarker {
+        val nonErrorParts = mutableListOf<RigidTypeMarker>()
+        val richErrorClasses = mutableListOf<RigidTypeMarker>()
+        val richErrorChains = mutableListOf<List<RichErrorChainLink>>()
+        for (type in types) {
+            collectNonErrorAndRichErrorParts(type, nonErrorParts, richErrorClasses, richErrorChains)
+        }
+
+        val primaryType = when {
+            nonErrorParts.isEmpty() -> c.nothingType()
+            // TODO: review
+            // The common supertype of non-error parts might be only `Any`, which non-error part is `NonError`
+            else -> commonSuperTypeForNotNullTypes(
+                nonErrorParts, depth, stateStubTypesEqualToAnything, stateStubTypesNotEqual, splitRichErrors = false,
+            ).errornessDimensionSlice(isError = false)
+        }
+        // TODO: review
+        // The union is normalized there, e.g., the errors that are covered by the rest of it are dropped
+        return c.createUnionType(primaryType, commonRichErrors(richErrorChains) + richErrorClasses)
+    }
+
+    /**
+     * TODO: review
+     * The parts are trivial for the types that are known to be on one of the sides: `String` has only the non-error part,
+     * `E1` only the rich error one.
+     * For others, the non-error part is `X & NonError`, and the rich error one is represented with the chain of its supertypes.
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun collectNonErrorAndRichErrorParts(
+        type: RigidTypeMarker,
+        nonErrorParts: MutableList<RigidTypeMarker>,
+        richErrorClasses: MutableList<RigidTypeMarker>,
+        richErrorChains: MutableList<List<RichErrorChainLink>>,
+    ) {
+        val typeConstructor = type.typeConstructor()
+        typeConstructor.getNonErrorComponentOfUnion()?.let { primaryType ->
+            collectNonErrorAndRichErrorParts(primaryType.lowerBoundIfFlexible(), nonErrorParts, richErrorClasses, richErrorChains)
+            for (richError in typeConstructor.getErrorComponentsOfUnion()) {
+                collectNonErrorAndRichErrorParts(richError.lowerBoundIfFlexible(), nonErrorParts, richErrorClasses, richErrorChains)
+            }
+            return
+        }
+
+        val dimensionKind = type.richErrorDimensionKind()
+        if (dimensionKind.hasNonErrorComponent()) {
+            nonErrorParts += type.errornessDimensionSlice(isError = false)
+        }
+
+        when {
+            dimensionKind == NON_ERROR -> return
+            !type.isClassType() -> richErrorChains += richErrorChain(type)
+            dimensionKind == MIXED -> richErrorClasses += c.richErrorType()
+            else -> richErrorClasses += type
+        }
+    }
+
+    /**
+     * TODO: review
+     * The closest common link of the chains: the first head that all the chains have, with the rich errors gathered through
+     * all the paths to it.
+     *
+     * `[H & RichError, F & RichError | E2, E1 | E2]` and `[G & RichError, F & RichError, E1]` => `F & RichError | E2`
+     */
+    context(c: TypeSystemCommonSuperTypesContext)
+    private fun commonRichErrors(chains: List<List<RichErrorChainLink>>): List<RigidTypeMarker> {
+        if (chains.isEmpty()) return []
+        val commonHead = chains.first().firstOrNull { link ->
+            val headConstructor = link.head?.typeConstructor()
+            headConstructor != null && chains.all { chain -> chain.any { it.head?.typeConstructor() == headConstructor } }
+        }?.head
+        val commonHeadConstructor = commonHead?.typeConstructor()
+
+        return buildList {
+            addIfNotNull(commonHead?.errornessDimensionSlice(isError = true))
+            for (chain in chains) {
+                addAll(chain.first { it.head?.typeConstructor() == commonHeadConstructor }.richErrors)
+            }
+        }
     }
 
     context(c: TypeSystemCommonSuperTypesContext)

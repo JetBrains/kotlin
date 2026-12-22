@@ -97,6 +97,12 @@ object FirWhenExhaustivenessComputer {
         @Suppress("SuspiciousWhenOverConeKotlinType")
         return when (this) {
             is ConeIntersectionType -> intersectedTypes
+            // TODO: review
+            // A part of a type is exhaustive if some of its supertypes is, which are the same parts of the supertypes of the type
+            is ConeErrornessDimensionType -> buildList {
+                supertypes(c.session.typeContext).flatMapTo(this) { it.unwrapTypeParameterAndIntersectionTypes() }
+                add(this@unwrapTypeParameterAndIntersectionTypes)
+            }
             is ConeTypeParameterType if LanguageFeature.ImprovedExhaustivenessChecksIn21.isEnabled()
                 -> buildList {
                 lookupTag.typeParameterSymbol.resolvedBounds.flatMapTo(this) {

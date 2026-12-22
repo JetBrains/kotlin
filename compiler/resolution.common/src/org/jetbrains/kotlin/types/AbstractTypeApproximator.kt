@@ -656,6 +656,16 @@ abstract class AbstractTypeApproximator(
             return approximateIntersectionType(type, toSuper, depth)
         }
 
+        // TODO: review
+        // `X & NonError?` and `X & RichError` are not denotable, the same way as intersection types
+        typeConstructor.getOriginalOfErrornessDimension()?.let { original ->
+            return when {
+                conf.intersectionStrategy == TypeApproximatorConfiguration.IntersectionStrategy.ALLOWED -> null
+                toSuper -> original.withNullability(type.isMarkedNullable())
+                else -> type.defaultResult(toSuper = false)
+            }
+        }
+
         if (typeConstructor is TypeVariableTypeConstructorMarker) {
             return if (!conf.shouldApproximateTypeVariableBasedType(typeConstructor, isK2)) null else type.defaultResult(toSuper)
         }

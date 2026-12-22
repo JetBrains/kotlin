@@ -363,7 +363,7 @@ open class FirTypeResolveTransformer(
             is ConeDefinitelyNotNullType -> original.nextTypeParameters()
             is ConeUnionType -> components.flatMap { it.nextTypeParameters() }
             is ConeFlexibleType, is ConeCapturedType, is ConeIntersectionType, is ConeClassLikeType,
-            is ConeIntegerLiteralType, is ConeStubType, is ConeTypeVariableType,
+            is ConeIntegerLiteralType, is ConeStubType, is ConeTypeVariableType, is ConeErrornessDimensionType,
                 -> emptyList()
         }
 

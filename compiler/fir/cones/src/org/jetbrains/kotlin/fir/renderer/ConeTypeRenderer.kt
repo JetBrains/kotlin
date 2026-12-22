@@ -98,8 +98,10 @@ open class ConeTypeRenderer(
         type: ConeKotlinType,
         nullabilityMarker: String = if (type.needsNullabilityMarker() && type.isMarkedNullable) "?" else "",
     ) {
-        if (type !is ConeFlexibleType && type !is ConeDefinitelyNotNullType && type.classId?.isFunctionType() != true) {
-            // We don't render attributes for flexible/definitely not null/extension function types here,
+        if (type !is ConeFlexibleType && type !is ConeDefinitelyNotNullType && type !is ConeErrornessDimensionType &&
+            type.classId?.isFunctionType() != true
+        ) {
+            // We don't render attributes for flexible/definitely not null/errorness dimension/extension function types here,
             // because bounds duplicate these attributes often
             type.renderAttributes()
         }
@@ -113,6 +115,10 @@ open class ConeTypeRenderer(
             }
 
             is ConeUnionType -> {
+                render(type)
+            }
+
+            is ConeErrornessDimensionType -> {
                 render(type)
             }
 
@@ -140,7 +146,8 @@ open class ConeTypeRenderer(
     }
 
     private fun ConeKotlinType.needsNullabilityMarker(): Boolean {
-        return this !is ConeFlexibleType && this !is ConeIntersectionType && this !is ConeUnionType
+        return this !is ConeFlexibleType && this !is ConeIntersectionType && this !is ConeUnionType &&
+                this !is ConeErrornessDimensionType
     }
 
     private fun renderFunctionType(type: ConeClassLikeType, nullabilityMarker: String = "") {
@@ -261,6 +268,8 @@ open class ConeTypeRenderer(
                 "`renderConstructor` mustn't be called with an intersection type argument. " +
                         "Call `render` to simply render the type or filter out intersection types on the call-site."
             )
+
+            is ConeErrornessDimensionType -> render(constructor)
         }
     }
 
@@ -376,6 +385,11 @@ open class ConeTypeRenderer(
             this.render(intersected)
         }
         builder.append(")")
+    }
+
+    protected open fun render(type: ConeErrornessDimensionType) {
+        this.render(type.original)
+        builder.append(if (type.isError) " & RichError" else " & NonError?")
     }
 
     protected open fun render(type: ConeUnionType) {

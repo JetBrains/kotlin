@@ -73,6 +73,7 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
             is ConeStubType -> null
             is ConeIntegerLiteralType -> null
             is ConeUnionType -> this.substituteUnionType()
+            is ConeErrornessDimensionType -> substituteOrNull(original)?.errornessDimensionSlice(isError, typeContext)
         }
     }
 
@@ -101,7 +102,16 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
 
         if (!somethingIsSubstituted) return null
 
-        return ConeTypeUnionizer.unionize(substitutedComponents, attributes, typeContext)
+        return unionize(substitutedComponents, attributes)
+    }
+
+    /**
+     * TODO: review
+     * Creates a union type of the substituted [components].
+     * It's not normalized by default, see [ConeTypeUnionizer.unionize].
+     */
+    protected open fun unionize(components: List<ConeKotlinType>, attributes: ConeAttributes): ConeKotlinType {
+        return ConeTypeUnionizer.unionize(components, attributes, typeContext)
     }
 
     protected fun ConeDefinitelyNotNullType.substituteOriginal(): ConeKotlinType? {

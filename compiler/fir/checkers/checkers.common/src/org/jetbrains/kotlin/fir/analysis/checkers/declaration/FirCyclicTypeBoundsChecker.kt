@@ -81,6 +81,7 @@ object FirCyclicTypeBoundsChecker : FirBasicDeclarationChecker(MppCheckerKind.Co
             is ConeCapturedType,
             is ConeIntegerLiteralType,
             is ConeIntersectionType,
+            is ConeErrornessDimensionType,
             is ConeClassLikeType,
             is ConeStubType,
             is ConeTypeVariableType,

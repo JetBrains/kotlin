@@ -91,6 +91,7 @@ object FirCompanionExtensionChecker : FirCallableDeclarationChecker(MppCheckerKi
             is ConeFlexibleType,
             is ConeCapturedType,
             is ConeIntersectionType,
+            is ConeErrornessDimensionType,
             is ConeStubType,
             is ConeTypeVariableType,
             is ConeIntegerLiteralType,

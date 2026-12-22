@@ -92,6 +92,9 @@ private fun ConeTypeContext.makesSenseToBeDefinitelyNotNull(
                 newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false), type
             )
         }
+        // TODO: review
+        // `T & NonError?` might hold `null` if `T` does, while `T & RichError` never does
+        is ConeErrornessDimensionType -> !type.isError && makesSenseToBeDefinitelyNotNull(type.original, avoidComprehensiveCheck)
         // For all other types `T & Any` is the same as `T` without a question mark.
         else -> false
     }
@@ -183,6 +186,7 @@ fun <T : ConeKotlinType> T.withArguments(arguments: Array<out ConeTypeProjection
         is ConeErrorType -> ConeErrorType(diagnostic, isUninferredParameter, typeArguments = arguments, attributes = attributes, lookupTag = lookupTag)
         is ConeIntersectionType,
         is ConeUnionType,
+        is ConeErrornessDimensionType,
         is ConeTypeVariableType,
         is ConeStubType,
         is ConeIntegerLiteralType,
@@ -200,7 +204,7 @@ inline fun <T : ConeKotlinType> T.withArguments(replacement: (ConeTypeProjection
     return withArguments(Array(typeArguments.size) { replacement(typeArguments[it]) })
 }
 
-@OptIn(DynamicTypeConstructor::class, DelicateUnionConstructor::class)
+@OptIn(DynamicTypeConstructor::class, DelicateUnionConstructor::class, DelicateErrornessDimensionConstructor::class)
 fun <T : ConeKotlinType> T.withAttributes(attributes: ConeAttributes): T {
     if (this.attributes == attributes) {
         return this
@@ -220,6 +224,7 @@ fun <T : ConeKotlinType> T.withAttributes(attributes: ConeAttributes): T {
         // Currently, ConeAttributes.union works a bit strange, because it lefts only `other` parts
         is ConeIntersectionType -> this
         is ConeUnionType -> ConeUnionType(components, attributes)
+        is ConeErrornessDimensionType -> ConeErrornessDimensionType(original.withAttributes(attributes), isError)
         // Attributes for stub types are not supported, and it's not obvious if it should
         is ConeStubType -> this
         is ConeIntegerLiteralType -> this
@@ -321,6 +326,19 @@ fun <T : ConeKotlinType> T.withNullability(
             theAttributes,
             typeContext,
         )
+
+        is ConeErrornessDimensionType -> when {
+            !isError -> {
+                @OptIn(DelicateErrornessDimensionConstructor::class)
+                ConeErrornessDimensionType(
+                    original.withNullability(nullable, typeContext, preserveAttributes = preserveAttributes), isError = false,
+                )
+            }
+            // TODO: review
+            // A rich error is never `null`, so `null` might be only added as the non-error part
+            nullable -> ConeTypeUnionizer.unionizeNormalized([StandardTypes.NullableNothing, this], ConeAttributes.Empty, typeContext)
+            else -> this
+        }
 
         is ConeStubTypeForTypeVariableInSubtyping -> ConeStubTypeForTypeVariableInSubtyping(constructor, nullable)
         is ConeDefinitelyNotNullType -> when (nullable) {
@@ -717,6 +735,7 @@ internal fun ConeKotlinType.captureFromExpressionInternal(): ConeKotlinType? {
                 is ConeStubType,
                 is ConeTypeVariableType,
                 is ConeUnionType, // TODO(KT-89099) support captruing for union types
+                is ConeErrornessDimensionType,
                     -> null
             }
         }
@@ -1048,6 +1067,12 @@ private fun ConeKotlinType.eraseAsUpperBound(
             original.eraseAsUpperBound(session, cache, mode)
                 .makeConeTypeDefinitelyNotNullOrNotNull(session.typeContext)
 
+        is ConeUnionType -> ConeTypeUnionizer.unionize(
+            components.map { it.eraseAsUpperBound(session, cache, mode) },
+            attributes,
+            session.typeContext,
+        )
+
         else -> errorWithAttachment("unexpected Java type parameter upper bound kind: ${this::class}") {
             withConeTypeEntry("type", this@eraseAsUpperBound)
         }
@@ -1088,6 +1113,8 @@ fun ConeKotlinType.canBeNull(
         is ConeStubType -> isMarkedNullable || constructor.variable.defaultType.canBeNull(session, considerTypeVariableBounds, visited)
         is ConeIntersectionType -> intersectedTypes.all { it.canBeNull(session, considerTypeVariableBounds, visited) }
         is ConeUnionType -> components.first().canBeNull(session, considerTypeVariableBounds, visited)
+        is ConeErrornessDimensionType ->
+            !isError && original.canBeNull(session, considerTypeVariableBounds, visited)
         is ConeCapturedType -> isMarkedNullable || constructor.supertypes?.all { it.canBeNull(session, considerTypeVariableBounds, visited) } == true
         is ConeErrorType -> nullable != false
         is ConeLookupTagBasedType -> isMarkedNullable || fullyExpandedType(session).isMarkedNullable
