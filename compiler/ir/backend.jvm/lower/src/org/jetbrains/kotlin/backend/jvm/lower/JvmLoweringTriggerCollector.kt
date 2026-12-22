@@ -102,7 +102,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
-                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE)
+                    isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE) || isPending(JVM_OPTIMIZATION)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
@@ -129,6 +129,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitFile(declaration: IrFile) {
             collect(JVM_LOCAL_DECLARATIONS) { context.evaluatorData != null }
+            collect(JVM_OPTIMIZATION) { context.evaluatorData != null }
             super.visitFile(declaration)
         }
 
@@ -314,6 +315,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitVariable(declaration: IrVariable) {
             collect(JVM_SHARED_VARIABLES) { declaration.isVar || declaration.initializer == null }
+            collect(JVM_OPTIMIZATION) { declaration.origin == IrDeclarationOrigin.IR_TEMPORARY_VARIABLE }
             collect(JVM_INLINE_CLASS)
             collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
             super.visitVariable(declaration)
@@ -433,6 +435,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
+            collect(JVM_OPTIMIZATION) {
+                callee.origin == IrDeclarationOrigin.DEFAULT_PROPERTY_ACCESSOR && callee.modality == Modality.FINAL ||
+                        calleeName == OperatorNameConventions.NOT && call.receiverIfPresent is IrCall ||
+                        (calleeName == OperatorNameConventions.EQUALS || call.symbol == context.irBuiltIns.eqeqSymbol) &&
+                        call.arguments.size == 2 && call.arguments.all { it is IrConst }
+            }
             if (calleeName == OperatorNameConventions.INVOKE) {
                 collect(FUNCTION_N_VARARG_BRIDGE) { call.arguments.size >= BuiltInFunctionArity.BIG_ARITY }
                 collect(DIRECT_INVOKE) { call.receiverIfPresent is IrRichFunctionReference && call.symbol.isFunctionalTypeInvoke }
@@ -563,6 +571,27 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             super.visitFunctionReference(expression)
         }
 
+        override fun visitSetValue(expression: IrSetValue) {
+            collect(JVM_OPTIMIZATION) { expression.symbol.owner.type.isInt() }
+            super.visitSetValue(expression)
+        }
+
+        override fun visitWhen(expression: IrWhen) {
+            collect(JVM_OPTIMIZATION) {
+                expression.origin == null || expression.origin == IrStatementOrigin.ANDAND ||
+                        expression.origin == IrStatementOrigin.OROR || expression.branches.isEmpty()
+            }
+            super.visitWhen(expression)
+        }
+
+        override fun visitContainerExpression(expression: IrContainerExpression) {
+            collect(JVM_OPTIMIZATION) {
+                expression.origin == IrStatementOrigin.FOR_LOOP || expression.origin == IrStatementOrigin.POSTFIX_INCR ||
+                        expression.origin == IrStatementOrigin.POSTFIX_DECR
+            }
+            super.visitContainerExpression(expression)
+        }
+
         override fun visitBlock(expression: IrBlock) {
             collect(ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR) {
                 expression.origin == IrStatementOrigin.OBJECT_LITERAL &&
@@ -586,6 +615,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitTypeOperator(expression: IrTypeOperatorCall) {
             collect(FUNCTION_REFERENCE) { expression.operator == IrTypeOperator.SAM_CONVERSION }
+            collect(JVM_OPTIMIZATION) {
+                expression.operator == IrTypeOperator.IMPLICIT_COERCION_TO_UNIT && expression.argument is IrGetField
+            }
             collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
             collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
             super.visitTypeOperator(expression)
