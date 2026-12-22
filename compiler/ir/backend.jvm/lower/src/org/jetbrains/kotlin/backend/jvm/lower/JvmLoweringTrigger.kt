@@ -20,4 +20,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS(MarkEscapingPrivateInlineFunctions::class.java),
     ANNOTATION(AnnotationLowering::class.java),
     JVM_ANNOTATION_IMPLEMENTATION(JvmAnnotationImplementationLowering::class.java),
+    POLYMORPHIC_SIGNATURE(PolymorphicSignatureLowering::class.java),
 }
