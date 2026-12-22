@@ -152,6 +152,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
             collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             super.visitSimpleFunction(declaration)
         }
 

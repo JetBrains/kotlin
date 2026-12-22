@@ -48,4 +48,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_RETURNABLE_BLOCK(JvmReturnableBlockLowering::class.java),
     SINGLETON_REFERENCES(SingletonReferencesLowering::class.java),
     JVM_SHARED_VARIABLES(JvmSharedVariablesLowering::class.java),
+    JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS(JvmInventNamesForLocalFunctions::class.java),
 }
