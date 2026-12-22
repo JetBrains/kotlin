@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.config.phaser.PhaseConfig
 import org.jetbrains.kotlin.config.phaser.PhaseSet
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
@@ -30,7 +31,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(13, JvmLoweringTrigger.entries.size)
+        assertEquals(14, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
@@ -55,6 +56,19 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
         search.recordMatch(CONST_EVALUATION)
         assertEquals(setOf(CONST_EVALUATION), search.matches)
         assertTrue(search.canStop)
+    }
+
+    @Test
+    fun collectingAllMatchesKeepsLaterTriggersPending() {
+        val requested = setOf(VARARG, JVM_LATEINIT, JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+        val search = TriggerSearch(requested, firstOnly = false)
+        search.recordMatch(JVM_LATEINIT)
+        assertFalse(search.isPending(JVM_LATEINIT))
+        assertTrue(search.isPending(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES))
+        search.recordMatch(VARARG)
+        assertFalse(search.canStop)
+        search.recordMatch(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+        assertEquals(requested, search.matches)
     }
 
     @Test
