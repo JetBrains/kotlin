@@ -96,4 +96,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     MAKE_PROPERTY_DELEGATE_METHODS_STATIC(MakePropertyDelegateMethodsStaticLowering::class.java),
     REPLACE_NUMBER_TO_CHAR_CALL_SITES(ReplaceNumberToCharCallSitesLowering::class.java),
     RENAME_FIELDS(RenameFieldsLowering::class.java),
+    FAKE_LOCAL_VARIABLES_FOR_BYTECODE_INLINER(FakeLocalVariablesForBytecodeInlinerLowering::class.java),
 }
