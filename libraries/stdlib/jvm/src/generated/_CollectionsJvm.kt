@@ -45,12 +45,16 @@ public actual fun <T> MutableList<T>.reverse(): Unit {
 }
 
 /**
- * Returns a [List] containing all elements of the receiver in its iteration order.
- * If the receiver changes concurrently, the result has only the consistency guarantees of the receiver’s iterator.
+ * Returns a [List] containing all elements.
  * 
- * Caveat: for collections whose `size()` is O(n) like [java.util.concurrent.ConcurrentLinkedQueue] it may be faster to use
- * other snapshot APIs like [Collection.toTypedArray], the [ArrayList] constructor accepting [Collection] or Java's `List.copyOf`
- * for better performance.
+ * If the receiver is a collection and concurrently modified during this call, this function matches the collection's iterator guarantees
+ * most of the time, although for performance reasons in some edge cases it may return a different result than other collection copying APIs
+ * like [toTypedArray], [java.util.Collection.toArray],
+ * [List.copyOf](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/List.html#copyOf(java.util.Collection)).
+ * If copy consistency is required, use either this function or the listed APIs for all copies, but not both.
+ * 
+ * For collections whose [size][Collection.size] is O(n) like [java.util.concurrent.ConcurrentLinkedQueue] it may be faster to use
+ * the copying APIs listed above.
  */
 public actual fun <T> Iterable<T>.toList(): List<T> {
     if (this is Collection) {
