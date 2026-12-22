@@ -5,8 +5,7 @@
 
 package org.jetbrains.kotlin.gradle.generators.compilertypes
 
-import org.jetbrains.kotlin.config.JvmTarget
-import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.arguments.dsl.types.JvmTarget
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
@@ -14,7 +13,7 @@ internal fun generateJvmTarget(
     apiDir: File,
     filePrinter: (targetFile: File, Printer.() -> Unit) -> Unit
 ) {
-    val jvmTargetFqName = FqName("org.jetbrains.kotlin.gradle.dsl.JvmTarget")
+    val jvmTargetFqName = "org.jetbrains.kotlin.gradle.dsl.JvmTarget"
     filePrinter(fileFromFqName(apiDir, jvmTargetFqName)) {
         generateDeclaration(
             modifiers = "enum class",
@@ -22,9 +21,11 @@ internal fun generateJvmTarget(
             afterType = "(val target: String)",
             declarationKDoc = "@param target",
         ) {
-            for (jvmTarget in JvmTarget.supportedValues()) {
+            val latestStableRelease = latestStableKotlinVersion().releaseVersionsMetadata.stabilizedVersion!!
+            for (jvmTarget in JvmTarget.entries) {
+                if (jvmTarget.releaseVersionsMetadata.removedVersion.isReachedBy(latestStableRelease)) continue
                 println("/***/")
-                println("${jvmTarget.name}(\"${jvmTarget.description}\"),")
+                println("${jvmTarget.constantName()}(\"${jvmTarget.targetName}\"),")
             }
             println(";")
 
@@ -43,7 +44,7 @@ internal fun generateJvmTarget(
                 println()
                 println("/***/")
                 println("@JvmStatic")
-                println("val DEFAULT = ${JvmTarget.DEFAULT.name}")
+                println("val DEFAULT = ${JvmTarget.jvm1_8.constantName()}")
             }
             println("}")
         }

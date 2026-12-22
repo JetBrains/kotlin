@@ -5,20 +5,22 @@
 
 package org.jetbrains.kotlin.gradle.generators.compilertypes
 
-import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.arguments.dsl.base.KotlinReleaseVersion
+import org.jetbrains.kotlin.arguments.dsl.types.JvmTarget
+import org.jetbrains.kotlin.arguments.dsl.types.KotlinVersion
 import org.jetbrains.kotlin.utils.Printer
 import java.io.File
 
 internal const val BTA_KOTLIN_VERSION = "org.jetbrains.kotlin.buildtools.api.arguments.enums.KotlinVersion"
 
-internal fun fileFromFqName(baseDir: File, fqName: FqName): File {
-    val fileRelativePath = fqName.asString().replace(".", "/") + ".kt"
+internal fun fileFromFqName(baseDir: File, fqName: String): File {
+    val fileRelativePath = fqName.replace(".", "/") + ".kt"
     return File(baseDir, fileRelativePath)
 }
 
 internal fun Printer.generateDeclaration(
     modifiers: String,
-    type: FqName,
+    type: String,
     declarationKDoc: String? = null,
     afterType: String? = null,
     generateBody: Printer.() -> Unit,
@@ -33,8 +35,9 @@ internal fun Printer.generateDeclaration(
         """.trimIndent()
     )
 
-    if (!type.parent().isRoot) {
-        println("package ${type.parent()}")
+    val packageName = type.substringBeforeLast('.', missingDelimiterValue = "")
+    if (packageName.isNotEmpty()) {
+        println("package $packageName")
         println()
     }
 
@@ -45,7 +48,7 @@ internal fun Printer.generateDeclaration(
         }
         println(" */")
     }
-    print("$modifiers ${type.shortName()}")
+    print("$modifiers ${type.substringAfterLast('.')}")
     afterType?.let { print(it) }
     println(" {")
     withIndent {
@@ -59,3 +62,13 @@ internal inline fun Printer.withIndent(fn: Printer.() -> Unit) {
     fn()
     popIndent()
 }
+
+/**
+ * The latest Kotlin version that is stable in the compiler: the one the default compiler of the build supports.
+ */
+internal fun latestStableKotlinVersion(): KotlinVersion =
+    KotlinVersion.entries.last { it.releaseVersionsMetadata.stabilizedVersion != null }
+
+internal fun KotlinReleaseVersion?.isReachedBy(release: KotlinReleaseVersion): Boolean = this != null && this <= release
+
+internal fun JvmTarget.constantName(): String = "JVM_" + targetName.replace('.', '_')
