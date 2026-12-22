@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.LanguageVersionSettingsImpl
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.InlineClassRepresentation
 import org.jetbrains.kotlin.descriptors.ValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.impl.ModuleDescriptorImpl
@@ -3363,17 +3362,15 @@ class IrValidatorTest {
         }
 
         val inlineRepresentation = InlineClassRepresentation(Name.identifier("value"), TestIrBuiltins.intType as IrSimpleType)
-        val fullRepresentation = FullValueClassRepresentation(listOf(Name.identifier("value") to TestIrBuiltins.intType as IrSimpleType))
 
         addClass("Regular", IrValueClassKind.NON_VALUE, null)
         addClass("Inline", IrValueClassKind.INLINE, inlineRepresentation)
-        addClass("Full", IrValueClassKind.FULL, fullRepresentation)
+        addClass("Full", IrValueClassKind.FULL, null)
         addClass("ExpectInline", IrValueClassKind.INLINE, null, isExpect = true)
         addClass("ExpectFull", IrValueClassKind.FULL, null, isExpect = true)
         addClass("ExpectInlineWithRepresentation", IrValueClassKind.INLINE, inlineRepresentation, isExpect = true)
 
         addClass("InlineWithoutRepresentation", IrValueClassKind.INLINE, null)
-        addClass("FullWithoutRepresentation", IrValueClassKind.FULL, null)
 
         fun message(text: String, renderedClass: String) = Message(
             WARNING,
@@ -3392,10 +3389,6 @@ class IrValidatorTest {
                 message(
                     "IrClass with valueClassKind=INLINE has inconsistent valueClassRepresentation: null",
                     "CLASS CLASS name:InlineWithoutRepresentation modality:FINAL visibility:public [inline,value] superTypes:[kotlin.Any]",
-                ),
-                message(
-                    "IrClass with valueClassKind=FULL has inconsistent valueClassRepresentation: null",
-                    "CLASS CLASS name:FullWithoutRepresentation modality:FINAL visibility:public [value] superTypes:[kotlin.Any]",
                 ),
             ),
         )

@@ -142,7 +142,7 @@ class Fir2IrClassifiersGenerator(private val c: Fir2IrComponents) : Fir2IrCompon
 
     private fun IrClass.declareValueClassRepresentation(klass: FirRegularClass) {
         if (this !is Fir2IrLazyClass) {
-            valueClassRepresentation = computeValueClassRepresentation(klass)
+            valueClassRepresentation = computeInlineClassRepresentation(klass)
         }
     }
 

@@ -406,10 +406,8 @@ class IrDeclarationDeserializer(
 
                 thisReceiver = deserializeIrValueParameter(proto.thisReceiver, IrParameterKind.DispatchReceiver, startOffset)
 
-                valueClassRepresentation = when (valueClassKind) {
-                    IrValueClassKind.NON_VALUE -> null
-                    IrValueClassKind.INLINE -> deserializeInlineClassRepresentation(proto.inlineClassRepresentation)
-                    IrValueClassKind.FULL -> deserializeFullValueClassRepresentation(this)
+                if (valueClassKind == IrValueClassKind.INLINE) {
+                    valueClassRepresentation = deserializeInlineClassRepresentation(proto.inlineClassRepresentation)
                 }
 
                 // It has been decided not to deserialize the list of sealed subclasses because of KT-54028
@@ -424,12 +422,6 @@ class IrDeclarationDeserializer(
             deserializeName(proto.underlyingPropertyName),
             deserializeIrType(proto.underlyingPropertyType) as IrSimpleType,
         )
-
-    private fun deserializeFullValueClassRepresentation(irClass: IrClass): FullValueClassRepresentation<IrSimpleType> {
-        if (irClass.modality == Modality.ABSTRACT || irClass.modality == Modality.SEALED) return FullValueClassRepresentation(null)
-        val ctor = irClass.primaryConstructor ?: error("Full value class has no primary constructor: ${irClass.render()}")
-        return FullValueClassRepresentation(ctor.parameters.map { it.name to it.type as IrSimpleType })
-    }
 
     internal val deserializeTypeAliases: Boolean get() = settings.deserializeTypeAliases
 

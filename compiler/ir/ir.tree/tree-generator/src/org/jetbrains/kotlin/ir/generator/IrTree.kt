@@ -298,9 +298,9 @@ object IrTree : AbstractTreeBuilder() {
             kDoc = """
             Tells whether this class is a regular class, an inline value class, or a full value class.
 
-            A value class must have the matching [valueClassRepresentation]; only an `expect` value class may have none.
+            An inline class must have [valueClassRepresentation]; only an `expect` inline class may have none.
 
-            In a class created by [IrFactory], setting a kind that doesn't match the representation also removes the representation.
+            In a class created by [IrFactory], setting a kind other than [IrValueClassKind.INLINE] also removes the representation.
             """.trimIndent()
         }
         +field("isExpect", boolean)
@@ -323,9 +323,12 @@ object IrTree : AbstractTreeBuilder() {
             nullable = true,
         ) {
             kDoc = """
-            The underlying properties of this class if it is a value class, see [ValueClassRepresentation].
+            The underlying property of this class if it is an inline class, see [ValueClassRepresentation].
 
-            In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind].
+            It is `null` for a full value class: its underlying properties are the parameters of its primary constructor.
+
+            In a class created by [IrFactory], setting a non-null representation also sets the matching [valueClassKind],
+            and `FullValueClassRepresentation` itself is not stored.
             """.trimIndent()
         }
         +referencedSymbolList("sealedSubclasses", classSymbol) {

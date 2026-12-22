@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.descriptors.FullValueClassRepresentation
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.declarations.addBackingField
@@ -28,7 +27,6 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrGetFieldImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrReturnImpl
-import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.typeWith
@@ -260,14 +258,13 @@ class GeneratedTopLevelClassIrGenerator(val context: IrPluginContext) : IrVisito
         file.declarations += deepOuter
         context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(deepOuter)
 
-        // (15) A full value class. Only the representation is set, which defines the kind.
+        // (15) A full value class.
         if (context.languageVersionSettings.supportsFeature(LanguageFeature.FullValueClasses)) {
             val fullValue = buildGeneratedClass(
                 file, "GeneratedFullValue", isGeneric = false, superClass = null,
                 includeXAndFoo = true, modality = Modality.FINAL,
             )
-            fullValue.valueClassRepresentation =
-                FullValueClassRepresentation(listOf(Name.identifier("x") to context.irBuiltIns.intType as IrSimpleType))
+            fullValue.valueClassKind = IrValueClassKind.FULL
             file.declarations += fullValue
             context.metadataDeclarationRegistrar.registerClassAsMetadataVisible(fullValue)
         }

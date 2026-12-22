@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.descriptors.*
 import org.jetbrains.kotlin.fir.backend.Fir2IrComponents
 import org.jetbrains.kotlin.fir.backend.generators.isFakeOverride
 import org.jetbrains.kotlin.fir.backend.toIrType
-import org.jetbrains.kotlin.fir.backend.utils.computeValueClassRepresentation
+import org.jetbrains.kotlin.fir.backend.utils.computeInlineClassRepresentation
 import org.jetbrains.kotlin.fir.backend.utils.getIrSymbolsForSealedSubclasses
 import org.jetbrains.kotlin.fir.backend.utils.irValueClassKind
 import org.jetbrains.kotlin.fir.backend.utils.setThisReceiver
@@ -141,7 +141,7 @@ class Fir2IrLazyClass(
     }
 
     override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>?
-        get() = computeValueClassRepresentation(fir)
+        get() = computeInlineClassRepresentation(fir)
         set(_) = mutationNotSupported()
 
     @UnsafeDuringIrConstructionAPI

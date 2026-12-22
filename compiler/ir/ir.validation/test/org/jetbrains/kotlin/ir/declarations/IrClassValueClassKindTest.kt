@@ -95,7 +95,7 @@ class IrClassValueClassKindTest {
 
             val fullValueClass = buildClass(kind).apply { valueClassRepresentation = fullRepresentation }
             assertEquals(IrValueClassKind.FULL, fullValueClass.valueClassKind, "kind=$kind")
-            assertSame(fullRepresentation, fullValueClass.valueClassRepresentation)
+            assertNull(fullValueClass.valueClassRepresentation, "representation of full value class is not stored")
         }
     }
 
@@ -113,12 +113,10 @@ class IrClassValueClassKindTest {
 
     @Test
     fun `setting matching kind keeps representation`() {
-        for ([representation, kind] in kindsOfRepresentations) {
-            val klass = buildClass().apply { valueClassRepresentation = representation }
-            klass.valueClassKind = kind
-            assertEquals(kind, klass.valueClassKind)
-            assertSame(representation, klass.valueClassRepresentation)
-        }
+        val klass = buildClass().apply { valueClassRepresentation = inlineRepresentation }
+        klass.valueClassKind = IrValueClassKind.INLINE
+        assertEquals(IrValueClassKind.INLINE, klass.valueClassKind)
+        assertSame(inlineRepresentation, klass.valueClassRepresentation)
     }
 
     @Test
@@ -159,7 +157,6 @@ class IrClassValueClassKindTest {
         val klass = buildClass().apply { valueClassRepresentation = fullRepresentation }
         klass.isValue = true
         assertEquals(IrValueClassKind.FULL, klass.valueClassKind)
-        assertSame(fullRepresentation, klass.valueClassRepresentation)
     }
 
     @Test
@@ -266,7 +263,10 @@ class IrClassValueClassKindTest {
             val klass = buildClass().apply { valueClassRepresentation = representation }
             val copy = klass.deepCopyWithSymbols()
             assertEquals(kind, copy.valueClassKind)
-            assertEquals(representation.underlyingPropertyNamesToTypes, copy.valueClassRepresentation?.underlyingPropertyNamesToTypes)
+            assertEquals(
+                klass.valueClassRepresentation?.underlyingPropertyNamesToTypes,
+                copy.valueClassRepresentation?.underlyingPropertyNamesToTypes,
+            )
         }
     }
 }

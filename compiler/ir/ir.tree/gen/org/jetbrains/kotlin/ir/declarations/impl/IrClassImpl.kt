@@ -55,12 +55,7 @@ class IrClassImpl @IrImplementationDetail constructor(
     override var valueClassKind: IrValueClassKind = IrValueClassKind.NON_VALUE
         set(value) {
             field = value
-            val representationMatches = when (value) {
-                IrValueClassKind.NON_VALUE -> valueClassRepresentation == null
-                IrValueClassKind.INLINE -> valueClassRepresentation is InlineClassRepresentation
-                IrValueClassKind.FULL -> valueClassRepresentation is FullValueClassRepresentation
-            }
-            if (!representationMatches) {
+            if (value != IrValueClassKind.INLINE) {
                 valueClassRepresentation = null
             }
         }
@@ -83,7 +78,7 @@ class IrClassImpl @IrImplementationDetail constructor(
 
     override var valueClassRepresentation: ValueClassRepresentation<IrSimpleType>? = null
         set(value) {
-            field = value
+            field = value as? InlineClassRepresentation
             when (value) {
                 is InlineClassRepresentation -> valueClassKind = IrValueClassKind.INLINE
                 is FullValueClassRepresentation -> valueClassKind = IrValueClassKind.FULL
