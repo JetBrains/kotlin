@@ -1,3 +1,0 @@
-Caused by: java.lang.ClassCastException: class org.jetbrains.kotlin.fir.types.impl.FirUserTypeRefImpl cannot be cast to class org.jetbrains.kotlin.fir.types.FirResolvedTypeRef (org.jetbrains.kotlin.fir.types.impl.FirUserTypeRefImpl and org.jetbrains.kotlin.fir.types.FirResolvedTypeRef are in unnamed module of loader 'app')
-	at org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirCyclicTypeBoundsChecker.check$findCycles(FirCyclicTypeBoundsChecker.kt:140)
-	at org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirCyclicTypeBoundsChecker.check(FirCyclicTypeBoundsChecker.kt:45)

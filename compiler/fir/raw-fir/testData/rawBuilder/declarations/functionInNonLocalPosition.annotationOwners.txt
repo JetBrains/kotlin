@@ -1,0 +1,41 @@
+@Suppress(String(a))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a from FirValueParameterSymbol <local>/x from FirNamedFunctionSymbol /topLevel
+
+@Suppress(String(b))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/b
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/b from FirValueParameterSymbol <local>/y from FirNamedFunctionSymbol <local>/a from FirValueParameterSymbol <local>/x from FirNamedFunctionSymbol /nested
+
+@Suppress(String(a))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a from FirValueParameterSymbol <local>/x from FirConstructorSymbol /C.C
+
+@Suppress(String(b))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/b
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/b from FirConstructorSymbol /C.C
+
+@Suppress(String(c))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/c
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/c from FirFieldSymbol /C.$$delegate_0
+
+@Suppress(String(d))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/d
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/d from FirConstructorSymbol /C.C
+
+@Suppress(String(e))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/e
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/e from FirValueParameterSymbol <local>/x from FirNamedFunctionSymbol /C.member
+
+@Suppress(String(f))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/f
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/f from FirRegularPropertySymbol /C.property
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/f from FirRegularPropertySymbol /C.property
+
+@Suppress(String(a))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a from FirConstructorSymbol /E.A.A
+
+@Suppress(String(a))
+owner -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a from FirRegularPropertySymbol /property
+context -> FirValueParameterSymbol <local>/p from FirNamedFunctionSymbol <local>/a from FirRegularPropertySymbol /property

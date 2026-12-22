@@ -2041,6 +2041,12 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
      * @see org.jetbrains.kotlin.parsing.KotlinParsing.parseFunction
      */
     fun convertFunctionDeclaration(node: Node): FirStatement {
+        val isLocal = isCallableLocal(node)
+        // E.g., a named function in a default value of a non-local function
+        if (isLocal && !context.inLocalContext) {
+            return context.withForcedLocalContext { convertFunctionDeclaration(node) }
+        }
+
         var modifiers: ModifierList<Node>? = null
         var identifier: String? = null
         var valueParametersList: Node? = null
@@ -2057,7 +2063,6 @@ class TreeRawFirDeclarationBuilderProxy<Node : Any, Type : Any>(
             identifier = it.asText
         }
 
-        val isLocal = isCallableLocal(node)
         val functionSource = node.toFirSourceElement()
         val isAnonymousFunction = identifier == null && isLocal
         val functionName = identifier.nameAsSafeName()
