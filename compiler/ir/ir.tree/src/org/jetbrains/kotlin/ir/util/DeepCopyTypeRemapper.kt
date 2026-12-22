@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
 class DeepCopyTypeRemapper(
     private val symbolRemapper: ReferencedSymbolRemapper
-) : BaseTypeRemapper() {
+) : BaseIrTypeRemapper() {
 
     lateinit var deepCopy: DeepCopyIrTreeWithSymbols
 

@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.symbols.impl.IrFieldSymbolImpl
 import org.jetbrains.kotlin.ir.symbols.impl.IrValueParameterSymbolImpl
 import org.jetbrains.kotlin.ir.util.SYNTHETIC_OFFSET
-import org.jetbrains.kotlin.ir.util.TypeRemapper
+import org.jetbrains.kotlin.ir.util.IrTypeRemapper
 import org.jetbrains.kotlin.ir.util.copyAnnotations
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -20,7 +20,7 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 
 internal class FakeOverrideCopier(
     private val typeParameters: Map<IrTypeParameterSymbol, IrTypeParameterSymbol>,
-    private val typeRemapper: TypeRemapper,
+    private val typeRemapper: IrTypeRemapper,
     private val parentClass: IrClass
 ) {
     fun copySimpleFunction(declaration: IrSimpleFunction): IrSimpleFunction {

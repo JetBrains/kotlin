@@ -164,7 +164,7 @@ class PluginFunctionKindsTransformer(val pluginContext: IrPluginContext) : IrVis
 
     private val substitutor = TypeSubstitutor()
 
-    private inner class TypeSubstitutor : BaseTypeRemapper() {
+    private inner class TypeSubstitutor : BaseIrTypeRemapper() {
         override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
             return calculateUpdatedClassifier(classifier)
         }

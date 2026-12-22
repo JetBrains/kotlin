@@ -93,7 +93,7 @@ internal class InlineFunctionBodyPreprocessor(
      * When a class is inlined its scope changes, so the `IrType` of that class must also be changed.
      * We remove these out of scope type parameters of a type with this substitutor.
      */
-    private val typeParameterRemoverInLocalClasses: TypeRemapper = object : BaseTypeRemapper() {
+    private val typeParameterRemoverInLocalClasses: IrTypeRemapper = object : BaseIrTypeRemapper() {
         private val cache: MutableMap<IrClassSymbol, List<IrTypeParameter>> = mutableMapOf()
         override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? = null
         override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
@@ -109,7 +109,7 @@ internal class InlineFunctionBodyPreprocessor(
         }
     }
 
-    private val nonReifiedTypeParameterSubstitutor: TypeRemapper = object : BaseIrTypeSubstitutor() {
+    private val nonReifiedTypeParameterSubstitutor: IrTypeRemapper = object : BaseIrTypeSubstitutor() {
         private val inProgress = mutableSetOf<IrTypeParameterSymbol>()
         // We need to avoid computing erasures for unused parameters, as they still exist in functions
         // loaded from klibs, but computing erasure would lead to exception because of unbound symbols

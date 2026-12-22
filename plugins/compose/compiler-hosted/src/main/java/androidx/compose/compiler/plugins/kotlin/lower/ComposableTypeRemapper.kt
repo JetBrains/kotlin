@@ -341,7 +341,7 @@ internal class ComposableTypeTransformer(
 class ComposableTypeRemapper(
     private val context: IrPluginContext,
     private val composerType: IrType,
-) : AbstractTypeRemapper() {
+) : AbstractIrTypeRemapper() {
     private val composableAnnotationSymbol = context.finderForBuiltins().findClass(ComposeClassIds.Composable)!!
 
     private fun IrType.isFunction(): Boolean {
@@ -474,7 +474,7 @@ class ComposableAnnotationRemover : ModuleLoweringPass {
     }
 
 
-    private object Remapper : BaseTypeRemapper() {
+    private object Remapper : BaseIrTypeRemapper() {
         override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
             return null
         }

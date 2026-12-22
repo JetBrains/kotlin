@@ -274,7 +274,7 @@ private class ReplSnippetToClassTransformer(
     val irSnippet: IrReplSnippet,
     irSnippetClass: IrClass,
     snippetClassReceiver: IrValueParameter,
-    typeRemapper: TypeRemapper,
+    typeRemapper: IrTypeRemapper,
     override val accessCallsGenerator: ReplSnippetAccessCallsGenerator,
     private val sameBatchSnippetClasses: Set<IrClass>,
 ) : ScriptLikeToClassTransformer(

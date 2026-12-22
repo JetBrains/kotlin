@@ -10,8 +10,8 @@ import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.impl.*
-import org.jetbrains.kotlin.ir.util.AbstractTypeRemapper
-import org.jetbrains.kotlin.ir.util.TypeRemapper
+import org.jetbrains.kotlin.ir.util.AbstractIrTypeRemapper
+import org.jetbrains.kotlin.ir.util.IrTypeRemapper
 import org.jetbrains.kotlin.ir.util.chainedWith
 import org.jetbrains.kotlin.ir.util.eraseTypeParameters
 import org.jetbrains.kotlin.ir.util.render
@@ -27,7 +27,7 @@ object IrTypeSubstitutors {
      *
      * Returns null, if [type] is not subclass of [parentClass]
      */
-    fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): TypeRemapper? {
+    fun forSuperClass(parentClass: IrClassSymbol, type: IrSimpleType): IrTypeRemapper? {
         return forSuperClass(parentClass, type.classifier)?.chainedWith(forType(type))
     }
 
@@ -37,8 +37,8 @@ object IrTypeSubstitutors {
      *
      * Returns null, if [childClass] is not subclass of [parentClass]
      */
-    fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): TypeRemapper? {
-        if (parentClass == childClass) return TypeRemapper.Empty
+    fun forSuperClass(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): IrTypeRemapper? {
+        if (parentClass == childClass) return IrTypeRemapper.Empty
         return createSupertypeSubstitutor(parentClass, childClass)
     }
 
@@ -60,8 +60,8 @@ object IrTypeSubstitutors {
      *
      * A type parameter that has no argument is not substituted, and an argument that has no type parameter is ignored.
      */
-    fun forType(type: IrSimpleType): TypeRemapper {
-        val clazz = type.classOrNull ?: return TypeRemapper.Empty
+    fun forType(type: IrSimpleType): IrTypeRemapper {
+        val clazz = type.classOrNull ?: return IrTypeRemapper.Empty
         val substitution = extractTypeParameters(clazz.owner)
             .zip(type.arguments) { typeParameter, argument -> typeParameter.symbol to argument }
             .toMap()
@@ -86,7 +86,7 @@ object IrTypeSubstitutors {
  *
  * When possible, types are not recreated, but the existing object is reused
  */
-abstract class BaseIrTypeSubstitutor : AbstractTypeRemapper() {
+abstract class BaseIrTypeSubstitutor : AbstractIrTypeRemapper() {
     abstract fun getSubstitutionArgument(typeParameter: IrTypeParameterSymbol): IrTypeArgument?
 
     abstract fun isEmptySubstitution(): Boolean
@@ -181,11 +181,11 @@ internal class IrCapturedTypeSubstitutor(
     override fun isEmptySubstitution(): Boolean = oldSubstitution.isEmpty()
 }
 
-private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): TypeRemapper? {
+private fun createSupertypeSubstitutor(parentClass: IrClassSymbol, childClass: IrClassifierSymbol): IrTypeRemapper? {
     val visited = mutableSetOf<IrClassifierSymbol>()
 
-    fun find(childClass: IrClassifierSymbol): TypeRemapper? {
-        if (childClass == parentClass) return TypeRemapper.Empty
+    fun find(childClass: IrClassifierSymbol): IrTypeRemapper? {
+        if (childClass == parentClass) return IrTypeRemapper.Empty
         if (!visited.add(childClass)) return null
 
         for (superType in childClass.superTypes().filterIsInstance<IrSimpleType>()) {

@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
  */
 open class IrTypeParameterRemapper(
     private val typeParameterMap: Map<IrTypeParameter, IrTypeParameter>
-) : BaseTypeRemapper() {
+) : BaseIrTypeRemapper() {
     override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
         return (classifier.owner as? IrTypeParameter)?.let { typeParameterMap[it]?.symbol }
     }

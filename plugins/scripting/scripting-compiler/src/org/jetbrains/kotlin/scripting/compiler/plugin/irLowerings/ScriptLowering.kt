@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.ir.declarations.impl.SCRIPT_K2_ORIGIN
 import org.jetbrains.kotlin.ir.descriptors.toIrBasedKotlinType
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
@@ -559,7 +558,7 @@ private class ScriptToClassTransformer(
     val irScript: IrScript,
     irScriptClass: IrClass,
     targetClassReceiver: IrValueParameter,
-    typeRemapper: TypeRemapper,
+    typeRemapper: IrTypeRemapper,
     accessCallsGenerator: ScriptLikeAccessCallsGenerator,
     capturingClasses: Set<IrClass>,
 ) : ScriptLikeToClassTransformer(

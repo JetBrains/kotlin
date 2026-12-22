@@ -18,10 +18,10 @@ import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.types.model.TypeSubstitutorMarker
 import org.jetbrains.kotlin.utils.memoryOptimizedMap
 
-interface TypeRemapper : TypeSubstitutorMarker {
-    fun remapType(type: IrType): IrType
+abstract class IrTypeRemapper : TypeSubstitutorMarker {
+    abstract fun remapType(type: IrType): IrType
 
-    object Empty : TypeRemapper {
+    object Empty : IrTypeRemapper() {
         override fun remapType(type: IrType): IrType {
             return type
         }
@@ -36,7 +36,7 @@ interface TypeRemapper : TypeSubstitutorMarker {
  * Inheritors must define [remapTypeOrNull] and [remapTypeArgumentOrNull] functions, to define how remapping is performed.
  * By default [remapTypeArgumentOrNull] calls [remapTypeOrNull] and keeps projection kind. In both null means "nothing changed, keep as is".
  */
-abstract class AbstractTypeRemapper() : TypeRemapper {
+abstract class AbstractIrTypeRemapper() : IrTypeRemapper() {
     final override fun remapType(type: IrType): IrType {
         return remapTypeOrNull(type) ?: type
     }
@@ -128,7 +128,7 @@ abstract class AbstractTypeRemapper() : TypeRemapper {
  *
  * If all three would return null, and no change found by recursive remapping, the original type object will be returned from [remapType]
  */
-abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
+abstract class BaseIrTypeRemapper() : AbstractIrTypeRemapper() {
     protected abstract fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol?
     protected abstract fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>?
     protected open fun fixTypeArguments(classifier: IrClassifierSymbol, arguments: List<IrTypeArgument>): List<IrTypeArgument>? = null
@@ -143,15 +143,15 @@ abstract class BaseTypeRemapper() : AbstractTypeRemapper() {
 }
 
 
-class IrChainedRemapper(val first: TypeRemapper, val second: TypeRemapper) : TypeRemapper {
+class IrChainedRemapper(val first: IrTypeRemapper, val second: IrTypeRemapper) : IrTypeRemapper() {
     override fun remapType(type: IrType): IrType {
         val firstResult = first.remapType(type)
         return second.remapType(firstResult)
     }
 }
 
-fun TypeRemapper.chainedWith(other: TypeRemapper?): TypeRemapper {
+fun IrTypeRemapper.chainedWith(other: IrTypeRemapper?): IrTypeRemapper {
     if (other == null) return this
-    if (this === TypeRemapper.Empty) return other
+    if (this === IrTypeRemapper.Empty) return other
     return IrChainedRemapper(this, other)
 }

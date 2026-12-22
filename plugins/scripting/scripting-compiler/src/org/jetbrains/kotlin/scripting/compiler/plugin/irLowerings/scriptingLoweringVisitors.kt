@@ -154,7 +154,7 @@ internal abstract class ScriptLikeToClassTransformer(
     val irScriptLike: IrDeclaration,
     val irTargetClass: IrClass,
     val targetClassReceiver: IrValueParameter,
-    val typeRemapper: TypeRemapper,
+    val typeRemapper: IrTypeRemapper,
     open val accessCallsGenerator: ScriptLikeAccessCallsGenerator,
     val capturingClasses: Set<IrClass>,
     val needsReceiverProcessing: Boolean,

@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 
 class SimpleTypeRemapper(
     private val symbolRemapper: SymbolRemapper
-) : BaseTypeRemapper() {
+) : BaseIrTypeRemapper() {
 
     override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
         return symbolRemapper.getReferencedClassifier(classifier).takeIf { it != classifier }
