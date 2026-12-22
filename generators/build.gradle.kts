@@ -134,20 +134,12 @@ val generateProtoBufCompare by generator(
     inputKind = RuntimeClasspath
 )
 
-val generateGradleCompilerTypes by generator(
-    "org.jetbrains.kotlin.generators.arguments.GenerateGradleCompilerTypesKt",
-    testSourceSet,
-    inputKind = RuntimeClasspath
-) {
-    description = "Generate Kotlin compiler arguments types Gradle representation"
-}
-
 val generateGradleOptions by generator(
     "org.jetbrains.kotlin.generators.arguments.GenerateGradleOptionsKt",
     testSourceSet,
     inputKind = RuntimeClasspath
 ) {
-    dependsOn(generateGradleCompilerTypes)
+    dependsOn(":gradle:generators:gradle-compiler-types:generateGradleCompilerTypes")
     description = "Generate Gradle plugin compiler options"
 }
 

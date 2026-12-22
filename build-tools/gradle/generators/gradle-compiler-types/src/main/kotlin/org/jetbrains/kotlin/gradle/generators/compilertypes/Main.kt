@@ -5,10 +5,26 @@
 
 package org.jetbrains.kotlin.gradle.generators.compilertypes
 
-import java.nio.file.Paths
+import org.jetbrains.kotlin.generators.util.GeneratorsFileUtil
+import org.jetbrains.kotlin.utils.Printer
+import java.io.File
 import java.util.logging.Logger
 
 private val logger = Logger.getLogger("GenerateGradleCompilerTypes")
+
+fun generateGradleCompilerTypes(destDir: File, withPrinterToFile: (targetFile: File, Printer.() -> Unit) -> Unit) {
+    // Common
+    generateKotlinVersion(destDir, withPrinterToFile)
+
+    // Jvm
+    generateJvmTarget(destDir, withPrinterToFile)
+
+    // Js
+    generateJsMainFunctionExecutionMode(destDir, withPrinterToFile)
+    generateJsModuleKind(destDir, withPrinterToFile)
+    generateJsSourceMapEmbedMode(destDir, withPrinterToFile)
+    generateJsSourceMapNamesPolicy(destDir, withPrinterToFile)
+}
 
 fun main(args: Array<String>) {
     if (args.isEmpty()) {
@@ -16,8 +32,16 @@ fun main(args: Array<String>) {
         return
     }
 
-    val genDirectoryPath = Paths.get(args[0])
-    logger.info("Gen dir: $genDirectoryPath")
+    val genDirectory = File(args[0])
+    logger.info("Gen dir: $genDirectory")
 
-    // TODO: Migrate the generators from 'generators/tests/.../arguments/GenerateGradleCompilerTypes.kt'
+    generateGradleCompilerTypes(genDirectory) { file, fn ->
+        GeneratorsFileUtil.writeFileIfContentChanged(file, printToString(fn), logNotChanged = false)
+    }
+}
+
+internal fun printToString(fn: Printer.() -> Unit): String {
+    val builder = StringBuilder()
+    Printer(builder).fn()
+    return builder.toString()
 }
