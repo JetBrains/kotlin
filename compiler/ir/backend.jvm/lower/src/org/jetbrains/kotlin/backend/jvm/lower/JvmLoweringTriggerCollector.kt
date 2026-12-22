@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.builtins.functions.BuiltInFunctionArity
 import org.jetbrains.kotlin.codegen.AsmUtil
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.JVMAssertionsMode
+import org.jetbrains.kotlin.config.JvmWhenGenerationScheme
 import org.jetbrains.kotlin.config.languageVersionSettings
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
@@ -663,6 +664,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
             collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
+            collect(TYPE_SWITCH) {
+                expression.operator == IrTypeOperator.INSTANCEOF && context.config.whenGenerationScheme == JvmWhenGenerationScheme.INDY
+            }
             collect(TYPE_OPERATOR) {
                 when (expression.operator) {
                     IrTypeOperator.IMPLICIT_NOTNULL, IrTypeOperator.INSTANCEOF,
