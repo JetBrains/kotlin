@@ -74,4 +74,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     ENUM_CLASS(EnumClassLowering::class.java),
     ENUM_EXTERNAL_ENTRIES(EnumExternalEntriesLowering::class.java),
     OBJECT_CLASS(ObjectClassLowering::class.java),
+    INDY_LAMBDA_METAFACTORY(IndyLambdaMetafactoryLowering::class.java),
 }

@@ -507,6 +507,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(FUNCTION_REFERENCE) { expression.origin != IrStatementOrigin.INLINE_LAMBDA }
             collect(PATCH_LAMBDA_OFFSETS) { expression.origin == IrStatementOrigin.LAMBDA }
             collect(SUSPEND_LAMBDA) { expression.invokeFunction.isSuspend && expression.origin.isLambda }
+            collect(INDY_LAMBDA_METAFACTORY) { expression.indyCallData != null }
             super.visitRichFunctionReference(expression)
         }
 
