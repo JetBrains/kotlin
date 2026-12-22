@@ -30,7 +30,7 @@ class JvmLoweringPrerequisitesTest : LoweringPrerequisitesTest() {
     @Test
     fun triggersFollowFilePhaseOrder() {
         assertEquals(88, filePhases.size)
-        assertEquals(4, JvmLoweringTrigger.entries.size)
+        assertEquals(5, JvmLoweringTrigger.entries.size)
         assertEquals(filePhases.map { it.loweringClass.simpleName }, filePhases.map { it.name })
         val gated = filePhases.take(JvmLoweringTrigger.entries.size)
         assertEquals(gated.map { it.loweringClass }, JvmLoweringTrigger.entries.map { it.loweringClass })
