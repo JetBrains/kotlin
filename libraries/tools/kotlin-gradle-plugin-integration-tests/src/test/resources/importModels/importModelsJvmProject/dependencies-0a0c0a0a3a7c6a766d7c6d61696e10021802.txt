@@ -9,6 +9,15 @@ model {
       coverage: DEPENDENCY_COVERAGE_ALL
     }
     artifact_roots: "binary-root"
+    artifact_roots: "project-root"
+    classpath_entries {
+      binary {
+        artifact_path {
+          root_index: 1
+          relative_path: "libs/file-dependency.jar"
+        }
+      }
+    }
     classpath_entries {
       binary {
         coordinates {
