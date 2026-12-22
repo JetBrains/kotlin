@@ -5,10 +5,18 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
+import org.jetbrains.kotlin.backend.common.ir.evaluation.asConstantOperand
+import org.jetbrains.kotlin.backend.common.ir.evaluation.isCompileTimeBuiltinCall
+import org.jetbrains.kotlin.backend.common.ir.evaluation.isEnumName
+import org.jetbrains.kotlin.backend.common.ir.evaluation.isInterpretableKCallableNameCall
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
+import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.backend.jvm.triggerOrdinalToLoweringIndex
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner.Companion.getInlinableConstField
+import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -55,5 +63,35 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitElement(element: IrElement) {
             if (!state.canStop) element.acceptChildrenVoid(this)
         }
+
+        override fun visitCall(expression: IrCall) {
+            collect(CONST_EVALUATION) { ConstEvaluationUtils.mayEvaluateToConstant(expression, context.irBuiltIns) }
+            super.visitCall(expression)
+        }
+
+        override fun visitGetField(expression: IrGetField) {
+            // IrConstFieldInliner.visitGetField
+            collect(CONST_EVALUATION) { expression.getInlinableConstField() != null }
+            super.visitGetField(expression)
+        }
+
+        override fun visitStringConcatenation(expression: IrStringConcatenation) {
+            // IrExpressionEvaluator.visitStringConcatenation
+            collect(CONST_EVALUATION) { expression.arguments.all { it.asConstantOperand() != null } }
+            super.visitStringConcatenation(expression)
+        }
     }
+}
+
+private object ConstEvaluationUtils {
+    // IrConstFieldInliner.visitCall, IrExpressionEvaluator.visitCall
+    fun mayEvaluateToConstant(call: IrCall, irBuiltIns: IrBuiltIns): Boolean =
+        call.getInlinableConstField() != null ||
+                call.isInterpretableKCallableNameCall(irBuiltIns) ||
+                call.isEnumName() ||
+                call.hasConstantArguments() && call.isCompileTimeBuiltinCall()
+
+    // IrExpressionEvaluator.evaluateBuiltinCall
+    private fun IrCall.hasConstantArguments(): Boolean =
+        arguments.isNotEmpty() && arguments.all { it == null || it.asConstantOperand() != null }
 }
