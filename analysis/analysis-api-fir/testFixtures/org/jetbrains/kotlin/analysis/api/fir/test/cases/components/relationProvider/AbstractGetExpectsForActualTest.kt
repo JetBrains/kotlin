@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.test.directives.model.DirectivesContainer
 import org.jetbrains.kotlin.test.directives.model.SimpleDirectivesContainer
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.test.services.isLeafModule
 import org.jetbrains.kotlin.test.services.moduleStructure
 import org.jetbrains.kotlin.utils.filterIsInstanceAnd
 import org.opentest4j.TestAbortedException
@@ -66,8 +67,8 @@ abstract class AbstractGetExpectsForActualByCoordinatesTest : AbstractGetExpects
 
         val moduleStructure = testServices.ktTestModuleStructure
         val implementationModule = moduleStructure.mainModules
-            .map { it.ktModule }
-            .single { !it.targetPlatform.isCommon() }
+            .single { !it.ktModule.targetPlatform.isCommon() && it.testModule.isLeafModule(testServices) }
+            .ktModule
 
         analyze(implementationModule) {
             val symbols = getTestTargetSymbols(testDataPath, contextFile = null)
