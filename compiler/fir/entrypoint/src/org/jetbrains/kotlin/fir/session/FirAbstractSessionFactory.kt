@@ -112,7 +112,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         mainModuleName: Name,
         context: CONTEXT,
         languageVersionSettings: LanguageVersionSettings,
-        extensionRegistrars: List<FirExtensionRegistrar>
+        extensionRegistrars: List<FirExtensionRegistrar>,
     ): FirSession {
         return FirCliSession(FirSession.Kind.Library).apply session@{
             registerCliCompilerAndCommonComponents(languageVersionSettings, isFactoryForMetadataCompilation, NoParseTreeKind)
@@ -175,7 +175,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         languageVersionSettings: LanguageVersionSettings,
         extensionRegistrars: List<FirExtensionRegistrar>,
         createSeparateSharedProvidersInHmppCompilation: Boolean,
-        createProviders: (FirSession, FirKotlinScopeProvider) -> List<FirSymbolProvider>
+        createProviders: (FirSession, FirKotlinScopeProvider) -> List<FirSymbolProvider>,
     ): FirSession {
         return FirCliSession(FirSession.Kind.Library).apply session@{
             moduleDataProvider.allModuleData.forEach {
@@ -196,7 +196,8 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
             }.configure()
             registerCommonComponentsAfterExtensionsAreConfigured()
 
-            val createSeparateSharedProviders = languageVersionSettings.getFlag(AnalysisFlags.hierarchicalMultiplatformCompilation) && createSeparateSharedProvidersInHmppCompilation
+            val createSeparateSharedProviders =
+                languageVersionSettings.getFlag(AnalysisFlags.hierarchicalMultiplatformCompilation) && createSeparateSharedProvidersInHmppCompilation
 
             val providers = buildList {
                 addAll(createProviders(this@session, kotlinScopeProvider))
@@ -256,7 +257,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
         createProviders: (
             FirSession, FirKotlinScopeProvider, FirSymbolProvider,
             FirSwitchableExtensionDeclarationsSymbolProvider?,
-        ) -> SourceProviders
+        ) -> SourceProviders,
     ): FirSession {
         val languageVersionSettings = configuration.languageVersionSettings
         return FirCliSession(FirSession.Kind.Source).apply session@{
@@ -375,7 +376,7 @@ abstract class FirAbstractSessionFactory<CONTEXT> {
     )
 
     protected abstract fun createKotlinScopeProviderForSourceSession(
-        moduleData: FirModuleData, languageVersionSettings: LanguageVersionSettings
+        moduleData: FirModuleData, languageVersionSettings: LanguageVersionSettings,
     ): FirKotlinScopeProvider
 
     abstract fun FirSessionConfigurator.registerPlatformCheckers()
