@@ -203,6 +203,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun IrClass.checkClassMembers() {
             collect(JVM_DEFAULT_CONSTRUCTOR) { needsDefaultConstructor() }
+            collect(RENAME_FIELDS) { hasFieldNameConflict() }
             collect(MAIN_METHOD_GENERATION) { isFileClass && functions.any { it.isMainCandidate() } }
             collect(JVM_OVERLOADS_ANNOTATION) {
                 declarations.any {
@@ -228,6 +229,17 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             primary ?: return false
             return !DescriptorVisibilities.isPrivate(primary.visibility) && primary.parameters.all { it.hasDefaultValue() }
+        }
+
+        private fun IrClass.hasFieldNameConflict(): Boolean {
+            val seen = hashMapOf<Name, Boolean>()
+            for (field in declarations) {
+                if (field !is IrField) continue
+                val public = field.visibility.isPublicAPI
+                val previousPublic = seen.put(field.name, public)
+                if (previousPublic != null && (!previousPublic || !public)) return true
+            }
+            return false
         }
 
         private fun IrSimpleFunction.isMainCandidate(): Boolean =
