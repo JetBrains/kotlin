@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyFunctionBase
 import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
+import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner.Companion.getInlinableConstField
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.*
@@ -250,6 +251,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitValueParameter(declaration: IrValueParameter) {
+            collect(JVM_DEFAULT_PARAMETER_CLEANER) {
+                declaration.defaultValue != null && (declaration.parent as? IrFunction)?.defaultArgumentsOriginalFunction == null
+            }
             collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
                 declaration.defaultValue?.expression is IrRichFunctionReference && declaration.isInlineSuspendParameter()
             }
