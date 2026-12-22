@@ -39,4 +39,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_BUILT_INS(JvmBuiltInsLowering::class.java),
     RANGE_CONTAINS(RangeContainsLowering::class.java),
     FOR_LOOPS(ForLoopsLowering::class.java),
+    COLLECTION_STUB_METHOD(CollectionStubMethodLowering::class.java),
 }

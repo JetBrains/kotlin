@@ -130,8 +130,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                     it is IrAnonymousInitializer || it is IrProperty && !it.isFakeOverride && it.backingField != null
                 }
             }
+            declaration.checkInterfacesAndCollections()
             declaration.checkClassMembers()
             super.visitClass(declaration)
+        }
+
+        private fun IrClass.checkInterfacesAndCollections() {
+            collect(COLLECTION_STUB_METHOD) { !isInterface }
         }
 
         private fun IrClass.checkClassMembers() {
