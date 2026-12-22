@@ -625,6 +625,15 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             collect(JVM_SINGLE_ABSTRACT_METHOD) { expression.operator == IrTypeOperator.SAM_CONVERSION }
             collect(JVM_ARGUMENT_NULLABILITY_ASSERTIONS) { expression.operator == IrTypeOperator.IMPLICIT_NOTNULL }
+            collect(TYPE_OPERATOR) {
+                when (expression.operator) {
+                    IrTypeOperator.IMPLICIT_NOTNULL, IrTypeOperator.INSTANCEOF,
+                    IrTypeOperator.IMPLICIT_COERCION_TO_UNIT, IrTypeOperator.IMPLICIT_INTEGER_COERCION,
+                    IrTypeOperator.CAST, IrTypeOperator.SAFE_CAST, IrTypeOperator.NOT_INSTANCEOF,
+                        -> true
+                    else -> false
+                }
+            }
             super.visitTypeOperator(expression)
         }
 

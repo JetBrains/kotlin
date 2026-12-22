@@ -89,4 +89,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_OPTIMIZATION(JvmOptimizationLowering::class.java),
     ADDITIONAL_CLASS_ANNOTATION(AdditionalClassAnnotationLowering::class.java),
     RECORD_ENCLOSING_METHODS(RecordEnclosingMethodsLowering::class.java),
+    TYPE_OPERATOR(TypeOperatorLowering::class.java),
 }
