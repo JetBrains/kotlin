@@ -14,14 +14,19 @@ import org.jetbrains.kotlin.CoreEnvironmentDeprecation
 import org.jetbrains.kotlin.cli.common.config.ContentRoot
 import org.jetbrains.kotlin.cli.common.contentRoots
 import org.jetbrains.kotlin.cli.jvm.compiler.*
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.FastJarFileSystem
+import org.jetbrains.kotlin.cli.jvm.compiler.jarfs.JarArchiveCache
 import org.jetbrains.kotlin.cli.jvm.config.JvmClasspathRoot
 import org.jetbrains.kotlin.cli.jvm.index.JavaRoot
 import org.jetbrains.kotlin.cli.jvm.index.SingleJavaFileRootsIndex
 import org.jetbrains.kotlin.cli.jvm.index.findVirtualFile
+import org.jetbrains.kotlin.cli.parseTreeKind
 import org.jetbrains.kotlin.compiler.plugin.tryApplyPluginConfigurationUpdates
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.perfManager
+import org.jetbrains.kotlin.config.useJavaDirect
 import org.jetbrains.kotlin.config.usePsiClassFilesReading
+import org.jetbrains.kotlin.jvm.environment.JvmCompilationEnvironment
 import java.io.File
 
 /**
@@ -33,6 +38,10 @@ import java.io.File
  * [applyPluginConfigurationUpdates] applies the plugin configuration updates without a project if no plugin needs one, otherwise
  * through the project environment. The updates may change the content roots, so they must run before the classpath is created:
  * creating the project environment after the classpath fails if the content roots change, since the classpath is built from them.
+ *
+ * If the configuration allows it ([canReadJarsWithoutApplication]), no project environment exists yet and the JDK can unmap buffers,
+ * the classpath environment reads the jars through an archive cache of its own, so that it needs no application; the application is
+ * then created only for the project environment or a `VirtualFile` lookup of a classpath root.
  *
  * The factory owns the environments it created: [close] disposes the project environment and, unless the runtime is held through the given
  * [runtime] handle, releases its own handle on the runtime (which is disposed when no other compilation holds it).
@@ -62,9 +71,26 @@ class JvmCompilerEnvironmentFactory(
         applicationEnvironment.jarFileSystemFor(configuration)
     }
 
+    private fun createJarArchivesWithoutApplication(): JarArchiveCache? {
+        if (coreProjectEnvironmentDelegate.isInitialized() || !configuration.canReadJarsWithoutApplication) return null
+        return FastJarFileSystem.createArchiveCacheIfUnmappingPossible()?.also { archives ->
+            Disposer.register(disposable) { archives.clear() }
+        }
+    }
+
     private val classpathEnvironmentDelegate = lazy(LazyThreadSafetyMode.NONE) {
-        @Suppress("UnstableApiUsage") val localFileSystem = applicationEnvironment.localFileSystem
-        JvmClasspathEnvironment(configuration, jarFileSystem, { it.findVirtualFile(localFileSystem, jarFileSystem) })
+        val jarArchivesWithoutApplication = createJarArchivesWithoutApplication()
+        if (jarArchivesWithoutApplication != null) {
+            @Suppress("UnstableApiUsage")
+            JvmClasspathEnvironment(
+                configuration,
+                locationToVirtualFile = { it.findVirtualFile(applicationEnvironment.localFileSystem, jarFileSystem) },
+                jarArchives = jarArchivesWithoutApplication,
+            )
+        } else {
+            @Suppress("UnstableApiUsage") val localFileSystem = applicationEnvironment.localFileSystem
+            JvmClasspathEnvironment(configuration, jarFileSystem, { it.findVirtualFile(localFileSystem, jarFileSystem) })
+        }
     }
 
     val classpathEnvironment: JvmClasspathEnvironment
@@ -103,6 +129,15 @@ class JvmCompilerEnvironmentFactory(
         if (!configuration.tryApplyPluginConfigurationUpdates(open(disposable))) {
             coreProjectEnvironment
         }
+    }
+
+    /**
+     * The plugin configuration updates are applied first, since they may change the parse tree kind or the Java view.
+     */
+    fun createCompilationEnvironment(): JvmCompilationEnvironment {
+        if (configuration.parseTreeKind.isKmp) applyPluginConfigurationUpdates()
+        val needsProject = isProjectEnvironmentCreated || !configuration.parseTreeKind.isKmp || !configuration.useJavaDirect
+        return if (needsProject) projectEnvironment else classpathEnvironment
     }
 
     override fun close() {
