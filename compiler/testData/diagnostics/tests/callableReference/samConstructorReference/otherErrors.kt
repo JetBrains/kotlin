@@ -32,8 +32,8 @@ fun ov(f: Int) {}
 fun ov(f: String) {}
 fun t12() = <!NONE_APPLICABLE!>ov<!>(::F)
 fun <T : Number> num(t: T) {}
-fun t13() = <!CANNOT_INFER_PARAMETER_TYPE!>num<!>(::F)
-fun t14() = listOf(1).<!CANNOT_INFER_PARAMETER_TYPE!>map<!>(::F)
+fun t13() = <!CANNOT_INFER_PARAMETER_TYPE!>num<!>(::<!INAPPLICABLE_CANDIDATE!>F<!>)
+fun t14() = listOf(1).<!CANNOT_INFER_PARAMETER_TYPE!>map<!>(::<!INAPPLICABLE_CANDIDATE!>F<!>)
 
 // member and top-level foo(Int)
 class Y { fun foo(f: Int) {}; fun t26() = <!NONE_APPLICABLE!>foo<!>(::F) }

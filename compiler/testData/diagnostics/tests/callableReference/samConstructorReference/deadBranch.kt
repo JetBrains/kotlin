@@ -1,11 +1,11 @@
-// RUN_PIPELINE_TILL: CODEGEN
+// RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-92622
 // WITH_STDLIB
 
 fun interface F { fun run() }
 fun foo(f: Int) {}
 
-fun s1() { if (false) foo(::F) }
+fun s1() { if (false) foo(::<!INAPPLICABLE_CANDIDATE!>F<!>) }
 
 fun main() { println("ok") }
 

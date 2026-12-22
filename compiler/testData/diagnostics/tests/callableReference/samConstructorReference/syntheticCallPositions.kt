@@ -20,8 +20,8 @@ fun r2(x: Int = ::<!INITIALIZER_TYPE_MISMATCH!>F<!>) {}
 val r3: () -> Int = { <!RETURN_TYPE_MISMATCH!>::F<!> }
 val r4: (String) -> F = { <!RETURN_TYPE_MISMATCH!>::F<!> }
 val r5: F = ::<!INITIALIZER_TYPE_MISMATCH!>F<!>
-val r6: Set<Int> = [::F]
-val r7: List<F> = [F {}, ::F]
+val r6: Set<Int> = [::<!INAPPLICABLE_CANDIDATE!>F<!>]
+val r7: List<F> = [F {}, ::<!INAPPLICABLE_CANDIDATE!>F<!>]
 
 /* GENERATED_FIR_TAGS: assignment, callableReference, equalityExpression, functionDeclaration, functionalType,
 integerLiteral, interfaceDeclaration, lambdaLiteral, propertyDeclaration */
