@@ -15,7 +15,7 @@ private const val BUFFER_SIZE: Int = 32
 private const val CR: Byte = 0x0D.toByte()
 private const val LF: Byte = 0x0A.toByte()
 
-// TODO(TODO TICKET NUMBER): stream error tests
+// TODO(KT-93097): stream error tests
 private fun <T> Result<T>.getOrThrowWasiError(message: String): T =
     getOrElse { throwable ->
         // -> we know this result's error is a ComponentException carrying a Streams.StreamError
@@ -63,7 +63,7 @@ private fun printImpl(
             val listToWrite = ArrayList<UByte>(actualBytesToWriteRightNow.toInt())
             for (i in written until written + actualBytesToWriteRightNow) {
                 if (data != null && i < data.size.toULong()) {
-                    // TODO(REVIEW) could optimize this to not use the high-level wit-bindgen generated write, but instead directly use the __wasm_import_write function and do canonical ABI related stuff by hand. Would save one set of list copies.
+                    // TODO(KT-93100): could optimize this to not use the high-level wit-bindgen generated write, but instead directly use the __wasm_import_write function and do canonical ABI related stuff by hand. Would save one set of list copies.
                     listToWrite.add(data[i.toInt()].toUByte())
                 } else {
                     assert(newLine)
@@ -107,7 +107,8 @@ public actual fun print(message: Any?) {
 }
 
 private fun wasiReadLineImpl(): ByteArray? {
-    // use a linked list of fixed-size buffers to avoid too many copies
+    // use a list of fixed-size buffers to avoid too many copies
+    // TODO(KT-93098): look into improving this
     val arrayBuffers = mutableListOf<ByteArray>()
     var currentBuffer = ByteArray(BUFFER_SIZE)
     var currentBufferIndex = 0
@@ -116,6 +117,8 @@ private fun wasiReadLineImpl(): ByteArray? {
         while (true) {
             // NOTE: we can only read one byte at a time, as we need to be able to detect a newline. We cannot "put back" any bytes into the stream, so reading anything more than the next \n would simply be incorrect
             //       (Also note that internally buffering the stream wouldn't help: a) we'd still consume it from the outside, and b) if the user accesses the stream through raw wasi calls, they won't see our Kotlin-specfic buffer)
+            
+            // TODO(KT-93100): reduce copies
             val ret = stdinStr.blockingRead(1u)
             if (ret.isFailure) {
                 val componentExcn = ret.exceptionOrNull()!! as ComponentException
