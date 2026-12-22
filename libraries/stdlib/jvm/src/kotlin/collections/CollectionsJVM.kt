@@ -21,11 +21,11 @@ import kotlin.internal.InlineOnly
 public actual fun <T> listOf(element: T): List<T> = java.util.Collections.singletonList(element)
 
 /**
- * Returns a new [ArrayList] from the given Array.
+ * Returns a new [ArrayList] from the given vararg [Array].
  */
-@kotlin.internal.InlineOnly
-internal actual inline fun <T> Array<out T>.asArrayList(): ArrayList<T> =
-    ArrayList(asCollection(isVarargs = true))
+@InlineOnly
+internal actual inline fun <T> varargArrayAsArrayList(array: Array<out T>): ArrayList<T> =
+    ArrayList(array.asCollection(isVarargs = true))
 
 @PublishedApi
 @SinceKotlin("1.3")
