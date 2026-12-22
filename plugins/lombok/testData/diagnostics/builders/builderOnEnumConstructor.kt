@@ -20,7 +20,7 @@ public class J41 {
 
 // FILE: test.kt
 fun testJavaBuilders() {
-    J40.builder().build()
+    J40.<!UNRESOLVED_REFERENCE!>builder<!>().build()
     J41.builder().build()
 }
 
