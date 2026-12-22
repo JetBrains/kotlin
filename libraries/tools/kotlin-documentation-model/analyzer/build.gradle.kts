@@ -88,30 +88,6 @@ if (kotlinBuildProperties.isKotlinNativeEnabled.get()) {
 }
 //endregion
 
-// TODO KTI-3693  use withJsRuntime()
-//region Kotlin/JS stdlib klib, needed by tests with `JS`-platform source sets.
-// `withJsRuntime()` is disabled under isolated projects because two of its klibs carry NPM dependencies
-// resolved on the root project (OSIP-739), so CI fails with "Property kotlin.js.stdlib.klib.path is
-// not defined". Wire the property directly instead: `distJsKlib` is a plain klib without NPM and the
-// dependencyScope/resolvable pattern resolves lazily at execution time, so it is safe in both modes
-// (cf. ungated `withWasmRuntime()`, same pattern).
-val stdlibJsKlib = configurations.dependencyScope("kdmStdlibJsKlib")
-val stdlibJsKlibClasspath = configurations.resolvable("kdmStdlibJsKlibClasspath") {
-    extendsFrom(stdlibJsKlib.get())
-}
-dependencies {
-    stdlibJsKlib(project(":kotlin-stdlib", configuration = "distJsKlib"))
-}
-tasks.withType<Test>().configureEach {
-    jvmArgumentProviders.add(
-        objects.newInstance<SystemPropertyClasspathProvider>().apply {
-            property.set("kotlin.js.stdlib.klib.path")
-            classpath.from(stdlibJsKlibClasspath)
-        }
-    )
-}
-//endregion
-
 //region Kotlin stdlib sources, needed by tests that verify documentation generated for the standard library.
 val kotlinStdlibSourcesDir: File = file("$rootDir/libraries/stdlib")
 tasks.withType<Test>().configureEach {
@@ -144,6 +120,7 @@ projectTests {
     withJvmStdlibAndReflect()
     withStdlibCommon()
     withWasmRuntime()
+    withJsRuntime()
 
     // Single test task running tests with symbols java analysis (K2).
     testTask()
