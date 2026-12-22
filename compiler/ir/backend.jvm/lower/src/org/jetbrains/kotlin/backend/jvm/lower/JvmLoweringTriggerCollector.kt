@@ -345,6 +345,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 expression.origin == IrStatementOrigin.OBJECT_LITERAL &&
                         !context.configuration.languageVersionSettings.getFlag(AnalysisFlags.headerMode)
             }
+            collect(FOR_LOOPS) { expression.origin == IrStatementOrigin.FOR_LOOP }
             super.visitBlock(expression)
         }
 

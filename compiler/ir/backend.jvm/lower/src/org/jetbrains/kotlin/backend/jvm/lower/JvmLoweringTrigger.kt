@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 
 import org.jetbrains.kotlin.backend.common.FileLoweringPass
 import org.jetbrains.kotlin.backend.common.lower.*
+import org.jetbrains.kotlin.backend.common.lower.loops.ForLoopsLowering
 
 internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLoweringPass>) {
     CONST_EVALUATION(ConstEvaluationLowering::class.java),
@@ -36,4 +37,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILT_INS(JvmBuiltInsLowering::class.java),
     RANGE_CONTAINS(RangeContainsLowering::class.java),
+    FOR_LOOPS(ForLoopsLowering::class.java),
 }
