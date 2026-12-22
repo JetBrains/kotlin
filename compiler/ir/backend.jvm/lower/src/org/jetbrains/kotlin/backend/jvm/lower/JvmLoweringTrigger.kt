@@ -28,4 +28,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     FUNCTION_REFERENCE(FunctionReferenceLowering::class.java),
     SUSPEND_LAMBDA(SuspendLambdaLowering::class.java),
     PROPERTY_REFERENCE_DELEGATION(PropertyReferenceDelegationLowering::class.java),
+    SINGLETON_OR_CONSTANT_DELEGATION(SingletonOrConstantDelegationLowering::class.java),
 }
