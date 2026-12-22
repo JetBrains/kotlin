@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ObsoleteTestInfrastructure
 import org.jetbrains.kotlin.checkers.collectLanguageFeatureMap
 import org.jetbrains.kotlin.codegen.forTestCompile.ForTestCompileRuntime
 import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.*
 import org.jetbrains.kotlin.fir.contracts.FirContractDescription
 import org.jetbrains.kotlin.fir.declarations.*
@@ -70,6 +71,7 @@ abstract class AbstractRawFirBuilderTestCase : KtParsingTestCase("", "kt") {
         TestDataAssertions.assertEqualsToFile(File(expectedPath), firFileDump)
         checkAnnotationOwners(absolutePath, firFile)
         checkCallableIdLocality(firFile)
+        checkLocalVisibility(firFile)
     }
 
     /**
@@ -160,6 +162,27 @@ abstract class AbstractRawFirBuilderTestCase : KtParsingTestCase("", "kt") {
 
         JUnit5Assertions.assertTrue(inconsistentCallables.isEmpty()) {
             "Callables whose locality differs from their callable id:\n" + inconsistentCallables.joinToString("\n")
+        }
+    }
+
+    /**
+     * Checks that a declaration with local visibility is local. The reverse doesn't hold: members of local classes are local but have
+     * regular visibilities.
+     */
+    protected fun checkLocalVisibility(firFile: FirFile) {
+        val inconsistentDeclarations = mutableListOf<String>()
+        firFile.accept(object : FirVisitorVoid() {
+            override fun visitElement(element: FirElement) {
+                if (element is FirMemberDeclaration && element.status.visibility == Visibilities.Local && !element.isLocal) {
+                    inconsistentDeclarations += element.render().lineSequence().first()
+                }
+
+                element.acceptChildren(this)
+            }
+        })
+
+        JUnit5Assertions.assertTrue(inconsistentDeclarations.isEmpty()) {
+            "Non-local declarations with local visibility:\n" + inconsistentDeclarations.joinToString("\n")
         }
     }
 
