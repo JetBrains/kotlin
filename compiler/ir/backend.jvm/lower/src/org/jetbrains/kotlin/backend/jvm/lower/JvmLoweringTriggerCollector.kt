@@ -235,6 +235,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitCall(expression: IrCall) {
+            collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
             if (search.needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
         }

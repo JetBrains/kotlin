@@ -36,4 +36,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     REMAP_OBJECT_FIELD_ACCESSES(RemapObjectFieldAccesses::class.java),
     ANONYMOUS_OBJECT_SUPER_CONSTRUCTOR(AnonymousObjectSuperConstructorLowering::class.java),
     JVM_BUILT_INS(JvmBuiltInsLowering::class.java),
+    RANGE_CONTAINS(RangeContainsLowering::class.java),
 }
