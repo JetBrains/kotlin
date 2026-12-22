@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.resolve.inference.model.ConeArgumentConstraintPo
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeExpectedTypeConstraintPosition
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeLambdaArgumentConstraintPosition
 import org.jetbrains.kotlin.fir.resolve.inference.model.ConeReceiverConstraintPosition
+import org.jetbrains.kotlin.fir.resolve.isSyntheticSamConstructor
 import org.jetbrains.kotlin.fir.resolve.substitution.asCone
 import org.jetbrains.kotlin.fir.resolve.typeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
@@ -378,7 +379,11 @@ private fun ConeInapplicableCandidateError.mapInapplicableCandidateError(
                 positioningStrategyKind = PositioningStrategyKinds.REFERENCE_BY_QUALIFIED,
             )
 
-            else -> genericDiagnostic.takeIf { candidate.symbol !is FirSyntheticFunctionSymbol }
+            // The callees of synthetic calls (`when`, `try`, `?:`, `!!`, ...) don't exist in the code, so they are never reported.
+            // SAM constructors are synthetic too, but they are called or referenced explicitly, see KT-92622.
+            else -> genericDiagnostic.takeIf {
+                candidate.symbol !is FirSyntheticFunctionSymbol || candidate.symbol.isSyntheticSamConstructor()
+            }
         } ?: continue
     }
 
