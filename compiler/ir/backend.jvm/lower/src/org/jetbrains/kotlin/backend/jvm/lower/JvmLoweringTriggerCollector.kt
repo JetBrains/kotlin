@@ -8,6 +8,7 @@ package org.jetbrains.kotlin.backend.jvm.lower
 import org.jetbrains.kotlin.backend.common.ir.isArrayOfOrArrayDotOf
 import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
+import org.jetbrains.kotlin.backend.jvm.ir.isEnumClassWhichRequiresExternalEntries
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.backend.jvm.ir.isSimpleFunctionCompiledToJvmDefault
@@ -37,6 +38,7 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -105,7 +107,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG) ||
                     isPending(JVM_DEFAULT_PARAMETER_INJECTOR)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
-                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS)
+                    isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
+                    isPending(ENUM_EXTERNAL_ENTRIES)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)
@@ -410,6 +413,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(INTERFACE_OBJECT_CALLS) {
                 !calleeName.isSpecial && callee.isMethodOfAny() && (call.superQualifierSymbol == null || call.isSuperToAny()) &&
                         (callee.hasInterfaceParent() || call.receiverIfPresent?.type?.erasedUpperBound?.isJvmInterface == true)
+            }
+            collect(ENUM_EXTERNAL_ENTRIES) {
+                calleeName == SpecialNames.ENUM_GET_ENTRIES &&
+                        (callee.parent as? IrClass)?.isEnumClassWhichRequiresExternalEntries() == true
             }
         }
 
