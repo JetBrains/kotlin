@@ -405,7 +405,7 @@ class Fir2IrDelegatedMembersGenerationStrategy(
 
     private data class DelegatedFunctionBodyInfo(
         val delegateTargetFunction: IrSimpleFunction,
-        val substitutor: TypeRemapper,
+        val substitutor: IrTypeRemapper,
         val delegatingToMethodOfSupertype: Boolean,
     )
 

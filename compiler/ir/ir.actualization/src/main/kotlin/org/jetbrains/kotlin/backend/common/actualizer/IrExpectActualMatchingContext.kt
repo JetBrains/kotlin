@@ -264,13 +264,13 @@ internal abstract class IrExpectActualMatchingContext(
         val substitutor = IrTypeSubstitutor(typeParametersToArguments, allowEmptySubstitution = true)
         return when (parentSubstitutor) {
             null -> substitutor
-            is TypeRemapper -> parentSubstitutor.chainedWith(substitutor)
+            is IrTypeRemapper -> parentSubstitutor.chainedWith(substitutor)
             else -> shouldNotBeCalled()
         }
     }
 
     override fun createClassesSubstitutor(expectToActualClassMap: Map<ClassId, RegularClassSymbolMarker>): TypeSubstitutorMarker {
-        return object : BaseTypeRemapper() {
+        return object : BaseIrTypeRemapper() {
             override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? {
                 return null
             }
@@ -290,7 +290,7 @@ internal abstract class IrExpectActualMatchingContext(
         return when {
             a == null -> b
             b == null -> a
-            else -> IrChainedRemapper(a as TypeRemapper, b as TypeRemapper)
+            else -> IrChainedRemapper(a as IrTypeRemapper, b as IrTypeRemapper)
         }
     }
 
@@ -482,7 +482,7 @@ internal abstract class IrExpectActualMatchingContext(
 
     private val actualizingSubstitutor = ActualizingSubstitutor()
 
-    private inner class ActualizingSubstitutor : BaseTypeRemapper() {
+    private inner class ActualizingSubstitutor : BaseIrTypeRemapper() {
         override fun remapAnnotations(annotations: List<IrAnnotation>): List<IrAnnotation>? = null
         override fun remapClassifier(classifier: IrClassifierSymbol): IrClassifierSymbol? {
             return (classifier.owner as? IrClass)?.let { expectToActualClassMap[it.classIdOrFail] }
