@@ -87,7 +87,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
-                    isPending(POLYMORPHIC_SIGNATURE)
+                    isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES)
         }
     }
 
@@ -156,6 +156,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitProperty(declaration: IrProperty) {
+            collect(JVM_PROPERTIES)
             collect(JVM_LATEINIT) {
                 declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true
             }
@@ -238,6 +239,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
             collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
+            collect(JVM_PROPERTIES) { callee.correspondingPropertySymbol != null }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
             if (search.needsCalleeName) {
                 val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
