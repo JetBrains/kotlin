@@ -151,6 +151,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitLocalDelegatedProperty(declaration: IrLocalDelegatedProperty) {
+            collect(PROPERTY_REFERENCE)
             collect(PROPERTY_REFERENCE_DELEGATION) {
                 val reference = declaration.delegate?.initializer as? IrRichPropertyReference
                 reference != null && reference.contextParametersCount == 0 &&
@@ -276,6 +277,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitRichPropertyReference(expression: IrRichPropertyReference) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            collect(PROPERTY_REFERENCE)
             super.visitRichPropertyReference(expression)
         }
 
