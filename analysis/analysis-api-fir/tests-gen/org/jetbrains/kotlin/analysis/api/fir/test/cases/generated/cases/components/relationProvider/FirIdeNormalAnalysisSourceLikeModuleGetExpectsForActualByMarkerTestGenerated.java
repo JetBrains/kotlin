@@ -57,6 +57,18 @@ public class FirIdeNormalAnalysisSourceLikeModuleGetExpectsForActualByMarkerTest
   }
 
   @Test
+  @TestMetadata("commonMetadataInJvmLibraryClass.kt")
+  public void testCommonMetadataInJvmLibraryClass() {
+    run("commonMetadataInJvmLibraryClass.kt");
+  }
+
+  @Test
+  @TestMetadata("commonMetadataInJvmLibraryFunction.kt")
+  public void testCommonMetadataInJvmLibraryFunction() {
+    run("commonMetadataInJvmLibraryFunction.kt");
+  }
+
+  @Test
   @TestMetadata("companionObject.kt")
   public void testCompanionObject() {
     run("companionObject.kt");
