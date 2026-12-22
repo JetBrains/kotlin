@@ -1,0 +1,30 @@
+@kotlin.Metadata
+public final class BasicKt {
+    // source: 'basic.kt'
+    public synthetic final static method bar(p0: java.util.List): void
+    private final static method bar-impl(p0: java.util.List): void
+    public final static method foo-Eg5PDDA(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
+    public synthetic final static method inlineBar(p0: java.util.List): void
+}
+
+@kotlin.Metadata
+public final class ClassWithUnion {
+    // source: 'basic.kt'
+    private @org.jetbrains.annotations.NotNull field internalVarWithReference: java.util.List
+    private @org.jetbrains.annotations.NotNull field internalVarWithReferenceAndJvmName: java.util.List
+    private @org.jetbrains.annotations.NotNull field propReferencesUnion: java.util.List
+    private @org.jetbrains.annotations.NotNull field propWithUnion: java.lang.Object
+    private method <init>(): void
+    public synthetic method <init>(p0: kotlin.jvm.internal.DefaultConstructorMarker): void
+    public synthetic final method bar(): void
+    private final method bar-impl(): void
+    public final method foo(): void
+    public synthetic final method getInternalVarWithReference$main(): java.util.List
+    public synthetic final method getPropReferencesUnion(): java.util.List
+    public final @org.jetbrains.annotations.NotNull method getPropWithUnion-gS0S6hA(): java.lang.Object
+    public final @kotlin.jvm.JvmName(name="getterCustomJvmName") @org.jetbrains.annotations.NotNull method getterCustomJvmName(): java.util.List
+    public synthetic final method setInternalVarWithReference$main(p0: java.util.List): void
+    public synthetic final method setPropReferencesUnion(p0: java.util.List): void
+    public final method setPropWithUnion-Eg5PDDA(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
+    public final @kotlin.jvm.JvmName(name="setterCustomJvmName") method setterCustomJvmName(@org.jetbrains.annotations.NotNull p0: java.util.List): void
+}

@@ -32,7 +32,7 @@ public final class UnionConstructor /* test.UnionConstructor*/ {
 
 public final class UnionTypes /* test.UnionTypes*/ {
   @org.jetbrains.annotations.NotNull()
-  public final java.lang.Object returnType-HlHNw3U();//  returnType-HlHNw3U()
+  public final java.lang.Object returnType-Ihqns2Q();//  returnType-Ihqns2Q()
 
   private final void bound-impl(java.lang.Object);//  bound-impl(java.lang.Object)
 
@@ -50,11 +50,11 @@ public final class UnionTypes /* test.UnionTypes*/ {
 
   public final void aliasParameter(int);//  aliasParameter(int)
 
-  public final void aliasParameter-EJLDtM8(@org.jetbrains.annotations.NotNull() java.lang.Object);//  aliasParameter-EJLDtM8(java.lang.Object)
+  public final void aliasParameter-FjYo42Q(@org.jetbrains.annotations.NotNull() java.lang.Object);//  aliasParameter-FjYo42Q(java.lang.Object)
 
   public final void parameter(int);//  parameter(int)
 
-  public final void parameter-AgL7voA(@org.jetbrains.annotations.NotNull() java.lang.Object);//  parameter-AgL7voA(java.lang.Object)
+  public final void parameter-CRrTtCE(@org.jetbrains.annotations.NotNull() java.lang.Object);//  parameter-CRrTtCE(java.lang.Object)
 }
 
 public final class UnionTypesKt /* test.UnionTypesKt*/ {

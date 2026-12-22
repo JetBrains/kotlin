@@ -1,0 +1,6 @@
+@kotlin.Metadata
+public final class C {
+    // source: 'suspend.kt'
+    public method <init>(): void
+    public final @org.jetbrains.annotations.Nullable method foo-gS0S6hA(@org.jetbrains.annotations.NotNull p0: kotlin.coroutines.Continuation): java.lang.Object
+}

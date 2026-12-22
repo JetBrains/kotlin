@@ -1,0 +1,30 @@
+@kotlin.jvm.JvmInline
+@kotlin.Metadata
+public final class IC {
+    // source: 'withInlineClassesOldManglingScheme.kt'
+    private final field value: int
+    private synthetic method <init>(p0: int): void
+    public final static method both--zCpTRY(p0: int, @org.jetbrains.annotations.NotNull p1: java.lang.Object, p2: int): void
+    public synthetic final static method box-impl(p0: int): IC
+    public static method constructor-impl(p0: int): int
+    public method equals(p0: java.lang.Object): boolean
+    public static method equals-impl(p0: int, p1: java.lang.Object): boolean
+    public final static method equals-impl0(p0: int, p1: int): boolean
+    public final method getValue(): int
+    public method hashCode(): int
+    public static method hashCode-impl(p0: int): int
+    public final static method inlineClass-K5cTq2M(p0: int, p1: int): void
+    public final static method none-impl(p0: int): void
+    public method toString(): java.lang.String
+    public static method toString-impl(p0: int): java.lang.String
+    public synthetic final method unbox-impl(): int
+    public final static method unionType-Eg5PDDA(p0: int, @org.jetbrains.annotations.NotNull p1: java.lang.Object): void
+}
+
+@kotlin.Metadata
+public final class WithInlineClassesOldManglingSchemeKt {
+    // source: 'withInlineClassesOldManglingScheme.kt'
+    public final static method both--zCpTRY(@org.jetbrains.annotations.NotNull p0: java.lang.Object, p1: int): void
+    public final static method bothNullable-EmGjLrM(@org.jetbrains.annotations.Nullable p0: java.lang.Object, @org.jetbrains.annotations.Nullable p1: IC): void
+    public final static method unionType-Eg5PDDA(@org.jetbrains.annotations.NotNull p0: java.lang.Object): void
+}

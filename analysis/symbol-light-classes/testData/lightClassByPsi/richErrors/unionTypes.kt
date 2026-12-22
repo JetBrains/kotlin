@@ -40,4 +40,4 @@ class UnionConstructor(p: Int) {
 
 // DECLARATIONS_NO_LIGHT_ELEMENTS: UnionTypes.class[aliasParameter;bound;boundWithInterface;classAndUnionBound;parameter;returnType], UnionTypesKt.class[Errs]
 
-// LIGHT_ELEMENTS_NO_DECLARATION: UnionTypes.class[aliasParameter-EJLDtM8;bound-impl;boundWithInterface-impl;classAndUnionBound-impl;parameter-AgL7voA;returnType-HlHNw3U]
+// LIGHT_ELEMENTS_NO_DECLARATION: UnionTypes.class[aliasParameter-FjYo42Q;bound-impl;boundWithInterface-impl;classAndUnionBound-impl;parameter-CRrTtCE;returnType-Ihqns2Q]

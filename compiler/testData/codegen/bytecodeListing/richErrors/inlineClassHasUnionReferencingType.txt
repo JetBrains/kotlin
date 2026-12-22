@@ -1,0 +1,18 @@
+@kotlin.jvm.JvmInline
+@kotlin.Metadata
+public final class IC {
+    // source: 'inlineClassHasUnionReferencingType.kt'
+    private final @org.jetbrains.annotations.NotNull field value: java.util.List
+    private synthetic method <init>(p0: java.util.List): void
+    public synthetic final static method box-impl(p0: java.util.List): IC
+    public static @org.jetbrains.annotations.NotNull method constructor-impl(@org.jetbrains.annotations.NotNull p0: java.util.List): java.util.List
+    public method equals(p0: java.lang.Object): boolean
+    public static method equals-impl(p0: java.util.List, p1: java.lang.Object): boolean
+    public final static method equals-impl0(p0: java.util.List, p1: java.util.List): boolean
+    public synthetic final method getValue(): java.util.List
+    public method hashCode(): int
+    public static method hashCode-impl(p0: java.util.List): int
+    public method toString(): java.lang.String
+    public static method toString-impl(p0: java.util.List): java.lang.String
+    public synthetic final method unbox-impl(): java.util.List
+}
