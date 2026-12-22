@@ -1,3 +1,4 @@
+import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.gradle.kotlin.dsl.testImplementation
 import org.gradle.process.CommandLineArgumentProvider
@@ -53,6 +54,7 @@ val ideDependencyReports = configurations.create("ideDependencyReports") {
     isCanBeConsumed = false
     isCanBeResolved = true
     attributes {
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category::class, "ide-dependency-validation"))
         attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "ide-dependency-report"))
     }
 }
@@ -63,6 +65,7 @@ val ideDependencySources = configurations.create("ideDependencySources") {
     isCanBeConsumed = false
     isCanBeResolved = true
     attributes {
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category::class, "ide-dependency-validation"))
         attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "ide-dependency-sources"))
     }
 }

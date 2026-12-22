@@ -1,5 +1,6 @@
 import java.util.Properties
 
+import org.gradle.api.attributes.Category
 import org.gradle.api.attributes.Usage
 import org.gradle.api.plugins.JavaPluginExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
@@ -13,12 +14,14 @@ project.configureIdePluginDependencyValidationPublication()
 fun Project.configureIdePluginDependencyValidationPublication() {
     val ideDependencyReportElements = configurations.consumable("ideDependencyReportElements") {
         attributes {
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category::class, "ide-dependency-validation"))
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "ide-dependency-report"))
         }
     }
 
     val ideDependencySourcesElements = configurations.consumable("ideDependencySourcesElements") {
         attributes {
+            attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category::class, "ide-dependency-validation"))
             attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class, "ide-dependency-sources"))
         }
     }
