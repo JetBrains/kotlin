@@ -54,4 +54,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_LOCAL_DECLARATION_POPUP(JvmLocalDeclarationPopupLowering::class.java),
     STATIC_CALLABLE_REFERENCE(StaticCallableReferenceLowering::class.java),
     JVM_DEFAULT_CONSTRUCTOR(JvmDefaultConstructorLowering::class.java),
+    FLATTEN_STRING_CONCATENATION(FlattenStringConcatenationLowering::class.java),
 }
