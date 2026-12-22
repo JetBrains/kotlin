@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
 import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
@@ -98,6 +99,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitClass(declaration: IrClass) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) {
+                declaration.visibility == DescriptorVisibilities.LOCAL || declaration.isAnonymousObject ||
+                        declaration.kind == ClassKind.ENUM_ENTRY || declaration.parent !is IrClass && declaration.parent !is IrFile
+            }
             collect(ANNOTATION) { declaration.isAnnotationClass && declaration.declarations.any { it is IrConstructor } }
             collect(JVM_ANNOTATION_IMPLEMENTATION) {
                 declaration.isAnnotationClass && declaration.constructors.singleOrNull()?.let { it.body == null } == true
@@ -119,6 +124,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun IrSimpleFunction.isMainCandidate(): Boolean =
             name.asString() == "main" && parameters.isEmpty() ||
                     isSuspend && (getJvmNameFromAnnotation() ?: name.asString()) == "main"
+
+        override fun visitSimpleFunction(declaration: IrSimpleFunction) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
+            super.visitSimpleFunction(declaration)
+        }
 
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
@@ -230,8 +240,29 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         }
 
         override fun visitRichFunctionReference(expression: IrRichFunctionReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
             collect(PATCH_LAMBDA_OFFSETS) { expression.isLambdaButNotSamConversion() }
             super.visitRichFunctionReference(expression)
+        }
+
+        override fun visitRichPropertyReference(expression: IrRichPropertyReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitRichPropertyReference(expression)
+        }
+
+        override fun visitPropertyReference(expression: IrPropertyReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitPropertyReference(expression)
+        }
+
+        override fun visitFunctionExpression(expression: IrFunctionExpression) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitFunctionExpression(expression)
+        }
+
+        override fun visitFunctionReference(expression: IrFunctionReference) {
+            collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES)
+            super.visitFunctionReference(expression)
         }
 
         override fun visitStringConcatenation(expression: IrStringConcatenation) {
