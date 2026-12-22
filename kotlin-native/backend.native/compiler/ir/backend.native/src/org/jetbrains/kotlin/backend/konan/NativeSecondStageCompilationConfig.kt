@@ -126,8 +126,9 @@ class NativeSecondStageCompilationConfig(
             produce == CompilerOutputKind.STATIC -> "${it.name} sanitizer is unsupported for static library"
             produce == CompilerOutputKind.FRAMEWORK && produceStaticFramework -> "${it.name} sanitizer is unsupported for static framework"
             it.toObsoleteKind() !in target.supportedSanitizers() -> "${it.name} sanitizer is unsupported on ${target.name}"
-            else -> null
-        }?.let { message ->
+            // Sanitizers do not instrument accesses through non-default address spaces.
+            else -> "${it.name} sanitizer is unsupported with address space 1"
+        }.let { message ->
             configuration.report(CliDiagnostics.KONAN_ARGUMENT_STRONG_WARNING, message)
             return@takeIf false
         }
@@ -502,6 +503,7 @@ class NativeSecondStageCompilationConfig(
         if (debug) append("-g")
         if (optimizationsEnabled) append("-opt")
         append("STATIC")
+        append("-address_space1")
 
         if (perFileCacheForStdlib != defaultPerFileCacheForStdlib)
             append("-stdlib_cache${if (perFileCacheForStdlib) "PERFILE" else "MONOLITHIC"}")

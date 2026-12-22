@@ -78,8 +78,12 @@ fun box(): String {
 
 // CHECK-LABEL: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.invoke#internal"
 // CHECK-SAME: (ptr{{( addrspace\(1\))?}} [[this:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[array:%[0-9]+]], i32 [[index:%[0-9]+]], ptr{{( addrspace\(1\))?}} [[ret:%[0-9]+]])
-// CHECK-OPT: call ptr @Kotlin_Array_get(ptr [[array]], i32 [[index]], ptr [[ret]])
-// CHECK-DEBUG: call ptr @Kotlin_Array_get(ptr {{%[0-9]+}}, i32 {{%[0-9]+}}, ptr {{%[0-9]+}})
+// CHECK-OPT: [[arrayAs0:%[0-9]+]] = addrspacecast ptr addrspace(1) [[array]] to ptr
+// CHECK-OPT: [[resultAs0:%[0-9]+]] = call ptr @Kotlin_Array_get(ptr [[arrayAs0]], i32 [[index]], ptr [[ret]])
+// CHECK-OPT: addrspacecast ptr [[resultAs0]] to ptr addrspace(1)
+// CHECK-DEBUG: [[arrayAs0:%[0-9]+]] = addrspacecast ptr addrspace(1) {{%[0-9]+}} to ptr
+// CHECK-DEBUG: [[resultAs0:%[0-9]+]] = call ptr @Kotlin_Array_get(ptr [[arrayAs0]], i32 {{%[0-9]+}}, ptr {{%[0-9]+}})
+// CHECK-DEBUG: addrspacecast ptr [[resultAs0]] to ptr addrspace(1)
 
 // CHECK-OPT: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.$<bridge-NNNU>invoke(kotlin.Array<*>;kotlin.Int){}kotlin.Any?#internal"
 // CHECK-DEBUG: define internal ptr{{( addrspace\(1\))?}} @"kfun:stringifyArray$$FUNCTION_REFERENCE_FOR$get$0.$<bridge-NNCU>invoke(kotlin.Array<*>;kotlin.Int){}kotlin.Any?#internal"

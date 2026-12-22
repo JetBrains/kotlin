@@ -563,6 +563,7 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
     fun float64(value: Double): LLVMValueRef = constFloat64(value).llvm
 
     val kNull = LLVMConstNull(pointerType)!!
+    val kObjectNull = LLVMConstNull(kotlinObjectPtrType)!!
     val kImmInt32Zero by lazy { int32(0) }
     val kImmInt32One by lazy { int32(1) }
     val kTrue by lazy { int1(true) }
@@ -570,6 +571,10 @@ internal class CodegenLlvmHelpers(private val generationState: NativeGenerationS
 
     val nullPointer = object : ConstPointer {
         override val llvm = kNull
+    }
+
+    val objectNullPointer = object : ConstPointer {
+        override val llvm = kObjectNull
     }
 
     val memsetFunction = importMemset()

@@ -263,7 +263,7 @@ internal object VirtualTablesLookup {
     }
 
     fun FunctionGenerationContext.getVirtualImpl(receiver: LLVMValueRef, irFunction: IrSimpleFunction): LlvmCallable {
-        assert(LLVMTypeOf(receiver) == llvm.pointerType)
+        assert(LLVMTypeOf(receiver) == llvm.kotlinObjectPtrType)
 
         val typeInfoPtr: LLVMValueRef = if (irFunction.getObjCMethodInfo() != null)
             call(llvm.getObjCKotlinTypeInfo, listOf(receiver))
@@ -428,7 +428,8 @@ internal class StackLocalsManagerImpl(
             val typeInfo = codegen.typeInfoForAllocation(irClass)
             setTypeInfoForStackObject(runtime.objHeaderType, objectHeader, typeInfo)
             val gcRootSetSlot = createRootSetSlot()
-            StackLocal(null, irClass, stackSlot, objectHeader, gcRootSetSlot)
+            val objectHeaderRef = addrspacecast(llvm.kotlinObjectPtrType, objectHeader)
+            StackLocal(null, irClass, stackSlot, objectHeaderRef, gcRootSetSlot)
         }
 
         stackLocals += stackLocal
@@ -460,7 +461,7 @@ internal class StackLocalsManagerImpl(
 
     // TODO: find better place?
     private val arrayToElementType = mapOf(
-            irBuiltIns.arrayClass to llvm.pointerType,
+            irBuiltIns.arrayClass to llvm.kotlinObjectPtrType,
             irBuiltIns.byteArray to llvm.int8Type,
             irBuiltIns.charArray to llvm.int16Type,
             irBuiltIns.stringClass to llvm.int16Type,
@@ -489,7 +490,8 @@ internal class StackLocalsManagerImpl(
                     constCount * LLVMSizeOfTypeInBits(codegen.llvmTargetData, arrayToElementType[irClass.symbol]).toInt() / 8
             )
             val gcRootSetSlot = createRootSetSlot()
-            StackLocal(constCount, irClass, arraySlot, arrayHeaderSlot, gcRootSetSlot)
+            val arrayHeaderRef = addrspacecast(llvm.kotlinObjectPtrType, arrayHeaderSlot)
+            StackLocal(constCount, irClass, arraySlot, arrayHeaderRef, gcRootSetSlot)
         }
 
         stackLocals += stackLocal
@@ -524,23 +526,22 @@ internal class StackLocalsManagerImpl(
                 if (fieldSymbol.owner.type.binaryTypeIsReference()) {
                     val fieldPtr = structGep(type, stackLocal.stackAllocationPtr, fieldIndex, "")
                     if (refsOnly)
-                        storeHeapRef(llvm.kNull, fieldPtr)
+                        storeHeapRef(llvm.kObjectNull, fieldPtr)
                     else
                         call(llvm.zeroHeapRefFunction, listOf(fieldPtr))
                 }
             }
 
             if (!refsOnly) {
-                val bodyPtr = ptrToInt(stackLocal.stackAllocationPtr, codegen.intPtrType)
                 val bodySize = LLVMSizeOfTypeInBits(codegen.llvmTargetData, type).toInt() / 8
                 val serviceInfoSize = runtime.pointerSize
                 val serviceInfoSizeLlvm = LLVMConstInt(codegen.intPtrType, serviceInfoSize.toLong(), 1)!!
-                val bodyWithSkippedServiceInfoPtr = intToPtr(add(bodyPtr, serviceInfoSizeLlvm), llvm.pointerType)
+                val bodyWithSkippedServiceInfoPtr = gep(llvm.int8Type, stackLocal.stackAllocationPtr, serviceInfoSizeLlvm)
                 memset(bodyWithSkippedServiceInfoPtr, 0, bodySize - serviceInfoSize)
             }
         }
         if (stackLocal.gcRootSetSlot != null) {
-            storeStackRef(llvm.kNull, stackLocal.gcRootSetSlot)
+            storeStackRef(llvm.kObjectNull, stackLocal.gcRootSetSlot)
         }
     }
 
@@ -847,7 +848,12 @@ internal abstract class FunctionGenerationContext(
         val callArgs = uncastCallArgs.mapIndexed { index, arg ->
             expectedParamTypes.getOrNull(index)?.let { castBetweenRefAndPointer(it, arg) } ?: arg
         }
-        return callRaw(llvmCallable, callArgs, exceptionHandler)
+        val result = callRaw(llvmCallable, callArgs, exceptionHandler)
+        return if (llvmCallable.returnsObjectType && llvmCallable.returnType == llvm.pointerType) {
+            addrspacecast(llvm.kotlinObjectPtrType, result)
+        } else {
+            result
+        }
     }
 
     private fun callRaw(

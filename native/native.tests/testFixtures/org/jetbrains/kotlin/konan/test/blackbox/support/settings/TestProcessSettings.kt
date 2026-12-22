@@ -271,6 +271,7 @@ sealed class CacheMode {
             if (debuggable) append("-g")
             if (optimized) append("-opt")
             append(cacheKind)
+            append("-address_space1")
             if (checkStateAtExternalCalls) append("-check_state_at_external_calls")
             append("-user")
             append("-pl")
