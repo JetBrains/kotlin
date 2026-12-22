@@ -42,4 +42,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     JVM_SINGLE_ABSTRACT_METHOD(JvmSingleAbstractMethodLowering::class.java),
     JVM_INLINE_CLASS(JvmInlineClassLowering::class.java),
     JVM_TAILREC_CHECKER(JvmTailrecCheckerLowering::class.java),
+    JVM_TAILREC(JvmTailrecLowering::class.java),
 }
