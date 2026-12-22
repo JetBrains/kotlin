@@ -17,6 +17,10 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
             documentable.takeIf { changed } ?: module
         }
 
+    /** The package that is being processed, it contains the documentable passed to [shouldBeSuppressed]. */
+    protected lateinit var currentPackage: DPackage
+        private set
+
     abstract fun shouldBeSuppressed(d: Documentable): Boolean
 
     private fun processModule(module: DModule): DocumentableWithChanges<DModule> {
@@ -27,6 +31,7 @@ internal abstract class SuppressedByConditionDocumentableFilterTransformer(
     }
 
     private fun processPackage(dPackage: DPackage): DocumentableWithChanges<DPackage> {
+        currentPackage = dPackage
         if (shouldBeSuppressed(dPackage)) return DocumentableWithChanges.filteredDocumentable()
 
         val classlikes = dPackage.classlikes.map { processClassLike(it) }

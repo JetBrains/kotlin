@@ -5,7 +5,6 @@
 package org.jetbrains.dokka.base.transformers.documentables
 
 import org.jetbrains.dokka.DokkaConfiguration
-import org.jetbrains.kotlin.documentation.analyzer.ids.declarationIdToPackageName
 import org.jetbrains.dokka.DokkaConfiguration.DokkaSourceSet
 import org.jetbrains.dokka.model.*
 import org.jetbrains.dokka.plugability.DokkaContext
@@ -17,21 +16,23 @@ import org.jetbrains.dokka.analysis.kotlin.internal.InternalKotlinAnalysisPlugin
 internal class ReportUndocumentedTransformer : DocumentableTransformer {
 
     override fun invoke(original: DModule, context: DokkaContext): DModule = original.apply {
-        withDescendants().forEach { documentable -> invoke(documentable, context) }
+        packages.forEach { dPackage ->
+            dPackage.withDescendants().forEach { documentable -> invoke(documentable, dPackage, context) }
+        }
     }
 
-    private fun invoke(documentable: Documentable, context: DokkaContext) {
+    private fun invoke(documentable: Documentable, dPackage: DPackage, context: DokkaContext) {
         documentable.sourceSets.forEach { sourceSet ->
-            if (shouldBeReportedIfNotDocumented(documentable, sourceSet, context)) {
+            if (shouldBeReportedIfNotDocumented(documentable, dPackage, sourceSet, context)) {
                 reportIfUndocumented(context, documentable, sourceSet)
             }
         }
     }
 
     private fun shouldBeReportedIfNotDocumented(
-        documentable: Documentable, sourceSet: DokkaSourceSet, context: DokkaContext
+        documentable: Documentable, dPackage: DPackage, sourceSet: DokkaSourceSet, context: DokkaContext
     ): Boolean {
-        val packageOptionsOrNull = packageOptionsOrNull(sourceSet, documentable)
+        val packageOptionsOrNull = packageOptionsOrNull(sourceSet, dPackage)
 
         if (!(packageOptionsOrNull?.reportUndocumented ?: sourceSet.reportUndocumented)) {
             return false
@@ -119,10 +120,9 @@ internal class ReportUndocumentedTransformer : DocumentableTransformer {
 
     private fun packageOptionsOrNull(
         dokkaSourceSet: DokkaSourceSet,
-        documentable: Documentable
+        documentable: DPackage
     ): DokkaConfiguration.PackageOptions? {
-        val declarationId = (documentable as? DeclarationDocumentable)?.declarationId ?: return null
-        val packageName = declarationIdToPackageName(declarationId).ifEmpty { null } ?: return null
+        val packageName = documentable.packageName.ifEmpty { return null }
         return dokkaSourceSet.perPackageOptions
             .filter { packageOptions -> Regex(packageOptions.matchingRegex).matches(packageName) }
             .maxByOrNull { packageOptions -> packageOptions.matchingRegex.length }

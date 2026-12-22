@@ -40,7 +40,7 @@ internal class DeprecatedDocumentableFilterTransformer(
         if (kotlinDeprecated?.isHidden() == true)
             return true
 
-        return perPackageOptions(d)?.skipDeprecated ?: sourceSet(d).skipDeprecated
+        return perPackageOptions(currentPackage)?.skipDeprecated ?: sourceSet(d).skipDeprecated
     }
 
     private fun WithExtraProperties<*>.annotations(): List<Annotations.Annotation> {
