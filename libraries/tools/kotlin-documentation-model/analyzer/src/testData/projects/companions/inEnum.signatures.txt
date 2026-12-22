@@ -1,0 +1,11 @@
+main:
+  enum class InEnum (declared)
+    companion object (declared)
+      fun first(): InEnum (declared)
+    fun valueOf(value: String): InEnum (declared)
+    fun values(): Array<InEnum> (declared)
+    val A: InEnum (declared)
+    val B: InEnum (declared)
+    val entries: EnumEntries<InEnum> (declared)
+    val name: String (external)
+    val ordinal: Int (external)

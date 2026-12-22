@@ -1,0 +1,111 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "pkg/InInterface.Companion/instance/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "instance",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "InInterface",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "pkg/InInterface///PointingToDeclaration/",
+            "isMarkedNullable": true,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/InInterface.Companion///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Companion",
+          "classKind": "OBJECT",
+          "isCompanion": true,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/InInterface.Companion/instance/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg/InInterface///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "InInterface",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/InInterface.Companion///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "pkg",
+          "declarations": [
+            "pkg/InInterface///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "inInterface",
+          "packages": [
+            "pkg////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": []
+}

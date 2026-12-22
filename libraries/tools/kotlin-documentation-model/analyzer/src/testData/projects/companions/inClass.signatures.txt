@@ -1,0 +1,7 @@
+main:
+  class InClass (declared)
+    companion object (declared)
+      class Nested (declared)
+        constructor() (declared)
+      fun create(): InClass (declared)
+    constructor() (declared)

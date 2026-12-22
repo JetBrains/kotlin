@@ -1,0 +1,11 @@
+commonMain:
+  class ExpectActual (declared)
+    companion object (declared)
+      fun common(): Int (declared)
+
+jvmMain:
+  class ExpectActual (declared)
+    companion object (declared)
+      fun common(): Int (declared)
+      fun jvmOnly(): Int (declared)
+    constructor() (declared)
