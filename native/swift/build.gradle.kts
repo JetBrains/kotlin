@@ -6,12 +6,12 @@ plugins {
 
 tasks.register("sirAllTests") {
     dependsOn(
-        ":native:swift:swift-export-standalone:test",
-        ":native:swift:swift-export-standalone-integration-tests:simple:test",
-        ":native:swift:swift-export-standalone-integration-tests:external:test",
-        ":native:swift:swift-export-standalone-integration-tests:coroutines:test",
-        ":native:swift:swift-export-ide:test",
-        ":native:swift:sir-printer:test",
-        ":native:swift:sir-light-classes:check",
+        taskByPath(":native:swift:swift-export-standalone:test"),
+        taskByPath(":native:swift:swift-export-standalone-integration-tests:simple:test"),
+        taskByPath(":native:swift:swift-export-standalone-integration-tests:external:test"),
+        taskByPath(":native:swift:swift-export-standalone-integration-tests:coroutines:test"),
+        taskByPath(":native:swift:swift-export-ide:test"),
+        taskByPath(":native:swift:sir-printer:test"),
+        taskByPath(":native:swift:sir-light-classes:check"),
     )
 }

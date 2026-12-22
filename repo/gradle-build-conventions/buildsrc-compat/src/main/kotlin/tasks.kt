@@ -9,6 +9,7 @@
 
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.project
@@ -83,14 +84,27 @@ val kotlinGradlePluginAndItsRequired = arrayOf(
     ":js:typescript-export-standalone-embeddable",
 )
 
+/**
+ * A task of another project for `dependsOn`. Use it instead of a plain task path if the project is nested.
+ *
+ * With configure-on-demand, Gradle fails to look up a task by path if the parent of its project isn't configured yet.
+ * Dependency resolution configures the parents first.
+ */
+fun Project.taskByPath(path: String): Provider<String> {
+    val projectPath = path.substringBeforeLast(":")
+    if (projectPath.lastIndexOf(':') <= 0) return provider { path } // Not nested
+    val projectDependency = dependencies.project(projectPath).apply { isTransitive = false }
+    return configurations.detachedConfiguration(projectDependency).incoming.resolutionResult.rootComponent.map { path }
+}
+
 fun Task.dependsOnKotlinGradlePluginInstall() {
     kotlinGradlePluginAndItsRequired.forEach { dependency ->
-        dependsOn("${dependency}:install")
+        dependsOn(project.taskByPath("${dependency}:install"))
     }
     // With enabled Kotlin/Native, ':compiler:build-tools:kotlin-build-tools-impl' depends at runtime
     // on 'kotlin-native-compiler-embeddable' instead of 'kotlin-compiler-embeddable'
     if (project.kotlinBuildProperties.isKotlinNativeEnabled.get()) {
-        dependsOn(":kotlin-native:prepare:kotlin-native-compiler-embeddable:install")
+        dependsOn(project.taskByPath(":kotlin-native:prepare:kotlin-native-compiler-embeddable:install"))
     }
 }
 

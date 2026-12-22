@@ -44,7 +44,7 @@ val test = tasks.named("test", Test::class) {
     dependsOn(testArtifacts)
     dependsOn(":kotlin-stdlib:assemble")
     if (kotlinBuildProperties.isKotlinNativeEnabled.get()) {
-        dependsOn(":kotlin-native:runtime:nativeStdlib")
+        dependsOn(taskByPath(":kotlin-native:runtime:nativeStdlib"))
     }
 
     systemProperty("native.enabled", kotlinBuildProperties.isKotlinNativeEnabled.get())

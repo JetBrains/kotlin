@@ -338,7 +338,7 @@ projectTests {
             }
             with(wasmNodeJsKotlinBuild) {
                 setupNodeJs(nodejsVersion)
-                dependsOn(":js:js.tests:npmInstall")
+                dependsOn(taskByPath(":js:js.tests:npmInstall"))
             }
             // it is necessary for TypeScript tests
             with(nodeJsKotlinBuild) {

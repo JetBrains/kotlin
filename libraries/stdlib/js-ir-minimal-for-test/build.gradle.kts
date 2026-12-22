@@ -19,7 +19,7 @@ kotlin {
     }
 }
 val commonMainFullSources = tasks.register<Sync>("commonMainFullSources") {
-    dependsOn(":prepare:build.version:writeStdlibVersion")
+    dependsOn(taskByPath(":prepare:build.version:writeStdlibVersion"))
 
     val sources = listOf(
         "libraries/stdlib/common/src/",

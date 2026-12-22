@@ -48,7 +48,7 @@ val outputKlib = layout.buildDirectory.file("libs/kotlin-stdlib-jklib-for-test.k
 // is left out and the few declarations of it that Kotlin sources reference are stubbed in `src/runtime-stubs`. The jdk7 and
 // jdk8 compilations are left out too.
 val copyStdlibSources = tasks.register("copyStdlibSources", Sync::class) {
-    dependsOn(":prepare:build.version:writeStdlibVersion")
+    dependsOn(taskByPath(":prepare:build.version:writeStdlibVersion"))
     into(layout.buildDirectory.dir("src/stdlib"))
 
     from(stdlibProjectDir.resolve("src")) {

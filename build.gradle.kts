@@ -531,7 +531,7 @@ tasks {
     }
 
     testLifecycleTask("swiftExportTest", QualityGate.Master) {
-        dependsOn("native:swift:sirAllTests")
+        dependsOn(":native:swift:sirAllTests")
     }
 
     // These are unit tests of Native compiler
@@ -808,11 +808,11 @@ tasks {
     }
 
     register("publishKotlinDistForIde") {
-        dependsOn(":prepare:ide-plugin-dependencies:kotlin-dist-for-ide:publish")
+        dependsOn(taskByPath(":prepare:ide-plugin-dependencies:kotlin-dist-for-ide:publish"))
     }
 
     register("publishNativeEmbeddable") {
-        dependsOn(":kotlin-native:prepare:kotlin-native-compiler-embeddable:publish")
+        dependsOn(taskByPath(":kotlin-native:prepare:kotlin-native-compiler-embeddable:publish"))
     }
 
     fun registerSpecialPublishingTasks(
@@ -822,13 +822,13 @@ tasks {
     ) {
         register("publish$nameSuffix") {
             latch {
-                dependsOn(artifactProjectList.map { "$it:publish" })
+                dependsOn(artifactProjectList.map { taskByPath("$it:publish") })
             }
         }
 
         register("install$nameSuffix") {
             latch {
-                dependsOn(artifactProjectList.map { "$it:install" })
+                dependsOn(artifactProjectList.map { taskByPath("$it:install") })
             }
         }
     }

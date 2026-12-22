@@ -16,8 +16,8 @@ import org.gradle.api.tasks.TaskProvider
  * Adds a task dependency to all tasks named [task] from the given [projects].
  */
 fun Task.dependsOnAll(task: String, projects: List<String>) {
-    for (project in projects.distinct()) {
-        dependsOn("$project:$task")
+    for (projectPath in projects.distinct()) {
+        dependsOn(project.taskByPath("$projectPath:$task"))
     }
 }
 
@@ -80,4 +80,10 @@ abstract class TestLifecycleTask : DefaultTask() {
         group = "verification"
         description = "Lifecycle Test Task"
     }
+
+    /**
+     * Absolute task paths are resolved with [taskByPath], so the tasks of nested projects work with configure-on-demand.
+     */
+    override fun dependsOn(vararg paths: Any): Task =
+        super.dependsOn(*paths.map { if (it is String && it.startsWith(":")) project.taskByPath(it) else it }.toTypedArray())
 }

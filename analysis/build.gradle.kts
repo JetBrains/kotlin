@@ -48,22 +48,22 @@ tasks.register("checkAnalysisApiSurface") {
     group = "verification"
     description = "Verifies the API surface dumps of the Analysis API against its sources"
 
-    dependsOn(publicApiProjects.map { "$it:checkApiSurface" })
+    dependsOn(publicApiProjects.map { taskByPath("$it:checkApiSurface") })
 }
 
 tasks.register("updateAnalysisApiSurface") {
     group = "verification"
     description = "Rewrites the API surface dumps of the Analysis API from its sources"
 
-    dependsOn(publicApiProjects.map { "$it:updateApiSurface" })
+    dependsOn(publicApiProjects.map { taskByPath("$it:updateApiSurface") })
 }
 
 val analysisApiArtifactTests = tasks.register("analysisApiArtifactTests") {
     group = "verification"
     description = "Checks the published Analysis API artifacts"
 
-    dependsOn(CompilerModules.analysisApiArtifacts.map { "$it:check" })
-    dependsOn(analysisApiArtifactSmokeTests.map { "$it:check" })
+    dependsOn(CompilerModules.analysisApiArtifacts.map { taskByPath("$it:check") })
+    dependsOn(analysisApiArtifactSmokeTests.map { taskByPath("$it:check") })
 }
 
 tasks.register("analysisAllTests") {
@@ -81,5 +81,5 @@ tasks.register("analysisAllTests") {
     }
 
     dependsOn(analysisApiArtifactTests)
-    dependsOn(modules.map { "$it:check" })
+    dependsOn(modules.map { taskByPath("$it:check") })
 }

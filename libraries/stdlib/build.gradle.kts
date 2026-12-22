@@ -422,7 +422,7 @@ kotlin {
         }
         commonMain {
             val prepareCommonSources = tasks.register("prepareCommonSources") {
-                dependsOn(":prepare:build.version:writeStdlibVersion")
+                dependsOn(taskByPath(":prepare:build.version:writeStdlibVersion"))
             }
             kotlin {
                 srcDir("common/src")
