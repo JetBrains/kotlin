@@ -1353,6 +1353,7 @@ Not connected to any 'lifecycleTestTask':
   - :core:source.elements:wasmJsBrowserTest [Frontend]
   - :core:source.elements:wasmJsD8Test [Frontend]
   - :core:source.elements:wasmJsNodeTest [Frontend]
+  - :gradle:generators:gradle-compiler-types:test [Gradle]
   - :gradle:generators:native-cache-kotlin-version:test [Gradle]
   - :gradle:gradle-warnings-detector:test [Gradle]
   - :jps:jps-common:test [CompilerInfrastructure]
