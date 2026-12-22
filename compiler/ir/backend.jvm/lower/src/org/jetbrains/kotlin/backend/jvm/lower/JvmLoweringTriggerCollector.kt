@@ -61,6 +61,7 @@ import java.util.IdentityHashMap
 
 private val defaultParameterOrigin = IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER
 private val propertyDelegateOrigin = IrDeclarationOrigin.PROPERTY_DELEGATE
+private val lastGatedPhaseIndex = triggerOrdinalToLoweringIndex.maxOrNull() ?: -1
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
@@ -72,7 +73,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
     }
 
     private class SearchState(private val firstRequestedIndex: Int) {
-        private val pending = BooleanArray(JvmLoweringTrigger.entries.size).apply {
+        private val pending = BooleanArray(lastGatedPhaseIndex + 1).apply {
             fill(true, firstRequestedIndex)
         }
         var firstMatchIndex: Int? = null

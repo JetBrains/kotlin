@@ -159,23 +159,24 @@ private val jvmModulePhases2 = createModulePhases(
 )
 
 private object JvmFileLowerings : PerformByIrFilePhase<JvmBackendContext>(jvmFilePhases) {
+    private val isPhaseGated = BooleanArray(jvmFilePhases.size).apply {
+        for (index in triggerOrdinalToLoweringIndex) this[index] = true
+    }
+
     override fun lowerFile(phaseConfig: PhaseConfig, phaserState: PhaserState, context: JvmBackendContext, irFile: IrFile) {
         if (context.configuration.runJvmLoweringUnconditionally) {
             return super.lowerFile(phaseConfig, phaserState, context, irFile)
         }
 
         val collector = JvmLoweringTriggerCollector(context)
-        val gatedPhaseCount = JvmLoweringTrigger.entries.size
         var nextPhaseIndex = -1
         for ([index, phase] in jvmFilePhases.withIndex()) {
-            if (index == gatedPhaseCount) break
-            if (nextPhaseIndex < 0) nextPhaseIndex = collector.collect(irFile, index) ?: break
-            if (index != nextPhaseIndex) continue
+            if (isPhaseGated[index]) {
+                if (nextPhaseIndex < 0) nextPhaseIndex = collector.collect(irFile, index) ?: jvmFilePhases.size
+                if (index != nextPhaseIndex) continue
+            }
             phase.invoke(phaseConfig, phaserState, context, irFile)
             nextPhaseIndex = -1
-        }
-        for (index in gatedPhaseCount until jvmFilePhases.size) {
-            jvmFilePhases[index].invoke(phaseConfig, phaserState, context, irFile)
         }
     }
 }
