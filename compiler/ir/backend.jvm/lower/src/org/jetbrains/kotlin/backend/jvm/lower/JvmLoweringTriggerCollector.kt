@@ -206,8 +206,12 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
             collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
+            collect(INHERITED_DEFAULT_METHODS_ON_CLASSES) { declaration.isClassFakeOverride() }
             super.visitSimpleFunction(declaration)
         }
+
+        private fun IrSimpleFunction.isClassFakeOverride(): Boolean =
+            isFakeOverride && parentClassOrNull?.isJvmInterface != true
 
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
