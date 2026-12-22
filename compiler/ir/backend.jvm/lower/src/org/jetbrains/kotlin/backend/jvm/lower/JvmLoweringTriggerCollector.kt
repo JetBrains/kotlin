@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
+import org.jetbrains.kotlin.types.expressions.OperatorConventions
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.EnumSet
@@ -115,7 +116,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             needsCalleeName = isPending(JVM_LATEINIT) || isPending(DIRECT_INVOKE) || isPending(JVM_BUILT_INS) ||
                     isPending(ASSERTION) || isPending(FLATTEN_STRING_CONCATENATION) || isPending(INTERFACE_OBJECT_CALLS) ||
                     isPending(ENUM_EXTERNAL_ENTRIES) || isPending(FUNCTION_N_VARARG_BRIDGE) || isPending(JVM_OPTIMIZATION) ||
-                    isPending(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE)
+                    isPending(REPLACE_KFUNCTION_INVOKE_WITH_FUNCTION_INVOKE) || isPending(REPLACE_NUMBER_TO_CHAR_CALL_SITES)
             needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE) || isPending(JVM_PROPERTIES) || isPending(INTERFACE_DEFAULT_CALLS) ||
                     isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION) || isPending(JVM_STATIC_IN_COMPANION) ||
@@ -504,6 +505,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         private fun collectStandardLibraryCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
             collect(JVM_BUILT_INS) { callee.isJvmBuiltInCandidate(calleeName.asString()) }
             collect(FLATTEN_STRING_CONCATENATION) { call.mayConcatenateStrings(callee, calleeName) }
+            collect(REPLACE_NUMBER_TO_CHAR_CALL_SITES) {
+                calleeName == OperatorConventions.CHAR && call.receiverIfPresent != null &&
+                        (callee.resolveFakeOverride() ?: callee).dispatchReceiverParameter?.type?.isNumber() == true
+            }
             collect(ASSERTION) {
                 calleeName.asString() == "assert" && context.config.assertionsMode != JVMAssertionsMode.LEGACY &&
                         callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
