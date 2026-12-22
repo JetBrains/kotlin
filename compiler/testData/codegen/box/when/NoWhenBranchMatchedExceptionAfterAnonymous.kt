@@ -2,6 +2,8 @@
 // ^Implementing sealed interfaces in a different module fails with IncompatibleClassChangeError starting from JVM 17
 // WITH_STDLIB
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS,Native,Wasm-JS:2.5
+// ^ KT-92461: stdlib 2.5.0 has no `throwNoWhenBranchMatchedException(Any?)`
 // MODULE: m1
 // FILE: m1.kt
 package pkg1

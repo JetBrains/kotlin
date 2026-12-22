@@ -2,8 +2,6 @@
 // WITH_STDLIB
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
 // ISSUE: KT-92461
-// IGNORE_BACKEND: JVM
-// ^ KT-92461: throws NullPointerException
 // FILE: J.java
 public class J {
     public static <T> T nothing() { return null; }

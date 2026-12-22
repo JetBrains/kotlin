@@ -8,4 +8,4 @@ package kotlin.internal
 @PublishedApi
 @UsedFromCompilerGeneratedCode
 @SinceKotlin("2.5")
-internal expect fun throwNoWhenBranchMatchedException(subject: Any): Nothing
+internal expect fun throwNoWhenBranchMatchedException(subject: Any?): Nothing

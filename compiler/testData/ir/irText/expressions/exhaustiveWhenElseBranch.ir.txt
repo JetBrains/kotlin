@@ -69,7 +69,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
               then: CONST Int type=kotlin.Int value=1
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
-              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                 ARG subject: GET_VAR 'val tmp_0: <root>.A declared in <root>.testAnnotated_throwsJvm' type=<root>.A origin=null
   FUN name:testExpression_throws visibility:public modality:FINAL returnType:kotlin.Int
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -86,7 +86,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
               then: CONST Int type=kotlin.Int value=1
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
-              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                 ARG subject: GET_VAR 'val tmp_1: <root>.A declared in <root>.testExpression_throws' type=<root>.A origin=null
   FUN name:testIfTheElseAnnotated_throwsJvm visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -110,7 +110,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
                   then: CONST Int type=kotlin.Int value=1
                 BRANCH
                   if: CONST Boolean type=kotlin.Boolean value=true
-                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                     ARG subject: GET_VAR 'val tmp_2: <root>.A declared in <root>.testIfTheElseAnnotated_throwsJvm' type=<root>.A origin=null
   FUN name:testIfTheElseParenthesized_throwsJvm visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -134,7 +134,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
                   then: CONST Int type=kotlin.Int value=1
                 BRANCH
                   if: CONST Boolean type=kotlin.Boolean value=true
-                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                     ARG subject: GET_VAR 'val tmp_3: <root>.A declared in <root>.testIfTheElseParenthesized_throwsJvm' type=<root>.A origin=null
   FUN name:testIfTheElseStatement_empty visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -158,7 +158,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
                   then: CONST Int type=kotlin.Int value=1
                 BRANCH
                   if: CONST Boolean type=kotlin.Boolean value=true
-                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+                  then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                     ARG subject: GET_VAR 'val tmp_4: <root>.A declared in <root>.testIfTheElseStatement_empty' type=<root>.A origin=null
   FUN name:testLambdaResultExpression_throws visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -180,7 +180,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
                         then: CONST Int type=kotlin.Int value=1
                       BRANCH
                         if: CONST Boolean type=kotlin.Boolean value=true
-                        then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+                        then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                           ARG subject: GET_VAR 'val tmp_5: <root>.A declared in <root>.testLambdaResultExpression_throws.<anonymous>' type=<root>.A origin=null
   FUN name:testParenthesized_throwsJvm visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -197,7 +197,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
               then: CONST Int type=kotlin.Int value=1
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
-              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                 ARG subject: GET_VAR 'val tmp_6: <root>.A declared in <root>.testParenthesized_throwsJvm' type=<root>.A origin=null
   FUN name:testStatement_empty visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -214,7 +214,7 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
               then: CONST Int type=kotlin.Int value=1
             BRANCH
               if: CONST Boolean type=kotlin.Boolean value=true
-              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+              then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
                 ARG subject: GET_VAR 'val tmp_7: <root>.A declared in <root>.testStatement_empty' type=<root>.A origin=null
   FUN name:testVariableAssignment_throws visibility:public modality:FINAL returnType:kotlin.Unit
     VALUE_PARAMETER kind:Regular name:a index:0 type:<root>.A
@@ -232,5 +232,5 @@ FILE fqName:<root> fileName:/exhaustiveWhenElseBranch.kt
               CONST Int type=kotlin.Int value=11
           BRANCH
             if: CONST Boolean type=kotlin.Boolean value=true
-            then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
+            then: CALL 'internal final fun throwNoWhenBranchMatchedException (subject: kotlin.Any?): kotlin.Nothing declared in kotlin.internal' type=kotlin.Nothing origin=null
               ARG subject: GET_VAR 'val tmp_8: <root>.A declared in <root>.testVariableAssignment_throws' type=<root>.A origin=null

@@ -1,8 +1,8 @@
 // WITH_STDLIB
 // LANGUAGE: +NoWhenBranchMatchedExceptionWithMessage
+// IGNORE_KLIB_RUNTIME_ERRORS_WITH_CUSTOM_SECOND_STAGE: JS,Wasm-JS:2.5
+// ^ KT-92461: stdlib 2.5.0 has no `throwNoWhenBranchMatchedException(Any?)`
 // ISSUE: KT-92461
-// IGNORE_BACKEND: JVM, JS_IR, JS_IR_ES6
-// ^ KT-92461: throws NullPointerException on JVM and TypeError on JS
 // WASM_IGNORE_FOR: mode=single-module
 // ^ `get()` returns a non-null value in this mode
 // DONT_TARGET_EXACT_BACKEND: NATIVE
