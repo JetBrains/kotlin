@@ -42,7 +42,6 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(FIXTURE)
     fun secondCompilationAppends(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val toolchain = toolchain
         jvmProject(strategyConfig) {
             val module = module(FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
@@ -70,7 +69,6 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(HIERARCHY_FIXTURE)
     fun indexHasQualifiedNamesAndDirectSubtypes(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val toolchain = toolchain
         jvmProject(strategyConfig) {
             val module = module(HIERARCHY_FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
@@ -89,7 +87,6 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(FIXTURE)
     fun subtypesAreWrittenForExperimentalLanguageVersion(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val toolchain = toolchain
         jvmProject(strategyConfig) {
             val module = module(FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
@@ -106,7 +103,6 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(FIXTURE)
     fun jpsTrackersStillReceiveEverything(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val toolchain = toolchain
         jvmProject(strategyConfig) {
             val module = module(FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
@@ -137,7 +133,6 @@ class CompilerReferenceIndexJpsTest : BaseJpsTest() {
     @BtaV2StrategyAgnosticCompilationTest
     @TestMetadata(FIXTURE)
     fun indexIsWritten(strategyConfig: CompilerExecutionStrategyConfiguration) {
-        val toolchain = toolchain
         jvmProject(strategyConfig) {
             val module = module(FIXTURE)
             val criDirectory = module.buildDirectory.resolve("cri")
