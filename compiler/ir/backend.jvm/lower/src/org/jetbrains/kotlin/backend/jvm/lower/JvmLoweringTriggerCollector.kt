@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyFunctionBase
+import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
@@ -201,8 +202,16 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
             collect(JVM_INLINE_CLASS)
+            collect(JVM_DEFAULT_ARGUMENT_STUB_GENERATOR) { declaration.mayNeedDefaultArgumentStub() }
             super.visitFunction(declaration)
         }
+
+        private fun IrFunction.mayNeedDefaultArgumentStub(): Boolean =
+            defaultArgumentsDispatchFunction != null || parameters.any { it.defaultValue != null } ||
+                    this is IrSimpleFunction && !isStatic && overriddenSymbols.any {
+                val base = it.owner
+                base.overriddenSymbols.isNotEmpty() || base.parameters.any { parameter -> parameter.defaultValue != null }
+            }
 
         override fun visitProperty(declaration: IrProperty) {
             collect(JVM_PROPERTIES)
