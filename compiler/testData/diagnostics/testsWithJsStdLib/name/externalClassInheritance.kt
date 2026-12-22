@@ -1,5 +1,4 @@
 // RUN_PIPELINE_TILL: FRONTEND
-// IGNORE_DIRECT_DIAGNOSTICS_CONSISTENCY: KT-93002
 // In K2, the name collision detector is weakened, because the backend started to resolve such collisions.
 // K1 was not changed since it's in maintenance mode.
 
@@ -116,10 +115,10 @@ class MyClass : ExternalClass() {
 package OpenInheritedMethodClashedWithChildOverridde
 open external class ExternalClass {
     open fun test(x: Int): Int
-    <!JS_NAME_CLASH!>open fun test(x: String): String<!>
+    open fun test(x: String): String
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     <!JS_NAME_CLASH!>override fun test(x: Int)<!> = x
 }
 
@@ -127,40 +126,40 @@ class MyClass : ExternalClass() {
 package OpenInheritedMethodClashedWithChildPropertyOverridde
 open external class ExternalClass {
     open val test: Int
-    <!JS_NAME_CLASH!>open fun test(x: String): String<!>
+    open fun test(x: String): String
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     <!JS_NAME_CLASH!>override val test<!> = 1
 }
 
 // FILE: OpenInheritedMethodClashedWithChildMethodJsName.kt
 package OpenInheritedMethodClashedWithChildMethodJsName
 open external class ExternalClass {
-    <!JS_NAME_CLASH!>open fun test(x: String): String<!>
+    open fun test(x: String): String
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     <!JS_NAME_CLASH!>@JsName("test") fun notTest(x: String)<!> = x
 }
 
 // FILE: OpenInheritedMethodClashedWithChildPropertyJsName.kt
 package OpenInheritedMethodClashedWithChildPropertyJsName
 open external class ExternalClass {
-    <!JS_NAME_CLASH!>open fun test(x: String): String<!>
+    open fun test(x: String): String
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     <!JS_NAME_CLASH!>@JsName("test") val notTest<!> = 1
 }
 
 // FILE: OpenInheritedMethodClashedWithChildPropertyGetterJsName.kt
 package OpenInheritedMethodClashedWithChildPropertyGetterJsName
 open external class ExternalClass {
-    <!JS_NAME_CLASH!>open fun test(x: String): String<!>
+    open fun test(x: String): String
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     val notTest: Int
         <!JS_NAME_CLASH!>@JsName("test") get()<!> = 1
 }
@@ -168,10 +167,10 @@ class MyClass : ExternalClass() {
 // FILE: OpenInheritedMethodClashedWithChildPropertySetterJsName.kt
 package OpenInheritedMethodClashedWithChildPropertySetterJsName
 open external class ExternalClass {
-    <!JS_NAME_CLASH!>open fun test(x: Int): Int<!>
+    open fun test(x: Int): Int
 }
 
-class MyClass : ExternalClass() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass() {
     var notTest: Int
     @JsName("getterTest") get() = 1
     <!JS_NAME_CLASH!>@JsName("test") set(value)<!> { test(value) }
@@ -249,9 +248,9 @@ class MyClass : ExternalClass<Int>() {
 package InheritGenericInExternalClassClash
 open external class ExternalClass<in T> {
     open fun test(x: T?): Int
-    <!JS_NAME_CLASH!>open fun test(x: T?, y: String?): Int<!>
+    open fun test(x: T?, y: String?): Int
 }
 
-class MyClass : ExternalClass<Int>() {
+class <!JS_NAME_CLASH!>MyClass<!> : ExternalClass<Int>() {
     <!JS_NAME_CLASH!>override fun test(x: Int?)<!> = x ?: 1
 }
