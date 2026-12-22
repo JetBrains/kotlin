@@ -1,0 +1,5 @@
+main:
+  class Named (declared)
+    companion object Factory (declared)
+      const val DEFAULT: Int = 0 (declared)
+    constructor() (declared)

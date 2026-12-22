@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "commonMain",
+      "elements": {
+        "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "common",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/ExpectActual.Companion///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Companion",
+          "classKind": "OBJECT",
+          "isCompanion": true,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg/ExpectActual///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "ExpectActual",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/ExpectActual.Companion///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "pkg",
+          "declarations": [
+            "pkg/ExpectActual///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "expectActual",
+          "packages": [
+            "pkg////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    },
+    {
+      "name": "jvmMain",
+      "elements": {
+        "pkg/ExpectActual/ExpectActual/#/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/ExpectActual.Companion/jvmOnly/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "jvmOnly",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "common",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/ExpectActual.Companion///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Companion",
+          "classKind": "OBJECT",
+          "isCompanion": true,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/ExpectActual.Companion/jvmOnly/#/PointingToDeclaration/",
+            "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg/ExpectActual///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "ExpectActual",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/ExpectActual/ExpectActual/#/PointingToDeclaration/",
+            "pkg/ExpectActual.Companion///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "pkg",
+          "declarations": [
+            "pkg/ExpectActual///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "expectActual",
+          "packages": [
+            "pkg////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {}
+    }
+  ],
+  "expectActualMappings": [
+    {
+      "expectIds": {
+        "commonMain": "pkg/ExpectActual///PointingToDeclaration/"
+      },
+      "actualIds": {
+        "jvmMain": "pkg/ExpectActual///PointingToDeclaration/"
+      }
+    },
+    {
+      "expectIds": {
+        "commonMain": "pkg/ExpectActual.Companion///PointingToDeclaration/"
+      },
+      "actualIds": {
+        "jvmMain": "pkg/ExpectActual.Companion///PointingToDeclaration/"
+      }
+    },
+    {
+      "expectIds": {
+        "commonMain": "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/"
+      },
+      "actualIds": {
+        "jvmMain": "pkg/ExpectActual.Companion/common/#/PointingToDeclaration/"
+      }
+    }
+  ]
+}

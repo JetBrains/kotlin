@@ -1,0 +1,4 @@
+main:
+  interface InInterface (declared)
+    companion object (declared)
+      val instance: InInterface? (declared)

@@ -1,0 +1,1546 @@
+{
+  "schemaVersion": "2.5.255",
+  "fragments": [
+    {
+      "name": "main",
+      "elements": {
+        "pkg/InEnum.A///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}": {
+          "kind": "property",
+          "name": "A",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "InEnum",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/InEnum.B///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}": {
+          "kind": "property",
+          "name": "B",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "InEnum",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/InEnum/values/#/companion/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "values",
+          "isCompanion": true,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Array",
+                "typeArguments": [
+                  {
+                    "kind": "type",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "InEnum",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    },
+                    "variance": "INVARIANT"
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin/Array///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": [],
+          "documentation": [
+            {
+              "kind": "markdown",
+              "content": "Returns an array containing the constants of this enum type, in the order they're declared.\n\nThis method may be used to iterate over the constants.\n\nThe function returns a new instance of the array on every call.\nThe array could be mutated, so working with it may also require defensive copying.\nConsider using `entries` property as a more efficient alternative returning an immutable list of enum entries.\n"
+            }
+          ]
+        },
+        "pkg/InEnum/valueOf/#kotlin.String/companion/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "valueOf",
+          "isCompanion": true,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "InEnum",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "value",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [
+            {
+              "classLikeId": "kotlin/IllegalArgumentException///PointingToDeclaration/"
+            }
+          ],
+          "annotations": [],
+          "documentation": [
+            {
+              "kind": "markdown",
+              "content": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used\nto declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)\n\n"
+            }
+          ],
+          "tags": [
+            {
+              "name": "throws",
+              "subject": "kotlin/IllegalArgumentException",
+              "content": [
+                {
+                  "kind": "markdown",
+                  "content": "if this enum type has no constant with the specified name\n"
+                }
+              ]
+            }
+          ]
+        },
+        "pkg/InEnum/name/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Enum/name/#/PointingToDeclaration/"
+        },
+        "pkg/InEnum/ordinal/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Enum/ordinal/#/PointingToDeclaration/"
+        },
+        "pkg/InEnum/entries/#/companion/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "entries",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": true,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "EnumEntries",
+                "typeArguments": [
+                  {
+                    "kind": "type",
+                    "type": {
+                      "kind": "classLike",
+                      "qualifiers": [
+                        {
+                          "name": "InEnum",
+                          "typeArguments": []
+                        }
+                      ],
+                      "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+                      "isMarkedNullable": false,
+                      "annotations": []
+                    },
+                    "variance": "INVARIANT"
+                  }
+                ]
+              }
+            ],
+            "classLikeId": "kotlin.enums/EnumEntries///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": [],
+          "documentation": [
+            {
+              "kind": "markdown",
+              "content": "Returns an immutable "
+            },
+            {
+              "kind": "link",
+              "target": {
+                "kind": "element",
+                "elementId": "kotlin.enums/EnumEntries"
+              },
+              "label": [
+                {
+                  "kind": "markdown",
+                  "content": "kotlin.enums.EnumEntries"
+                }
+              ]
+            },
+            {
+              "kind": "markdown",
+              "content": " list containing the constants of this enum type, in the order they're declared."
+            }
+          ]
+        },
+        "pkg/InEnum.Companion/first/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "first",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "InEnum",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "pkg/InEnum.Companion///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Companion",
+          "classKind": "OBJECT",
+          "isCompanion": true,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "pkg/InEnum.Companion/first/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg/InEnum///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "InEnum",
+          "classKind": "ENUM_CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Enum",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "classLike",
+                        "qualifiers": [
+                          {
+                            "name": "InEnum",
+                            "typeArguments": []
+                          }
+                        ],
+                        "classLikeId": "pkg/InEnum///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Enum///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "pkg/InEnum.A///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}",
+            "pkg/InEnum.B///PointingToDeclaration/{\"org.jetbrains.dokka.links.EnumEntryDRIExtra\":{\"key\":\"org.jetbrains.dokka.links.EnumEntryDRIExtra\"}}",
+            "pkg/InEnum/values/#/companion/PointingToDeclaration/",
+            "pkg/InEnum/valueOf/#kotlin.String/companion/PointingToDeclaration/",
+            "pkg/InEnum/name/#/PointingToDeclaration/",
+            "pkg/InEnum/ordinal/#/PointingToDeclaration/",
+            "pkg/InEnum/entries/#/companion/PointingToDeclaration/",
+            "pkg/InEnum.Companion///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "pkg////PointingToDeclaration/": {
+          "kind": "package",
+          "name": "pkg",
+          "declarations": [
+            "pkg/InEnum///PointingToDeclaration/"
+          ],
+          "annotations": []
+        },
+        "////PointingToDeclaration/": {
+          "kind": "module",
+          "name": "inEnum",
+          "packages": [
+            "pkg////PointingToDeclaration/"
+          ],
+          "annotations": []
+        }
+      },
+      "embeddedElements": {
+        "kotlin/Enum/name/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "name",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/ordinal/#/PointingToDeclaration/": {
+          "kind": "property",
+          "name": "ordinal",
+          "isLateinit": false,
+          "isInline": false,
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isMutable": false,
+          "isFromPrimaryConstructor": false,
+          "constExpression": null,
+          "getter": null,
+          "setter": null,
+          "mappedTo": null,
+          "type": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/": {
+          "kind": "constructor",
+          "isPrimary": true,
+          "isExternal": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "valueParameters": [
+            {
+              "name": "name",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "String",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/String///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            },
+            {
+              "name": "ordinal",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Int",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Int///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "visibility": "PUBLIC",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/compareTo/#TypeParam(bounds=[kotlin.Enum[^]])/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "compareTo",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "typeParameter",
+                "name": "E",
+                "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [
+            "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/clone/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "clone",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Any",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Any///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "equals",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Boolean",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Any",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [
+            "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/hashCode/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "hashCode",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [
+            "kotlin/Any/hashCode/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/toString/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "toString",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [
+            "kotlin/Any/toString/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "getDeclaringClass",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Class",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "typeParameter",
+                          "name": "E",
+                          "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "typeParameter",
+                          "name": "E",
+                          "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "java.lang/Class///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Class",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "typeParameter",
+                          "name": "E",
+                          "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "typeParameter",
+                          "name": "E",
+                          "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "java.lang/Class///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/describeConstable/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "describeConstable",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "flexible",
+            "lowerBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Optional",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "EnumDesc",
+                              "typeArguments": [
+                                {
+                                  "kind": "type",
+                                  "type": {
+                                    "kind": "flexible",
+                                    "lowerBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": false,
+                                      "annotations": []
+                                    },
+                                    "upperBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": true,
+                                      "annotations": []
+                                    }
+                                  },
+                                  "variance": "INVARIANT"
+                                }
+                              ]
+                            }
+                          ],
+                          "classLikeId": "java.lang/Enum.EnumDesc///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "EnumDesc",
+                              "typeArguments": [
+                                {
+                                  "kind": "type",
+                                  "type": {
+                                    "kind": "flexible",
+                                    "lowerBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": false,
+                                      "annotations": []
+                                    },
+                                    "upperBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": true,
+                                      "annotations": []
+                                    }
+                                  },
+                                  "variance": "INVARIANT"
+                                }
+                              ]
+                            }
+                          ],
+                          "classLikeId": "java.lang/Enum.EnumDesc///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "java.util/Optional///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            "upperBound": {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Optional",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "flexible",
+                        "lowerBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "EnumDesc",
+                              "typeArguments": [
+                                {
+                                  "kind": "type",
+                                  "type": {
+                                    "kind": "flexible",
+                                    "lowerBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": false,
+                                      "annotations": []
+                                    },
+                                    "upperBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": true,
+                                      "annotations": []
+                                    }
+                                  },
+                                  "variance": "INVARIANT"
+                                }
+                              ]
+                            }
+                          ],
+                          "classLikeId": "java.lang/Enum.EnumDesc///PointingToDeclaration/",
+                          "isMarkedNullable": false,
+                          "annotations": []
+                        },
+                        "upperBound": {
+                          "kind": "classLike",
+                          "qualifiers": [
+                            {
+                              "name": "EnumDesc",
+                              "typeArguments": [
+                                {
+                                  "kind": "type",
+                                  "type": {
+                                    "kind": "flexible",
+                                    "lowerBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": false,
+                                      "annotations": []
+                                    },
+                                    "upperBound": {
+                                      "kind": "typeParameter",
+                                      "name": "E",
+                                      "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                                      "isMarkedNullable": true,
+                                      "annotations": []
+                                    }
+                                  },
+                                  "variance": "INVARIANT"
+                                }
+                              ]
+                            }
+                          ],
+                          "classLikeId": "java.lang/Enum.EnumDesc///PointingToDeclaration/",
+                          "isMarkedNullable": true,
+                          "annotations": []
+                        }
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "java.util/Optional///PointingToDeclaration/",
+              "isMarkedNullable": true,
+              "annotations": []
+            }
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum/finalize/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "finalize",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Unit",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Unit///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PACKAGE_PROTECTED",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": {
+            "since": null,
+            "level": "WARNING",
+            "replaceWith": null
+          },
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "equals",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Boolean",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Boolean///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "classLike",
+                "qualifiers": [
+                  {
+                    "name": "Any",
+                    "typeArguments": []
+                  }
+                ],
+                "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                "isMarkedNullable": true,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum.Companion/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/"
+        },
+        "kotlin/Any/hashCode/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "hashCode",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum.Companion/hashCode/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/hashCode/#/PointingToDeclaration/"
+        },
+        "kotlin/Any/toString/#/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "toString",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": false,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "String",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/String///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Enum.Companion/toString/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
+        },
+        "kotlin/Enum.Companion///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Companion",
+          "classKind": "OBJECT",
+          "isCompanion": true,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "kotlin/Enum.Companion/equals/#kotlin.Any?/PointingToDeclaration/",
+            "kotlin/Enum.Companion/hashCode/#/PointingToDeclaration/",
+            "kotlin/Enum.Companion/toString/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Enum///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Enum",
+          "classKind": "CLASS",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "E",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Enum",
+                      "typeArguments": [
+                        {
+                          "kind": "type",
+                          "type": {
+                            "kind": "typeParameter",
+                            "name": "E",
+                            "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                            "isMarkedNullable": false,
+                            "annotations": []
+                          },
+                          "variance": "INVARIANT"
+                        }
+                      ]
+                    }
+                  ],
+                  "classLikeId": "kotlin/Enum///PointingToDeclaration/",
+                  "isMarkedNullable": false,
+                  "annotations": []
+                }
+              ],
+              "variance": "INVARIANT",
+              "annotations": []
+            }
+          ],
+          "superTypes": [
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Comparable",
+                  "typeArguments": [
+                    {
+                      "kind": "type",
+                      "type": {
+                        "kind": "typeParameter",
+                        "name": "E",
+                        "containerElementId": "kotlin/Enum///PointingToDeclaration/",
+                        "isMarkedNullable": false,
+                        "annotations": []
+                      },
+                      "variance": "INVARIANT"
+                    }
+                  ]
+                }
+              ],
+              "classLikeId": "kotlin/Comparable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            },
+            {
+              "kind": "classLike",
+              "qualifiers": [
+                {
+                  "name": "Serializable",
+                  "typeArguments": []
+                }
+              ],
+              "classLikeId": "java.io/Serializable///PointingToDeclaration/",
+              "isMarkedNullable": false,
+              "annotations": []
+            }
+          ],
+          "declarations": [
+            "kotlin/Enum/Enum/#kotlin.String#kotlin.Int/PointingToDeclaration/",
+            "kotlin/Enum/compareTo/#TypeParam(bounds=[kotlin.Enum[^]])/PointingToDeclaration/",
+            "kotlin/Enum/clone/#/PointingToDeclaration/",
+            "kotlin/Enum/equals/#kotlin.Any?/PointingToDeclaration/",
+            "kotlin/Enum/hashCode/#/PointingToDeclaration/",
+            "kotlin/Enum/toString/#/PointingToDeclaration/",
+            "kotlin/Enum/getDeclaringClass/#/PointingToDeclaration/",
+            "kotlin/Enum/describeConstable/#/PointingToDeclaration/",
+            "kotlin/Enum/finalize/#/PointingToDeclaration/",
+            "kotlin/Enum/name/#/PointingToDeclaration/",
+            "kotlin/Enum/ordinal/#/PointingToDeclaration/",
+            "kotlin/Enum.Companion///PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/": {
+          "kind": "function",
+          "name": "compareTo",
+          "isCompanion": false,
+          "isExternal": false,
+          "isSuspend": false,
+          "isOperator": true,
+          "isInfix": false,
+          "isInline": false,
+          "isTailRec": false,
+          "mappedTo": null,
+          "returnType": {
+            "kind": "classLike",
+            "qualifiers": [
+              {
+                "name": "Int",
+                "typeArguments": []
+              }
+            ],
+            "classLikeId": "kotlin/Int///PointingToDeclaration/",
+            "isMarkedNullable": false,
+            "annotations": []
+          },
+          "typeParameters": [],
+          "extensionReceiver": null,
+          "valueParameters": [
+            {
+              "name": "other",
+              "type": {
+                "kind": "typeParameter",
+                "name": "T",
+                "containerElementId": "kotlin/Comparable///PointingToDeclaration/",
+                "isMarkedNullable": false,
+                "annotations": []
+              },
+              "isNoinline": false,
+              "isCrossinline": false,
+              "isVararg": false,
+              "defaultValueExpression": null,
+              "since": null,
+              "annotations": []
+            }
+          ],
+          "contextParameters": [],
+          "overridens": [],
+          "visibility": "PUBLIC",
+          "modality": "ABSTRACT",
+          "since": null,
+          "deprecated": null,
+          "throws": [],
+          "annotations": []
+        },
+        "kotlin/Comparable/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/"
+        },
+        "kotlin/Comparable/hashCode/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/hashCode/#/PointingToDeclaration/"
+        },
+        "kotlin/Comparable/toString/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
+        },
+        "kotlin/Comparable///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Comparable",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [
+            {
+              "name": "T",
+              "isReified": false,
+              "upperBounds": [
+                {
+                  "kind": "classLike",
+                  "qualifiers": [
+                    {
+                      "name": "Any",
+                      "typeArguments": []
+                    }
+                  ],
+                  "classLikeId": "kotlin/Any///PointingToDeclaration/",
+                  "isMarkedNullable": true,
+                  "annotations": []
+                }
+              ],
+              "variance": "IN",
+              "annotations": []
+            }
+          ],
+          "superTypes": [],
+          "declarations": [
+            "kotlin/Comparable/compareTo/#TypeParam(bounds=[kotlin.Any?])/PointingToDeclaration/",
+            "kotlin/Comparable/equals/#kotlin.Any?/PointingToDeclaration/",
+            "kotlin/Comparable/hashCode/#/PointingToDeclaration/",
+            "kotlin/Comparable/toString/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "FINAL",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        },
+        "java.io/Serializable/equals/#kotlin.Any?/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/equals/#kotlin.Any?/PointingToDeclaration/"
+        },
+        "java.io/Serializable/hashCode/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/hashCode/#/PointingToDeclaration/"
+        },
+        "java.io/Serializable/toString/#/PointingToDeclaration/": {
+          "kind": "inheritedMember",
+          "originalId": "kotlin/Any/toString/#/PointingToDeclaration/"
+        },
+        "java.io/Serializable///PointingToDeclaration/": {
+          "kind": "class",
+          "name": "Serializable",
+          "classKind": "INTERFACE",
+          "isCompanion": false,
+          "isData": false,
+          "isValue": false,
+          "isFun": false,
+          "isInner": false,
+          "isExternal": false,
+          "isError": false,
+          "mappedTo": null,
+          "typeParameters": [],
+          "superTypes": [],
+          "declarations": [
+            "java.io/Serializable/equals/#kotlin.Any?/PointingToDeclaration/",
+            "java.io/Serializable/hashCode/#/PointingToDeclaration/",
+            "java.io/Serializable/toString/#/PointingToDeclaration/"
+          ],
+          "visibility": "PUBLIC",
+          "modality": "OPEN",
+          "since": null,
+          "deprecated": null,
+          "annotations": []
+        }
+      }
+    }
+  ],
+  "expectActualMappings": []
+}

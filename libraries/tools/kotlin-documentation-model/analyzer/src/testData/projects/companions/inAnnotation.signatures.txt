@@ -1,0 +1,5 @@
+main:
+  annotation class InAnnotation (declared)
+    companion object (declared)
+      val NAME: String (declared)
+    constructor() (declared)
