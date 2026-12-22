@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyFunctionBase
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.ir.types.*
 import org.jetbrains.kotlin.ir.util.*
@@ -20,18 +21,24 @@ import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.resolve.jvm.JAVA_METHOD_HANDLE_FQ_NAME
 import org.jetbrains.kotlin.resolve.jvm.JAVA_VAR_HANDLE_FQ_NAME
 import java.util.EnumSet
+import java.util.IdentityHashMap
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
+    // Lazy accessors rebuild their immutable names on every read. Share them across passes over this file.
+    // Other declarations can be renamed by lowerings.
+    private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
+
     /**
      * Collect matches for the current file state. In [firstOnly] mode, return only the earliest
      * requested match in file phase order, regardless of the order in which the IR is visited.
      */
     fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>, firstOnly: Boolean = false): Set<JvmLoweringTrigger> {
         val search = TriggerSearch(requested, firstOnly)
-        irFile.acceptVoid(Visitor(context, search))
+        irFile.acceptVoid(Visitor(context, search, lazyAccessorNames))
         return search.matches
     }
 
@@ -65,6 +72,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         // Recompute these groups when the pending set shrinks instead of checking them on every call.
         var needsArguments = false
             private set
+        var needsCalleeName = false
+            private set
         var needsCallee = false
             private set
 
@@ -74,7 +83,8 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         private fun updateCallChecks() {
             needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) || isPending(VARARG)
-            needsCallee = isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
+            needsCalleeName = isPending(JVM_LATEINIT)
+            needsCallee = needsCalleeName || isPending(CONST_EVALUATION) || isPending(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) ||
                     isPending(POLYMORPHIC_SIGNATURE)
         }
     }
@@ -82,6 +92,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
     private class Visitor(
         private val context: JvmBackendContext,
         private val search: TriggerSearch,
+        private val lazyAccessorNames: IdentityHashMap<IrSimpleFunction, Name>,
     ) : IrVisitorVoid() {
         private fun isPending(trigger: JvmLoweringTrigger): Boolean = search.isPending(trigger)
 
@@ -122,6 +133,18 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
         override fun visitFunction(declaration: IrFunction) {
             collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
             super.visitFunction(declaration)
+        }
+
+        override fun visitProperty(declaration: IrProperty) {
+            collect(JVM_LATEINIT) {
+                declaration.isLateinit && !declaration.isFakeOverride && declaration.backingField?.type?.isMarkedNullable() != true
+            }
+            super.visitProperty(declaration)
+        }
+
+        override fun visitVariable(declaration: IrVariable) {
+            collect(JVM_LATEINIT) { declaration.isLateinit && !declaration.type.isMarkedNullable() }
+            super.visitVariable(declaration)
         }
 
         override fun visitValueParameter(declaration: IrValueParameter) {
@@ -173,6 +196,14 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(CONST_EVALUATION) { call.mayEvaluateToConstant(callee) }
             collect(MARK_ESCAPING_PRIVATE_INLINE_FUNCTIONS) { callee.isInline && DescriptorVisibilities.isPrivate(callee.visibility) }
             collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
+            if (search.needsCalleeName) {
+                val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
+                    lazyAccessorNames.getOrPut(callee) { callee.name }
+                } else {
+                    callee.name
+                }
+                collectStandardLibraryCalls(callee, calleeName)
+            }
         }
 
         private fun IrCall.mayEvaluateToConstant(callee: IrSimpleFunction): Boolean {
@@ -184,6 +215,13 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             // For nested expressions it suffices to find the innermost foldable built-in operation.
             if (arguments.isEmpty() || arguments.any { it != null && it !is IrConst }) return false
             return callee.getPackageFragment().packageFqName.startsWith(StandardNames.BUILT_INS_PACKAGE_NAME)
+        }
+
+        private fun collectStandardLibraryCalls(callee: IrSimpleFunction, calleeName: Name) {
+            collect(JVM_LATEINIT) {
+                calleeName.asString() == "<get-isInitialized>" && callee.isTopLevel &&
+                        callee.getPackageFragment().packageFqName == StandardNames.BUILT_INS_PACKAGE_FQ_NAME
+            }
         }
 
         private fun IrSimpleFunction.hasPolymorphicSignature(): Boolean {
@@ -208,6 +246,10 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitGetField(expression: IrGetField) {
             collect(CONST_EVALUATION) { expression.symbol.owner.mayBeConstant() }
+            collect(JVM_LATEINIT) {
+                val property = expression.symbol.owner.correspondingPropertySymbol?.owner
+                property != null && property.isLateinit && !property.isFakeOverride
+            }
             super.visitGetField(expression)
         }
 
