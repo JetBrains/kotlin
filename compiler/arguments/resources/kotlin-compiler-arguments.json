@@ -14037,7 +14037,7 @@
                                                     "current": "Emit WebAssembly tail call instructions (return_call / return_call_ref) for calls in tail position. Frames of tail-calling functions are omitted from stack traces. Ignored with -Xwasm-debug-friendly.",
                                                     "valueInVersions": [
                                                         {
-                                                            "minReleaseVersion": "2.4.20",
+                                                            "minReleaseVersion": "2.5.0",
                                                             "maxReleaseVersion": "2.5.0",
                                                             "value": "Emit WebAssembly tail call instructions (return_call / return_call_indirect)."
                                                         }
@@ -14056,7 +14056,7 @@
                                                         "current": true,
                                                         "valueInVersions": [
                                                             {
-                                                                "minReleaseVersion": "2.4.20",
+                                                                "minReleaseVersion": "2.5.0",
                                                                 "maxReleaseVersion": "2.5.0",
                                                                 "value": false
                                                             }
@@ -14068,7 +14068,7 @@
                                                     "valueInVersions": []
                                                 },
                                                 "releaseVersionsMetadata": {
-                                                    "introducedVersion": "2.4.20",
+                                                    "introducedVersion": "2.5.0",
                                                     "stabilizedVersion": null,
                                                     "deprecatedVersion": null,
                                                     "removedVersion": null
@@ -14083,7 +14083,7 @@
                                                         "current": true,
                                                         "valueInVersions": [
                                                             {
-                                                                "minReleaseVersion": "2.4.20",
+                                                                "minReleaseVersion": "2.5.0",
                                                                 "maxReleaseVersion": "2.5.0",
                                                                 "value": false
                                                             }
@@ -16467,7 +16467,7 @@
                                                     "current": "Emit WebAssembly tail call instructions (return_call / return_call_ref) for calls in tail position. Frames of tail-calling functions are omitted from stack traces. Ignored with -Xwasm-debug-friendly.",
                                                     "valueInVersions": [
                                                         {
-                                                            "minReleaseVersion": "2.4.20",
+                                                            "minReleaseVersion": "2.5.0",
                                                             "maxReleaseVersion": "2.5.0",
                                                             "value": "Emit WebAssembly tail call instructions (return_call / return_call_indirect)."
                                                         }
@@ -16486,7 +16486,7 @@
                                                         "current": true,
                                                         "valueInVersions": [
                                                             {
-                                                                "minReleaseVersion": "2.4.20",
+                                                                "minReleaseVersion": "2.5.0",
                                                                 "maxReleaseVersion": "2.5.0",
                                                                 "value": false
                                                             }
@@ -16498,7 +16498,7 @@
                                                     "valueInVersions": []
                                                 },
                                                 "releaseVersionsMetadata": {
-                                                    "introducedVersion": "2.4.20",
+                                                    "introducedVersion": "2.5.0",
                                                     "stabilizedVersion": null,
                                                     "deprecatedVersion": null,
                                                     "removedVersion": null
@@ -16513,7 +16513,7 @@
                                                         "current": true,
                                                         "valueInVersions": [
                                                             {
-                                                                "minReleaseVersion": "2.4.20",
+                                                                "minReleaseVersion": "2.5.0",
                                                                 "maxReleaseVersion": "2.5.0",
                                                                 "value": false
                                                             }

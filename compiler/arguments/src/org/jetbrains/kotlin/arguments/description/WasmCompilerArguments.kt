@@ -313,7 +313,7 @@ val actualWasmArguments by compilerArgumentsLevel(CompilerArgumentsLevelNames.wa
         description = ReleaseDependent(
             current = "Emit WebAssembly tail call instructions (return_call / return_call_ref) for calls in tail position. Frames of tail-calling functions are omitted from stack traces. Ignored with -Xwasm-debug-friendly.",
             valueInVersions = mapOf(
-                KotlinReleaseVersion.v2_4_20..KotlinReleaseVersion.v2_5_0 to
+                KotlinReleaseVersion.v2_5_0..KotlinReleaseVersion.v2_5_0 to
                         "Emit WebAssembly tail call instructions (return_call / return_call_indirect)."
             )
         )
@@ -321,12 +321,12 @@ val actualWasmArguments by compilerArgumentsLevel(CompilerArgumentsLevelNames.wa
             isNullable = false.asReleaseDependent(),
             defaultValue = ReleaseDependent(
                 true,
-                KotlinReleaseVersion.v2_4_20..KotlinReleaseVersion.v2_5_0 to false,
+                KotlinReleaseVersion.v2_5_0..KotlinReleaseVersion.v2_5_0 to false,
             )
         )
 
         lifecycle(
-            introducedVersion = KotlinReleaseVersion.v2_4_20,
+            introducedVersion = KotlinReleaseVersion.v2_5_0,
         )
         restrictedToCompilerPhase = KotlinCompilerPhase.BACKEND_COMPILATION
     }
