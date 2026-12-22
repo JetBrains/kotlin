@@ -223,6 +223,22 @@ internal class KaptWithoutKotlincConfig : KaptConfig<KaptWithoutKotlincTask> {
                 })
             }
 
+        // With kapt.classfile.apt, the processors run over the stub task's classfiles and origin files, without javac.
+        if (KaptProperties.isClassfileApt(project).get()) {
+            configureTask { task ->
+                val classes = kaptGenerateStubsTask.flatMap { it.destinationDirectory }
+                task.classfileAptClasses.set(classes)
+                task.inputs.property("kapt.classfile.apt", true)
+                // The classfiles as the model reads them, without META-INF (the worker still gets the whole directory).
+                val classfiles = classes.map { dir -> dir.asFileTree.matching { it.include("**/*.class").exclude("META-INF/**") } }
+                // The origin files only: the Java stubs of a fallback are in `source`, their `.kapt_metadata` are no input, as without
+                // the switch.
+                val origins = kaptGenerateStubsTask.flatMap { it.stubsDir }
+                    .map { dir -> dir.asFileTree.matching { it.include("**/*.kapt_origin") } }
+                task.classfileAptStubs.from(classfiles, origins)
+            }
+        }
+
         configureTask { task ->
             task.addJdkClassesToClasspath.set(
                 project.providers.provider {

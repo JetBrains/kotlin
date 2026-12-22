@@ -27,7 +27,7 @@ import kotlin.math.sign
 private fun List<String>.asInlineTypeAnnotations(): String =
     joinToString(separator = " ")
 
-class KaptStubDirectConverter(
+open class KaptStubDirectConverter(
     kaptContext: KaptContextForStubGeneration,
     generateNonExistentClass: Boolean,
 ) : ParameterizedKaptStubConverter<String, String, String, String, String, String, String, String, String, String>(
