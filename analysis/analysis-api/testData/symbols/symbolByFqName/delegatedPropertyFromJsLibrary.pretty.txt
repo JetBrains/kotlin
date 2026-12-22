@@ -1,0 +1,2 @@
+val myLazy: kotlin.String
+  get()
