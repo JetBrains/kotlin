@@ -66,4 +66,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     INTERFACE_DEFAULT_CALLS(InterfaceDefaultCallsLowering::class.java),
     INTERFACE_OBJECT_CALLS(InterfaceObjectCallsLowering::class.java),
     TAIL_CALL_OPTIMIZATION(TailCallOptimizationLowering::class.java),
+    ADD_CONTINUATION(AddContinuationLowering::class.java),
 }
