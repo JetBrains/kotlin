@@ -209,10 +209,9 @@ sealed class FirJsNameClashClassMembersChecker(mppKind: MppCheckerKind) : FirCla
 
             val nonFakeOverrideClashes = stableNames.collectNonFakeOverrideClashes { it in fakeOverrideStableNames }
             for ((symbol, clashedWith) in nonFakeOverrideClashes) {
-                val source = when (symbol) {
-                    is FirCallableSymbol<*> -> symbol.unwrapFakeOverridesOrDelegated().source
-                    else -> symbol.source
-                } ?: declaration.source
+                val originalSymbol = (symbol as? FirCallableSymbol<*>)?.unwrapFakeOverridesOrDelegated() ?: symbol
+                val isDeclaredHere = originalSymbol.getContainingClassSymbol() == declaration.symbol
+                val source = originalSymbol.source?.takeIf { isDeclaredHere } ?: declaration.source
                 reporter.reportOn(source, FirJsErrors.JS_NAME_CLASH, name, clashedWith)
             }
 

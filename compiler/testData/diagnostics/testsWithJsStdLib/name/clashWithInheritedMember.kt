@@ -7,21 +7,21 @@ external open class OtherFile {
 }
 
 // FILE: main.kt
-class OtherFileImpl : OtherFile() {
+class <!JS_NAME_CLASH!>OtherFileImpl<!> : OtherFile() {
     <!JS_NAME_CLASH!>override fun f(x: Int)<!> {}
 }
 
-object ObjectImpl : OtherFile() {
-    <!JS_NAME_CLASH, JS_NAME_CLASH, JS_NAME_CLASH, JS_NAME_CLASH!><!JS_NAME_CLASH!>override fun f(x: Int)<!> {}
-}<!>
+<!JS_NAME_CLASH!>object ObjectImpl<!> : OtherFile() {
+    <!JS_NAME_CLASH!>override fun f(x: Int)<!> {}
+}
 
-val anonymous = object : OtherFile() {
+val anonymous = <!JS_NAME_CLASH!>object<!> : OtherFile() {
     <!JS_NAME_CLASH!>override fun f(x: Int)<!> {}
 }
 
 open class Intermediate : OtherFile()
 
-class IndirectImpl : Intermediate() {
+class <!JS_NAME_CLASH!>IndirectImpl<!> : Intermediate() {
     <!JS_NAME_CLASH!>override fun f(x: Int)<!> {}
 }
 
@@ -31,52 +31,52 @@ class AllOverridden : OtherFile() {
 }
 
 open class Generic<T> {
-    <!JS_NAME_CLASH!>@JsName("g") open fun f(x: T)<!> {}
+    @JsName("g") open fun f(x: T) {}
 }
 
-class GenericImpl : Generic<Int>() {
+class <!JS_NAME_CLASH!>GenericImpl<!> : Generic<Int>() {
     <!JS_NAME_CLASH!>@JsName("g") fun h()<!> {}
 }
 
 interface Delegate {
-    <!JS_NAME_CLASH, JS_NAME_CLASH!>@JsName("g") fun f()<!>
+    @JsName("g") fun f()
 }
 
-class Delegating(d: Delegate) : Delegate by d {
+class <!JS_NAME_CLASH!>Delegating(d: Delegate)<!> : Delegate by d {
     <!JS_NAME_CLASH!>@JsName("g") fun h()<!> {}
 }
 
 interface Delegate2 {
-    <!JS_NAME_CLASH!>@JsName("g") fun f2()<!>
+    @JsName("g") fun f2()
 }
 
-class DelegatingTwice(d: Delegate, d2: Delegate2) : Delegate by d, Delegate2 by d2
+class <!JS_NAME_CLASH, JS_NAME_CLASH!>DelegatingTwice(d: Delegate, d2: Delegate2)<!> : Delegate by d, Delegate2 by d2
 
 interface Left {
-    <!JS_NAME_CLASH!>@JsName("g") fun f()<!> {}
+    @JsName("g") fun f() {}
 }
 
 interface Right : Left
 
-class Intersection : Left, Right {
+class <!JS_NAME_CLASH!>Intersection<!> : Left, Right {
     <!JS_NAME_CLASH!>@JsName("g") fun h()<!> {}
 }
 
 open class Accessors {
     open var p: Int
         @JsName("getP") get() = 0
-        <!JS_NAME_CLASH!>@JsName("setP") set(value)<!> {}
+        @JsName("setP") set(value) {}
 }
 
-class AccessorsImpl : Accessors() {
+class <!JS_NAME_CLASH!>AccessorsImpl<!> : Accessors() {
     <!JS_NAME_CLASH!>@JsName("setP") fun h()<!> {}
 }
 
 open class Property {
-    <!JS_NAME_CLASH!>@JsName("q") open val a: Int<!> get() = 1
+    @JsName("q") open val a: Int get() = 1
 }
 
-class PropertyImpl : Property() {
+class <!JS_NAME_CLASH!>PropertyImpl<!> : Property() {
     <!JS_NAME_CLASH!>@JsName("q") fun b()<!> = 2
 }
 
@@ -94,21 +94,21 @@ class <!JS_NAME_CLASH!>DelegatingAccessor(d: GenericAccessor<Int>)<!> : GenericA
 }
 
 open class TwoMembers {
-    <!JS_NAME_CLASH!>@JsName("a") open fun a1()<!> {}
-    <!JS_NAME_CLASH!>@JsName("b") open fun b1()<!> {}
+    @JsName("a") open fun a1() {}
+    @JsName("b") open fun b1() {}
 }
 
-class TwoMembersImpl : TwoMembers() {
+class <!JS_NAME_CLASH, JS_NAME_CLASH!>TwoMembersImpl<!> : TwoMembers() {
     <!JS_NAME_CLASH!>@JsName("a") fun a2()<!> {}
     <!JS_NAME_CLASH!>@JsName("b") fun b2()<!> {}
 }
 
 open class SuppressedInBase {
-    <!JS_NAME_CLASH!>@Suppress("JS_NAME_CLASH")
-    @JsName("g") open fun f()<!> {}
+    @Suppress("JS_NAME_CLASH")
+    @JsName("g") open fun f() {}
 }
 
-class SuppressedInDerived : SuppressedInBase() {
+class <!JS_NAME_CLASH!>SuppressedInDerived<!> : SuppressedInBase() {
     @Suppress("JS_NAME_CLASH")
     @JsName("g") fun h() {}
 }
