@@ -31,4 +31,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     PROPERTY_REFERENCE(PropertyReferenceLowering::class.java),
     ARRAY_CONSTRUCTOR(ArrayConstructorLowering::class.java),
     MOVE_OR_COPY_COMPANION_OBJECT_FIELDS(MoveOrCopyCompanionObjectFieldsLowering::class.java),
+    JVM_PROPERTIES(JvmPropertiesLowering::class.java),
 }
