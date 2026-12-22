@@ -148,6 +148,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitSimpleFunction(declaration: IrSimpleFunction) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
+            collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             super.visitSimpleFunction(declaration)
         }
 
