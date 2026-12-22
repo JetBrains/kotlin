@@ -778,6 +778,12 @@ public class FirStandaloneNormalAnalysisSourceModuleSingleSymbolByPsiTestGenerat
     }
 
     @Test
+    @TestMetadata("unresolvedAnnotationOnClass.kt")
+    public void testUnresolvedAnnotationOnClass() {
+      run("unresolvedAnnotationOnClass.kt");
+    }
+
+    @Test
     @TestMetadata("variable_all.kt")
     public void testVariable_all() {
       run("variable_all.kt");

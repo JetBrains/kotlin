@@ -1,0 +1,2 @@
+@UnresolvedAnnotation
+class A
