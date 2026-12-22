@@ -5,16 +5,17 @@
 
 package org.jetbrains.kotlin.gradle.unitTests
 
+import org.jetbrains.kotlin.buildtools.nativehost.KotlinNativeHost
 import org.jetbrains.kotlin.gradle.dependencyResolutionTests.configureRepositoriesForTests
 import org.jetbrains.kotlin.gradle.dsl.multiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.extraProperties
+import org.jetbrains.kotlin.gradle.plugin.mpp.isSupported
 import org.jetbrains.kotlin.gradle.internal.properties.nativeProperties
 import org.jetbrains.kotlin.gradle.utils.setupNativeCompiler
 import org.jetbrains.kotlin.gradle.targets.native.toolchain.NoopKotlinNativeProvider
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.withModifiedSystemProperties
-import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.junit.jupiter.api.parallel.Isolated
 import kotlin.test.Test
@@ -28,7 +29,7 @@ class NativeCompilerDownloadUnsupportedHostTest {
     @Test
     fun `setupNativeCompiler skips the Kotlin Native distribution download on an unsupported host`() {
         withModifiedSystemProperties("os.name" to "Linux", "os.arch" to "aarch64") {
-            assertFalse(HostManager.hostIsSupported, "the test must simulate a host unsupported by Kotlin/Native")
+            assertFalse(KotlinNativeHost.current().isSupported, "the test must simulate a host unsupported by Kotlin/Native")
 
             val project = buildProjectWithMPP(
                 preApplyCode = {
