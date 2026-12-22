@@ -148,6 +148,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                         declaration.visibility == DescriptorVisibilities.LOCAL && !declaration.isInner)
             }
             collect(JVM_INNER_CLASSES) { declaration.isInner }
+            collect(JVM_INNER_CLASSES_MEMBER_BODY) { declaration.isInner }
             collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(STATIC_CALLABLE_REFERENCE) { declaration.isSyntheticSingleton }
             collect(JVM_INLINE_CLASS) {

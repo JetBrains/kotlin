@@ -69,4 +69,5 @@ internal enum class JvmLoweringTrigger(val loweringClass: Class<out FileLowering
     TAIL_CALL_OPTIMIZATION(TailCallOptimizationLowering::class.java),
     ADD_CONTINUATION(AddContinuationLowering::class.java),
     JVM_INNER_CLASSES(JvmInnerClassesLowering::class.java),
+    JVM_INNER_CLASSES_MEMBER_BODY(JvmInnerClassesMemberBodyLowering::class.java),
 }
