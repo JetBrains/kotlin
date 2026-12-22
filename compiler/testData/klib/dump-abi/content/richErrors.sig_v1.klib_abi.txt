@@ -10,8 +10,16 @@ final error class rich_errors.test/Err : kotlin/RichError { // rich_errors.test/
     final fun hashCode(): kotlin/Int // rich_errors.test/Err.hashCode|3409210261493131192[0]
     final fun toString(): kotlin/String // rich_errors.test/Err.toString|-1522858123163872138[0]
 }
+final error class rich_errors.test/Err2 : kotlin/RichError { // rich_errors.test/Err2|null[0]
+    constructor <init>() // rich_errors.test/Err2.<init>|-5645683436151566731[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // rich_errors.test/Err2.equals|4638265728071529943[0]
+    final fun hashCode(): kotlin/Int // rich_errors.test/Err2.hashCode|3409210261493131192[0]
+    final fun toString(): kotlin/String // rich_errors.test/Err2.toString|-1522858123163872138[0]
+}
 final fun <#A: kotlin/Any, #B: kotlin/RichError> rich_errors.test/consumeGenericUnion(#A | #B): #A // rich_errors.test/consumeGenericUnion|2023542040174320865[0]
 final fun rich_errors.test/consumeUnion(kotlin/Int | rich_errors.test/Err): kotlin/Int // rich_errors.test/consumeUnion|-3563114268965598450[0]
+final fun <#A: kotlin/RichError> rich_errors.test/errorVariantsOrder1(kotlin/Int | #A | rich_errors.test/Err | rich_errors.test/Err2) // rich_errors.test/errorVariantsOrder1|-3709259702640492924[0]
+final fun <#A: kotlin/RichError> rich_errors.test/errorVariantsOrder2(kotlin/Int | #A | rich_errors.test/Err | rich_errors.test/Err2) // rich_errors.test/errorVariantsOrder2|3329820924394531618[0]
 final fun rich_errors.test/mapInt(kotlin/Int): kotlin/Int | rich_errors.test/Err // rich_errors.test/mapInt|-20689412727388409[0]
 final fun rich_errors.test/overload(kotlin/Int | rich_errors.test/Err) // rich_errors.test/overload|2506275565343223214[0]
 final fun rich_errors.test/overload(kotlin/String | rich_errors.test/Err) // rich_errors.test/overload|1887657338856200396[0]
