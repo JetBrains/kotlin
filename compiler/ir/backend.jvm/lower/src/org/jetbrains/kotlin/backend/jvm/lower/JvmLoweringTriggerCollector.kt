@@ -12,11 +12,13 @@ import org.jetbrains.kotlin.backend.common.ir.evaluation.isInterpretableKCallabl
 import org.jetbrains.kotlin.backend.jvm.JvmBackendContext
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.backend.jvm.triggerOrdinalToLoweringIndex
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.evaluation.IrConstFieldInliner.Companion.getInlinableConstField
 import org.jetbrains.kotlin.ir.expressions.*
+import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -62,6 +64,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
 
         override fun visitElement(element: IrElement) {
             if (!state.canStop) element.acceptChildrenVoid(this)
+        }
+
+        override fun visitFunction(declaration: IrFunction) {
+            collect(JVM_VERSION_OVERLOADS) { declaration.parameters.any { it.hasAnnotation(StandardNames.FqNames.introducedAt) } }
+            super.visitFunction(declaration)
         }
 
         override fun visitTypeAlias(declaration: IrTypeAlias) {
