@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.declarations.*
+import org.jetbrains.kotlin.ir.declarations.lazy.IrLazyFunctionBase
 import org.jetbrains.kotlin.ir.defaultArgumentsDispatchFunction
 import org.jetbrains.kotlin.ir.defaultArgumentsOriginalFunction
 import org.jetbrains.kotlin.ir.expressions.*
@@ -51,16 +52,29 @@ import org.jetbrains.kotlin.types.expressions.OperatorConventions
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import org.jetbrains.org.objectweb.asm.Opcodes
 import java.util.EnumSet
+import java.util.IdentityHashMap
+
+// Resolve these lazy origins once and use them as stable receivers of equals in the visitor.
+private val defaultParameterOrigin = IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER
+private val propertyDelegateOrigin = IrDeclarationOrigin.PROPERTY_DELEGATE
 
 internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
+    // Lazy accessors rebuild their immutable names on every read. Share them across passes over this file.
+    // Other declarations can be renamed by lowerings.
+    private val lazyAccessorNames = IdentityHashMap<IrSimpleFunction, Name>()
+
     /** Collect the requested triggers for the current file state. The result expires as soon as a lowering runs. */
     fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>): Set<JvmLoweringTrigger> {
-        val visitor = Visitor(context, requested)
+        val visitor = Visitor(context, requested, lazyAccessorNames)
         irFile.acceptVoid(visitor)
         return visitor.triggers
     }
 
-    private class Visitor(private val context: JvmBackendContext, requested: Set<JvmLoweringTrigger>) : IrVisitorVoid() {
+    private class Visitor(
+        private val context: JvmBackendContext,
+        requested: Set<JvmLoweringTrigger>,
+        private val lazyAccessorNames: IdentityHashMap<IrSimpleFunction, Name>,
+    ) : IrVisitorVoid() {
         val triggers: EnumSet<JvmLoweringTrigger> = EnumSet.noneOf(JvmLoweringTrigger::class.java)
 
         // This lookup is on the hot path for every IR node. Keep the flags local to this traversal.
@@ -118,7 +132,9 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(COLLECTION_STUB_METHOD) { !isInterface }
             collect(INTERFACE) { isJvmInterface }
             collect(JVM_INTERFACE_PRIVATE_FIELDS) { isJvmInterface && declarations.any { it is IrField && it.needsMoving() } }
-            collect(TO_ARRAY) { !isJvmInterface && isCollectionSubClass }
+            collect(TO_ARRAY) {
+                !isJvmInterface && superTypes.singleOrNull()?.classOrNull != context.irBuiltIns.anyClass && isCollectionSubClass
+            }
             collect(FUNCTION_N_VARARG_BRIDGE) {
                 superTypes.any { it is IrSimpleType && it.arguments.size > BuiltInFunctionArity.BIG_ARITY }
             }
@@ -147,14 +163,20 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             if (kind != ClassKind.CLASS || visibility == DescriptorVisibilities.LOCAL || isInlineClass || isInner || modality == Modality.SEALED) {
                 return false
             }
-            if (constructors.any { it.parameters.isEmpty() }) return false
-            val primary = constructors.firstOrNull { it.isPrimary } ?: return false
+            var primary: IrConstructor? = null
+            for (declaration in declarations) {
+                if (declaration !is IrConstructor) continue
+                if (declaration.parameters.isEmpty()) return false
+                if (primary == null && declaration.isPrimary) primary = declaration
+            }
+            primary ?: return false
             return !DescriptorVisibilities.isPrivate(primary.visibility) && primary.parameters.all { it.hasDefaultValue() }
         }
 
         private fun IrClass.hasFieldNameConflict(): Boolean {
             val seen = hashMapOf<Name, Boolean>()
-            for (field in fields) {
+            for (field in declarations) {
+                if (field !is IrField) continue
                 val public = field.visibility.isPublicAPI
                 val previousPublic = seen.put(field.name, public)
                 if (previousPublic != null && (!previousPublic || !public)) return true
@@ -185,7 +207,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             }
             collect(JVM_STATIC_IN_COMPANION) { declaration.isStaticInCompanion() }
             collect(STATIC_DEFAULT_FUNCTION) {
-                declaration.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && declaration.dispatchReceiverParameter != null
+                defaultParameterOrigin == declaration.origin && declaration.dispatchReceiverParameter != null
             }
             collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) {
                 declaration.isDelegateMethod() && declaration.dispatchReceiverParameter != null
@@ -322,44 +344,53 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                 ENUM_EXTERNAL_ENTRIES in requested || JVM_BUILT_INS in requested || FLATTEN_STRING_CONCATENATION in requested ||
                 REPLACE_NUMBER_TO_CHAR_CALL_SITES in requested || ASSERTION in requested || JVM_LATEINIT in requested
 
+        private val needsCallee = needsCalleeName || TAIL_CALL_OPTIMIZATION in requested || ADD_CONTINUATION in requested ||
+                POLYMORPHIC_SIGNATURE in requested || STATIC_DEFAULT_FUNCTION in requested || INTERFACE_DEFAULT_CALLS in requested ||
+                JVM_STATIC_IN_COMPANION in requested || MAKE_PROPERTY_DELEGATE_METHODS_STATIC in requested
+
         override fun visitCall(expression: IrCall) {
-            collect(TAIL_CALL_OPTIMIZATION) { expression.symbol.owner.isSuspend }
-            collect(ADD_CONTINUATION) { expression.symbol.owner.isSuspend }
             collect(JVM_KOTLIN_NOTHING_VALUE_EXCEPTION) { expression.type.isNothing() }
             collect(RANGE_CONTAINS) { expression.origin == IrStatementOrigin.IN || expression.origin == IrStatementOrigin.NOT_IN }
-            collect(POLYMORPHIC_SIGNATURE) {
-                val callee = expression.symbol.owner
-                callee.isExternal && callee.hasPolymorphicSignature()
-            }
             collect(RECORD_ENCLOSING_METHODS) {
                 // The implementation handle need not be present yet when collecting before indy lowering.
                 IndyLambdaMetafactoryLowering.isLambdaMetafactoryIndy(context.symbols, expression)
             }
-            collectMemberCalls(expression)
-            if (needsCalleeName) {
-                val callee = expression.symbol.owner
-                // Lazy property accessors construct a new Name on every read.
-                val calleeName = callee.name
-                collectNamedCalls(expression, callee, calleeName)
-                collectStandardLibraryCalls(expression, callee, calleeName)
-            }
+            if (needsCallee) collectCallee(expression, expression.symbol.owner)
             super.visitCall(expression)
         }
 
-        private fun collectMemberCalls(call: IrCall) {
-            collect(STATIC_DEFAULT_FUNCTION) {
-                call.symbol.owner.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && call.receiverIfPresent != null
+        private fun collectCallee(call: IrCall, callee: IrSimpleFunction) {
+            if ((isPending(TAIL_CALL_OPTIMIZATION) || isPending(ADD_CONTINUATION)) && callee.isSuspend) {
+                collect(TAIL_CALL_OPTIMIZATION)
+                collect(ADD_CONTINUATION)
             }
-            collect(INTERFACE_DEFAULT_CALLS) {
-                val callee = call.symbol.owner
-                callee.origin == IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER && !callee.isStatic && callee.hasInterfaceParent() &&
-                        !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
+            collect(POLYMORPHIC_SIGNATURE) { callee.isExternal && callee.hasPolymorphicSignature() }
+            collectMemberCalls(call, callee)
+            if (needsCalleeName) {
+                val calleeName = if (callee.correspondingPropertySymbol != null && callee is IrLazyFunctionBase) {
+                    lazyAccessorNames.getOrPut(callee) { callee.name }
+                } else {
+                    callee.name
+                }
+                collectNamedCalls(call, callee, calleeName)
+                collectStandardLibraryCalls(call, callee, calleeName)
+            }
+        }
+
+        private fun collectMemberCalls(call: IrCall, callee: IrSimpleFunction) {
+            if ((isPending(STATIC_DEFAULT_FUNCTION) || isPending(INTERFACE_DEFAULT_CALLS)) &&
+                defaultParameterOrigin == callee.origin
+            ) {
+                collect(STATIC_DEFAULT_FUNCTION) { call.receiverIfPresent != null }
+                collect(INTERFACE_DEFAULT_CALLS) {
+                    !callee.isStatic && callee.hasInterfaceParent() &&
+                            !callee.isSimpleFunctionCompiledToJvmDefault(context.config.jvmDefaultMode)
+                }
             }
             collect(JVM_STATIC_IN_COMPANION) {
-                val callee = call.symbol.owner
                 callee.visibility == DescriptorVisibilities.PROTECTED && callee.isStaticInCompanion()
             }
-            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) { call.symbol.owner.isDelegateMethod() }
+            collect(MAKE_PROPERTY_DELEGATE_METHODS_STATIC) { callee.isDelegateMethod() }
         }
 
         private fun collectNamedCalls(call: IrCall, callee: IrSimpleFunction, calleeName: Name) {
@@ -567,6 +598,6 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
                             correspondingPropertySymbol?.owner?.hasAnnotation(JvmStandardClassIds.Annotations.JvmStatic) == true)
 
         private fun IrSimpleFunction.isDelegateMethod(): Boolean =
-            origin == IrDeclarationOrigin.PROPERTY_DELEGATE && name.asString().endsWith(JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX)
+            propertyDelegateOrigin == origin && name.asString().endsWith(JvmAbi.DELEGATED_PROPERTY_NAME_SUFFIX)
     }
 }
