@@ -53,5 +53,6 @@ abstract class AbstractLightTree2FirConverterTestCase : AbstractRawFirBuilderTes
 
         checkAnnotationOwners(absolutePath, firFile)
         checkCallableIdLocality(firFile)
+        checkLocalVisibility(firFile)
     }
 }
