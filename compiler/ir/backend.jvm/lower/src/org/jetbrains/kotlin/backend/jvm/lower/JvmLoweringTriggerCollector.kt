@@ -5,7 +5,9 @@
 
 package org.jetbrains.kotlin.backend.jvm.lower
 
+import org.jetbrains.kotlin.backend.jvm.*
 import org.jetbrains.kotlin.backend.jvm.ir.getJvmNameFromAnnotation
+import org.jetbrains.kotlin.backend.jvm.ir.isInlineFunctionCall
 import org.jetbrains.kotlin.backend.jvm.lower.JvmLoweringTrigger.*
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.ir.IrElement
@@ -18,14 +20,14 @@ import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.JvmStandardClassIds.JVM_OVERLOADS_FQ_NAME
 import java.util.EnumSet
 
-internal class JvmLoweringTriggerCollector {
+internal class JvmLoweringTriggerCollector(private val context: JvmBackendContext) {
     /**
      * Collect matches for the current file state. In [firstOnly] mode, return only the earliest
      * requested match in file phase order, regardless of the order in which the IR is visited.
      */
     fun collect(irFile: IrFile, requested: Set<JvmLoweringTrigger>, firstOnly: Boolean = false): Set<JvmLoweringTrigger> {
         val search = TriggerSearch(requested, firstOnly)
-        irFile.acceptVoid(Visitor(search))
+        irFile.acceptVoid(Visitor(context, search))
         return search.matches
     }
 
@@ -57,6 +59,8 @@ internal class JvmLoweringTriggerCollector {
         }
 
         // Recompute these groups when the pending set shrinks instead of checking them on every call.
+        var needsArguments = false
+            private set
         var needsCallee = false
             private set
 
@@ -65,11 +69,13 @@ internal class JvmLoweringTriggerCollector {
         }
 
         private fun updateCallChecks() {
+            needsArguments = isPending(PREPARE_CALLABLE_REFERENCES_FOR_INLINING)
             needsCallee = isPending(CONST_EVALUATION)
         }
     }
 
     private class Visitor(
+        private val context: JvmBackendContext,
         private val search: TriggerSearch,
     ) : IrVisitorVoid() {
         private fun isPending(trigger: JvmLoweringTrigger): Boolean = search.isPending(trigger)
@@ -109,9 +115,33 @@ internal class JvmLoweringTriggerCollector {
             super.visitFunction(declaration)
         }
 
+        override fun visitValueParameter(declaration: IrValueParameter) {
+            collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                declaration.defaultValue?.expression is IrRichFunctionReference && declaration.isInlineSuspendParameter()
+            }
+            super.visitValueParameter(declaration)
+        }
+
         override fun visitTypeAlias(declaration: IrTypeAlias) {
             collect(TYPE_ALIAS_ANNOTATION_METHODS) { declaration.annotations.isNotEmpty() }
             super.visitTypeAlias(declaration)
+        }
+
+        override fun visitFunctionAccess(expression: IrFunctionAccessExpression) {
+            if (search.needsArguments) expression.checkArguments()
+            super.visitFunctionAccess(expression)
+        }
+
+        private fun IrFunctionAccessExpression.checkArguments() {
+            for (index in arguments.indices) {
+                when (arguments[index]) {
+                    is IrRichFunctionReference, is IrRichPropertyReference -> collect(PREPARE_CALLABLE_REFERENCES_FOR_INLINING) {
+                        val callee = symbol.owner
+                        callee.resolveFakeOverrideOrSelf().isInlineFunctionCall(context) &&
+                                callee.parameters.getOrNull(index)?.isInlineParameter() == true
+                    }
+                }
+            }
         }
 
         override fun visitCall(expression: IrCall) {
