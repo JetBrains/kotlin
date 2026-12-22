@@ -105,6 +105,11 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             if (!state.canStop) element.acceptChildrenVoid(this)
         }
 
+        override fun visitFile(declaration: IrFile) {
+            collect(JVM_LOCAL_DECLARATIONS) { context.evaluatorData != null }
+            super.visitFile(declaration)
+        }
+
         override fun visitClass(declaration: IrClass) {
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) {
                 declaration.visibility == DescriptorVisibilities.LOCAL || declaration.isAnonymousObject ||
@@ -113,6 +118,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(FUNCTION_REFERENCE) {
                 declaration.isFun || declaration.symbol.isSuspendFunction() || declaration.symbol.isKSuspendFunction()
             }
+            collect(JVM_LOCAL_DECLARATIONS) { !declaration.isInner && declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INLINE_CLASS) {
                 declaration.isInlineClass || declaration.hasAnnotation(JvmStandardClassIds.JVM_EXPOSE_BOXED_ANNOTATION_FQ_NAME)
             }
@@ -152,6 +158,7 @@ internal class JvmLoweringTriggerCollector(private val context: JvmBackendContex
             collect(JVM_INVENT_NAMES_FOR_LOCAL_CLASSES) { declaration.isSuspend && declaration.body != null }
             collect(JVM_TAILREC_CHECKER) { declaration.isTailrec }
             collect(JVM_TAILREC) { declaration.isTailrec && declaration.body is IrBlockBody }
+            collect(JVM_LOCAL_DECLARATIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             collect(JVM_INVENT_NAMES_FOR_LOCAL_FUNCTIONS) { declaration.visibility == DescriptorVisibilities.LOCAL }
             super.visitSimpleFunction(declaration)
         }
